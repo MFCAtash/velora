@@ -1,0 +1,147 @@
+{
+  "vehicle_id": "zeekr-001-fr-2026",
+  "brand": "Zeekr",
+  "model": "001 FR",
+  "class": "Performance electric shooting brake",
+  "doors": 5,
+  "seats": 5,
+  "market_country": "CN",
+  "powertrain": {
+    "type": "electric",
+    "motors": 4,
+    "independent": true,
+    "AWD": true,
+    "power_hp_approx": 1265,
+    "kw_approx": 930,
+    "accel_0_100_s": 2.07,
+    "torque_control": true,
+    "single_speed": true
+  },
+  "battery": {
+    "type": "Li-ion",
+    "capacity_and_CLTC_range_config_dependent": true,
+    "AC": true,
+    "DC": true,
+    "thermal": true
+  },
+  "dimensions_mm": {
+    "length": 4955,
+    "width": 1999,
+    "height": 1545,
+    "wheelbase": 2999
+  },
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "type": "reference",
+    "verified": false,
+    "china_launch_CNY_approx": 769000,
+    "usd_converted_approx": [
+      105000,
+      110000
+    ],
+    "converted_not_US_MSRP": true,
+    "confirm_price_and_availability": true
+  },
+  "raw": {
+    "vehicle_id": "zeekr-001-fr-2026",
+    "brand": {
+      "name": "Zeekr",
+      "slug": "zeekr"
+    },
+    "model": {
+      "name": "001 FR",
+      "slug": "001-fr"
+    },
+    "generation": {
+      "name": "001",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "FR",
+      "slug": "fr"
+    },
+    "model_year": 2026,
+    "body_type": "Performance electric shooting brake",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "Quad electric motors"
+    },
+    "performance": {
+      "power_hp": 1265,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 2.07,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 4955,
+      "width_mm": 1999,
+      "height_mm": 1545,
+      "wheelbase_mm": 2999,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "4 independent motors",
+      "AWD",
+      "Independent torque",
+      "Single-speed",
+      "Li-ion",
+      "AC + DC",
+      "Battery thermal",
+      "Performance suspension",
+      "Enhanced brakes",
+      "Stability control",
+      "Digital cabin",
+      "Central display",
+      "Sport seats",
+      "Driver assistance",
+      "Cameras + perimeter sensors",
+      "Navigation + audio"
+    ],
+    "options": [],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "CN",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 110000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 769,000 CNY ~ $105,000-$110,000 converted; China market",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 769,000 CNY ~ $105,000-$110,000 converted; China market"
+    }
+  }
+}

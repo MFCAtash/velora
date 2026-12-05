@@ -1391,8 +1391,30 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); 769,000 CNY ~ $105,000-$110,000 converted; China market",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۴۸.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۴۸.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۰۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۰۰.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۱۵.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۱۵.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"

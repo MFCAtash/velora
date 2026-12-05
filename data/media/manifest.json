@@ -1499,12 +1499,15 @@
       "bytes": 376636,
       "sha256": "99289389e9ba75c5d3279d9b304e312ad19b705ddabb031e30c785667dffc236",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "zeekr-001-fr-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Zeekr 001 FR; cannot view.",
+      "listingId": "lst_zeekr-001-fr-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۰۰.jpg",
@@ -1512,12 +1515,15 @@
       "bytes": 342328,
       "sha256": "e8024636c60c1c48ad312a4809281147fa0c242a654f482cc48e4336340d35ac",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "zeekr-001-fr-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Zeekr 001 FR; cannot view.",
+      "listingId": "lst_zeekr-001-fr-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۱۵.jpg",
@@ -1525,12 +1531,15 @@
       "bytes": 283655,
       "sha256": "28b37b91a284ff2b5ac46903d304f4f3d5f36d0bac5ad8e8bcfa9bdc133bbe84",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "zeekr-001-fr-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Zeekr 001 FR; cannot view.",
+      "listingId": "lst_zeekr-001-fr-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
