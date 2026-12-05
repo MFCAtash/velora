@@ -734,15 +734,16 @@
     ],
     "currency": "USD",
     "price": {
-      "amount": 57990,
+      "amount": 39990,
       "type": "reference",
       "verified": false,
-      "base_price": 57990,
+      "base_price": 39990,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim",
-      "updated_at": null
+      "updated_at": null,
+      "reference_note": "Base ~39990; Premium ~45990+; Performance ~57990; Juniper not official trim; not verified"
     },
     "images": [
       {
