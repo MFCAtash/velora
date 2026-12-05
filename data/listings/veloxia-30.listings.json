@@ -802,8 +802,51 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $241,000-$250,000 reference",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۴۹.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۴۹.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۱۲.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۱۲.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۳۸.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۳۸.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۰۴.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۰۴.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۱۴.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۱۴.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۵۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۵۰.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"

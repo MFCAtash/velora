@@ -1807,7 +1807,7 @@
         "slug": "gt3-rs"
       },
       "model_year": 2026,
-      "body_type": "Coupe",
+      "body_type": "Track-focused sports car",
       "fuel_type": "Petrol",
       "transmission": "7-speed PDK",
       "drivetrain": "RWD",
@@ -1843,8 +1843,30 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L flat-6 NA",
+        "7-speed PDK",
+        "RWD",
+        "Active aero",
+        "Large rear wing",
+        "DRS",
+        "Track suspension",
+        "Performance brakes",
+        "Locking rear diff",
+        "Lightweight wheels",
+        "Performance tires",
+        "Bucket seats",
+        "Driver-centric cabin",
+        "Performance display",
+        "Sport steering",
+        "Porsche Stability Management",
+        "Driving modes",
+        "Carbon-fiber/Clubsport (market)"
+      ],
+      "options": [
+        "Carbon-fiber",
+        "Clubsport"
+      ],
       "packages": [],
       "media": [],
       "market": {

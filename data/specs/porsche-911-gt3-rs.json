@@ -1,0 +1,147 @@
+{
+  "vehicle_id": "porsche-911-gt3-rs-2026",
+  "brand": "Porsche",
+  "model": "911 GT3 RS",
+  "chassis": "992",
+  "class": "Track-focused sports",
+  "doors": 2,
+  "seats": 2,
+  "engine": {
+    "type": "4.0L flat-6 naturally aspirated",
+    "displacement_cc": 4000
+  },
+  "power_hp": 518,
+  "torque_nm": 465,
+  "transmission": "7-speed PDK",
+  "drivetrain": "RWD",
+  "accel_0_60_mph_s": [
+    3,
+    3.2
+  ],
+  "top_speed_kph": 296,
+  "dimensions_mm": {
+    "length": 4572,
+    "width": 1900,
+    "height": 1322,
+    "wheelbase": 2457
+  },
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "base_approx": [
+      241000,
+      250000
+    ],
+    "type": "reference",
+    "verified": false,
+    "market_and_custom_can_be_higher": true
+  },
+  "raw": {
+    "vehicle_id": "porsche-911-gt3-rs-2026",
+    "brand": {
+      "name": "Porsche",
+      "slug": "porsche"
+    },
+    "model": {
+      "name": "911 GT3 RS",
+      "slug": "911-gt3-rs"
+    },
+    "generation": {
+      "name": "992",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "GT3 RS",
+      "slug": "gt3-rs"
+    },
+    "model_year": 2026,
+    "body_type": "Track-focused sports car",
+    "fuel_type": "Petrol",
+    "transmission": "7-speed PDK",
+    "drivetrain": "RWD",
+    "engine": {
+      "description": "4.0L flat-6 naturally aspirated",
+      "displacement_cc": 4000
+    },
+    "performance": {
+      "power_hp": 518,
+      "power_kw": null,
+      "torque_nm": 465,
+      "acceleration_0_100_s": 3.2,
+      "top_speed_kph": 296
+    },
+    "dimensions": {
+      "length_mm": 4572,
+      "width_mm": 1900,
+      "height_mm": 1322,
+      "wheelbase_mm": 2457,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 2,
+      "doors": 2,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "4.0L flat-6 NA",
+      "7-speed PDK",
+      "RWD",
+      "Active aero",
+      "Large rear wing",
+      "DRS",
+      "Track suspension",
+      "Performance brakes",
+      "Locking rear diff",
+      "Lightweight wheels",
+      "Performance tires",
+      "Bucket seats",
+      "Driver-centric cabin",
+      "Performance display",
+      "Sport steering",
+      "Porsche Stability Management",
+      "Driving modes",
+      "Carbon-fiber/Clubsport (market)"
+    ],
+    "options": [
+      "Carbon-fiber",
+      "Clubsport"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 250000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $241,000-$250,000 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $241,000-$250,000 reference"
+    }
+  }
+}
