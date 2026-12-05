@@ -20,7 +20,7 @@
         "slug": "m5"
       },
       "model_year": 2026,
-      "body_type": "Sedan",
+      "body_type": "Performance Luxury Sedan",
       "fuel_type": "Plug-in Hybrid",
       "transmission": "8-speed M Steptronic",
       "drivetrain": "AWD",
@@ -33,7 +33,7 @@
         "power_kw": null,
         "torque_nm": 1000,
         "acceleration_0_100_s": 3.5,
-        "top_speed_kph": 305
+        "top_speed_kph": 250
       },
       "dimensions": {
         "length_mm": 5096,
@@ -56,9 +56,52 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
-      "packages": [],
+      "features": [
+        "Plug-in Hybrid",
+        "V8 Twin-Turbo + electric",
+        "M Steptronic 8-speed",
+        "M xDrive",
+        "Active M Differential",
+        "M Adaptive Suspension",
+        "M Compound Brakes",
+        "M Servotronic",
+        "DSC",
+        "BMW Curved Display",
+        "iDrive",
+        "Apple CarPlay",
+        "Android Auto (supported markets)",
+        "M seats",
+        "Heated seats",
+        "M steering wheel",
+        "Ambient lighting",
+        "Multi-zone climate",
+        "Premium audio",
+        "Head-Up Display (package)",
+        "Active Driving Assistant",
+        "Forward Collision Warning",
+        "Automatic Emergency Braking",
+        "Lane Departure Warning",
+        "Blind Spot Monitoring",
+        "Adaptive Cruise Control (equipped)",
+        "Rear camera",
+        "360 camera (package)",
+        "Parking sensors",
+        "Traction control"
+      ],
+      "options": [
+        "M Driver's Package",
+        "Carbon-ceramic brakes",
+        "Carbon trim",
+        "Head-Up Display",
+        "360 camera",
+        "Panoramic/alternative roof",
+        "Premium audio"
+      ],
+      "packages": [
+        "M Driver's Package",
+        "M Sport",
+        "M Carbon"
+      ],
       "media": [],
       "market": {
         "country": "US",

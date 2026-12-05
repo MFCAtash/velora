@@ -14,11 +14,12 @@
       "type": "reference",
       "verified": false,
       "base_price": 123300,
-      "market_price": null,
+      "market_price": 123300,
       "estimated_landed_price": null,
       "final_price_usd": null,
-      "source": "VELOXIA reference document (not verified against official catalog; reference only); 2025 $119,500 / 2026 $123,300 reference",
-      "updated_at": null
+      "source": "VELOXIA reference + user; BMW M5 G90 US reference ~,500 (2025) ~,300 (2026); not verified",
+      "updated_at": null,
+      "reference_note": "US reference ~,500 (2025) ~,300 (2026); reference only; not verified sale; user restated"
     },
     "images": [
       {

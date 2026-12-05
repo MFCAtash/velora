@@ -1,0 +1,156 @@
+{
+  "vehicle_id": "bmw-m5-g90-2026",
+  "brand": "BMW",
+  "model": "M5",
+  "generation": "G90",
+  "trim": "M5",
+  "model_year": "2025-2026",
+  "class": "Performance Luxury Sedan",
+  "source": "User-supplied full spec; not verified against official catalog",
+  "verification_status": "Unverified",
+  "notes": [
+    "Standard top speed 250; +305 with optional M Driver's Package",
+    "Battery ~18.6 kWh net",
+    "Width without mirrors",
+    "Weight 2435-2445 kg",
+    "Optional vs guaranteed features separated",
+    "Electric range depends on test cycle/trim",
+    "Some features market/package dependent"
+  ],
+  "reference_price": {
+    "currency": "USD",
+    "us_2025_approx": 119500,
+    "us_2026_approx": 123300,
+    "type": "reference",
+    "verified": false,
+    "options_and_delivery_separate": true
+  },
+  "raw": {
+    "vehicle_id": "bmw-m5-g90-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "M5",
+      "slug": "m5"
+    },
+    "generation": {
+      "name": "G90",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "M5",
+      "slug": "m5"
+    },
+    "model_year": 2026,
+    "body_type": "Performance Luxury Sedan",
+    "fuel_type": "Plug-in Hybrid",
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "4.4L V8 Twin-Turbo + Electric Motor",
+      "displacement_cc": 4395
+    },
+    "performance": {
+      "power_hp": 717,
+      "power_kw": null,
+      "torque_nm": 1000,
+      "acceleration_0_100_s": 3.5,
+      "top_speed_kph": 250
+    },
+    "dimensions": {
+      "length_mm": 5096,
+      "width_mm": 1970,
+      "height_mm": 1510,
+      "wheelbase_mm": 3005,
+      "weight_kg": 2435
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": 60
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": 18.6,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "Plug-in Hybrid",
+      "V8 Twin-Turbo + electric",
+      "M Steptronic 8-speed",
+      "M xDrive",
+      "Active M Differential",
+      "M Adaptive Suspension",
+      "M Compound Brakes",
+      "M Servotronic",
+      "DSC",
+      "BMW Curved Display",
+      "iDrive",
+      "Apple CarPlay",
+      "Android Auto (supported markets)",
+      "M seats",
+      "Heated seats",
+      "M steering wheel",
+      "Ambient lighting",
+      "Multi-zone climate",
+      "Premium audio",
+      "Head-Up Display (package)",
+      "Active Driving Assistant",
+      "Forward Collision Warning",
+      "Automatic Emergency Braking",
+      "Lane Departure Warning",
+      "Blind Spot Monitoring",
+      "Adaptive Cruise Control (equipped)",
+      "Rear camera",
+      "360 camera (package)",
+      "Parking sensors",
+      "Traction control"
+    ],
+    "options": [
+      "M Driver's Package",
+      "Carbon-ceramic brakes",
+      "Carbon trim",
+      "Head-Up Display",
+      "360 camera",
+      "Panoramic/alternative roof",
+      "Premium audio"
+    ],
+    "packages": [
+      "M Driver's Package",
+      "M Sport",
+      "M Carbon"
+    ],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 123300,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 2025 $119,500 / 2026 $123,300 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 2025 $119,500 / 2026 $123,300 reference"
+    }
+  }
+}
