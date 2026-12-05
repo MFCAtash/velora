@@ -269,8 +269,51 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); xDrive40i $87,000-$90,000 / M60i $115,000-$120,000",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۱۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۱۱.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۲۶.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۲۶.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۴۲.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۴۲.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۰۴.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۰۴.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۲۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۲۷.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۵۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۵۱.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"

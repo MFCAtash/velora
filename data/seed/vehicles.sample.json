@@ -620,19 +620,19 @@
         "slug": "xdrive40i"
       },
       "model_year": 2026,
-      "body_type": "SUV",
-      "fuel_type": "Petrol",
+      "body_type": "Full-size Luxury SUV",
+      "fuel_type": "Petrol Premium",
       "transmission": "8-speed automatic",
-      "drivetrain": "AWD",
+      "drivetrain": "xDrive AWD",
       "engine": {
-        "description": "3.0L inline-6 turbo / 4.4L V8 Twin-Turbo"
+        "description": "xDrive40i: 3.0L inline-6 turbo | M60i: 4.4L V8 Twin-Turbo"
       },
       "performance": {
-        "power_hp": 523,
+        "power_hp": 375,
         "power_kw": null,
-        "torque_nm": 750,
-        "acceleration_0_100_s": 4.5,
-        "top_speed_kph": 250
+        "torque_nm": 540,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
       },
       "dimensions": {
         "length_mm": 5180,
@@ -655,8 +655,29 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "3-row luxury SUV",
+        "xDrive AWD",
+        "8-speed automatic",
+        "Digital + central display",
+        "iDrive",
+        "Electric seats",
+        "Heated/ventilated seats (equipped)",
+        "Panoramic roof",
+        "Multi-zone climate",
+        "Premium audio",
+        "360 camera",
+        "Auto-park",
+        "Driver assistance",
+        "Air suspension (equipped)",
+        "Electric rear trunk"
+      ],
+      "options": [
+        "7-seat",
+        "Air suspension",
+        "Panoramic roof",
+        "Ventilated seats"
+      ],
       "packages": [],
       "media": [],
       "market": {

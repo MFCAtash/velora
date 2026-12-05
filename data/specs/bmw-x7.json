@@ -1,0 +1,163 @@
+{
+  "vehicle_id": "bmw-x7-2026",
+  "brand": "BMW",
+  "model": "X7",
+  "class": "Full-size Luxury SUV",
+  "model_year": "2025-2026",
+  "country": "Germany",
+  "doors": 5,
+  "seats": [
+    6,
+    7
+  ],
+  "seat_rows": 3,
+  "variants": [
+    "xDrive40i",
+    "M60i"
+  ],
+  "transmission": "8-speed automatic",
+  "drivetrain": "xDrive AWD",
+  "xDrive40i": {
+    "engine": "3.0L inline-6 turbo",
+    "displacement_cc": 3000,
+    "power_hp": 375,
+    "torque_nm": 540,
+    "accel_0_60_mph_s": 5.6
+  },
+  "M60i": {
+    "engine": "4.4L V8 Twin-Turbo",
+    "displacement_cc": 4395,
+    "power_hp": 523,
+    "torque_nm": 750,
+    "accel_0_60_mph_s": 4.5
+  },
+  "dimensions_mm": {
+    "length": 5180,
+    "width": 2000,
+    "height": 1835,
+    "wheelbase": 3105
+  },
+  "seats_alt": 7,
+  "cargo_variable_with_third_row": true,
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "xDrive40i_approx": [
+      87000,
+      90000
+    ],
+    "M60i_approx": [
+      115000,
+      120000
+    ],
+    "type": "reference",
+    "verified": false,
+    "final_depends_on_trim_options": true
+  },
+  "raw": {
+    "vehicle_id": "bmw-x7-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "X7",
+      "slug": "x7"
+    },
+    "generation": {
+      "name": "G07",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "xDrive40i / M60i",
+      "slug": "xdrive40i"
+    },
+    "model_year": 2026,
+    "body_type": "Full-size Luxury SUV",
+    "fuel_type": "Petrol Premium",
+    "transmission": "8-speed automatic",
+    "drivetrain": "xDrive AWD",
+    "engine": {
+      "description": "xDrive40i: 3.0L inline-6 turbo | M60i: 4.4L V8 Twin-Turbo"
+    },
+    "performance": {
+      "power_hp": 375,
+      "power_kw": null,
+      "torque_nm": 540,
+      "acceleration_0_100_s": null,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 5180,
+      "width_mm": 2000,
+      "height_mm": 1835,
+      "wheelbase_mm": 3105,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 7,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "3-row luxury SUV",
+      "xDrive AWD",
+      "8-speed automatic",
+      "Digital + central display",
+      "iDrive",
+      "Electric seats",
+      "Heated/ventilated seats (equipped)",
+      "Panoramic roof",
+      "Multi-zone climate",
+      "Premium audio",
+      "360 camera",
+      "Auto-park",
+      "Driver assistance",
+      "Air suspension (equipped)",
+      "Electric rear trunk"
+    ],
+    "options": [
+      "7-seat",
+      "Air suspension",
+      "Panoramic roof",
+      "Ventilated seats"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 120000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); xDrive40i $87,000-$90,000 / M60i $115,000-$120,000",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | xDrive40i $87,000-$90,000 / M60i $115,000-$120,000"
+    }
+  }
+}
