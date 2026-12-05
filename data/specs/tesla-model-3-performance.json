@@ -1,0 +1,142 @@
+{
+  "vehicle_id": "tesla-model-3-performance-2026",
+  "brand": "Tesla",
+  "model": "Model 3",
+  "trim": "Performance",
+  "class": "Performance Sports Sedan",
+  "doors": 4,
+  "seats": 5,
+  "powertrain": {
+    "type": "electric",
+    "motors": 2,
+    "AWD": true,
+    "single_speed": true,
+    "official_power_uniform_all_markets": false
+  },
+  "accel_0_60_mph_s": 2.9,
+  "battery": {
+    "type": "Li-ion",
+    "EPA_range_mi_approx": 309,
+    "DC_max_kw_supported": 250,
+    "AC": true
+  },
+  "dimensions_mm": {
+    "length": 4721,
+    "width": 1930,
+    "height_mm": 1430,
+    "wheelbase": 2875
+  },
+  "width_no_mirrors": true,
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "approx": [
+      56000,
+      57000
+    ],
+    "type": "reference",
+    "verified": false,
+    "tax_market_trim_affect_final": true
+  },
+  "raw": {
+    "vehicle_id": "tesla-model-3-performance-2026",
+    "brand": {
+      "name": "Tesla",
+      "slug": "tesla"
+    },
+    "model": {
+      "name": "Model 3",
+      "slug": "model-3"
+    },
+    "generation": {
+      "name": "Model 3",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Performance",
+      "slug": "performance"
+    },
+    "model_year": 2026,
+    "body_type": "Performance Sports Sedan",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "Dual electric motors"
+    },
+    "performance": {
+      "power_hp": null,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 2.9,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 4721,
+      "width_mm": 1930,
+      "height_mm": 1430,
+      "wheelbase_mm": 2875,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": 497,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "Dual motors",
+      "AWD",
+      "Single-speed",
+      "Li-ion",
+      "EPA ~309 mi",
+      "AC + DC ~250kW (supported)",
+      "15.4\" central (reference)",
+      "Rear display (equipped)",
+      "Sport seats",
+      "Performance suspension",
+      "Enhanced brakes",
+      "OTA",
+      "360 cameras",
+      "Audio",
+      "Glass roof"
+    ],
+    "options": [],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 57000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $56,000-$57,000 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $56,000-$57,000 reference"
+    }
+  }
+}

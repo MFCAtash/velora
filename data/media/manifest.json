@@ -749,12 +749,15 @@
       "bytes": 599465,
       "sha256": "44960cb87beff418a81ee54530c01fcf5d5a1d0f735f75f3fd1ddae2b6784caf",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "tesla-model-3-performance-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Tesla Model 3 Performance; cannot view.",
+      "listingId": "lst_tesla-model-3-performance-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۰۸.jpg",
@@ -762,12 +765,15 @@
       "bytes": 500129,
       "sha256": "4e69f9ca81501829c2079f9b0506a89a76c165d7209b8d7ddff09194f2a1cbf6",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "tesla-model-3-performance-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Tesla Model 3 Performance; cannot view.",
+      "listingId": "lst_tesla-model-3-performance-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۲۳.jpg",
@@ -775,12 +781,15 @@
       "bytes": 391919,
       "sha256": "561124293a6f4e4270634d1a1e437b91ccd396c1472210c4ebe94b06a9e95233",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "tesla-model-3-performance-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Tesla Model 3 Performance; cannot view.",
+      "listingId": "lst_tesla-model-3-performance-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۴۱.jpg",

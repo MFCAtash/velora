@@ -1400,13 +1400,13 @@
         "slug": "ghost"
       },
       "model_year": 2026,
-      "body_type": "Sedan",
-      "fuel_type": "Petrol",
+      "body_type": "Ultra-luxury Sedan",
+      "fuel_type": "Petrol Premium",
       "transmission": "8-speed automatic",
       "drivetrain": "AWD",
       "engine": {
         "description": "6.75L V12 Twin-Turbo",
-        "displacement_cc": 6750
+        "displacement_cc": 6749
       },
       "performance": {
         "power_hp": 563,
@@ -1436,8 +1436,28 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "6.75L V12 Twin-Turbo",
+        "8-speed automatic",
+        "AWD",
+        "Handbuilt cabin",
+        "Natural leather",
+        "Wood + metal",
+        "Planar suspension",
+        "Premium audio",
+        "Starlight (order)",
+        "Luxury rear",
+        "Multi-zone climate",
+        "Bespoke",
+        "Driver assistance",
+        "Camera + parking sensors"
+      ],
+      "options": [
+        "Starlight roof",
+        "Black Badge",
+        "Bespoke",
+        "Special orders"
+      ],
       "packages": [],
       "media": [],
       "market": {
@@ -1575,7 +1595,7 @@
         "slug": "performance"
       },
       "model_year": 2026,
-      "body_type": "Sedan",
+      "body_type": "Performance Sports Sedan",
       "fuel_type": "Electric",
       "transmission": "single-speed",
       "drivetrain": "AWD",
@@ -1606,11 +1626,27 @@
         "consumption_kwh_100km": null,
         "co2_g_km": null,
         "battery_kwh": null,
-        "range_km": 418,
+        "range_km": 497,
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
+      "features": [
+        "Dual motors",
+        "AWD",
+        "Single-speed",
+        "Li-ion",
+        "EPA ~309 mi",
+        "AC + DC ~250kW (supported)",
+        "15.4\" central (reference)",
+        "Rear display (equipped)",
+        "Sport seats",
+        "Performance suspension",
+        "Enhanced brakes",
+        "OTA",
+        "360 cameras",
+        "Audio",
+        "Glass roof"
+      ],
       "options": [],
       "packages": [],
       "media": [],
