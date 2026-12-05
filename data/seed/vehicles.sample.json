@@ -2,24 +2,35 @@
   {
     "schema_version": "1.0",
     "vehicle": {
-      "vehicle_id": "bmw-m5-g90-2026-base",
-      "brand": { "name": "BMW", "slug": "bmw" },
-      "model": { "name": "M5", "slug": "m5" },
-      "generation": { "name": "G90", "year_from": 2025 },
-      "trim": { "name": "M5", "slug": "m5-base" },
+      "vehicle_id": "bmw-m5-g90-2026",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "M5",
+        "slug": "m5"
+      },
+      "generation": {
+        "name": "G90",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "M5",
+        "slug": "m5"
+      },
       "model_year": 2026,
       "body_type": "Sedan",
       "fuel_type": "Plug-in Hybrid",
-      "transmission": "Automatic",
+      "transmission": "8-speed M Steptronic",
       "drivetrain": "AWD",
       "engine": {
         "description": "4.4L V8 Twin-Turbo + Electric Motor",
-        "code": "S68",
         "displacement_cc": 4395
       },
       "performance": {
-        "power_hp": 727,
-        "power_kw": 535,
+        "power_hp": 717,
+        "power_kw": null,
         "torque_nm": 1000,
         "acceleration_0_100_s": 3.5,
         "top_speed_kph": 305
@@ -27,271 +38,2591 @@
       "dimensions": {
         "length_mm": 5096,
         "width_mm": 1970,
-        "height_mm": 1516,
-        "wheelbase_mm": 3006,
+        "height_mm": 1510,
+        "wheelbase_mm": 3005,
         "weight_kg": 2435
       },
-      "capacity": { "seats": 5, "doors": 4, "cargo_l": 466 },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": 60
+      },
       "efficiency": {
-        "consumption_l_100km": 1.6,
-        "consumption_kwh_100km": 25.0,
-        "co2_g_km": 37,
-        "battery_kwh": 18.6,
-        "range_km": 69,
-        "charging_time_min": 180
-      },
-      "colors": [
-        { "name": "Isle of Man Green", "code": "C4E", "type": "Exterior" },
-        { "name": "Black Merino", "code": null, "type": "Interior" }
-      ],
-      "features": [
-        "M xDrive",
-        "Adaptive M Suspension",
-        "Bowers & Wilkins Surround Sound",
-        "Head-Up Display",
-        "Driving Assistant Professional"
-      ],
-      "options": ["M Carbon Ceramic Brakes", "Panoramic Roof"],
-      "packages": ["M Driver's Package"],
-      "media": [
-        {
-          "type": "image",
-          "angle": "front-three-quarter",
-          "file": "/media/vehicles/bmw-m5-g90-2026/front-three-quarter-01.jpg",
-          "alt": "BMW M5 G90 2026, نمای جلو-سه‌رخ",
-          "credit": "BMW Press",
-          "license": "Press — pending commercial verification",
-          "license_expires_at": null,
-          "source_url": "https://example.com/bmw-m5"
-        },
-        {
-          "type": "image",
-          "angle": "rear-three-quarter",
-          "file": "/media/vehicles/bmw-m5-g90-2026/rear-three-quarter-01.jpg",
-          "alt": "BMW M5 G90 2026, نمای عقب-سه‌رخ",
-          "credit": "BMW Press",
-          "license": "Press — pending commercial verification",
-          "license_expires_at": null,
-          "source_url": "https://example.com/bmw-m5"
-        },
-        {
-          "type": "image",
-          "angle": "interior",
-          "file": "/media/vehicles/bmw-m5-g90-2026/interior-01.jpg",
-          "alt": "BMW M5 G90 2026, کابین",
-          "credit": "BMW Press",
-          "license": "Press — pending commercial verification",
-          "license_expires_at": null,
-          "source_url": "https://example.com/bmw-m5"
-        }
-      ],
-      "market": {
-        "country": "AE",
-        "display_currency": "AED",
-        "settlement_currency": "AED",
-        "base_price": 615000,
-        "final_price": 639000,
-        "estimated_costs": [
-          {
-            "type": "Registration",
-            "amount": 1200,
-            "currency": "AED",
-            "is_estimated": true,
-            "source": "RTA estimate",
-            "updated_at": "2026-12-01T00:00:00Z"
-          }
-        ],
-        "price_source": "SAMPLE — replace with dealer quote",
-        "price_updated_at": "2026-12-01T00:00:00Z"
-      },
-      "availability": {
-        "status": "OnRequest",
-        "delivery_estimate": "8–12 weeks",
-        "vin": null,
-        "location": "Dubai"
-      },
-      "warranty": "5 years / 100,000 km",
-      "provenance": {
-        "source_name": "SAMPLE DATA",
-        "source_url": "https://example.com/bmw-m5",
-        "verification_status": "Pending",
-        "verified_at": null,
-        "last_updated": "2026-12-05T00:00:00Z",
-        "notes": "Placeholder values for scaffold; replace with verified dealer data."
-      }
-    }
-  },
-  {
-    "schema_version": "1.0",
-    "vehicle": {
-      "vehicle_id": "audi-rs6-c8-2026-avant",
-      "brand": { "name": "Audi", "slug": "audi" },
-      "model": { "name": "RS6", "slug": "rs6" },
-      "generation": { "name": "C8", "year_from": 2019 },
-      "trim": { "name": "Avant", "slug": "avant" },
-      "model_year": 2026,
-      "body_type": "Wagon",
-      "fuel_type": "Petrol",
-      "transmission": "Automatic",
-      "drivetrain": "AWD",
-      "engine": {
-        "description": "4.0L V8 Twin-Turbo",
-        "code": "DJPB",
-        "displacement_cc": 3996
-      },
-      "performance": {
-        "power_hp": 630,
-        "power_kw": 463,
-        "torque_nm": 850,
-        "acceleration_0_100_s": 3.4,
-        "top_speed_kph": 305
-      },
-      "dimensions": {
-        "length_mm": 4995,
-        "width_mm": 1951,
-        "height_mm": 1487,
-        "wheelbase_mm": 2925,
-        "weight_kg": 2075
-      },
-      "capacity": { "seats": 5, "doors": 5, "cargo_l": 565 },
-      "efficiency": {
-        "consumption_l_100km": 11.5,
+        "consumption_l_100km": null,
         "consumption_kwh_100km": null,
-        "co2_g_km": 263,
-        "battery_kwh": null,
+        "co2_g_km": null,
+        "battery_kwh": 18.6,
         "range_km": null,
         "charging_time_min": null
       },
-      "colors": [
-        { "name": "Nardo Grey", "code": "LY7C", "type": "Exterior" },
-        { "name": "Black Valcona", "code": null, "type": "Interior" }
-      ],
-      "features": ["quattro", "Adaptive Air Suspension", "Matrix LED", "Bang & Olufsen"],
-      "options": ["Dynamic Package Plus"],
+      "colors": [],
+      "features": [],
+      "options": [],
       "packages": [],
-      "media": [
-        {
-          "type": "image",
-          "angle": "front-three-quarter",
-          "file": "/media/vehicles/audi-rs6-c8-2026/front-three-quarter-01.jpg",
-          "alt": "Audi RS6 Avant C8 2026, نمای جلو-سه‌رخ",
-          "credit": "Audi Media",
-          "license": "Press — pending commercial verification",
-          "license_expires_at": null,
-          "source_url": "https://example.com/audi-rs6"
-        }
-      ],
+      "media": [],
       "market": {
-        "country": "AE",
-        "display_currency": "AED",
-        "settlement_currency": "AED",
-        "base_price": 520000,
-        "final_price": 545000,
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 123300,
+        "final_price": null,
         "estimated_costs": [],
-        "price_source": "SAMPLE — replace with dealer quote",
-        "price_updated_at": "2026-12-01T00:00:00Z"
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 2025 $119,500 / 2026 $123,300 reference",
+        "price_updated_at": null
       },
       "availability": {
-        "status": "Available",
-        "delivery_estimate": "2–4 weeks",
+        "status": "OnRequest",
+        "delivery_estimate": null,
         "vin": null,
-        "location": "Abu Dhabi"
+        "location": null
       },
-      "warranty": "5 years / 100,000 km",
+      "warranty": null,
       "provenance": {
-        "source_name": "SAMPLE DATA",
-        "source_url": "https://example.com/audi-rs6",
-        "verification_status": "Pending",
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
         "verified_at": null,
-        "last_updated": "2026-12-05T00:00:00Z",
-        "notes": "Placeholder values for scaffold; replace with verified dealer data."
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 2025 $119,500 / 2026 $123,300 reference"
       }
     }
   },
   {
     "schema_version": "1.0",
     "vehicle": {
-      "vehicle_id": "porsche-911-992-2026-carrera",
-      "brand": { "name": "Porsche", "slug": "porsche" },
-      "model": { "name": "911", "slug": "911" },
-      "generation": { "name": "992", "year_from": 2019 },
-      "trim": { "name": "Carrera", "slug": "carrera" },
+      "vehicle_id": "bmw-m4-competition-2026",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "M4",
+        "slug": "m4"
+      },
+      "generation": {
+        "name": "F82 G82",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Competition",
+        "slug": "competition"
+      },
       "model_year": 2026,
       "body_type": "Coupe",
       "fuel_type": "Petrol",
-      "transmission": "Automatic",
-      "drivetrain": "RWD",
+      "transmission": "8-speed M Steptronic",
+      "drivetrain": "RWD/AWD",
       "engine": {
-        "description": "3.0L Flat-6 Twin-Turbo",
-        "code": "9A2",
-        "displacement_cc": 2981
+        "description": "3.0L TwinPower Turbo inline-6",
+        "displacement_cc": 3000
       },
       "performance": {
-        "power_hp": 394,
-        "power_kw": 290,
-        "torque_nm": 450,
-        "acceleration_0_100_s": 4.1,
-        "top_speed_kph": 294
+        "power_hp": 503,
+        "power_kw": null,
+        "torque_nm": 650,
+        "acceleration_0_100_s": 3.5,
+        "top_speed_kph": 290
       },
       "dimensions": {
-        "length_mm": 4519,
-        "width_mm": 1852,
-        "height_mm": 1300,
-        "wheelbase_mm": 2450,
-        "weight_kg": 1505
+        "length_mm": 4794,
+        "width_mm": 1887,
+        "height_mm": 1393,
+        "wheelbase_mm": 2857,
+        "weight_kg": null
       },
-      "capacity": { "seats": 4, "doors": 2, "cargo_l": 132 },
+      "capacity": {
+        "seats": 4,
+        "doors": 2,
+        "cargo_l": 440
+      },
       "efficiency": {
-        "consumption_l_100km": 9.1,
+        "consumption_l_100km": null,
         "consumption_kwh_100km": null,
-        "co2_g_km": 208,
+        "co2_g_km": null,
         "battery_kwh": null,
         "range_km": null,
         "charging_time_min": null
       },
-      "colors": [
-        { "name": "Guards Red", "code": "84A", "type": "Exterior" },
-        { "name": "Black Leather", "code": null, "type": "Interior" }
-      ],
-      "features": ["PASM", "Sport Chrono", "BOSE Surround Sound"],
-      "options": ["Sport Exhaust System"],
+      "colors": [],
+      "features": [],
+      "options": [],
       "packages": [],
-      "media": [
-        {
-          "type": "image",
-          "angle": "front-three-quarter",
-          "file": "/media/vehicles/porsche-911-992-2026/front-three-quarter-01.jpg",
-          "alt": "Porsche 911 Carrera 992 2026, نمای جلو-سه‌رخ",
-          "credit": "Porsche Newsroom",
-          "license": "Press — pending commercial verification",
-          "license_expires_at": null,
-          "source_url": "https://example.com/porsche-911"
-        }
-      ],
+      "media": [],
       "market": {
-        "country": "AE",
-        "display_currency": "AED",
-        "settlement_currency": "AED",
-        "base_price": 489000,
-        "final_price": 512000,
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 91700,
+        "final_price": null,
         "estimated_costs": [],
-        "price_source": "SAMPLE — replace with dealer quote",
-        "price_updated_at": "2026-12-01T00:00:00Z"
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); RWD $86,600 / xDrive $91,700 reference",
+        "price_updated_at": null
       },
       "availability": {
         "status": "OnRequest",
-        "delivery_estimate": "12–16 weeks",
+        "delivery_estimate": null,
         "vin": null,
-        "location": "Dubai"
+        "location": null
       },
-      "warranty": "2 years unlimited km",
+      "warranty": null,
       "provenance": {
-        "source_name": "SAMPLE DATA",
-        "source_url": "https://example.com/porsche-911",
-        "verification_status": "Pending",
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
         "verified_at": null,
-        "last_updated": "2026-12-05T00:00:00Z",
-        "notes": "Placeholder values for scaffold; replace with verified dealer data."
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | RWD $86,600 / xDrive $91,700 reference"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "bmw-m3-competition-2026",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "M3",
+        "slug": "m3"
+      },
+      "generation": {
+        "name": "G80",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Competition",
+        "slug": "competition"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed M Steptronic",
+      "drivetrain": "RWD/AWD",
+      "engine": {
+        "description": "3.0L TwinPower Turbo inline-6",
+        "displacement_cc": 3000
+      },
+      "performance": {
+        "power_hp": 503,
+        "power_kw": null,
+        "torque_nm": 650,
+        "acceleration_0_100_s": 3.8,
+        "top_speed_kph": 290
+      },
+      "dimensions": {
+        "length_mm": 4794,
+        "width_mm": 1903,
+        "height_mm": 1437,
+        "wheelbase_mm": 2857,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": 480
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 90000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); RWD $83,000-$86,000 / xDrive $88,000-$90,000 estimated",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | RWD $83,000-$86,000 / xDrive $88,000-$90,000 estimated"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "bmw-x5-m-competition-2026",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "X5 M",
+        "slug": "x5-m"
+      },
+      "generation": {
+        "name": "G05",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "M Competition",
+        "slug": "m-competition"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed M Steptronic",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "4.4L V8 Twin-Turbo",
+        "displacement_cc": 4395
+      },
+      "performance": {
+        "power_hp": 617,
+        "power_kw": null,
+        "torque_nm": 750,
+        "acceleration_0_100_s": 3.7,
+        "top_speed_kph": 285
+      },
+      "dimensions": {
+        "length_mm": 4950,
+        "width_mm": 2015,
+        "height_mm": 1760,
+        "wheelbase_mm": 2972,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": 650
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 135000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $130,000-$135,000 estimated",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $130,000-$135,000 estimated"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "bmw-xm-label-2026",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "XM",
+        "slug": "xm"
+      },
+      "generation": {
+        "name": "XM",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Label",
+        "slug": "label"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Plug-in Hybrid",
+      "transmission": "8-speed M Steptronic",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "4.4L V8 Twin-Turbo + Electric Motor",
+        "displacement_cc": 4395
+      },
+      "performance": {
+        "power_hp": 738,
+        "power_kw": null,
+        "torque_nm": 1000,
+        "acceleration_0_100_s": 3.6,
+        "top_speed_kph": 290
+      },
+      "dimensions": {
+        "length_mm": 5110,
+        "width_mm": 2005,
+        "height_mm": 1755,
+        "wheelbase_mm": 3105,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 159600,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $159,600 reference",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $159,600 reference"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "bmw-x7-2026",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "X7",
+        "slug": "x7"
+      },
+      "generation": {
+        "name": "G07",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "xDrive40i / M60i",
+        "slug": "xdrive40i"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed automatic",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "3.0L inline-6 turbo / 4.4L V8 Twin-Turbo"
+      },
+      "performance": {
+        "power_hp": 523,
+        "power_kw": null,
+        "torque_nm": 750,
+        "acceleration_0_100_s": 4.5,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 5180,
+        "width_mm": 2000,
+        "height_mm": 1835,
+        "wheelbase_mm": 3105,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 7,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 120000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); xDrive40i $87,000-$90,000 / M60i $115,000-$120,000",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | xDrive40i $87,000-$90,000 / M60i $115,000-$120,000"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "mercedes-amg-g-63-2026",
+      "brand": {
+        "name": "Mercedes-Benz",
+        "slug": "mercedes-benz"
+      },
+      "model": {
+        "name": "AMG G 63",
+        "slug": "amg-g-63"
+      },
+      "generation": {
+        "name": "G466",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "G 63",
+        "slug": "g-63"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "9-speed AMG SPEEDSHIFT",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "4.0L V8 Twin-Turbo + 48V",
+        "displacement_cc": 4000
+      },
+      "performance": {
+        "power_hp": 577,
+        "power_kw": null,
+        "torque_nm": 850,
+        "acceleration_0_100_s": 4.2,
+        "top_speed_kph": 220
+      },
+      "dimensions": {
+        "length_mm": 4873,
+        "width_mm": 1984,
+        "height_mm": 1966,
+        "wheelbase_mm": 2890,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": 100
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 198750,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $198,750 reference",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $198,750 reference"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "mercedes-amg-gt-63-coupe-2026",
+      "brand": {
+        "name": "Mercedes-Benz",
+        "slug": "mercedes-benz"
+      },
+      "model": {
+        "name": "AMG GT 63 Coupe",
+        "slug": "amg-gt-63-coupe"
+      },
+      "generation": {
+        "name": "C294",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "GT 63",
+        "slug": "gt-63"
+      },
+      "model_year": 2026,
+      "body_type": "Coupe",
+      "fuel_type": "Petrol",
+      "transmission": "9-speed AMG SPEEDSHIFT MCT",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "4.0L V8 Twin-Turbo",
+        "displacement_cc": 4000
+      },
+      "performance": {
+        "power_hp": 577,
+        "power_kw": null,
+        "torque_nm": 800,
+        "acceleration_0_100_s": 3.1,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 4728,
+        "width_mm": 1984,
+        "height_mm": 1354,
+        "wheelbase_mm": 2700,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 2,
+        "doors": 2,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 181350,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $181,350 reference; not 4-door",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $181,350 reference; not 4-door"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "mercedes-s-class-2026",
+      "brand": {
+        "name": "Mercedes-Benz",
+        "slug": "mercedes-benz"
+      },
+      "model": {
+        "name": "S-Class",
+        "slug": "s-class"
+      },
+      "generation": {
+        "name": "W223",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "S 500 / S 580",
+        "slug": "s-500"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Petrol",
+      "transmission": "9G-TRONIC",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "3.0L inline-6 turbo + 48V / 4.0L V8 Twin-Turbo + 48V"
+      },
+      "performance": {
+        "power_hp": 496,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": 4.5,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 5180,
+        "width_mm": 1954,
+        "height_mm": 1503,
+        "wheelbase_mm": 3106,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": 550
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 130700,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); S 500 $119,550 / S 580 $130,700 reference",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | S 500 $119,550 / S 580 $130,700 reference"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "mercedes-maybach-gls-600-2026",
+      "brand": {
+        "name": "Mercedes-Benz",
+        "slug": "mercedes-benz"
+      },
+      "model": {
+        "name": "Maybach GLS 600",
+        "slug": "maybach-gls-600"
+      },
+      "generation": {
+        "name": "X167",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "GLS 600",
+        "slug": "gls-600"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "9G-TRONIC",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "4.0L V8 Twin-Turbo + 48V",
+        "displacement_cc": 4000
+      },
+      "performance": {
+        "power_hp": 550,
+        "power_kw": null,
+        "torque_nm": 770,
+        "acceleration_0_100_s": 4.6,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 5200,
+        "width_mm": 2030,
+        "height_mm": 1840,
+        "wheelbase_mm": 3135,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 180000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $180,000 reference",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $180,000 reference"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "rolls-royce-cullinan-2026",
+      "brand": {
+        "name": "Rolls-Royce",
+        "slug": "rolls-royce"
+      },
+      "model": {
+        "name": "Cullinan",
+        "slug": "cullinan"
+      },
+      "generation": {
+        "name": "Cullinan",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Cullinan",
+        "slug": "cullinan"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed automatic",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "6.75L V12 Twin-Turbo",
+        "displacement_cc": 6750
+      },
+      "performance": {
+        "power_hp": 563,
+        "power_kw": null,
+        "torque_nm": 850,
+        "acceleration_0_100_s": 5.2,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 5341,
+        "width_mm": 2000,
+        "height_mm": 1835,
+        "wheelbase_mm": 3295,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 420000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $420,000 reference; customs above $500,000",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $420,000 reference; customs above $500,000"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "rolls-royce-spectre-2026",
+      "brand": {
+        "name": "Rolls-Royce",
+        "slug": "rolls-royce"
+      },
+      "model": {
+        "name": "Spectre",
+        "slug": "spectre"
+      },
+      "generation": {
+        "name": "Spectre",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Spectre",
+        "slug": "spectre"
+      },
+      "model_year": 2026,
+      "body_type": "Coupe",
+      "fuel_type": "Electric",
+      "transmission": "single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Dual electric motors"
+      },
+      "performance": {
+        "power_hp": 577,
+        "power_kw": null,
+        "torque_nm": 900,
+        "acceleration_0_100_s": 4.5,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 5453,
+        "width_mm": 2080,
+        "height_mm": 1560,
+        "wheelbase_mm": 3210,
+        "weight_kg": 102
+      },
+      "capacity": {
+        "seats": null,
+        "doors": 4,
+        "cargo_l": 2
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": null,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 450000",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 450000"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "rolls-royce-ghost-series-ii-2026",
+      "brand": {
+        "name": "Rolls-Royce",
+        "slug": "rolls-royce"
+      },
+      "model": {
+        "name": "Ghost Series II",
+        "slug": "ghost-series-ii"
+      },
+      "generation": {
+        "name": "Ghost",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Ghost",
+        "slug": "ghost"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed automatic",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "6.75L V12 Twin-Turbo",
+        "displacement_cc": 6750
+      },
+      "performance": {
+        "power_hp": 563,
+        "power_kw": null,
+        "torque_nm": 850,
+        "acceleration_0_100_s": 4.8,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 5545,
+        "width_mm": 2000,
+        "height_mm": 1570,
+        "wheelbase_mm": 3295,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 400000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $350,000-$400,000 estimated; Black Badge higher",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $350,000-$400,000 estimated; Black Badge higher"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "tesla-model-s-plaid-2026",
+      "brand": {
+        "name": "Tesla",
+        "slug": "tesla"
+      },
+      "model": {
+        "name": "Model S",
+        "slug": "model-s"
+      },
+      "generation": {
+        "name": "Model S",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Plaid",
+        "slug": "plaid"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Electric",
+      "transmission": "single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Triple electric motors"
+      },
+      "performance": {
+        "power_hp": 1020,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": 1.99,
+        "top_speed_kph": 200
+      },
+      "dimensions": {
+        "length_mm": 5021,
+        "width_mm": 1987,
+        "height_mm": 1431,
+        "wheelbase_mm": 2960,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": 508,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 109990,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $109,990 historical Plaid reference",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $109,990 historical Plaid reference"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "tesla-model-3-performance-2026",
+      "brand": {
+        "name": "Tesla",
+        "slug": "tesla"
+      },
+      "model": {
+        "name": "Model 3",
+        "slug": "model-3"
+      },
+      "generation": {
+        "name": "Model 3",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Performance",
+        "slug": "performance"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Electric",
+      "transmission": "single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Dual electric motors"
+      },
+      "performance": {
+        "power_hp": null,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": 2.9,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 4721,
+        "width_mm": 1930,
+        "height_mm": 1430,
+        "wheelbase_mm": 2875,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": 418,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 57000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $56,000-$57,000 reference",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $56,000-$57,000 reference"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "tesla-model-y-juniper-2026",
+      "brand": {
+        "name": "Tesla",
+        "slug": "tesla"
+      },
+      "model": {
+        "name": "Model Y",
+        "slug": "model-y"
+      },
+      "generation": {
+        "name": "Juniper",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Long Range / Performance",
+        "slug": "long-range"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Electric",
+      "transmission": "single-speed",
+      "drivetrain": "RWD/AWD",
+      "engine": {
+        "description": "Single/dual electric motors"
+      },
+      "performance": {
+        "power_hp": null,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 4790,
+        "width_mm": 1982,
+        "height_mm": 1624,
+        "wheelbase_mm": 2890,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 57990,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "porsche-911-gt3-rs-2026",
+      "brand": {
+        "name": "Porsche",
+        "slug": "porsche"
+      },
+      "model": {
+        "name": "911 GT3 RS",
+        "slug": "911-gt3-rs"
+      },
+      "generation": {
+        "name": "992",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "GT3 RS",
+        "slug": "gt3-rs"
+      },
+      "model_year": 2026,
+      "body_type": "Coupe",
+      "fuel_type": "Petrol",
+      "transmission": "7-speed PDK",
+      "drivetrain": "RWD",
+      "engine": {
+        "description": "4.0L flat-6 naturally aspirated",
+        "displacement_cc": 4000
+      },
+      "performance": {
+        "power_hp": 518,
+        "power_kw": null,
+        "torque_nm": 465,
+        "acceleration_0_100_s": 3.2,
+        "top_speed_kph": 296
+      },
+      "dimensions": {
+        "length_mm": 4572,
+        "width_mm": 1900,
+        "height_mm": 1322,
+        "wheelbase_mm": 2457,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 2,
+        "doors": 2,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 250000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $241,000-$250,000 reference",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $241,000-$250,000 reference"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "porsche-911-turbo-s-2026",
+      "brand": {
+        "name": "Porsche",
+        "slug": "porsche"
+      },
+      "model": {
+        "name": "911 Turbo S",
+        "slug": "911-turbo-s"
+      },
+      "generation": {
+        "name": "992",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Turbo S",
+        "slug": "turbo-s"
+      },
+      "model_year": 2026,
+      "body_type": "Coupe",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed PDK",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "flat-6 turbocharged"
+      },
+      "performance": {
+        "power_hp": 701,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": 2.5,
+        "top_speed_kph": 322
+      },
+      "dimensions": {
+        "length_mm": 4550,
+        "width_mm": 1900,
+        "height_mm": 1300,
+        "wheelbase_mm": 2450,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 4,
+        "doors": 2,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 270000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $270,000 reference 2027 model",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $270,000 reference 2027 model"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "porsche-cayenne-turbo-gt-2026",
+      "brand": {
+        "name": "Porsche",
+        "slug": "porsche"
+      },
+      "model": {
+        "name": "Cayenne Turbo GT",
+        "slug": "cayenne-turbo-gt"
+      },
+      "generation": {
+        "name": "Cayenne",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Turbo GT",
+        "slug": "turbo-gt"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed Tiptronic S",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "4.0L V8 Twin-Turbo",
+        "displacement_cc": 4000
+      },
+      "performance": {
+        "power_hp": 650,
+        "power_kw": null,
+        "torque_nm": 850,
+        "acceleration_0_100_s": 3.1,
+        "top_speed_kph": 190
+      },
+      "dimensions": {
+        "length_mm": 4940,
+        "width_mm": 1995,
+        "height_mm": 1636,
+        "wheelbase_mm": 2895,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 214800,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $214,800 MSRP; equipped >$230,000",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $214,800 MSRP; equipped >$230,000"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "maserati-mc20-cielo-2026",
+      "brand": {
+        "name": "Maserati",
+        "slug": "maserati"
+      },
+      "model": {
+        "name": "MC20 Cielo",
+        "slug": "mc20-cielo"
+      },
+      "generation": {
+        "name": "MC20",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Cielo",
+        "slug": "cielo"
+      },
+      "model_year": 2026,
+      "body_type": "Convertible",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed dual-clutch",
+      "drivetrain": "RWD",
+      "engine": {
+        "description": "3.0L V6 Nettuno Twin-Turbo",
+        "displacement_cc": 2992
+      },
+      "performance": {
+        "power_hp": 621,
+        "power_kw": null,
+        "torque_nm": 730,
+        "acceleration_0_100_s": 2.9,
+        "top_speed_kph": 320
+      },
+      "dimensions": {
+        "length_mm": 4669,
+        "width_mm": 1966,
+        "height_mm": 1224,
+        "wheelbase_mm": 2700,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 2,
+        "doors": 2,
+        "cargo_l": 100
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 270000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $250,000-$270,000 estimated",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $250,000-$270,000 estimated"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "maserati-granturismo-trofeo-2026",
+      "brand": {
+        "name": "Maserati",
+        "slug": "maserati"
+      },
+      "model": {
+        "name": "GranTurismo Trofeo",
+        "slug": "granturismo-trofeo"
+      },
+      "generation": {
+        "name": "GranTurismo",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Trofeo",
+        "slug": "trofeo"
+      },
+      "model_year": 2026,
+      "body_type": "Coupe",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed ZF",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "3.0L V6 Nettuno Twin-Turbo",
+        "displacement_cc": 2992
+      },
+      "performance": {
+        "power_hp": 542,
+        "power_kw": null,
+        "torque_nm": 650,
+        "acceleration_0_100_s": 3.5,
+        "top_speed_kph": 320
+      },
+      "dimensions": {
+        "length_mm": 4959,
+        "width_mm": 1957,
+        "height_mm": 1353,
+        "wheelbase_mm": 2929,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 4,
+        "doors": 2,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 185000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $185,000 reference 2026",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $185,000 reference 2026"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "jaguar-f-pace-svr-2026",
+      "brand": {
+        "name": "Jaguar",
+        "slug": "jaguar"
+      },
+      "model": {
+        "name": "F-PACE SVR",
+        "slug": "f-pace-svr"
+      },
+      "generation": {
+        "name": "F-PACE",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "SVR / 575 Edition",
+        "slug": "svr"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed automatic",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "5.0L V8 supercharged",
+        "displacement_cc": 5000
+      },
+      "performance": {
+        "power_hp": 575,
+        "power_kw": null,
+        "torque_nm": 700,
+        "acceleration_0_100_s": 3.8,
+        "top_speed_kph": 178
+      },
+      "dimensions": {
+        "length_mm": 4747,
+        "width_mm": 1936,
+        "height_mm": 1664,
+        "wheelbase_mm": 2874,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 96000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $92,000-$96,000 historical final SVR; check current availability",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $92,000-$96,000 historical final SVR; check current availability"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "jaguar-type-00-concept-2026",
+      "brand": {
+        "name": "Jaguar",
+        "slug": "jaguar"
+      },
+      "model": {
+        "name": "Type 00",
+        "slug": "type-00"
+      },
+      "generation": {
+        "name": "Type 00",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Concept",
+        "slug": "concept"
+      },
+      "model_year": 2026,
+      "body_type": "Coupe",
+      "fuel_type": "Electric",
+      "transmission": "not production",
+      "drivetrain": "not production",
+      "engine": {
+        "description": "Electric concept"
+      },
+      "performance": {
+        "power_hp": null,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": null,
+        "width_mm": null,
+        "height_mm": null,
+        "wheelbase_mm": null,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": null,
+        "doors": null,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": null,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only);",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "hyundai-ioniq-5-n-2026",
+      "brand": {
+        "name": "Hyundai",
+        "slug": "hyundai"
+      },
+      "model": {
+        "name": "IONIQ 5 N",
+        "slug": "ioniq-5-n"
+      },
+      "generation": {
+        "name": "IONIQ 5 N",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "N",
+        "slug": "n"
+      },
+      "model_year": 2026,
+      "body_type": "Crossover",
+      "fuel_type": "Electric",
+      "transmission": "single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Dual permanent-magnet synchronous"
+      },
+      "performance": {
+        "power_hp": 641,
+        "power_kw": null,
+        "torque_nm": 770,
+        "acceleration_0_100_s": 3.25,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 4715,
+        "width_mm": 1940,
+        "height_mm": 1585,
+        "wheelbase_mm": 3000,
+        "weight_kg": 84
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": 221,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 59900,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $59,900 MSRP 2026; N Grin Boost ~641 hp",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $59,900 MSRP 2026; N Grin Boost ~641 hp"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "hyundai-palisade-2026",
+      "brand": {
+        "name": "Hyundai",
+        "slug": "hyundai"
+      },
+      "model": {
+        "name": "Palisade",
+        "slug": "palisade"
+      },
+      "generation": {
+        "name": "Palisade",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Palisade",
+        "slug": "palisade"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol / Hybrid",
+      "transmission": "8-speed automatic",
+      "drivetrain": "FWD/AWD",
+      "engine": {
+        "description": "3.5L V6 / 2.5L turbo-4 + electric"
+      },
+      "performance": {
+        "power_hp": 329,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 5060,
+        "width_mm": 1980,
+        "height_mm": null,
+        "wheelbase_mm": 2970,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 8,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 56780,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); Petrol $39,435-$54,560 / Hybrid $44,160-$56,780 reference",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | Petrol $39,435-$54,560 / Hybrid $44,160-$56,780 reference"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "byd-yangwang-u8-2026",
+      "brand": {
+        "name": "BYD",
+        "slug": "byd"
+      },
+      "model": {
+        "name": "Yangwang U8",
+        "slug": "yangwang-u8"
+      },
+      "generation": {
+        "name": "U8",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "U8",
+        "slug": "u8"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "EREV",
+      "transmission": "single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "2.0L turbo range-extender + 4 electric motors",
+        "displacement_cc": 2000
+      },
+      "performance": {
+        "power_hp": 1197,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": 3.6,
+        "top_speed_kph": 200
+      },
+      "dimensions": {
+        "length_mm": 5319,
+        "width_mm": 2050,
+        "height_mm": 1930,
+        "wheelbase_mm": 3050,
+        "weight_kg": 56.6
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": 1205,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 155000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); ~1,008,000 CNY ~ $140,000-$155,000 converted; not US/EU MSRP",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | ~1,008,000 CNY ~ $140,000-$155,000 converted; not US/EU MSRP"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "denza-n9-2026",
+      "brand": {
+        "name": "Denza",
+        "slug": "denza"
+      },
+      "model": {
+        "name": "N9",
+        "slug": "n9"
+      },
+      "generation": {
+        "name": "N9",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "N9",
+        "slug": "n9"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Plug-in Hybrid",
+      "transmission": "single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "2.0L turbo + electric motors",
+        "displacement_cc": 2000
+      },
+      "performance": {
+        "power_hp": null,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 5258,
+        "width_mm": 2030,
+        "height_mm": 1830,
+        "wheelbase_mm": 3125,
+        "weight_kg": 75.3
+      },
+      "capacity": {
+        "seats": 6,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 62000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 389,800 CNY ~ $57,000-$62,000 converted; China market",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 389,800 CNY ~ $57,000-$62,000 converted; China market"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "xiaomi-su7-ultra-2026",
+      "brand": {
+        "name": "Xiaomi",
+        "slug": "xiaomi"
+      },
+      "model": {
+        "name": "SU7 Ultra",
+        "slug": "su7-ultra"
+      },
+      "generation": {
+        "name": "SU7",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "Ultra",
+        "slug": "ultra"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Electric",
+      "transmission": "single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Triple electric motors"
+      },
+      "performance": {
+        "power_hp": 1527,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": 1.98,
+        "top_speed_kph": 350
+      },
+      "dimensions": {
+        "length_mm": 5115,
+        "width_mm": 1970,
+        "height_mm": 1465,
+        "wheelbase_mm": 3000,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 76000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 529,900 CNY ~ $73,000-$76,000 converted; China market",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 529,900 CNY ~ $73,000-$76,000 converted; China market"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "zeekr-001-fr-2026",
+      "brand": {
+        "name": "Zeekr",
+        "slug": "zeekr"
+      },
+      "model": {
+        "name": "001 FR",
+        "slug": "001-fr"
+      },
+      "generation": {
+        "name": "001",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "FR",
+        "slug": "fr"
+      },
+      "model_year": 2026,
+      "body_type": "Shooting Brake",
+      "fuel_type": "Electric",
+      "transmission": "single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Quad electric motors"
+      },
+      "performance": {
+        "power_hp": 1265,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": 2.07,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 4955,
+        "width_mm": 1999,
+        "height_mm": 1545,
+        "wheelbase_mm": 2999,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 110000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 769,000 CNY ~ $105,000-$110,000 converted; China market",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 769,000 CNY ~ $105,000-$110,000 converted; China market"
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "nio-et9-2026",
+      "brand": {
+        "name": "NIO",
+        "slug": "nio"
+      },
+      "model": {
+        "name": "ET9",
+        "slug": "et9"
+      },
+      "generation": {
+        "name": "ET9",
+        "year_from": 2026
+      },
+      "trim": {
+        "name": "ET9",
+        "slug": "et9"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Electric",
+      "transmission": "single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Dual electric motors"
+      },
+      "performance": {
+        "power_hp": 697,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 5325,
+        "width_mm": 2016,
+        "height_mm": 1620,
+        "wheelbase_mm": 3250,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 4,
+        "doors": 4,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 112000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 788,000 CNY ~ $108,000-$112,000 converted; 900V; battery swap",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+        "source_url": null,
+        "verification_status": "Unverified",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 788,000 CNY ~ $108,000-$112,000 converted; 900V; battery swap"
       }
     }
   }

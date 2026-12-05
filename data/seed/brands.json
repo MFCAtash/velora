@@ -4,34 +4,90 @@
     "slug": "bmw",
     "status": "Published",
     "logoUrl": "/media/brands/bmw.svg",
-    "translations": [{ "languageCode": "fa", "name": "بی‌ام‌و" }]
+    "translations": []
+  },
+  {
+    "name": "BYD",
+    "slug": "byd",
+    "status": "Published",
+    "logoUrl": "/media/brands/byd.svg",
+    "translations": []
+  },
+  {
+    "name": "Denza",
+    "slug": "denza",
+    "status": "Published",
+    "logoUrl": "/media/brands/denza.svg",
+    "translations": []
+  },
+  {
+    "name": "Hyundai",
+    "slug": "hyundai",
+    "status": "Published",
+    "logoUrl": "/media/brands/hyundai.svg",
+    "translations": []
+  },
+  {
+    "name": "Jaguar",
+    "slug": "jaguar",
+    "status": "Published",
+    "logoUrl": "/media/brands/jaguar.svg",
+    "translations": []
+  },
+  {
+    "name": "Maserati",
+    "slug": "maserati",
+    "status": "Published",
+    "logoUrl": "/media/brands/maserati.svg",
+    "translations": []
   },
   {
     "name": "Mercedes-Benz",
     "slug": "mercedes-benz",
     "status": "Published",
     "logoUrl": "/media/brands/mercedes-benz.svg",
-    "translations": [{ "languageCode": "fa", "name": "مرسدس-بنز" }]
+    "translations": []
   },
   {
-    "name": "Audi",
-    "slug": "audi",
+    "name": "NIO",
+    "slug": "nio",
     "status": "Published",
-    "logoUrl": "/media/brands/audi.svg",
-    "translations": [{ "languageCode": "fa", "name": "آئودی" }]
+    "logoUrl": "/media/brands/nio.svg",
+    "translations": []
   },
   {
     "name": "Porsche",
     "slug": "porsche",
     "status": "Published",
     "logoUrl": "/media/brands/porsche.svg",
-    "translations": [{ "languageCode": "fa", "name": "پورشه" }]
+    "translations": []
   },
   {
-    "name": "Toyota",
-    "slug": "toyota",
+    "name": "Rolls-Royce",
+    "slug": "rolls-royce",
     "status": "Published",
-    "logoUrl": "/media/brands/toyota.svg",
-    "translations": [{ "languageCode": "fa", "name": "تویوتا" }]
+    "logoUrl": "/media/brands/rolls-royce.svg",
+    "translations": []
+  },
+  {
+    "name": "Tesla",
+    "slug": "tesla",
+    "status": "Published",
+    "logoUrl": "/media/brands/tesla.svg",
+    "translations": []
+  },
+  {
+    "name": "Xiaomi",
+    "slug": "xiaomi",
+    "status": "Published",
+    "logoUrl": "/media/brands/xiaomi.svg",
+    "translations": []
+  },
+  {
+    "name": "Zeekr",
+    "slug": "zeekr",
+    "status": "Published",
+    "logoUrl": "/media/brands/zeekr.svg",
+    "translations": []
   }
 ]

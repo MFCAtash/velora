@@ -2,49 +2,109 @@
   "brands": [
     {
       "value": "bmw",
-      "count": 1
+      "count": 6
     },
     {
-      "value": "audi",
-      "count": 1
+      "value": "mercedes-benz",
+      "count": 4
+    },
+    {
+      "value": "rolls-royce",
+      "count": 3
+    },
+    {
+      "value": "tesla",
+      "count": 3
     },
     {
       "value": "porsche",
+      "count": 3
+    },
+    {
+      "value": "maserati",
+      "count": 2
+    },
+    {
+      "value": "jaguar",
+      "count": 2
+    },
+    {
+      "value": "hyundai",
+      "count": 2
+    },
+    {
+      "value": "byd",
+      "count": 1
+    },
+    {
+      "value": "denza",
+      "count": 1
+    },
+    {
+      "value": "xiaomi",
+      "count": 1
+    },
+    {
+      "value": "zeekr",
+      "count": 1
+    },
+    {
+      "value": "nio",
       "count": 1
     }
   ],
   "bodyTypes": [
     {
-      "value": "Sedan",
-      "count": 1
+      "value": "SUV",
+      "count": 12
     },
     {
-      "value": "Wagon",
-      "count": 1
+      "value": "Sedan",
+      "count": 8
     },
     {
       "value": "Coupe",
+      "count": 7
+    },
+    {
+      "value": "Convertible",
+      "count": 1
+    },
+    {
+      "value": "Crossover",
+      "count": 1
+    },
+    {
+      "value": "Shooting Brake",
       "count": 1
     }
   ],
   "fuelTypes": [
     {
       "value": "Petrol",
-      "count": 2
+      "count": 16
+    },
+    {
+      "value": "Electric",
+      "count": 9
     },
     {
       "value": "Plug-in Hybrid",
+      "count": 3
+    },
+    {
+      "value": "Petrol / Hybrid",
+      "count": 1
+    },
+    {
+      "value": "EREV",
       "count": 1
     }
   ],
   "availability": [
     {
       "value": "OnRequest",
-      "count": 2
-    },
-    {
-      "value": "Available",
-      "count": 1
+      "count": 30
     }
   ]
 }

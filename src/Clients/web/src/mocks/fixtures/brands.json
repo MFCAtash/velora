@@ -1,18 +1,54 @@
 [
   {
-    "id": "brd_audi",
-    "name": "Audi",
-    "slug": "audi",
-    "logoUrl": "/media/brands/audi.svg",
+    "id": "brd_bmw",
+    "name": "BMW",
+    "slug": "bmw",
+    "logoUrl": "/media/brands/bmw.svg",
     "status": "Published",
     "createdAt": "2026-12-05T00:00:00Z",
     "updatedAt": "2026-12-05T00:00:00Z"
   },
   {
-    "id": "brd_bmw",
-    "name": "BMW",
-    "slug": "bmw",
-    "logoUrl": "/media/brands/bmw.svg",
+    "id": "brd_byd",
+    "name": "BYD",
+    "slug": "byd",
+    "logoUrl": "/media/brands/byd.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_denza",
+    "name": "Denza",
+    "slug": "denza",
+    "logoUrl": "/media/brands/denza.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_hyundai",
+    "name": "Hyundai",
+    "slug": "hyundai",
+    "logoUrl": "/media/brands/hyundai.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_jaguar",
+    "name": "Jaguar",
+    "slug": "jaguar",
+    "logoUrl": "/media/brands/jaguar.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_maserati",
+    "name": "Maserati",
+    "slug": "maserati",
+    "logoUrl": "/media/brands/maserati.svg",
     "status": "Published",
     "createdAt": "2026-12-05T00:00:00Z",
     "updatedAt": "2026-12-05T00:00:00Z"
@@ -27,6 +63,15 @@
     "updatedAt": "2026-12-05T00:00:00Z"
   },
   {
+    "id": "brd_nio",
+    "name": "NIO",
+    "slug": "nio",
+    "logoUrl": "/media/brands/nio.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
     "id": "brd_porsche",
     "name": "Porsche",
     "slug": "porsche",
@@ -36,10 +81,37 @@
     "updatedAt": "2026-12-05T00:00:00Z"
   },
   {
-    "id": "brd_toyota",
-    "name": "Toyota",
-    "slug": "toyota",
-    "logoUrl": "/media/brands/toyota.svg",
+    "id": "brd_rolls-royce",
+    "name": "Rolls-Royce",
+    "slug": "rolls-royce",
+    "logoUrl": "/media/brands/rolls-royce.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_tesla",
+    "name": "Tesla",
+    "slug": "tesla",
+    "logoUrl": "/media/brands/tesla.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_xiaomi",
+    "name": "Xiaomi",
+    "slug": "xiaomi",
+    "logoUrl": "/media/brands/xiaomi.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_zeekr",
+    "name": "Zeekr",
+    "slug": "zeekr",
+    "logoUrl": "/media/brands/zeekr.svg",
     "status": "Published",
     "createdAt": "2026-12-05T00:00:00Z",
     "updatedAt": "2026-12-05T00:00:00Z"

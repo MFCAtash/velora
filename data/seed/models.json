@@ -1,23 +1,48 @@
 [
   {
     "brandSlug": "bmw",
-    "name": "M5",
-    "slug": "m5",
+    "name": "M3",
+    "slug": "m3",
     "bodyType": "Sedan",
     "generations": [
       {
-        "name": "G90",
-        "yearFrom": 2025,
+        "name": "G80",
+        "yearFrom": 2026,
         "yearTo": null,
         "trims": [
           {
-            "name": "M5",
-            "slug": "m5-base",
-            "fuelType": "Plug-in Hybrid",
-            "transmission": "Automatic",
-            "drivetrain": "AWD",
-            "engine": "4.4L V8 Twin-Turbo + Electric Motor",
-            "powerHp": 727,
+            "name": "Competition",
+            "slug": "competition",
+            "fuelType": "Petrol",
+            "transmission": "8-speed M Steptronic",
+            "drivetrain": "RWD/AWD",
+            "engine": "3.0L TwinPower Turbo inline-6",
+            "powerHp": 503,
+            "acceleration0To100": 3.8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "bmw",
+    "name": "M4",
+    "slug": "m4",
+    "bodyType": "Coupe",
+    "generations": [
+      {
+        "name": "F82 G82",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Competition",
+            "slug": "competition",
+            "fuelType": "Petrol",
+            "transmission": "8-speed M Steptronic",
+            "drivetrain": "RWD/AWD",
+            "engine": "3.0L TwinPower Turbo inline-6",
+            "powerHp": 503,
             "acceleration0To100": 3.5
           }
         ]
@@ -26,24 +51,24 @@
   },
   {
     "brandSlug": "bmw",
-    "name": "i5",
-    "slug": "i5",
+    "name": "M5",
+    "slug": "m5",
     "bodyType": "Sedan",
     "generations": [
       {
-        "name": "G60",
-        "yearFrom": 2024,
+        "name": "G90",
+        "yearFrom": 2026,
         "yearTo": null,
         "trims": [
           {
-            "name": "eDrive40",
-            "slug": "edrive40",
-            "fuelType": "Electric",
-            "transmission": "Automatic",
-            "drivetrain": "RWD",
-            "engine": "Single Motor",
-            "powerHp": 340,
-            "acceleration0To100": 6.0
+            "name": "M5",
+            "slug": "m5",
+            "fuelType": "Plug-in Hybrid",
+            "transmission": "8-speed M Steptronic",
+            "drivetrain": "AWD",
+            "engine": "4.4L V8 Twin-Turbo + Electric Motor",
+            "powerHp": 717,
+            "acceleration0To100": 3.5
           }
         ]
       }
@@ -51,24 +76,274 @@
   },
   {
     "brandSlug": "bmw",
-    "name": "X5",
-    "slug": "x5",
+    "name": "X5 M",
+    "slug": "x5-m",
     "bodyType": "SUV",
     "generations": [
       {
         "name": "G05",
-        "yearFrom": 2019,
-        "yearTo": 2026,
+        "yearFrom": 2026,
+        "yearTo": null,
         "trims": [
           {
-            "name": "xDrive40i",
+            "name": "M Competition",
+            "slug": "m-competition",
+            "fuelType": "Petrol",
+            "transmission": "8-speed M Steptronic",
+            "drivetrain": "AWD",
+            "engine": "4.4L V8 Twin-Turbo",
+            "powerHp": 617,
+            "acceleration0To100": 3.7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "bmw",
+    "name": "X7",
+    "slug": "x7",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "G07",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "xDrive40i / M60i",
             "slug": "xdrive40i",
             "fuelType": "Petrol",
-            "transmission": "Automatic",
+            "transmission": "8-speed automatic",
             "drivetrain": "AWD",
-            "engine": "3.0L I6 Turbo",
-            "powerHp": 381,
-            "acceleration0To100": 5.4
+            "engine": "3.0L inline-6 turbo / 4.4L V8 Twin-Turbo",
+            "powerHp": 523,
+            "acceleration0To100": 4.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "bmw",
+    "name": "XM",
+    "slug": "xm",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "XM",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Label",
+            "slug": "label",
+            "fuelType": "Plug-in Hybrid",
+            "transmission": "8-speed M Steptronic",
+            "drivetrain": "AWD",
+            "engine": "4.4L V8 Twin-Turbo + Electric Motor",
+            "powerHp": 738,
+            "acceleration0To100": 3.6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "byd",
+    "name": "Yangwang U8",
+    "slug": "yangwang-u8",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "U8",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "U8",
+            "slug": "u8",
+            "fuelType": "EREV",
+            "transmission": "single-speed",
+            "drivetrain": "AWD",
+            "engine": "2.0L turbo range-extender + 4 electric motors",
+            "powerHp": 1197,
+            "acceleration0To100": 3.6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "denza",
+    "name": "N9",
+    "slug": "n9",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "N9",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "N9",
+            "slug": "n9",
+            "fuelType": "Plug-in Hybrid",
+            "transmission": "single-speed",
+            "drivetrain": "AWD",
+            "engine": "2.0L turbo + electric motors",
+            "powerHp": null,
+            "acceleration0To100": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "hyundai",
+    "name": "IONIQ 5 N",
+    "slug": "ioniq-5-n",
+    "bodyType": "Crossover",
+    "generations": [
+      {
+        "name": "IONIQ 5 N",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "N",
+            "slug": "n",
+            "fuelType": "Electric",
+            "transmission": "single-speed",
+            "drivetrain": "AWD",
+            "engine": "Dual permanent-magnet synchronous",
+            "powerHp": 641,
+            "acceleration0To100": 3.25
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "hyundai",
+    "name": "Palisade",
+    "slug": "palisade",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "Palisade",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Palisade",
+            "slug": "palisade",
+            "fuelType": "Petrol / Hybrid",
+            "transmission": "8-speed automatic",
+            "drivetrain": "FWD/AWD",
+            "engine": "3.5L V6 / 2.5L turbo-4 + electric",
+            "powerHp": 329,
+            "acceleration0To100": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "jaguar",
+    "name": "F-PACE SVR",
+    "slug": "f-pace-svr",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "F-PACE",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "SVR / 575 Edition",
+            "slug": "svr",
+            "fuelType": "Petrol",
+            "transmission": "8-speed automatic",
+            "drivetrain": "AWD",
+            "engine": "5.0L V8 supercharged",
+            "powerHp": 575,
+            "acceleration0To100": 3.8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "jaguar",
+    "name": "Type 00",
+    "slug": "type-00",
+    "bodyType": "Coupe",
+    "generations": [
+      {
+        "name": "Type 00",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Concept",
+            "slug": "concept",
+            "fuelType": "Electric",
+            "transmission": "not production",
+            "drivetrain": "not production",
+            "engine": "Electric concept",
+            "powerHp": null,
+            "acceleration0To100": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "maserati",
+    "name": "GranTurismo Trofeo",
+    "slug": "granturismo-trofeo",
+    "bodyType": "Coupe",
+    "generations": [
+      {
+        "name": "GranTurismo",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Trofeo",
+            "slug": "trofeo",
+            "fuelType": "Petrol",
+            "transmission": "8-speed ZF",
+            "drivetrain": "AWD",
+            "engine": "3.0L V6 Nettuno Twin-Turbo",
+            "powerHp": 542,
+            "acceleration0To100": 3.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "maserati",
+    "name": "MC20 Cielo",
+    "slug": "mc20-cielo",
+    "bodyType": "Convertible",
+    "generations": [
+      {
+        "name": "MC20",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Cielo",
+            "slug": "cielo",
+            "fuelType": "Petrol",
+            "transmission": "8-speed dual-clutch",
+            "drivetrain": "RWD",
+            "engine": "3.0L V6 Nettuno Twin-Turbo",
+            "powerHp": 621,
+            "acceleration0To100": 2.9
           }
         ]
       }
@@ -76,99 +351,124 @@
   },
   {
     "brandSlug": "mercedes-benz",
-    "name": "E-Class",
-    "slug": "e-class",
+    "name": "AMG G 63",
+    "slug": "amg-g-63",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "G466",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "G 63",
+            "slug": "g-63",
+            "fuelType": "Petrol",
+            "transmission": "9-speed AMG SPEEDSHIFT",
+            "drivetrain": "AWD",
+            "engine": "4.0L V8 Twin-Turbo + 48V",
+            "powerHp": 577,
+            "acceleration0To100": 4.2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "mercedes-benz",
+    "name": "AMG GT 63 Coupe",
+    "slug": "amg-gt-63-coupe",
+    "bodyType": "Coupe",
+    "generations": [
+      {
+        "name": "C294",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "GT 63",
+            "slug": "gt-63",
+            "fuelType": "Petrol",
+            "transmission": "9-speed AMG SPEEDSHIFT MCT",
+            "drivetrain": "AWD",
+            "engine": "4.0L V8 Twin-Turbo",
+            "powerHp": 577,
+            "acceleration0To100": 3.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "mercedes-benz",
+    "name": "Maybach GLS 600",
+    "slug": "maybach-gls-600",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "X167",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "GLS 600",
+            "slug": "gls-600",
+            "fuelType": "Petrol",
+            "transmission": "9G-TRONIC",
+            "drivetrain": "AWD",
+            "engine": "4.0L V8 Twin-Turbo + 48V",
+            "powerHp": 550,
+            "acceleration0To100": 4.6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "mercedes-benz",
+    "name": "S-Class",
+    "slug": "s-class",
     "bodyType": "Sedan",
     "generations": [
       {
-        "name": "W214",
-        "yearFrom": 2024,
+        "name": "W223",
+        "yearFrom": 2026,
         "yearTo": null,
         "trims": [
           {
-            "name": "E 300",
-            "slug": "e300",
+            "name": "S 500 / S 580",
+            "slug": "s-500",
             "fuelType": "Petrol",
-            "transmission": "Automatic",
-            "drivetrain": "RWD",
-            "engine": "2.0L I4 Turbo",
-            "powerHp": 258,
-            "acceleration0To100": 6.4
+            "transmission": "9G-TRONIC",
+            "drivetrain": "AWD",
+            "engine": "3.0L inline-6 turbo + 48V / 4.0L V8 Twin-Turbo + 48V",
+            "powerHp": 496,
+            "acceleration0To100": 4.5
           }
         ]
       }
     ]
   },
   {
-    "brandSlug": "mercedes-benz",
-    "name": "GLE",
-    "slug": "gle",
-    "bodyType": "SUV",
+    "brandSlug": "nio",
+    "name": "ET9",
+    "slug": "et9",
+    "bodyType": "Sedan",
     "generations": [
       {
-        "name": "V167",
-        "yearFrom": 2019,
+        "name": "ET9",
+        "yearFrom": 2026,
         "yearTo": null,
         "trims": [
           {
-            "name": "GLE 450",
-            "slug": "gle450",
-            "fuelType": "Petrol",
-            "transmission": "Automatic",
+            "name": "ET9",
+            "slug": "et9",
+            "fuelType": "Electric",
+            "transmission": "single-speed",
             "drivetrain": "AWD",
-            "engine": "3.0L I6 Turbo",
-            "powerHp": 381,
-            "acceleration0To100": 5.6
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "brandSlug": "audi",
-    "name": "RS6",
-    "slug": "rs6",
-    "bodyType": "Wagon",
-    "generations": [
-      {
-        "name": "C8",
-        "yearFrom": 2019,
-        "yearTo": null,
-        "trims": [
-          {
-            "name": "Avant",
-            "slug": "avant",
-            "fuelType": "Petrol",
-            "transmission": "Automatic",
-            "drivetrain": "AWD",
-            "engine": "4.0L V8 Twin-Turbo",
-            "powerHp": 630,
-            "acceleration0To100": 3.4
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "brandSlug": "audi",
-    "name": "Q7",
-    "slug": "q7",
-    "bodyType": "SUV",
-    "generations": [
-      {
-        "name": "4M",
-        "yearFrom": 2015,
-        "yearTo": null,
-        "trims": [
-          {
-            "name": "55 TFSI",
-            "slug": "55-tfsi",
-            "fuelType": "Petrol",
-            "transmission": "Automatic",
-            "drivetrain": "AWD",
-            "engine": "3.0L V6 Turbo",
-            "powerHp": 340,
-            "acceleration0To100": 5.6
+            "engine": "Dual electric motors",
+            "powerHp": 697,
+            "acceleration0To100": null
           }
         ]
       }
@@ -176,24 +476,24 @@
   },
   {
     "brandSlug": "porsche",
-    "name": "911",
-    "slug": "911",
+    "name": "911 GT3 RS",
+    "slug": "911-gt3-rs",
     "bodyType": "Coupe",
     "generations": [
       {
         "name": "992",
-        "yearFrom": 2019,
+        "yearFrom": 2026,
         "yearTo": null,
         "trims": [
           {
-            "name": "Carrera",
-            "slug": "carrera",
+            "name": "GT3 RS",
+            "slug": "gt3-rs",
             "fuelType": "Petrol",
-            "transmission": "Automatic",
+            "transmission": "7-speed PDK",
             "drivetrain": "RWD",
-            "engine": "3.0L Flat-6 Twin-Turbo",
-            "powerHp": 394,
-            "acceleration0To100": 4.1
+            "engine": "4.0L flat-6 naturally aspirated",
+            "powerHp": 518,
+            "acceleration0To100": 3.2
           }
         ]
       }
@@ -201,74 +501,249 @@
   },
   {
     "brandSlug": "porsche",
-    "name": "Cayenne",
-    "slug": "cayenne",
-    "bodyType": "SUV",
+    "name": "911 Turbo S",
+    "slug": "911-turbo-s",
+    "bodyType": "Coupe",
     "generations": [
       {
-        "name": "PO536",
-        "yearFrom": 2018,
+        "name": "992",
+        "yearFrom": 2026,
         "yearTo": null,
         "trims": [
           {
-            "name": "S",
-            "slug": "s",
+            "name": "Turbo S",
+            "slug": "turbo-s",
             "fuelType": "Petrol",
-            "transmission": "Automatic",
+            "transmission": "8-speed PDK",
+            "drivetrain": "AWD",
+            "engine": "flat-6 turbocharged",
+            "powerHp": 701,
+            "acceleration0To100": 2.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "porsche",
+    "name": "Cayenne Turbo GT",
+    "slug": "cayenne-turbo-gt",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "Cayenne",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Turbo GT",
+            "slug": "turbo-gt",
+            "fuelType": "Petrol",
+            "transmission": "8-speed Tiptronic S",
             "drivetrain": "AWD",
             "engine": "4.0L V8 Twin-Turbo",
-            "powerHp": 474,
-            "acceleration0To100": 4.7
+            "powerHp": 650,
+            "acceleration0To100": 3.1
           }
         ]
       }
     ]
   },
   {
-    "brandSlug": "toyota",
-    "name": "Land Cruiser",
-    "slug": "land-cruiser",
+    "brandSlug": "rolls-royce",
+    "name": "Cullinan",
+    "slug": "cullinan",
     "bodyType": "SUV",
     "generations": [
       {
-        "name": "J300",
-        "yearFrom": 2021,
+        "name": "Cullinan",
+        "yearFrom": 2026,
         "yearTo": null,
         "trims": [
           {
-            "name": "GR Sport",
-            "slug": "gr-sport",
+            "name": "Cullinan",
+            "slug": "cullinan",
             "fuelType": "Petrol",
-            "transmission": "Automatic",
+            "transmission": "8-speed automatic",
             "drivetrain": "AWD",
-            "engine": "3.5L V6 Twin-Turbo",
-            "powerHp": 415,
-            "acceleration0To100": 6.7
+            "engine": "6.75L V12 Twin-Turbo",
+            "powerHp": 563,
+            "acceleration0To100": 5.2
           }
         ]
       }
     ]
   },
   {
-    "brandSlug": "toyota",
-    "name": "Camry",
-    "slug": "camry",
+    "brandSlug": "rolls-royce",
+    "name": "Ghost Series II",
+    "slug": "ghost-series-ii",
     "bodyType": "Sedan",
     "generations": [
       {
-        "name": "XV80",
-        "yearFrom": 2024,
+        "name": "Ghost",
+        "yearFrom": 2026,
         "yearTo": null,
         "trims": [
           {
-            "name": "Hybrid",
-            "slug": "hybrid",
-            "fuelType": "Hybrid",
-            "transmission": "Automatic",
-            "drivetrain": "FWD",
-            "engine": "2.5L I4 Hybrid",
-            "powerHp": 232,
-            "acceleration0To100": 7.2
+            "name": "Ghost",
+            "slug": "ghost",
+            "fuelType": "Petrol",
+            "transmission": "8-speed automatic",
+            "drivetrain": "AWD",
+            "engine": "6.75L V12 Twin-Turbo",
+            "powerHp": 563,
+            "acceleration0To100": 4.8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "rolls-royce",
+    "name": "Spectre",
+    "slug": "spectre",
+    "bodyType": "Coupe",
+    "generations": [
+      {
+        "name": "Spectre",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Spectre",
+            "slug": "spectre",
+            "fuelType": "Electric",
+            "transmission": "single-speed",
+            "drivetrain": "AWD",
+            "engine": "Dual electric motors",
+            "powerHp": 577,
+            "acceleration0To100": 4.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "tesla",
+    "name": "Model 3",
+    "slug": "model-3",
+    "bodyType": "Sedan",
+    "generations": [
+      {
+        "name": "Model 3",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Performance",
+            "slug": "performance",
+            "fuelType": "Electric",
+            "transmission": "single-speed",
+            "drivetrain": "AWD",
+            "engine": "Dual electric motors",
+            "powerHp": null,
+            "acceleration0To100": 2.9
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "tesla",
+    "name": "Model S",
+    "slug": "model-s",
+    "bodyType": "Sedan",
+    "generations": [
+      {
+        "name": "Model S",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Plaid",
+            "slug": "plaid",
+            "fuelType": "Electric",
+            "transmission": "single-speed",
+            "drivetrain": "AWD",
+            "engine": "Triple electric motors",
+            "powerHp": 1020,
+            "acceleration0To100": 1.99
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "tesla",
+    "name": "Model Y",
+    "slug": "model-y",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "Juniper",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Long Range / Performance",
+            "slug": "long-range",
+            "fuelType": "Electric",
+            "transmission": "single-speed",
+            "drivetrain": "RWD/AWD",
+            "engine": "Single/dual electric motors",
+            "powerHp": null,
+            "acceleration0To100": null
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "xiaomi",
+    "name": "SU7 Ultra",
+    "slug": "su7-ultra",
+    "bodyType": "Sedan",
+    "generations": [
+      {
+        "name": "SU7",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Ultra",
+            "slug": "ultra",
+            "fuelType": "Electric",
+            "transmission": "single-speed",
+            "drivetrain": "AWD",
+            "engine": "Triple electric motors",
+            "powerHp": 1527,
+            "acceleration0To100": 1.98
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "zeekr",
+    "name": "001 FR",
+    "slug": "001-fr",
+    "bodyType": "Shooting Brake",
+    "generations": [
+      {
+        "name": "001",
+        "yearFrom": 2026,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "FR",
+            "slug": "fr",
+            "fuelType": "Electric",
+            "transmission": "single-speed",
+            "drivetrain": "AWD",
+            "engine": "Quad electric motors",
+            "powerHp": 1265,
+            "acceleration0To100": 2.07
           }
         ]
       }

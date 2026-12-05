@@ -1,0 +1,1398 @@
+[
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "bmw-m5-g90-2026",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "M5",
+        "slug": "m5"
+      },
+      "generation": {
+        "name": "G90"
+      },
+      "trim": {
+        "name": "M5",
+        "slug": "m5"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Plug-in Hybrid",
+      "transmission": "M Steptronic 8-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "V8 Twin-Turbo 4.4L + Electric Motor",
+        "displacement_cc": 4395
+      },
+      "performance": {
+        "power_hp": 717,
+        "power_kw": null,
+        "torque_nm": 1000,
+        "acceleration_0_100_s": 3.5,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 5096,
+        "width_mm": 1970,
+        "height_mm": 1510,
+        "wheelbase_mm": 3005,
+        "weight_kg": 2435
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": 18.6,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "M Adaptive Suspension",
+        "M Compound Brakes",
+        "Carbon-Ceramic Brakes",
+        "M Servotronic",
+        "Active M Differential",
+        "DSC",
+        "M xDrive adjustable torque",
+        "Curved Display",
+        "iDrive",
+        "Apple CarPlay",
+        "Android Auto",
+        "M Sport Seats",
+        "Multi-zone Climate",
+        "Premium Audio",
+        "HUD",
+        "ADAS",
+        "Forward Collision Warning",
+        "Automatic Emergency Braking",
+        "Lane Departure Warning",
+        "Blind Spot",
+        "Adaptive Cruise",
+        "360 Camera"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 123300,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source (December 2026)",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source (December 2026)",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Verify against official BMW catalog for exact year/trim; trim specs must not be mixed."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "bmw-m4-competition",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "M4",
+        "slug": "m4"
+      },
+      "trim": {
+        "name": "Competition",
+        "slug": "competition"
+      },
+      "model_year": 2026,
+      "body_type": "Coupe",
+      "fuel_type": "Petrol",
+      "transmission": "M Steptronic 8-speed",
+      "drivetrain": "RWD",
+      "engine": {
+        "description": "Inline-6 3.0L TwinPower Turbo",
+        "displacement_cc": 3000
+      },
+      "performance": {
+        "power_hp": 503,
+        "power_kw": null,
+        "torque_nm": 650,
+        "acceleration_0_100_s": 3.7,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 4794,
+        "width_mm": 1887,
+        "height_mm": 1393,
+        "wheelbase_mm": 2857,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 4,
+        "doors": 2,
+        "cargo_l": 440
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "Adaptive M Suspension",
+        "Active M Differential",
+        "M Compound Brakes",
+        "Carbon-Ceramic Brakes",
+        "Comfort/Sport/SportPlus modes",
+        "Curved Display",
+        "iDrive",
+        "M Sport Seats",
+        "M Steering",
+        "Auto Climate",
+        "Premium Audio",
+        "CarPlay",
+        "Android Auto",
+        "ADAS",
+        "Automatic Emergency Braking",
+        "Lane Departure",
+        "Blind Spot",
+        "Parking Sensors",
+        "360 Camera",
+        "Traction Control"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 86600,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "RWD vs xDrive (AWD) are DIFFERENT variants; do not mix. Verify power/torque/price per variant."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "bmw-m3-competition",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "M3",
+        "slug": "m3"
+      },
+      "trim": {
+        "name": "Competition",
+        "slug": "competition"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Petrol",
+      "transmission": "M Steptronic 8-speed",
+      "drivetrain": "RWD",
+      "engine": {
+        "description": "Inline-6 3.0L TwinPower Turbo",
+        "displacement_cc": 3000
+      },
+      "performance": {
+        "power_hp": 503,
+        "power_kw": null,
+        "torque_nm": 650,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 4794,
+        "width_mm": 1903,
+        "height_mm": 1437,
+        "wheelbase_mm": 2857,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": 480
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "Adaptive M Suspension",
+        "Active M Differential",
+        "M Compound Brakes",
+        "M Servotronic",
+        "M Stability Control",
+        "Digital Display",
+        "Center Display",
+        "iDrive",
+        "M Sport Seats",
+        "Auto Climate",
+        "Premium Audio",
+        "CarPlay",
+        "Android Auto",
+        "Parking Sensors",
+        "360 Camera",
+        "ADAS"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 83000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "RWD vs xDrive distinct. Acceleration given as 0-60mph in source; not converted to 0-100."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "bmw-x5-m-competition",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "X5 M",
+        "slug": "x5-m"
+      },
+      "trim": {
+        "name": "M Competition",
+        "slug": "m-competition"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "M Steptronic 8-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "V8 Twin-Turbo 4.4L",
+        "displacement_cc": 4395
+      },
+      "performance": {
+        "power_hp": 617,
+        "power_kw": null,
+        "torque_nm": 750,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 4950,
+        "width_mm": 2015,
+        "height_mm": 1760,
+        "wheelbase_mm": 2972,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": 650
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "M xDrive",
+        "Active M Differential",
+        "Adaptive M Suspension",
+        "M Brakes",
+        "M Steering",
+        "Driving Modes",
+        "Curved Display",
+        "iDrive",
+        "M Seats",
+        "Multi-zone Climate",
+        "Panoramic Roof (optional)",
+        "Harman Kardon / Bowers & Wilkins audio",
+        "360 Camera",
+        "Power Trunk",
+        "Park Assist",
+        "Stability Control"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 130000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Verify year/trim; source gives 0-60mph."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "bmw-x7",
+      "brand": {
+        "name": "BMW",
+        "slug": "bmw"
+      },
+      "model": {
+        "name": "X7",
+        "slug": "x7"
+      },
+      "trim": {
+        "name": "xDrive40i",
+        "slug": "xdrive40i"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed Automatic",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Inline-6 3.0L Turbo",
+        "displacement_cc": 3000
+      },
+      "performance": {
+        "power_hp": 375,
+        "power_kw": null,
+        "torque_nm": 540,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 5180,
+        "width_mm": 2000,
+        "height_mm": 1835,
+        "wheelbase_mm": 3105,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 7,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "Digital Display",
+        "Center Display",
+        "iDrive",
+        "Electric Seats",
+        "Heated/Ventilated Seats",
+        "Panoramic Roof",
+        "Multi-zone Climate",
+        "Premium Audio",
+        "360 Camera",
+        "Park Assist",
+        "ADAS",
+        "Air Suspension (equipped)",
+        "Power Trunk",
+        "3rd Row"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 87000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "xDrive40i AND M60i (V8 ~523hp, ~4.5s 0-60, ~$115-120k) are DIFFERENT trims; separate records should be created."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "mercedes-amg-g63",
+      "brand": {
+        "name": "Mercedes-Benz",
+        "slug": "mercedes-benz"
+      },
+      "model": {
+        "name": "AMG G 63",
+        "slug": "amg-g-63"
+      },
+      "trim": {
+        "name": "AMG",
+        "slug": "amg"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Hybrid",
+      "transmission": "AMG SPEEDSHIFT 9-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "V8 Twin-Turbo 4.0L + 48V mild hybrid",
+        "displacement_cc": 3996
+      },
+      "performance": {
+        "power_hp": 577,
+        "power_kw": null,
+        "torque_nm": 850,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": 220
+      },
+      "dimensions": {
+        "length_mm": 4873,
+        "width_mm": 1984,
+        "height_mm": 1966,
+        "wheelbase_mm": 2890,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "AMG Performance 4MATIC",
+        "3 Locking Differentials",
+        "4WD",
+        "Low-range",
+        "Crawl Control",
+        "Traction Control",
+        "Independent Front Suspension",
+        "Digital Display",
+        "MBUX",
+        "Electric Seats",
+        "Heated Seats",
+        "Burmester (equipped)",
+        "Lighting",
+        "Multi-zone Climate",
+        "360 Camera",
+        "ADAS"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 198750,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "48V mild hybrid in new version; verify power for exact year."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "mercedes-benz-s-class",
+      "brand": {
+        "name": "Mercedes-Benz",
+        "slug": "mercedes-benz"
+      },
+      "model": {
+        "name": "S-Class",
+        "slug": "s-class"
+      },
+      "trim": {
+        "name": "S 500",
+        "slug": "s-500"
+      },
+      "model_year": 2026,
+      "body_type": "Sedan",
+      "fuel_type": "Hybrid",
+      "transmission": "9G-TRONIC 9-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Inline-6 3.0L Turbo + 48V mild hybrid",
+        "displacement_cc": 2999
+      },
+      "performance": {
+        "power_hp": 442,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 5180,
+        "width_mm": 1954,
+        "height_mm": 1503,
+        "wheelbase_mm": 3106,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 4,
+        "cargo_l": 550
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "4MATIC",
+        "MBUX",
+        "OLED Display",
+        "Driver Display",
+        "HUD",
+        "Electric Seats",
+        "Massage (equipped)",
+        "Heated/Ventilated Seats",
+        "Multi-zone Climate",
+        "Burmester",
+        "Rear Amenities",
+        "DISTRONIC",
+        "Steering Assist",
+        "Active Brake Assist",
+        "Blind Spot Assist",
+        "Lane Keeping Assist",
+        "360 Camera",
+        "Park Assist"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 119550,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "S 500 AND S 580 are DIFFERENT trims; separate records. Approx dimensions."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "mercedes-maybach-gls600",
+      "brand": {
+        "name": "Mercedes-Benz",
+        "slug": "mercedes-benz"
+      },
+      "model": {
+        "name": "Maybach GLS 600",
+        "slug": "maybach-gls-600"
+      },
+      "trim": {
+        "name": "GLS 600",
+        "slug": "gls-600"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Hybrid",
+      "transmission": "9G-TRONIC 9-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "V8 Twin-Turbo 4.0L + 48V mild hybrid",
+        "displacement_cc": 3996
+      },
+      "performance": {
+        "power_hp": 550,
+        "power_kw": null,
+        "torque_nm": 770,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 5200,
+        "width_mm": 2030,
+        "height_mm": 1840,
+        "wheelbase_mm": 3135,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "4MATIC",
+        "Air Suspension",
+        "E-ACTIVE BODY CONTROL (variant)",
+        "Executive Electric Seats",
+        "Heated/Ventilated/Massage",
+        "Folding Table",
+        "Fridge (custom)",
+        "Burmester",
+        "Rear Display",
+        "Leather Custom",
+        "Multi-zone Climate",
+        "360 Camera",
+        "ADAS",
+        "Adaptive Cruise",
+        "Parking",
+        "Stability Control"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 180000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Approx dimensions; custom specs raise price."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "rolls-royce-cullinan",
+      "brand": {
+        "name": "Rolls-Royce",
+        "slug": "rolls-royce"
+      },
+      "model": {
+        "name": "Cullinan",
+        "slug": "cullinan"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed Automatic",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "V12 Twin-Turbo 6.75L",
+        "displacement_cc": 6748
+      },
+      "performance": {
+        "power_hp": 563,
+        "power_kw": null,
+        "torque_nm": 850,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": 250
+      },
+      "dimensions": {
+        "length_mm": 5341,
+        "width_mm": 2000,
+        "height_mm": 1835,
+        "wheelbase_mm": 3295,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "Hand-built",
+        "Natural Leather",
+        "Wood & Metal",
+        "Air Suspension",
+        "Coach Doors",
+        "Luxury Rear Seats",
+        "Folding Table",
+        "Premium Audio",
+        "Bespoke",
+        "360 Camera",
+        "ADAS"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 420000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Custom examples exceed $500k."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "tesla-model-y-juniper",
+      "brand": {
+        "name": "Tesla",
+        "slug": "tesla"
+      },
+      "model": {
+        "name": "Model Y",
+        "slug": "model-y"
+      },
+      "generation": {
+        "name": "Juniper"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Electric",
+      "transmission": "Single-speed",
+      "drivetrain": "RWD",
+      "engine": {
+        "description": "Single or Dual Motor"
+      },
+      "performance": {
+        "power_hp": null,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 4790,
+        "width_mm": 1982,
+        "height_mm": 1624,
+        "wheelbase_mm": 2890,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "Center Display",
+        "Rear Display (equipped)",
+        "Electric Seats",
+        "Glass Roof",
+        "Software/OTA",
+        "Navigation",
+        "Panoramic Cameras",
+        "ADAS",
+        "Front+Rear Cargo",
+        "Auto Climate",
+        "Supercharger access (supported markets)"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "Unknown",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 39990,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Juniper is a known refreshed-generation project name, NOT a confirmed separate retail trim. RWD vs AWD distinct. Width no mirrors. Final price must be updated."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "porsche-911-turbo-s",
+      "brand": {
+        "name": "Porsche",
+        "slug": "porsche"
+      },
+      "model": {
+        "name": "911 Turbo S",
+        "slug": "911-turbo-s"
+      },
+      "generation": {
+        "name": "992"
+      },
+      "trim": {
+        "name": "Turbo S",
+        "slug": "turbo-s"
+      },
+      "model_year": 2027,
+      "body_type": "Coupe",
+      "fuel_type": "Petrol",
+      "transmission": "PDK 8-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Turbocharged Flat-6"
+      },
+      "performance": {
+        "power_hp": 701,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": 2.5,
+        "top_speed_kph": 322
+      },
+      "dimensions": {
+        "length_mm": 4550,
+        "width_mm": 1900,
+        "height_mm": 1300,
+        "wheelbase_mm": 2450,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 4,
+        "doors": 2,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "PCM",
+        "Digital Display",
+        "Sport Seat",
+        "Active Suspension",
+        "PCCB (optional)",
+        "Active Aero",
+        "Porsche Stability Management",
+        "Premium Audio",
+        "ADAS"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 270000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Specs vary by generation; 'new reference 2027' in source. Approx dimensions; limited cargo."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "maserati-granturismo-trofeo",
+      "brand": {
+        "name": "Maserati",
+        "slug": "maserati"
+      },
+      "model": {
+        "name": "GranTurismo",
+        "slug": "granturismo"
+      },
+      "trim": {
+        "name": "Trofeo",
+        "slug": "trofeo"
+      },
+      "model_year": 2026,
+      "body_type": "Coupe",
+      "fuel_type": "Petrol",
+      "transmission": "ZF 8-speed Auto",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "V6 Nettuno Twin-Turbo 3.0L",
+        "displacement_cc": 2992
+      },
+      "performance": {
+        "power_hp": 542,
+        "power_kw": null,
+        "torque_nm": 650,
+        "acceleration_0_100_s": 3.5,
+        "top_speed_kph": 320
+      },
+      "dimensions": {
+        "length_mm": 4959,
+        "width_mm": 1957,
+        "height_mm": 1353,
+        "wheelbase_mm": 2929,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 4,
+        "doors": 2,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "Leather Cabin",
+        "Center+Driver Display",
+        "Maserati Intelligent Assistant",
+        "Sonus Faber",
+        "Electronic Suspension",
+        "Electronic Limited-Slip Differential",
+        "Q4",
+        "GT/Sport/Corsa modes",
+        "Heated Seat",
+        "ADAS"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 185000,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": null
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "hyundai-ioniq5n",
+      "brand": {
+        "name": "Hyundai",
+        "slug": "hyundai"
+      },
+      "model": {
+        "name": "IONIQ 5 N",
+        "slug": "ioniq-5-n"
+      },
+      "trim": {
+        "name": "N",
+        "slug": "n"
+      },
+      "model_year": 2026,
+      "body_type": "Crossover",
+      "fuel_type": "Electric",
+      "transmission": "Single-speed",
+      "drivetrain": "AWD",
+      "engine": {
+        "description": "Dual Permanent-Magnet Synchronous Motors"
+      },
+      "performance": {
+        "power_hp": 601,
+        "power_kw": null,
+        "torque_nm": 740,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 4715,
+        "width_mm": 1940,
+        "height_mm": 1585,
+        "wheelbase_mm": 3000,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 5,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": 84,
+        "range_km": 356,
+        "charging_time_min": 18
+      },
+      "colors": [],
+      "features": [
+        "HTRAC AWD",
+        "N Grin Boost",
+        "N e-Shift",
+        "N Active Sound+",
+        "Battery Thermal Management",
+        "Performance Brakes",
+        "N Stability Control",
+        "Track Mode",
+        "Digital Display",
+        "Center Display",
+        "N Seat",
+        "Navigation",
+        "CarPlay",
+        "Android Auto",
+        "Hyundai SmartSense",
+        "Climate",
+        "Parking"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 59900,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Verify exact power modes."
+      }
+    }
+  },
+  {
+    "schema_version": "1.0",
+    "vehicle": {
+      "vehicle_id": "hyundai-palisade",
+      "brand": {
+        "name": "Hyundai",
+        "slug": "hyundai"
+      },
+      "model": {
+        "name": "Palisade",
+        "slug": "palisade"
+      },
+      "model_year": 2026,
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
+      "transmission": "8-speed Automatic",
+      "drivetrain": "FWD",
+      "engine": {
+        "description": "V6 3.5L",
+        "displacement_cc": 3470
+      },
+      "performance": {
+        "power_hp": 287,
+        "power_kw": null,
+        "torque_nm": null,
+        "acceleration_0_100_s": null,
+        "top_speed_kph": null
+      },
+      "dimensions": {
+        "length_mm": 5060,
+        "width_mm": 1980,
+        "height_mm": null,
+        "wheelbase_mm": 2970,
+        "weight_kg": null
+      },
+      "capacity": {
+        "seats": 8,
+        "doors": 5,
+        "cargo_l": null
+      },
+      "efficiency": {
+        "consumption_l_100km": null,
+        "consumption_kwh_100km": null,
+        "co2_g_km": null,
+        "battery_kwh": null,
+        "range_km": null,
+        "charging_time_min": null
+      },
+      "colors": [],
+      "features": [
+        "12.3\" Display",
+        "Navigation",
+        "CarPlay",
+        "Android Auto",
+        "Heated/Ventilated Seats (equipped)",
+        "Multi-zone Climate",
+        "Power Trunk",
+        "3rd Row",
+        "Rear/360 Camera",
+        "Panoramic Roof (equipped)",
+        "Hyundai SmartSense",
+        "Pre-collision Braking",
+        "Blind-spot",
+        "Lane Keeping/Following",
+        "Smart Cruise Control",
+        "Rear Traffic Alert"
+      ],
+      "options": [],
+      "packages": [],
+      "media": [],
+      "market": {
+        "country": "US",
+        "display_currency": "USD",
+        "settlement_currency": "USD",
+        "base_price": 39435,
+        "final_price": null,
+        "estimated_costs": [],
+        "price_source": "VELOXIA source",
+        "price_updated_at": null
+      },
+      "availability": {
+        "status": "OnRequest",
+        "delivery_estimate": null,
+        "vin": null,
+        "location": null
+      },
+      "warranty": null,
+      "provenance": {
+        "source_name": "VELOXIA source",
+        "source_url": null,
+        "verification_status": "Pending",
+        "verified_at": null,
+        "last_updated": null,
+        "notes": "Gasoline AND Hybrid are DIFFERENT variants; separate records. FWD vs HTRAC AWD. Hybrid ~329hp. Consumption differs."
+      }
+    }
+  }
+]

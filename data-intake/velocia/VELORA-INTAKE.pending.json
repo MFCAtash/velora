@@ -1,0 +1,66 @@
+[
+  {
+    "vehicle_id": "bmw-xm-label",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "mercedes-amg-gt63-coupe",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "rolls-royce-spectre",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "rolls-royce-ghost-series-ii",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "tesla-model-s-plaid",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "tesla-model-3-performance",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "porsche-911-gt3-rs",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "porsche-cayenne-turbo-gt",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "maserati-mc20-cielo",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "jaguar-f-pace-svr",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "jaguar-type-00-concept",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "byd-yangwang-u8",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "denza-n9",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "xiaomi-su7-ultra",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "zeekr-001-fr",
+    "reason": "unknown model_year"
+  },
+  {
+    "vehicle_id": "nio-et9",
+    "reason": "unknown model_year"
+  }
+]

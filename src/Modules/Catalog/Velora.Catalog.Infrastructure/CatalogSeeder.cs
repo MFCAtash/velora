@@ -18,9 +18,20 @@ public static class CatalogSeeder
 
         var seeds = new (string Name, string Slug)[]
         {
+            // VELOXIA-30 catalog brands (see data/seed/brands.json; runtime seeding not verified without a DB).
             ("BMW", "bmw"),
             ("Mercedes-Benz", "mercedes-benz"),
-            ("Audi", "audi")
+            ("Rolls-Royce", "rolls-royce"),
+            ("Tesla", "tesla"),
+            ("Porsche", "porsche"),
+            ("Maserati", "maserati"),
+            ("Jaguar", "jaguar"),
+            ("Hyundai", "hyundai"),
+            ("BYD", "byd"),
+            ("Denza", "denza"),
+            ("Xiaomi", "xiaomi"),
+            ("Zeekr", "zeekr"),
+            ("NIO", "nio"),
         };
 
         foreach (var (name, slug) in seeds)

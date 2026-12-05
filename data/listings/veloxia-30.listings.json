@@ -1,0 +1,752 @@
+﻿[
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    },
+    {
+        "listing_id":  "lst_",
+        "vehicle_id":  null,
+        "listing_type":  "sale",
+        "status":  "draft",
+        "markets":  [
+                        "US",
+                        "EU"
+                    ],
+        "currency":  "USD",
+        "price":  {
+                      "amount":  null,
+                      "verified":  false,
+                      "source":  null,
+                      "type":  "reference"
+                  },
+        "images":  [
+
+                   ],
+        "image_mapping_status":  "unmapped",
+        "provenance":  {
+                           "source_name":  null,
+                           "verification_status":  "Unverified"
+                       }
+    }
+]
