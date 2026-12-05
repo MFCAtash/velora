@@ -1,0 +1,152 @@
+{
+  "vehicle_id": "bmw-xm-label-2026",
+  "brand": "BMW",
+  "model": "XM Label",
+  "class": "Ultra-Performance Plug-in Hybrid SUV",
+  "model_year": "2025-2026",
+  "doors": 5,
+  "seats": 5,
+  "powertrain": {
+    "type": "Plug-in Hybrid",
+    "engine": "4.4L V8 Twin-Turbo",
+    "electric": "integrated",
+    "combined_hp": 738,
+    "combined_nm": 1000,
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "M xDrive"
+  },
+  "acceleration_0_60_mph_s": 3.6,
+  "top_speed_kph": {
+    "standard": 250,
+    "with_package": 290
+  },
+  "battery": {
+    "type": "Li-ion",
+    "external_charge": true,
+    "ac_charge": true,
+    "ev_range": "limited urban",
+    "combined_consumption_depends_on_charge": true
+  },
+  "dimensions_mm": {
+    "length": 5110,
+    "width": 2005,
+    "height": 1755,
+    "wheelbase": 3105
+  },
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "base_approx": 159600,
+    "type": "reference",
+    "verified": false,
+    "final_higher_with_options_and_delivery": true
+  },
+  "raw": {
+    "vehicle_id": "bmw-xm-label-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "XM",
+      "slug": "xm"
+    },
+    "generation": {
+      "name": "XM",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Label",
+      "slug": "label"
+    },
+    "model_year": 2026,
+    "body_type": "Ultra-Performance Plug-in Hybrid SUV",
+    "fuel_type": "Plug-in Hybrid",
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "M xDrive",
+    "engine": {
+      "description": "4.4L V8 Twin-Turbo + electric motor (integrated with gearbox)",
+      "displacement_cc": 4395
+    },
+    "performance": {
+      "power_hp": 738,
+      "power_kw": null,
+      "torque_nm": 1000,
+      "acceleration_0_100_s": 3.6,
+      "top_speed_kph": 250
+    },
+    "dimensions": {
+      "length_mm": 5110,
+      "width_mm": 2005,
+      "height_mm": 1755,
+      "wheelbase_mm": 3105,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "Plug-in Hybrid",
+      "4.4L V8 Twin-Turbo + electric",
+      "Integrated electric motor",
+      "M Steptronic 8-speed",
+      "M xDrive",
+      "External charge",
+      "AC charging",
+      "Limited urban EV range",
+      "XM-specific cabin",
+      "Curved Display",
+      "iDrive",
+      "Luxury seats",
+      "Premium audio",
+      "3D roof interior",
+      "M suspension",
+      "Performance brakes",
+      "360 camera",
+      "Driver assistance",
+      "Hybrid/electric driving settings"
+    ],
+    "options": [
+      "Driving package (+290 km/h)"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 159600,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $159,600 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $159,600 reference"
+    }
+  }
+}

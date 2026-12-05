@@ -252,12 +252,15 @@
       "bytes": 405199,
       "sha256": "2a2e7882985943e727db42166e513dda6af617290775610d8fcc429bf5a8415e",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "bmw-xm-label-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted BMW XM Label; model cannot view image.",
+      "listingId": "lst_bmw-xm-label-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
@@ -278,12 +281,15 @@
       "bytes": 512072,
       "sha256": "a60ace0930ff943cb6db0931a4a3678b302676af65e70b73b2809d8c54aab35c",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "bmw-xm-label-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted BMW XM Label; model cannot view image.",
+      "listingId": "lst_bmw-xm-label-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۳۱.jpg",
@@ -317,12 +323,15 @@
       "bytes": 400116,
       "sha256": "55775fa8ebe4d6fe3c98bcd806ada77b510e566b843aaee0fa7b5e512a95ed72",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "bmw-xm-label-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted BMW XM Label; model cannot view image.",
+      "listingId": "lst_bmw-xm-label-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۱۱.jpg",
