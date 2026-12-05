@@ -1073,12 +1073,12 @@
         "slug": "gls-600"
       },
       "model_year": 2026,
-      "body_type": "SUV",
-      "fuel_type": "Petrol",
+      "body_type": "Ultra-luxury SUV",
+      "fuel_type": "Petrol Premium",
       "transmission": "9G-TRONIC",
-      "drivetrain": "AWD",
+      "drivetrain": "4MATIC",
       "engine": {
-        "description": "4.0L V8 Twin-Turbo + 48V",
+        "description": "4.0L V8 Twin-Turbo + 48V mild hybrid",
         "displacement_cc": 4000
       },
       "performance": {
@@ -1109,8 +1109,36 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L V8 Twin-Turbo + 48V",
+        "9G-TRONIC",
+        "4MATIC",
+        "Executive seats",
+        "Electric rear adjustment",
+        "Heated + ventilated seats",
+        "Massage (equipped)",
+        "Folding tables (selected)",
+        "Custom fridge (some orders)",
+        "Burmester",
+        "Rear displays",
+        "Custom leather",
+        "Wood/metal trim",
+        "Multi-zone climate",
+        "Air suspension",
+        "E-ACTIVE BODY CONTROL (package)",
+        "360 camera",
+        "Driver assistance",
+        "Emergency braking",
+        "Adaptive cruise",
+        "Stability control",
+        "4 or 5 seats"
+      ],
+      "options": [
+        "5-seat",
+        "E-ACTIVE BODY CONTROL",
+        "Custom/fridge",
+        "Massage"
+      ],
       "packages": [],
       "media": [],
       "market": {

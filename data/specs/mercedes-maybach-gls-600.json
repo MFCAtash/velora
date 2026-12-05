@@ -1,0 +1,152 @@
+{
+  "vehicle_id": "mercedes-maybach-gls-600-2026",
+  "brand": "Mercedes-Benz",
+  "division": "Maybach",
+  "marketed_as": "Mercedes-Maybach",
+  "model": "GLS 600",
+  "chassis": "X167",
+  "class": "Ultra-luxury SUV",
+  "model_year": "2026",
+  "doors": 5,
+  "seats": [
+    4,
+    5
+  ],
+  "engine": {
+    "type": "4.0L V8 Twin-Turbo + 48V",
+    "displacement_cc": 4000
+  },
+  "power_hp": 550,
+  "torque_nm": 770,
+  "transmission": "9G-TRONIC",
+  "drivetrain": "4MATIC",
+  "accel_0_60_mph_s": 4.6,
+  "dimensions_mm": {
+    "length": 5200,
+    "width": 2030,
+    "height": 1840,
+    "wheelbase": 3135
+  },
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "msrp_approx": 180000,
+    "type": "reference",
+    "verified": false,
+    "custom_equipped_higher": true
+  },
+  "raw": {
+    "vehicle_id": "mercedes-maybach-gls-600-2026",
+    "brand": {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz"
+    },
+    "model": {
+      "name": "Maybach GLS 600",
+      "slug": "maybach-gls-600"
+    },
+    "generation": {
+      "name": "X167",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "GLS 600",
+      "slug": "gls-600"
+    },
+    "model_year": 2026,
+    "body_type": "Ultra-luxury SUV",
+    "fuel_type": "Petrol Premium",
+    "transmission": "9G-TRONIC",
+    "drivetrain": "4MATIC",
+    "engine": {
+      "description": "4.0L V8 Twin-Turbo + 48V mild hybrid",
+      "displacement_cc": 4000
+    },
+    "performance": {
+      "power_hp": 550,
+      "power_kw": null,
+      "torque_nm": 770,
+      "acceleration_0_100_s": 4.6,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 5200,
+      "width_mm": 2030,
+      "height_mm": 1840,
+      "wheelbase_mm": 3135,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "4.0L V8 Twin-Turbo + 48V",
+      "9G-TRONIC",
+      "4MATIC",
+      "Executive seats",
+      "Electric rear adjustment",
+      "Heated + ventilated seats",
+      "Massage (equipped)",
+      "Folding tables (selected)",
+      "Custom fridge (some orders)",
+      "Burmester",
+      "Rear displays",
+      "Custom leather",
+      "Wood/metal trim",
+      "Multi-zone climate",
+      "Air suspension",
+      "E-ACTIVE BODY CONTROL (package)",
+      "360 camera",
+      "Driver assistance",
+      "Emergency braking",
+      "Adaptive cruise",
+      "Stability control",
+      "4 or 5 seats"
+    ],
+    "options": [
+      "5-seat",
+      "E-ACTIVE BODY CONTROL",
+      "Custom/fridge",
+      "Massage"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 180000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $180,000 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $180,000 reference"
+    }
+  }
+}
