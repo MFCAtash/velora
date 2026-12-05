@@ -1,0 +1,172 @@
+{
+  "vehicle_id": "bmw-m3-competition-2026",
+  "brand": "BMW",
+  "model": "M3 Competition",
+  "class": "Performance Sports Sedan",
+  "model_year": "2025-2026",
+  "country": "Germany",
+  "doors": 4,
+  "seats": 5,
+  "variants": [
+    "RWD",
+    "xDrive"
+  ],
+  "engine": {
+    "type": "3.0L TwinPower Turbo inline-6",
+    "displacement_cc": 2993
+  },
+  "power_hp": {
+    "RWD": 503,
+    "xDrive": 523
+  },
+  "torque_nm": 650,
+  "transmission": "8-speed M Steptronic",
+  "acceleration_0_60_mph_s": {
+    "RWD": 3.8,
+    "xDrive": 3.4
+  },
+  "top_speed_kph": {
+    "standard": 250,
+    "with_package": 290
+  },
+  "dimensions_mm": {
+    "length": 4794,
+    "width": 1903,
+    "height": 1437,
+    "wheelbase": 2857
+  },
+  "cargo_l": 480,
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "RWD_approx": [
+      83000,
+      86000
+    ],
+    "xDrive_approx": [
+      88000,
+      90000
+    ],
+    "type": "reference",
+    "verified": false,
+    "final_depends_on_year_trim_options": true
+  },
+  "notes": [
+    "Final price depends on year/trim/options",
+    "Some features package dependent"
+  ],
+  "raw": {
+    "vehicle_id": "bmw-m3-competition-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "M3",
+      "slug": "m3"
+    },
+    "generation": {
+      "name": "G80",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Competition",
+      "slug": "competition"
+    },
+    "model_year": 2026,
+    "body_type": "Performance Sports Sedan",
+    "fuel_type": "Petrol Premium",
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "RWD or xDrive",
+    "engine": {
+      "description": "3.0L TwinPower Turbo inline-6",
+      "displacement_cc": 2993
+    },
+    "performance": {
+      "power_hp": 503,
+      "power_kw": null,
+      "torque_nm": 650,
+      "acceleration_0_100_s": 3.8,
+      "top_speed_kph": 250
+    },
+    "dimensions": {
+      "length_mm": 4794,
+      "width_mm": 1903,
+      "height_mm": 1437,
+      "wheelbase_mm": 2857,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": 480
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "3.0L TwinPower Turbo inline-6",
+      "RWD or xDrive",
+      "M Steptronic 8-speed",
+      "Adaptive M Suspension",
+      "Active M Differential",
+      "M Compound brakes",
+      "M stability control",
+      "M Servotronic",
+      "Adjustable driving modes",
+      "Driver digital display",
+      "Central BMW display",
+      "iDrive",
+      "M Sport seats",
+      "M steering wheel",
+      "Automatic climate",
+      "Premium audio",
+      "Smart phone connectivity",
+      "Rear camera",
+      "Parking sensors",
+      "Driver assistance",
+      "Heated seats (package)",
+      "Electric seat adjustment (package)"
+    ],
+    "options": [
+      "xDrive",
+      "Heated seats",
+      "Electric seat adjustment",
+      "Driving package (+290 km/h)"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 90000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); RWD $83,000-$86,000 / xDrive $88,000-$90,000 estimated",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | RWD $83,000-$86,000 / xDrive $88,000-$90,000 estimated"
+    }
+  }
+}

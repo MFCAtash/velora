@@ -277,20 +277,20 @@
         "slug": "competition"
       },
       "model_year": 2026,
-      "body_type": "Sedan",
-      "fuel_type": "Petrol",
+      "body_type": "Performance Sports Sedan",
+      "fuel_type": "Petrol Premium",
       "transmission": "8-speed M Steptronic",
-      "drivetrain": "RWD/AWD",
+      "drivetrain": "RWD or xDrive",
       "engine": {
         "description": "3.0L TwinPower Turbo inline-6",
-        "displacement_cc": 3000
+        "displacement_cc": 2993
       },
       "performance": {
         "power_hp": 503,
         "power_kw": null,
         "torque_nm": 650,
         "acceleration_0_100_s": 3.8,
-        "top_speed_kph": 290
+        "top_speed_kph": 250
       },
       "dimensions": {
         "length_mm": 4794,
@@ -313,8 +313,36 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "3.0L TwinPower Turbo inline-6",
+        "RWD or xDrive",
+        "M Steptronic 8-speed",
+        "Adaptive M Suspension",
+        "Active M Differential",
+        "M Compound brakes",
+        "M stability control",
+        "M Servotronic",
+        "Adjustable driving modes",
+        "Driver digital display",
+        "Central BMW display",
+        "iDrive",
+        "M Sport seats",
+        "M steering wheel",
+        "Automatic climate",
+        "Premium audio",
+        "Smart phone connectivity",
+        "Rear camera",
+        "Parking sensors",
+        "Driver assistance",
+        "Heated seats (package)",
+        "Electric seat adjustment (package)"
+      ],
+      "options": [
+        "xDrive",
+        "Heated seats",
+        "Electric seat adjustment",
+        "Driving package (+290 km/h)"
+      ],
       "packages": [],
       "media": [],
       "market": {
@@ -365,20 +393,20 @@
         "slug": "m-competition"
       },
       "model_year": 2026,
-      "body_type": "SUV",
-      "fuel_type": "Petrol",
+      "body_type": "Performance Luxury SUV",
+      "fuel_type": "Petrol Premium",
       "transmission": "8-speed M Steptronic",
-      "drivetrain": "AWD",
+      "drivetrain": "M xDrive",
       "engine": {
-        "description": "4.4L V8 Twin-Turbo",
+        "description": "4.4L V8 TwinPower Turbo",
         "displacement_cc": 4395
       },
       "performance": {
         "power_hp": 617,
         "power_kw": null,
         "torque_nm": 750,
-        "acceleration_0_100_s": 3.7,
-        "top_speed_kph": 285
+        "acceleration_0_100_s": 3.8,
+        "top_speed_kph": 250
       },
       "dimensions": {
         "length_mm": 4950,
@@ -401,8 +429,37 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.4L V8 TwinPower Turbo",
+        "M xDrive",
+        "Active M Differential",
+        "M Steptronic 8-speed",
+        "Adaptive M Suspension",
+        "M brakes",
+        "M steering",
+        "M stability control",
+        "M driving modes",
+        "Smart AWD",
+        "BMW Curved Display",
+        "iDrive",
+        "M Sport seats",
+        "Heated seats (equipped)",
+        "Multi-zone climate",
+        "Panoramic roof (package)",
+        "Premium audio (market)",
+        "Harman Kardon / Bowers & Wilkins (market)",
+        "360 camera",
+        "Auto-park",
+        "Driver assistance",
+        "Electric rear trunk",
+        "Ambient lighting"
+      ],
+      "options": [
+        "Panoramic roof",
+        "Harman Kardon",
+        "Bowers & Wilkins",
+        "Driving package (+285 km/h)"
+      ],
       "packages": [],
       "media": [],
       "market": {
