@@ -151,20 +151,20 @@
         "slug": "competition"
       },
       "model_year": 2026,
-      "body_type": "Coupe",
-      "fuel_type": "Petrol",
+      "body_type": "High-performance Coupe",
+      "fuel_type": "Petrol Premium",
       "transmission": "8-speed M Steptronic",
-      "drivetrain": "RWD/AWD",
+      "drivetrain": "RWD or M xDrive",
       "engine": {
         "description": "3.0L TwinPower Turbo inline-6",
-        "displacement_cc": 3000
+        "displacement_cc": 2993
       },
       "performance": {
         "power_hp": 503,
         "power_kw": null,
         "torque_nm": 650,
-        "acceleration_0_100_s": 3.5,
-        "top_speed_kph": 290
+        "acceleration_0_100_s": 3.9,
+        "top_speed_kph": 250
       },
       "dimensions": {
         "length_mm": 4794,
@@ -187,9 +187,47 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
-      "packages": [],
+      "features": [
+        "3.0L TwinPower Turbo inline-6",
+        "RWD or M xDrive",
+        "M Steptronic 8-speed",
+        "Active M Differential",
+        "Adaptive M Suspension",
+        "M Compound brakes",
+        "Carbon-ceramic brakes (custom)",
+        "M Dynamic Mode",
+        "Comfort/Sport/Sport Plus/M",
+        "BMW Curved Display",
+        "iDrive",
+        "M Sport seats",
+        "M steering wheel",
+        "Heated seats (equipped)",
+        "Electric seats",
+        "Premium audio",
+        "Apple CarPlay",
+        "Android Auto (supported markets)",
+        "Head-Up Display (package)",
+        "Automatic climate",
+        "Ambient lighting",
+        "Forward collision warning",
+        "Automatic emergency braking",
+        "Lane departure warning",
+        "Blind-spot monitoring",
+        "Rear camera",
+        "Parking sensors",
+        "Traction control",
+        "BMW driver assistance"
+      ],
+      "options": [
+        "M xDrive",
+        "Carbon-ceramic brakes",
+        "Head-Up Display",
+        "Driving package (+290 km/h)"
+      ],
+      "packages": [
+        "M Sport",
+        "Driving package"
+      ],
       "media": [],
       "market": {
         "country": "US",

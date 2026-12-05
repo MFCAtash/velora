@@ -99,8 +99,44 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); RWD $86,600 / xDrive $91,700 reference",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۴۶.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۴۶.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۵۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۵۷.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۱۳.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۱۳.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۲۸.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۲۸.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"

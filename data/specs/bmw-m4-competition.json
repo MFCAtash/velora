@@ -1,0 +1,182 @@
+{
+  "vehicle_id": "bmw-m4-competition-2026",
+  "brand": "BMW",
+  "model": "M4 Competition",
+  "class": "High-performance Coupe",
+  "model_year": "2025-2026",
+  "country": "Germany",
+  "doors": 2,
+  "seats": 4,
+  "variants": [
+    "RWD",
+    "xDrive"
+  ],
+  "engine": {
+    "type": "3.0L TwinPower Turbo inline-6",
+    "displacement_cc": 2993,
+    "fuel": "petrol premium"
+  },
+  "power_hp": {
+    "RWD": 503,
+    "xDrive": 523
+  },
+  "torque_nm": 650,
+  "transmission": "8-speed M Steptronic",
+  "acceleration_0_100_s": {
+    "RWD": 3.9,
+    "xDrive": 3.5
+  },
+  "acceleration_0_60_mph_s": {
+    "min": 3.4,
+    "max": 3.8
+  },
+  "top_speed_kph": {
+    "standard": 250,
+    "with_package": 290
+  },
+  "dimensions_mm": {
+    "length": 4794,
+    "width": 1887,
+    "height": 1393,
+    "wheelbase": 2857
+  },
+  "cargo_l": 440,
+  "source": "User-supplied full spec; not verified against official catalog",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "RWD_approx": 86600,
+    "xDrive_approx": 91700,
+    "type": "reference",
+    "verified": false,
+    "options_and_delivery_separate": true
+  },
+  "notes": [
+    "Optional vs guaranteed features separated",
+    "Carbon-ceramic custom",
+    "Some features market/package dependent"
+  ],
+  "raw": {
+    "vehicle_id": "bmw-m4-competition-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "M4",
+      "slug": "m4"
+    },
+    "generation": {
+      "name": "F82 G82",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Competition",
+      "slug": "competition"
+    },
+    "model_year": 2026,
+    "body_type": "High-performance Coupe",
+    "fuel_type": "Petrol Premium",
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "RWD or M xDrive",
+    "engine": {
+      "description": "3.0L TwinPower Turbo inline-6",
+      "displacement_cc": 2993
+    },
+    "performance": {
+      "power_hp": 503,
+      "power_kw": null,
+      "torque_nm": 650,
+      "acceleration_0_100_s": 3.9,
+      "top_speed_kph": 250
+    },
+    "dimensions": {
+      "length_mm": 4794,
+      "width_mm": 1887,
+      "height_mm": 1393,
+      "wheelbase_mm": 2857,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 4,
+      "doors": 2,
+      "cargo_l": 440
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "3.0L TwinPower Turbo inline-6",
+      "RWD or M xDrive",
+      "M Steptronic 8-speed",
+      "Active M Differential",
+      "Adaptive M Suspension",
+      "M Compound brakes",
+      "Carbon-ceramic brakes (custom)",
+      "M Dynamic Mode",
+      "Comfort/Sport/Sport Plus/M",
+      "BMW Curved Display",
+      "iDrive",
+      "M Sport seats",
+      "M steering wheel",
+      "Heated seats (equipped)",
+      "Electric seats",
+      "Premium audio",
+      "Apple CarPlay",
+      "Android Auto (supported markets)",
+      "Head-Up Display (package)",
+      "Automatic climate",
+      "Ambient lighting",
+      "Forward collision warning",
+      "Automatic emergency braking",
+      "Lane departure warning",
+      "Blind-spot monitoring",
+      "Rear camera",
+      "Parking sensors",
+      "Traction control",
+      "BMW driver assistance"
+    ],
+    "options": [
+      "M xDrive",
+      "Carbon-ceramic brakes",
+      "Head-Up Display",
+      "Driving package (+290 km/h)"
+    ],
+    "packages": [
+      "M Sport",
+      "Driving package"
+    ],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 91700,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); RWD $86,600 / xDrive $91,700 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | RWD $86,600 / xDrive $91,700 reference"
+    }
+  }
+}
