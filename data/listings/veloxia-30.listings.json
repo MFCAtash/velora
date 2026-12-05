@@ -588,8 +588,30 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); 450000",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۰۲.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۰۲.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۳۵.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۳۵.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۴۹.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۴۹.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"

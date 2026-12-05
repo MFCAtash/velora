@@ -1296,7 +1296,7 @@
         "slug": "spectre"
       },
       "model_year": 2026,
-      "body_type": "Coupe",
+      "body_type": "Ultra-luxury Electric Coupe",
       "fuel_type": "Electric",
       "transmission": "single-speed",
       "drivetrain": "AWD",
@@ -1318,21 +1318,38 @@
         "weight_kg": 102
       },
       "capacity": {
-        "seats": null,
-        "doors": 4,
-        "cargo_l": 2
+        "seats": 4,
+        "doors": 2,
+        "cargo_l": null
       },
       "efficiency": {
         "consumption_l_100km": null,
         "consumption_kwh_100km": null,
         "co2_g_km": null,
-        "battery_kwh": null,
+        "battery_kwh": 102,
         "range_km": null,
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "Dual electric motors",
+        "AWD",
+        "Handbuilt cabin",
+        "Starlight roof",
+        "Digital display",
+        "Premium audio",
+        "Electric seats",
+        "Smart suspension",
+        "Silent cabin",
+        "Bespoke",
+        "Multi-zone climate",
+        "Driver assistance",
+        "Smart connectivity",
+        "AC + DC charging"
+      ],
+      "options": [
+        "Bespoke"
+      ],
       "packages": [],
       "media": [],
       "market": {

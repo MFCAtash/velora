@@ -640,12 +640,15 @@
       "bytes": 360373,
       "sha256": "92e1ca3f70d51492e17fd91d4cca8a54b0aa7d82aef3c367b60cae5fed3cacf0",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "rolls-royce-spectre-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Rolls-Royce Spectre; cannot view.",
+      "listingId": "lst_rolls-royce-spectre-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۳۵.jpg",
@@ -653,12 +656,15 @@
       "bytes": 592290,
       "sha256": "108571649edfec6720fd16131fb05d6686148b43b6ac025c364ce6f51c75ce51",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "rolls-royce-spectre-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Rolls-Royce Spectre; cannot view.",
+      "listingId": "lst_rolls-royce-spectre-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۴۹.jpg",
@@ -666,12 +672,15 @@
       "bytes": 382398,
       "sha256": "c00c41736b9571c288932747ada2a4184beb5b9d499b2ab8116d26543dd86282",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "rolls-royce-spectre-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Rolls-Royce Spectre; cannot view.",
+      "listingId": "lst_rolls-royce-spectre-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۰۳.jpg",
