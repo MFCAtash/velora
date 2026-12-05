@@ -100,6 +100,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir src/Clients/web run lint
+      - run: pnpm run lint:i18n
+      - run: pnpm run lint:forbidden
       - run: pnpm --dir src/Clients/web run build
       - name: Route budget (gzip size of built assets)
         run: node tools/perf/size-budget.mjs

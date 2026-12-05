@@ -12,6 +12,7 @@
     "web:build": "pnpm --dir src/Clients/web run build",
     "web:lint": "pnpm --dir src/Clients/web run lint",
     "lint:i18n": "node tools/lint/no-hardcoded-text.mjs",
+    "lint:forbidden": "node tools/lint/no-forbidden-patterns.mjs",
     "web:size": "node tools/perf/size-budget.mjs",
     "web:lighthouse": "lhci autorun --config tools/perf/lighthouse/lighthouserc.json",
     "perf:smoke": "k6 run tools/perf/k6/smoke.js",

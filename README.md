@@ -63,6 +63,8 @@ pnpm data:build
 
 # وب
 pnpm web:lint
+pnpm lint:i18n
+pnpm lint:forbidden
 pnpm web:build
 pnpm web:size          # بودجه‌ی gzip هر asset
 
