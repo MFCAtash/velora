@@ -7,9 +7,11 @@
     "data:validate": "pnpm --dir tools/vehicle-data run validate",
     "data:normalize": "pnpm --dir tools/vehicle-data run normalize",
     "data:build": "pnpm --dir tools/vehicle-data run build",
+    "link-check": "node tools/link-check/check.mjs .",
     "web:dev": "pnpm --dir src/Clients/web run dev",
     "web:build": "pnpm --dir src/Clients/web run build",
     "web:lint": "pnpm --dir src/Clients/web run lint"
   },
   "packageManager": "pnpm@9.12.0"
 }
+

@@ -150,3 +150,12 @@ jobs:
       - run: pnpm data:validate
       - run: pnpm data:normalize
       - run: pnpm data:build
+
+  link-check:
+    name: Markdown link check (§43.7)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node tools/link-check/check.mjs .

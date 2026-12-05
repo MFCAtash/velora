@@ -1,0 +1,5 @@
+# Definition of Ready / Done (docs/dod)
+
+- DoD کامل: [`../definition-of-done.md`](../definition-of-done.md)
+- DoR قالب Story: [`../engineering/definition-of-ready.md`](../engineering/definition-of-ready.md)
+- §۴۰ چک‌لیست کیفیت + `docs/engineering/tech-debt` + `docs/roadmap/development-plan.md`.

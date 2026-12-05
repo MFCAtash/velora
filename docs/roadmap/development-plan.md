@@ -1,0 +1,54 @@
+# VELORA — نقشه‌راه زمانی به‌روز و کامل (شماره‌بندی، مرتب، منظم، کلین‌کد + معماری ماژولار مدرن)
+
+**مبنا:** `docs/roadmap/VELORA-Roadmap-v4.2.txt` v4.2 + §۳۷ + §۳۴.۰ + **ADR-018** + §۳۵ + §۳۶ + وضعیت repo + انتخاب‌های کاربر. **خلاصه:** `PRQ → G0 → [0–30] → [31–60] → [61–90] → MVP-0 → فاز۴–۷ → MVP-1 → Launch → C1..C8` + **XC**.
+
+## ۰. اصول کدنویسی کلین + ماژولار (در همه گام‌ها)
+۱ Modular Monolith سه‌ردیفه (ADR-013); ۲ مالکیت §۱۰.۱/ADR-006 + no cross-table + Contracts + Outbox/Inbox; ۳ CQRS + Dispatcher داخلی (ADR-002); ۴ DDD + Result + private ctor + factory + behavioral + allowed transitions + atomic + concurrency + history + events; ۵ BuildingBlocks کامل; ۶ کلین‌کد SOLID + no magic + no hardcoded + no raw HEX + no unsafe localStorage + no-leak + no secret + no card + immutable + nullable + records + CancellationToken + async + `Result` + `Guard`; ۷ OpenAPI + version + Pagination Cursor + `Idempotency-Key` + ETag + `Accept-Language` + `X-Correlation-Id` + `Retry-After` + RFC9457 + generated SDK + MSW; ۸ Idempotency + eventual + Saga + Replay/Race/Retry/DLQ; ۹ EF per-module schema + no-downtime + expand/contract + rollback + restore; ۱۰ امنیت ASVS L2 + least + RBAC/object + no PII + headers + CSP + antiforgery + rate + secrets + VIN + no card + SAST/DAST + IDOR; ۱۱ تست §۳۰ + DoD §۴۰; ۱۲ OTel + SLO; ۱۳ ADR + OpenAPI/Storybook/Runbook + دمو + Risk + tech-debt + Change Control + no scope creep + **link-check**.
+
+## PRQ. پیش‌شرط‌ها
+PRQ-1 G0 نهایی. PRQ-2 Docker/WSL + `docker compose up` + CTYPE غیر-C + `pg_trgm/unaccent` + integration + `--profile app` + CI. PRQ-3 CI سبز + security + **link-check (§۴۳.۷)** + format + data. PRQ-4 Secret + IaC + cloud/region. PRQ-5 Redis + Hangfire(PG) + MinIO + Mailpit + Nginx + OTel. 
+
+## G0. Discovery (§۳۴.۱ §۳ ۲–۴w) → G0
+(۱) مصاحبه ۸–۱۲ + Persona + ۵ رقیب + Value Prop. (۲) بازار **US+EU/USD + region**. (۳) KPI عدد + موفقیت MVP + G5. (۴) Data Strategy + منبع + مجوز + ~۵۰ Trim + عکاسی اختصاصی + مهاجرت. (۵) مشورت حقوقی + US/EU + متخصص + Legal Gate. (۶) پرداخت MVP-0 bank/MVP-1 PSP/C1 Escrow + ۲ PSP + Legal + PCI + webhook + recon + PSP. (۷) لجستیک + تحویل‌گیرنده + گمرک + تحریم + گارانتی + مالی + اعلان. (۸) تیم۴. (۹) معماری + تعویق 3D/AI + MoSCoW. (۱۰) PoCهای §۳ ۶ + ADR P0 + خروجی. **G0.** 
+
+## [0–30] (§۳۷.۱)
+1 §۴۲. 2 مصاحبه/رقیب/بازار/KPI. 3 Data + مجوز + عکاسی. 4 حقوقی. 5 PoC جستجو (۱M+۳۰+CTYPE+P95+sync). 6 PoC SEO + Lighthouse. 7 PoC داده ۳ + ۲ پرداخت + لجستیک + ADR-006. 8 ADR P0 + secret + cloud + Docker. 9 `docker compose up` + CI. 10 ۳ برند. 
+
+## [31–60] (§۳۷.۲ فاز۰+فاز۱) → G1
+**فاز۰ runtime:** Solution+BB+مرجع+CI/CD+Docker+`compose up`; Observability+Secret+IaC; **Hangfire+Redis+OTel+SLO+relay**; actual SAST+DAST+SBOM+gitleaks+NU1902+signed+Preview+CD+rollback; no-PII+no-leak+CSP. **فاز۱ موازی:** DS+۱۵+Vehicle/Brand+Layout+i18n+OpenAPI SDK+MSW+CSP/Cookie+Lighthouse+RTL/LTR+WCAG+Playwright+Storybook+Figma+user test+size-limit+404+Delight-C4; i18n+Money+no-hardcoded; **link-check**; SDK; ۳ برند; PSP. → G1. 
+
+## [61–90] (§۳۷.۳ فاز۲+۳) → G2
+فاز۲ Identity+STRIDE+DAST+IDOR/Brute+coverage; Catalog+Media+Import+SEO+Source; برند/خودرو+Sitemap+JSON-LD+Schema; نهایی Vehicle/Listing/Inventory/Option+ERD+State; ~۵۰ Trim+۸+منبع/مجوز+SLA; لجستیک; دمو. → G2. 
+
+## MVP-0 (ADR-018 ۶–۸w تیم۴) — پس G0+فاز۰–۴
+کاتالوگ ۳–۵×۸–۱۰; جستجو/فیلتر/مرتب+خودرو+Source; مقایسه ۲–۴; favorites+garage; Lead+notify+CRM; پیش‌فاکتور دستی PDF+snapshot; **bank+proof+manual**; admin min; SEO+i18n fa/en; security+audit+obs. **non-goals.** 
+
+## فاز۴ Search+Compare+Engagement (۴–۶w)
+ISearchService+ADR-005+ADR-016+facet+histogram+filters+autocomplete+typo+saved+recent+compare+fair+favorites+collection+garage+note+rule+alerts+URL+drawer+skeleton/empty+grid/list+quickview+rate+scraping+IDOR+**P95<300+E2E+PoC+fallback+sync+no-double**. 
+
+## فاز۵ Inventory+Pricing (۳–۴w) MVP-1
+وضعیت+location+StockMovement+history+**ADR-015 soft/hard+TTL+expiry+unique partial+capacity+concurrency+no double+snapshot**+PriceBook+base/final/additional+history+approval+two-person+audit+**FX+snapshot+tax+Cost Estimator+no price w/o currency+label**+front. 
+
+## فاز۶ Commerce+Payments MVP (۶–۸w) **G3** MVP-1
+PurchaseRequest+Idempotency+inventory+Quotation+snapshot+expiry+accept/reject+Order+allowed+StatusHistory+**VEL-2026-000001**+**Saga+comp**+**bank+proof+finance+CSV+IPaymentMethod+(user bank)**+PDF+hash+signed+Delivery+Timeline+notify+KYC/sanction+QuoteStepper+SSE+proof+**IDOR+replay+race+step-up+E2E+concurrency+no-leak+no-card**+ADR-007. 
+
+## فاز۷ Admin+CRM+Reporting (۴–۶w) MVP-0min+MVP-1full+**Reporting ۵**
+admin.*+allowlist+MFA+BFF+KPI+manage+RBAC+step-up+impersonation+audit+CRM pipeline+assign+activity+followup+lost+reports+Audit monthly+CSV/Excel+KB+Helpdesk+tested+real+**Reporting ۵+rebuild**+§۴۴.۵. 
+
+## MVP-1 Commerce (ADR-018 ۱۰–۱۴w پس MVP-0) Must §۳۵
+Identity full; Inventory physical; reservation two-level; Pricing; Quotation versioned; Order+SM; Saga; **Hosted Checkout+deposit+PSP**; recon; Reporting ۵; Search indep+fallback. 
+
+## Launch (۴–۶w هم‌پوشان ۷) **G4+G5**
+PenTest+ASVS L2; Legal; **PITR+restore+RTO/RPO**; SLO+alerts+runbooks+incident+on-call; k6+FinOps; Soft Launch+KPI; §۴۴.۵+§۴۱+§۴۰+traceability+permission+**link-check**. 
+
+## C1..C8 (G5 داده ۹۰روز)
+C1 Payments+Escrow+webhook+recon+refund+chargeback; C2 Journal/CMS+Analytics+SEO; C3 lang/currency/market+Cost Estimator; C4 Delight; C5 Configurator+3D/AR; C6 AI+pgvector+NL+Concierge+Gate; C7 logistics/finance/insurance+trade-in+finance; C8 scale. **Won't→ADR+Change.** 
+
+## XC. چپ‌به‌جلو هر فاز
+XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permission+Risk+traceability+**link-check**; XC-4 OTel+SLO+noPII; XC-5 IaC+Secret+PG+no-secret+restore; XC-6 CI/CD+`compose up`+PR-green+format+vuln+SBOM+secret+`dotnet format`+`pnpm lint`+`data:*`+contract+rollback+signed+**link-check**; XC-7 §۴۴.۵+۴۴.۸+۴۴.۹+۴۳; XC-8 بدهی ۱۰-۲۰٪+Risk+no-scope+Change+دمو. 
+
+## چک‌لیست کامل‌بودن هر گام
+مرز+مالک+no-cross+Contracts+event; لایه+arch-test; invariants+factory+behavioral+allowed+concurrency+history+event+Result+no-setter; OpenAPI+contract+version+Pagination+Idempotency+ETag+no-leak+RFC9457+SDK+test; migration+schema+no-downtime+rollback+restore+no-conflict; tests; security+no-PII+no-leak+no-unsafe+no-HEX+no-localStorage+no-hardcoded; obs; ADR+DoD+Risk+runbook+demo+**link-check**+docs; no-scope+Won't+Change+debt+**no unverified claims**. 
+
+## وضعیت
+این برنامه commit می‌شود. repo الان G0(انتخاب‌ها+ADR007/8/9)+G1(BB+Catalog+sec+infra+docs)+PoC partial. **G0 نهایی + G1 runtime + فازها + ماژول‌ها + Launch/C + runtime externals (Docker/CI/PSP/Legal/cloud/data) باقی.** انتخاب‌های کاربر رعایت.
