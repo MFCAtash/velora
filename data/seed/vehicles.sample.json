@@ -1917,7 +1917,7 @@
         "slug": "turbo-s"
       },
       "model_year": 2026,
-      "body_type": "Coupe",
+      "body_type": "Performance sports car",
       "fuel_type": "Petrol",
       "transmission": "8-speed PDK",
       "drivetrain": "AWD",
@@ -1952,8 +1952,23 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "flat-6 turbo",
+        "8-speed PDK",
+        "AWD",
+        "Porsche Communication Management",
+        "Digital display",
+        "Sport seats",
+        "Active suspension",
+        "PCCB (package)",
+        "Active aero",
+        "PSM",
+        "Audio",
+        "Driver assistance"
+      ],
+      "options": [
+        "PCCB"
+      ],
       "packages": [],
       "media": [],
       "market": {
@@ -1979,7 +1994,7 @@
         "verification_status": "Unverified",
         "verified_at": null,
         "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $270,000 reference 2027 model"
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $270,000 reference 2027 model | 992; updated per year; new reference 2027 ~711 PS; generation-dependent"
       }
     }
   },

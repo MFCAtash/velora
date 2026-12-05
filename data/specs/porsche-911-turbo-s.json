@@ -1,0 +1,136 @@
+{
+  "vehicle_id": "porsche-911-turbo-s-2026",
+  "brand": "Porsche",
+  "model": "911 Turbo S",
+  "chassis": "992",
+  "class": "Performance sports",
+  "doors": 2,
+  "seats_2plus2": true,
+  "updated_per_year": true,
+  "generation_dependent_specs": true,
+  "new_reference_2027_PS": 711,
+  "new_reference_2027_hp": 701,
+  "powertrain": {
+    "type": "flat-6 turbo",
+    "transmission": "8-speed PDK",
+    "AWD": true,
+    "accel_0_100_s_with_SportChrono": 2.5,
+    "top_speed_kph": 322
+  },
+  "dimensions_mm": {
+    "length": 4550,
+    "width": 1900,
+    "height": 1300,
+    "wheelbase": 2450
+  },
+  "limited_cargo": true,
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "base_approx": 270000,
+    "model_year": 2027,
+    "type": "reference",
+    "verified": false,
+    "year_and_options_affect": true
+  },
+  "raw": {
+    "vehicle_id": "porsche-911-turbo-s-2026",
+    "brand": {
+      "name": "Porsche",
+      "slug": "porsche"
+    },
+    "model": {
+      "name": "911 Turbo S",
+      "slug": "911-turbo-s"
+    },
+    "generation": {
+      "name": "992",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Turbo S",
+      "slug": "turbo-s"
+    },
+    "model_year": 2026,
+    "body_type": "Performance sports car",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed PDK",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "flat-6 turbocharged"
+    },
+    "performance": {
+      "power_hp": 701,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 2.5,
+      "top_speed_kph": 322
+    },
+    "dimensions": {
+      "length_mm": 4550,
+      "width_mm": 1900,
+      "height_mm": 1300,
+      "wheelbase_mm": 2450,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 4,
+      "doors": 2,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "flat-6 turbo",
+      "8-speed PDK",
+      "AWD",
+      "Porsche Communication Management",
+      "Digital display",
+      "Sport seats",
+      "Active suspension",
+      "PCCB (package)",
+      "Active aero",
+      "PSM",
+      "Audio",
+      "Driver assistance"
+    ],
+    "options": [
+      "PCCB"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 270000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $270,000 reference 2027 model",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $270,000 reference 2027 model | 992; updated per year; new reference 2027 ~711 PS; generation-dependent"
+    }
+  }
+}
