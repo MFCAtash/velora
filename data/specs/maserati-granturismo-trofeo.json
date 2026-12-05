@@ -1,0 +1,132 @@
+{
+  "vehicle_id": "maserati-granturismo-trofeo-2026",
+  "brand": "Maserati",
+  "model": "GranTurismo Trofeo",
+  "class": "Luxury grand touring coupe",
+  "doors": 2,
+  "seats": 4,
+  "engine": {
+    "type": "3.0L V6 Nettuno Twin-Turbo",
+    "displacement_cc": 2992
+  },
+  "power_hp": 542,
+  "torque_nm": 650,
+  "transmission": "8-speed ZF automatic",
+  "drivetrain": "Q4 AWD",
+  "accel_0_100_s": 3.5,
+  "top_speed_kph": 320,
+  "dimensions_mm": {
+    "length": 4959,
+    "width": 1957,
+    "height": 1353,
+    "wheelbase": 2929
+  },
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "base_approx": 185000,
+    "model_year": 2026,
+    "type": "reference",
+    "verified": false,
+    "options_and_order_affect": true
+  },
+  "raw": {
+    "vehicle_id": "maserati-granturismo-trofeo-2026",
+    "brand": {
+      "name": "Maserati",
+      "slug": "maserati"
+    },
+    "model": {
+      "name": "GranTurismo Trofeo",
+      "slug": "granturismo-trofeo"
+    },
+    "generation": {
+      "name": "GranTurismo",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Trofeo",
+      "slug": "trofeo"
+    },
+    "model_year": 2026,
+    "body_type": "Luxury grand touring coupe",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed ZF automatic",
+    "drivetrain": "Q4 AWD",
+    "engine": {
+      "description": "3.0L V6 Nettuno Twin-Turbo",
+      "displacement_cc": 2992
+    },
+    "performance": {
+      "power_hp": 542,
+      "power_kw": null,
+      "torque_nm": 650,
+      "acceleration_0_100_s": 3.5,
+      "top_speed_kph": 320
+    },
+    "dimensions": {
+      "length_mm": 4959,
+      "width_mm": 1957,
+      "height_mm": 1353,
+      "wheelbase_mm": 2929,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 4,
+      "doors": 2,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "3.0L V6 Nettuno Twin-Turbo",
+      "8-speed ZF automatic",
+      "Q4 AWD",
+      "Leather cabin",
+      "Central + driver displays",
+      "Maserati Intelligent Assistant",
+      "Sonus Faber",
+      "Electronic suspension",
+      "Electronic LSD",
+      "GT/Sport/Corsa modes",
+      "Heated seats",
+      "Driver assistance"
+    ],
+    "options": [],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 185000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $185,000 reference 2026",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $185,000 reference 2026"
+    }
+  }
+}

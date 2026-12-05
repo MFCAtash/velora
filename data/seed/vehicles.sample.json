@@ -2232,10 +2232,10 @@
         "slug": "trofeo"
       },
       "model_year": 2026,
-      "body_type": "Coupe",
+      "body_type": "Luxury grand touring coupe",
       "fuel_type": "Petrol",
-      "transmission": "8-speed ZF",
-      "drivetrain": "AWD",
+      "transmission": "8-speed ZF automatic",
+      "drivetrain": "Q4 AWD",
       "engine": {
         "description": "3.0L V6 Nettuno Twin-Turbo",
         "displacement_cc": 2992
@@ -2268,7 +2268,20 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
+      "features": [
+        "3.0L V6 Nettuno Twin-Turbo",
+        "8-speed ZF automatic",
+        "Q4 AWD",
+        "Leather cabin",
+        "Central + driver displays",
+        "Maserati Intelligent Assistant",
+        "Sonus Faber",
+        "Electronic suspension",
+        "Electronic LSD",
+        "GT/Sport/Corsa modes",
+        "Heated seats",
+        "Driver assistance"
+      ],
       "options": [],
       "packages": [],
       "media": [],
