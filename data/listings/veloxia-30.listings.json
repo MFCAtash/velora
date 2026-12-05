@@ -1072,8 +1072,23 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $92,000-$96,000 historical final SVR; check current availability",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"

@@ -1201,12 +1201,15 @@
       "bytes": 246639,
       "sha256": "1f3024497699fb0da82a81e97c2ccb71bbe92ea4e5e0667099b2fea306f300d1",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "jaguar-f-pace-svr-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Jaguar F-PACE SVR; cannot view.",
+      "listingId": "lst_jaguar-f-pace-svr-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg",
@@ -1214,12 +1217,15 @@
       "bytes": 509678,
       "sha256": "e73d15274118d6e7a567a5c06896925d283fc91f2fa3b22bdf80dd6ab069be9c",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "jaguar-f-pace-svr-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Jaguar F-PACE SVR; cannot view.",
+      "listingId": "lst_jaguar-f-pace-svr-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۵۶.jpg",

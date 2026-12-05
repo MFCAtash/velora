@@ -2333,7 +2333,7 @@
         "slug": "svr"
       },
       "model_year": 2026,
-      "body_type": "SUV",
+      "body_type": "Luxury performance SUV",
       "fuel_type": "Petrol",
       "transmission": "8-speed automatic",
       "drivetrain": "AWD",
@@ -2346,7 +2346,7 @@
         "power_kw": null,
         "torque_nm": 700,
         "acceleration_0_100_s": 3.8,
-        "top_speed_kph": 178
+        "top_speed_kph": 286
       },
       "dimensions": {
         "length_mm": 4747,
@@ -2369,8 +2369,29 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "5.0L V8 supercharged",
+        "8-speed automatic",
+        "AWD",
+        "Adaptive Dynamics",
+        "Performance suspension",
+        "Stability control",
+        "Enhanced brakes",
+        "Dynamic mode",
+        "Performance seats",
+        "Windsor leather",
+        "Digital display",
+        "Pivi Pro",
+        "Meridian",
+        "SVR steering",
+        "Heated + ventilated seats (equipped)",
+        "Panoramic roof",
+        "360 camera",
+        "Driver assistance"
+      ],
+      "options": [
+        "575 Edition"
+      ],
       "packages": [],
       "media": [],
       "market": {
@@ -2396,7 +2417,7 @@
         "verification_status": "Unverified",
         "verified_at": null,
         "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $92,000-$96,000 historical final SVR; check current availability"
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $92,000-$96,000 historical final SVR; check current availability | historical reference; check new/current availability; used depends"
       }
     }
   },

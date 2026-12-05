@@ -1,0 +1,151 @@
+{
+  "vehicle_id": "jaguar-f-pace-svr-2026",
+  "brand": "Jaguar",
+  "model": "F-PACE SVR",
+  "variants": [
+    "SVR",
+    "575 Edition"
+  ],
+  "class": "Luxury performance SUV",
+  "doors": 5,
+  "seats": 5,
+  "engine": {
+    "type": "5.0L V8 supercharged",
+    "displacement_cc": 5000
+  },
+  "power_hp": [
+    567,
+    575
+  ],
+  "torque_nm": 700,
+  "transmission": "8-speed automatic",
+  "drivetrain": "AWD",
+  "accel_0_60_mph_s": 3.8,
+  "top_speed_kph": 286,
+  "top_speed_mph": 178,
+  "dimensions_mm": {
+    "length": 4747,
+    "width": 1936,
+    "height": 1664,
+    "wheelbase": 2874
+  },
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "historical_approx": [
+      92000,
+      96000
+    ],
+    "type": "reference",
+    "verified": false,
+    "check_new_availability": true,
+    "used_depends": true
+  },
+  "raw": {
+    "vehicle_id": "jaguar-f-pace-svr-2026",
+    "brand": {
+      "name": "Jaguar",
+      "slug": "jaguar"
+    },
+    "model": {
+      "name": "F-PACE SVR",
+      "slug": "f-pace-svr"
+    },
+    "generation": {
+      "name": "F-PACE",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "SVR / 575 Edition",
+      "slug": "svr"
+    },
+    "model_year": 2026,
+    "body_type": "Luxury performance SUV",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed automatic",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "5.0L V8 supercharged",
+      "displacement_cc": 5000
+    },
+    "performance": {
+      "power_hp": 575,
+      "power_kw": null,
+      "torque_nm": 700,
+      "acceleration_0_100_s": 3.8,
+      "top_speed_kph": 286
+    },
+    "dimensions": {
+      "length_mm": 4747,
+      "width_mm": 1936,
+      "height_mm": 1664,
+      "wheelbase_mm": 2874,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "5.0L V8 supercharged",
+      "8-speed automatic",
+      "AWD",
+      "Adaptive Dynamics",
+      "Performance suspension",
+      "Stability control",
+      "Enhanced brakes",
+      "Dynamic mode",
+      "Performance seats",
+      "Windsor leather",
+      "Digital display",
+      "Pivi Pro",
+      "Meridian",
+      "SVR steering",
+      "Heated + ventilated seats (equipped)",
+      "Panoramic roof",
+      "360 camera",
+      "Driver assistance"
+    ],
+    "options": [
+      "575 Edition"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 96000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $92,000-$96,000 historical final SVR; check current availability",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $92,000-$96,000 historical final SVR; check current availability | historical reference; check new/current availability; used depends"
+    }
+  }
+}
