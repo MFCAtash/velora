@@ -843,10 +843,10 @@
         "slug": "gt-63"
       },
       "model_year": 2026,
-      "body_type": "Coupe",
-      "fuel_type": "Petrol",
+      "body_type": "High-performance Luxury Coupe",
+      "fuel_type": "Petrol Premium",
       "transmission": "9-speed AMG SPEEDSHIFT MCT",
-      "drivetrain": "AWD",
+      "drivetrain": "AMG Performance 4MATIC+",
       "engine": {
         "description": "4.0L V8 Twin-Turbo",
         "displacement_cc": 4000
@@ -879,8 +879,33 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L V8 Twin-Turbo",
+        "9-speed AMG SPEEDSHIFT MCT",
+        "AMG Performance 4MATIC+",
+        "AMG RIDE CONTROL",
+        "Performance suspension",
+        "AMG brakes",
+        "Electronic diff",
+        "AWD",
+        "Active aero (package)",
+        "Digital display",
+        "MBUX",
+        "AMG seats",
+        "AMG steering",
+        "Premium audio",
+        "Automatic climate",
+        "Rear camera + parking sensors",
+        "Driver assistance",
+        "Smart phone connectivity",
+        "Ambient lighting",
+        "NOT 4-door"
+      ],
+      "options": [
+        "Active aero",
+        "Special editions",
+        "Performance packages"
+      ],
       "packages": [],
       "media": [],
       "market": {

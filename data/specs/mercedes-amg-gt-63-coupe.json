@@ -1,0 +1,147 @@
+{
+  "vehicle_id": "mercedes-amg-gt-63-coupe-2026",
+  "brand": "Mercedes-Benz",
+  "division": "AMG",
+  "model": "GT 63 Coupe",
+  "chassis": "C294",
+  "class": "High-performance Luxury Coupe",
+  "not": "AMG GT 63 4-Door",
+  "model_year": "2025-2026",
+  "doors": 2,
+  "seats": 2,
+  "engine": {
+    "type": "4.0L V8 Twin-Turbo",
+    "displacement_cc": 4000
+  },
+  "power_hp": 577,
+  "torque_nm": 800,
+  "transmission": "9-speed AMG SPEEDSHIFT MCT",
+  "drivetrain": "AMG Performance 4MATIC+",
+  "accel_0_60_mph_s": 3.1,
+  "top_speed": "trim/package",
+  "dimensions_mm": {
+    "length": 4728,
+    "width": 1984,
+    "height": 1354,
+    "wheelbase": 2700
+  },
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "base_approx": 181350,
+    "type": "reference",
+    "verified": false,
+    "special_options_higher": true
+  },
+  "raw": {
+    "vehicle_id": "mercedes-amg-gt-63-coupe-2026",
+    "brand": {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz"
+    },
+    "model": {
+      "name": "AMG GT 63 Coupe",
+      "slug": "amg-gt-63-coupe"
+    },
+    "generation": {
+      "name": "C294",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "GT 63",
+      "slug": "gt-63"
+    },
+    "model_year": 2026,
+    "body_type": "High-performance Luxury Coupe",
+    "fuel_type": "Petrol Premium",
+    "transmission": "9-speed AMG SPEEDSHIFT MCT",
+    "drivetrain": "AMG Performance 4MATIC+",
+    "engine": {
+      "description": "4.0L V8 Twin-Turbo",
+      "displacement_cc": 4000
+    },
+    "performance": {
+      "power_hp": 577,
+      "power_kw": null,
+      "torque_nm": 800,
+      "acceleration_0_100_s": 3.1,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 4728,
+      "width_mm": 1984,
+      "height_mm": 1354,
+      "wheelbase_mm": 2700,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 2,
+      "doors": 2,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "4.0L V8 Twin-Turbo",
+      "9-speed AMG SPEEDSHIFT MCT",
+      "AMG Performance 4MATIC+",
+      "AMG RIDE CONTROL",
+      "Performance suspension",
+      "AMG brakes",
+      "Electronic diff",
+      "AWD",
+      "Active aero (package)",
+      "Digital display",
+      "MBUX",
+      "AMG seats",
+      "AMG steering",
+      "Premium audio",
+      "Automatic climate",
+      "Rear camera + parking sensors",
+      "Driver assistance",
+      "Smart phone connectivity",
+      "Ambient lighting",
+      "NOT 4-door"
+    ],
+    "options": [
+      "Active aero",
+      "Special editions",
+      "Performance packages"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 181350,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $181,350 reference; not 4-door",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $181,350 reference; not 4-door"
+    }
+  }
+}
