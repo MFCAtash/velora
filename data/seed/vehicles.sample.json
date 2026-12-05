@@ -956,19 +956,19 @@
         "slug": "s-500"
       },
       "model_year": 2026,
-      "body_type": "Sedan",
-      "fuel_type": "Petrol",
+      "body_type": "Full-size Luxury Sedan",
+      "fuel_type": "Petrol Premium",
       "transmission": "9G-TRONIC",
-      "drivetrain": "AWD",
+      "drivetrain": "4MATIC",
       "engine": {
-        "description": "3.0L inline-6 turbo + 48V / 4.0L V8 Twin-Turbo + 48V"
+        "description": "S 500: 3.0L inline-6 turbo + 48V | S 580: 4.0L V8 Twin-Turbo + 48V"
       },
       "performance": {
-        "power_hp": 496,
+        "power_hp": 442,
         "power_kw": null,
         "torque_nm": null,
         "acceleration_0_100_s": 4.5,
-        "top_speed_kph": 250
+        "top_speed_kph": null
       },
       "dimensions": {
         "length_mm": 5180,
@@ -991,8 +991,38 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "S 500 / S 580",
+        "9G-TRONIC",
+        "4MATIC",
+        "48V mild hybrid",
+        "MBUX",
+        "OLED central",
+        "Driver digital",
+        "Head-Up Display",
+        "Electric seats",
+        "Massage (equipped)",
+        "Heated + ventilated seats",
+        "Multi-zone climate",
+        "Ambient lighting",
+        "Burmester",
+        "Panoramic roof (package)",
+        "Rear-occupant features",
+        "Active Distance Assist DISTRONIC",
+        "Active Steering Assist",
+        "Active Brake Assist",
+        "Blind Spot Assist",
+        "Lane Keeping Assist",
+        "360 camera",
+        "Auto-park",
+        "Advanced hazard detection"
+      ],
+      "options": [
+        "Panoramic roof",
+        "Massage",
+        "Separate AMG",
+        "Separate Maybach"
+      ],
       "packages": [],
       "media": [],
       "market": {

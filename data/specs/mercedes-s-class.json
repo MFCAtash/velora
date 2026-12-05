@@ -1,0 +1,160 @@
+{
+  "vehicle_id": "mercedes-s-class-2026",
+  "brand": "Mercedes-Benz",
+  "model": "S-Class",
+  "chassis": "W223",
+  "class": "Full-size Luxury Sedan",
+  "model_year": "2026",
+  "doors": 4,
+  "seats": 5,
+  "variants": [
+    "S 500",
+    "S 580"
+  ],
+  "separate": [
+    "AMG",
+    "Maybach"
+  ],
+  "transmission": "9G-TRONIC",
+  "drivetrain": "4MATIC",
+  "S_500": {
+    "engine": "3.0L inline-6 turbo + 48V",
+    "power_hp": 442,
+    "accel_0_60_mph_s": 4.5
+  },
+  "S_580": {
+    "engine": "4.0L V8 Twin-Turbo + 48V",
+    "power_hp": 496
+  },
+  "dimensions_mm": {
+    "length": 5180,
+    "width": 1954,
+    "height": 1503,
+    "wheelbase": 3106
+  },
+  "cargo_l": 550,
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "S_500_approx": 119550,
+    "S_580_approx": 130700,
+    "type": "reference",
+    "verified": false,
+    "AMG_Maybach_separate": true
+  },
+  "raw": {
+    "vehicle_id": "mercedes-s-class-2026",
+    "brand": {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz"
+    },
+    "model": {
+      "name": "S-Class",
+      "slug": "s-class"
+    },
+    "generation": {
+      "name": "W223",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "S 500 / S 580",
+      "slug": "s-500"
+    },
+    "model_year": 2026,
+    "body_type": "Full-size Luxury Sedan",
+    "fuel_type": "Petrol Premium",
+    "transmission": "9G-TRONIC",
+    "drivetrain": "4MATIC",
+    "engine": {
+      "description": "S 500: 3.0L inline-6 turbo + 48V | S 580: 4.0L V8 Twin-Turbo + 48V"
+    },
+    "performance": {
+      "power_hp": 442,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 4.5,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 5180,
+      "width_mm": 1954,
+      "height_mm": 1503,
+      "wheelbase_mm": 3106,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": 550
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "S 500 / S 580",
+      "9G-TRONIC",
+      "4MATIC",
+      "48V mild hybrid",
+      "MBUX",
+      "OLED central",
+      "Driver digital",
+      "Head-Up Display",
+      "Electric seats",
+      "Massage (equipped)",
+      "Heated + ventilated seats",
+      "Multi-zone climate",
+      "Ambient lighting",
+      "Burmester",
+      "Panoramic roof (package)",
+      "Rear-occupant features",
+      "Active Distance Assist DISTRONIC",
+      "Active Steering Assist",
+      "Active Brake Assist",
+      "Blind Spot Assist",
+      "Lane Keeping Assist",
+      "360 camera",
+      "Auto-park",
+      "Advanced hazard detection"
+    ],
+    "options": [
+      "Panoramic roof",
+      "Massage",
+      "Separate AMG",
+      "Separate Maybach"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 130700,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); S 500 $119,550 / S 580 $130,700 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | S 500 $119,550 / S 580 $130,700 reference"
+    }
+  }
+}
