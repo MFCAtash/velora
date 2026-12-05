@@ -1,0 +1,143 @@
+{
+  "vehicle_id": "maserati-mc20-cielo-2026",
+  "brand": "Maserati",
+  "model": "MC20 Cielo",
+  "class": "Luxury supersport convertible",
+  "country": "Italy",
+  "doors": 2,
+  "seats": 2,
+  "engine": {
+    "type": "3.0L V6 Nettuno Twin-Turbo",
+    "displacement_cc": 2992
+  },
+  "power_hp": 621,
+  "torque_nm": 730,
+  "transmission": "8-speed dual-clutch",
+  "drivetrain": "RWD",
+  "accel_0_100_s_lt": 2.9,
+  "top_speed_kph_gt": 320,
+  "dimensions_mm": {
+    "length": 4669,
+    "width": 1966,
+    "height": 1224,
+    "wheelbase": 2700
+  },
+  "width_no_mirrors": true,
+  "cargo_front_l": 50,
+  "cargo_rear_l": 100,
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "approx": [
+      250000,
+      270000
+    ],
+    "type": "reference",
+    "verified": false,
+    "order_and_equipment_affect": true
+  },
+  "raw": {
+    "vehicle_id": "maserati-mc20-cielo-2026",
+    "brand": {
+      "name": "Maserati",
+      "slug": "maserati"
+    },
+    "model": {
+      "name": "MC20 Cielo",
+      "slug": "mc20-cielo"
+    },
+    "generation": {
+      "name": "MC20",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Cielo",
+      "slug": "cielo"
+    },
+    "model_year": 2026,
+    "body_type": "Luxury supersport convertible",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed dual-clutch",
+    "drivetrain": "RWD",
+    "engine": {
+      "description": "3.0L V6 Nettuno Twin-Turbo",
+      "displacement_cc": 2992
+    },
+    "performance": {
+      "power_hp": 621,
+      "power_kw": null,
+      "torque_nm": 730,
+      "acceleration_0_100_s": 2.9,
+      "top_speed_kph": 320
+    },
+    "dimensions": {
+      "length_mm": 4669,
+      "width_mm": 1966,
+      "height_mm": 1224,
+      "wheelbase_mm": 2700,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 2,
+      "doors": 2,
+      "cargo_l": 100
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "3.0L V6 Nettuno Twin-Turbo",
+      "8-speed dual-clutch",
+      "RWD",
+      "Carbon monocoque",
+      "Electrochromic glass roof",
+      "Performance suspension",
+      "Sport brakes",
+      "Driving modes",
+      "Stability control",
+      "Central + driver displays",
+      "Maserati Intelligent Assistant",
+      "Sonus Faber (package)",
+      "Sport seats",
+      "Smart connectivity",
+      "Camera + electric roof"
+    ],
+    "options": [
+      "Sonus Faber"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 270000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $250,000-$270,000 estimated",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $250,000-$270,000 estimated"
+    }
+  }
+}

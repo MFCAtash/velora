@@ -1031,12 +1031,15 @@
       "bytes": 291467,
       "sha256": "5c863b55858fb09b0cfc59e15cfc56d702e6cdaba2ec872b75bcba4b23fef54b",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "maserati-mc20-cielo-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Maserati MC20 Cielo; cannot view.",
+      "listingId": "lst_maserati-mc20-cielo-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۰۲.jpg",
@@ -1060,12 +1063,15 @@
       "bytes": 468335,
       "sha256": "3840814b85cb1557e296216ffb785170d5bd8681c04bfcc25808f85711cdd313",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "maserati-mc20-cielo-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Maserati MC20 Cielo; cannot view.",
+      "listingId": "lst_maserati-mc20-cielo-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۴۶.jpg",
@@ -1073,12 +1079,15 @@
       "bytes": 201388,
       "sha256": "44270051ea334425ab7b4540bac287fdd7ca8d1606bdf0239f2461b1bce6cad8",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "maserati-mc20-cielo-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Maserati MC20 Cielo; cannot view.",
+      "listingId": "lst_maserati-mc20-cielo-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۱۰.jpg",

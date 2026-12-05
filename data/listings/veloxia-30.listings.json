@@ -958,8 +958,30 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $250,000-$270,000 estimated",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۲۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۲۷.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۳۳.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۳۳.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۴۶.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۴۶.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
