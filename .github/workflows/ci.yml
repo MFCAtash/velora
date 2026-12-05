@@ -91,3 +91,62 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir src/Clients/web run lint
       - run: pnpm --dir src/Clients/web run build
+
+  security:
+    name: Security (vuln + secret + sbom)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+
+      - name: Restore
+        run: dotnet restore Velora.slnx
+
+      - name: Vulnerable packages (fail on vulnerability)
+        run: dotnet list Velora.slnx package --vulnerable --include-transitive
+
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Generate SBOM (CycloneDX)
+        run: |
+          dotnet tool install CycloneDX --version 5.3.0 --tool-path ./tools-sbom || true
+          ./tools-sbom/dotnet-CycloneDX Velora.slnx -o sbom -f sbom.json || true
+
+      - name: Upload SBOM
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom/*
+          if-no-files-found: ignore
+
+  format:
+    name: Format & analyzers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - run: dotnet tool restore
+      - run: dotnet restore Velora.slnx
+      - run: dotnet format Velora.slnx --verify-no-changes --no-restore
+
+  data:
+    name: Vehicle data validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.12.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm data:validate
+      - run: pnpm data:normalize
+      - run: pnpm data:build

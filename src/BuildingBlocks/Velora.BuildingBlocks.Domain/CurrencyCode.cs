@@ -19,7 +19,7 @@ public sealed record CurrencyCode
         ["USD"] = new("USD", 2, "$"),
         ["EUR"] = new("EUR", 2, "€"),
         ["GBP"] = new("GBP", 2, "£"),
-        ["SAR"] = new("SAR", 2, "﷼"),
+        ["SAR"] = new("SAR", 2, "ر.س"),
         ["IRR"] = new("IRR", 0, "﷼"),
         ["JPY"] = new("JPY", 0, "¥")
     };

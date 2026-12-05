@@ -1,0 +1,18 @@
+# OpenAPI قرارداد-محور + SDK + MSW + قراردادها (§۲۶ + §۳۸ + §۴۴.۸ + ۶.۲.۳)
+
+## هدف
+**OpenAPI منبع حقیقت API.** UI مستقل از فریم‌ورک (ADR-003). 
+
+## استانداردها
+- `/api/v1/...` (فعلی `/api/v1/catalog/brands`; فاز۳ تطابق §۳۸ `/api/v1/brands`,`/api/v1/vehicles`,`/api/v1/admin/...`).
+- **Pagination Cursor** (`CursorPage`,`Cursor`,`CursorPaginationRequest`) + offset `PagedResult` + cap. **filter/sort.**
+- **`Idempotency-Key`** (`IdempotencyEndpointFilter`). **`X-Correlation-Id`.** **ETag/If-None-Match + Cache-Control + Surrogate-Key + Retry-After.** **`Accept-Language`.** **RFC 9457 no-leak.**
+- **RFC 9457** + `traceId`. 
+- **Auth** §۳۸ + admin BFF ADR-004. 
+
+## تولید
+- **SDK و Mock خودکار از OpenAPI** (`openapi-typescript` / generated C# client); **MSW از OpenAPI**. CI contract test + snapshot. (الان MSW دستی روی fixture تولیدی ورودی خودرو + `Cursor`.)
+- **بدون raw HEX / no unsafe localStorage / no hardcoded i18n strings.**
+
+## پیاده‌سازی فعلی
+OpenAPI (dev `/openapi/v1.json`); `IEndpointFilter`; `Cursor`; `ETag`; `IdempotencyEndpointFilter`; `LocalizationMiddleware`; `CorrelationIdMiddleware`; RFC9457; `II18n`. (+ `docs/api`.)

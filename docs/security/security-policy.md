@@ -1,0 +1,25 @@
+# سیاست امنیت + Security Headers + Secrets + Rate Limiting (§۱۶/§۱۷/§۳۱/§۴۰)
+
+## اصول
+- امنیت چپ‌به‌جلو؛ **ASVS L2**؛ least privilege; no trust in client; no secrets in repo; no PII in logs; RFC9457 no-leak.
+- **«قیمت کلاینت هرگز معتبر نیست؛ سرور محاسبه می‌کند»**؛ ارز نمایش ≠ ارز معامله.
+
+## Security Headers (پیاده‌سازی `SecurityHeadersMiddleware`)
+- `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP`, `CSP`, `HSTS` (non-dev), حذف `Server`/`X-Powered-By`. **CSP سخت‌گیرانه روی SPA جدا.**
+- کوکی‌ها `HttpOnly + Secure + SameSite`, Host-only (admin), **Antiforgery** برای cookie + mutation. **XSS: no unsafe innerHTML; no raw HEX از ورودی; no localStorage برای داده‌ی حساس.**
+
+## Idempotency + Correlation + Retry
+- **`Idempotency-Key`** اجباری روی POST/PUT/PATCH (پیاده‌سازی `IdempotencyEndpointFilter`); ۴۰۹ با تکرار body متفاوت. **`X-Correlation-Id`** (پیاده‌سازی `CorrelationIdMiddleware`); `Retry-After`; **Saga idempotent + Inbox + Outbox**.
+- **ETag/If-None-Match + Cache-Control + Surrogate-Key** (پیاده‌سازی `ETag`); **Accept-Language** (پیاده‌سازی `LocalizationMiddleware`).
+
+## Rate Limiting (پیاده‌سازی)
+- Global per-IP + `api` policy، `429`; **rate limit جستجو**؛ auth lockout; webhook; admin. 
+
+## Secrets
+- `.env.example` فقط مستند؛ secret واقعی **Secret Manager**; `dotnet user-secrets` dev; **never commit**; CI secret scan; no logs. برای VIN: `key_version` rotation.
+
+## RFC 9457
+- `type`,`title`,`status`,`detail`,`instance`,`traceId`,`code`; **no-leak** در production; `Accept-Language`; no PII.
+
+## گزارش آسیب‌پذیری
+کانال امن + مهلت + عدم disclosure؛ `SECURITY` در مخزن. → `docs/security/threat-model.md`.
