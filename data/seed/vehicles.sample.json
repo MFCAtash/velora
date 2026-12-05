@@ -2931,12 +2931,12 @@
         "slug": "ultra"
       },
       "model_year": 2026,
-      "body_type": "Sedan",
+      "body_type": "Performance electric sedan",
       "fuel_type": "Electric",
       "transmission": "single-speed",
       "drivetrain": "AWD",
       "engine": {
-        "description": "Triple electric motors"
+        "description": "Triple electric motors (1 front + 2 rear)"
       },
       "performance": {
         "power_hp": 1527,
@@ -2966,18 +2966,33 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
+      "features": [
+        "Triple motors",
+        "AWD",
+        "~1527 hp",
+        "Xiaomi HyperOS",
+        "Central display",
+        "Digital cabin",
+        "Xiaomi ecosystem",
+        "Driver assistance",
+        "Env sensors + LiDAR (equipped)",
+        "Active aero",
+        "Performance brakes",
+        "Sport seats",
+        "OTA",
+        "Fast charging + thermal"
+      ],
       "options": [],
       "packages": [],
       "media": [],
       "market": {
-        "country": "US",
+        "country": "CN",
         "display_currency": "USD",
         "settlement_currency": "USD",
         "base_price": 76000,
         "final_price": null,
         "estimated_costs": [],
-        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 529,900 CNY ~ $73,000-$76,000 converted; China market",
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 529,900 CNY ~ $73,000-$76,000 converted; China market | China launch ~529,900 CNY ~ $73,000-$76,000 converted; not US MSRP",
         "price_updated_at": null
       },
       "availability": {
