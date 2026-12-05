@@ -12,6 +12,7 @@ using Velora.Api.Infrastructure;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.Catalog.Api;
 using Velora.Catalog.Infrastructure;
+using Velora.Identity.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +35,7 @@ builder.Services.AddRateLimiter(o =>
 builder.Services.AddOpenApi();
 builder.Services.AddBuildingBlocksInfrastructure();
 builder.Services.AddCatalogModule(builder.Configuration);
+builder.Services.AddIdentityModule();
 builder.Services.AddHealthChecks();
 
 builder.Services.AddCors(options => options.AddPolicy("spa", policy => policy
@@ -82,6 +84,7 @@ app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthC
 app.MapHealthChecks("/health/ready");
 
 app.MapCatalogEndpoints();
+app.MapIdentityEndpoints();
 
 if (app.Environment.IsDevelopment())
 {

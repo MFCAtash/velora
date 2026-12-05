@@ -17,6 +17,13 @@
     <Project Path="src/Modules/Catalog/Velora.Catalog.Domain/Velora.Catalog.Domain.csproj" />
     <Project Path="src/Modules/Catalog/Velora.Catalog.Infrastructure/Velora.Catalog.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/Velora.Identity.Api/Velora.Identity.Api.csproj" />
+    <Project Path="src/Modules/Identity/Velora.Identity.Application/Velora.Identity.Application.csproj" />
+    <Project Path="src/Modules/Identity/Velora.Identity.Contracts/Velora.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/Velora.Identity.Domain/Velora.Identity.Domain.csproj" />
+    <Project Path="src/Modules/Identity/Velora.Identity.Infrastructure/Velora.Identity.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Velora.Architecture.Tests/Velora.Architecture.Tests.csproj" />
     <Project Path="tests/Velora.IntegrationTests/Velora.IntegrationTests.csproj" />

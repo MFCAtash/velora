@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>Velora.Identity.Domain</RootNamespace></PropertyGroup>
+  <ItemGroup><ProjectReference Include="..\..\..\BuildingBlocks\Velora.BuildingBlocks.Domain\Velora.BuildingBlocks.Domain.csproj" /></ItemGroup>
+</Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>Velora.Identity.Api</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Velora.Identity.Application\Velora.Identity.Application.csproj" />
+    <ProjectReference Include="..\Velora.Identity.Infrastructure\Velora.Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\Velora.Identity.Contracts\Velora.Identity.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup><FrameworkReference Include="Microsoft.AspNetCore.App" /></ItemGroup>
+</Project>

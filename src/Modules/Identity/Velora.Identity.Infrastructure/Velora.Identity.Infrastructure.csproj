@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><RootNamespace>Velora.Identity.Infrastructure</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Velora.Identity.Application\Velora.Identity.Application.csproj" />
+    <ProjectReference Include="..\Velora.Identity.Domain\Velora.Identity.Domain.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Velora.BuildingBlocks.Infrastructure\Velora.BuildingBlocks.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup><PackageReference Include="Konscious.Security.Cryptography.Argon2" /></ItemGroup>
+</Project>
+
