@@ -2019,8 +2019,8 @@
         "slug": "turbo-gt"
       },
       "model_year": 2026,
-      "body_type": "SUV",
-      "fuel_type": "Petrol",
+      "body_type": "Luxury Performance Coupe SUV",
+      "fuel_type": "Petrol Premium",
       "transmission": "8-speed Tiptronic S",
       "drivetrain": "AWD",
       "engine": {
@@ -2032,7 +2032,7 @@
         "power_kw": null,
         "torque_nm": 850,
         "acceleration_0_100_s": 3.1,
-        "top_speed_kph": 190
+        "top_speed_kph": 306
       },
       "dimensions": {
         "length_mm": 4940,
@@ -2055,8 +2055,27 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L V8 Twin-Turbo",
+        "8-speed Tiptronic S",
+        "AWD",
+        "Porsche Active Suspension Management",
+        "Stability control",
+        "Performance brakes",
+        "Rear steering (version/sport chassis)",
+        "Sport luxury cabin",
+        "Sport seats",
+        "PCM",
+        "Audio",
+        "Camera + parking sensors",
+        "Driver assistance",
+        "Heated seats",
+        "Race-Tex/leather (package)"
+      ],
+      "options": [
+        "Race-Tex",
+        "Leather"
+      ],
       "packages": [],
       "media": [],
       "market": {

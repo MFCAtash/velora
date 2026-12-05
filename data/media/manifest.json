@@ -970,12 +970,15 @@
       "bytes": 378776,
       "sha256": "71101ae110d616a0551d409afa2f82b5b66f224bc8f3f3ca4f72a628468f2493",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "porsche-cayenne-turbo-gt-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Porsche Cayenne Turbo GT; cannot view.",
+      "listingId": "lst_porsche-cayenne-turbo-gt-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۲۴.jpg",
@@ -983,12 +986,15 @@
       "bytes": 253111,
       "sha256": "a3cf7b56459423e4e310e4ac5c24caf0bcc2d2537251da347a3426f823c407b7",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "porsche-cayenne-turbo-gt-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Porsche Cayenne Turbo GT; cannot view.",
+      "listingId": "lst_porsche-cayenne-turbo-gt-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۴۰.jpg",
@@ -996,12 +1002,15 @@
       "bytes": 517871,
       "sha256": "0e1a7b8cf3e830d2b6a0e9f7dacfe81c00ef711722be9fbcbb819c5f2439246f",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "porsche-cayenne-turbo-gt-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Porsche Cayenne Turbo GT; cannot view.",
+      "listingId": "lst_porsche-cayenne-turbo-gt-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۱۰.jpg",
@@ -1035,12 +1044,15 @@
       "bytes": 474310,
       "sha256": "58c682f65e5522dc04b23e4f05079f4c1253488e1e47d91961928656b5d03ebf",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "porsche-cayenne-turbo-gt-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Porsche Cayenne Turbo GT; cannot view.",
+      "listingId": "lst_porsche-cayenne-turbo-gt-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۳۳.jpg",

@@ -901,8 +901,37 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $214,800 MSRP; equipped >$230,000",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۰۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۰۷.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۲۴.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۲۴.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۴۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۴۰.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۰۲.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۰۲.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
