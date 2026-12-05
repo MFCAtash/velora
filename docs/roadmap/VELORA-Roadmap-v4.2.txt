@@ -1,0 +1,2103 @@
+================================================================
+VELORA — نقشه راه جامع توسعه، طراحی و مهندسی (نسخه ۴٫۲ — اصلاح ساختاری)
+Discovery + MVP + Launch + بعد از MVP
+Clean Architecture + DDD (انتخابی) + Modular Monolith | C# + ASP.NET Core
+================================================================
+
+شعار اصلی: Discover Beyond Ordinary.
+شعار تجربه: Discover. Compare. Experience.
+مدل: Direct Sales جهانی | پشته: C# + ASP.NET Core، PostgreSQL + EF Core،
+Redis، Hangfire، React + TypeScript + Vite، Python + FastAPI (بعد از MVP)،
+Docker + Nginx + CI/CD، xUnit + Playwright + Testcontainers.
+
+نکته‌ی صداقت: برآوردهای زمانی/هزینه و بخش‌های حقوقی، گمرکی و مالی
+«پیشنهاد اولیه برای اعتبارسنجی» هستند. تأیید متخصص همان حوزه/کشور لازم
+است. پیش‌فرض‌های دامنه (خودروی نو، ۱ تا ۳ بازار، ۲ زبان، ۲ ارز) تا تأیید
+شما پیشنهادی‌اند.
+
+فهرست
+  ۱. چشم‌انداز، دامنه و اصول
+  ۲. تصمیم‌های راهبردی و فهرست ADR
+  ۳. مرحله‌ی Discovery
+  ۴. پشته‌ی فناوری و تصمیم‌های معماری
+  ۵. معماری سه‌ردیفه‌ی ماژول‌ها و سبک پیاده‌سازی
+  ۶. نمای کلی سیستم
+  ۷. ساختار Solution و مرز ماژول‌ها
+  ۸. لایه‌ها و قاعده‌ی وابستگی
+  ۹. ارتباط ماژول‌ها (Contracts، رویداد، Outbox/Inbox)
+  ۱۰. تعریف دقیق موجودیت‌ها، مالکیت، VIN، رزرو و Saga (v4.2)
+  ۱۱. طراحی دامنه (DDD): Aggregateها و قواعد
+  ۱۲. رفع ناسازگاری‌ها: i18n، جستجو، Configurator، SEO، بازار لانچ
+  ۱۳. لایه‌ی Application: CQRS و Pipeline
+  ۱۴. لایه‌ی Infrastructure
+  ۱۵. لایه‌ی API
+  ۱۶. هویت و امنیت
+  ۱۷. برنامه‌ی امنیتی هر فاز و دامنه‌بندی
+  ۱۸. معماری دیتابیس
+  ۱۹. ماژول‌ها یک‌به‌یک (هدف نهایی؛ ردیف‌ها در بخش ۵)
+  ۲۰. فرایندهای کلیدی کسب‌وکار
+  ۲۱. پرداخت مبالغ بالا
+  ۲۲. Background Jobs و رویدادها
+  ۲۳. Cache، جستجو و رسانه
+  ۲۴. داده و محتوا (Data Strategy)
+  ۲۵. سرویس هوش مصنوعی و Gate ورود
+  ۲۶. فرانت‌اند (React + Vite)
+  ۲۷. حقوقی، انطباق و مالی
+  ۲۸. عملیات کسب‌وکار (لجستیک، مالی، پشتیبانی)
+  ۲۹. مشاهده‌پذیری
+  ۳۰. استراتژی تست
+  ۳۱. DevOps، استقرار و زیرساخت Production
+  ۳۲. موارد فنی تکمیلی
+  ۳۳. تیم، برآورد و فرایند مهندسی
+  ۳۴. نقشه راه فازبندی‌شده (Discovery + MVP + Launch + بعد از MVP)
+  ۳۵. اولویت‌بندی ویژگی‌ها (MoSCoW)
+  ۳۶. دروازه‌های تصمیم (Go/No-Go)
+  ۳۷. برنامه‌ی ۳۰/۶۰/۹۰ روزه
+  ۳۸. قرارداد API
+  ۳۹. ریسک‌ها و راهکارها
+  ۴۰. چک‌لیست کیفیت
+  ۴۱. اسناد و قالب‌هایی که باید ساخته شوند
+  ۴۲. تصمیم‌های لازم از سمت شما
+  ۴۳. آخرین تغییرات
+  ۴۴. پیوست نسخه ۴٫۱ — اصلاحات پس از بازبینی (تاریخی)
+  ۴۵. پیوست نسخه ۴٫۲ — ماتریس رفع سه ضعف ساختاری
+
+================================================================
+۱. چشم‌انداز، دامنه و اصول
+================================================================
+
+VELORA یک پلتفرم دیجیتال بین‌المللی فروش مستقیم خودرو است که کشف، بررسی،
+مقایسه، انتخاب و خرید را در یک تجربه‌ی یکپارچه، لوکس و قابل‌اعتماد ارائه
+می‌دهد. چرخه‌ی تجاری آن «درخواست ← پیش‌فاکتور ← قرارداد ← پرداخت ←
+تحویل» (Quote-to-Order) است؛ نه یک سبد خرید ساده.
+
+شعار اصلی: Discover Beyond Ordinary.
+سه‌گانه‌ی تجربه: Discover. Compare. Experience.
+مدل کسب‌وکار: Direct Sales (نه مارکت‌پلیس چندفروشنده).
+
+۱.۱ ستون‌های محصول
+  ۱) Showroom: نمایشگاه دیجیتال سینمایی (گالری، ۳۶۰، ۳D)
+  ۲) Catalog و Search: کاتالوگ ساختاریافته و جستجوی هوشمند
+  ۳) Compare و Garage: مقایسه‌ی منصفانه و فضای شخصی کاربر
+  ۴) Commerce: درخواست، پیش‌فاکتور، سفارش، پرداخت، تحویل
+  ۵) CRM و Admin: مدیریت مشتری، فروش و کل اکوسیستم
+  ۶) Journal: مجله‌ی تخصصی برای اعتبار و SEO
+  ۷) Intelligence: پیشنهاد و دستیار هوشمند (پس از MVP)
+
+۱.۲ اصول غیرقابل‌تغییر
+  - فروش مستقیم؛ نه بازارگاه.
+  - «مدل خودرو در کاتالوگ» با «نمونه‌ی قابل فروش» یکی نیست.
+  - هر هزینه‌ی تخمینی با برچسب «تخمینی»، منبع و تاریخ نمایش داده شود.
+  - قیمت کلاینت هرگز معتبر نیست؛ سرور محاسبه می‌کند.
+  - ارز نمایش با ارز معامله یکی نیست.
+  - امنیت، SEO، i18n و عملکرد از روز اول.
+  - اول یاد بگیر، بعد بساز: Discovery قبل از کدنویسی.
+  - معماری برای رشد، پیاده‌سازی برای نیاز.
+  - هر ریسک غیرفنی یک مالک و یک موعد دارد.
+  - هر تصمیم برگشت‌ناپذیر یک ADR دارد.
+  - خرید به جای ساخت برای ابزارهای غیرتمایزی (Helpdesk، Email، Escrow،
+    نرخ ارز، جستجو).
+  - هر فاز یک خروجی قابل‌نمایش به کاربر یا ذی‌نفع دارد.
+
+۱.۳ دامنه‌ی MVP — برش دو مرحله‌ای (v4.2)
+  MVP به دو برش مستقل شکسته می‌شود تا «کاتالوگ قابل‌نمایش» زودتر از
+  «تجارت کامل» به دست آید. معیار خروج هر برش عددی است، نه تقویمی.
+
+  MVP-0 — Concierge MVP (هدف: ۶ تا ۸ هفته پس از G0؛ تیم ۴ نفره)
+    درون دامنه:
+      - کاتالوگ ساختاریافته: ۳ تا ۵ برند × ۸ تا ۱۰ مدل (داده‌ی تأییدشده)
+      - جستجو/فیلتر/مرتب‌سازی، صفحه‌ی خودرو، مقایسه‌ی ۲ تا ۴ خودرو
+      - علاقه‌مندی و گاراژ ساده (بدون هشدار قیمت)
+      - «درخواست خرید» به‌عنوان Lead + اطلاع‌رسانی به کارشناس
+      - پیش‌فاکتور دستی (تولید PDF از قالب؛ بدون موتور قیمت‌گذاری)
+      - CRM حداقلی: Lead، فعالیت، تخصیص، وضعیت
+      - پرداخت حواله‌ای با بارگذاری اثبات + تأیید دستی مالی
+      - پنل ادمین حداقلی برای کاتالوگ/Lead/پیش‌فاکتور/کاربر
+      - SEO پایه (SSR/Prerender بر اساس ADR-003)، i18n دو زبان
+      - امنیت پایه، Audit پایه، Observability پایه
+    خارج از دامنه:
+      - پرداخت آنلاین/Hosted Checkout، Escrow، استرداد خودکار
+      - موتور قیمت‌گذاری چندارزی خودکار و نرخ FX زنده
+      - Inventory پیشرفته، رزرو سخت، Saga سفارش
+      - گزارش‌های Cross-module و داشبورد KPI
+      - Journal/CMS کامل، AI، ۳D/AR، PWA آفلاین
+
+  MVP-1 — Commerce MVP (هدف: ۱۰ تا ۱۴ هفته پس از MVP-0)
+    درون دامنه (افزوده بر MVP-0):
+      - Identity کامل (MFA/Passkey، نشست، رضایت) و مدل دسترسی
+      - Inventory فیزیکی: Vehicle، InventoryRecord، StockMovement
+      - رزرو دو سطحی: InventoryHold (Soft) و Reservation (Hard)
+      - Pricing: PriceBook، نرخ ارز با Snapshot، پیش‌فاکتور نسخه‌دار
+      - Commerce: Listing، سفارش، State Machine، Saga تأیید، تحویل
+      - Payments: Hosted Checkout برای بیعانه + تطبیق مالی
+      - پنل ادمین کامل‌تر + ۵ گزارش کلیدی از Reporting
+      - Search مستقل با ایندکس رویدادمحور و Fallback
+    خارج از دامنه (تا C1+):
+      - مارکت‌پلیس/Multi-tenant، اپ بومی، ۳D/AR، AI Concierge
+      - خودروی کارکرده (مدل دامنه و فرایند جدا)
+      - ادغام API وام/بیمه/لجستیک
+
+  قاعده‌ی برش: هیچ Story از MVP-1 نباید در MVP-0 ساخته شود، مگر با
+  ADR و حذف یک Story هم‌ارز (قانون جایگزینی §۴۴.۶).
+
+۱.۴ مخاطبان (Persona‌ها؛ در Discovery تکمیل می‌شود)
+  - خریدار شخصی لوکس/اسپرت
+  - خریدار شرکتی/ناوگان
+  - خریدار حرفه‌ای/دلال
+  - کارشناس فروش، مدیر موجودی، ویراستار محتوا، مالی، پشتیبانی (کاربران
+    داخلی)
+
+۱.۵ معیارهای موفقیت (KPI؛ مقادیر هدف را شما تعیین کنید)
+  - نرخ ثبت درخواست از بازدیدکننده
+  - زمان تا صدور پیش‌فاکتور
+  - نرخ تبدیل پیش‌فاکتور به سفارش
+  - میانگین ارزش سفارش
+  - نرخ رضایت (NPS) و زمان پاسخ پشتیبانی
+  - کیفیت داده: درصد خودروهای Verified
+  - عملکرد: Core Web Vitals، P95 API، دسترس‌پذیری
+
+================================================================
+۲. تصمیم‌های راهبردی و فهرست ADR
+================================================================
+
+هر تصمیم برگشت‌ناپذیر باید قبل از شروع فاز مربوط به‌صورت ADR (زمینه،
+گزینه‌ها، تصمیم، پیامدها) ثبت شود. برای هر ADR یک «تصمیم‌گیرنده» و یک
+«مشورت‌دهنده» مشخص گردد.
+
+ADRهای ۰۰۱ تا ۰۱۸ و موعد آن‌ها:
+
+  ADR       موضوع                                موعد
+  ------    ----------------------------------   ------------------
+  ۰۰۱       نسخه‌ی .NET و بسته‌ها                 پایان Discovery
+  ۰۰۲       Mediator (مجوز) یا Dispatcher داخلی   پایان Discovery
+  ۰۰۳       SEO/SSR فرانت                         هفته ۱ فاز ۰ (قبل از Routing)
+  ۰۰۴       نشست و دامنه‌بندی Same-Site            پایان فاز ۰
+  ۰۰۵       موتور جستجو چندزبانه                  پایان فاز ۰ (PoC)
+  ۰۰۶       مدل Vehicle/Listing/Inventory          پایان Discovery
+  ۰۰۷       پرداخت (روش‌ها، ارائه‌دهنده)           قبل از فاز ۶
+  ۰۰۸       بازار لانچ، ارزها، منبع نرخ            پایان Discovery
+  ۰۰۹       میزبانی Production و بودجه            پایان فاز ۰
+  ۰۱۰       ارائه‌دهنده‌ی LLM و حریم خصوصی         قبل از C6
+  ۰۱۱       مجوز رسانه و تولید ۳D                  قبل از C5
+  ۰۱۲       ابزار ورود/ویرایش داده                 قبل از فاز ۳
+  ۰۱۳       سبک پیاده‌سازی هر ماژول (سه‌ردیفه)     پایان Discovery
+  ۰۱۴       نو/کارکرده                             پایان Discovery
+  ۰۱۵       سیاست رزرو و Saga سفارش                پایان Discovery
+  ۰۱۶       مالکیت Search و Reporting (Read Model)  پایان Discovery
+  ۰۱۷       Outbox متمرکز در Schema infra           پایان Discovery
+  ۰۱۸       برش MVP-0 / MVP-1 و معیار خروج          پایان Discovery
+  مسئول هر ADR یک نام مشخص باشد (تصمیم‌گیرنده + مشورت‌دهنده).
+  (v4.2) ADR-003 در هفته‌ی اول فاز ۰ بسته می‌شود؛ راهکار در §۴۴.۳.
+
+================================================================
+۳. مرحله‌ی Discovery
+================================================================
+
+Discovery Sprint (۲ تا ۴ هفته) با خروجی:
+  - ۸ تا ۱۲ مصاحبه با خریداران/دلالان/شرکت‌ها؛ نقشه‌ی سفر کاربر.
+  - Personaها (خریدار شخصی، شرکتی، حرفه‌ای) و مسیر هرکدام.
+  - تحلیل ۵ رقیب مستقیم/غیرمستقیم و بیانیه‌ی تمایز (Value Proposition).
+  - انتخاب بازار لانچ (جدول امتیاز در بخش ۱۲).
+  - تعریف KPI: نرخ ثبت درخواست، زمان تا پیش‌فاکتور، نرخ تبدیل
+    پیش‌فاکتور به سفارش، میانگین ارزش سفارش، NPS.
+  - «تعریف موفقیت MVP»: مثلاً N لید واقعی، M پیش‌فاکتور، K سفارش در
+    ۹۰ روز (اعداد را شما تعیین کنید).
+  - Product Brief یک‌صفحه‌ای و Roadmap «Now/Next/Later».
+
+PoCهای ضروری (در Discovery شروع و تا هفته‌ی اول فاز ۰ بسته می‌شوند):
+  ۱) PoC جستجوی چندزبانه (بخش ۱۲-ب)
+  ۲) PoC SEO/SSR روی صفحه‌ی خودرو (بخش ۱۲-هـ)
+  ۳) انتخاب بازار لانچ با جدول امتیاز (بخش ۱۲-و)
+  ۴) مقایسه‌ی حداقل ۲ ارائه‌دهنده‌ی پرداخت/Escrow (بخش ۲۱)
+  ۵) ارزیابی شرکای لجستیک (بخش ۲۸)
+  ۶) PoC مدل داده‌ی Vehicle/Listing/Inventory روی ۳ سناریوی واقعی
+     (Stock / Build-to-Order / Allocation) — پیش‌نیاز ADR-006.
+
+خروجی‌ها: Product Brief، Personaها، KPI، Roadmap Now/Next/Later، Data
+Strategy، مسیر انطباق، مدل تیم، ADRهای ۰۰۱، ۰۰۲، ۰۰۸، ۰۱۳، ۰۱۴، فهرست ریسک.
+
+================================================================
+۴. پشته‌ی فناوری و تصمیم‌های معماری
+================================================================
+
+  زبان و فریم‌ورک ..... C# + ASP.NET Core (آخرین نسخه‌ی LTS در زمان
+                        شروع؛ نسخه در ADR-001 تثبیت شود)
+  معماری ............... Clean Architecture + DDD + Modular Monolith
+  الگوی کاربردی ........ CQRS (فقط در جاهایی که ارزش دارد)
+  ORM .................. Entity Framework Core (Npgsql)
+  پایگاه داده .......... PostgreSQL
+  Cache ................ Redis
+  Background Jobs ...... Hangfire (Storage: PostgreSQL)
+  Message Broker ....... RabbitMQ فقط در صورت نیاز واقعی (فاز مقیاس)
+  احراز هویت ........... ASP.NET Core Identity + Policy-Based Authorization
+  مستندات API .......... OpenAPI (Swagger UI در محیط غیر Production)
+  لاگ .................. Serilog
+  Observability ........ OpenTelemetry
+  AI ................... Python + FastAPI (سرویس جداگانه)
+  فرانت‌اند ............ React + TypeScript + Vite
+  زیرساخت .............. Docker + Nginx + CI/CD
+  تست .................. xUnit + Playwright + Integration Test
+                         (WebApplicationFactory + Testcontainers)
+
+قواعد حاکم:
+  - منطق تجاری فقط در Domain و Application؛ هرگز در Controller یا
+    EF Configuration.
+  - هر ماژول مالک داده‌ی خودش است؛ دسترسی مستقیم به جدول ماژول دیگر
+    ممنوع.
+  - Python فقط برای AI/داده؛ جایگزین بک‌اند C# نمی‌شود.
+  - Microservices فقط با نیاز اثبات‌شده (مقیاس، استقرار مستقل).
+  - نسخه‌ی دقیق همه‌ی بسته‌ها هنگام شروع پروژه قفل می‌شود
+    (Directory.Packages.props، Central Package Management).
+
+یادداشت مجوز: برخی کتابخانه‌های محبوب Mediator (مانند MediatR در نسخه‌های
+جدید) مجوز تجاری دارند. ADR-002 باید یکی را انتخاب کند: (الف) کتابخانه‌ی
+Mediator مبتنی بر Source Generator با مجوز آزاد، (ب) Dispatcher داخلی
+ساده برای Commands/Queries. در هر دو حالت Application Layer فقط به
+اینترفیس‌های خودش وابسته است.
+
+================================================================
+۵. معماری سه‌ردیفه‌ی ماژول‌ها و سبک پیاده‌سازی
+================================================================
+
+راه‌حل: «معماری سه‌ردیفه‌ی ماژول‌ها» + «سبک پیاده‌سازی متناسب».
+
+ردیف ۱ (MVP-0، ساخته می‌شود):
+  Identity پایه، Catalog (+Media)، Search (Read Model مستقل)، Engagement
+  (علاقه‌مندی/مقایسه/گاراژ ساده)، Crm حداقلی، Admin حداقلی،
+  Notifications حداقلی (ایمیل + درون‌برنامه‌ای)، Audit پایه.
+ردیف ۱٫۵ (MVP-1):
+  Identity کامل، Inventory (Vehicle/InventoryRecord/Hold/Reservation)،
+  Pricing، Commerce (Listing/Quotation/Order)، Payments (بیعانه
+  Hosted Checkout)، Reporting (Read Model)، Search پیشرفته.
+ردیف ۲ (بعد از MVP):
+  Payments کامل (Escrow/LC)، Cms/Journal کامل، Analytics، Contracts
+  امضای الکترونیک، Notifications پیشرفته.
+
+ردیف ۳ (اثبات ارزش لازم است):
+  Intelligence/AI، ۳D/AR Configurator، Dream Garage، Trade-in.
+
+سبک پیاده‌سازی به‌ازای ماژول (به‌جای DDD کامل همه‌جا):
+  - DDD کامل (Aggregate، Domain Event، Value Object): Commerce،
+    Inventory، Pricing، Payments، Catalog (بخش انتشار/Verification).
+  - Read Model / Projection (بدون Aggregate غنی): Search، Reporting.
+  - ساختار ساده‌تر (Application Service + EF، بدون Aggregate پیچیده):
+    Cms، Notifications، Settings، Analytics، Engagement.
+  - CQRS با Read Model جدا فقط برای: Search، Reporting، فهرست/Facet
+    کاتالوگ و داشبورد ادمین؛ بقیه‌ی Queryها Projection مستقیم.
+
+قاعده‌ی «Rule of Three»: انتزاع (Interface/Generic) فقط بعد از سومین
+تکرار واقعی.
+قاعده‌ی «حداکثر ۲ فناوری زیرساختی جدید در هر فاز».
+خروجی: جدول ماژول × ردیف × سبک × فاز، ضمیمه‌ی ADR-013.
+
+================================================================
+۶. نمای کلی سیستم
+================================================================
+
+  [مرورگر / PWA]
+        |
+        v
+  [Nginx: TLS، Rate Limit پایه، Cache استاتیک، Reverse Proxy]
+        |
+        +--> [فرانت‌اند React (Static یا SSR/Prerender)]
+        |
+        +--> [VELORA API  (ASP.NET Core، Modular Monolith)]
+                 |-- Identity | Catalog | Inventory | Pricing | Commerce
+                 |-- Payments | CRM | CMS | Notifications | Analytics ...
+                 |
+                 +--> PostgreSQL (schema به ازای هر ماژول)
+                 +--> Redis (Cache، قفل توزیع‌شده، Rate Limit)
+                 +--> Object Storage (S3/MinIO) + CDN
+                 +--> Hangfire Server (Jobs + Outbox Processor)
+                 +--> AI Service (FastAPI) از طریق HTTP + Resilience
+                 +--> Payment Provider / Email / SMS (Adapter)
+
+  دامنه‌ی پنل مدیریت جدا از دامنه‌ی عمومی، با IP Allowlist/VPN در
+  Production.
+
+================================================================
+۷. ساختار Solution و مرز ماژول‌ها
+================================================================
+
+  velora/
+    src/
+      BuildingBlocks/
+        Velora.BuildingBlocks.Domain/        Entity, AggregateRoot, ValueObject,
+                                            IDomainEvent, Result, Specification
+        Velora.BuildingBlocks.Application/   ICommand, IQuery, Pipeline,
+                                            IUnitOfWork, Abstractions
+        Velora.BuildingBlocks.Infrastructure/ Outbox, Inbox, EF Interceptors,
+                                            Idempotency, Clock
+        Velora.BuildingBlocks.Contracts/     کلاس‌های مشترک Integration Event
+      Modules/
+        Identity/        .Domain .Application .Infrastructure .Api .Contracts
+        Catalog/         ...
+        Media/ Inventory/ Pricing/ Search/ Engagement/ Commerce/
+        Payments/ Contracts/ Crm/ Cms/ Notifications/ Analytics/ Audit/ Reporting/
+      Host/
+        Velora.Api/                          Composition Root، Middleware،
+                                            Auth، OpenAPI، Health
+        Velora.Worker/ (اختیاری)             فقط Hangfire Server در مقیاس
+      Services/
+        ai-service/ (Python FastAPI)
+    tests/
+      Architecture.Tests/ UnitTests/ IntegrationTests/ Contract.Tests/
+      E2E (Playwright)
+    web/ (React + Vite)   admin/ (React + Vite)
+    infra/ (Docker, Nginx, CI)
+    docs/ (ADR، ERD، API Spec، Runbook)
+
+ساختار هر ماژول:
+  Module.Domain          Entity، Aggregate، ValueObject، DomainEvent،
+                         DomainService، Specification، قواعد تجاری
+  Module.Application     Command/Query/Handler، DTO، Validator، Interface
+                         Repository و سرویس بیرونی، Integration Event Handler
+  Module.Infrastructure  DbContext اختصاصی، EF Configuration، Repository،
+                         Adapterها، Migration
+  Module.Api             Endpointها/Controllerها، Request/Response، Mapping
+  Module.Contracts       «API عمومی» ماژول: اینترفیس‌ها و Integration Eventها
+                         (تنها چیزی که ماژول‌های دیگر می‌بینند)
+
+تعریف ماژول‌ها (مرز ثابت — v4.2):
+  Catalog: Brand، Model، Generation، Trim، ModelYear، Specification،
+    Feature، Category. «حقیقت کاتالوگ»؛ بدون VIN/مکان/قیمت/Listing.
+  Media: فایل و متادیتای رسانه؛ مالک Storage و ترنسکود.
+  Inventory: Vehicle (واحد فیزیکی)، InventoryRecord، StockMovement،
+    InventoryHold (Soft)، Reservation (Hard). «حقیقت فیزیکی».
+  Pricing: PriceBook، VehiclePrice، ExchangeRate، TaxRule. «حقیقت قیمت».
+  Commerce: Listing، PurchaseRequest، Quotation، Order، Delivery.
+    «حقیقت تجاری»؛ قیمت را Snapshot می‌کند و مالک محاسبه نیست.
+  Search: ایندکس خواندنی نسخه‌دار + Query/Facet/Suggest. «Read Model».
+  Reporting: جدول‌های Fact/Snapshot و گزارش‌های Cross-module. «Read Model».
+  Engagement: علاقه‌مندی، مقایسه، گاراژ، SavedSearch.
+  Identity، Payments، Contracts، Crm، Cms، Notifications، Analytics، Audit.
+
+قواعد مالکیت (غیرقابل‌مذاکره):
+  - Listing موجودیت Commerce است، نه Catalog. به Trim (BTO) یا Vehicle
+    (Stock) ارجاع می‌دهد و قیمت را از PriceBook می‌گیرد.
+  - Catalog هرگز VIN، مکان یا قیمت ندارد؛ Inventory هرگز قیمت ندارد.
+  - Search و Reporting هیچ‌گاه Join مستقیم به Schema ماژول‌ها نمی‌زنند؛
+    فقط از Integration Eventها تغذیه می‌شوند.
+  - Media فقط با شناسه‌ی مرجع (OwnerType/OwnerId) به بقیه وصل می‌شود.
+
+================================================================
+۸. لایه‌ها و قاعده‌ی وابستگی
+================================================================
+
+Domain  <--  Application  <--  Infrastructure
+                  ^                  ^
+                  |                  |
+                 Api  ---------------+  (Host فقط Composition Root)
+
+قواعد:
+  ۱) Domain به هیچ چیز (EF Core، ASP.NET، Redis، JSON) وابسته نیست.
+  ۲) Application فقط به Domain و Abstractionها وابسته است.
+  ۳) Infrastructure اینترفیس‌های Application را پیاده می‌کند.
+  ۴) Api فقط Application را صدا می‌زند (Command/Query)، نه Repository را.
+  ۵) ماژول A فقط به B.Contracts ارجاع می‌دهد؛ نه Domain، نه
+     Infrastructure.
+  ۶) کنترل خودکار با Architecture Tests (NetArchTest یا ArchUnitNET) در CI؛
+     نقض قاعده = شکست Build.
+
+تست‌های معماری نمونه:
+  - هیچ پروژه‌ی Domain به Microsoft.EntityFrameworkCore ارجاع ندارد.
+  - هیچ ماژولی به Domain/Infrastructure ماژول دیگر ارجاع ندارد.
+  - همه‌ی Handlerها در Application هستند و کلاس‌ها Sealed.
+  - Controllerها هیچ DbContext تزریق نمی‌کنند.
+
+================================================================
+۹. ارتباط ماژول‌ها (Contracts، رویداد، Outbox/Inbox)
+================================================================
+
+سه شیوه‌ی مجاز:
+  الف) فراخوانی همگام از طریق «Module Contracts» (اینترفیس عمومی ماژول
+       مثل ICatalogModuleApi.GetVehicleSummary). فقط برای Query؛
+       برگشت DTO سبک، نه Entity.
+  ب) Integration Event (ناهمگام، ترجیح‌داده‌شده برای تغییر وضعیت):
+       مثل OrderConfirmed، VehicleReserved، PaymentSucceeded.
+  ج) Domain Event: فقط داخل یک ماژول و داخل همان تراکنش.
+
+Outbox (برای انتشار مطمئن):
+  - Integration Event در همان تراکنش تجاری در جدول outbox_messages
+    ذخیره می‌شود.
+  - Outbox Processor (Hangfire) پیام‌ها را می‌خواند و به Handlerها/Broker
+    می‌رساند؛ Retry نمایی، Dead-letter پس از N تلاش.
+Inbox (برای پردازش یکتا):
+  - جدول inbox_messages با (MessageId, Consumer) یکتا؛ پردازش تکراری
+    نادیده گرفته می‌شود (Idempotent Consumer).
+
+شروع ساده: انتقال پیام‌ها In-Process (از Outbox)، بدون Broker. در فاز مقیاس
+با همان Contractها RabbitMQ جایگزین Transport می‌شود.
+
+ممنوع: Join بین Schema ماژول‌ها، Foreign Key بین ماژول‌ها (فقط شناسه‌ی
+ارجاعی بدون FK)، اشتراک DbContext بین ماژول‌ها.
+
+================================================================
+۱۰. تعریف دقیق موجودیت‌ها، مالکیت، VIN، رزرو و Saga (v4.2)
+================================================================
+
+۱) جدول مالکیت (ADR-006):
+   مفهوم              ماژول مالک     توضیح
+   ------------------ --------------- --------------------------------
+   Brand/Model/...    Catalog         الگوی فنی؛ بدون VIN/موجودی/قیمت
+   Vehicle            Inventory       واحد فیزیکی؛ VIN، رنگ، Option، مکان
+   InventoryRecord    Inventory       وضعیت/مکان/تخصیص
+   InventoryHold      Inventory       رزرو نرم (Soft) چندتایی
+   Reservation        Inventory       رزرو سخت (Hard) یکتا
+   Listing            Commerce        پیشنهاد تجاری در یک بازار
+   PriceBook/Price    Pricing         قیمت، ارز، قواعد مالیات
+   SearchDocument     Search          Read Model نسخه‌دار
+   ReportFact         Reporting       Read Model رویدادمحور
+
+   قاعده: «مدل خودرو در کاتالوگ» ≠ «نمونه‌ی قابل فروش». Catalog هرگز
+   VIN یا مکان ندارد. Inventory هرگز قیمت ندارد. Commerce قیمت را
+   Snapshot می‌کند و مالک محاسبه نیست.
+
+۲) VIN (ADR-006) — مدل رمزنگاری‌شده و قابل‌جستجو:
+   - vin_ciphertext: رمزنگاری با KMS/Data Protection، IV تصادفی.
+   - vin_blind_index: HMAC-SHA256(VIN نرمال‌شده، کلید سرور) + UNIQUE.
+   - vin_last4: فقط برای نمایش.
+   - key_version: برای چرخش کلید و Backfill.
+   - نرمال‌سازی: حذف فاصله، uppercase، length=17، checksum (ISO 3779).
+   - دسترسی به VIN کامل: Permission جدا + Audit اجباری.
+   - UNIQUE روی ciphertext ممنوع است؛ فقط روی blind index.
+   - همین الگو برای کد ملی/شناسه مالیاتی/KYC.
+
+۳) نو یا کارکرده (ADR-014): MVP-0 و MVP-1 فقط «نو». کارکرده در C1 با
+   Aggregateهای جدا (ConditionReport، Mileage، Inspection، History،
+   Ownership) و State Machine مستقل.
+
+۴) رزرو دو سطحی (ADR-015):
+   InventoryHold (Soft):
+     - listing_id، user_id، quantity، expires_at، status
+     - بدون ایندکس یکتا؛ چند مشتری هم‌زمان مجاز
+     - ظرفیت با UPDATE اتمی (capacity) و قفل کوتاه Redis
+     - TTL ۲۴ ساعت (درخواست) / ۷۲ ساعت (پیش‌فاکتور)
+   Reservation (Hard):
+     - vehicle_id، order_id، status، expires_at
+     - ایندکس یکتای جزئی: UNIQUE(vehicle_id) WHERE status='Active'
+     - فقط پس از تأیید بیعانه/پرداخت
+     - آزادسازی با Job + رویداد ReservationExpired
+   قاعده: Redis فقط هماهنگ‌کننده است؛ منبع حقیقت PostgreSQL.
+   تست پذیرش: ۱۰۰ درخواست هم‌زمان روی یک Vehicle/Listing.
+
+۵) Saga تأیید سفارش:
+   OrderRequested → HoldInventory → AuthorizeDeposit → CreateReservation
+   → ConfirmOrder → IssueContract
+   جبران: ReleaseHold، RefundDeposit، ReleaseReservation.
+   هر مرحله Idempotent؛ Timeout/Dead-letter با هشدار ادمین.
+
+۶) سازگاری نهایی (Eventual Consistency) در UX و Domain:
+   - وضعیت‌های «در حال تأیید» صریح در سفارش و پرداخت.
+   - فرانت: Polling/SSE برای وضعیت، پیام شفاف، بدون «خطای مبهم».
+
+================================================================
+۱۱. طراحی دامنه (DDD): Aggregateها و قواعد
+================================================================
+
+Value Objectهای مشترک:
+  Money (Amount decimal + CurrencyCode)، CurrencyCode (ISO-4217)،
+  CountryCode (ISO-3166)، Vin، Email، PhoneNumber، Slug،
+  LocalizedText (زبان ← متن)، UnitValue (مقدار + واحد)، DateRange،
+  Percentage.
+
+Aggregateهای کلیدی و Invariantها:
+
+  Catalog
+   - Brand (نام یکتا، Slug یکتا، ترجمه‌ها)
+   - VehicleModel ← Generation ← Variant(Trim) ← ModelYear
+     (هر سطح موجودیت مستقل؛ حذف والد با فرزند فعال ممنوع)
+   - SpecificationDefinition (کلید، نوع داده، واحد، دسته)
+   - VehicleSpecification (مقدار تایپ‌شده + منبع + تاریخ تأیید + بازار +
+     وضعیت تأیید: Verified/PartiallyVerified/Pending/Unverified)
+   Invariant: مقدار با نوع/واحد تعریف سازگار باشد؛ انتشار مشروط به
+   حداقل مشخصات اجباری. Catalog مالک VIN/مکان/قیمت/Listing نیست.
+
+  Inventory
+   - Vehicle (واحد فیزیکی: VIN رمزنگاری‌شده، رنگ، Option، مکان)
+   - InventoryRecord (وضعیت/مکان/تخصیص)
+   - InventoryHold (Soft، چندتایی، TTL، capacity)
+   - Reservation (Hard، یکتای فعال به‌ازای Vehicle)
+   - StockMovement
+   Invariant: یک Vehicle نمی‌تواند هم‌زمان دو Reservation فعال داشته باشد؛
+   Holdها فقط تا سقف capacity مجازند؛ هر تغییر در StockMovement ثبت شود.
+
+  Pricing
+   - PriceBook (بازار/کشور/ارز)، VehiclePrice، PricingRule،
+     AdditionalCost، ExchangeRate، PriceHistory
+   Invariant: قیمت منفی ممنوع؛ تغییر قیمت با تأیید نقش مجاز؛ هر ارز
+   فقط یک نرخ فعال در هر بازه.
+
+  Commerce
+   - PurchaseRequest (Draft ← Submitted ← ...)
+   - Quotation (نسخه‌دار، منقضی‌شونده، Snapshot قیمت/ارز/هزینه‌ها)
+   - Listing (Market + Trim/Vehicle + PriceBook + وضعیت قابل‌سفارش)
+   - Order (ماشین وضعیت، OrderItem، StatusHistory)
+   - DeliveryRecord
+   Invariant: سفارش فقط از پیش‌فاکتور تأییدشده و معتبر ساخته می‌شود؛
+   قیمت سفارش Snapshot است و با تغییر قیمت کاتالوگ عوض نمی‌شود؛
+   انتقال وضعیت فقط از جدول مجاز.
+
+  Payments
+   - Payment (شناسه‌ی یکتا + IdempotencyKey)، PaymentTransaction، Refund
+   Invariant: مجموع استردادها ≤ مبلغ پرداخت‌شده؛ بدون ذخیره‌ی داده‌ی کارت.
+
+  Search (Read Model)
+   - SearchDocument (نسخه‌دار؛ منبع: Catalog/Inventory/Pricing)
+   - Synonym، FacetConfig
+   Invariant: سند فقط از Integration Event ساخته می‌شود؛ Reindex با Alias Swap.
+
+  Reporting (Read Model)
+   - OrderFact، QuotationFunnel، InventorySnapshot، SalesDaily
+   Invariant: فقط Append/Replace با رویداد؛ بدون Write مستقیم از UI.
+
+  Crm
+   - Lead (مراحل: New → Contacted → Qualified → VehicleSelected →
+     QuotationSent → Negotiation → Converted/Lost)، SalesActivity،
+     FollowUp، تخصیص به SalesAgent.
+
+  Identity
+   - User، Role، Permission، Session/Device، MfaFactor، Consent (نسخه‌دار).
+
+Domain Events نمونه:
+  VehiclePublished، PriceChanged، VehicleReserved، ReservationExpired،
+  QuotationIssued، QuotationAccepted، OrderConfirmed، OrderStatusChanged،
+  PaymentSucceeded، PaymentFailed، LeadConverted.
+
+قاعده‌ی مدل‌سازی: Entityها با سازنده‌ی خصوصی و Factory Method؛ تغییر
+حالت فقط از طریق متدهای رفتاری؛ بدون Setter عمومی؛ به‌جای Exception برای
+خطاهای قابل‌انتظار از Result Pattern استفاده شود.
+
+================================================================
+۱۲. رفع ناسازگاری‌ها: i18n، جستجو، Configurator، SEO، بازار لانچ
+================================================================
+
+الف) i18n و چندارزی «از ابتدا» — راه‌حل:
+   فاز ۰/۱ (زیرساخت، بدون محتوای همه‌ی زبان‌ها):
+     - Value Objectهای Money، CurrencyCode، LocalizedText در Domain.
+     - جدول‌های Translation برای Brand/Model/Feature/Article.
+     - Locale در مسیر URL (/fa، /en) و Accept-Language در API.
+     - i18next با فایل‌های ترجمه‌ی ساختاریافته و CI که کلید خالی را
+       رد کند.
+     - ESLint: ممنوعیت رشته‌ی ثابت در JSX.
+     - تمام قیمت‌ها با ارز ذخیره/نمایش داده شوند، حتی در MVP.
+   فاز ۸ فقط «افزودن زبان/ارز و قوانین کشور» است نه بازسازی.
+
+ب) جستجوی چندزبانه — راه‌حل:
+   ۱) از ابتدا همه‌چیز پشت ISearchService در ماژول Search (Read Model مستقل).
+   ۲) PoC یک‌هفته‌ای در فاز ۰: ۱٬۰۰۰ خودروی نمونه در PostgreSQL FTS و
+      در Meilisearch (و در صورت نیاز OpenSearch)؛ آزمون با پرسش‌های
+      واقعی فارسی/انگلیسی/عربی/چینی، غلط املایی، Facet.
+   ۳) معیار پذیرش: Recall/Precision قابل‌قبول روی ۵۰ پرسش مرجع،
+      P95 < ۳۰۰ms، هزینه‌ی عملیاتی قابل‌قبول.
+   ۴) تصمیم پیش‌فرض: MVP با دو زبان (فارسی + English) روی موتوری که
+      در PoC برنده شد؛ اگر FTS برای فارسی کافی بود، همان تا فاز مقیاس (C).
+   ۵) سینک ایندکس با Outbox (رویدادهای Catalog/Inventory/Pricing/Engagement).
+
+ج) Configurator بدون مدل دامنه — راه‌حل (ردیف ۳، ولی مدل از حالا
+   مشخص شود تا در Catalog/Pricing تضاد نسازد):
+     - Option (کد، دسته، توضیح، قیمت پایه هر بازار، منبع)
+     - OptionPackage (مجموعه‌ی Optionها + قیمت بسته)
+     - CompatibilityRule (Requires / Excludes / IncludedIn)
+     - VehicleConfiguration (انتخاب‌ها، قیمت محاسبه‌شده، Snapshot، نسخه)
+     - QuotationItem به VehicleConfiguration ارجاع می‌دهد (Snapshot).
+     - موتور قیمت سمت سرور؛ فرانت فقط نمایش.
+   در MVP: «Option» فقط به‌صورت متن/قیمت ثابت روی پیش‌فاکتور.
+
+د) Finance Calculator و Trade-in — راه‌حل:
+   MVP: محاسبه‌گر ساده‌ی اقساط با نرخ ورودی کاربر (بدون وام‌دهنده) و
+   برچسب «تقریبی»؛ Trade-in فقط «فرم درخواست ارزیابی» که Lead می‌سازد
+   (CRM). ادغام وام‌دهنده/ارزش‌گذاری بعد از قرارداد با شریک.
+
+هـ) SEO/SSR فرانت — راه‌حل (ADR-003، موعد: هفته‌ی اول فاز ۰):
+   گزینه‌ها:
+     ۱) React Router v7 در حالت Framework (SSR روی Vite) — ماندن در
+        اکوسیستم React + Vite.
+     ۲) Vike (Vite-based SSR/Prerender).
+     ۳) Next.js فقط به‌عنوان لایه‌ی SSR/وب (بک‌اند همان .NET) — اگر
+        تیم تجربه‌ی بیشتری با آن دارد.
+     ۴) SPA ساده + Prerender ایستا فقط برای صفحات کم‌تغییر (ضعیف‌ترین).
+   PoC دو هفته‌ای روی «صفحه‌ی خودرو» با معیارها: LCP، TTFB، Hydration،
+   JSON-LD، Sitemap، سادگی استقرار، هزینه‌ی نگهداری، تجربه‌ی تیم، پشتیبانی
+   RTL و i18n، کش CDN.
+   تصمیم ADR-003 باید پیش از ساخت Routing/Data فرانت گرفته شود؛ اگر معلق
+   است، UI در پکیج @velora/ui مستقل از فریم‌ورک و لایه‌ی Routing نازک بماند.
+   توصیه‌ی پیش‌فرض: گزینه‌ی ۱ یا ۲ اگر PoC معیارها را پاس کرد؛ در غیر
+   این صورت گزینه‌ی ۳. تصمیم نهایی با نتیجه‌ی PoC.
+   اثر روی بک‌اند: Endpointهای کش‌پذیر (ETag/Cache-Control)، Endpoint
+   Sitemap، فیلد SEO در DTO، Surrogate-Key برای Invalidate CDN.
+
+و) «Global» بدون بازار اولیه — راه‌حل: امتیازدهی بازار
+   معیارها: اندازه‌ی تقاضا، مجاز بودن واردات/صادرات، تحریم/پیچیدگی
+   حقوقی، دسترسی به پرداخت، زبان/ارز، لجستیک، رقابت. ۳ بازار کاندید را
+   امتیاز دهید و ۱ تا ۳ بازار برنده را «بازار لانچ» اعلام کنید؛
+   Price Book و قوانین هزینه فقط برای آن‌ها.
+
+================================================================
+۱۳. لایه‌ی Application: CQRS و Pipeline
+================================================================
+
+CQRS در سطح ماژول:
+  - Command: تغییر وضعیت، از Aggregate و Repository می‌گذرد، تراکنش دارد.
+  - Query: فقط خواندن؛ می‌تواند مستقیم با EF (AsNoTracking + Projection)
+    یا SQL/Dapper خوانده شود و DTO مسطح برگرداند. مدل Read جدا (Read
+    Model) فقط وقتی لازم شود که Query سنگین باشد (مثل Facet کاتالوگ).
+  - تفکیک فیزیکی دیتابیس Read/Write در ابتدا ضروری نیست؛ Read Replica در
+    مقیاس.
+
+Pipeline Behaviors (ترتیب اجرا):
+  ۱) Logging/Correlation  ۲) Authorization (Policy/Resource-based)
+  ۳) Validation (FluentValidation)  ۴) Idempotency (برای Commandهای
+  حساس)  ۵) Transaction (UnitOfWork + ذخیره‌ی Outbox)  ۶) Caching
+  (فقط Queryهای قابل‌کش)  ۷) Performance Monitoring.
+
+قراردادها:
+  - Handler یک Use Case = یک کلاس. خروجی Result<T>.
+  - Validator جدا از Handler؛ خطاهای اعتبارسنجی به ProblemDetails
+    نگاشت می‌شوند.
+  - DTO هرگز Entity دامنه نیست؛ نگاشت دستی یا Mapperlی با Source
+    Generator (پرهیز از Reflection سنگین).
+Pagination: دو استراتژی هم‌زمان —
+    API/اپ: Cursor-based برای لیست‌های بزرگ و Infinite Scroll.
+    SEO: URLهای صفحه‌بندی‌شده (?page=2) با Sort پایدار، rel=prev/next،
+    Canonical مناسب؛ Facetهای بی‌ارزش Noindex و ترکیب‌های ارزشمند
+    Canonical به صفحه‌ی دسته.
+
+================================================================
+۱۴. لایه‌ی Infrastructure
+================================================================
+
+EF Core / PostgreSQL:
+  - هر ماژول DbContext اختصاصی و Schema اختصاصی (مثل catalog، commerce).
+  - Fluent Configuration در کلاس‌های IEntityTypeConfiguration؛ بدون
+    Data Annotation در Domain.
+  - Concurrency: ستون xmin یا RowVersion به‌عنوان Concurrency Token؛
+    مدیریت DbUpdateConcurrencyException در Handler.
+  - شناسه: Guid نسخه‌ی ۷ (زمان‌مرتب) تولیدشده در برنامه.
+  - زمان: timestamptz و UTC؛ IClock تزریق‌پذیر (قابل‌تست).
+  - پول: Value Object با decimal (numeric(19,4)) + کد ارز.
+  - Interceptors: Audit (CreatedAt/By، UpdatedAt/By، Version)،
+    Soft Delete (فقط داده‌ی تجاری)، ذخیره‌ی Domain Event به Outbox.
+  - Migration: هر ماژول جدا؛ اجرا با Migration Bundle در CI/CD (نه در
+    Startup برنامه Production).
+  - Specification Pattern برای فیلترهای پیچیده‌ی Domain؛ برای Queryهای
+    خواندنی Projection مستقیم.
+
+Redis:
+  - Cache (Cache-Aside)، Output/Response Cache برای کاتالوگ عمومی،
+    قفل توزیع‌شده برای رزرو و Jobهای حساس، Rate Limiting توزیع‌شده،
+    ذخیره‌ی Session/Throttle.
+  - کلیدها: {env}:{module}:{entity}:{id}:{version}؛ Invalidate مبتنی
+    بر رویداد (مثل PriceChanged).
+
+Hangfire:
+  - Storage روی PostgreSQL؛ صف‌های جدا: critical (پرداخت/Outbox)،
+    default، low (گزارش/ایندکس).
+  - Jobها Idempotent؛ Retry با Backoff؛ داشبورد فقط در دامنه‌ی ادمین با
+    احراز هویت و IP Allowlist.
+
+ذخیره‌سازی فایل: S3-سازگار (MinIO در Dev)، URL امضاشده‌ی کوتاه‌عمر،
+Pipeline پردازش تصویر (Resize، WebP/AVIF، Thumbnail) به‌صورت Job.
+
+Adapterهای بیرونی (پشت اینترفیس): Payment Provider، Email، SMS، Push،
+Currency Rate Provider، AI Service Client، Malware Scanner (ClamAV).
+Resilience با Polly/Microsoft.Extensions.Http.Resilience: Timeout، Retry،
+Circuit Breaker، Bulkhead.
+
+================================================================
+۱۵. لایه‌ی API
+================================================================
+
+  - ASP.NET Core Controllers یا Minimal API Endpoints؛ در هر ماژول
+    یکی انتخاب و ثابت بماند (پیشنهاد: Controller برای ماژول‌های بزرگ،
+    Endpoint Group برای ماژول‌های کوچک).
+  - مسیر: /api/v1/... با Asp.Versioning؛ نسخه‌ی جدید فقط برای Breaking
+    Change.
+  - خطا: RFC 9457 (ProblemDetails) یکنواخت؛ کد خطای دامنه‌ای در
+    extensions؛ بدون افشای Stack Trace.
+  - Middleware ترتیب: ForwardedHeaders ← ExceptionHandler ← HSTS/
+    Security Headers ← CORS ← RateLimiter ← Authentication ←
+    Authorization ← Idempotency ← Endpoint.
+  - Rate Limiting داخلی ASP.NET (Policyهای: عمومی، Auth، Search،
+    Commerce) با Redis برای مقیاس چندنمونه‌ای.
+  - Idempotency-Key برای ایجاد درخواست خرید، سفارش و پرداخت؛ ETag/
+    If-Match برای ویرایش همروند در پنل.
+  - OpenAPI به‌ازای هر نسخه؛ تولید SDK تایپ‌شده‌ی TypeScript
+    (openapi-typescript/Orval) در CI برای فرانت.
+  - Health Checks: /health/live و /health/ready (DB، Redis، Storage،
+    Hangfire).
+  - Real-time: SignalR یا SSE برای ردیابی سفارش و چت (با Redis Backplane).
+  - Webhook ورودی: مسیر جدا، تأیید امضا، Idempotent، پاسخ سریع و
+    پردازش با Job.
+
+================================================================
+۱۶. هویت و امنیت
+================================================================
+
+احراز هویت:
+  - ASP.NET Core Identity؛ هش رمز Argon2id (پیاده‌سازی IPasswordHasher
+    سفارشی)؛ بررسی نشت رمز (HIBP k-anonymity)؛ Lockout تدریجی؛ پیام
+    خطای یکسان.
+  - ورود: ایمیل/رمز، Google/Apple (OIDC + PKCE)، Passkey (WebAuthn با
+    Fido2NetLib)، Magic Link، OTP تلفن برای سفارش‌های بالا.
+  - MFA: TOTP و Passkey؛ اجباری برای کارکنان.
+  - مدل نشست (پیشنهاد پیش‌فرض): کوکی HttpOnly + Secure + SameSite=Lax
+    برای SPA همان Site + Antiforgery؛ بدون ذخیره‌ی توکن در
+    localStorage. حالت Token (JWT کوتاه‌عمر + Refresh Token چرخشی با
+    Reuse Detection) فقط برای کلاینت‌های آینده (موبایل/شریک).
+  - نشست ادمین (ADR-004): ادمین روی admin.velora.example با BFF همان‌دامنه؛
+    کوکی Host-only روی admin، پروکسی سرویس‌به‌سرویس به API داخلی.
+    کوکی Host-only ادمین هرگز به api.velora.example ارسال نمی‌شود.
+  - لیست نشست‌ها/دستگاه‌ها، ابطال نشست، هشدار ورود جدید.
+  - Data Protection Keys در Storage پایدار و رمزنگاری‌شده.
+
+مجوزدهی:
+  - نقش‌ها: Customer، SalesAgent، SalesManager، InventoryManager،
+    ContentEditor، Finance، Support، Admin.
+  - Policy-Based + Permission-Based + Resource-Based (Object-level:
+    مشتری فقط سفارش خودش)؛ Step-up Auth برای اقدام‌های حساس؛
+    Impersonation کنترل‌شده با Audit.
+
+حفاظت داده:
+  - TLS همه‌جا؛ رمزنگاری فیلدهای حساس (VIN، مدارک KYC، شناسه‌ی
+    مالیاتی) با KMS؛ داده‌ی کارت هرگز ذخیره نمی‌شود (Hosted Checkout).
+  - حریم خصوصی: رضایت نسخه‌دار، دانلود و حذف داده، نگهداری محدود لاگ.
+
+کنترل‌های تهدید:
+  Injection: EF پارامتری، ممنوعیت SQL خام بدون بازبینی.
+  XSS: خروجی JSON، CSP با Nonce در فرانت، Sanitize محتوای CMS.
+  CSRF: Antiforgery + SameSite + بررسی Origin.
+  IDOR: Policy منبع‌محور + تست خودکار.
+  SSRF: Allowlist و مسدودسازی IP داخلی در Clientهای خروجی.
+  آپلود: بررسی MIME/Magic Bytes، بازتولید تصویر، ClamAV، دامنه‌ی جدا.
+  Mass Assignment: DTO صریح.
+  Bot/سوءاستفاده: WAF، Turnstile/CAPTCHA، Rate Limit.
+  زنجیره‌ی تأمین: Dependabot، اسکن وابستگی (NuGet/NPM)، SBOM.
+  چارچوب: OWASP ASVS سطح ۲ (سطح ۳ برای پرداخت و هویت)، Threat
+  Modeling (STRIDE) برای هر ماژول مهم.
+
+================================================================
+۱۷. برنامه‌ی امنیتی هر فاز و دامنه‌بندی
+================================================================
+
+۱) امنیت «چپ‌به‌جلو» (Shift-left) به‌ازای هر فاز:
+   فاز ۰: SAST، Secret Scan، Dependency/SBOM در CI، Threat Model
+          کلی، Security Headers.
+   فاز ۲: Threat Model Identity (STRIDE)، تست Brute Force/Lockout،
+          DAST پایه (ZAP) روی Staging.
+   فاز ۳: تست آپلود مخرب، SSRF، XSS در CMS/توضیحات.
+   فاز ۵ تا ۶: تست IDOR/Authorization Matrix، تست Webhook (Replay،
+          امضای جعلی)، تست Race Condition رزرو/پرداخت.
+   فاز ۷: بازبینی نقش‌ها و Step-up، تست Impersonation.
+   پیش از Production: Pen Test مستقل (نه در پایان پروژه)، رفع یافته‌ها،
+          بازبینی ASVS سطح ۲.
+   مستمر: DAST هفتگی، بررسی وابستگی ماهانه، تمرین بازیابی فصلی.
+۲) نشست ادمین و دامنه‌بندی (ADR-004):
+   - سه دامنه: app.velora.example (عمومی)، api.velora.example (API)،
+     admin.velora.example (ادمین).
+   - گزینه‌ی انتخابی: BFF روی admin (ASP.NET Core) با کوکی Host-only
+     HttpOnly/Secure/SameSite=Strict + Antiforgery؛ BFF با JWT
+     کوتاه‌عمر/mTLS به API داخلی پروکسی می‌کند.
+   - مزیت: بدون CORS بین ادمین و API، مرز امنیتی روشن، IP Allowlist و
+     MFA در BFF، عدم ارسال کوکی ادمین به دامنه‌ی عمومی.
+   - گزینه‌ی جایگزین (اگر BFF ممکن نیست): Token کوتاه‌عمر + Refresh
+     چرخشی در کوکی HttpOnly با Path محدود و Reuse Detection.
+   - ممنوع: کوکی Host-only روی admin که بخواهد به api ارسال شود.
+
+۳) مدیریت Secrets: Secret Manager/Vault از فاز ۰؛ چرخش دوره‌ای؛
+   جلوگیری از Secret در Image/لاگ.
+
+================================================================
+۱۸. معماری دیتابیس
+================================================================
+
+اصول:
+  - PostgreSQL، Schema به ازای هر ماژول، نام‌گذاری snake_case.
+  - کلیدها: UUID v7؛ FK فقط داخل یک ماژول.
+  - قیود: PK، FK، UNIQUE، CHECK، NOT NULL کامل.
+  - زمان‌ها UTC؛ مبالغ numeric با ارز؛ Soft Delete فقط داده‌ی تجاری؛
+    هر UNIQUE روی داده‌ی Soft-Delete باید Partial Index با
+    WHERE deleted_at IS NULL باشد.
+  - Optimistic Concurrency روی Aggregateهای پرتغییر.
+  - Audit History برای تغییرات حساس.
+  - از JSON بدون ساختار برای داده‌ای که فیلتر/رابطه می‌خواهد
+    استفاده نشود؛ JSONB فقط برای Payload رویداد و تنظیمات.
+
+مشخصات فنی (Specification) — طراحی کنترل‌شده:
+  - SpecificationDefinition: کلید یکتا، دسته، نوع داده (Number/Text/
+    Bool/Enum/Range)، واحد پایه، قابل‌فیلتر/قابل‌مقایسه.
+  - VehicleSpecification: ستون‌های تایپ‌شده (value_number، value_text،
+    value_bool، value_enum)، unit، source، verified_at، status، market،
+    model_year؛ ایندکس برای فیلتر.
+  - «امکانات هر تیپ جدا» با Feature/TrimFeature.
+
+موجودیت‌های اصلی هر Schema:
+  identity: users، user_profiles، user_addresses، user_sessions،
+    user_devices، roles، permissions، user_roles، role_permissions،
+    mfa_factors، consents، kyc_records
+  catalog: brands، brand_translations، vehicle_models، generations،
+    variants، model_years، categories، specification_definitions/categories،
+    vehicle_specifications، features/feature_categories/vehicle_features
+
+  media: media_files، vehicle_media، brand_media، media_categories
+  inventory: vehicles، vehicle_translations، vehicle_options،
+    inventory_records، inventory_locations، stock_movements،
+    inventory_holds، reservations
+
+  pricing: currencies، exchange_rates، price_books، vehicle_prices،
+    price_history، pricing_rules، additional_costs، tax/fee_rules
+  engagement: favorites، collections، comparisons/comparison_items،
+    garages/garage_vehicles، saved_searches، search_history، price_alerts
+  commerce: listings، purchase_requests (+items)، quotations (+items، revisions)،
+    orders (+items، status_history)، invoices، delivery_records
+  payments: payments، payment_transactions، refunds، webhook_deliveries
+  crm: leads، customers، sales_agents، sales_activities، sales_pipelines،
+    follow_ups
+  cms: pages، articles، article_categories، authors، banners، faqs
+  notifications: notifications، templates، preferences، delivery_logs
+  search: search_documents، search_synonyms، index_versions
+  reporting: order_facts، quotation_funnel، inventory_snapshot،
+    sales_daily، report_jobs
+  audit/system: audit_logs (پارتیشن ماهانه)، system_settings،
+    feature_flags، background_job_records
+  زیرساخت مشترک (Schema infra): outbox_messages، inbox_messages،
+    idempotency_keys؛ ستون module برای تفکیک و SKIP LOCKED برای Dispatcher.
+
+عملکرد:
+  - ایندکس ترکیبی (status, brand_id, model_year)، ایندکس جزئی،
+    GIN برای tsvector و pg_trgm.
+  - Materialized View برای Facetهای کاتالوگ (Refresh با Job).
+  - رفع N+1 (Projection/Include هدفمند)، AsSplitQuery در صورت نیاز.
+  - PgBouncer، Read Replica در مقیاس، پارتیشن‌بندی audit_logs.
+
+پایداری: PITR (RPO ≤ ۵ دقیقه، RTO ≤ ۱ ساعت)، پشتیبان رمزنگاری‌شده و
+تست بازیابی دوره‌ای، مهاجرت بدون Downtime (الگوی Expand/Contract)،
+داده‌ی Staging ناشناس‌شده، نقش‌های DB جدا (برنامه، Migration، فقط‌خواندنی).
+
+================================================================
+۱۹. ماژول‌ها یک‌به‌یک (هدف نهایی؛ ردیف‌ها در بخش ۵)
+================================================================
+
+Identity: ثبت‌نام، ورود، خروج، تأیید ایمیل، بازیابی رمز، نشست و
+  دستگاه، MFA، Passkey، OIDC، رضایت‌نامه، پروفایل تدریجی (L0 ثبت‌نام،
+  L1 شروع درخواست، L2 پیش‌فاکتور، L3 قرارداد/KYC)، چندآدرسی.
+Catalog: برند، مدل، نسل، تیپ، سال مدل، مشخصات، ویژگی‌ها،
+  دسته‌بندی چندبعدی (بدنه، کاربرد، فناوری، کشور)، ترجمه‌ها، گردش
+  Draft ← Review ← Publish، وضعیت Verification. بدون Listing/VIN/قیمت.
+
+Media: آپلود، متادیتا، بهینه‌سازی، Thumbnail، دسته‌بندی (Exterior،
+  Interior، Details، Lifestyle)، ترتیب، تأیید، سطح تجربه‌ی A/B/C برای
+  ۳D/۳۶۰.
+Inventory: Vehicle (واحد فیزیکی)، وضعیت‌ها، مکان، جابه‌جایی،
+  InventoryHold (Soft)، Reservation (Hard)، تاریخچه، هشدار.
+Pricing: قیمت پایه/نهایی/جانبی جدا، Price Book هر بازار، ارز و نرخ،
+  تاریخچه، قواعد مالیات و عوارض، برچسب «تخمینی»، تأیید تغییرات.
+Search: Read Model مستقل و نسخه‌دار؛ PostgreSQL FTS + pg_trgm در MVP؛
+  Faceted Search؛ Autocomplete؛ تحمل غلط املایی؛ تغذیه از Integration
+  Eventهای Catalog/Inventory/Pricing؛ پشت ISearchIndexer/ISearchService
+  برای جایگزینی با Meilisearch/OpenSearch.
+Engagement: علاقه‌مندی، Collection، مقایسه ۲ تا ۴ خودرو، گاراژ، یادداشت،
+  جستجوی ذخیره‌شده، هشدار قیمت/موجودی.
+Commerce: Listing، درخواست خرید، بررسی موجودی، پیش‌فاکتور نسخه‌دار، تأیید/رد،
+  سفارش، وضعیت و تاریخچه، تحویل، شماره‌ی سفارش VEL-2026-000001.
+Payments: Hosted Checkout، بیعانه/حواله/مرحله‌ای/Escrow، Webhook
+  امضاشده، استرداد، تطبیق مالی روزانه، Audit.
+Contracts: قرارداد از قالب (PDF)، امضای الکترونیک، هش سند، URL امضاشده.
+Crm: مشتری، سرنخ، Pipeline با SLA، تخصیص، فعالیت، پیگیری، دلایل
+  انصراف، گزارش عملکرد.
+Cms: صفحه، مقاله (Journal)، نویسنده، بنر، FAQ، SEO Metadata، زمان‌بندی
+  انتشار، ارتباط مقاله با خودرو/برند.
+Notifications: ایمیل، SMS، Push، درون‌برنامه‌ای، قالب چندزبانه، ترجیحات،
+  Delivery Log، Retry و Dead-letter.
+Analytics: بازدید، محبوبیت، جستجو، تبدیل، گزارش فروش/موجودی/مشتری با
+  رعایت حریم خصوصی.
+Reporting: Read Model رویدادمحور؛ فروش روزانه، قیف پیش‌فاکتور،
+  Snapshot موجودی، عملکرد فروشنده، سفارش‌های در انتظار پرداخت؛
+  بازسازی با Job و Audit.
+Audit & Settings: Audit Log، فعالیت ادمین، تنظیمات، Feature Flag،
+  تاریخچه‌ی پیکربندی.
+
+================================================================
+۲۰. فرایندهای کلیدی کسب‌وکار
+================================================================
+
+۱) ماشین وضعیت سفارش:
+   Inquiry → AvailabilityCheck → Quotation → CustomerApproval →
+   Payment → OrderConfirmed → Preparation → Logistics → Delivered →
+   Completed ؛ خروج‌ها: Cancelled، Refunded.
+   هر انتقال: بررسی جدول مجاز، تراکنش اتمی، StatusHistory، Domain
+   Event، Integration Event، اعلان.
+
+۲) رزرو بدون Double-booking (دو سطح):
+   - InventoryHold (Soft): چند مشتری هم‌زمان، بدون ایندکس یکتا، ظرفیت
+     با UPDATE اتمی + قفل کوتاه Redis.
+   - Reservation (Hard): ایندکس یکتای جزئی روی (vehicle_id) برای
+     وضعیت Active؛ فقط پس از تأیید بیعانه.
+   - TTL هر دو + Job انقضا؛ آزادسازی با رویداد.
+
+۳) پیش‌فاکتور:
+   - هر ویرایش = نسخه‌ی جدید؛ Snapshot قیمت، ارز، هزینه‌ها، شرایط؛
+     تاریخ انقضا؛ پس از تأیید غیرقابل‌تغییر.
+
+۴) پرداخت:
+   - ایجاد Payment با IdempotencyKey، هدایت به Hosted Checkout،
+     Webhook امضاشده ← Inbox ← تغییر وضعیت ← رویداد ← تأیید سفارش.
+   - تطبیق روزانه‌ی مالی (Job).
+
+۵) قیمت‌گذاری امن: قیمت کلاینت هرگز معتبر نیست؛ سرور دوباره محاسبه
+   می‌کند.
+
+۶) هزینه‌ی تخمینی (حمل، بیمه‌ی حمل، گمرک، مالیات، ثبت، نگهداری):
+   جدا از قطعی، با ارز، منبع و زمان آخرین به‌روزرسانی؛ در نبود داده‌ی
+   معتبر اعلام «امکان محاسبه‌ی دقیق وجود ندارد».
+
+۷) ارز: ارز نمایش جدا از ارز معامله؛ نرخ با Snapshot در پیش‌فاکتور.
+
+================================================================
+۲۱. پرداخت مبالغ بالا
+================================================================
+
+پیشنهاد طراحی (ADR-007):
+۱) پله‌بندی روش پرداخت بر اساس مبلغ:
+   - بیعانه/پیش‌پرداخت (مبلغ کوچک و سقف‌دار): کارت از طریق Hosted
+     Checkout (در بازارهایی که ارائه‌دهنده پشتیبانی می‌کند).
+   - باقی‌مانده: حواله‌ی بانکی/Escrow/Letter of Credit (برای مبالغ
+     بزرگ و بین‌المللی).
+۲) جریان حواله:
+   - صدور دستور پرداخت با «شناسه‌ی مرجع یکتا» (و در صورت امکان IBAN/
+     حساب مجازی به‌ازای هر سفارش).
+   - آپلود رسید توسط مشتری ← صف تأیید مالی (نقش Finance) ←
+     تطبیق با صورت‌حساب بانکی (ورود CSV/MT940/CAMT) ← تأیید خودکار/
+     دستی ← رویداد PaymentSucceeded.
+   - هشدار اختلاف مبلغ/ارز/مرجع.
+۳) Escrow: استفاده از سرویس مجاز در کشور هدف (خرید، نه ساخت)؛
+   وضعیت‌های Escrow: Funded، Released، Disputed، Refunded.
+۴) ارز و ریسک FX:
+   - اعتبار پیش‌فاکتور کوتاه (مثلاً ۷ روز) و قفل نرخ در همان بازه.
+   - Snapshot نرخ و حاشیه‌ی ارزی در پیش‌فاکتور.
+   - سیاست اختلاف نرخ پس از انقضا.
+۵) استرداد و اختلاف: ماشین وضعیت Refund (Requested، Approved،
+   Processing، Completed/Rejected)، Chargeback Log، قوانین قرارداد.
+۶) انطباق: غربالگری تحریم و KYC/AML پیش از پذیرش پرداخت بزرگ؛
+   Step-up Auth و تأیید دوم (Four-eyes) برای استرداد و تغییر حساب.
+۷) انتخاب ارائه‌دهنده: چک‌لیست (پوشش کشور/ارز، سقف تراکنش،
+   هزینه، زمان تسویه، Webhook امضاشده، Sandbox، SLA، پشتیبانی
+   Escrow، پایبندی PCI، مجوزهای محلی). حداقل ۲ گزینه مقایسه شوند.
+۸) تغییر در Payments: Payment به «روش» تعمیم یابد (Card، BankTransfer،
+   Escrow)؛ هر روش Strategy جدا پشت IPaymentMethod.
+۹) MVP: فقط «حواله + ثبت دستی اثبات» (زودتر عملیاتی می‌شود)؛ Hosted
+   Checkout در ردیف ۲.
+
+================================================================
+۲۲. Background Jobs و رویدادها
+================================================================
+
+Jobهای دوره‌ای: انقضای رزرو و پیش‌فاکتور، به‌روزرسانی نرخ ارز،
+Refresh ویوهای Facet، تطبیق مالی، ارسال هشدار قیمت/موجودی، پاکسازی
+داده‌ی منقضی (KYC/نشست)، تولید گزارش، ایندکس جستجو، پشتیبان‌گیری/بررسی.
+Jobهای رویدادی: پردازش Outbox/Inbox، ارسال اعلان، پردازش رسانه، تولید
+PDF قرارداد، Webhook خروجی.
+قواعد: Idempotent، Retry با Backoff، Dead-letter، نظارت بر طول صف و
+Jobهای ناموفق.
+
+================================================================
+۲۳. Cache، جستجو و رسانه
+================================================================
+
+۲۳.۱ Cache
+  - کاتالوگ عمومی: Cache-Aside + Output Cache، TTL و Invalidate رویدادی
+    (مثل VehicleUpdated، PriceChanged).
+  - نرخ ارز، تنظیمات، Facet: Cache با TTL کوتاه و Refresh با Job.
+  - هرگز داده‌ی خصوصی کاربر در Cache مشترک.
+  - CDN برای صفحات SEO و دارایی‌های استاتیک با Surrogate-Key.
+
+۲۳.۲ جستجو
+  - همه‌چیز پشت ISearchService/ISearchIndexer در ماژول Search (Read Model).
+  - موتور نهایی بر اساس نتیجه‌ی PoC (بخش ۱۲-ب): PostgreSQL FTS + pg_trgm یا
+    Meilisearch/OpenSearch.
+  - ایندکس با Outbox و رویدادهای VehiclePublished/Updated/Unpublished.
+  - ویژگی‌ها: Facet، Autocomplete گروه‌بندی‌شده، تحمل غلط املایی، Saved
+    Search با هشدار، Recently Viewed.
+  - پرسش‌های زبان طبیعی (بعد از MVP) به فیلترهای ساختارمند تبدیل می‌شوند.
+
+۲۳.۳ رسانه
+  - Object Storage (S3-سازگار) + CDN، URL امضاشده‌ی کوتاه‌عمر.
+  - Pipeline پردازش تصویر (Resize، WebP/AVIF، Thumbnail) به‌صورت Job.
+  - ثبت مجوز هر رسانه: منبع، نوع مجوز، تاریخ انقضا.
+  - بودجه‌ی ۳D (بعد از MVP): GLB زیر ۵–۸MB با Draco/Meshopt و KTX2، Poster
+    و بارگذاری با ورود به Viewport.
+
+================================================================
+۲۴. داده و محتوا (Data Strategy)
+================================================================
+
+Data Strategy (سند ۲ تا ۳ صفحه‌ای):
+  - منابع: ورود دستی از اطلاعات رسمی سازنده، تأمین‌کننده‌ی داده‌ی
+    خودرو (با قرارداد/مجوز)، فید شرکا؛ ثبت منبع برای هر مشخصه.
+  - مجوز تصاویر/ویدئو: خرید/قرارداد با سازنده یا عکاسی اختصاصی؛ ثبت
+    مجوز و تاریخ انقضا در media_files (License، Source، ExpiresAt).
+  - شروع کوچک: ۳ تا ۵ برند × ۸ تا ۱۰ مدل (≈ ۵۰ تا ۱۰۰ Trim) با کیفیت
+    بالا، به‌جای ۲۰۰ خودروی کم‌کیفیت.
+  - کیفیت: چک‌لیست انتشار (حداقل مشخصات اجباری، حداقل ۸ تصویر،
+    وضعیت Verified)، دو مرحله‌ای (ویراستار ← بازبین).
+  - SLA به‌روزرسانی: قیمت هفتگی/ماهانه، مشخصات سالانه/با نسل جدید.
+  - ابزار ورود: Import CSV با Validation، پیش‌نمایش Diff، گزارش خطا،
+    Rollback دسته‌ای.
+  - نقش‌ها: Content Editor، Data Reviewer، Content Manager.
+  - VIN Decoding/History Report: فقط وقتی «کارکرده» وارد شد؛ از
+    سرویس شخص ثالث.
+  - ۳D: فقط برای ۵ تا ۱۰ خودروی Hero؛ قرارداد تولید GLB، بودجه‌ی هر
+    مدل، مجوز طراحی سازنده.
+
+================================================================
+۲۵. سرویس هوش مصنوعی و Gate ورود
+================================================================
+
+نقش: Recommendation، Semantic Search (Embeddings)، Natural Language
+Search، Concierge، مقایسه‌ی هوشمند؛ فقط سرویس تخصصی، نه جایگزین بک‌اند.
+اتصال: ماژول Intelligence در .NET به‌عنوان Gateway؛ HTTP/gRPC با Polly
+(Timeout، Retry، Circuit Breaker)؛ احراز هویت سرویس‌به‌سرویس (JWT/mTLS).
+داده: دسترسی فقط‌خواندنی (View/نقش DB جدا) یا انتشار رویداد/Export
+زمان‌بندی‌شده؛ AI هیچ‌گاه مستقیم داده‌ی تجاری را نمی‌نویسد.
+Embeddings: pgvector در PostgreSQL (یا Vector Store جدا در مقیاس).
+اصول ایمنی:
+  - پاسخ‌ها مبتنی بر داده‌ی معتبر VELORA؛ ذکر منبع/رکورد؛ اعلام
+    عدم‌قطعیت؛ بدون جعل قیمت/موجودی.
+  - قیمت و موجودی همیشه از API اصلی خوانده می‌شود، نه از حافظه‌ی مدل.
+  - حریم خصوصی: عدم ارسال داده‌ی شخصی به مدل بیرونی بدون رضایت و Mask.
+  - Fallback: خرابی AI نباید جستجو/مقایسه‌ی عادی را مختل کند.
+  - Eval: مجموعه‌ی آزمون کیفیت، لاگ پرسش/پاسخ، نرخ پاسخ نادرست.
+مراحل: ۱) Rule-based امتیازدهی وزنی (در خود .NET)، ۲) پیشنهاد مبتنی بر
+رفتار، ۳) NL Search، ۴) Concierge.
+
+اصلاحات و Gate ورود:
+۱) به تعویق انداختن سرویس Python: مرحله‌ی Rule-based و امتیازدهی وزنی
+   داخل .NET (فاز ۴/۹). Python فقط وقتی که Embeddings/Semantic Search/
+   LLM لازم شد.
+۲) شرط ورود به AI (Gate): حداقل N خودروی Verified، داده‌ی رفتاری
+   واقعی، و Eval Set آماده.
+۳) چک‌لیست انتخاب ارائه‌دهنده‌ی LLM: کیفیت چندزبانه (به‌ویژه فارسی)،
+   تأخیر، هزینه به‌ازای هر گفتگو، سیاست نگهداری داده، منطقه‌ی داده،
+   پشتیبانی Tool Calling.
+۴) بودجه‌ی هزینه: سقف روزانه/ماهانه، محدودیت طول، Cache پاسخ‌های
+   تکراری، Rate Limit به‌ازای کاربر.
+۵) Grounding اجباری: قیمت/موجودی/وضعیت فقط از API؛ پاسخ شامل مرجع؛
+   «نمی‌دانم» به‌جای حدس.
+۶) Eval Set: ۱۰۰ تا ۲۰۰ پرسش مرجع (مقایسه، بودجه، فنی، تله‌های قیمت/
+   موجودی)، اجرای خودکار در CI، آستانه‌ی پذیرش.
+۷) حریم خصوصی: حذف PII پیش از ارسال به LLM، رضایت کاربر، لاگ بدون داده‌ی
+   حساس.
+
+================================================================
+۲۶. فرانت‌اند (React + Vite)
+================================================================
+
+۲۶.۱ پشته
+  React، TypeScript (Strict)، Vite، Tailwind، React Router، TanStack Query،
+  Zustand، React Hook Form + Zod، Framer Motion (در حد نیاز)، GSAP (فقط
+  کلاینت و بعد از MVP)، Lucide، i18next، Recharts/ECharts، Vitest،
+  Testing Library، Playwright.
+
+۲۶.۲ ساختار Feature-Based
+  authentication، home، brands، catalog، vehicle-details، search،
+  comparison، garage، favorites، purchase-requests، orders، profile،
+  admin، crm، settings (و بعداً: journal، ai-assistant، showroom-3d).
+
+۲۶.۳ قواعد
+  - داده‌ی سرور فقط در TanStack Query؛ Zustand برای UI و انتخاب مقایسه.
+  - SDK و تایپ‌ها فقط از OpenAPI تولید شوند؛ Mock‌های MSW هم از همان
+    قرارداد خودکار ساخته شوند (جلوگیری از Drift).
+  - i18n: بدون رشته‌ی ثابت در JSX (ESLint)، فایل‌های ترجمه ساختاریافته،
+    مسیر Locale (/fa، /en)، RTL/LTR با Logical Properties.
+  - ESLint: ممنوعیت HEX خام، localStorage برای توکن، ایمپورت‌های
+    غیرمجاز میان Featureها.
+  - دسترس‌پذیری: هدف WCAG 2.2 AA، تست axe در CI و آزمون دستی.
+  - SEO: راهکار نهایی از PoC (بخش ۱۲-هـ)؛ Sitemap، JSON-LD، OG Image،
+    Metadata از API.
+
+۲۶.۴ پالت و هویت (ثابت)
+  Obsidian #07090E، Midnight #0B1020، Deep Navy #101A30، Elevated Navy
+  #16223B، Electric Blue #3478F6 (دکمه با #2B66D9 برای کنتراست)، Aurora Cyan
+  #48D8E8، Royal Purple #7139C6 (فقط هاله)، Champagne Gold #C9A96E (فقط
+  تأکید لوکس)، Silver Mist #AEB8C8، Pearl White #F2F4F8. فونت: Manrope،
+  Inter، Vazirmatn. تمام رنگ/زمان/افکت فقط از توکن‌ها.
+
+۲۶.۵ تفکیک Design System لاغر و فاز Delight
+۱) «Design System لاغر» در فاز ۱ (حداکثر ۴ هفته):
+   - توکن‌ها (رنگ، تایپ، فاصله، Radius، Motion).
+   - ۱۵ کامپوننت پایه (Button، Input، Select، Modal، Drawer، Tabs،
+     Badge، Skeleton، Toast، Pagination، Card، GlassSurface ساده،
+     Stepper، Table، Breadcrumb).
+   - VehicleCard، BrandCard، StatusBadge، SpecGauge ساده.
+   - Hero ثابت با یک هاله‌ی CSS (بدون Canvas).
+   - Quality Tier ساده: Reduced Motion + کاهش اتوماتیک هاله‌ها.
+۲) «فاز Delight» (بعد از MVP، بودجه‌ی زمانی ثابت): ذرات Canvas، Aurora
+   Trails، Volumetric Rays، Light Sweep، Parallax، View Transitions،
+   Bloom؛ هر افکت فقط با Performance Budget و Visual Regression.
+۳) قانون «افکت = بودجه»: افکت جدید فقط اگر Lighthouse/Web Vitals و
+   FPS هدف را نشکند؛ در PR با گزارش.
+۴) Storybook فقط برای کامپوننت‌های مشترک؛ نه همه‌ی صفحه‌ها.
+
+================================================================
+۲۷. حقوقی، انطباق و مالی
+================================================================
+
+«مسیر انطباق» موازی با فنی (مالک: شما + مشاور حقوقی):
+  ۱) تعریف ساختار حقوقی: شرکت فروشنده/کارگزار، حساب بانکی، کشور
+     ثبت.
+  ۲) استعلام از مشاور برای بازار لانچ: مجوز فعالیت فروش/کارگزاری
+     خودرو، واردات/صادرات، همولوگیشن، مالیات/عوارض، Incoterms.
+  ۳) تحریم و کنترل صادرات: لیست کشورها/اشخاص مسدود، غربالگری Lead و
+     سفارش، پروسه‌ی بررسی دستی.
+  ۴) KYC/AML: آستانه‌ی مبلغ، مدارک، نگهداری و حذف (پیاده‌سازی L3).
+  ۵) اسناد: شرایط استفاده، سیاست حریم خصوصی، سیاست کوکی، قرارداد
+     فروش نمونه، سیاست لغو/استرداد/گارانتی، سیاست قیمت «تخمینی».
+  ۶) موتور مالیات/عوارض: ابتدا «جدول قواعد قابل‌ویرایش» برای بازار
+     لانچ با منبع رسمی و تاریخ؛ نمایش Disclaimer؛ بازبینی دوره‌ای؛
+     عدم تضمین قیمت نهایی تا پیش‌فاکتور رسمی.
+  ۷) دروازه‌ی «Legal Gate» پیش از اولین فروش: بدون تأیید مشاور،
+     فروش آغاز نشود.
+
+================================================================
+۲۸. عملیات کسب‌وکار (لجستیک، مالی، پشتیبانی)
+================================================================
+
+  - لجستیک: ۲ تا ۳ Freight Forwarder/ترخیص‌کار را ارزیابی کنید؛ MVP
+    با فرایند نیمه‌دستی (ورود وضعیت حمل توسط کارشناس + اسناد آپلودی)؛
+    API شرکا بعد از انتخاب شریک.
+  - اسناد حمل: انواع سند (Bill of Lading، فاکتور، گواهی مبدأ، بیمه‌نامه)
+    در Documents با نسخه و دسترسی.
+  - تأمین مالی/بیمه: «Lead Handoff» به شریک در MVP؛ ادغام API بعداً.
+  - پشتیبانی: خرید Helpdesk (نه ساخت)، ادغام ساده با CRM؛ SLA پاسخ؛
+    پایگاه دانش/FAQ از Cms.
+  - اختلاف/شکایت: فرم + Ticket + تاریخچه؛ فرایند Escalation.
+
+================================================================
+۲۹. مشاهده‌پذیری
+================================================================
+
+  - Serilog: لاگ ساختاریافته (JSON)، CorrelationId، Mask داده‌ی حساس،
+    ارسال به Seq/Loki/ELK.
+  - OpenTelemetry: Trace (API، EF، HTTP، Hangfire)، Metric، ارسال به
+    Collector ← Prometheus/Grafana/Tempo.
+  - هشدار: نرخ خطا، تأخیر P95، طول صف Jobها، شکست Webhook، رشد DB،
+    انقضای گواهی.
+  - Runbook برای رخدادهای رایج؛ SLO تعریف‌شده (مثلاً دسترس‌پذیری API و
+    P95 جستجو).
+  - Sentry (یا معادل) برای فرانت و بک‌اند.
+
+================================================================
+۳۰. استراتژی تست
+================================================================
+
+  Unit (xUnit): Domain و Application بدون زیرساخت؛ هدف پوشش ≥ ۸۵٪ برای
+    Domain/Application.
+  Architecture Tests: قواعد بخش ۸ در هر Build.
+  Integration: WebApplicationFactory + Testcontainers (PostgreSQL،
+    Redis، MinIO)؛ تست Migration، Outbox/Inbox، Idempotency، همروندی
+    رزرو، Webhook تکراری.
+  Contract Tests: انطباق OpenAPI با SDK فرانت؛ قرارداد AI Service.
+  Security Tests: IDOR، Brute Force، Rate Limit، Authorization Matrix.
+  E2E (Playwright): مسیرهای اصلی (جستجو ← مقایسه ← درخواست ← پیش‌فاکتور
+    ← پرداخت)، RTL/LTR، Reduced Motion، a11y (axe).
+  Performance: k6 برای Search، Catalog، Commerce؛ بودجه‌ی P95.
+  Visual Regression: Storybook/Playwright برای Design System.
+  داده‌ی تست: Builders/Bogus؛ بدون وابستگی به ترتیب اجرا.
+
+================================================================
+۳۱. DevOps، استقرار و زیرساخت Production
+================================================================
+
+  - Docker چندمرحله‌ای (Build/Publish/Runtime)، Imageهای کم‌حجم و
+    غیر-root، Healthcheck.
+  - Docker Compose: api، worker (اختیاری)، web، admin، postgres، redis،
+    minio، mailpit، ai-service، nginx، otel-collector.
+  - Nginx: TLS، HTTP/2/3، فشرده‌سازی، Cache استاتیک، Rate Limit پایه،
+    Security Headers، جداسازی دامنه‌ی ادمین.
+  - CI (GitHub Actions/GitLab CI):
+      Restore ← Build (Warnings as Errors) ← Format/Analyzers ←
+      Unit + Architecture ← Integration (Testcontainers) ←
+      Frontend Lint/Typecheck/Test ← SDK Generate ← Security Scan
+      (SAST، Dependency، Secret) ← Docker Build ← Push ← Deploy Preview.
+  - CD: Staging خودکار، Production با تأیید دستی؛ Migration Bundle
+    قبل از Deploy؛ Blue/Green یا Rolling؛ Rollback مستند.
+  - محیط‌ها: Local / Staging (داده ناشناس) / Production؛ Secrets در
+    Secret Manager/Vault؛ Feature Flags.
+  - پشتیبان‌گیری خودکار، PITR، تمرین دوره‌ای بازیابی.
+
+تصمیم میزبانی و SLO:
+تصمیم مرحله‌ای (ADR-009):
+  مرحله‌ی MVP (ساده و ارزان‌تر):
+    - PostgreSQL مدیریت‌شده با PITR و Read Replica اختیاری.
+    - ۲ نمونه‌ی API پشت Load Balancer (یا PaaS Containers).
+    - Redis مدیریت‌شده، Object Storage، CDN + WAF (سرویس مشخص).
+    - Docker Compose یا PaaS، نه Kubernetes.
+  مرحله‌ی رشد:
+    - Kubernetes مدیریت‌شده/Autoscaling فقط وقتی ترافیک/تیم لازم کند.
+    - چندمنطقه‌ای و DR فعال بعد از اثبات تجاری.
+  ضمیمه‌ها:
+    - IaC (Terraform/Bicep) از همان ابتدا.
+    - بودجه‌ی ماهانه‌ی تعریف‌شده + Budget Alert (FinOps).
+    - تمرین بازیابی فصلی؛ هدف RPO/RTO از سند حفظ شود.
+    - SLO اولیه (عددی): دسترس‌پذیری API ≥ ۹۹٫۵٪ در MVP (۹۹٫۹٪ بعد)،
+      P95 خواندن کاتالوگ < ۳۰۰ms، P95 ایجاد درخواست خرید < ۸۰۰ms،
+      نرخ خطای ۵xx < ۱٪.
+
+================================================================
+۳۲. موارد فنی تکمیلی
+================================================================
+
+  - Email Deliverability: SPF/DKIM/DMARC، سرویس ارسال معتبر،
+    مدیریت Bounce/Complaint، دامنه‌ی ارسال جدا.
+  - SMS/Push: ارائه‌دهنده‌ی مشخص پشت Adapter؛ فقط پس از نیاز.
+  - پشتیبان Object Storage: نسخه‌بندی + تکرار بین‌منطقه‌ای در صورت لزوم.
+  - FinOps: برچسب‌گذاری منابع، گزارش هزینه‌ی ماهانه، Alert بودجه.
+  - API Deprecation Policy: اعلام ۶ ماه قبل، Header «Sunset»، نسخه‌ی
+    موازی حداقل یک چرخه.
+  - موبایل: PWA در MVP = Installable + Offline Shell + Push اختیاری؛
+    «Offline Data کامل» در Won't have. اپ بومی فقط با شواهد استفاده.
+  - دسترس‌پذیری: هدف WCAG 2.2 AA، آزمون خودکار (axe) در CI + آزمون
+    دستی کیبورد/صفحه‌خوان قبل از انتشار.
+  - Multi-brand/Multi-tenant: ثبت به‌عنوان «غیرهدف» در MVP (ADR).
+  - داده‌ی Seed و ابزارهای داخلی: اسکریپت/Command قابل‌تکرار برای
+    ساخت داده‌ی Dev/Staging.
+
+================================================================
+۳۳. تیم، برآورد و فرایند مهندسی
+================================================================
+
+۱) مدل تیم (یکی را انتخاب و مستند کنید):
+   الف) تیم کوچک (حدود ۴ نفر): ۲ بک‌اند .NET، ۱ فرانت‌اند، ۱ طراح/DevOps
+        نیمه‌وقت + مدیر محصول (می‌تواند شما باشید).
+   ب) نفر محدود (۱ تا ۲): فقط ردیف ۱ و بدون ۳D/AI تا بعد از اولین
+      فروش؛ سبک «Vertical Slice» در هر ماژول برای کاهش بروکراسی.
+   ج) فرانت‌محور با برون‌سپاری بک‌اند: بک‌اند را با قرارداد OpenAPI
+      به تیم بیرونی بسپارید و Mock/MSW را مرجع قرار دهید.
+۲) روش برآورد: Three-Point (خوش‌بینانه/محتمل/بدبینانه) برای هر
+   Epic؛ ضریب ایمنی ۱٫۳ تا ۱٫۵ برای Epicهای دارای وابستگی بیرونی
+   (پرداخت، داده، حقوقی).
+۳) برآورد اولیه‌ی راهنما (برای تیم الف؛ باید در Discovery اعتبارسنجی
+   شود، عدد قطعی نیست):
+     فاز ۰ زیرساخت ............... ۲ تا ۳ هفته
+     فاز ۱ Design System «لاغر» .. ۳ تا ۴ هفته
+     فاز ۲ Identity .............. ۳ تا ۴ هفته
+     فاز ۳ Catalog + Media ....... ۶ تا ۸ هفته
+     فاز ۴ Search + Compare ...... ۴ تا ۶ هفته
+     فاز ۵ Inventory + Pricing ... ۳ تا ۴ هفته
+     فاز ۶ Commerce + پرداخت MVP . ۶ تا ۸ هفته
+     فاز ۷ Admin + CRM ........... ۴ تا ۶ هفته
+     مجموع MVP: حدود ۹ تا ۱۳ ماه تقویمی با احتساب هم‌پوشانی (فرانت و
+     بک‌اند موازی)؛ برای تیم کوچک‌تر بیشتر.
+۴) شکاف مهارتی: برنامه‌ی آموزش ۴ هفته‌ای (C#/ASP.NET Core، EF Core،
+   DDD تاکتیکی، Testcontainers) یا جذب یک توسعه‌دهنده‌ی ارشد .NET برای
+   تثبیت الگوها (Reference Module) که بقیه‌ی ماژول‌ها از روی آن کپی
+   می‌شوند.
+۵) «ماژول مرجع»: یک ماژول کوچک (مثلاً Brands) را کامل و بی‌نقص (تمام
+   لایه‌ها، تست، API، Migration) بسازید و الگوی بقیه کنید.
+
+فرایند مهندسی:
+  - Trunk-based با شاخه‌های کوتاه‌عمر + Feature Flag؛ PR کوچک.
+  - Code Review: حداقل یک تأییدکننده؛ چک‌لیست (تست، امنیت، Migration).
+  - Conventional Commits + Semantic Versioning + Changelog خودکار.
+  - Definition of Ready (Story آماده) و Definition of Done (فاز/Story).
+  - بدهی فنی: لیست مجزا، ۱۰ تا ۲۰ درصد ظرفیت هر Sprint.
+  - بازبینی معماری هر ۲ فاز (Architecture Review کوتاه) و به‌روزرسانی ADR.
+  - Incident: سطح‌بندی (Sev1–3)، On-call ساده، Post-mortem بدون
+    سرزنش، Runbookهای نخستین ۱۰ سناریو (DB کند، صف Hangfire پر، Webhook
+    شکست، گواهی منقضی، خطای پرداخت، ...).
+  - SLO/SLI عددی (بخش ۳۱) و گزارش ماهانه.
+
+================================================================
+۳۴. نقشه راه فازبندی‌شده (Discovery + MVP + Launch + بعد از MVP)
+================================================================
+
+۳۴.۰ نمای کلی و مسیر بحرانی
+
+  مرحله A: Discovery .......................... ۲ تا ۴ هفته
+  مرحله B: MVP (فازهای ۰ تا ۷) ................ حدود ۹ تا ۱۳ ماه (با فرانت و
+                                                بک‌اند موازی، تیم ۴ نفره؛
+                                                برآورد اولیه، نیازمند تأیید)
+  مرحله Launch: Pen Test، Legal Gate، Soft Launch  ۴ تا ۶ هفته (هم‌پوشان)
+  مرحله C: بعد از MVP (C1 تا C8) .............. بر اساس داده‌ی ۹۰ روز اول
+
+  مسیر بحرانی: A ← ۰ ← ۲ ← ۳ ← ۴ ← ۵ ← ۶ ← ۷ ← Launch
+  (فاز ۱ فرانت موازی با ۰ و ۲؛ ورود داده از فاز ۰ شروع می‌شود و تا ۳ ادامه
+  دارد.)
+
+  برای هر فاز در ادامه: هدف، مدت، کارهای بک‌اند، فرانت، امنیت، داده و
+  محتوا، خروجی، DoD (Definition of Done) و دروازه‌ی تصمیم آمده است.
+
+  اصل کلی هر فاز: نقشه‌ی فاز، ADRهای لازم، Story‌های Ready، تست‌های
+  پذیرش، به‌روزرسانی OpenAPI/Storybook/Runbook، و دموی داخلی در پایان.
+
+۳۴.۱ مرحله A — Discovery و پایه‌ی تصمیم (۲ تا ۴ هفته)
+
+هدف: پاسخ به پرسش‌های «چه، برای چه کسی، کجا، با چه داده‌ای، با چه تیمی».
+کارها (جزئیات در بخش ۳):
+  ۱) مصاحبه‌ها، Persona، رقبا، Value Proposition.
+  ۲) انتخاب بازار لانچ (جدول امتیاز)، نو/کارکرده، مدل کسب‌وکار دقیق.
+  ۳) Data Strategy و فهرست منابع/مجوز تصاویر.
+  ۴) مشاوره‌ی حقوقی اولیه و شروع مسیر انطباق.
+  ۵) انتخاب مدل تیم و برآورد Three-Point.
+  ۶) شروع PoCهای جستجو و SEO/SSR.
+  ۷) بستن ADRهای ۰۰۱، ۰۰۲، ۰۰۸، ۰۱۳، ۰۱۴.
+خروجی: Product Brief، KPI، Roadmap Now/Next/Later، لیست ریسک زنده.
+دروازه‌ی G0: بازار، تیم، منبع داده، مسیر پرداخت و حقوقی روشن؟ در غیر این
+صورت شروع فاز ۰ متوقف می‌شود.
+
+۳۴.۲ فاز ۰ — زیرساخت و استانداردها (۲ تا ۳ هفته)
+
+هدف: پایه‌ای که تا پایان پروژه تغییر اساسی نکند.
+بک‌اند:
+  ۱) Solution، BuildingBlocks (Entity، AggregateRoot، ValueObject، Result،
+     Specification، IClock، Outbox/Inbox، Idempotency).
+  ۲) Value Objectهای Money، CurrencyCode، CountryCode، LocalizedText.
+  ۳) «ماژول مرجع» (Brands) کامل: چهار لایه، تست‌ها، API، Migration؛
+     الگوی بقیه‌ی ماژول‌ها.
+  ۴) Architecture Tests (NetArchTest/ArchUnitNET) در CI.
+  ۵) Central Package Management، Analyzers، EditorConfig،
+     Warnings-as-Errors.
+  ۶) Docker Compose (api، postgres، redis، minio، mailpit، nginx،
+     otel-collector)، IaC اولیه، Secret Manager.
+  ۷) CI/CD: Build، Unit، Architecture، Integration (Testcontainers)،
+     اسکن امنیتی (SAST، Dependency/SBOM، Secret)، Preview Deploy.
+  ۸) Serilog + OpenTelemetry + Health Checks پایه.
+فرانت:
+  ۱) Monorepo، Vite، TypeScript Strict، ESLint سفارشی.
+  ۲) زیرساخت i18n (Locale در مسیر، فایل ترجمه، CI برای کلید خالی).
+  ۳) تولید SDK و Mock از OpenAPI.
+  ۴) نتیجه‌ی PoC SEO/SSR و تصمیم ADR-003.
+  ۵) (v4.1) بودجه‌ی عملکرد در CI (Lighthouse CI + size-limit) و چک‌لیست هفتگی فاز ۰: بخش‌های ۴۴٫۴ و ۴۴٫۹.
+PoCها (باید در این فاز بسته شوند): جستجوی چندزبانه (ADR-005)، SEO/SSR
+(ADR-003). تصمیم‌های ADR-004 (نشست/دامنه) و ADR-009 (میزبانی).
+امنیت: SAST/Secret Scan فعال، Threat Model کلی، Security Headers، سیاست
+Secrets.
+خروجی: `docker compose up` کل سیستم را بالا می‌آورد؛ PR بدون CI سبز
+Merge نمی‌شود.
+DoD: Build/Test/Architecture سبز، ماژول مرجع مستند، ADRهای P0 بسته.
+دروازه‌ی G1: CI سبز + PoCها کامل + ADRهای P0 بسته.
+
+۳۴.۳ فاز ۱ — Design System لاغر و شِل فرانت (۳ تا ۴ هفته؛ موازی با فاز ۰ و ۲؛ v4.1: شروع زودهنگام از هفته‌ی اول فاز ۰، بخش ۴۴٫۲)
+
+هدف: هویت Luxury Dark یکپارچه با کمترین هزینه.
+کارها:
+  ۱) توکن‌ها (رنگ، تایپ، فاصله، Radius، Motion) در CSS Variables +
+     Tailwind.
+  ۲) ۱۵ کامپوننت پایه: Button، Input، Select، Modal، Drawer، Tabs،
+     Badge، Skeleton، Toast، Pagination، Card، GlassSurface ساده،
+     Stepper، Table، Breadcrumb.
+  ۳) کامپوننت‌های خودرویی: VehicleCard (یک پایه با Variant)، BrandCard،
+     StatusBadge، SpecGauge ساده.
+  ۴) Layout سراسری: Header شیشه‌ای، Mega Menu، Footer، Skip Links، Focus
+     Trap، تغییر زبان/ارز/واحد (UI).
+  ۵) Hero ثابت با یک هاله‌ی CSS (بدون Canvas) + بخش‌های Featured، Brands،
+     Categories، Why VELORA.
+  ۶) Quality Tier ساده: Reduced Motion + کاهش خودکار هاله‌ها.
+  ۷) صفحات ثابت: درباره، تماس، FAQ، حقوقی، ۴۰۴ «Road Closed».
+  ۸) Storybook فقط برای کامپوننت‌های مشترک.
+  ۹) روی Mock (MSW) کار می‌کند.
+امنیت: CSP پایه، حذف innerHTML ناامن، Cookie Consent.
+DoD: Lighthouse ≥ ۹۰ (Performance، A11y، SEO)؛ RTL و LTR بی‌نقص؛ تست
+Playwright مسیر اصلی صفحه‌ی اصلی.
+
+۳۴.۴ فاز ۲ — Identity و Authorization (۳ تا ۴ هفته)
+
+هدف: ورود امن و مدل دسترسی.
+بک‌اند:
+  ۱) ثبت‌نام/ورود با ایمیل + تأیید، بازیابی رمز با توکن یک‌بارمصرف.
+  ۲) Argon2id، بررسی نشت رمز (HIBP k-anonymity)، Lockout تدریجی، پیام
+     خطای یکسان.
+  ۳) مدل نشست مطابق ADR-004 (کوکی HttpOnly + Antiforgery، دامنه‌های
+     Same-Site).
+  ۴) MFA (TOTP/Passkey) اجباری برای کارکنان؛ OIDC (Google/Apple) پس از
+     ثبات؛ لیست نشست‌ها و هشدار ورود جدید.
+  ۵) نقش‌ها و Policyها (Customer، SalesAgent، SalesManager،
+     InventoryManager، ContentEditor، Finance، Support، Admin) +
+     Object-level.
+  ۶) پروفایل تدریجی L0 تا L3، رضایت‌نامه‌ی نسخه‌دار، آدرس‌های چندکشوره،
+     حقوق داده (دانلود/حذف).
+فرانت: ورود/ثبت‌نام، حساب کاربری (داشبورد، امنیت، حریم خصوصی).
+امنیت: Threat Model (STRIDE) Identity، DAST پایه (مثلاً ZAP) روی
+Staging، تست Brute Force/Lockout/Enumeration.
+DoD: تست IDOR و Brute Force؛ پوشش Domain/Application ≥ ۸۵٪؛ OpenAPI
+منتشرشده.
+
+۳۴.۵ فاز ۳ — Catalog، Media و ورود داده (۶ تا ۸ هفته)
+
+هدف: ستون فقرات داده‌ای و صفحات SEO.
+بک‌اند:
+  ۱) برند ← مدل ← نسل ← تیپ ← سال مدل (بدون Listing؛ Listing در Commerce)؛
+     تعریف موجودیت‌ها مطابق بخش ۱۰ (ADR-006).
+  ۲) SpecificationDefinition و VehicleSpecification تایپ‌شده (واحد،
+     منبع، تاریخ تأیید، بازار، وضعیت Verification).
+  ۳) ویژگی‌ها و «امکانات هر تیپ جدا»، دسته‌بندی چندبعدی.
+  ۴) ترجمه‌ها (جداول Translation) و Slug.
+  ۵) گردش انتشار: Draft ← Review ← Publish؛ چک‌لیست انتشار.
+  ۶) Media: آپلود امن، Pipeline تصویر، دسته‌بندی، ثبت مجوز.
+  ۷) ابزار Import (ADR-012): CSV با Validation، پیش‌نمایش Diff، گزارش
+     خطا، Rollback دسته‌ای.
+  ۸) Endpointهای کش‌پذیر، Sitemap، داده‌ی JSON-LD.
+فرانت: صفحه‌ی برند، لیست کاتالوگ، صفحه‌ی خودرو (گالری، مشخصات با Source
+Badge، تب‌ها، SpecGauge ساده، قیمت با برچسب)، SEO.
+داده: ورود ۳ تا ۵ برند × ۸ تا ۱۰ مدل (≈ ۵۰ تا ۱۰۰ Trim) با دو مرحله‌ی
+ویرایش و بازبینی.
+امنیت: تست آپلود مخرب (MIME، ClamAV)، SSRF، XSS در متن‌های CMS.
+DoD / دروازه‌ی G2: ≥ ۵۰ Trim منتشرشده با منبع و مجوز ثبت‌شده؛ Snapshot
+Test صفحات؛ Schema Vehicle برای SEO.
+
+۳۴.۶ فاز ۴ — Search، Compare و Engagement (۴ تا ۶ هفته)
+
+هدف: کاربر در کمتر از ۳ کلیک خودروی مناسب را پیدا کند.
+بک‌اند:
+  ۱) ISearchService روی موتور برنده‌ی PoC؛ Facet، فیلترها (برند، مدل،
+     سال، قیمت با هیستوگرام، بدنه، سوخت، گیربکس، قدرت، موجودی، کشور).
+  ۲) Autocomplete، تحمل غلط املایی، Saved Search، Recently Viewed.
+  ۳) مقایسه‌ی ۲ تا ۴ خودرو، تفاوت‌ها، قواعد «مقایسه‌ی منصفانه».
+  ۴) علاقه‌مندی، Collection، گاراژ ساده، یادداشت.
+  ۵) امتیازدهی وزنی Rule-based (عملکرد در برابر هزینه‌ی مالکیت).
+  ۶) هشدارهای پایه‌ی قیمت/موجودی (Job + ایمیل/درون‌برنامه‌ای).
+فرانت: URL-State کامل، Filter Drawer، پیش‌نمایش تعداد، Skeleton، Empty
+State، Grid/List، Quick View، Compare Drawer سراسری و جدول چسبان.
+امنیت: Rate Limit جستجو، جلوگیری از Scraping، تست IDOR گاراژ/علاقه‌مندی.
+DoD: P95 جستجو < ۳۰۰ms؛ تست E2E «فیلتر ← مقایسه ← ذخیره»؛ پرسش‌های
+مرجع PoC پاس.
+
+۳۴.۷ فاز ۵ — Inventory و Pricing (۳ تا ۴ هفته)
+
+هدف: موجودی و قیمت قابل‌اعتماد برای بازارهای لانچ.
+بک‌اند:
+  ۱) وضعیت‌های موجودی (InStock، Available، Reserved، OutOfStock،
+     OnRequest، Discontinued)، مکان، StockMovement، تاریخچه.
+  ۲) پیاده‌سازی سیاست رزرو (Soft Hold، Hard Reservation، TTL، Job آزادسازی)
+     مطابق بخش ۱۰ (ADR-015).
+  ۳) Price Book هر بازار، VehiclePrice، قیمت پایه/نهایی/جانبی جدا،
+     تاریخچه‌ی قیمت، تأیید تغییرات.
+  ۴) ارز و نرخ: Adapter ارائه‌دهنده‌ی نرخ، Snapshot، آخرین به‌روزرسانی.
+  ۵) جدول قواعد مالیات/عوارض بازار لانچ (قابل‌ویرایش، با منبع/تاریخ)،
+     Cost Estimator نسخه‌ی ۱ با برچسب «تخمینی».
+فرانت: نمایش وضعیت و قیمت با ارز/برچسب، سوئیچ ارز/واحد، سابقه‌ی قیمت.
+امنیت: تأیید دو مرحله‌ای تغییر قیمت (نقش مجاز)، Audit.
+DoD: تست همروندی رزرو (Double-booking نشدنی)؛ Snapshot قیمت اثبات‌شده؛
+هیچ قیمتی بدون ارز و برچسب.
+
+۳۴.۸ فاز ۶ — Commerce و پرداخت MVP (۶ تا ۸ هفته)
+
+هدف: چرخه‌ی کامل درخواست ← پیش‌فاکتور ← سفارش ← پرداخت ← تحویل.
+بک‌اند:
+  ۱) PurchaseRequest (QuoteStepper)، Idempotency-Key، بررسی موجودی.
+  ۲) Quotation نسخه‌دار با Snapshot قیمت/ارز/هزینه، انقضا، تأیید/رد.
+  ۳) Order و ماشین وضعیت با جدول انتقال مجاز، StatusHistory، شماره‌ی سفارش
+     VEL-2026-000001.
+  ۴) Saga تأیید سفارش با جبران (بخش ۱۰): رزرو ← پرداخت/بیعانه ← تأیید.
+  ۵) پرداخت MVP: حواله + آپلود رسید + صف تأیید مالی + ورود صورت‌حساب
+     (CSV) و تطبیق؛ Paymentها پشت IPaymentMethod (بخش ۲۱).
+  ۶) اسناد و قرارداد پایه (PDF از قالب، هش، URL امضاشده).
+  ۷) DeliveryRecord دستی، Timeline، اعلان ایمیل/درون‌برنامه‌ای (Retry و
+     Dead-letter).
+  ۸) غربالگری تحریم/KYC پایه برای سفارش‌ها (بخش ۲۷).
+فرانت: QuoteStepper با ذخیره‌ی خودکار، صفحه‌ی تأیید، سفارش‌های من،
+Timeline و وضعیت‌های «در حال تأیید» (Polling/SSE)، آپلود رسید.
+امنیت: ماتریس IDOR، تست Replay Webhook/رسید، تست Race Condition
+رزرو/پرداخت، Step-up برای تغییر حساب بانکی.
+DoD / دروازه‌ی G3: E2E کامل (درخواست ← پیش‌فاکتور ← سفارش ← پرداخت)؛
+اثبات بی‌اعتباری قیمت کلاینت؛ تست همروندی.
+
+۳۴.۹ فاز ۷ — پنل مدیریت و CRM حداقلی (۴ تا ۶ هفته)
+
+هدف: عملیات روزمره‌ی کسب‌وکار بدون دخالت توسعه‌دهنده.
+کارها:
+  ۱) پنل روی دامنه‌ی جدا (admin.*) با IP Allowlist/VPN و MFA اجباری.
+  ۲) داشبورد KPI، مدیریت کاتالوگ/رسانه/قیمت/موجودی/سفارش/پیش‌فاکتور.
+  ۳) RBAC کامل، Step-up Auth، Impersonation کنترل‌شده با Audit.
+  ۴) CRM: Lead، Pipeline (New → Contacted → Qualified → VehicleSelected →
+     QuotationSent → Negotiation → Converted/Lost)، تخصیص، فعالیت،
+     پیگیری، دلایل انصراف.
+  ۵) Audit Log (پارتیشن ماهانه)، گزارش‌های CSV/Excel پایه.
+  ۶) پایگاه دانش/FAQ ساده و ادغام Helpdesk خریداری‌شده.
+DoD: ماتریس مجوز تست‌شده؛ هر تغییر حساس Audit می‌شود؛ تمرین سناریوی
+واقعی با کاربران داخلی.
+
+۳۴.۱۰ مرحله Launch — آماده‌سازی عرضه (۴ تا ۶ هفته؛ هم‌پوشان با فاز ۷)
+
+  ۱) Pen Test مستقل و رفع یافته‌ها؛ بازبینی ASVS سطح ۲.
+  ۲) Legal Gate: تأیید مشاور برای بازار لانچ؛ اسناد حقوقی منتشر.
+  ۳) تمرین بازیابی (PITR، Restore کامل) و ثبت RTO/RPO واقعی.
+  ۴) پایش SLO فعال، هشدارها، Runbookهای ۱۰ سناریوی اول، فرایند
+     Incident و On-call.
+  ۵) تست بار (k6) Search/Catalog/Commerce و تنظیم بودجه‌ی P95.
+  ۶) FinOps: برچسب منابع، هشدار بودجه.
+  ۷) Soft Launch: گروه دعوتی کوچک، پایش بازخورد و KPI.
+دروازه‌ی G4: Pen Test بدون مورد بحرانی، Legal Gate تأییدشده، تمرین
+بازیابی، SLO پایش‌شده.
+دروازه‌ی G5 (۹۰ روز پس از Launch): سنجش KPI و تصمیم برای C1 تا C8.
+
+۳۴.۱۱ مرحله C — بعد از MVP (اولویت بر اساس داده‌ی واقعی)
+
+  C1 — Payments کامل: Hosted Checkout برای بیعانه، Escrow، Webhook
+       امضاشده و Idempotent، Reconciliation خودکار، استرداد و Chargeback
+       Log.
+       DoD: تست Webhook تکراری/جعلی، تطبیق روزانه‌ی مالی بدون اختلاف.
+  C2 — Journal/CMS کامل، Analytics، SEO پیشرفته: مقاله، بررسی، راهنما،
+       ارتباط مقاله با خودرو/برند، Reading Progress، Analytics با رعایت
+       حریم خصوصی.
+       DoD: نرخ ایندکس و ترافیک ارگانیک پایش‌پذیر.
+  C3 — زبان/ارز/بازار اضافه و Cost Estimator پیشرفته: افزودن
+       Deutsch/Français/العربية/中文/Español و ارزهای بیشتر؛ قوانین کشور.
+       DoD: بدون رشته‌ی ثابت، تست Visual هر زبان، هر قیمت با ارز و برچسب.
+  C4 — فاز Delight (افکت‌ها): ذرات Canvas، Aurora Trails، Rays، Light
+       Sweep، Parallax، View Transitions، Bloom با «بودجه‌ی افکت».
+       DoD: Web Vitals/FPS هدف نشکند؛ Visual Regression.
+  C5 — Configurator و ۳D/AR: فقط ۵ تا ۱۰ خودروی Hero؛ مدل Option،
+       Package، Compatibility، Configuration Snapshot؛ GLB با بودجه؛ AR با
+       model-viewer.
+       DoD: قیمت از سرور، Fallback Tier B روی دستگاه ضعیف.
+  C6 — AI: Rule-based پیشرفته ← Semantic Search (Embeddings/pgvector) ←
+       NL Search ← Concierge؛ سرویس Python فقط در صورت نیاز. ورود با
+       Gate (بخش ۲۵).
+       DoD: Eval Set پاس، Grounding و Fallback تست‌شده.
+  C7 — ادغام لجستیک/مالی/بیمه: API شرکا، ردیابی واقعی، وام‌دهنده،
+       Trade-in، Finance Calculator با نرخ‌های واقعی.
+  C8 — مقیاس: Read Replica، PgBouncer، موتور جستجوی جدا (در صورت
+       نیاز)، RabbitMQ در صورت نیاز، Kubernetes فقط با ضرورت، چندمنطقه‌ای/DR.
+
+================================================================
+۳۵. اولویت‌بندی ویژگی‌ها (MoSCoW)
+================================================================
+
+Must — MVP-0:
+  کاتالوگ برند/مدل/تیپ، صفحه‌ی خودرو با مشخصات و منبع، جستجو/فیلتر،
+  مقایسه (۲ تا ۴)، علاقه‌مندی، گاراژ ساده، درخواست خرید (Lead)،
+  پیش‌فاکتور دستی PDF، CRM حداقلی، پرداخت حواله با اثبات، پنل ادمین
+  حداقلی، i18n زیرساختی (۲ زبان)، SEO پایه، امنیت/Audit/Observability پایه.
+Must — MVP-1:
+  Identity کامل (MFA/Passkey)، Inventory فیزیکی، رزرو دو سطحی، Pricing،
+  پیش‌فاکتور نسخه‌دار، سفارش و State Machine، Saga تأیید، Hosted Checkout
+  بیعانه، تطبیق مالی، Reporting (۵ گزارش)، Search مستقل با Fallback.
+Should (بلافاصله بعد):
+  گاراژ کامل، هشدار قیمت/موجودی، Cost Estimator، Journal، Command Palette،
+  Saved Search، گزارش‌های بیشتر، Escrow/LC.
+Could:
+  Find Your Car Wizard، Presentation Mode، PWA آفلاین، Photo Mode،
+  Wishlist اشتراکی، Trade-in فرم، Finance Calculator تقریبی.
+Won't (فعلاً):
+  AR، Dream Garage Builder، صدا، Explode View، AI Concierge، چند‌فروشنده،
+  اپ بومی، Multi-tenant، خودروی کارکرده.
+
+۳۶. دروازه‌های تصمیم (Go/No-Go)
+================================================================
+
+  G0 پایان Discovery: بازار، تیم، منبع داده، مسیر پرداخت و حقوقی
+     روشن؟ در غیر این صورت شروع فاز ۰ متوقف.
+  G1 پایان فاز ۰: CI سبز، PoC جستجو و SEO کامل، ADRهای P0 بسته.
+  G2 پایان فاز ۳: ≥ ۵۰ Trim با کیفیت منتشر + منبع/مجوز ثبت‌شده.
+  G3 پایان فاز ۶: E2E کامل (درخواست ← پیش‌فاکتور ← سفارش ← پرداخت)
+     و تست همروندی رزرو.
+  G4 پیش از Soft Launch: Pen Test بدون مورد بحرانی، Legal Gate، تمرین
+     بازیابی، SLO پایش فعال، Runbookهای اولیه.
+  G5 پس از ۹۰ روز: KPIهای MVP را بسنجید ← تصمیم برای C1..C8.
+
+================================================================
+۳۷. برنامه‌ی ۳۰/۶۰/۹۰ روزه
+================================================================
+
+روز ۱ تا ۳۰ (Discovery + تصمیم)
+  - پاسخ سؤال‌های بخش ۴۲، انتخاب مدل تیم.
+  - مصاحبه‌ها، رقبا، انتخاب بازار لانچ، KPI.
+  - Data Strategy و فهرست منابع/مجوزها.
+  - مشاوره‌ی حقوقی اولیه (بازار لانچ).
+  - PoC جستجو (FTS در برابر Meilisearch/OpenSearch).
+  - PoC SEO/SSR روی صفحه‌ی خودرو.
+  - بستن ADRهای P0.
+
+روز ۳۱ تا ۶۰ (فاز ۰ و ۱ لاغر)
+  - Solution، ماژول مرجع، CI/CD، Docker، Observability پایه، Secret
+    Manager، IaC اولیه.
+  - i18n/Money زیرساختی، OpenAPI قرارداد-محور + MSW خودکار.
+  - Design System لاغر، Hero، Layout.
+  - شروع ورود داده‌ی ۳ برند.
+  - انتخاب ارائه‌دهنده‌ی پرداخت/Escrow (مقایسه‌ی ۲ گزینه).
+
+روز ۶۱ تا ۹۰ (فاز ۲ و شروع ۳)
+  - Identity کامل + Threat Model + DAST.
+  - Catalog + Media، ابزار Import، صفحات برند/خودرو با SEO.
+  - طراحی نهایی مدل Vehicle/Listing/Inventory/Option.
+  - ارزیابی شرکای لجستیک.
+  - نخستین دموی داخلی برای ذی‌نفعان (G2 نزدیک).
+
+================================================================
+۳۸. قرارداد API
+================================================================
+
+Auth:      POST /api/v1/auth/register | login | logout | refresh |
+           forgot-password | reset-password | verify-email
+           POST /api/v1/auth/mfa/enroll | verify ؛ /auth/passkeys/*
+Users:     GET/PUT /api/v1/users/me ؛ GET /users/me/sessions ؛
+           DELETE /users/me/sessions/{id} ؛ POST /users/me/data-export
+Brands:    GET /brands ؛ /brands/{id} ؛ /brands/{id}/vehicles
+Vehicles:  GET /vehicles ؛ /vehicles/{id} ؛ /vehicles/{id}/specifications ؛
+           /vehicles/{id}/media ؛ /vehicles/{id}/price-history ؛
+           /vehicles/{id}/cost-estimate
+Search:    GET /search/vehicles ؛ /search/suggestions ؛
+           POST/GET/DELETE /search/saved
+Compare:   POST /comparisons ؛ GET /comparisons/{id} ؛
+           POST /comparisons/{id}/vehicles ؛ DELETE .../{vehicleId}
+Favorites: GET/POST /favorites ؛ DELETE /favorites/{id}
+Garage:    GET /garage ؛ POST /garage/vehicles ؛ DELETE /garage/vehicles/{id}
+Commerce:  POST /purchase-requests ؛ GET /purchase-requests/{id} ؛
+           GET /quotations/{id} ؛ POST /quotations/{id}/accept | reject ؛
+           POST /orders ؛ GET /orders/{id} ؛ GET /orders/{id}/timeline
+Payments:  POST /payments ؛ GET /payments/{id} ؛
+           POST /payments/webhooks/{provider}
+CMS:       GET /articles ؛ /articles/{slug} ؛ /pages/{slug}
+AI:        POST /ai/recommendations ؛ /ai/vehicle-comparison ؛
+           /ai/automotive-assistant ؛ /ai/natural-language-search
+Admin:     /api/v1/admin/... برای همه‌ی ماژول‌ها (کاتالوگ، قیمت،
+           موجودی، سفارش، CRM، کاربران، Audit) روی دامنه‌ی جدا.
+
+قراردادهای عمومی: Pagination Cursor، فیلتر و مرتب‌سازی استاندارد،
+Idempotency-Key، ETag، Retry-After، Accept-Language، خطای RFC 9457.
+
+================================================================
+۳۹. ریسک‌ها و راهکارها
+================================================================
+
+ریسک‌ها (احتمال/اثر: کم، متوسط، زیاد) و راهکار:
+  ۱) پیچیدگی بیش از ظرفیت تیم (زیاد/زیاد) ← سه‌ردیفه کردن ماژول‌ها،
+     ماژول مرجع، Rule of Three (بخش ۵ و ۳۴).
+  ۲) نبود منبع داده و مجوز رسانه (زیاد/زیاد) ← Data Strategy، شروع
+     کوچک، ثبت مجوز (بخش ۲۴).
+  ۳) ریسک حقوقی/گمرکی/تحریم (متوسط‌تا‌زیاد/زیاد) ← مسیر انطباق و Legal
+     Gate (بخش ۲۷).
+  ۴) پرداخت مبالغ بالا و FX (زیاد/زیاد) ← پله‌بندی روش، حواله + Escrow،
+     قفل نرخ (بخش ۲۱).
+  ۵) SEO در React+Vite (متوسط/زیاد) ← PoC و ADR-003 (بخش ۱۲).
+  ۶) جستجوی چندزبانه (زیاد/متوسط) ← PoC و ISearchService (بخش ۱۲).
+  ۷) i18n/چندارزی دیرهنگام (متوسط/زیاد) ← زیرساخت از فاز ۰ (بخش ۱۲).
+  ۸) هزینه‌ی ۳D/AR (زیاد/متوسط) ← فقط Hero و بعد از MVP (بخش ۳۴.۱۱).
+  ۹) کیفیت و تازگی داده (متوسط/زیاد) ← SLA، Verification، چک‌لیست انتشار.
+  ۱۰) شکاف مهارت پشته (متوسط/متوسط) ← آموزش یا جذب ارشد .NET، برون‌سپاری
+      بک‌اند با قرارداد OpenAPI (بخش ۳۳).
+  ۱۱) تأخیر امنیتی (کم‌تا‌متوسط/زیاد) ← امنیت چپ‌به‌جلو (بخش ۱۷).
+  ۱۲) ابهام Vehicle/Inventory (متوسط/متوسط) ← تعریف و ERD (بخش ۱۰).
+  ۱۳) طلاکاری UI (متوسط/متوسط) ← DS لاغر و فاز Delight (بخش ۲۶).
+  ۱۴) هزینه‌ی ابر و AI (متوسط/متوسط) ← FinOps و سقف هزینه (بخش‌های ۲۵، ۳۲).
+  ۱۵) وابستگی به شرکای خارجی (متوسط/زیاد) ← Adapter، ارزیابی ۲ گزینه،
+      فرایند دستی جایگزین.
+  هر ریسک: مالک، موعد و وضعیت در «فهرست ریسک زنده» نگهداری شود.
+
+================================================================
+۴۰. چک‌لیست کیفیت
+================================================================
+
+چک‌لیست کیفیت هر فاز:
+  ۱) تست Unit/Integration/Architecture/E2E سبز
+  ۲) Lighthouse و a11y بالای ۹۰ (برای فازهای فرانت)
+  ۳) OpenAPI، SDK، Storybook و Runbook به‌روز
+  ۴) ADRهای فاز بسته و ثبت‌شده
+  ۵) بازبینی و تست امنیتی مرتبط با فاز
+  ۶) Migration بدون Downtime و Rollback‌پذیر
+  ۷) Observability فعال (لاگ، Trace، Metric، هشدار)
+  ۸) بدون HEX خام، localStorage غیرمجاز و رشته‌ی ثابت i18n
+  ۹) بدهی فنی ثبت و ۱۰ تا ۲۰ درصد ظرفیت Sprint برای آن
+  ۱۰) دموی داخلی و ثبت بازخورد
+
+================================================================
+۴۱. اسناد و قالب‌هایی که باید ساخته شوند
+================================================================
+
+  ۱) Product Brief (یک صفحه) + Value Proposition
+  ۲) Data Strategy + چک‌لیست انتشار خودرو
+  ۳) Compliance Checklist بازار لانچ
+  ۴) ERD تأییدشده‌ی دامنه‌ی اصلی + مثال‌های واقعی
+  ۵) State Machine سفارش/پرداخت/رزرو (نمودار + جدول انتقال)
+  ۶) قالب ADR + ADR-000 تا ADR-018 (docs/adr/)
+  ۷) Definition of Ready / Done (قالب Story و فاز) (docs/dod/)
+  ۸) Runbook قالب + ۱۰ سناریوی اول
+  ۹) سیاست SLO و گزارش ماهانه
+  ۱۰) ماتریس مجوز (نقش × منبع × عملیات)
+  ۱۱) Risk Register زنده (احتمال، اثر، مالک، اقدام، موعد) (docs/risk/)
+  ۱۲) ماتریس Traceability برش MVP ↔ Story ↔ ADR
+
+۴۲. تصمیم‌های لازم از سمت شما
+================================================================
+
+  ۱) خودروها نو، کارکرده یا هر دو؟ (پیشنهاد MVP: نو)
+  ۲) بازار(های) لانچ و مشتری اصلی؟
+  ۳) مدل تیم: الف (۴ نفره)، ب (۱ تا ۲ نفر)، ج (برون‌سپاری بک‌اند)؟
+  ۴) فروش مستقیم با مالکیت موجودی یا کارگزاری/واسطه‌گری؟
+  ۵) منبع داده و تصاویر؟ (قرارداد/ورود دستی/تأمین‌کننده)
+  ۶) هدف زمانی برای Soft Launch و بودجه‌ی تقریبی ماهانه؟
+  ۷) تأیید ساختار سه‌ردیفه‌ی ماژول‌ها و حذف/تعویق ۳D و AI از MVP؟
+  ۸) تأیید برش MVP-0 / MVP-1 و معیار خروج هر برش (ADR-018)؟
+  ۹) انتخاب نهایی SEO/SSR (ADR-003) تا هفته‌ی اول فاز ۰؟
+  ۱۰) تأیید BFF ادمین (ADR-004) یا مدل Token جایگزین؟
+  ۱۱) تأیید مالکیت Search/Reporting به‌عنوان Read Model مستقل (ADR-016)؟
+
+۴۳. آخرین تغییرات
+================================================================
+
+تغییرات نسخه‌ی ۴٫۲ نسبت به ۴٫۱ (اصلاح سه ضعف ساختاری):
+  ۱) دامنه‌ی MVP به MVP-0 (Concierge) و MVP-1 (Commerce) شکسته شد؛
+     هر برش معیار خروج و Non-goals مستقل دارد (§۱.۳، ADR-018).
+  ۲) مالکیت Vehicle/Listing/Inventory/Pricing/Search/Reporting صریح شد؛
+     Listing از Catalog به Commerce منتقل و Search/Reporting به Read Model
+     مستقل تبدیل شدند (§۷، §۱۰، §۱۱، ADR-006/016).
+  ۳) VIN با ciphertext + blind index + last4 مدل شد؛ UNIQUE روی
+     ciphertext حذف شد (§۱۰).
+  ۴) رزرو به InventoryHold (Soft) و Reservation (Hard) تفکیک شد؛
+     ایندکس یکتای جزئی فقط برای Reservation فعال (§۱۰، §۲۰).
+  ۵) نشست ادمین با BFF همان‌دامنه و کوکی Host-only حل شد (§۱۶، §۱۷).
+  ۶) Outbox متمرکز در Schema infra با ستون module (§۱۸، ADR-017).
+  ۷) شماره‌گذاری زیربخش‌های §۲۳، §۲۶ و §۳۴ اصلاح و همه‌ی ارجاعات
+     متقابل بازبینی شد؛ اسکریپت لینک‌چک در CI اضافه می‌شود.
+  ۸) بودجه‌ی عملکرد از ۱۷۰KB مطلق به Route-based تغییر کرد (§۴۴.۴).
+  ۹) تناقض PWA و Soft Delete/Unique رفع شد (§۳۲، §۱۸).
+
+تغییرات نسخه‌ی ۴٫۱ نسبت به ۴٫۰:
+  ۱) پیوست ۴۴ افزوده شد: ارزیابی ضعف‌ها، راهکار SEO/SSR، بودجه‌ی عملکرد،
+     کمبودهای محصولی، Won't have، پیشنهادهای فرانت و بک‌اند، چک‌لیست
+     سه‌هفته‌ای فاز ۰، و نقطه‌ی شروع پیشنهادی.
+  ۲) فاز ۱ فرانت زودتر (موازی از هفته‌ی اول فاز ۰) و دموی هفته‌ی ۶ تا ۸.
+  ۳) ADR-003: بررسی Next.js/Vite SSR/Prerender با معیار پذیرش.
+
+تغییرات نسبت به نسخه‌ی ۳ و پیشنهادهای اصلاحی:
+  ۱) نام نهایی: VELORA (پیشوند سفارش VEL).
+  ۲) ساختار کلی از «یازده فاز فنی» به «Discovery + MVP + Launch + بعد
+     از MVP» تغییر کرد؛ هر مرحله هدف، مدت، کار، امنیت، خروجی و DoD
+     دارد.
+  ۳) معماری سه‌ردیفه‌ی ماژول‌ها: MVP فقط ماژول‌های ضروری؛ ۳D/AI/Payments
+     کامل به بعد از MVP؛ DDD کامل فقط روی Commerce، Inventory، Pricing،
+     Catalog؛ سبک ساده‌تر برای بقیه.
+  ۴) مرحله‌ی Discovery اضافه شد (بازار، داده، حقوقی، تیم، دو PoC جستجو و
+     SEO/SSR).
+  ۵) رفع ناسازگاری‌ها: زیرساخت i18n/Money از فاز ۰؛ موتور جستجو با PoC؛
+     مدل Option/Package؛ تعریف Vehicle/Listing/Inventory؛ سیاست رزرو و
+     Saga سفارش؛ Finance/Trade-in به شکل ساده؛ بازار لانچ.
+  ۶) پرداخت مبالغ بالا: پله‌بندی روش، حواله + Escrow، قفل نرخ؛ MVP با
+     حواله و تأیید مالی (برای انسجام سند اضافه شد).
+  ۷) امنیت چپ‌به‌جلو: برنامه‌ی امنیتی هر فاز، Pen Test پیش از Production،
+     دامنه‌بندی Same-Site.
+  ۸) بخش‌های غیرفنی: Data Strategy، مسیر انطباق + Legal Gate، لجستیک
+     نیمه‌دستی، Helpdesk خریداری‌شده، SLO عددی، فرایند Incident.
+  ۹) ابزار مدیریت: MoSCoW، ۶ دروازه‌ی Go/No-Go، برنامه‌ی ۳۰/۶۰/۹۰ روزه،
+     ۱۵ ADR با موعد، فهرست اسناد.
+  ۱۰) فرانت: Design System لاغر + فاز Delight جدا؛ OpenAPI قرارداد-محور
+      با Mock خودکار؛ WCAG 2.2 AA.
+  ۱۱) AI: سرویس Python به بعد از MVP و پشت Gate رفت؛ Rule-based داخل .NET.
+  ۱۲) برآورد، مدل تیم و شکاف مهارت اضافه شد.
+
+================================================================
+۴۴. پیوست نسخه ۴٫۱ — اصلاحات پس از بازبینی (ضعف‌ها، فرانت، بک‌اند، فاز ۰)
+================================================================
+
+نکته: این پیوست «پیشنهادهای اصلاحی» است و جایگزین بخش‌های قبلی نمی‌شود،
+مگر آنکه در همان بخش با برچسب (v4.1) اشاره شده باشد. برآوردها و اعداد
+هدف، پیشنهادی هستند و باید در Discovery اعتبارسنجی شوند.
+
+----------------------------------------------------------------
+۴۴.۱ ارزیابی کلی و ضعف‌های شناسایی‌شده
+----------------------------------------------------------------
+
+ارزیابی: نقشه راه از حد معمول بالاتر است (Discovery پیش از کدنویسی، ADR با
+موعد، دروازه‌های Go/No-Go، تعویق ۳D/AI). خطر اصلی «حجم و ظرفیت تیم» است.
+
+ضعف‌ها و اقدام اصلاحی:
+  ۱) تیم و زمان: برآورد ۹ تا ۱۳ ماه برای تیم ۴ نفره است؛ برای تیم ۱ تا ۲
+     نفره ۱٫۵ تا ۲ سال محتمل است ← برش دامنه یا مدل برون‌سپاری (ج).
+  ۲) اشباع Discovery و فاز ۰ (۱۵ ADR، دو PoC، حقوقی، Data Strategy) ←
+     اولویت‌بندی ADRها (P0/P1) و بستن فقط P0ها پیش از G1.
+  ۳) فاز ۱ فرانت دیر شروع می‌شود ← بخش ۴۴.۲.
+  ۴) SEO/SSR با React+Vite ریسک جدی دارد ← بخش ۴۴.۳.
+  ۵) نبود عدد برای KPI و بودجه‌ی عملکرد ← بخش ۴۴.۴.
+  ۶) کمبودهای محصولی (تحویل‌گیری، گارانتی، اعتراض/استرداد، مهاجرت داده،
+     ماتریس اعلان) ← بخش ۴۴.۵.
+  ۷) کنترل دامنه (Won't have) ناکافی ← بخش ۴۴.۶.
+
+----------------------------------------------------------------
+۴۴.۲ زمان‌بندی مجدد فرانت (v4.1): فاز ۱ را پیش بکشید
+----------------------------------------------------------------
+
+  - فرانت از هفته‌ی اول فاز ۰ موازی با بک‌اند شروع شود (Monorepo، Vite،
+    TypeScript Strict، i18n، OpenAPI و MSW).
+  - پیش از ساخت کامپوننت‌ها، ۵ صفحه‌ی کلیدی در Figma طراحی و با چند کاربر
+    واقعی تست شود: Hero/صفحه‌ی اصلی، لیست کاتالوگ، صفحه‌ی خودرو، مقایسه،
+    QuoteStepper.
+  - نخستین دموی داخلی: هفته‌ی ۶ تا ۸ (صفحه‌ی اصلی، برند، خودرو روی داده‌ی
+    MSW).
+  - هر دو هفته یک دموی ۱۵ دقیقه‌ای برای ذی‌نفعان؛ بازخورد در همان Sprint.
+
+----------------------------------------------------------------
+۴۴.۳ SEO/SSR (راهکار پیشنهادی برای PoC و ADR-003)
+----------------------------------------------------------------
+
+گزینه‌های ارزیابی در PoC:
+  الف) Next.js (App Router) برای فرانت عمومی؛ React+Vite برای پنل ادمین.
+       قوی‌ترین گزینه برای SEO.
+  ب) Vite SSR / Remix / TanStack Start، اگر تصمیم بر ماندن روی Vite باشد.
+  ج) Prerender/SSG برای صفحات برند و خودرو (محتوای کم‌تغییر) + Rebuild یا
+     ISR هنگام انتشار.
+
+معیار پذیرش PoC:
+  - صفحه‌ی خودرو با JS خاموش کامل رندر شود.
+  - hreflang و canonical برای /fa و /en درست باشد.
+  - JSON-LD از نوع Vehicle معتبر باشد.
+  - LCP زیر ۲٫۵ ثانیه روی شبکه‌ی ۴G شبیه‌سازی‌شده.
+  - پنل ادمین و حساب کاربری نیازی به SSR ندارند؛ دو اپ جدا (public و
+    admin) امنیت را نیز بهتر می‌کند.
+
+----------------------------------------------------------------
+۴۴.۴ بودجه‌ی عملکرد و KPI عددی (پیشنهادی؛ پیش از فاز ۱ قفل شود)
+----------------------------------------------------------------
+
+  - LCP ≤ ۲٫۵ ثانیه، INP ≤ ۲۰۰ms، CLS ≤ ۰٫۱
+  - بودجه‌ی Route-based (gzip): Shell ≤ ۱۲۰KB، صفحه‌ی اصلی ≤ ۱۸۰KB،
+    صفحه‌ی خودرو ≤ ۲۲۰KB، پنل ادمین ≤ ۳۰۰KB (جدا). تصویر Hero ≤ ۲۰۰KB.
+  - Lighthouse (Performance، A11y، SEO) ≥ ۹۰
+  - اجرا در CI با Lighthouse CI و size-limit؛ عبور نکند ← PR بسته شود.
+  - KPIهای کسب‌وکار (بخش ۱٫۵) حتی اگر حدسی باشند عدد بگیرند و پس از ۹۰
+    روز اصلاح شوند.
+
+----------------------------------------------------------------
+۴۴.۵ کمبودهای محصولی که باید به نقشه افزوده شوند
+----------------------------------------------------------------
+
+  ۱) تحویل‌گیری: چک‌لیست تحویل، تاریخ‌های وعده‌داده‌شده، اسناد گمرکی/ثبت،
+     تأیید دریافت توسط مشتری (توسعه‌ی DeliveryRecord در فاز ۶).
+  ۲) گارانتی و پس از فروش: ثبت گارانتی هر سفارش، درخواست خدمات، ارتباط با
+     خدمات مجاز، یادآوری سرویس (پس از MVP؛ مدل داده‌اش از فاز ۶ لحاظ شود).
+  ۳) اعتراض/استرداد: وضعیت‌های Dispute و Refund در State Machine سفارش،
+     SLA پاسخ، ثبت دلایل، Audit.
+  ۴) مهاجرت داده: استراتژی Seed و Import، نسخه‌بندی Schema، برنامه‌ی
+     Backfill برای فیلدهای جدید.
+  ۵) ماتریس اعلان: رویداد ← کانال (ایمیل/درون‌برنامه‌ای) ← قالب ← زبان.
+  ۶) اعتماد: صفحه‌ی «چگونه کار می‌کند»، شفافیت هزینه‌ها، تضمین‌ها، FAQ
+     حقوقی، و «چگونه داده‌ها را تأیید می‌کنیم».
+
+----------------------------------------------------------------
+۴۴.۶ فهرست Won't have در MVP و قانون جایگزینی
+----------------------------------------------------------------
+
+Won't have (MVP): خودروی کارکرده، اپ بومی، AR، Configurator ۳D، AI/Concierge،
+وام/بیمه (ادغام API)، مارکت‌پلیس چندفروشنده، Multi-tenant.
+قانون جایگزینی: هر درخواست جدید فقط با ADR یا Change Request وارد MVP شود و
+در عوض یک مورد هم‌ارز خارج شود. MoSCoW به ظرفیت Sprint (Story Point) وصل
+شود تا Must از ظرفیت بیشتر نشود.
+
+----------------------------------------------------------------
+۴۴.۷ پیشنهادهای فرانت و طراحی
+----------------------------------------------------------------
+
+VehicleCard
+  - یک کامپوننت با سه Variant (با CVA/Slot): Compact (تصویر، نام، قیمت
+    برچسب‌دار، موجودی)، Rich (گالری کوچک، ۳ مشخصه، علاقه‌مندی/مقایسه،
+    Quick View)، Compare (نسخه‌ی ستونی).
+  - حالت‌ها: Loading (Skeleton)، OutOfStock، OnRequest، Hover/Focus،
+    انتخاب‌شده برای مقایسه.
+
+مقایسه‌ی بصری
+  - برجسته‌سازی بهترین مقدار و تفاوت‌ها (رنگ + آیکون، برای a11y).
+  - سوئیچ «فقط تفاوت‌ها».
+  - نمودار رادار (۵ تا ۶ محور) با نرمال‌سازی منصفانه و توضیح روش محاسبه.
+  - جدول چسبان (Sticky header + ستون اول)؛ موبایل: اسکرول افقی با Snap.
+  - لینک اشتراک‌گذاری /compare?ids=a,b,c، ذخیره در Garage، خروجی PDF/تصویر.
+
+QuoteStepper
+  - مراحل: خودرو/تیپ ← گزینه‌ها ← بازار و ارز ← اطلاعات تماس/شرکت ←
+    مرور ← ارسال.
+  - ذخیره‌ی خودکار پیش‌نویس سمت سرور (Debounce) با نشانگر «ذخیره شد».
+  - نوار پیشرفت، بازگشت بدون از دست رفتن داده.
+  - کارت خلاصه‌ی قیمت ثابت (Sticky): پایه، هزینه‌های جانبی «تخمینی»، ارز،
+    زمان آخرین نرخ؛ در موبایل Bottom Sheet.
+  - React Hook Form + Zod، خطا کنار فیلد، aria-live.
+
+Timeline سفارش
+  - افقی (دسکتاپ) و عمودی (موبایل)؛ وضعیت: انجام‌شده/جاری/در انتظار/مشکل.
+  - هر مرحله: تاریخ، توضیح، سند مرتبط، مسئول.
+  - SSE با Fallback به Polling و نمایش «آخرین به‌روزرسانی».
+  - انیمیشن ملایم با احترام به prefers-reduced-motion.
+
+Source Badge
+  - کنار هر مشخصه: منبع، تاریخ تأیید، وضعیت (Verified/Unverified/Estimated).
+  - Popover (دسکتاپ) و Bottom Sheet (موبایل).
+
+Empty / Error / Offline و ۴۰۴
+  - الگوی ثابت: آیکون/تصویر ملایم، توضیح انسانی، یک اقدام پیشنهادی.
+  - Offline: بنر غیرتهاجمی + آخرین داده‌ی کش‌شده (TanStack Query).
+  - Error Boundary در سطح Route و Feature، دکمه‌ی «تلاش دوباره» و کد خطا.
+  - ۴۰۴ «Road Closed» با جستجو و پیشنهاد خودرو؛ ۵۰۰ «Pit Stop».
+
+عملکرد
+  - تصاویر AVIF/WebP + srcset/sizes + LQIP/BlurHash؛ fetchpriority فقط برای
+    Hero؛ Image CDN با تبدیل لحظه‌ای و Cache طولانی با نام Hash‌دار.
+  - Code splitting بر اساس Route/Feature، React.lazy برای Drawer/Modal
+    سنگین، Prefetch لینک‌های مهم.
+  - فونت: Subset برای Vazirmatn و Inter، font-display: swap، Preload فقط
+    وزن‌های اصلی.
+  - ویدیوی Hero: در موبایل فقط پوستر.
+
+Design Token سه‌لایه
+  - Primitive (مثل --blue-500)، Semantic (مثل --color-action-primary)،
+    Component (مثل --button-bg).
+  - تغییر تم فقط در لایه‌ی Semantic؛ Style Dictionary یا خروجی مستقیم
+    CSS Variables به Tailwind؛ Lint ضد HEX خام.
+  - Logical Properties برای RTL/LTR از ابتدا.
+
+تست بصری
+  - Chromatic (با Storybook) یا Playwright Snapshot برای کامپوننت‌های مشترک
+    و ۵ صفحه‌ی کلیدی؛ ماتریس fa/RTL و en/LTR، موبایل و دسکتاپ.
+  - axe در CI؛ آستانه‌ی Diff مشخص برای کاهش هشدار کاذب.
+
+----------------------------------------------------------------
+۴۴.۸ پیشنهادهای بک‌اند (امن، تمیز، ماژولار)
+----------------------------------------------------------------
+
+مرز ماژول‌ها
+  - هر ماژول فقط پروژه‌ی Contracts (DTO، Interface، Integration Event) را
+    عمومی می‌کند؛ بقیه internal.
+  - Architecture Tests: «ماژول A فقط به Contracts ماژول B وابسته باشد»،
+    «Domain به Infrastructure وابسته نباشد».
+  - Schema و DbContext جدا برای هر ماژول؛ بدون Join میان ماژول‌ها.
+  - ارتباط ناهمزمان با رویداد + Outbox؛ همزمان فقط با Interface در Contracts.
+
+Outbox/Inbox و Idempotency
+  - Outbox در همان تراکنش تغییر دامنه؛ Job (Hangfire) انتشار می‌دهد.
+  - Inbox برای جلوگیری از پردازش تکراری (کلید: MessageId + Handler).
+  - Idempotency-Key روی POSTهای تجاری با ذخیره‌ی پاسخ برای تکرار.
+
+امنیت
+  - Argon2id، کوکی HttpOnly + Secure + SameSite، Antiforgery، تازه‌سازی
+    نشست پس از ورود.
+  - Rate Limit لایه‌ای: Edge/Nginx (IP)، ASP.NET (کاربر/Endpoint)، و
+    محدودیت جدا برای ورود، جستجو، آپلود.
+  - Audit Log تغییرناپذیر: جدول Append-only با Hash زنجیره‌ای یا ذخیره‌ی
+    WORM؛ ثبت چه‌کسی/چه‌چیز/قبل/بعد/IP.
+  - رمزنگاری فیلدی برای داده‌ی حساس (Data Protection API یا KMS) با Key
+    Rotation.
+  - تست IDOR خودکار: هر Endpoint با کاربر B روی منبع کاربر A باید ۴۰۳/۴۰۴
+    بدهد.
+  - CSP سخت‌گیرانه، اعتبارسنجی آپلود (MIME، اندازه، ClamAV)، SSRF Guard،
+    Secret Scan در CI.
+
+داده و همروندی
+  - RowVersion (xmin در PostgreSQL) روی Inventory و Price؛ مدیریت
+    DbUpdateConcurrencyException با Retry یا پیام شفاف.
+  - رزرو موجودی با SELECT ... FOR UPDATE یا Optimistic + TTL؛ تست همروندی با
+    ده‌ها درخواست همزمان.
+  - Migration به‌صورت Expand ← Migrate ← Contract؛ هر Migration
+    Rollback‌پذیر یا دارای Script برگشت.
+  - Index بر اساس الگوی کوئری، EXPLAIN در Review، پارتیشن ماهانه برای Audit.
+
+کد تمیز
+  - Result Pattern (Result<T> و Error تایپ‌شده) برای خطاهای دامنه؛ Exception
+    فقط برای خطاهای غیرمنتظره.
+  - Pipeline Behavior: Validation (FluentValidation)، Logging، Transaction،
+    Authorization.
+  - Vertical Slice برای ماژول‌های ساده (Favorites، Garage، CMS)؛ DDD کامل
+    برای Commerce، Inventory، Pricing، Catalog.
+  - Analyzers، Warnings-as-Errors، EditorConfig، Nullable فعال، پوشش
+    Domain/Application ≥ ۸۵٪.
+  - خطای API طبق RFC 9457 با traceId و بدون نشت جزئیات داخلی.
+
+قابلیت توسعه (Adapter)
+  - IPaymentMethod (حواله، Hosted Checkout، Escrow)، ISearchService
+    (FTS/Meilisearch/OpenSearch)، IRateProvider (چند منبع با Fallback).
+  - برای هر Adapter یک Contract Test مشترک و یک Fake برای تست.
+  - ثبت ارائه‌دهنده در DI با Feature Flag برای جابه‌جایی بدون تغییر دامنه.
+
+----------------------------------------------------------------
+۴۴.۹ فاز ۰ — توضیح و چک‌لیست اجرایی (v4.1)
+----------------------------------------------------------------
+
+فاز ۰ چیست؟ «پی ساختمان» پروژه: صفحه‌ی زیبایی نمی‌سازد، ولی هر چیز بعدی
+روی آن سوار می‌شود. هدف: پایه‌ای که تا پایان پروژه تغییر اساسی نکند.
+مدت: ۲ تا ۳ هفته. خروجی: `docker compose up` کل سیستم را بالا بیاورد و هر
+PR بدون CI سبز Merge نشود.
+
+پیش‌نیاز: عبور از G0 (بازار، تیم، منبع داده، مسیر پرداخت و حقوقی روشن).
+
+هفته ۱ — اسکلت
+  بک‌اند: ساخت Solution، BuildingBlocks (Entity، AggregateRoot، ValueObject،
+          Result، Specification، IClock، Outbox/Inbox، Idempotency)،
+          Central Package Management، Analyzers، EditorConfig،
+          Warnings-as-Errors، Value Objectهای Money/CurrencyCode/
+          CountryCode/LocalizedText.
+  فرانت:  Monorepo (public + admin + packages)، Vite، TypeScript Strict،
+          ESLint سفارشی (ضد HEX خام و رشته‌ی ثابت)، زیرساخت i18n با Locale
+          در مسیر.
+  زیرساخت: Docker Compose (api، postgres، redis، minio، mailpit، nginx،
+          otel-collector)، شاخه‌بندی Trunk-based و قالب PR.
+
+هفته ۲ — ماژول مرجع و CI
+  بک‌اند: ماژول مرجع Brands کامل (چهار لایه، تست، API، Migration)،
+          Architecture Tests، Serilog + OpenTelemetry + Health Checks.
+  فرانت:  OpenAPI قرارداد-محور برای Brands/Vehicles، تولید SDK و Mock
+          (MSW) خودکار.
+  CI/CD:  Build، Unit، Architecture، Integration (Testcontainers)،
+          SAST، Dependency/SBOM، Secret Scan، Preview Deploy.
+  امنیت:  Threat Model کلی، Security Headers، سیاست Secrets و Secret Manager.
+
+هفته ۳ — PoCها و ADR
+  - بستن PoC جستجوی چندزبانه (ADR-005) و PoC SEO/SSR (ADR-003، بخش ۴۴.۳).
+  - بستن ADR-004 (نشست/دامنه‌بندی) و ADR-009 (میزبانی).
+  - مستندسازی ماژول مرجع، Definition of Ready/Done، قالب ADR.
+  - بازبینی نهایی G1: CI سبز + PoCها کامل + ADRهای P0 بسته.
+
+نکته (v4.1): فرانت (Monorepo، i18n، OpenAPI/MSW) از هفته ۱ موازی کار می‌کند و
+شروع فاز ۱ (توکن‌ها و کامپوننت‌ها) منتظر پایان فاز ۰ نمی‌ماند.
+
+----------------------------------------------------------------
+۴۴.۱۰ پیشنهاد نقطه‌ی شروع توسعه
+----------------------------------------------------------------
+
+  ۱) هفته ۱ تا ۲: Discovery سبک (بازار، نو/کارکرده، منبع داده)؛ بستن
+     ADRهای ۰۰۱، ۰۰۸، ۰۱۳، ۰۱۴؛ انتخاب مدل تیم (ب یا ج برای تیم کوچک).
+  ۲) فاز ۰ با تمرکز فرانت: Monorepo، Vite، TS Strict، ESLint، i18n
+     (/fa و /en)، OpenAPI اولیه‌ی Brands و Vehicles، MSW؛ همزمان PoC SEO.
+  ۳) شروع زودهنگام فاز ۱: توکن‌ها، ۱۵ کامپوننت پایه، Header، Hero،
+     صفحه‌ی برند/خودرو روی داده‌ی Mock؛ نخستین دمو در هفته‌ی ۶ تا ۸.
+  ۴) بک‌اند موازی یا پس از آن: ماژول مرجع Brands ← Identity ← Catalog.
+  دلیل: قرارداد API و طراحی زودتر قفل می‌شود، ریسک SEO زودتر سنجیده
+  می‌شود و دموی دیدنی برای ذی‌نفعان بدون انتظار برای بک‌اند فراهم می‌شود.
+
+================================================================
+۴۵. پیوست نسخه ۴٫۲ — ماتریس رفع سه ضعف ساختاری
+================================================================
+
+۴۵.۱ ضعف ۱: دامنه‌ی MVP بزرگ و بدون برش
+  - وضعیت پیشین: یک MVP ۹ تا ۱۳ ماهه با ۷ فاز و ۱۵ ADR.
+  - اصلاح: MVP-0 (۶ تا ۸ هفته) و MVP-1 (۱۰ تا ۱۴ هفته) با معیار خروج.
+  - مرجع: §۱.۳، §۵، §۳۴، ADR-018.
+  - معیار پذیرش: هر Story فقط به یک برش تعلق دارد؛ جدول Traceability.
+
+۴۵.۲ ضعف ۲: مرزهای حل‌نشده
+  جدول مالکیت و تصمیم:
+    Vehicle → Inventory؛ Listing → Commerce؛ Price → Pricing؛
+    SearchDocument → Search؛ ReportFact → Reporting؛
+    VIN → ciphertext + blind index؛ Hold/Reservation → دو جدول؛
+    Admin Session → BFF.
+  - مرجع: §۷، §۱۰، §۱۱، §۱۶، §۱۷، §۱۸، ADR-004/006/015/016/017.
+
+۴۵.۳ ضعف ۳: شماره‌گذاری و ارجاعات
+  - اصلاح: 24.x→23.x، 27.x→26.x، 35.x→34.x؛ ارجاعات بخش
+    ۱۳/۲۲/۲۶/۲۸/۲۹/۳۲/۳۵.۱۱ اصلاح شد.
+  - ابزار: scripts/check-roadmap-refs.mjs در CI؛ هر ارجاع باید به id
+    پایدار اشاره کند.
+  - قاعده: از این پس ارجاع = «نام بخش + شماره»؛ شماره تنها کافی نیست.
+
+۴۵.۴ جدول Traceability (خلاصه)
+  ADR-003 → §۱۲-هـ، §۴۴.۳، هفته ۱ فاز ۰
+  ADR-004 → §۱۶، §۱۷-۲
+  ADR-006 → §۷، §۱۰، §۱۱
+  ADR-015 → §۱۰-۴، §۲۰-۲
+  ADR-016 → §۷، §۱۸، §۱۹
+  ADR-017 → §۹، §۱۸
+  ADR-018 → §۱.۳، §۳۴، §۳۵
+
+۴۵.۵ کارهای باقی‌مانده برای v4.3 (اختیاری)
+  - تولید خودکار TOC و id پایدار برای هر بخش.
+  - تبدیل سند به Markdown با لینک‌های داخلی.
+  - افزودن ERD و State Machine به‌عنوان پیوست.
+
+================================================================
+پایان سند
+================================================================

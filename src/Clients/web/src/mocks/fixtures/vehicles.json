@@ -1,0 +1,95 @@
+[
+  {
+    "id": "bmw-m5-g90-2026-base",
+    "brandSlug": "bmw",
+    "brandName": "BMW",
+    "modelSlug": "m5",
+    "modelName": "M5",
+    "generation": "G90",
+    "trimName": "M5",
+    "modelYear": 2026,
+    "bodyType": "Sedan",
+    "fuelType": "Plug-in Hybrid",
+    "transmission": "Automatic",
+    "drivetrain": "AWD",
+    "powerHp": 727,
+    "price": {
+      "amount": 639000,
+      "currency": "AED"
+    },
+    "availability": "OnRequest",
+    "location": "Dubai",
+    "image": {
+      "src": "/media/vehicles/bmw-m5-g90-2026/front-three-quarter-01.jpg",
+      "alt": "BMW M5 G90 2026, نمای جلو-سهرخ"
+    },
+    "seo": {
+      "title": "BMW M5 2026 | VELORA",
+      "description": "BMW M5 M5 2026 — Sedan, Plug-in Hybrid.",
+      "slug": "bmw-m5-2026"
+    },
+    "verificationStatus": "Pending"
+  },
+  {
+    "id": "audi-rs6-c8-2026-avant",
+    "brandSlug": "audi",
+    "brandName": "Audi",
+    "modelSlug": "rs6",
+    "modelName": "RS6",
+    "generation": "C8",
+    "trimName": "Avant",
+    "modelYear": 2026,
+    "bodyType": "Wagon",
+    "fuelType": "Petrol",
+    "transmission": "Automatic",
+    "drivetrain": "AWD",
+    "powerHp": 630,
+    "price": {
+      "amount": 545000,
+      "currency": "AED"
+    },
+    "availability": "Available",
+    "location": "Abu Dhabi",
+    "image": {
+      "src": "/media/vehicles/audi-rs6-c8-2026/front-three-quarter-01.jpg",
+      "alt": "Audi RS6 Avant C8 2026, نمای جلو-سهرخ"
+    },
+    "seo": {
+      "title": "Audi RS6 2026 | VELORA",
+      "description": "Audi RS6 Avant 2026 — Wagon, Petrol.",
+      "slug": "audi-rs6-2026"
+    },
+    "verificationStatus": "Pending"
+  },
+  {
+    "id": "porsche-911-992-2026-carrera",
+    "brandSlug": "porsche",
+    "brandName": "Porsche",
+    "modelSlug": "911",
+    "modelName": "911",
+    "generation": "992",
+    "trimName": "Carrera",
+    "modelYear": 2026,
+    "bodyType": "Coupe",
+    "fuelType": "Petrol",
+    "transmission": "Automatic",
+    "drivetrain": "RWD",
+    "powerHp": 394,
+    "price": {
+      "amount": 512000,
+      "currency": "AED"
+    },
+    "availability": "OnRequest",
+    "location": "Dubai",
+    "image": {
+      "src": "/media/vehicles/porsche-911-992-2026/front-three-quarter-01.jpg",
+      "alt": "Porsche 911 Carrera 992 2026, نمای جلو-سهرخ"
+    },
+    "seo": {
+      "title": "Porsche 911 2026 | VELORA",
+      "description": "Porsche 911 Carrera 2026 — Coupe, Petrol.",
+      "slug": "porsche-911-2026"
+    },
+    "verificationStatus": "Pending"
+  }
+]

@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Velora.BuildingBlocks.Application/Velora.BuildingBlocks.Application.csproj" />
+    <Project Path="src/BuildingBlocks/Velora.BuildingBlocks.Contracts/Velora.BuildingBlocks.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/Velora.BuildingBlocks.Domain/Velora.BuildingBlocks.Domain.csproj" />
+    <Project Path="src/BuildingBlocks/Velora.BuildingBlocks.Infrastructure/Velora.BuildingBlocks.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Host/">
+    <Project Path="src/Host/Velora.Api/Velora.Api.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Catalog/">
+    <Project Path="src/Modules/Catalog/Velora.Catalog.Api/Velora.Catalog.Api.csproj" />
+    <Project Path="src/Modules/Catalog/Velora.Catalog.Application/Velora.Catalog.Application.csproj" />
+    <Project Path="src/Modules/Catalog/Velora.Catalog.Contracts/Velora.Catalog.Contracts.csproj" />
+    <Project Path="src/Modules/Catalog/Velora.Catalog.Domain/Velora.Catalog.Domain.csproj" />
+    <Project Path="src/Modules/Catalog/Velora.Catalog.Infrastructure/Velora.Catalog.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Velora.Architecture.Tests/Velora.Architecture.Tests.csproj" />
+    <Project Path="tests/Velora.IntegrationTests/Velora.IntegrationTests.csproj" />
+    <Project Path="tests/Velora.UnitTests/Velora.UnitTests.csproj" />
+  </Folder>
+</Solution>

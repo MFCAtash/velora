@@ -1,0 +1,17 @@
+{
+  "name": "@velora/vehicle-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Validate, normalize and build VELORA vehicle seed data for the API and MSW mocks.",
+  "scripts": {
+    "validate": "node scripts/validate.mjs",
+    "normalize": "node scripts/normalize.mjs",
+    "build": "node scripts/build-seed.mjs",
+    "images:manifest": "node scripts/image-manifest.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}

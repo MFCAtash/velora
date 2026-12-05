@@ -1,0 +1,39 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{cs,csx}]
+indent_size = 4
+dotnet_sort_system_directives_first = true
+dotnet_style_require_accessibility_modifiers = always:suggestion
+csharp_style_namespace_declarations = file_scoped:suggestion
+
+[*.{json,yml,yaml,md,ts,tsx,js,jsx,css,html}]
+indent_size = 2
+
+[*.{ts,tsx,js,jsx}]
+indent_style = space
+indent_size = 2
+
+[*.cs]
+# `Error` is the established name for a domain failure (see Ardalis.Result, ErrorOr).
+# Renaming it would hurt readability more than the cross-language keyword clash costs.
+dotnet_diagnostic.CA1716.severity = none
+
+# Result<T>.Success/Failure are intentional factory methods on a generic type.
+dotnet_diagnostic.CA1000.severity = none
+
+# Analyzer noise that adds no value at this stage of the project.
+dotnet_diagnostic.CA1848.severity = none
+dotnet_diagnostic.CA2007.severity = none
+dotnet_diagnostic.CA1819.severity = none
+dotnet_diagnostic.CA1725.severity = none
+dotnet_diagnostic.CA1308.severity = none
+dotnet_diagnostic.CA1310.severity = none
+dotnet_diagnostic.CA1861.severity = none

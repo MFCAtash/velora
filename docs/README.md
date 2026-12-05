@@ -1,0 +1,20 @@
+# مستندات VELORA
+
+| سند | توضیح |
+|---|---|
+| [نقشه راه v4.2](roadmap/VELORA-Roadmap-v4.2.txt) | سند مرجع محصول، معماری و فازبندی (اصلاح‌شده) |
+| [تحلیل پروژه](analysis/VELORA-01-Project-Analysis.md) | ضعف‌های ساختاری نسخه‌ی اول و اصلاحات |
+| [پلی‌بوک فاز ۰ و ۱](analysis/VELORA-02-Phase-0-1-Playbook.md) | جزئیات اسکافولد و ترتیب کار |
+| [ADRها](adr/README.md) | تصمیم‌های معماری و وضعیت آن‌ها |
+| [Definition of Done](definition-of-done.md) | معیار تمام‌شدن PR، قابلیت و فاز |
+| [Risk Register](risk-register.md) | ریسک‌ها، مالک، Mitigation و Trigger |
+| [PoC جستجو](poc/search-poc.md) | برنامه‌ی اجرایی انتخاب موتور جستجو |
+| [PoC SEO/SSR](poc/seo-ssr-poc.md) | برنامه‌ی اجرایی انتخاب معماری فرانت |
+| [راهنمای داده](../data/README.md) | قالب ورودی، اعتبارسنجی و Seed |
+
+## قواعد مستندسازی
+
+- هر تصمیم برگشت‌ناپذیر → ADR جدید (از `adr/template.md`).
+- هر فاز → به‌روزرسانی DoD، Risk Register و معیار خروج عددی.
+- مستندات کد (OpenAPI، XML Doc در نقاط عمومی) بخشی از DoD است.
+- اسناد تحلیلی تاریخی حذف نمی‌شوند؛ نسخه‌ی جدید در کنار آن‌ها اضافه می‌شود.

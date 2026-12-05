@@ -1,0 +1,7 @@
+[*.cs]
+# Test names intentionally use Given_When_Then for readability.
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1701.severity = none
+
+# Test classes take fixtures through the constructor.
+dotnet_diagnostic.CA1012.severity = none

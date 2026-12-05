@@ -1,0 +1,37 @@
+[
+  {
+    "name": "BMW",
+    "slug": "bmw",
+    "status": "Published",
+    "logoUrl": "/media/brands/bmw.svg",
+    "translations": [{ "languageCode": "fa", "name": "بی‌ام‌و" }]
+  },
+  {
+    "name": "Mercedes-Benz",
+    "slug": "mercedes-benz",
+    "status": "Published",
+    "logoUrl": "/media/brands/mercedes-benz.svg",
+    "translations": [{ "languageCode": "fa", "name": "مرسدس-بنز" }]
+  },
+  {
+    "name": "Audi",
+    "slug": "audi",
+    "status": "Published",
+    "logoUrl": "/media/brands/audi.svg",
+    "translations": [{ "languageCode": "fa", "name": "آئودی" }]
+  },
+  {
+    "name": "Porsche",
+    "slug": "porsche",
+    "status": "Published",
+    "logoUrl": "/media/brands/porsche.svg",
+    "translations": [{ "languageCode": "fa", "name": "پورشه" }]
+  },
+  {
+    "name": "Toyota",
+    "slug": "toyota",
+    "status": "Published",
+    "logoUrl": "/media/brands/toyota.svg",
+    "translations": [{ "languageCode": "fa", "name": "تویوتا" }]
+  }
+]

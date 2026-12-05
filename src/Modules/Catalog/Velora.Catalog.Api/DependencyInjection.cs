@@ -1,0 +1,32 @@
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Velora.Catalog.Api.Brands;
+using Velora.Catalog.Application;
+using Velora.Catalog.Infrastructure;
+
+namespace Velora.Catalog.Api;
+
+public static class DependencyInjection
+{
+    /// <summary>
+    /// Registers the Catalog module. The connection string is read from
+    /// <c>ConnectionStrings:Catalog</c> unless one is passed explicitly.
+    /// </summary>
+    public static IServiceCollection AddCatalogModule(
+        this IServiceCollection services,
+        IConfiguration configuration,
+        string? connectionString = null)
+    {
+        var resolved = connectionString
+            ?? configuration.GetConnectionString("Catalog")
+            ?? throw new InvalidOperationException("ConnectionStrings:Catalog is not configured.");
+
+        services.AddCatalogApplication();
+        services.AddCatalogInfrastructure(resolved);
+        return services;
+    }
+
+    public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder app) =>
+        app.MapBrandsEndpoints();
+}

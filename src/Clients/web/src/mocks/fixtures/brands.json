@@ -1,0 +1,47 @@
+[
+  {
+    "id": "brd_audi",
+    "name": "Audi",
+    "slug": "audi",
+    "logoUrl": "/media/brands/audi.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_bmw",
+    "name": "BMW",
+    "slug": "bmw",
+    "logoUrl": "/media/brands/bmw.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_mercedes-benz",
+    "name": "Mercedes-Benz",
+    "slug": "mercedes-benz",
+    "logoUrl": "/media/brands/mercedes-benz.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_porsche",
+    "name": "Porsche",
+    "slug": "porsche",
+    "logoUrl": "/media/brands/porsche.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  },
+  {
+    "id": "brd_toyota",
+    "name": "Toyota",
+    "slug": "toyota",
+    "logoUrl": "/media/brands/toyota.svg",
+    "status": "Published",
+    "createdAt": "2026-12-05T00:00:00Z",
+    "updatedAt": "2026-12-05T00:00:00Z"
+  }
+]

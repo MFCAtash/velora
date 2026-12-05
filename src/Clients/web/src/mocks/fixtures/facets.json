@@ -1,0 +1,50 @@
+{
+  "brands": [
+    {
+      "value": "bmw",
+      "count": 1
+    },
+    {
+      "value": "audi",
+      "count": 1
+    },
+    {
+      "value": "porsche",
+      "count": 1
+    }
+  ],
+  "bodyTypes": [
+    {
+      "value": "Sedan",
+      "count": 1
+    },
+    {
+      "value": "Wagon",
+      "count": 1
+    },
+    {
+      "value": "Coupe",
+      "count": 1
+    }
+  ],
+  "fuelTypes": [
+    {
+      "value": "Petrol",
+      "count": 2
+    },
+    {
+      "value": "Plug-in Hybrid",
+      "count": 1
+    }
+  ],
+  "availability": [
+    {
+      "value": "OnRequest",
+      "count": 2
+    },
+    {
+      "value": "Available",
+      "count": 1
+    }
+  ]
+}

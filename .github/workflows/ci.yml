@@ -1,0 +1,93 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  backend:
+    name: Build & test (.NET)
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: velora
+          POSTGRES_USER: velora
+          POSTGRES_PASSWORD: velora_dev
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U velora -d velora"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore tools and packages
+        run: |
+          dotnet tool restore
+          dotnet restore Velora.slnx
+
+      - name: Build
+        run: dotnet build Velora.slnx --no-restore --configuration Release
+
+      - name: Unit and architecture tests
+        run: |
+          dotnet test tests/Velora.UnitTests --no-build --configuration Release --logger "trx;LogFileName=unit.trx"
+          dotnet test tests/Velora.Architecture.Tests --no-build --configuration Release --logger "trx;LogFileName=architecture.trx"
+
+      - name: Create integration test database
+        run: PGPASSWORD=velora_dev psql -h localhost -U velora -d velora -c "CREATE DATABASE velora_test;"
+
+      - name: Integration tests
+        env:
+          VELORA_TEST_DB: "Host=localhost;Port=5432;Database=velora_test;Username=velora;Password=velora_dev"
+        run: dotnet test tests/Velora.IntegrationTests --no-build --configuration Release --logger "trx;LogFileName=integration.trx"
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: "**/TestResults/*.trx"
+          if-no-files-found: ignore
+
+  web:
+    name: Build (web)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir src/Clients/web run lint
+      - run: pnpm --dir src/Clients/web run build

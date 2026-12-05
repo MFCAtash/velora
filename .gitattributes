@@ -1,0 +1,24 @@
+* text=auto eol=lf
+
+*.cs text diff=csharp
+*.csproj text
+*.props text
+*.targets text
+*.slnx text
+*.json text
+*.yml text
+*.yaml text
+*.md text
+*.txt text
+*.css text
+*.ts text
+*.tsx text
+*.html text
+*.sql text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.avif binary
+*.woff2 binary

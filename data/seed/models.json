@@ -1,0 +1,277 @@
+[
+  {
+    "brandSlug": "bmw",
+    "name": "M5",
+    "slug": "m5",
+    "bodyType": "Sedan",
+    "generations": [
+      {
+        "name": "G90",
+        "yearFrom": 2025,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "M5",
+            "slug": "m5-base",
+            "fuelType": "Plug-in Hybrid",
+            "transmission": "Automatic",
+            "drivetrain": "AWD",
+            "engine": "4.4L V8 Twin-Turbo + Electric Motor",
+            "powerHp": 727,
+            "acceleration0To100": 3.5
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "bmw",
+    "name": "i5",
+    "slug": "i5",
+    "bodyType": "Sedan",
+    "generations": [
+      {
+        "name": "G60",
+        "yearFrom": 2024,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "eDrive40",
+            "slug": "edrive40",
+            "fuelType": "Electric",
+            "transmission": "Automatic",
+            "drivetrain": "RWD",
+            "engine": "Single Motor",
+            "powerHp": 340,
+            "acceleration0To100": 6.0
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "bmw",
+    "name": "X5",
+    "slug": "x5",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "G05",
+        "yearFrom": 2019,
+        "yearTo": 2026,
+        "trims": [
+          {
+            "name": "xDrive40i",
+            "slug": "xdrive40i",
+            "fuelType": "Petrol",
+            "transmission": "Automatic",
+            "drivetrain": "AWD",
+            "engine": "3.0L I6 Turbo",
+            "powerHp": 381,
+            "acceleration0To100": 5.4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "mercedes-benz",
+    "name": "E-Class",
+    "slug": "e-class",
+    "bodyType": "Sedan",
+    "generations": [
+      {
+        "name": "W214",
+        "yearFrom": 2024,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "E 300",
+            "slug": "e300",
+            "fuelType": "Petrol",
+            "transmission": "Automatic",
+            "drivetrain": "RWD",
+            "engine": "2.0L I4 Turbo",
+            "powerHp": 258,
+            "acceleration0To100": 6.4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "mercedes-benz",
+    "name": "GLE",
+    "slug": "gle",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "V167",
+        "yearFrom": 2019,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "GLE 450",
+            "slug": "gle450",
+            "fuelType": "Petrol",
+            "transmission": "Automatic",
+            "drivetrain": "AWD",
+            "engine": "3.0L I6 Turbo",
+            "powerHp": 381,
+            "acceleration0To100": 5.6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "audi",
+    "name": "RS6",
+    "slug": "rs6",
+    "bodyType": "Wagon",
+    "generations": [
+      {
+        "name": "C8",
+        "yearFrom": 2019,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Avant",
+            "slug": "avant",
+            "fuelType": "Petrol",
+            "transmission": "Automatic",
+            "drivetrain": "AWD",
+            "engine": "4.0L V8 Twin-Turbo",
+            "powerHp": 630,
+            "acceleration0To100": 3.4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "audi",
+    "name": "Q7",
+    "slug": "q7",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "4M",
+        "yearFrom": 2015,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "55 TFSI",
+            "slug": "55-tfsi",
+            "fuelType": "Petrol",
+            "transmission": "Automatic",
+            "drivetrain": "AWD",
+            "engine": "3.0L V6 Turbo",
+            "powerHp": 340,
+            "acceleration0To100": 5.6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "porsche",
+    "name": "911",
+    "slug": "911",
+    "bodyType": "Coupe",
+    "generations": [
+      {
+        "name": "992",
+        "yearFrom": 2019,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Carrera",
+            "slug": "carrera",
+            "fuelType": "Petrol",
+            "transmission": "Automatic",
+            "drivetrain": "RWD",
+            "engine": "3.0L Flat-6 Twin-Turbo",
+            "powerHp": 394,
+            "acceleration0To100": 4.1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "porsche",
+    "name": "Cayenne",
+    "slug": "cayenne",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "PO536",
+        "yearFrom": 2018,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "S",
+            "slug": "s",
+            "fuelType": "Petrol",
+            "transmission": "Automatic",
+            "drivetrain": "AWD",
+            "engine": "4.0L V8 Twin-Turbo",
+            "powerHp": 474,
+            "acceleration0To100": 4.7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "toyota",
+    "name": "Land Cruiser",
+    "slug": "land-cruiser",
+    "bodyType": "SUV",
+    "generations": [
+      {
+        "name": "J300",
+        "yearFrom": 2021,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "GR Sport",
+            "slug": "gr-sport",
+            "fuelType": "Petrol",
+            "transmission": "Automatic",
+            "drivetrain": "AWD",
+            "engine": "3.5L V6 Twin-Turbo",
+            "powerHp": 415,
+            "acceleration0To100": 6.7
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "brandSlug": "toyota",
+    "name": "Camry",
+    "slug": "camry",
+    "bodyType": "Sedan",
+    "generations": [
+      {
+        "name": "XV80",
+        "yearFrom": 2024,
+        "yearTo": null,
+        "trims": [
+          {
+            "name": "Hybrid",
+            "slug": "hybrid",
+            "fuelType": "Hybrid",
+            "transmission": "Automatic",
+            "drivetrain": "FWD",
+            "engine": "2.5L I4 Hybrid",
+            "powerHp": 232,
+            "acceleration0To100": 7.2
+          }
+        ]
+      }
+    ]
+  }
+]

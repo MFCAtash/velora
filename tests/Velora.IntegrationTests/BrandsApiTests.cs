@@ -1,0 +1,83 @@
+using System.Net;
+using System.Net.Http.Json;
+using Velora.Catalog.Application.Brands;
+using Velora.IntegrationTests.Infrastructure;
+
+namespace Velora.IntegrationTests;
+
+public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<VeloraApiFactory>
+{
+    [DatabaseFact]
+    public async Task Health_live_returns_ok()
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/health/live");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task List_brands_returns_seeded_items()
+    {
+        using var client = factory.CreateClient();
+
+        var page = await client.GetFromJsonAsync<PagedBrands>("/api/v1/catalog/brands?page=1&pageSize=50");
+
+        Assert.NotNull(page);
+        Assert.True(page!.TotalCount >= 3);
+        Assert.Contains(page.Items, brand => brand.Slug == "bmw");
+    }
+
+    [DatabaseFact]
+    public async Task Create_then_get_returns_the_brand()
+    {
+        using var client = factory.CreateClient();
+        var slug = $"test-brand-{Guid.NewGuid():N}"[..24];
+
+        var create = await client.PostAsJsonAsync(
+            "/api/v1/catalog/brands",
+            new { name = "Test Brand", slug, logoUrl = (string?)null });
+
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode);
+        var id = await create.Content.ReadFromJsonAsync<Guid>();
+        Assert.NotEqual(Guid.Empty, id);
+
+        var brand = await client.GetFromJsonAsync<BrandDto>($"/api/v1/catalog/brands/{id}");
+
+        Assert.NotNull(brand);
+        Assert.Equal(slug, brand!.Slug);
+        Assert.Equal("Test Brand", brand.Name);
+    }
+
+    [DatabaseFact]
+    public async Task Create_with_duplicate_slug_returns_conflict()
+    {
+        using var client = factory.CreateClient();
+        var slug = $"dup-brand-{Guid.NewGuid():N}"[..22];
+
+        var first = await client.PostAsJsonAsync(
+            "/api/v1/catalog/brands",
+            new { name = "Dup Brand", slug, logoUrl = (string?)null });
+        var second = await client.PostAsJsonAsync(
+            "/api/v1/catalog/brands",
+            new { name = "Dup Brand 2", slug, logoUrl = (string?)null });
+
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Create_with_invalid_payload_returns_validation_problem()
+    {
+        using var client = factory.CreateClient();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/v1/catalog/brands",
+            new { name = "", slug = "invalid slug!", logoUrl = (string?)null });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    private sealed record PagedBrands(IReadOnlyList<BrandDto> Items, long TotalCount);
+}

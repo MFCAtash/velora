@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://velora.example/schemas/vehicle-intake-1.0.json",
+  "title": "VELORA Vehicle Intake",
+  "type": "object",
+  "required": ["schema_version", "vehicle"],
+  "properties": {
+    "schema_version": { "type": "string", "const": "1.0" },
+    "vehicle": {
+      "type": "object",
+      "required": ["vehicle_id", "brand", "model", "model_year", "body_type", "fuel_type", "transmission", "drivetrain", "market", "availability", "provenance"],
+      "properties": {
+        "vehicle_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "brand": {
+          "type": "object",
+          "required": ["name", "slug"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+          }
+        },
+        "model": {
+          "type": "object",
+          "required": ["name", "slug"],
+          "properties": {
+            "name": { "type": "string", "minLength": 1 },
+            "slug": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+          }
+        },
+        "generation": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "year_from": { "type": "integer", "minimum": 1900, "maximum": 2100 }
+          }
+        },
+        "trim": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "slug": { "type": "string" }
+          }
+        },
+        "model_year": { "type": "integer", "minimum": 1900, "maximum": 2100 },
+        "body_type": { "type": "string" },
+        "fuel_type": { "type": "string" },
+        "transmission": { "type": "string" },
+        "drivetrain": { "type": "string" },
+        "engine": {
+          "type": "object",
+          "properties": {
+            "description": { "type": "string" },
+            "code": { "type": "string" },
+            "displacement_cc": { "type": "number", "minimum": 0 }
+          }
+        },
+        "performance": {
+          "type": "object",
+          "properties": {
+            "power_hp": { "type": ["number", "null"], "minimum": 0 },
+            "power_kw": { "type": ["number", "null"], "minimum": 0 },
+            "torque_nm": { "type": ["number", "null"], "minimum": 0 },
+            "acceleration_0_100_s": { "type": ["number", "null"], "minimum": 0 },
+            "top_speed_kph": { "type": ["number", "null"], "minimum": 0 }
+          }
+        },
+        "dimensions": {
+          "type": "object",
+          "properties": {
+            "length_mm": { "type": ["number", "null"], "minimum": 0 },
+            "width_mm": { "type": ["number", "null"], "minimum": 0 },
+            "height_mm": { "type": ["number", "null"], "minimum": 0 },
+            "wheelbase_mm": { "type": ["number", "null"], "minimum": 0 },
+            "weight_kg": { "type": ["number", "null"], "minimum": 0 }
+          }
+        },
+        "capacity": {
+          "type": "object",
+          "properties": {
+            "seats": { "type": ["integer", "null"], "minimum": 0 },
+            "doors": { "type": ["integer", "null"], "minimum": 0 },
+            "cargo_l": { "type": ["number", "null"], "minimum": 0 }
+          }
+        },
+        "efficiency": {
+          "type": "object",
+          "properties": {
+            "consumption_l_100km": { "type": ["number", "null"], "minimum": 0 },
+            "consumption_kwh_100km": { "type": ["number", "null"], "minimum": 0 },
+            "co2_g_km": { "type": ["number", "null"], "minimum": 0 },
+            "battery_kwh": { "type": ["number", "null"], "minimum": 0 },
+            "range_km": { "type": ["number", "null"], "minimum": 0 },
+            "charging_time_min": { "type": ["number", "null"], "minimum": 0 }
+          }
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "type"],
+            "properties": {
+              "name": { "type": "string" },
+              "code": { "type": ["string", "null"] },
+              "type": { "type": "string", "enum": ["Exterior", "Interior"] }
+            }
+          }
+        },
+        "features": { "type": "array", "items": { "type": "string" } },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "packages": { "type": "array", "items": { "type": "string" } },
+        "media": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["type", "angle", "file", "alt"],
+            "properties": {
+              "type": { "type": "string", "enum": ["image", "video", "360", "3d"] },
+              "angle": { "type": "string" },
+              "file": { "type": "string" },
+              "alt": { "type": "string" },
+              "credit": { "type": ["string", "null"] },
+              "license": { "type": ["string", "null"] },
+              "license_expires_at": { "type": ["string", "null"], "format": "date" },
+              "source_url": { "type": ["string", "null"], "format": "uri" }
+            }
+          }
+        },
+        "market": {
+          "type": "object",
+          "required": ["country", "display_currency", "settlement_currency"],
+          "properties": {
+            "country": { "type": "string" },
+            "display_currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "settlement_currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+            "base_price": { "type": ["number", "null"], "minimum": 0 },
+            "final_price": { "type": ["number", "null"], "minimum": 0 },
+            "estimated_costs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["type", "amount", "currency", "is_estimated", "source", "updated_at"],
+                "properties": {
+                  "type": { "type": "string" },
+                  "amount": { "type": "number", "minimum": 0 },
+                  "currency": { "type": "string", "pattern": "^[A-Z]{3}$" },
+                  "is_estimated": { "type": "boolean" },
+                  "source": { "type": "string" },
+                  "updated_at": { "type": "string", "format": "date-time" }
+                }
+              }
+            },
+            "price_source": { "type": ["string", "null"] },
+            "price_updated_at": { "type": ["string", "null"], "format": "date-time" }
+          }
+        },
+        "availability": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["InStock", "Available", "Reserved", "OutOfStock", "OnRequest", "Discontinued"]
+            },
+            "delivery_estimate": { "type": ["string", "null"] },
+            "vin": { "type": ["string", "null"], "pattern": "^[A-HJ-NPR-Z0-9]{17}$" },
+            "location": { "type": ["string", "null"] }
+          }
+        },
+        "warranty": { "type": ["string", "null"] },
+        "provenance": {
+          "type": "object",
+          "required": ["verification_status"],
+          "properties": {
+            "source_name": { "type": ["string", "null"] },
+            "source_url": { "type": ["string", "null"], "format": "uri" },
+            "verification_status": {
+              "type": "string",
+              "enum": ["Verified", "PartiallyVerified", "Pending", "Unverified"]
+            },
+            "verified_at": { "type": ["string", "null"], "format": "date-time" },
+            "last_updated": { "type": ["string", "null"], "format": "date-time" },
+            "notes": { "type": ["string", "null"] }
+          }
+        }
+      }
+    }
+  }
+}
