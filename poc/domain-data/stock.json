@@ -1,0 +1,7 @@
+{
+  "scenario": "Stock",
+  "catalog": { "Brand": "BMW", "VehicleModel": "M5", "Generation": "G90", "Trim": "M5", "ModelYear": 2026, "Specification": {}, "note": "NO vin / NO location / NO price / NO listing" },
+  "inventory": { "Vehicle": { "vin_ciphertext": "...", "vin_blind_index": "hmac...", "vin_last4": "6789", "key_version": 1, "color": "...", "location": "..." }, "InventoryRecord": { "status": "InStock" }, "note": "NO price" },
+  "commerce": { "Listing": { "market": "US", "trim": "...", "priceBook": "Pricing", "status": "orderable" } },
+  "pricing": { "PriceBook": "USD", "note": "snapshot on quotation/order" }
+}

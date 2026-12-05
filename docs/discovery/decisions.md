@@ -18,3 +18,42 @@
 
 ## ADRهای P0 پیش از G1
 ADR-001✅ ADR-002✅ **ADR-003⛔** ADR-004✅ **ADR-005⛔** ADR-006✅ **ADR-008⛔ ADR-009⛔ ADR-007⛔** ADR-013✅ ADR-014✅ + (ADR-012 فاز۳) + (ADR-010/011 پس MVP). **ارزیابی ۲ ارائه‌دهنده‌ی پرداخت/Escrow + لجستیک + PoC داده ۳ سناریو (Stock/Build-to-Order/Allocation) + PoC جستجو + PoC SEO + مشورت حقوقی + Data Strategy + KPI/MVP success + Roadmap Now/Next/Later + Risk.**
+
+---
+
+## انتخاب‌های کاربر (ثبت‌شده، G0 در حال بستن)
+
+| # | سؤال | انتخاب کاربر |
+|---|---|---|
+| پایه | معماری + پشته | **Modular Monolith سه‌ردیفه (ADR-013) + Clean + DDD انتخابی + Dispatcher داخلی + .NET10/PG/Redis + React+TS+Vite + Python AI پس MVP + پیشنهادی کامل من** |
+| 1 | نو/کارکرده | **فقط نو MVP-0/1 (ADR-014)** |
+| 2 | بازار لانچ + ارز | **آمریکا + اروپا بر مبنای USD** (docs/discovery/market-selection.md + **ADR-008**) |
+| 3 | مدل تیم | **الف) تیم ۴ نفره** |
+| 4 | Direct Sales + مالکیت | **Direct Sales + مالکیت موجودی (ADR-006)** |
+| 5 | منبع داده + مجوز | **کاربر CSV/JSON + pipeline من + عکاسی اختصاصی + ≥۸ تصویر + ≥۱۶۰۰px + مجوز** + **~۵۰ Trim Verified** |
+| 6 | Soft Launch + بودجه | **هنوز تصمیم نگرفتم** (ADR-009 باز) |
+| 7 | سه‌ردیفه + 3D/AI | **تأیید سه‌ردیفه** (+ تعویق 3D/AI پیشنهاد؛ نهایی ثبت نشد) |
+| 8 | MVP-0/1 | **تأیید + معیار خروج (ADR-018)** |
+| 9 | SEO/SSR | **اجرای PoC جستجو + SEO + بستن ADR-003/005** |
+| 9b | موتور جستجو | **PostgreSQL FTS + pg_trgm + CTYPE غیر-C + fallback (ADR-005)** |
+| 10 | BFF ادمین | **BFF admin.* + Host-only + MFA (ADR-004)** |
+| 11 | Read Model | **Search + Reporting مستقل (ADR-016)** |
+| ADR P0 | بستن پیش G1 | **ADR-003/005/008/009/007/006-PoC** |
+| PoCها | §۳ همه ۶ | **همه انتخاب** (جستجو/SEO/بازار/۲ پرداخت/لجستیک/PoC داده ۳ سناریو) |
+| پرداخت | ADR-007 | **MVP-0 حواله+اثبات+تأیید دستی / MVP-1 Hosted Checkout+بیعانه / C1 Escrow + حواله بانکی دستی + کدام PSP؟ ۲ گزینه بررسی** (ADR-007) |
+| حواله/Escrow | مدل | **حواله بانکی دستی** baseline + PSP + Escrow |
+| حقوقی | Legal Gate | **هنوز نمی‌دانم + G4** |
+| KPI | عدد | **پیشنهاد من + عدد من + G5** (docs/discovery/kpi.md) |
+| Docker | runtime | **بدون Docker این محیط + Compose کامل + روی CI** |
+| Compose | سرویس | **همه db/cache/minio/mailpit/nginx/otel/api** |
+| Hangfire | jobs | **Hangfire(PostgreSQL) + Redis** (+ outbox relay خودمان) |
+| OTel | obs | **OTel SDK + Collector + OTLP + dashboards + alerts + NU1902 pin** |
+| Secret/IaC | infra | **Secret Manager + Terraform/Pulumi + UTF8 CTYPE + extensions** |
+| امنیت | runtime | **actual SAST + DAST ZAP + SBOM + gitleaks + NU1902 + PenTest G4 + PITR restore G4 + SLO** (+SLO بدون همه CD/signed...) |
+| فاز۱ | کامل | **تمام موارد §۶.۲.۶ + i18n + a11y + OpenAPI + Figma + Lighthouse** |
+| مسیر | بحرانی | **A→0→2→3→4→5→6→7→Launch + فاز۱ موازی** |
+| فاز۲..۷ | ماژول‌ها | **همه + اولویت G0→G1→مسیر بحرانی** |
+| C1..C8 | پس MVP | **همه** |
+| §۴۱/۴۰ | اسناد | **همه + link-check** (SLO/monthly انتخاب نشد؛ موجود) |
+
+**بخش انتخابی این نوبت:** **بستن G0 + ADR-008/009/007 + PoCها** (بدون Docker/اینترنت + حقوقی/پرداخت نهایی + داده‌ی واقعی نهایی + موارد خارجی G1..G5 باقی‌مانده).

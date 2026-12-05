@@ -1,0 +1,7 @@
+{
+  "scenario": "Build-to-Order",
+  "catalog": { "VariantTrim": "...", "ModelYear": 2026 },
+  "inventory": { "Vehicle": { "vin": "...", "status": "Reserved-after-confirm" }, "note": "vehicle created on order" },
+  "commerce": { "PurchaseRequest": "...", "Quotation": "versioned+snapshot+expiry", "Order": "VEL-2026-000001", "DeliveryRecord": "..." },
+  "pricing": { "snapshot": true }
+}

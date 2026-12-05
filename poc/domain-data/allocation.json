@@ -1,0 +1,8 @@
+{
+  "scenario": "Allocation",
+  "note": "one Vehicle = max one Active Reservation (UNIQUE vehicle_id WHERE status='Active')",
+  "inventory_hold": { "soft": true, "multiple": true, "capacity_atomic": true, "ttl": "24h/72h" },
+  "reservation": { "hard": true, "unique_active": true, "after_deposit": true },
+  "stock_movement": "every change recorded",
+  "allocation": { "location": "...", "sales_agent": "...", "order": "..." }
+}
