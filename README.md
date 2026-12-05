@@ -28,6 +28,9 @@ dotnet run --project src/Host/Velora.Api
 # ۳) فرانت با Mock (MSW) — نیازی به بک‌اند ندارد
 pnpm install
 pnpm web:dev
+
+# یا کل استک در کانتینر (API + SPA پشت nginx روی http://localhost:8080)
+docker compose --profile app up --build
 ```
 
 - API: `http://localhost:5080` — OpenAPI در `/openapi/v1.json`، سلامت در `/health/live` و `/health/ready`

@@ -184,6 +184,21 @@ jobs:
         with: { node-version: 22 }
       - run: node tools/link-check/check.mjs .
 
+  docker:
+    name: Docker artifacts (config + nginx)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate compose file
+        run: docker compose config -q
+
+      - name: Validate nginx config
+        run: |
+          docker run --rm \
+            -v "$PWD/docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
+            nginx:1.27-alpine nginx -t
+
   openapi:
     name: OpenAPI contract artifact
     runs-on: ubuntu-latest

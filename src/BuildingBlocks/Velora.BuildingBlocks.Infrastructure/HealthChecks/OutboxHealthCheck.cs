@@ -36,9 +36,11 @@ public sealed class OutboxHealthCheck<TContext>(TContext dbContext, IClock clock
                 .Where(m => m.ProcessedAt == null && m.DeadLetteredAt == null);
 
             var pendingCount = await pending.CountAsync(cancellationToken).ConfigureAwait(false);
+            // ORDER BY + LIMIT is portable across providers and rides the partial pending index.
             var oldest = await pending
+                .OrderBy(m => m.OccurredAt)
                 .Select(m => (DateTimeOffset?)m.OccurredAt)
-                .MinAsync(cancellationToken)
+                .FirstOrDefaultAsync(cancellationToken)
                 .ConfigureAwait(false);
 
             var deadLetters = await dbContext.Set<Outbox.OutboxMessage>()
