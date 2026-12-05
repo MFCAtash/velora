@@ -23,6 +23,8 @@ function formatPrice(price: Vehicle['price']): string {
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = vehicle.image !== null && !imageFailed;
+  const trimName = vehicle.trimName?.trim();
+  const showTrim = Boolean(trimName) && trimName?.toLowerCase() !== vehicle.modelName.toLowerCase();
 
   return (
     <article className="vehicle-card">
@@ -52,7 +54,8 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
           {vehicle.brandName} · {vehicle.generation ?? '—'} · {vehicle.modelYear}
         </p>
         <h3>
-          {vehicle.modelName} <span>{vehicle.trimName}</span>
+          {vehicle.modelName}
+          {showTrim ? <span>{trimName}</span> : null}
         </h3>
 
         <dl className="vehicle-specs">

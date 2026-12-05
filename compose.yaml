@@ -9,12 +9,14 @@ services:
       POSTGRES_DB: velora
       POSTGRES_USER: velora
       POSTGRES_PASSWORD: velora_dev
-      POSTGRES_INITDB_ARGS: "--data-checksums"
+      # UTF-8 + non-C CTYPE so pg_trgm trigram matching works for Persian (see docs/poc).
+      POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
     ports:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/initdb:/docker-entrypoint-initdb.d:ro
+      - ./poc:/poc:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U velora -d velora"]
       interval: 5s

@@ -27,13 +27,18 @@ CREATE OR REPLACE FUNCTION velora_normalize(input text)
 RETURNS text LANGUAGE sql IMMUTABLE AS $$
   SELECT regexp_replace(
            translate(
-             lower(unaccent(coalesce(input, ''))),
+             lower(public.unaccent(coalesce(input, ''))),
              'يكىۀةأإآؤئ',
              'یکیههههههه'
            ),
-           '[\u200c\u200f\u200e]+', ' ', 'g'
+           '[' || chr(8204) || chr(8207) || chr(8206) || ']+', ' ', 'g'
          );
 $$;
+
+-- فایل کامل: poc/search/velora_normalize.sql
+-- نکته‌ی لوکیل: برای trigram فارسی، DB باید UTF-8 + CTYPE غیر-C باشد
+-- (مثلاً LC_CTYPE='C.UTF-8' یا 'Persian_Iran.UTF8'). روی LC_CTYPE=C، FTS فارسی کار می‌کند
+-- اما pg_trgm برای متن فارسی similarity=0 می‌دهد.
 ```
 
 نکات:
@@ -96,11 +101,12 @@ CREATE INDEX ix_search_documents_trgm ON search.documents USING gin (title gin_t
 # 1) بالا آوردن دیتابیس
 docker compose up -d db
 
-# 2) بارگذاری داده‌ی مصنوعی (۱M سند)
-docker compose exec -T db psql -U velora -d velora -f /poc/seed-search.sql
+# 2) بارگذاری نرمال‌سازی + داده‌ی مصنوعی (scale در seed-search.sql)
+docker compose exec -T db psql -U velora -d velora -f /poc/search/velora_normalize.sql
+docker compose exec -T db psql -U velora -d velora -f /poc/search/seed-search.sql
 
-# 3) اجرای ۳۰ کوئری و ثبت زمان/نتیجه
-docker compose exec -T db psql -U velora -d velora -f /poc/run-queries.sql
+# 3) اجرای کوئری‌ها و ثبت زمان/نتیجه
+docker compose exec -T db psql -U velora -d velora -f /poc/search/run-queries.sql
 
 # 4) محاسبه‌ی Precision/Recall با اسکریپت
 node tools/search-poc/evaluate.mjs --results docs/poc/results/search-raw.json

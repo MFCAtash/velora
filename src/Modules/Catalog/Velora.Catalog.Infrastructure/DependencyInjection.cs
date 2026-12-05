@@ -13,8 +13,20 @@ public static class DependencyInjection
         this IServiceCollection services,
         string connectionString)
     {
-        services.AddDbContext<CatalogDbContext>(options =>
-            options.UseNpgsql(connectionString, npgsql =>
+        ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
+        return services.AddCatalogInfrastructure(() => connectionString);
+    }
+
+    public static IServiceCollection AddCatalogInfrastructure(
+        this IServiceCollection services,
+        Func<string> connectionStringFactory)
+    {
+        ArgumentNullException.ThrowIfNull(connectionStringFactory);
+
+        // Connection string is resolved lazily so hosting environments
+        // (and tests) can add configuration before the first scope is created.
+        services.AddDbContext<CatalogDbContext>((provider, options) =>
+            options.UseNpgsql(connectionStringFactory(), npgsql =>
                 npgsql.MigrationsHistoryTable("__ef_migrations_history", "catalog")));
 
         services.AddScoped<IBrandRepository, BrandRepository>();
