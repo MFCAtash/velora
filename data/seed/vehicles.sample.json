@@ -728,12 +728,12 @@
         "slug": "g-63"
       },
       "model_year": 2026,
-      "body_type": "SUV",
-      "fuel_type": "Petrol",
+      "body_type": "Luxury Performance Off-road SUV",
+      "fuel_type": "Petrol Premium",
       "transmission": "9-speed AMG SPEEDSHIFT",
-      "drivetrain": "AWD",
+      "drivetrain": "AMG Performance 4MATIC",
       "engine": {
-        "description": "4.0L V8 Twin-Turbo + 48V",
+        "description": "4.0L V8 Twin-Turbo + 48V mild hybrid",
         "displacement_cc": 4000
       },
       "performance": {
@@ -764,8 +764,35 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L V8 Twin-Turbo + 48V",
+        "9-speed AMG SPEEDSHIFT",
+        "AMG Performance 4MATIC",
+        "Three diff locks",
+        "AWD",
+        "Off-road control",
+        "Low-range",
+        "Hill descent",
+        "Traction control",
+        "Independent front suspension",
+        "Rigid rear axle",
+        "AMG cabin",
+        "Digital displays",
+        "MBUX",
+        "Electric seats",
+        "Heated seats",
+        "Burmester (package)",
+        "360 camera",
+        "Driver assistance",
+        "Ambient lighting",
+        "Multi-zone climate",
+        "AMG steering",
+        "Driving modes"
+      ],
+      "options": [
+        "Burmester",
+        "Custom/private packages"
+      ],
       "packages": [],
       "media": [],
       "market": {

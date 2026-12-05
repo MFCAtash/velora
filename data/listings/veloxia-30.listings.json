@@ -340,8 +340,30 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $198,750 reference",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۰۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۰۷.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۲۳.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۲۳.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۳۸.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۳۸.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"

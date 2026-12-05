@@ -435,12 +435,15 @@
       "bytes": 429983,
       "sha256": "ffd967d90b6905309a8f30da74d1641bdb0bbf1336ca7b3906e7f8751e6afc9c",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "mercedes-amg-g-63-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Mercedes-AMG G 63; cannot view.",
+      "listingId": "lst_mercedes-amg-g-63-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۲۳.jpg",
@@ -448,12 +451,15 @@
       "bytes": 485549,
       "sha256": "3605a1320dc1091cb2f938d0e29bd7bc775eb41d973e25bf984e14d8082d7124",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "mercedes-amg-g-63-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Mercedes-AMG G 63; cannot view.",
+      "listingId": "lst_mercedes-amg-g-63-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۳۸.jpg",
@@ -461,12 +467,15 @@
       "bytes": 341741,
       "sha256": "3de503b4dcf172882fa36e702d216241b1ca0c99549e730d084a66b6f7fbfc35",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "mercedes-amg-g-63-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Mercedes-AMG G 63; cannot view.",
+      "listingId": "lst_mercedes-amg-g-63-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",

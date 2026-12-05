@@ -1,0 +1,158 @@
+{
+  "vehicle_id": "mercedes-amg-g-63-2026",
+  "brand": "Mercedes-Benz",
+  "division": "AMG",
+  "model": "G 63",
+  "class": "Luxury Performance Off-road SUV",
+  "model_year": "2025-2026",
+  "doors": 5,
+  "seats": 5,
+  "engine": {
+    "type": "4.0L V8 Twin-Turbo",
+    "displacement_cc": 4000,
+    "mild_hybrid_48v": true
+  },
+  "power_hp": 577,
+  "torque_nm": 850,
+  "transmission": "9-speed AMG SPEEDSHIFT",
+  "drivetrain": "AMG Performance 4MATIC",
+  "accel_0_60_mph_s": 4.2,
+  "top_speed_kph": 220,
+  "dimensions_mm": {
+    "length": 4873,
+    "width": 1984,
+    "height": 1966,
+    "wheelbase": 2890
+  },
+  "cargo_l": 100,
+  "offroad": [
+    "3 diff locks",
+    "off-road control",
+    "low-range",
+    "hill descent",
+    "traction control",
+    "independent front",
+    "rigid rear"
+  ],
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "msrp_approx": 198750,
+    "type": "reference",
+    "verified": false,
+    "custom_packages_higher": true
+  },
+  "raw": {
+    "vehicle_id": "mercedes-amg-g-63-2026",
+    "brand": {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz"
+    },
+    "model": {
+      "name": "AMG G 63",
+      "slug": "amg-g-63"
+    },
+    "generation": {
+      "name": "G466",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "G 63",
+      "slug": "g-63"
+    },
+    "model_year": 2026,
+    "body_type": "Luxury Performance Off-road SUV",
+    "fuel_type": "Petrol Premium",
+    "transmission": "9-speed AMG SPEEDSHIFT",
+    "drivetrain": "AMG Performance 4MATIC",
+    "engine": {
+      "description": "4.0L V8 Twin-Turbo + 48V mild hybrid",
+      "displacement_cc": 4000
+    },
+    "performance": {
+      "power_hp": 577,
+      "power_kw": null,
+      "torque_nm": 850,
+      "acceleration_0_100_s": 4.2,
+      "top_speed_kph": 220
+    },
+    "dimensions": {
+      "length_mm": 4873,
+      "width_mm": 1984,
+      "height_mm": 1966,
+      "wheelbase_mm": 2890,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": 100
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "4.0L V8 Twin-Turbo + 48V",
+      "9-speed AMG SPEEDSHIFT",
+      "AMG Performance 4MATIC",
+      "Three diff locks",
+      "AWD",
+      "Off-road control",
+      "Low-range",
+      "Hill descent",
+      "Traction control",
+      "Independent front suspension",
+      "Rigid rear axle",
+      "AMG cabin",
+      "Digital displays",
+      "MBUX",
+      "Electric seats",
+      "Heated seats",
+      "Burmester (package)",
+      "360 camera",
+      "Driver assistance",
+      "Ambient lighting",
+      "Multi-zone climate",
+      "AMG steering",
+      "Driving modes"
+    ],
+    "options": [
+      "Burmester",
+      "Custom/private packages"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 198750,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $198,750 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $198,750 reference"
+    }
+  }
+}
