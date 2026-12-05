@@ -1,0 +1,108 @@
+using Microsoft.Extensions.Configuration;
+using Velora.BuildingBlocks.Infrastructure;
+
+namespace Velora.UnitTests.BuildingBlocks;
+
+public sealed class StartupConfigurationGuardTests
+{
+    private static IConfiguration Build(params (string Key, string? Value)[] values)
+        => new ConfigurationBuilder()
+            .AddInMemoryCollection(values.Select(v => new KeyValuePair<string, string?>(v.Key, v.Value)))
+            .Build();
+
+    private static IConfiguration ValidProduction() => Build(
+        ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
+        ("Cors:AllowedOrigins:0", "https://velora.example"),
+        ("AllowedHosts", "velora.example"),
+        ("Otel:Enabled", "true"),
+        ("Otel:Endpoint", "http://otel-collector:4317"));
+
+    [Fact]
+    public void Development_is_allowed_with_only_a_connection_string()
+    {
+        var config = Build(("ConnectionStrings:Catalog", "Host=localhost;Database=velora;Username=velora;Password=velora_dev"));
+
+        Assert.Empty(StartupConfigurationGuard.Validate(config, isDevelopment: true));
+    }
+
+    [Fact]
+    public void Valid_production_configuration_passes()
+    {
+        Assert.Empty(StartupConfigurationGuard.Validate(ValidProduction(), isDevelopment: false));
+    }
+
+    [Fact]
+    public void Missing_connection_string_is_always_reported()
+    {
+        var problems = StartupConfigurationGuard.Validate(Build(), isDevelopment: false);
+
+        Assert.Contains(problems, p => p.Contains("ConnectionStrings:Catalog", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Development_password_is_rejected_in_production()
+    {
+        var config = Build(
+            ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=velora_dev"),
+            ("Cors:AllowedOrigins:0", "https://velora.example"),
+            ("AllowedHosts", "velora.example"),
+            ("Otel:Enabled", "false"));
+
+        var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
+
+        Assert.Contains(problems, p => p.Contains("development password", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void Http_and_localhost_origins_are_rejected_in_production()
+    {
+        var config = Build(
+            ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
+            ("Cors:AllowedOrigins:0", "http://localhost:5173"),
+            ("AllowedHosts", "velora.example"),
+            ("Otel:Enabled", "false"));
+
+        var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
+
+        Assert.Contains(problems, p => p.Contains("https", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("localhost", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Wildcard_allowed_hosts_is_rejected_in_production()
+    {
+        var config = Build(
+            ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
+            ("Cors:AllowedOrigins:0", "https://velora.example"),
+            ("AllowedHosts", "*"),
+            ("Otel:Enabled", "false"));
+
+        var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
+
+        Assert.Contains(problems, p => p.Contains("AllowedHosts", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Telemetry_enabled_without_endpoint_is_rejected()
+    {
+        var config = Build(
+            ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
+            ("Cors:AllowedOrigins:0", "https://velora.example"),
+            ("AllowedHosts", "velora.example"),
+            ("Otel:Enabled", "true"));
+
+        var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
+
+        Assert.Contains(problems, p => p.Contains("Otel:Endpoint", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void ThrowIfInvalid_aggregates_all_problems()
+    {
+        var exception = Assert.Throws<InvalidOperationException>(
+            () => StartupConfigurationGuard.ThrowIfInvalid(Build(), isDevelopment: false));
+
+        Assert.Contains("ConnectionStrings:Catalog", exception.Message, StringComparison.Ordinal);
+        Assert.Contains("Cors:AllowedOrigins", exception.Message, StringComparison.Ordinal);
+    }
+}

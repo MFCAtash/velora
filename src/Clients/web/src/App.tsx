@@ -3,14 +3,16 @@ import { fetchBrands, fetchVehicles, type Brand, type VehicleCard as Vehicle } f
 import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { VehicleCard } from './components/VehicleCard';
+import { useI18n } from './i18n/useI18n';
 
 export default function App() {
+  const { t, formatNumber } = useI18n();
   const [brands, setBrands] = useState<Brand[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [activeBrand, setActiveBrand] = useState('');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
@@ -34,12 +36,12 @@ export default function App() {
       fetchVehicles({ brand: activeBrand || undefined, search }, controller.signal)
         .then((page) => {
           setVehicles(page.items);
-          setError(null);
+          setFailed(false);
         })
         .catch((cause: unknown) => {
           if (!controller.signal.aborted) {
             console.error('Failed to load vehicles', cause);
-            setError('بارگذاری کاتالوگ ناموفق بود. لطفاً دوباره تلاش کنید.');
+            setFailed(true);
           }
         })
         .finally(() => {
@@ -62,35 +64,32 @@ export default function App() {
       <main>
         <section className="hero" aria-labelledby="hero-title">
           <div className="shell hero-inner">
-            <p className="hero-kicker">کاتالوگ تأییدشده · بازار خلیج فارس</p>
+            <p className="hero-kicker">{t('hero.kicker')}</p>
             <h1 id="hero-title">
-              خودروی بعدی‌ات را
-              <span> با اطمینان انتخاب کن.</span>
+              {t('hero.title.prefix')}
+              <span> {t('hero.title.highlight')}</span>
             </h1>
-            <p className="hero-lead">
-              مشخصات فنی، قیمت و موجودی — همه در یک‌جا و با منبع مشخص. بدون وعده‌ی مبهم، بدون
-              داده‌ی تأییدنشده.
-            </p>
+            <p className="hero-lead">{t('hero.lead')}</p>
             <div className="hero-actions">
               <a className="button button-primary" href="#catalog">
-                دیدن کاتالوگ
+                {t('hero.cta.catalog')}
               </a>
               <a className="button button-ghost" href="#brands">
-                برندها
+                {t('hero.cta.brands')}
               </a>
             </div>
             <ul className="hero-stats">
               <li>
-                <strong>{brands.length || '—'}</strong>
-                <span>برند فعال</span>
+                <strong>{brands.length ? formatNumber(brands.length) : '—'}</strong>
+                <span>{t('hero.stat.brands')}</span>
               </li>
               <li>
-                <strong>{loading ? '…' : vehicles.length}</strong>
-                <span>خودروی نمایش‌داده‌شده</span>
+                <strong>{loading ? '…' : formatNumber(vehicles.length)}</strong>
+                <span>{t('hero.stat.vehicles')}</span>
               </li>
               <li>
-                <strong>۱۰۰٪</strong>
-                <span>داده‌ی دارای منبع</span>
+                <strong>{t('hero.stat.sourcedValue')}</strong>
+                <span>{t('hero.stat.sourced')}</span>
               </li>
             </ul>
           </div>
@@ -99,10 +98,10 @@ export default function App() {
         <section id="catalog" className="catalog shell" aria-labelledby="catalog-title">
           <div className="section-heading">
             <div>
-              <h2 id="catalog-title">کاتالوگ خودرو</h2>
-              <p>فیلتر برند و جستجو در مدل، تیپ و سال مدل.</p>
+              <h2 id="catalog-title">{t('catalog.title')}</h2>
+              <p>{t('catalog.subtitle')}</p>
             </div>
-            <span className="mock-badge">داده‌ی نمونه (MSW)</span>
+            <span className="mock-badge">{t('catalog.sampleBadge')}</span>
           </div>
 
           <div id="brands">
@@ -115,11 +114,11 @@ export default function App() {
             />
           </div>
 
-          {error ? (
+          {failed ? (
             <div className="state-box" role="alert">
-              <p>{error}</p>
+              <p>{t('catalog.error')}</p>
               <button type="button" className="button" onClick={() => setReloadKey((key) => key + 1)}>
-                تلاش دوباره
+                {t('catalog.retry')}
               </button>
             </div>
           ) : loading ? (
@@ -135,7 +134,7 @@ export default function App() {
             </div>
           ) : vehicles.length === 0 ? (
             <div className="state-box">
-              <p>خودرویی با این فیلتر پیدا نشد.</p>
+              <p>{t('catalog.empty')}</p>
               <button
                 type="button"
                 className="button"
@@ -144,7 +143,7 @@ export default function App() {
                   setActiveBrand('');
                 }}
               >
-                پاک کردن فیلترها
+                {t('catalog.clearFilters')}
               </button>
             </div>
           ) : (
@@ -159,8 +158,8 @@ export default function App() {
 
       <footer className="site-footer">
         <div className="shell footer-inner">
-          <p>VELORA — اسکلت فاز ۰؛ داده‌ی این صفحه نمونه است.</p>
-          <p>ساخته‌شده با ASP.NET Core، React و MSW.</p>
+          <p>{t('footer.note')}</p>
+          <p>{t('footer.stack')}</p>
         </div>
       </footer>
     </>

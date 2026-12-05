@@ -52,3 +52,17 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
 
 ## وضعیت
 این برنامه commit می‌شود. repo الان G0(انتخاب‌ها+ADR007/8/9)+G1(BB+Catalog+sec+infra+docs)+PoC partial. **G0 نهایی + G1 runtime + فازها + ماژول‌ها + Launch/C + runtime externals (Docker/CI/PSP/Legal/cloud/data) باقی.** انتخاب‌های کاربر رعایت.
+
+### پیشرفت G1 (۲۰۲۶-۱۲-۰۵)
+- **Durable messaging:** Outbox با `FOR UPDATE SKIP LOCKED` + lease + backoff + dead-letter؛ Inbox یکتا
+  `(consumer, message_id)` با `ON CONFLICT DO NOTHING`؛ relay hosted service؛ health/ready و متریک‌ها.
+  (ADR-017، runbook: `docs/operations/runbooks/outbox-relay.md`)
+- **Observability:** OTel SDK 1.21 + OTLP + meter/activity؛ Serilog با correlation و بدون PII.
+- **Config/Health:** `StartupConfigurationGuard` (fail-fast تولیدی)، `/health/live` و `/health/ready` JSON.
+- **DB provisioning:** locale غیر-C (`C.UTF-8`) + `pg_trgm/unaccent/citext/pgcrypto` + schemaها در
+  `docker/initdb`؛ CI هم همان را اعمال می‌کند.
+- **CI:** build/test/format/vulnerable/gitleaks/SBOM/CodeQL/OpenAPI artifact/size-budget/link-check.
+- **Backup/restore:** `tools/db/{backup,restore,verify}.mjs` + runbook (PITR طراحی‌شده، provision نشده).
+- **فرانت:** i18n fa/en با RTL/LTR، `lang` switch، و lint ضد متن hardcoded.
+- **وضعیت صادقانه‌ی کامل:** [`docs/dod/g1-readiness.md`](../dod/g1-readiness.md). موارد مسدود:
+  Docker daemon/WSL (compose up)، GitHub CI اجرا، Secret Manager/IaC apply، PITR، DAST، داده‌ی واقعی.

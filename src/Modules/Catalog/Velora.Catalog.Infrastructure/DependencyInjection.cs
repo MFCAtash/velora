@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure;
@@ -19,7 +21,8 @@ public static class DependencyInjection
 
     public static IServiceCollection AddCatalogInfrastructure(
         this IServiceCollection services,
-        Func<string> connectionStringFactory)
+        Func<string> connectionStringFactory,
+        IConfiguration? configuration = null)
     {
         ArgumentNullException.ThrowIfNull(connectionStringFactory);
 
@@ -34,7 +37,16 @@ public static class DependencyInjection
         services.AddScoped<IOutbox>(provider => new OutboxStore(
             provider.GetRequiredService<CatalogDbContext>(),
             provider.GetRequiredService<IClock>()));
-        services.AddHealthChecks().AddDbContextCheck<CatalogDbContext>("catalog-db");
+
+        services.AddHealthChecks()
+            .AddDbContextCheck<CatalogDbContext>("catalog-db", tags: ["ready", "db"]);
+
+        // Durable outbox/inbox (ADR-017). Optional so design-time and narrow test hosts can opt out.
+        if (configuration is not null)
+        {
+            services.AddDurableMessaging<CatalogDbContext>(configuration);
+        }
+
         return services;
     }
 }

@@ -35,6 +35,10 @@ pnpm web:dev
 - PostgreSQL: `localhost:5432` / دیتابیس `velora` / کاربر `velora` / رمز `velora_dev`
 - Redis: `localhost:6379`
 
+> دیتابیس با locale غیر-C (`C.UTF-8`) و extensionهای `pg_trgm`/`unaccent`/`citext`/`pgcrypto`
+> و schemaهای `infra/catalog/identity/media/commerce/reporting` bootstrap می‌شود
+> (`docker/initdb/00-verify-locale-and-extensions.sql`). اگر locale درست نباشد، init عمداً fail می‌شود.
+
 برای اتصال فرانت به بک‌اند واقعی، `VITE_ENABLE_MOCKS=false` تنظیم کنید (پروکسی Vite به
 `localhost:5080` می‌رود).
 
@@ -57,7 +61,24 @@ pnpm data:build
 # وب
 pnpm web:lint
 pnpm web:build
+pnpm web:size          # بودجه‌ی gzip هر asset
+
+# دیتابیس: بکاپ/بازیابی/صحت‌سنجی (نیازمند pg_dump/pg_restore/psql)
+$env:VELORA_DB_URL = 'Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev'
+pnpm db:backup
+
+# OpenAPI (API در حال اجرا در Development)
+pnpm openapi:export
 ```
+
+## Messaging و سلامت
+- Outbox/Inbox مقاوم در برابر خطا: claim با `FOR UPDATE SKIP LOCKED` + lease، backoff نمایی،
+  dead-letter، و inbox یکتا برای هر consumer. جزئیات و triage:
+  [`docs/operations/runbooks/outbox-relay.md`](docs/operations/runbooks/outbox-relay.md).
+- `/health/live` فقط زنده بودن process را می‌گوید؛ `/health/ready` دیتابیس و backlog outbox را
+  به‌صورت JSON برمی‌گرداند (در production بدون جزئیات حساس).
+- پیکربندی production در startup اعتبارسنجی می‌شود (`StartupConfigurationGuard`)؛ جزئیات:
+  [`docs/security/secrets-management.md`](docs/security/secrets-management.md).
 
 ## ساختار مخزن
 

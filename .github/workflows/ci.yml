@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -21,11 +22,13 @@ jobs:
 
     services:
       postgres:
-        image: postgres:17-alpine
+        image: postgres:17
         env:
           POSTGRES_DB: velora
           POSTGRES_USER: velora
           POSTGRES_PASSWORD: velora_dev
+          # pg_trgm on Persian needs a Unicode-aware ctype (docs/poc/results/search-poc-report.md).
+          POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
         ports:
           - 5432:5432
         options: >-
@@ -55,8 +58,15 @@ jobs:
           dotnet test tests/Velora.UnitTests --no-build --configuration Release --logger "trx;LogFileName=unit.trx"
           dotnet test tests/Velora.Architecture.Tests --no-build --configuration Release --logger "trx;LogFileName=architecture.trx"
 
+      - name: Verify locale + extensions
+        run: |
+          PGPASSWORD=velora_dev psql -h localhost -U velora -d velora -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+          PGPASSWORD=velora_dev psql -h localhost -U velora -d velora -tAc "SELECT datctype FROM pg_database WHERE datname = current_database()"
+
       - name: Create integration test database
-        run: PGPASSWORD=velora_dev psql -h localhost -U velora -d velora -c "CREATE DATABASE velora_test;"
+        run: |
+          PGPASSWORD=velora_dev psql -h localhost -U velora -d velora -v ON_ERROR_STOP=1 -c "CREATE DATABASE velora_test;"
+          PGPASSWORD=velora_dev psql -h localhost -U velora -d velora_test -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
 
       - name: Integration tests
         env:
@@ -91,6 +101,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir src/Clients/web run lint
       - run: pnpm --dir src/Clients/web run build
+      - name: Route budget (gzip size of built assets)
+        run: node tools/perf/size-budget.mjs
 
   security:
     name: Security (vuln + secret + sbom)
@@ -114,17 +126,29 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Generate SBOM (CycloneDX)
-        run: |
-          dotnet tool install CycloneDX --version 5.3.0 --tool-path ./tools-sbom || true
-          ./tools-sbom/dotnet-CycloneDX Velora.slnx -o sbom -f sbom.json || true
-
-      - name: Upload SBOM
-        if: always()
-        uses: actions/upload-artifact@v4
+        uses: anchore/sbom-action@v0
         with:
-          name: sbom
-          path: sbom/*
-          if-no-files-found: ignore
+          path: .
+          format: cyclonedx-json
+          artifact-name: velora-sbom.cdx.json
+
+  codeql:
+    name: SAST (CodeQL)
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: csharp
+          queries: security-and-quality
+      - run: dotnet restore Velora.slnx && dotnet build Velora.slnx --no-restore --configuration Release
+      - uses: github/codeql-action/analyze@v3
 
   format:
     name: Format & analyzers
@@ -159,3 +183,64 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: node tools/link-check/check.mjs .
+
+  openapi:
+    name: OpenAPI contract artifact
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: velora
+          POSTGRES_USER: velora
+          POSTGRES_PASSWORD: velora_dev
+          POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U velora -d velora"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: dotnet tool restore && dotnet restore Velora.slnx
+      - run: dotnet build src/Host/Velora.Api --no-restore --configuration Release
+
+      - name: Boot API and export the document
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__Catalog: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          Outbox__Enabled: "false"
+        run: |
+          dotnet run --project src/Host/Velora.Api --no-build --configuration Release --urls http://localhost:5080 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5080/health/live >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:5080/health/live >/dev/null
+          node tools/openapi/export.mjs --out docs/api/openapi.json
+
+      - name: Upload OpenAPI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: openapi
+          path: docs/api/openapi.json
+
+  perf-smoke:
+    name: Perf smoke (k6, manual)
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: grafana/setup-k6-action@v1
+      - run: k6 run tools/perf/k6/smoke.js
+        env:
+          VELORA_BASE_URL: ${{ vars.VELORA_STAGING_URL }}

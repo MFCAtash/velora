@@ -1,13 +1,11 @@
 using System.Globalization;
 using System.Threading.RateLimiting;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
+using Serilog.Events;
 using Velora.Api.Infrastructure;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.Catalog.Api;
@@ -16,9 +14,14 @@ using Velora.Identity.Api;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Fail fast in non-development environments rather than silently running with dev defaults.
+StartupConfigurationGuard.ThrowIfInvalid(builder.Configuration, builder.Environment.IsDevelopment());
+
 builder.Services.AddSerilog((_, logger) => logger
     .MinimumLevel.Information()
     .Enrich.FromLogContext()
+    .Enrich.WithProperty("service", "velora-api")
+    .Enrich.WithProperty("environment", builder.Environment.EnvironmentName)
     .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture));
 
 builder.Services.AddProblemDetails();
@@ -37,6 +40,7 @@ builder.Services.AddBuildingBlocksInfrastructure();
 builder.Services.AddCatalogModule(builder.Configuration);
 builder.Services.AddIdentityModule();
 builder.Services.AddHealthChecks();
+builder.Services.AddVeloraObservability(builder.Configuration, builder.Environment);
 
 builder.Services.AddCors(options => options.AddPolicy("spa", policy => policy
     .WithOrigins(builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? [])
@@ -64,7 +68,22 @@ app.UseVeloraCorrelationId();
 app.UseVeloraSecurityHeaders();
 app.UseRateLimiter();
 app.UseAntiforgery();
-app.UseSerilogRequestLogging();
+app.UseSerilogRequestLogging(options =>
+{
+    options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
+    {
+        diagnosticContext.Set("CorrelationId", httpContext.TraceIdentifier);
+        diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+        diagnosticContext.Set("RequestScheme", httpContext.Request.Scheme);
+    };
+    // Health probes are noisy at Information and carry no diagnostic value in the request log.
+    options.GetLevel = (httpContext, _, exception) =>
+        exception is not null
+            ? LogEventLevel.Error
+            : httpContext.Request.Path.StartsWithSegments("/health")
+                ? LogEventLevel.Verbose
+                : LogEventLevel.Information;
+});
 app.UseVeloraLocalization();
 app.UseCors("spa");
 
@@ -76,12 +95,18 @@ if (app.Environment.IsDevelopment())
 app.MapGet("/", () => Results.Ok(new { service = "velora-api", status = "ok" }))
     .ExcludeFromDescription();
 
+// Liveness: process is up, no dependencies (safe for container restarts).
 app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
     Predicate = _ => false
 });
 
-app.MapHealthChecks("/health/ready");
+// Readiness: database + outbox backlog (tagged "ready"), rendered as JSON.
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready"),
+    ResponseWriter = HealthResponseWriter.WriteAsync
+});
 
 app.MapCatalogEndpoints();
 app.MapIdentityEndpoints();

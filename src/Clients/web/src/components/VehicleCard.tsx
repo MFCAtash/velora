@@ -1,30 +1,29 @@
 import { useState } from 'react';
 import type { VehicleCard as Vehicle } from '../api/catalog';
+import { useI18n } from '../i18n/useI18n';
+import type { MessageKey } from '../i18n/messages';
 
-const availabilityLabels: Record<string, string> = {
-  InStock: 'موجود در انبار',
-  Available: 'قابل سفارش',
-  Reserved: 'رزرو شده',
-  OutOfStock: 'ناموجود',
-  OnRequest: 'بر اساس درخواست',
-  Discontinued: 'توقف تولید'
+const availabilityKeys: Record<string, MessageKey> = {
+  InStock: 'vehicle.availability.InStock',
+  Available: 'vehicle.availability.Available',
+  Reserved: 'vehicle.availability.Reserved',
+  OutOfStock: 'vehicle.availability.OutOfStock',
+  OnRequest: 'vehicle.availability.OnRequest',
+  Discontinued: 'vehicle.availability.Discontinued'
 };
 
-const numberFormatter = new Intl.NumberFormat('fa-IR');
-
-function formatPrice(price: Vehicle['price']): string {
-  if (price.amount == null) {
-    return 'قیمت با تماس';
-  }
-
-  return `${numberFormatter.format(price.amount)} ${price.currency}`;
-}
-
 export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+  const { t, formatNumber } = useI18n();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = vehicle.image !== null && !imageFailed;
   const trimName = vehicle.trimName?.trim();
   const showTrim = Boolean(trimName) && trimName?.toLowerCase() !== vehicle.modelName.toLowerCase();
+  const availabilityKey = availabilityKeys[vehicle.availability];
+
+  const price =
+    vehicle.price.amount == null
+      ? t('vehicle.priceOnRequest')
+      : `${formatNumber(vehicle.price.amount)} ${vehicle.price.currency}`;
 
   return (
     <article className="vehicle-card">
@@ -45,7 +44,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
           </div>
         )}
         <span className="availability-pill">
-          {availabilityLabels[vehicle.availability] ?? vehicle.availability}
+          {availabilityKey ? t(availabilityKey) : vehicle.availability}
         </span>
       </div>
 
@@ -60,23 +59,27 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
 
         <dl className="vehicle-specs">
           <div>
-            <dt>قدرت</dt>
-            <dd>{vehicle.powerHp ? `${numberFormatter.format(vehicle.powerHp)} اسب بخار` : '—'}</dd>
+            <dt>{t('vehicle.spec.power')}</dt>
+            <dd>
+              {vehicle.powerHp
+                ? `${formatNumber(vehicle.powerHp)} ${t('vehicle.powerUnit')}`
+                : '—'}
+            </dd>
           </div>
           <div>
-            <dt>سوخت</dt>
+            <dt>{t('vehicle.spec.fuel')}</dt>
             <dd>{vehicle.fuelType}</dd>
           </div>
           <div>
-            <dt>دیفرانسیل</dt>
+            <dt>{t('vehicle.spec.drivetrain')}</dt>
             <dd>{vehicle.drivetrain}</dd>
           </div>
         </dl>
 
         <div className="vehicle-footer">
-          <p className="vehicle-price">{formatPrice(vehicle.price)}</p>
+          <p className="vehicle-price">{price}</p>
           <a className="button" href={`/vehicles/${vehicle.seo.slug}`}>
-            مشاهده
+            {t('vehicle.view')}
           </a>
         </div>
       </div>

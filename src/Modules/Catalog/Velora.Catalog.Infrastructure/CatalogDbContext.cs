@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
 using Velora.BuildingBlocks.Infrastructure;
+using Velora.BuildingBlocks.Infrastructure.Inbox;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Catalog.Domain.Brands;
 
 namespace Velora.Catalog.Infrastructure;
 
 public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
-    : DbContext(options), IOutboxDbContext
+    : DbContext(options), IOutboxDbContext, IInboxDbContext
 {
     public DbSet<Brand> Brands => Set<Brand>();
 
@@ -14,9 +15,12 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
+    public DbSet<InboxEntry> InboxEntries => Set<InboxEntry>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("catalog");
+        modelBuilder.ApplySharedInfrastructure();
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(CatalogDbContext).Assembly);
         base.OnModelCreating(modelBuilder);
     }

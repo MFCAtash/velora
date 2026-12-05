@@ -10,8 +10,16 @@
     "link-check": "node tools/link-check/check.mjs .",
     "web:dev": "pnpm --dir src/Clients/web run dev",
     "web:build": "pnpm --dir src/Clients/web run build",
-    "web:lint": "pnpm --dir src/Clients/web run lint"
+    "web:lint": "pnpm --dir src/Clients/web run lint",
+    "lint:i18n": "node tools/lint/no-hardcoded-text.mjs",
+    "web:size": "node tools/perf/size-budget.mjs",
+    "web:lighthouse": "lhci autorun --config tools/perf/lighthouse/lighthouserc.json",
+    "perf:smoke": "k6 run tools/perf/k6/smoke.js",
+    "db:backup": "node tools/db/backup.mjs",
+    "db:restore": "node tools/db/restore.mjs",
+    "db:verify": "node tools/db/verify.mjs",
+    "openapi:export": "node tools/openapi/export.mjs",
+    "openapi:check": "node tools/openapi/export.mjs --check"
   },
   "packageManager": "pnpm@9.12.0"
 }
-

@@ -2,47 +2,41 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Domain;
 
 namespace Velora.BuildingBlocks.Infrastructure;
 
 /// <summary>
 /// Periodically runs <see cref="OutboxProcessor"/> over a per-scope <see cref="IOutboxRelaySource"/>.
-/// Registered only when an <see cref="IOutboxRelaySource"/> (e.g. EF Core SKIP LOCKED, ADR-017)
-/// is provided. Safe under multiple workers because claiming is atomic. (Production jobs may use
-/// Hangfire instead; this is the dependency-free relay.)
+/// Safe under multiple workers because claiming is atomic (lease + <c>SKIP LOCKED</c>).
 /// </summary>
+/// <remarks>
+/// Each pass drains up to <see cref="MaxBatchesPerPass"/> batches so bursts are handled faster than
+/// one batch per poll. Failures (usually a database outage during startup) back off exponentially
+/// up to one minute instead of flooding the log.
+/// </remarks>
 public sealed class OutboxRelayHostedService(
     IServiceScopeFactory scopeFactory,
     ILogger<OutboxRelayHostedService> logger,
-    OutboxProcessorOptions options,
-    TimeSpan? interval = null) : BackgroundService
+    OutboxProcessorOptions options) : BackgroundService
 {
-    private readonly TimeSpan _interval = interval ?? TimeSpan.FromSeconds(5);
+    private const int MaxBatchesPerPass = 10;
+    private static readonly TimeSpan MaxErrorBackoff = TimeSpan.FromMinutes(1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        while (!stoppingToken.IsCancellationRequested)
+        using var timer = new PeriodicTimer(options.PollInterval);
+        var errorBackoff = TimeSpan.Zero;
+
+        do
         {
             try
             {
-                using var scope = scopeFactory.CreateScope();
-                var source = scope.ServiceProvider.GetService<IOutboxRelaySource>();
-                if (source is not null)
+                var claimed = await DrainAsync(stoppingToken).ConfigureAwait(false);
+                errorBackoff = TimeSpan.Zero;
+                if (claimed == 0)
                 {
-                    var processor = new OutboxProcessor(
-                        source,
-                        scope.ServiceProvider.GetRequiredService<IOutboxDispatcher>(),
-                        scope.ServiceProvider.GetRequiredService<Domain.IClock>(),
-                        scope.ServiceProvider.GetRequiredService<ILogger<OutboxProcessor>>(),
-                        options);
-
-                    var result = await processor.ProcessBatchAsync(stoppingToken).ConfigureAwait(false);
-                    if (result.Claimed > 0)
-                    {
-                        logger.LogInformation(
-                            "Outbox relay: claimed={Claimed} processed={Processed} failed={Failed} deadLetter={DeadLettered}",
-                            result.Claimed, result.Processed, result.Failed, result.DeadLettered);
-                    }
+                    continue;
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -51,17 +45,72 @@ public sealed class OutboxRelayHostedService(
             }
             catch (Exception ex)
             {
-                logger.LogError(ex, "Outbox relay iteration failed.");
+                errorBackoff = errorBackoff == TimeSpan.Zero
+                    ? options.PollInterval
+                    : TimeSpan.FromTicks(Math.Min(errorBackoff.Ticks * 2, MaxErrorBackoff.Ticks));
+                logger.LogError(ex, "Outbox relay pass failed; retrying in {DelaySeconds}s.", errorBackoff.TotalSeconds);
+
+                try
+                {
+                    await Task.Delay(errorBackoff, stoppingToken).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
+                }
+            }
+        }
+        while (await WaitForNextTickAsync(timer, stoppingToken).ConfigureAwait(false));
+    }
+
+    private async Task<int> DrainAsync(CancellationToken cancellationToken)
+    {
+        var totalClaimed = 0;
+
+        for (var batch = 0; batch < MaxBatchesPerPass; batch++)
+        {
+            using var scope = scopeFactory.CreateScope();
+            var source = scope.ServiceProvider.GetService<IOutboxRelaySource>();
+            if (source is null)
+            {
+                return totalClaimed;
             }
 
-            try
+            var processor = new OutboxProcessor(
+                source,
+                scope.ServiceProvider.GetRequiredService<IOutboxDispatcher>(),
+                scope.ServiceProvider.GetRequiredService<IClock>(),
+                scope.ServiceProvider.GetRequiredService<ILogger<OutboxProcessor>>(),
+                options);
+
+            var result = await processor.ProcessBatchAsync(cancellationToken).ConfigureAwait(false);
+            totalClaimed += result.Claimed;
+
+            if (result.Claimed > 0)
             {
-                await Task.Delay(_interval, stoppingToken).ConfigureAwait(false);
+                logger.LogInformation(
+                    "Outbox relay: claimed={Claimed} processed={Processed} failed={Failed} deadLetter={DeadLettered}",
+                    result.Claimed, result.Processed, result.Failed, result.DeadLettered);
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+
+            if (result.Claimed < options.BatchSize)
             {
                 break;
             }
+        }
+
+        return totalClaimed;
+    }
+
+    private static async Task<bool> WaitForNextTickAsync(PeriodicTimer timer, CancellationToken stoppingToken)
+    {
+        try
+        {
+            return await timer.WaitForNextTickAsync(stoppingToken).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+        {
+            return false;
         }
     }
 }

@@ -14,6 +14,16 @@ public interface IOutbox
         Guid? correlationId = null,
         Guid? causationId = null,
         CancellationToken cancellationToken = default);
+
+    /// <summary>Serializes <paramref name="payload"/> as JSON and enqueues it in the current transaction.</summary>
+    Task EnqueueAsync<T>(
+        string module,
+        string type,
+        T payload,
+        Guid? correlationId = null,
+        Guid? causationId = null,
+        CancellationToken cancellationToken = default)
+        where T : notnull;
 }
 
 public interface ICurrentUser

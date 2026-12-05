@@ -19,10 +19,11 @@ public static class DependencyInjection
         string? connectionString = null)
     {
         services.AddCatalogApplication();
-        services.AddCatalogInfrastructure(() =>
-            connectionString
-            ?? configuration.GetConnectionString("Catalog")
-            ?? throw new InvalidOperationException("ConnectionStrings:Catalog is not configured."));
+        services.AddCatalogInfrastructure(
+            () => connectionString
+                ?? configuration.GetConnectionString("Catalog")
+                ?? throw new InvalidOperationException("ConnectionStrings:Catalog is not configured."),
+            configuration);
         return services;
     }
 

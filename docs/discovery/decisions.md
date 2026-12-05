@@ -57,3 +57,20 @@ ADR-001✅ ADR-002✅ **ADR-003⛔** ADR-004✅ **ADR-005⛔** ADR-006✅ **ADR-
 | §۴۱/۴۰ | اسناد | **همه + link-check** (SLO/monthly انتخاب نشد؛ موجود) |
 
 **بخش انتخابی این نوبت:** **بستن G0 + ADR-008/009/007 + PoCها** (بدون Docker/اینترنت + حقوقی/پرداخت نهایی + داده‌ی واقعی نهایی + موارد خارجی G1..G5 باقی‌مانده).
+
+---
+
+## G1 — تصمیم‌های پیاده‌سازی (۲۰۲۶-۱۲-۰۵)
+
+| موضوع | تصمیم | مرجع |
+|---|---|---|
+| Outbox | جدول مشترک `infra.outbox_messages`، claim اتمیک `SKIP LOCKED` + lease، dead-letter | ADR-017 |
+| Inbox | `infra.inbox_messages` یکتا برای `(consumer, message_id)`؛ `ON CONFLICT DO NOTHING` | ADR-017 |
+| Relay | `OutboxRelayHostedService` با `Outbox:Enabled` (قابل جدا شدن به worker اختصاصی) | runbook |
+| Config | `StartupConfigurationGuard` در production، aggregate errors، قبل از ساخت Host | secrets-management.md |
+| Health | `/health/live` بدون dependency؛ `/health/ready` با tag `ready` (DB + outbox) | observability.md |
+| Telemetry | OTel 1.21 + OTLP؛ در Development خاموش؛ exporter واقعی در G4 | observability.md |
+| DB locale | `C.UTF-8` + extensions + schemaها؛ init fail-fast اگر locale نادرست باشد | search-poc-report.md |
+| Backup | logical `pg_dump` + sha256 + manifest؛ PITR در فاز hosting | runbooks/database-restore.md |
+| Front i18n | دیکشنری واحد `fa`/`en`، `lang`/`dir` runtime، lint ضد متن hardcoded | `tools/lint/no-hardcoded-text.mjs` |
+| وضعیت | G1 runtime (compose/CI/OTLP/IaC) تأیید نشده و در g1-readiness صادقانه علامت‌گذاری شده | docs/dod/g1-readiness.md |

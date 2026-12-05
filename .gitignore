@@ -39,6 +39,7 @@ logs/
 *.db-wal
 pgdata/
 redisdata/
+backups/
 
 ## OS noise
 .DS_Store

@@ -1,4 +1,5 @@
 import type { Brand } from '../api/catalog';
+import { useI18n } from '../i18n/useI18n';
 
 interface FilterBarProps {
   brands: Brand[];
@@ -15,16 +16,18 @@ export function FilterBar({
   onBrandChange,
   onSearchChange
 }: FilterBarProps) {
+  const { t } = useI18n();
+
   return (
     <div className="filter-bar">
-      <div className="brand-chips" role="group" aria-label="فیلتر برند">
+      <div className="brand-chips" role="group" aria-label={t('filter.brandGroup.aria')}>
         <button
           type="button"
           className={activeBrand === '' ? 'chip is-active' : 'chip'}
           aria-pressed={activeBrand === ''}
           onClick={() => onBrandChange('')}
         >
-          همه
+          {t('filter.all')}
         </button>
         {brands.map((brand) => (
           <button
@@ -40,7 +43,7 @@ export function FilterBar({
       </div>
 
       <label className="search-field">
-        <span className="visually-hidden">جستجوی خودرو</span>
+        <span className="visually-hidden">{t('filter.search.label')}</span>
         <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
           <path
             d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25 1.42-1.42-4.25-4.24A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"
@@ -50,7 +53,7 @@ export function FilterBar({
         <input
           type="search"
           value={search}
-          placeholder="جستجوی برند، مدل یا سال…"
+          placeholder={t('filter.search.placeholder')}
           onChange={(event) => onSearchChange(event.target.value)}
         />
       </label>

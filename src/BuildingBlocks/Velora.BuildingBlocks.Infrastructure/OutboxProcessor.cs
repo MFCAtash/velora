@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
@@ -19,8 +20,12 @@ public sealed class OutboxProcessor(
 {
     public async Task<OutboxProcessResult> ProcessBatchAsync(CancellationToken cancellationToken = default)
     {
+        using var activity = VeloraDiagnostics.ActivitySource.StartActivity("outbox.process_batch");
+        var started = Stopwatch.GetTimestamp();
+
         var now = clock.UtcNow;
         var batch = await source.ClaimBatchAsync(options.BatchSize, now, cancellationToken).ConfigureAwait(false);
+        activity?.SetTag("outbox.claimed", batch.Count);
 
         var processed = 0;
         var failed = 0;
@@ -35,6 +40,7 @@ public sealed class OutboxProcessor(
                 await dispatcher.DispatchAsync(message, cancellationToken).ConfigureAwait(false);
                 await source.MarkProcessedAsync(message.Id, clock.UtcNow, cancellationToken).ConfigureAwait(false);
                 processed++;
+                VeloraDiagnostics.OutboxProcessed.Add(1, new KeyValuePair<string, object?>("module", message.Module));
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -61,12 +67,18 @@ public sealed class OutboxProcessor(
                     cancellationToken).ConfigureAwait(false);
 
                 failed++;
+                VeloraDiagnostics.OutboxFailed.Add(1, new KeyValuePair<string, object?>("module", message.Module));
                 if (deadLetter)
                 {
                     deadLettered++;
+                    VeloraDiagnostics.OutboxDeadLettered.Add(1, new KeyValuePair<string, object?>("module", message.Module));
                 }
             }
         }
+
+        VeloraDiagnostics.OutboxBatchDuration.Record(Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+        activity?.SetTag("outbox.processed", processed);
+        activity?.SetTag("outbox.failed", failed);
 
         return new OutboxProcessResult(batch.Count, processed, failed, deadLettered);
     }
