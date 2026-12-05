@@ -10,6 +10,7 @@ services:
       POSTGRES_USER: velora
       POSTGRES_PASSWORD: velora_dev
       # UTF-8 + non-C CTYPE so pg_trgm trigram matching works for Persian (see docs/poc).
+      # Verify the exact locale name against your image; Persian_Iran.UTF8 was verified on Windows PG19.
       POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
     ports:
       - "5432:5432"

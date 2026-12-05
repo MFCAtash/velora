@@ -26,11 +26,15 @@
 
 - روی دیتابیس با `LC_CTYPE=C`، **FTS فارسی کار می‌کند** اما **`pg_trgm` برای متن فارسی
   معیار `similarity` را ۰ برمی‌گرداند** (حتی برای رشته‌ی یکسان!). Q4 و typo شکست می‌خورد.
-- با ساخت DB با `LC_CTYPE='Persian_Iran.UTF8'` (یا `C.UTF-8` روی توزیع‌هایی که دارند):
+- با ساخت DB با `LC_CTYPE='Persian_Iran.UTF8'` (UTF-8 غیر-C):
   - `similarity('بی ام و','بی ام و') = 1`
   - `similarity('بی ام و','بیع ام و') = 0.7` (بالای آستانه‌ی پیش‌فرض ۰.۳)
+  - **توجه:** روی PostgreSQL 19 ویندوز، `C.UTF-8` به‌عنوان نام locale پذیرفته نشد؛
+    `Persian_Iran.UTF8` تأیید شد. `C.UTF-8` معمولاً روی `postgres:*-alpine` موجود است اما
+    باید در CI/استقرار تأیید شود؛ مهم است CTYPE غیر-C باشد، نام دقیق locale کم‌اهمیت‌تر است.
 - **اقدام لازم:** در Compose/Docker، `POSTGRES_INITDB_ARGS` + locale UTF-8 تنظیم شود؛
-  `CREATE DATABASE ... LC_CTYPE 'C.UTF-8'`. این نکته باید در استقرار تست شود.
+  `CREATE DATABASE ... LC_CTYPE 'Persian_Iran.UTF8'` (یا `C.UTF-8` اگر image داشته باشد).
+  این نکته باید در CI/استقرار تست شود؛ روی این محیط ویندوز `C.UTF-8` پذیرفته نشد.
 
 ## چه چیزی هنوز تأیید نشده (صادقانه)
 
@@ -55,7 +59,7 @@ ADR-005 باقی می‌ماند `Proposed` تا تکمیل این تست‌ها
 
 ```powershell
 # DB (بدون Docker در این محیط؛ با compose: docker compose up -d db)
-# createdb pocdb --lc-ctype=C.UTF-8
+# createdb pocdb --lc-ctype=Persian_Iran.UTF8 --lc-collate=Persian_Iran.UTF8   # یا C.UTF-8 اگر پشتیبانی شود
 node ... # یا psql:
 # psql -f poc/search/velora_normalize.sql
 # psql -f poc/search/seed-search.sql
