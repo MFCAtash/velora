@@ -2642,15 +2642,15 @@
         "slug": "palisade"
       },
       "model_year": 2026,
-      "body_type": "SUV",
-      "fuel_type": "Petrol / Hybrid",
+      "body_type": "Family mid-size 3-row SUV",
+      "fuel_type": "Petrol or Hybrid",
       "transmission": "8-speed automatic",
-      "drivetrain": "FWD/AWD",
+      "drivetrain": "FWD or HTRAC AWD",
       "engine": {
-        "description": "3.5L V6 / 2.5L turbo-4 + electric"
+        "description": "Petrol: 3.5L V6 ~287 hp | Hybrid: 2.5L turbo-4 + electric ~329 combined"
       },
       "performance": {
-        "power_hp": 329,
+        "power_hp": null,
         "power_kw": null,
         "torque_nm": null,
         "acceleration_0_100_s": null,
@@ -2677,8 +2677,34 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "Petrol V6 3.5 + ~287hp",
+        "Hybrid 2.5L turbo-4 + electric ~329",
+        "8-speed automatic",
+        "FWD or HTRAC AWD",
+        "3-row",
+        "12.3\" display",
+        "Navigation",
+        "Apple CarPlay",
+        "Android Auto",
+        "Heated + ventilated (equipped)",
+        "Multi-zone climate",
+        "Electric trunk",
+        "Rear + 360 camera",
+        "Panoramic (selected)",
+        "SmartSense",
+        "Collision prevention",
+        "Blind-Spot",
+        "Lane Keeping/Following",
+        "Smart Cruise Control",
+        "Rear traffic warning"
+      ],
+      "options": [
+        "Hybrid",
+        "AWD",
+        "8-seat",
+        "Panoramic roof"
+      ],
       "packages": [],
       "media": [],
       "market": {

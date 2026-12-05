@@ -1,0 +1,166 @@
+{
+  "vehicle_id": "hyundai-palisade-2026",
+  "brand": "Hyundai",
+  "model": "Palisade",
+  "class": "Family mid-size 3-row SUV",
+  "model_year": "2026",
+  "doors": 5,
+  "seats": [
+    7,
+    8
+  ],
+  "variants": [
+    "Petrol",
+    "Hybrid"
+  ],
+  "petrol": {
+    "engine": "3.5L V6",
+    "power_hp_approx": 287,
+    "transmission": "8-speed automatic",
+    "FWD_or_AWD": "HTRAC",
+    "mpg_fwd": [
+      19,
+      25,
+      21
+    ],
+    "mpg_awd": [
+      18,
+      24,
+      20
+    ]
+  },
+  "hybrid": {
+    "engine": "2.5L turbo-4 + electric",
+    "combined_hp_approx": 329,
+    "FWD_or_AWD": true,
+    "mpg_combined_some_fwd_approx": 34
+  },
+  "dimensions_mm": {
+    "length": 5060,
+    "width": 1980,
+    "wheelbase": 2970,
+    "height_trim_dependent": true
+  },
+  "source": "User-supplied full spec; not verified",
+  "verification_status": "Unverified",
+  "reference_price": {
+    "currency": "USD",
+    "petrol_base_approx": 39435,
+    "petrol_equipped_approx": 54560,
+    "hybrid_base_approx": 44160,
+    "hybrid_equipped_approx": 56780,
+    "type": "reference",
+    "verified": false,
+    "before_tax_and_delivery": true
+  },
+  "raw": {
+    "vehicle_id": "hyundai-palisade-2026",
+    "brand": {
+      "name": "Hyundai",
+      "slug": "hyundai"
+    },
+    "model": {
+      "name": "Palisade",
+      "slug": "palisade"
+    },
+    "generation": {
+      "name": "Palisade",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Palisade",
+      "slug": "palisade"
+    },
+    "model_year": 2026,
+    "body_type": "Family mid-size 3-row SUV",
+    "fuel_type": "Petrol or Hybrid",
+    "transmission": "8-speed automatic",
+    "drivetrain": "FWD or HTRAC AWD",
+    "engine": {
+      "description": "Petrol: 3.5L V6 ~287 hp | Hybrid: 2.5L turbo-4 + electric ~329 combined"
+    },
+    "performance": {
+      "power_hp": null,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": null,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 5060,
+      "width_mm": 1980,
+      "height_mm": null,
+      "wheelbase_mm": 2970,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 8,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [
+      "Petrol V6 3.5 + ~287hp",
+      "Hybrid 2.5L turbo-4 + electric ~329",
+      "8-speed automatic",
+      "FWD or HTRAC AWD",
+      "3-row",
+      "12.3\" display",
+      "Navigation",
+      "Apple CarPlay",
+      "Android Auto",
+      "Heated + ventilated (equipped)",
+      "Multi-zone climate",
+      "Electric trunk",
+      "Rear + 360 camera",
+      "Panoramic (selected)",
+      "SmartSense",
+      "Collision prevention",
+      "Blind-Spot",
+      "Lane Keeping/Following",
+      "Smart Cruise Control",
+      "Rear traffic warning"
+    ],
+    "options": [
+      "Hybrid",
+      "AWD",
+      "8-seat",
+      "Panoramic roof"
+    ],
+    "packages": [],
+    "media": [],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 56780,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); Petrol $39,435-$54,560 / Hybrid $44,160-$56,780 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "OnRequest",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | Petrol $39,435-$54,560 / Hybrid $44,160-$56,780 reference"
+    }
+  }
+}

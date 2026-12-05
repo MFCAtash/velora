@@ -1193,8 +1193,58 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); Petrol $39,435-$54,560 / Hybrid $44,160-$56,780 reference",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۱۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۱۷.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۵۸.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۵۸.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۱۳.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۱۳.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۲۵.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۲۵.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۳۸.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۳۸.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۵۹.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۵۹.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۱۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۱۷.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
