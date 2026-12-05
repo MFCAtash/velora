@@ -55,45 +55,129 @@
   ],
   "bodyTypes": [
     {
-      "value": "SUV",
-      "count": 12
+      "value": "Performance Sports Sedan",
+      "count": 2
+    },
+    {
+      "value": "Ultra-luxury SUV",
+      "count": 2
     },
     {
       "value": "Sedan",
-      "count": 8
+      "count": 2
+    },
+    {
+      "value": "SUV",
+      "count": 2
+    },
+    {
+      "value": "Performance Luxury Sedan",
+      "count": 1
+    },
+    {
+      "value": "High-performance Coupe",
+      "count": 1
+    },
+    {
+      "value": "Performance Luxury SUV",
+      "count": 1
+    },
+    {
+      "value": "Ultra-Performance Plug-in Hybrid SUV",
+      "count": 1
+    },
+    {
+      "value": "Full-size Luxury SUV",
+      "count": 1
+    },
+    {
+      "value": "Luxury Performance Off-road SUV",
+      "count": 1
+    },
+    {
+      "value": "High-performance Luxury Coupe",
+      "count": 1
+    },
+    {
+      "value": "Full-size Luxury Sedan",
+      "count": 1
+    },
+    {
+      "value": "Ultra-luxury Electric Coupe",
+      "count": 1
+    },
+    {
+      "value": "Ultra-luxury Sedan",
+      "count": 1
+    },
+    {
+      "value": "Electric SUV",
+      "count": 1
+    },
+    {
+      "value": "Track-focused sports car",
+      "count": 1
+    },
+    {
+      "value": "Performance sports car",
+      "count": 1
+    },
+    {
+      "value": "Luxury Performance Coupe SUV",
+      "count": 1
+    },
+    {
+      "value": "Luxury supersport convertible",
+      "count": 1
+    },
+    {
+      "value": "Luxury grand touring coupe",
+      "count": 1
+    },
+    {
+      "value": "Luxury performance SUV",
+      "count": 1
     },
     {
       "value": "Coupe",
-      "count": 7
-    },
-    {
-      "value": "Convertible",
       "count": 1
     },
     {
-      "value": "Crossover",
+      "value": "Performance electric crossover",
       "count": 1
     },
     {
-      "value": "Shooting Brake",
+      "value": "Family mid-size 3-row SUV",
+      "count": 1
+    },
+    {
+      "value": "Performance electric sedan",
+      "count": 1
+    },
+    {
+      "value": "Performance electric shooting brake",
       "count": 1
     }
   ],
   "fuelTypes": [
     {
-      "value": "Petrol",
-      "count": 16
+      "value": "Petrol Premium",
+      "count": 11
     },
     {
       "value": "Electric",
       "count": 9
     },
     {
+      "value": "Petrol",
+      "count": 5
+    },
+    {
       "value": "Plug-in Hybrid",
       "count": 3
     },
     {
-      "value": "Petrol / Hybrid",
+      "value": "Petrol or Hybrid",
       "count": 1
     },
     {
