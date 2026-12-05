@@ -1189,13 +1189,13 @@
         "slug": "cullinan"
       },
       "model_year": 2026,
-      "body_type": "SUV",
-      "fuel_type": "Petrol",
+      "body_type": "Ultra-luxury SUV",
+      "fuel_type": "Petrol Premium",
       "transmission": "8-speed automatic",
       "drivetrain": "AWD",
       "engine": {
         "description": "6.75L V12 Twin-Turbo",
-        "displacement_cc": 6750
+        "displacement_cc": 6749
       },
       "performance": {
         "power_hp": 563,
@@ -1225,8 +1225,27 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "6.75L V12 Twin-Turbo",
+        "8-speed automatic",
+        "AWD",
+        "Handbuilt cabin",
+        "Custom natural leather",
+        "Wood + metal trim",
+        "Air suspension",
+        "Coach doors",
+        "Luxury rear seats",
+        "Folding tables",
+        "Premium audio",
+        "Digital display",
+        "Bespoke",
+        "360 camera",
+        "Driver assistance"
+      ],
+      "options": [
+        "Bespoke",
+        "Custom"
+      ],
       "packages": [],
       "media": [],
       "market": {
