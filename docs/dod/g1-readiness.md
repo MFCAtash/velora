@@ -40,6 +40,12 @@
 4. بکاپ/restore drill مستند و اجراشده.
 5. هیچ‌کدام از موارد ⛔ باقی نماند (یا با ADR صریح به فاز بعد منتقل شود).
 
+## به‌روزرسانی — ۲۰۲۶-۱۲-۰۵ (G1 پیشرفت‌های لحظه‌ای)
+- **✅** پوشش unit تکمیل شد: `OutboxHealthCheck` (thresholds + dead-letter + empty backlog) با EF InMemory.
+- **✅** `docker/web.Dockerfile` (SPA + nginx) و compose service `web` (profile `app`) جایگزین `nginx` خام شد.
+- **✅** CI: job `docker` (compose config + nginx -t) و lint gates وب (`lint:i18n` + `lint:forbidden` + build).
+- **✅** `tools/lint/no-forbidden-patterns.mjs` (web-storage / eval / innerHTML).
+
 ## چه چیزی در این نوبت **تغییر نکرد**
 - Identity همچنان InMemory است (EF `identity` + cookie auth باقی است).
 - Catalog فقط Brands slice است؛ VehicleModel/Trim/Spec/Media/Import مربوط به مرحله ۴ است.
