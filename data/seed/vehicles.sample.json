@@ -1691,19 +1691,19 @@
       },
       "generation": {
         "name": "Juniper",
-        "year_from": 2026
+        "year_from": 2025
       },
       "trim": {
         "name": "Long Range / Performance",
         "slug": "long-range"
       },
       "model_year": 2026,
-      "body_type": "SUV",
+      "body_type": "Electric SUV",
       "fuel_type": "Electric",
       "transmission": "single-speed",
-      "drivetrain": "RWD/AWD",
+      "drivetrain": "RWD or AWD",
       "engine": {
-        "description": "Single/dual electric motors"
+        "description": "Single or dual motor"
       },
       "performance": {
         "power_hp": null,
@@ -1733,15 +1733,37 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "Single or dual motor",
+        "RWD or AWD",
+        "Single-speed",
+        "Li-ion",
+        "AC + DC + Supercharger (supported markets)",
+        "Central display",
+        "Rear display (equipped)",
+        "Electric seats",
+        "Glass roof",
+        "Software + OTA",
+        "Navigation",
+        "360 cameras",
+        "Driver assistance",
+        "Front + rear cargo",
+        "Automatic climate"
+      ],
+      "options": [
+        "Base",
+        "Premium",
+        "Performance",
+        "RWD",
+        "AWD"
+      ],
       "packages": [],
       "media": [],
       "market": {
         "country": "US",
         "display_currency": "USD",
         "settlement_currency": "USD",
-        "base_price": 57990,
+        "base_price": 39990,
         "final_price": null,
         "estimated_costs": [],
         "price_source": "VELOXIA reference document (not verified against official catalog; reference only); Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim",
@@ -1760,7 +1782,7 @@
         "verification_status": "Unverified",
         "verified_at": null,
         "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim"
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim | Juniper known project/generation name; NOT official separate trim."
       }
     }
   },

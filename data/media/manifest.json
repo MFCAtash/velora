@@ -797,12 +797,15 @@
       "bytes": 221922,
       "sha256": "1593f330df73c63d40ff2c669d32c109d2c379f2337eaa89fc4196524155a3c0",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "tesla-model-y-juniper-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Tesla Model Y Juniper; cannot view.",
+      "listingId": "lst_tesla-model-y-juniper-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۵۷.jpg",
@@ -810,12 +813,15 @@
       "bytes": 545999,
       "sha256": "17df61a4891012c4f27f3baac4afb50dadd0a69c155973d891eb978efaf851bc",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "tesla-model-y-juniper-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Tesla Model Y Juniper; cannot view.",
+      "listingId": "lst_tesla-model-y-juniper-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۱۵.jpg",
@@ -823,12 +829,15 @@
       "bytes": 222857,
       "sha256": "c29ee818f2cf5f08f5d71996d358f3ffa1e15bb6d2f3d5de5688e14a96814dd7",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "tesla-model-y-juniper-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Tesla Model Y Juniper; cannot view.",
+      "listingId": "lst_tesla-model-y-juniper-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۳۱.jpg",
@@ -836,12 +845,15 @@
       "bytes": 443657,
       "sha256": "ea6444b8de76c0d5d91fb1850a36dd7f9b8e059bd9a4476b437ee3b149617b16",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "tesla-model-y-juniper-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Tesla Model Y Juniper; cannot view.",
+      "listingId": "lst_tesla-model-y-juniper-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۴۹.jpg",
