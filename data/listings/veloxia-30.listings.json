@@ -1143,8 +1143,30 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $59,900 MSRP 2026; N Grin Boost ~641 hp",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۵۶.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۵۶.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۱۴.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۱۴.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۲۸.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۲۸.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"

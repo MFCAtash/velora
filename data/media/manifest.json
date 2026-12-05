@@ -1233,12 +1233,15 @@
       "bytes": 200925,
       "sha256": "29af49cea01ffc5a4aa00de90167ce4381127e177448b3c3c0895d100ceaee8e",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "hyundai-ioniq-5-n-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Hyundai IONIQ 5 N; cannot view.",
+      "listingId": "lst_hyundai-ioniq-5-n-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۱۴.jpg",
@@ -1246,12 +1249,15 @@
       "bytes": 202741,
       "sha256": "5be99f89c113a027f83cf5795d5be7a8fa50a0b938794b9cc30e8ee78cbd71af",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "hyundai-ioniq-5-n-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Hyundai IONIQ 5 N; cannot view.",
+      "listingId": "lst_hyundai-ioniq-5-n-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۲۸.jpg",
@@ -1259,12 +1265,15 @@
       "bytes": 330927,
       "sha256": "f0ca4ee89a8a9815bca99e71ebaadc74f49e37088aeb8d7f3049ac3d80de0c8c",
       "type": "image",
-      "source": "User-supplied originals (car shopping folder); provenance/license NOT verified",
-      "license": null,
-      "mappingStatus": "unmapped",
-      "carId": null,
+      "source": "user-supplied",
+      "license": "not-required",
+      "mappingStatus": "mapped",
+      "carId": "hyundai-ioniq-5-n-2026",
       "angle": null,
-      "note": "Model cannot view images; per-car mapping + quality review required before publishing."
+      "note": "User-asserted Hyundai IONIQ 5 N; cannot view.",
+      "listingId": "lst_hyundai-ioniq-5-n-2026",
+      "mappedBy": "user",
+      "verified": false
     },
     {
       "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۱۷.jpg",

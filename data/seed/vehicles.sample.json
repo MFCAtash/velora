@@ -2529,17 +2529,17 @@
         "slug": "n"
       },
       "model_year": 2026,
-      "body_type": "Crossover",
+      "body_type": "Performance electric crossover",
       "fuel_type": "Electric",
       "transmission": "single-speed",
-      "drivetrain": "AWD",
+      "drivetrain": "HTRAC AWD",
       "engine": {
-        "description": "Dual permanent-magnet synchronous"
+        "description": "Dual permanent-magnet synchronous motors"
       },
       "performance": {
-        "power_hp": 641,
+        "power_hp": 601,
         "power_kw": null,
-        "torque_nm": 770,
+        "torque_nm": 740,
         "acceleration_0_100_s": 3.25,
         "top_speed_kph": null
       },
@@ -2559,12 +2559,38 @@
         "consumption_l_100km": null,
         "consumption_kwh_100km": null,
         "co2_g_km": null,
-        "battery_kwh": 221,
+        "battery_kwh": 84,
         "range_km": null,
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
+      "features": [
+        "Dual permanent-magnet synchronous",
+        "HTRAC AWD",
+        "601 hp + N Grin Boost ~641",
+        "740 + ~770 Nm",
+        "Single-speed",
+        "84 kWh",
+        "800V",
+        "AC ~10.9kW",
+        "DC high-power",
+        "10-80 ~18min ideal",
+        "N Grin Boost",
+        "N e-Shift",
+        "N Active Sound+",
+        "Battery thermal",
+        "Performance brakes",
+        "N stability",
+        "Track mode",
+        "Digital + central",
+        "N seats",
+        "Navigation",
+        "Apple CarPlay",
+        "Android Auto",
+        "Hyundai SmartSense",
+        "Climate",
+        "Camera + parking sensors"
+      ],
       "options": [],
       "packages": [],
       "media": [],
@@ -2591,7 +2617,7 @@
         "verification_status": "Unverified",
         "verified_at": null,
         "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $59,900 MSRP 2026; N Grin Boost ~641 hp"
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $59,900 MSRP 2026; N Grin Boost ~641 hp | EPA ~221 mi (not km); charging 10-80 ~18min ideal; N Grin Boost ~641"
       }
     }
   },
