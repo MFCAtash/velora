@@ -20,8 +20,58 @@
       "source": "VELOXIA reference document (not verified against official catalog; reference only); 2025 $119,500 / 2026 $123,300 reference",
       "updated_at": null
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۰۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۰۰.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۴۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۴۱.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg",
+        "angle": null,
+        "source": "user-supplied",
+        "verified": false
+      }
+    ],
+    "image_mapping_status": "mapped",
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
