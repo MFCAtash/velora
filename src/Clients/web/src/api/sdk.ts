@@ -1,0 +1,308 @@
+/**
+ * VELORA typed API SDK.
+ *
+ * Hand-aligned to the backend OpenAPI contract in `docs/api/openapi.json`
+ * (regenerate with `pnpm openapi:export`; verify drift with `pnpm openapi:check`).
+ * Catalog owns no price/listing/VIN (ADR-006); price shown is reference-only;
+ * Commerce listings are Draft until every readiness gate passes.
+ *
+ * There is no code generator wired in the repo; this module mirrors the generated
+ * schema names exactly so it can be swapped for `openapi-typescript` output later
+ * without changing call sites. Unknown JSON is typed `unknown`, never `any`.
+ */
+
+export type JsonElement = unknown;
+
+export interface ProblemDetails {
+  type?: string;
+  title?: string;
+  status?: number;
+  detail?: string;
+  instance?: string;
+  [key: string]: unknown;
+}
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number,
+    readonly problem: ProblemDetails,
+  ) {
+    super(problem.detail ?? problem.title ?? `Request failed with status ${status}`);
+    this.name = 'ApiError';
+  }
+}
+
+/** `BrandStatus` serialized as an integer (Draft=0, Published=1, Archived=2). */
+export const BrandStatus = { Draft: 0, Published: 1, Archived: 2 } as const;
+export type BrandStatus = (typeof BrandStatus)[keyof typeof BrandStatus] | number;
+
+export interface BrandDto {
+  id: string;
+  name: string;
+  slug: string;
+  logoUrl: string | null;
+  status: BrandStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface Paged<T> {
+  items: T[];
+  page: number;
+  pageSize: number;
+  totalCount: number;
+  totalPages?: number;
+  hasPrevious?: boolean;
+  hasNext?: boolean;
+}
+
+export type PagedResultOfBrandDto = Paged<BrandDto>;
+
+export interface ReferencePriceDto {
+  amount: number | string | null;
+  currency: string;
+  referenceOnly: boolean;
+  verified: boolean;
+  source: string;
+}
+
+export interface VehicleImageDto {
+  src: string;
+  alt: string;
+  verified: boolean;
+}
+
+export interface SeoDto {
+  title: string;
+  description: string;
+  slug: string;
+}
+
+export interface VehicleCardDto {
+  id: string;
+  brandSlug: string;
+  brandName: string;
+  modelSlug: string;
+  modelName: string;
+  generation: string | null;
+  trimName: string | null;
+  modelYear: number;
+  bodyType: string;
+  fuelType: string;
+  transmission: string;
+  drivetrain: string;
+  powerHp: number | null;
+  price: ReferencePriceDto;
+  availability: string;
+  location: string | null;
+  image: VehicleImageDto | null;
+  seo: SeoDto;
+  verificationStatus: string;
+  isConcept: boolean;
+}
+
+export interface VehicleDetailDto {
+  card: VehicleCardDto;
+  specs: JsonElement;
+  provenance: JsonElement;
+  media: VehicleImageDto[];
+}
+
+export type PagedResultOfVehicleCardDto = Paged<VehicleCardDto>;
+
+export interface ActivationDto {
+  canActivate: boolean;
+  reasons: string[];
+}
+
+export type ListingStatus = 'Draft' | 'Active' | 'Paused' | 'Archived' | string;
+export type ListingType = 'Sale' | 'Concept' | string;
+
+export interface ListingImageDto {
+  file: string;
+  originalName: string;
+  angle: string;
+  source: string;
+  license: string;
+  verified: boolean;
+  verifiedBy: string | null;
+}
+
+export interface ListingPriceDto {
+  amount: number | string | null;
+  basePrice: number | string | null;
+  marketPrice: number | string | null;
+  estimatedLandedPrice: number | string | null;
+  finalPriceUsd: number | string | null;
+  currency: string;
+  verified: boolean;
+  verifiedBy: string | null;
+  verifiedAt: string | null;
+  source: string | null;
+  updatedAt: string | null;
+  isEstimated: boolean;
+  sellable: boolean;
+  destinationCountry: string | null;
+  fxRate: number | string | null;
+  fxFrom: string | null;
+  fxTo: string | null;
+  fxDate: string | null;
+  costs: JsonElement;
+  variants: JsonElement;
+}
+
+export interface ListingDto {
+  id: string;
+  reference: string;
+  vehicleId: string;
+  type: ListingType;
+  status: ListingStatus;
+  concept: boolean;
+  sellable: boolean;
+  currency: string;
+  markets: string[];
+  price: ListingPriceDto | null;
+  images: ListingImageDto[];
+  legalApproved: boolean;
+  legalApprovedBy: string | null;
+  legalApprovedAt: string | null;
+  activation: ActivationDto;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PagedResultOfListingDto = Paged<ListingDto>;
+
+export interface ApiClientOptions {
+  baseUrl?: string;
+  fetchFn?: typeof fetch;
+}
+
+const CSRF_HEADER = 'X-CSRF-TOKEN';
+
+function joinUrl(base: string, path: string): string {
+  if (!base) return path;
+  return base.replace(/\/$/, '') + path;
+}
+
+export function createApiClient(options: ApiClientOptions = {}) {
+  const baseUrl = options.baseUrl ?? '';
+  const fetchFn = options.fetchFn ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
+
+  async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const headers = new Headers(init.headers);
+    headers.set('Accept', 'application/json');
+    const response = await fetchFn(joinUrl(baseUrl, path), {
+      credentials: 'same-origin',
+      ...init,
+      headers,
+    });
+
+    if (!response.ok) {
+      let problem: ProblemDetails = { status: response.status };
+      try {
+        const body = (await response.json()) as ProblemDetails;
+        if (body && typeof body === 'object') problem = { status: response.status, ...body };
+      } catch {
+        // Non-JSON error body; keep the status-only problem.
+      }
+      throw new ApiError(response.status, problem);
+    }
+
+    if (response.status === 204) return undefined as T;
+    return (await response.json()) as T;
+  }
+
+  async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
+    return request<T>(path, { method: 'GET', signal });
+  }
+
+  /** Unsafe verb with CSRF: fetch `/api/v1/auth/antiforgery`, send `X-CSRF-TOKEN`. */
+  async function send<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+    const tokenResponse = await fetchFn(joinUrl(baseUrl, '/api/v1/auth/antiforgery'), {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    if (!tokenResponse.ok) throw new ApiError(tokenResponse.status, { status: tokenResponse.status });
+    const token = (await tokenResponse.json()) as { token: string; headerName?: string };
+
+    const headers = new Headers({ Accept: 'application/json', 'Content-Type': 'application/json' });
+    headers.set(token.headerName ?? CSRF_HEADER, token.token);
+
+    return request<T>(path, {
+      method,
+      signal,
+      headers,
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  }
+
+  const api = {
+    // Catalog (read-only; no price/listing/VIN in Catalog per ADR-006).
+    listBrands(signal?: AbortSignal, page = 1, pageSize = 50): Promise<PagedResultOfBrandDto> {
+      return get(`/api/v1/catalog/brands?page=${page}&pageSize=${pageSize}`, signal);
+    },
+    getBrand(id: string, signal?: AbortSignal): Promise<BrandDto> {
+      return get(`/api/v1/catalog/brands/${encodeURIComponent(id)}`, signal);
+    },
+    listVehicles(
+      query: { brand?: string; search?: string; bodyType?: string; fuelType?: string; page?: number; pageSize?: number } = {},
+      signal?: AbortSignal,
+    ): Promise<PagedResultOfVehicleCardDto> {
+      const params = new URLSearchParams();
+      params.set('page', String(query.page ?? 1));
+      params.set('pageSize', String(query.pageSize ?? 24));
+      if (query.brand) params.set('brand', query.brand);
+      if (query.search?.trim()) params.set('search', query.search.trim());
+      if (query.bodyType) params.set('bodyType', query.bodyType);
+      if (query.fuelType) params.set('fuelType', query.fuelType);
+      return get(`/api/v1/catalog/vehicles?${params.toString()}`, signal);
+    },
+    getVehicle(id: string, signal?: AbortSignal): Promise<VehicleDetailDto> {
+      return get(`/api/v1/catalog/vehicles/${encodeURIComponent(id)}`, signal);
+    },
+    getVehicleBySlug(slug: string, signal?: AbortSignal): Promise<VehicleDetailDto> {
+      return get(`/api/v1/catalog/vehicles/by-slug/${encodeURIComponent(slug)}`, signal);
+    },
+
+    // Commerce (public reads; drafts require staff; publish is gated server-side, 409 otherwise).
+    listListings(
+      query: { page?: number; pageSize?: number; status?: string; vehicleId?: string } = {},
+      signal?: AbortSignal,
+    ): Promise<PagedResultOfListingDto> {
+      const params = new URLSearchParams();
+      params.set('page', String(query.page ?? 1));
+      params.set('pageSize', String(query.pageSize ?? 20));
+      if (query.status) params.set('status', query.status);
+      if (query.vehicleId) params.set('vehicleId', query.vehicleId);
+      return get(`/api/v1/commerce/listings/?${params.toString()}`, signal);
+    },
+    getListing(id: string, signal?: AbortSignal): Promise<ListingDto> {
+      return get(`/api/v1/commerce/listings/${encodeURIComponent(id)}`, signal);
+    },
+    getListingByVehicle(vehicleId: string, signal?: AbortSignal): Promise<ListingDto> {
+      return get(`/api/v1/commerce/listings/by-vehicle/${encodeURIComponent(vehicleId)}`, signal);
+    },
+
+    // Unsafe verbs require an authenticated session + CSRF (enforced server-side).
+    post<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+      return send<T>('POST', path, body, signal);
+    },
+    put<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+      return send<T>('PUT', path, body, signal);
+    },
+  };
+
+  return api;
+}
+
+export type ApiClient = ReturnType<typeof createApiClient>;
+
+/**
+ * Default client. `VITE_API_BASE_URL` overrides the base; otherwise empty (Vite dev proxy `/api`
+ * -> localhost:5080, or a same-origin production reverse proxy). No secrets in client env.
+ */
+const viteEnv = (import.meta.env ?? {}) as { VITE_API_BASE_URL?: string; VITE_ENABLE_MOCKS?: string };
+export const api: ApiClient = createApiClient({ baseUrl: viteEnv.VITE_API_BASE_URL ?? '' });

@@ -1,9 +1,11 @@
+import { api } from './sdk';
+
 export interface Brand {
   id: string;
   name: string;
   slug: string;
   logoUrl: string | null;
-  status: 'Draft' | 'Published' | 'Archived' | string;
+  status: 'Draft' | 'Published' | 'Archived' | string | number;
   createdAt: string;
   updatedAt: string;
 }
@@ -51,40 +53,60 @@ export interface VehicleDetail {
 export interface VehicleQuery {
   brand?: string;
   search?: string;
+  bodyType?: string;
+  fuelType?: string;
   page?: number;
   pageSize?: number;
 }
 
-async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
-  }
-  return (await response.json()) as T;
+/**
+ * Catalog read path (ADR-006). Real API; no price/listing/VIN in Catalog (reference-only price).
+ * Backed by the typed SDK in `./sdk`. Numbers are emitted by the backend; the OpenAPI schema also
+ * permits string, so call sites receive `number|null` after normalization.
+ */
+function normalizeCard(card: unknown): VehicleCard {
+  const vehicle = card as VehicleCard;
+  const amount = vehicle?.price?.amount;
+  return {
+    ...vehicle,
+    price: {
+      amount: typeof amount === 'number' ? amount : amount == null ? null : Number(amount) || null,
+      currency: vehicle?.price?.currency ?? 'USD',
+    },
+  };
 }
 
 export function fetchBrands(signal?: AbortSignal): Promise<Paged<Brand>> {
-  return getJson<Paged<Brand>>('/api/v1/catalog/brands?page=1&pageSize=50', signal);
+  return api.listBrands(signal).then((page) => page as unknown as Paged<Brand>);
 }
 
 export function fetchVehicleBySlug(slug: string, signal?: AbortSignal): Promise<VehicleDetail> {
-  return getJson<VehicleDetail>('/api/v1/catalog/vehicles/by-slug/' + encodeURIComponent(slug), signal);
+  return api.getVehicleBySlug(slug, signal).then((detail) => ({
+    ...(detail as unknown as VehicleDetail),
+    card: normalizeCard((detail as { card: unknown }).card),
+  }));
 }
 
 export function fetchVehicle(id: string, signal?: AbortSignal): Promise<VehicleDetail> {
-  return getJson<VehicleDetail>('/api/v1/catalog/vehicles/' + encodeURIComponent(id), signal);
+  return api.getVehicle(id, signal).then((detail) => ({
+    ...(detail as unknown as VehicleDetail),
+    card: normalizeCard((detail as { card: unknown }).card),
+  }));
 }
 
 export function fetchVehicles(query: VehicleQuery, signal?: AbortSignal): Promise<Paged<VehicleCard>> {
-  const params = new URLSearchParams();
-  params.set('page', String(query.page ?? 1));
-  params.set('pageSize', String(query.pageSize ?? 24));
-  if (query.brand) {
-    params.set('brand', query.brand);
-  }
-  if (query.search?.trim()) {
-    params.set('search', query.search.trim());
-  }
-
-  return getJson<Paged<VehicleCard>>(`/api/v1/catalog/vehicles?${params.toString()}`, signal);
+  return api.listVehicles(
+    {
+      brand: query.brand,
+      search: query.search,
+      bodyType: query.bodyType,
+      fuelType: query.fuelType,
+      page: query.page,
+      pageSize: query.pageSize,
+    },
+    signal,
+  ).then((page) => ({
+    ...page,
+    items: page.items.map((card) => normalizeCard(card)),
+  }) as unknown as Paged<VehicleCard>);
 }

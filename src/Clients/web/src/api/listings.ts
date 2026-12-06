@@ -1,3 +1,5 @@
+import { api, type ListingDto, type ListingImageDto, type ListingPriceDto } from './sdk';
+
 export interface ListingImage {
   file: string;
   originalName: string;
@@ -65,19 +67,106 @@ export interface PagedListings {
   hasNext: boolean;
 }
 
-async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(url, { signal, headers: { Accept: 'application/json' } });
-  if (!response.ok) {
-    throw new Error(`Request failed with status ${response.status}`);
-  }
-  return (await response.json()) as T;
+const EMPTY_PRICE: ListingPrice = {
+  amount: null,
+  basePrice: null,
+  marketPrice: null,
+  estimatedLandedPrice: null,
+  finalPriceUsd: null,
+  currency: 'USD',
+  verified: false,
+  verifiedBy: null,
+  verifiedAt: null,
+  source: null,
+  updatedAt: null,
+  isEstimated: true,
+  sellable: false,
+  destinationCountry: null,
+  costs: [],
+  variants: [],
+};
+
+function num(value: number | string | null | undefined): number | null {
+  if (value == null) return null;
+  if (typeof value === 'number') return value;
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
 }
 
+function mapPrice(price: ListingPriceDto | null): ListingPrice {
+  if (!price) return { ...EMPTY_PRICE };
+  return {
+    amount: num(price.amount),
+    basePrice: num(price.basePrice),
+    marketPrice: num(price.marketPrice),
+    estimatedLandedPrice: num(price.estimatedLandedPrice),
+    finalPriceUsd: num(price.finalPriceUsd),
+    currency: price.currency ?? 'USD',
+    verified: price.verified,
+    verifiedBy: price.verifiedBy,
+    verifiedAt: price.verifiedAt,
+    source: price.source,
+    updatedAt: price.updatedAt,
+    isEstimated: price.isEstimated,
+    sellable: price.sellable,
+    destinationCountry: price.destinationCountry,
+    costs: Array.isArray(price.costs) ? (price.costs as unknown[]) : [],
+    variants: Array.isArray(price.variants) ? (price.variants as unknown[]) : [],
+  };
+}
+
+function mapImage(image: ListingImageDto): ListingImage {
+  return {
+    file: image.file,
+    originalName: image.originalName,
+    angle: image.angle,
+    source: image.source,
+    license: image.license,
+    verified: image.verified,
+    verifiedBy: image.verifiedBy,
+  };
+}
+
+function mapListing(listing: ListingDto): ListingCard {
+  const images = listing.images.map(mapImage);
+  const status = String(listing.status ?? 'draft').toLowerCase();
+  const firstImage = images[0];
+  return {
+    id: listing.id,
+    reference: listing.reference,
+    vehicleId: listing.vehicleId,
+    brandName: '',
+    modelName: listing.vehicleId,
+    modelYear: null,
+    type: listing.type,
+    status,
+    concept: listing.concept,
+    sellable: listing.sellable,
+    currency: listing.currency,
+    markets: listing.markets,
+    price: mapPrice(listing.price),
+    images,
+    image: firstImage ? { src: firstImage.file, alt: firstImage.originalName || listing.reference } : null,
+    legalApproved: listing.legalApproved,
+    activation: listing.activation,
+    readinessStatus: listing.concept ? 'concept' : listing.activation.canActivate ? 'ready' : 'blocked',
+    createdAt: listing.createdAt,
+    updatedAt: listing.updatedAt,
+  };
+}
+
+/** Commerce listings. Public sees only `active`; drafts require staff (enforced server-side). */
 export function fetchListings(signal?: AbortSignal): Promise<PagedListings> {
-  return getJson<PagedListings>('/api/v1/commerce/listings?page=1&pageSize=60', signal);
+  return api.listListings({ page: 1, pageSize: 60 }, signal).then((page) => ({
+    ...page,
+    items: page.items.map(mapListing),
+  }) as unknown as PagedListings);
 }
 
 export async function fetchListing(reference: string, signal?: AbortSignal): Promise<ListingCard | null> {
-  const page = await fetchListings(signal);
-  return page.items.find((l) => l.reference === reference || l.id === reference || l.vehicleId === reference) ?? null;
+  const page = await api.listListings({ page: 1, pageSize: 100 }, signal);
+  const match = page.items.find(
+    (l) => l.reference === reference || l.id === reference || l.vehicleId === reference,
+  );
+  return match ? mapListing(match) : null;
 }

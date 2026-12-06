@@ -6,9 +6,14 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { I18nProvider } from './i18n/I18nProvider';
 import './styles.css';
 
+/**
+ * MSW is opt-in and development-only. Production always uses the real API, and
+ * `VITE_ENABLE_MOCKS=false` (or unset) disables mocks. To use fixtures locally,
+ * run with `VITE_ENABLE_MOCKS=true`.
+ */
 async function enableMocking(): Promise<void> {
-  const mocksDisabled = import.meta.env.VITE_ENABLE_MOCKS === 'false';
-  if (!import.meta.env.DEV || mocksDisabled) {
+  const mocksEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true';
+  if (!mocksEnabled) {
     return;
   }
 
