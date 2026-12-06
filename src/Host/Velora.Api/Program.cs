@@ -126,6 +126,18 @@ app.MapInventoryEndpoints();
 app.MapIdentityEndpoints();
 
 var openApiOnly = builder.Configuration.GetValue<bool>("Velora:OpenApiOnly");
+var seedOnly = builder.Configuration.GetValue<bool>("Velora:SeedOnly");
+
+if (seedOnly)
+{
+    // Migration job path: `dotnet ef` already applied the schema, so seed reference data only
+    // and exit without binding a port. `applyMigrations: false` keeps the job from mutating
+    // schema outside the reviewed migration step.
+    await app.Services.InitializeCatalogAsync(applyMigrations: false);
+    await app.Services.InitializeCommerceAsync(applyMigrations: false, builder.Configuration);
+    return;
+}
+
 if (app.Environment.IsDevelopment() && !openApiOnly)
 {
     await app.Services.InitializeCatalogAsync(applyMigrations: true);

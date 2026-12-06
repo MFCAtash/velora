@@ -13,8 +13,11 @@
     <ProjectReference Include="..\..\src\Modules\Identity\Velora.Identity.Api\Velora.Identity.Api.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\Velora.BuildingBlocks.Infrastructure\Velora.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Catalog\Velora.Catalog.Domain\Velora.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Catalog\Velora.Catalog.Infrastructure\Velora.Catalog.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Inventory\Velora.Inventory.Domain\Velora.Inventory.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Inventory\Velora.Inventory.Infrastructure\Velora.Inventory.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Commerce\Velora.Commerce.Domain\Velora.Commerce.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Commerce\Velora.Commerce.Infrastructure\Velora.Commerce.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

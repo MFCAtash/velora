@@ -6,9 +6,14 @@
 - **Quarterly restore drill** on a scratch database; record evidence in this file.
 
 ## What exists today
-- Logical backup tool: `tools/db/backup.mjs` (`pg_dump` custom format + SHA-256 sidecar + manifest).
-- Restore tool: `tools/db/restore.mjs` (checksum verify, refuses `prod` targets, requires `--yes`).
-- Verification: `tools/db/verify.mjs` (schemas, tables, outbox rows, EF migration history).
+- Logical backup tool: `tools/db/backup.mjs` (`pg_dump` custom format + SHA-256 sidecar + manifest;
+  falls back to `docker compose exec -T db pg_dump` when `pg_dump` is not installed).
+- Restore tool: `tools/db/restore.mjs` (checksum verify, refuses `prod` targets, requires `--yes`;
+  same Docker fallback).
+- Verification: `tools/db/verify.mjs` (schemas, required tables, EF migration history per schema,
+  measured row counts; `--strict` also checks seeded counts).
+- Migration job: `tools/db/apply-migrations.ps1` / `.sh` (see `migration-job.md`) — backup, wait,
+  apply in order, verify, then write `artifacts/db-apply.json`.
 - EF migrations create module schemas/tables; the base image `docker/initdb/00-verify-locale-and-extensions.sql`
   provisions extensions + schemas on a fresh volume.
 - **Not implemented yet:** WAL archiving/PITR (pgBackRest or WAL-G), object storage lifecycle,

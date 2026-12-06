@@ -1,14 +1,20 @@
-﻿CREATE TABLE IF NOT EXISTS "__EFMigrationsHistory" (
+﻿DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM pg_namespace WHERE nspname = 'commerce') THEN
+        CREATE SCHEMA commerce;
+    END IF;
+END $EF$;
+CREATE TABLE IF NOT EXISTS commerce.__ef_migrations_history (
     "MigrationId" character varying(150) NOT NULL,
     "ProductVersion" character varying(32) NOT NULL,
-    CONSTRAINT "PK___EFMigrationsHistory" PRIMARY KEY ("MigrationId")
+    CONSTRAINT "PK___ef_migrations_history" PRIMARY KEY ("MigrationId")
 );
 
 START TRANSACTION;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
         IF NOT EXISTS(SELECT 1 FROM pg_namespace WHERE nspname = 'commerce') THEN
             CREATE SCHEMA commerce;
         END IF;
@@ -17,7 +23,7 @@ END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE TABLE commerce.listings (
         id uuid NOT NULL,
         reference character varying(200) NOT NULL,
@@ -39,7 +45,7 @@ END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE TABLE commerce.price_book (
         id uuid NOT NULL,
         vehicle_id character varying(200) NOT NULL,
@@ -65,7 +71,7 @@ END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE TABLE commerce.listing_images (
         id uuid NOT NULL,
         file character varying(2048) NOT NULL,
@@ -84,7 +90,7 @@ END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE TABLE commerce.listing_prices (
         id uuid NOT NULL,
         listing_id uuid NOT NULL,
@@ -115,57 +121,57 @@ END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE INDEX ix_listing_images_listing ON commerce.listing_images (listing_id);
     END IF;
 END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE UNIQUE INDEX ux_listing_prices_listing ON commerce.listing_prices (listing_id);
     END IF;
 END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE INDEX ix_listings_status ON commerce.listings (status);
     END IF;
 END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE UNIQUE INDEX ux_listings_reference ON commerce.listings (reference);
     END IF;
 END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE UNIQUE INDEX ux_listings_vehicle ON commerce.listings (vehicle_id);
     END IF;
 END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE INDEX ix_price_book_recorded_at ON commerce.price_book (recorded_at);
     END IF;
 END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
     CREATE INDEX ix_price_book_vehicle ON commerce.price_book (vehicle_id);
     END IF;
 END $EF$;
 
 DO $EF$
 BEGIN
-    IF NOT EXISTS(SELECT 1 FROM "__EFMigrationsHistory" WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
-    INSERT INTO "__EFMigrationsHistory" ("MigrationId", "ProductVersion")
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261206065708_InitialCommerce') THEN
+    INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
     VALUES ('20261206065708_InitialCommerce', '10.0.15');
     END IF;
 END $EF$;

@@ -27,6 +27,10 @@
     "db:backup": "node tools/db/backup.mjs",
     "db:restore": "node tools/db/restore.mjs",
     "db:verify": "node tools/db/verify.mjs",
+    "db:check": "node tools/db/check-migrations.mjs",
+    "db:check-sql": "node tools/db/check-sql.mjs",
+    "db:wait": "node tools/db/wait.mjs",
+    "db:test": "node --test \"tools/db/lib/*.test.mjs\"",
     "openapi:export": "node tools/openapi/export.mjs",
     "openapi:check": "node tools/openapi/export.mjs --check"
   },

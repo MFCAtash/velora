@@ -186,6 +186,75 @@ jobs:
         with: { node-version: 22 }
       - run: node tools/link-check/check.mjs .
 
+  migrations:
+    name: Migration job (PostgreSQL 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: velora
+          POSTGRES_USER: velora
+          POSTGRES_PASSWORD: velora_dev
+          POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U velora -d velora"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Offline migration tooling tests
+        run: |
+          node --test "tools/db/lib/*.test.mjs"
+          node tools/db/check-sql.mjs
+
+      - name: Enable extensions
+        env: { PGPASSWORD: velora_dev }
+        run: |
+          psql -h localhost -U velora -d velora -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+
+      - name: Apply migrations + seed + verify + marker
+        env:
+          VELORA_DB_URL: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          PGPASSWORD: velora_dev
+        run: bash tools/db/apply-migrations.sh --seed
+
+      - name: Verify counts (strict)
+        env:
+          VELORA_DB_URL: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+        run: node tools/db/verify.mjs --strict
+
+      - name: Backup + restore drill (G1)
+        env:
+          VELORA_DB_URL: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          PGPASSWORD: velora_dev
+        run: |
+          node tools/db/backup.mjs --out artifacts/backups
+          psql -h localhost -U velora -d velora -v ON_ERROR_STOP=1 -c "CREATE DATABASE velora_restore_check;"
+          VELORA_RESTORE_URL="Host=localhost;Port=5432;Database=velora_restore_check;Username=velora;Password=velora_dev" \
+            node tools/db/restore.mjs --file "$(ls artifacts/backups/*.dump | head -n1)" --yes
+          VELORA_DB_URL="Host=localhost;Port=5432;Database=velora_restore_check;Username=velora;Password=velora_dev" \
+            node tools/db/verify.mjs --strict
+
+      - name: Upload apply marker
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-apply-marker
+          path: artifacts/db-apply.json
+          if-no-files-found: warn
+
   docker:
     name: Docker artifacts (config + nginx)
     runs-on: ubuntu-latest

@@ -76,18 +76,27 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with: { global-json-file: global.json }
-      - run: dotnet tool restore
-      # Order: Catalog (owns infra) -> Commerce -> Inventory -> Identity. Backup before migrate.
-      - run: |
-          dotnet ef database update --project src/Modules/Catalog/Velora.Catalog.Infrastructure --startup-project src/Modules/Catalog/Velora.Catalog.Infrastructure
-          dotnet ef database update --project src/Modules/Commerce/Velora.Commerce.Infrastructure --startup-project src/Modules/Commerce/Velora.Commerce.Infrastructure
-          dotnet ef database update --project src/Modules/Inventory/Velora.Inventory.Infrastructure --startup-project src/Modules/Inventory/Velora.Inventory.Infrastructure
-          dotnet ef database update --project src/Modules/Identity/Velora.Identity.Infrastructure --startup-project src/Modules/Identity/Velora.Identity.Infrastructure
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Offline SQL/EF consistency
+        run: node tools/db/check-sql.mjs
+
+      # Order: Catalog (owns infra) -> Commerce -> Inventory -> Identity.
+      # The script backs up first, waits for PostgreSQL, verifies every schema/table/migration,
+      # and only then writes artifacts/db-apply.json. A failure stops before the marker exists,
+      # so Commerce cannot publish a listing against a half-applied database.
+      - name: Apply migrations + seed + verify + marker
         env:
-          ConnectionStrings__Catalog: "${{ secrets.STAGING_DB }}"
-          ConnectionStrings__Commerce: "${{ secrets.STAGING_DB }}"
-          ConnectionStrings__Inventory: "${{ secrets.STAGING_DB }}"
-          ConnectionStrings__Identity: "${{ secrets.STAGING_DB }}"
+          ASPNETCORE_ENVIRONMENT: Staging
+          VELORA_DB_URL: "${{ secrets.STAGING_DB }}"
+        run: bash tools/db/apply-migrations.sh --seed
+
+      - name: Upload apply marker
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-apply-staging
+          path: artifacts/db-apply.json
 
   deploy-staging:
     name: Deploy staging + smoke + rollback
