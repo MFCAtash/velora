@@ -1,5 +1,5 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { StrictMode, type ReactNode } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -26,20 +26,27 @@ if (!container) {
   throw new Error('Root container was not found.');
 }
 
+const tree: ReactNode = (
+  <StrictMode>
+    <I18nProvider>
+      <ErrorBoundary>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </ErrorBoundary>
+    </I18nProvider>
+  </StrictMode>
+);
+
 enableMocking()
   .catch((error: unknown) => {
     console.error('Failed to start the mock service worker.', error);
   })
   .finally(() => {
-    createRoot(container).render(
-      <StrictMode>
-        <I18nProvider>
-          <ErrorBoundary>
-            <BrowserRouter>
-              <App />
-            </BrowserRouter>
-          </ErrorBoundary>
-        </I18nProvider>
-      </StrictMode>
-    );
+    // SSG/SSR: hydrate server-rendered markup when present; otherwise create a fresh root.
+    if (container.hasChildNodes()) {
+      hydrateRoot(container, tree);
+    } else {
+      createRoot(container).render(tree);
+    }
   });

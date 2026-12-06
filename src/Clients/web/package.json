@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "build:ssg": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
