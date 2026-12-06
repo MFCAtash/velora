@@ -11,7 +11,8 @@ public sealed record ListListingsQuery(
 
 public sealed class ListListingsHandler(
     IListingRepository repository,
-    IDatabaseApplyPolicy databaseApplyPolicy)
+    IDatabaseApplyPolicy databaseApplyPolicy,
+    IVehicleInfoLookup vehicles)
     : IQueryHandler<ListListingsQuery, PagedResult<ListingDto>>
 {
     private const int MaxPageSize = 100;
@@ -41,10 +42,17 @@ public sealed class ListListingsHandler(
             query.VehicleId,
             cancellationToken);
 
-        return new PagedResult<ListingDto>(
-            items.Select(listing => ListingDto.FromDomain(listing, databaseApplyPolicy.IsApplied)).ToList(),
-            page,
-            pageSize,
-            total);
+        var listings = items.Select(listing => ListingDto.FromDomain(listing, databaseApplyPolicy.IsApplied)).ToList();
+
+        // Read-only Catalog join for brand/model/year; never invents data. (Sequential for clarity;
+        // a later step can batch. N+1 is acceptable for a paged list.)
+        var joined = new List<ListingDto>(listings.Count);
+        foreach (var listing in listings)
+        {
+            var vehicle = await vehicles.GetAsync(listing.VehicleId, cancellationToken);
+            joined.Add(ListingDto.WithVehicleInfo(listing, vehicle));
+        }
+
+        return new PagedResult<ListingDto>(joined, page, pageSize, total);
     }
 }

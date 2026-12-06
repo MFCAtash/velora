@@ -677,6 +677,47 @@
         }
       }
     },
+    "/api/v1/commerce/listings/by-reference/{reference}": {
+      "get": {
+        "tags": [
+          "Commerce - Listings"
+        ],
+        "summary": "Listing by public reference (`lst_...`); brand/model/year joined read-only from Catalog. Drafts require staff.",
+        "operationId": "GetListingByReference",
+        "parameters": [
+          {
+            "name": "reference",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListingDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/commerce/listings/by-vehicle/{vehicleId}": {
       "get": {
         "tags": [
@@ -1572,6 +1613,23 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "brandName": {
+            "type": "string",
+            "default": ""
+          },
+          "modelName": {
+            "type": "string",
+            "default": ""
+          },
+          "modelYear": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
           }
         }
       },

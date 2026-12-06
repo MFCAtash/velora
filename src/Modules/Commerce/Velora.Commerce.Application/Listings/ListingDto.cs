@@ -21,8 +21,23 @@ public sealed record ListingDto(
     DateTimeOffset? LegalApprovedAt,
     ActivationDto Activation,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt)
+    DateTimeOffset UpdatedAt,
+    string BrandName = "",
+    string ModelName = "",
+    int? ModelYear = null)
 {
+    /// <summary>Commerce never duplicates Catalog data; `BrandName`/`ModelName`/`ModelYear` are joined
+    /// from a Catalog vehicle via <see cref="IVehicleInfoLookup"/>, never invented. Empty when no match.</summary>
+    public static ListingDto WithVehicleInfo(ListingDto listing, VehicleInfo? vehicle) =>
+        vehicle is null
+            ? listing
+            : listing with
+            {
+                BrandName = vehicle.BrandName,
+                ModelName = vehicle.ModelName,
+                ModelYear = vehicle.ModelYear,
+            };
+
     public static ListingDto FromDomain(Listing listing, bool databaseApplied)
     {
         var check = listing.CheckActivation(databaseApplied);
@@ -43,7 +58,10 @@ public sealed record ListingDto(
             listing.LegalApprovedAt,
             new ActivationDto(check.CanActivate, check.Reasons),
             listing.CreatedAt,
-            listing.UpdatedAt);
+            listing.UpdatedAt,
+            string.Empty,
+            string.Empty,
+            null);
     }
 }
 

@@ -1,4 +1,4 @@
-import { api, type ListingDto, type ListingImageDto, type ListingPriceDto } from './sdk';
+import { api, ApiError, type ListingDto, type ListingImageDto, type ListingPriceDto } from './sdk';
 
 export interface ListingImage {
   file: string;
@@ -135,9 +135,9 @@ function mapListing(listing: ListingDto): ListingCard {
     id: listing.id,
     reference: listing.reference,
     vehicleId: listing.vehicleId,
-    brandName: '',
-    modelName: listing.vehicleId,
-    modelYear: null,
+    brandName: listing.brandName ?? '',
+    modelName: listing.modelName || listing.vehicleId,
+    modelYear: listing.modelYear ?? null,
     type: listing.type,
     status,
     concept: listing.concept,
@@ -164,9 +164,12 @@ export function fetchListings(signal?: AbortSignal): Promise<PagedListings> {
 }
 
 export async function fetchListing(reference: string, signal?: AbortSignal): Promise<ListingCard | null> {
-  const page = await api.listListings({ page: 1, pageSize: 100 }, signal);
-  const match = page.items.find(
-    (l) => l.reference === reference || l.id === reference || l.vehicleId === reference,
-  );
-  return match ? mapListing(match) : null;
+  try {
+    const listing = await api.getListingByReference(reference, signal);
+    return mapListing(listing);
+  } catch (error) {
+    // 404 = no such listing or not publicly visible (draft for anonymous); honest not-found.
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  }
 }

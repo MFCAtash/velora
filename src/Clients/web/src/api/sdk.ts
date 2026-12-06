@@ -169,6 +169,10 @@ export interface ListingDto {
   activation: ActivationDto;
   createdAt: string;
   updatedAt: string;
+  /** Joined read-only from Catalog vehicle; empty string / null when no match. Never invented. */
+  brandName: string;
+  modelName: string;
+  modelYear: number | null;
 }
 
 export type PagedResultOfListingDto = Paged<ListingDto>;
@@ -284,6 +288,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
     },
     getListingByVehicle(vehicleId: string, signal?: AbortSignal): Promise<ListingDto> {
       return get(`/api/v1/commerce/listings/by-vehicle/${encodeURIComponent(vehicleId)}`, signal);
+    },
+    getListingByReference(reference: string, signal?: AbortSignal): Promise<ListingDto> {
+      return get(`/api/v1/commerce/listings/by-reference/${encodeURIComponent(reference)}`, signal);
     },
 
     // Unsafe verbs require an authenticated session + CSRF (enforced server-side).

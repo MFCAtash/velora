@@ -12,6 +12,7 @@ using Velora.BuildingBlocks.Infrastructure;
 using Velora.Catalog.Api;
 using Velora.Catalog.Infrastructure;
 using Velora.Commerce.Api;
+using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Infrastructure;
 using Velora.Identity.Api;
 using Velora.Identity.Api.Security;
@@ -51,6 +52,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddBuildingBlocksInfrastructure();
 builder.Services.AddCatalogModule(builder.Configuration);
 builder.Services.AddCommerceModule(builder.Configuration);
+// Read-only Catalog join for Commerce listing DTOs (brandName/modelName/modelYear); overrides NullVehicleInfoLookup.
+builder.Services.AddScoped<IVehicleInfoLookup, CatalogVehicleInfoLookup>();
 builder.Services.AddInventoryModule(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddHealthChecks();

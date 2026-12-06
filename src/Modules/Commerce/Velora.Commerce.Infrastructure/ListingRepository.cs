@@ -12,6 +12,9 @@ public sealed class ListingRepository(CommerceDbContext dbContext) : IListingRep
     public Task<Listing?> GetByVehicleIdAsync(string vehicleId, CancellationToken cancellationToken = default) =>
         Query().FirstOrDefaultAsync(listing => listing.VehicleId == vehicleId, cancellationToken);
 
+    public Task<Listing?> GetByReferenceAsync(string reference, CancellationToken cancellationToken = default) =>
+        Query().FirstOrDefaultAsync(listing => listing.Reference == reference, cancellationToken);
+
     public async Task<(IReadOnlyList<Listing> Items, long Total)> ListAsync(
         int page,
         int pageSize,

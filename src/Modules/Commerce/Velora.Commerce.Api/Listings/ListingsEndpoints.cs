@@ -81,6 +81,22 @@ public static class ListingsEndpoints
             .Produces<ListingDto>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapGet("/by-reference/{reference}", async Task<IResult> (
+                string reference,
+                GetListingByReferenceHandler handler,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.HandleAsync(new GetListingByReferenceQuery(reference), cancellationToken);
+                return result.IsSuccess && !IsPubliclyReadable(result.Value, authorization)
+                    ? NotFoundListing()
+                    : result.ToHttpResult(TypedResults.Ok);
+            })
+            .WithName("GetListingByReference")
+            .WithSummary("Listing by public reference (`lst_...`); brand/model/year joined read-only from Catalog. Drafts require staff.")
+            .Produces<ListingDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapGet("/by-vehicle/{vehicleId}", async Task<IResult> (
                 string vehicleId,
                 GetListingHandler handler,

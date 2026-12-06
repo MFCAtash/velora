@@ -9,6 +9,8 @@ public interface IListingRepository
 
     Task<Listing?> GetByVehicleIdAsync(string vehicleId, CancellationToken cancellationToken = default);
 
+    Task<Listing?> GetByReferenceAsync(string reference, CancellationToken cancellationToken = default);
+
     Task<(IReadOnlyList<Listing> Items, long Total)> ListAsync(
         int page,
         int pageSize,
