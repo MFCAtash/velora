@@ -21,6 +21,8 @@ dist/
 dist-ssr/
 dist-server/
 coverage/
+test-results/
+playwright-report/
 .turbo/
 .vite/
 *.tsbuildinfo
