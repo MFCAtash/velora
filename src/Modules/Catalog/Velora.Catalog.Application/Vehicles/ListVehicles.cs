@@ -1,0 +1,36 @@
+using Velora.BuildingBlocks.Application;
+using Velora.Catalog.Domain.Vehicles;
+
+namespace Velora.Catalog.Application.Vehicles;
+
+public sealed record ListVehiclesQuery(
+    int Page = 1,
+    int PageSize = 24,
+    string? Brand = null,
+    string? Search = null,
+    string? BodyType = null,
+    string? FuelType = null) : IQuery<PagedResult<VehicleCardDto>>;
+
+public sealed class ListVehiclesHandler(IVehicleRepository repository)
+    : IQueryHandler<ListVehiclesQuery, PagedResult<VehicleCardDto>>
+{
+    private const int MaxPageSize = 100;
+
+    public async Task<PagedResult<VehicleCardDto>> HandleAsync(
+        ListVehiclesQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var page = Math.Max(1, query.Page);
+        var pageSize = Math.Clamp(query.PageSize, 1, MaxPageSize);
+
+        var (items, total) = await repository.ListAsync(
+            new VehicleQuery(page, pageSize, query.Brand, query.Search, query.BodyType, query.FuelType),
+            cancellationToken);
+
+        return new PagedResult<VehicleCardDto>(
+            items.Select(VehicleDtoMapper.ToCard).ToList(),
+            page,
+            pageSize,
+            total);
+    }
+}

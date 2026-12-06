@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Velora.Catalog.Api.Brands;
+using Velora.Catalog.Api.Vehicles;
 using Velora.Catalog.Application;
 using Velora.Catalog.Infrastructure;
 
@@ -27,6 +28,10 @@ public static class DependencyInjection
         return services;
     }
 
-    public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder app) =>
+    public static IEndpointRouteBuilder MapCatalogEndpoints(this IEndpointRouteBuilder app)
+    {
         app.MapBrandsEndpoints();
+        app.MapVehiclesEndpoints();
+        return app;
+    }
 }

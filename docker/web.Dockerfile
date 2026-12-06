@@ -15,6 +15,8 @@ COPY tools/vehicle-data/package.json tools/vehicle-data/
 RUN pnpm install --frozen-lockfile --filter @velora/web...
 
 COPY src/Clients/web src/Clients/web
+# Vehicle images + manifests served at /media and copied into dist/media by the Vite media plugin.
+COPY data/media data/media
 RUN pnpm --dir src/Clients/web run build
 
 FROM nginx:1.27-alpine AS runtime

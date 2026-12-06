@@ -14,10 +14,18 @@ COPY src/Modules/Catalog/Velora.Catalog.Application/Velora.Catalog.Application.c
 COPY src/Modules/Catalog/Velora.Catalog.Infrastructure/Velora.Catalog.Infrastructure.csproj src/Modules/Catalog/Velora.Catalog.Infrastructure/
 COPY src/Modules/Catalog/Velora.Catalog.Api/Velora.Catalog.Api.csproj src/Modules/Catalog/Velora.Catalog.Api/
 COPY src/Modules/Catalog/Velora.Catalog.Contracts/Velora.Catalog.Contracts.csproj src/Modules/Catalog/Velora.Catalog.Contracts/
+# Commerce module (ADR-006): owns Listing + PriceBook + ListingImage.
+COPY src/Modules/Commerce/Velora.Commerce.Domain/Velora.Commerce.Domain.csproj src/Modules/Commerce/Velora.Commerce.Domain/
+COPY src/Modules/Commerce/Velora.Commerce.Application/Velora.Commerce.Application.csproj src/Modules/Commerce/Velora.Commerce.Application/
+COPY src/Modules/Commerce/Velora.Commerce.Contracts/Velora.Commerce.Contracts.csproj src/Modules/Commerce/Velora.Commerce.Contracts/
+COPY src/Modules/Commerce/Velora.Commerce.Infrastructure/Velora.Commerce.Infrastructure.csproj src/Modules/Commerce/Velora.Commerce.Infrastructure/
+COPY src/Modules/Commerce/Velora.Commerce.Api/Velora.Commerce.Api.csproj src/Modules/Commerce/Velora.Commerce.Api/
 COPY src/Host/Velora.Api/Velora.Api.csproj src/Host/Velora.Api/
 RUN dotnet restore src/Host/Velora.Api/Velora.Api.csproj
 
 COPY src/ src/
+# Reference data consumed by the publish output copy below and by seeders.
+COPY data/ data/
 RUN dotnet publish src/Host/Velora.Api/Velora.Api.csproj -c Release -o /app --no-restore
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
@@ -29,5 +37,9 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/*
 COPY --from=build /app ./
+# Reference data for idempotent seeders (Catalog vehicles + Commerce listings)
+# and the DB-apply marker directory read by Commerce publish gating (ADR-006).
+COPY --from=build /src/data /app/data
+RUN mkdir -p /app/artifacts
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Velora.Api.dll"]

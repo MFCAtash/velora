@@ -25,5 +25,6 @@ public static class CatalogStartupExtensions
         }
 
         await CatalogSeeder.SeedAsync(dbContext, clock, cancellationToken);
+        await VeloxiaVehicleImporter.ImportAsync(dbContext, clock, seedPath: null, cancellationToken);
     }
 }

@@ -258,6 +258,231 @@ namespace Velora.Catalog.Infrastructure.Migrations
                     b.ToTable("brand_translations", "catalog");
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.Vehicle", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("vehicle_id");
+
+                    b.Property<decimal?>("Acceleration0To100S")
+                        .HasColumnType("numeric(8,3)")
+                        .HasColumnName("acceleration_0_100_s");
+
+                    b.Property<string>("AvailabilityStatus")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("availability_status");
+
+                    b.Property<string>("BodyType")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("body_type");
+
+                    b.Property<string>("BrandName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("brand_name");
+
+                    b.Property<string>("BrandSlug")
+                        .IsRequired()
+                        .HasMaxLength(140)
+                        .HasColumnType("character varying(140)")
+                        .HasColumnName("brand_slug");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Drivetrain")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("drivetrain");
+
+                    b.Property<string>("EngineDescription")
+                        .HasMaxLength(400)
+                        .HasColumnType("character varying(400)")
+                        .HasColumnName("engine_description");
+
+                    b.Property<int?>("EngineDisplacementCc")
+                        .HasColumnType("integer")
+                        .HasColumnName("engine_displacement_cc");
+
+                    b.Property<string>("FuelType")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("fuel_type");
+
+                    b.Property<string>("Generation")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("generation");
+
+                    b.Property<int?>("GenerationYearFrom")
+                        .HasColumnType("integer")
+                        .HasColumnName("generation_year_from");
+
+                    b.Property<string>("Location")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("location");
+
+                    b.Property<string>("ModelName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("model_name");
+
+                    b.Property<string>("ModelSlug")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("model_slug");
+
+                    b.Property<int>("ModelYear")
+                        .HasColumnType("integer")
+                        .HasColumnName("model_year");
+
+                    b.Property<int?>("PowerHp")
+                        .HasColumnType("integer")
+                        .HasColumnName("power_hp");
+
+                    b.Property<string>("ProvenanceJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("provenance");
+
+                    b.Property<string>("SpecsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("specs");
+
+                    b.Property<int?>("TopSpeedKph")
+                        .HasColumnType("integer")
+                        .HasColumnName("top_speed_kph");
+
+                    b.Property<int?>("TorqueNm")
+                        .HasColumnType("integer")
+                        .HasColumnName("torque_nm");
+
+                    b.Property<string>("Transmission")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("transmission");
+
+                    b.Property<string>("TrimName")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("trim_name");
+
+                    b.Property<string>("TrimSlug")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("trim_slug");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("verification_status");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BodyType")
+                        .HasDatabaseName("ix_vehicles_body_type");
+
+                    b.HasIndex("BrandSlug")
+                        .HasDatabaseName("ix_vehicles_brand_slug");
+
+                    b.HasIndex("FuelType")
+                        .HasDatabaseName("ix_vehicles_fuel_type");
+
+                    b.HasIndex("ModelSlug")
+                        .HasDatabaseName("ix_vehicles_model_slug");
+
+                    b.ToTable("vehicles", "catalog");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleMedia", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Alt")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("alt");
+
+                    b.Property<string>("Angle")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("angle");
+
+                    b.Property<string>("Credit")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("credit");
+
+                    b.Property<string>("File")
+                        .IsRequired()
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("file");
+
+                    b.Property<string>("License")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("license");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("source_url");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("type");
+
+                    b.Property<string>("VehicleId")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("vehicle_id");
+
+                    b.Property<bool>("Verified")
+                        .HasColumnType("boolean")
+                        .HasColumnName("verified");
+
+                    b.Property<string>("VerifiedBy")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("verified_by");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VehicleId")
+                        .HasDatabaseName("ix_vehicle_media_vehicle_id");
+
+                    b.ToTable("vehicle_media", "catalog");
+                });
+
             modelBuilder.Entity("Velora.Catalog.Domain.Brands.BrandTranslation", b =>
                 {
                     b.HasOne("Velora.Catalog.Domain.Brands.Brand", null)
@@ -267,9 +492,23 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleMedia", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.Vehicle", null)
+                        .WithMany("Media")
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Velora.Catalog.Domain.Brands.Brand", b =>
                 {
                     b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.Vehicle", b =>
+                {
+                    b.Navigation("Media");
                 });
 #pragma warning restore 612, 618
         }

@@ -3,6 +3,7 @@ using Velora.BuildingBlocks.Infrastructure;
 using Velora.BuildingBlocks.Infrastructure.Inbox;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Catalog.Domain.Brands;
+using Velora.Catalog.Domain.Vehicles;
 
 namespace Velora.Catalog.Infrastructure;
 
@@ -12,6 +13,10 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<Brand> Brands => Set<Brand>();
 
     public DbSet<BrandTranslation> BrandTranslations => Set<BrandTranslation>();
+
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
+
+    public DbSet<VehicleMedia> VehicleMedia => Set<VehicleMedia>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 

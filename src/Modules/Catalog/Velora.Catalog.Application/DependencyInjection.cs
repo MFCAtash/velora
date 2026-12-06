@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Velora.Catalog.Application.Brands;
+using Velora.Catalog.Application.Vehicles;
 
 namespace Velora.Catalog.Application;
 
@@ -13,6 +14,13 @@ public static class DependencyInjection
         services.AddScoped<PublishBrandHandler>();
         services.AddScoped<GetBrandHandler>();
         services.AddScoped<ListBrandsHandler>();
+
+        services.AddScoped<ListVehiclesHandler>();
+        services.AddScoped<GetVehicleHandler>();
+        services.AddScoped<GetVehicleBySlugHandler>();
+        services.AddScoped<ListVehicleModelsHandler>();
+        services.AddScoped<ListVehicleTrimsHandler>();
+        services.AddScoped<ListVehicleFacetsHandler>();
 
         services.AddValidatorsFromAssemblyContaining<CreateBrandValidator>(ServiceLifetime.Scoped);
         return services;

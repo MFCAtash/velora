@@ -1,0 +1,183 @@
+using Velora.BuildingBlocks.Domain;
+
+namespace Velora.Catalog.Domain.Vehicles;
+
+/// <summary>
+/// Vehicle reference-data aggregate (ADR-006).
+///
+/// The catalog owns brand/model/trim identity, reference specs, provenance and
+/// media references ONLY. It deliberately has NO price, NO listing and NO VIN:
+/// pricing/listing live in Commerce, physical stock/VIN live in Inventory.
+///
+/// <see cref="Id"/> is the stable <c>vehicle_id</c> slug from the source data
+/// (e.g. <c>bmw-m5-g90-2026</c>); it is the idempotent upsert key.
+/// </summary>
+public sealed class Vehicle : AggregateRoot<string>
+{
+    public const int VehicleIdMaxLength = 120;
+
+    private readonly List<VehicleMedia> _media = [];
+
+    private Vehicle()
+    {
+    }
+
+    private Vehicle(string id, DateTimeOffset now) : base(id)
+    {
+        CreatedAt = now;
+        UpdatedAt = now;
+    }
+
+    public string BrandSlug { get; private set; } = string.Empty;
+
+    public string BrandName { get; private set; } = string.Empty;
+
+    public string ModelSlug { get; private set; } = string.Empty;
+
+    public string ModelName { get; private set; } = string.Empty;
+
+    public string? Generation { get; private set; }
+
+    public int? GenerationYearFrom { get; private set; }
+
+    public string? TrimSlug { get; private set; }
+
+    public string? TrimName { get; private set; }
+
+    public int ModelYear { get; private set; }
+
+    public string BodyType { get; private set; } = string.Empty;
+
+    public string FuelType { get; private set; } = string.Empty;
+
+    public string Transmission { get; private set; } = string.Empty;
+
+    public string Drivetrain { get; private set; } = string.Empty;
+
+    public string? EngineDescription { get; private set; }
+
+    public int? EngineDisplacementCc { get; private set; }
+
+    // Reference-only scalar performance for cards/filters (full data in SpecsJson).
+    public int? PowerHp { get; private set; }
+
+    public int? TorqueNm { get; private set; }
+
+    public decimal? Acceleration0To100S { get; private set; }
+
+    public int? TopSpeedKph { get; private set; }
+
+    /// <summary>Availability is reference data, NOT inventory. Defaults to OnRequest.</summary>
+    public string AvailabilityStatus { get; private set; } = "OnRequest";
+
+    public string? Location { get; private set; }
+
+    /// <summary>Full original <c>vehicle</c> object (schema-valid JSON). No price/VIN added.</summary>
+    public string SpecsJson { get; private set; } = "{}";
+
+    /// <summary>Provenance block (verification status, source, notes).</summary>
+    public string ProvenanceJson { get; private set; } = "{}";
+
+    public string VerificationStatus { get; private set; } = "Unverified";
+
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public DateTimeOffset UpdatedAt { get; private set; }
+
+    public IReadOnlyCollection<VehicleMedia> Media => _media.AsReadOnly();
+
+    public bool IsConcept =>
+        string.Equals(AvailabilityStatus, "Concept", StringComparison.OrdinalIgnoreCase)
+        || Id.EndsWith("-concept-2026", StringComparison.OrdinalIgnoreCase);
+
+    public static Result<Vehicle> Create(VehicleSnapshot snapshot, IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+
+        if (string.IsNullOrWhiteSpace(snapshot.VehicleId))
+        {
+            return Result.Failure<Vehicle>(Error.Validation("vehicle.id.empty", "Vehicle id is required."));
+        }
+
+        var id = snapshot.VehicleId.Trim();
+        if (id.Length > VehicleIdMaxLength)
+        {
+            return Result.Failure<Vehicle>(Error.Validation(
+                "vehicle.id.too_long", $"Vehicle id must be at most {VehicleIdMaxLength} characters."));
+        }
+
+        var vehicle = new Vehicle(id, clock.UtcNow);
+        vehicle.Apply(snapshot, clock);
+        return Result.Success(vehicle);
+    }
+
+    /// <summary>Idempotent upsert body. Never reads/writes price, listing or VIN.</summary>
+    public void Apply(VehicleSnapshot snapshot, IClock clock)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+
+        BrandSlug = snapshot.BrandSlug;
+        BrandName = snapshot.BrandName;
+        ModelSlug = snapshot.ModelSlug;
+        ModelName = snapshot.ModelName;
+        Generation = snapshot.Generation;
+        GenerationYearFrom = snapshot.GenerationYearFrom;
+        TrimSlug = snapshot.TrimSlug;
+        TrimName = snapshot.TrimName;
+        ModelYear = snapshot.ModelYear;
+        BodyType = snapshot.BodyType;
+        FuelType = snapshot.FuelType;
+        Transmission = snapshot.Transmission;
+        Drivetrain = snapshot.Drivetrain;
+        EngineDescription = snapshot.EngineDescription;
+        EngineDisplacementCc = snapshot.EngineDisplacementCc;
+        PowerHp = snapshot.PowerHp;
+        TorqueNm = snapshot.TorqueNm;
+        Acceleration0To100S = snapshot.Acceleration0To100S;
+        TopSpeedKph = snapshot.TopSpeedKph;
+        AvailabilityStatus = string.IsNullOrWhiteSpace(snapshot.AvailabilityStatus)
+            ? "OnRequest"
+            : snapshot.AvailabilityStatus.Trim();
+        Location = snapshot.Location;
+        SpecsJson = string.IsNullOrWhiteSpace(snapshot.SpecsJson) ? "{}" : snapshot.SpecsJson;
+        ProvenanceJson = string.IsNullOrWhiteSpace(snapshot.ProvenanceJson) ? "{}" : snapshot.ProvenanceJson;
+        VerificationStatus = string.IsNullOrWhiteSpace(snapshot.VerificationStatus)
+            ? "Unverified"
+            : snapshot.VerificationStatus.Trim();
+
+        _media.Clear();
+        _media.AddRange(snapshot.Media);
+        UpdatedAt = clock.UtcNow;
+    }
+
+    public string Slug => Id;
+}
+
+/// <summary>Immutable input for creating/updating a <see cref="Vehicle"/>. No price/VIN/listing.</summary>
+public sealed record VehicleSnapshot(
+    string VehicleId,
+    string BrandSlug,
+    string BrandName,
+    string ModelSlug,
+    string ModelName,
+    string? Generation,
+    int? GenerationYearFrom,
+    string? TrimSlug,
+    string? TrimName,
+    int ModelYear,
+    string BodyType,
+    string FuelType,
+    string Transmission,
+    string Drivetrain,
+    string? EngineDescription,
+    int? EngineDisplacementCc,
+    int? PowerHp,
+    int? TorqueNm,
+    decimal? Acceleration0To100S,
+    int? TopSpeedKph,
+    string AvailabilityStatus,
+    string? Location,
+    string SpecsJson,
+    string ProvenanceJson,
+    string VerificationStatus,
+    IReadOnlyList<VehicleMedia> Media);

@@ -6,6 +6,7 @@ using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.Catalog.Application.Brands;
+using Velora.Catalog.Application.Vehicles;
 
 namespace Velora.Catalog.Infrastructure;
 
@@ -33,6 +34,7 @@ public static class DependencyInjection
                 npgsql.MigrationsHistoryTable("__ef_migrations_history", "catalog")));
 
         services.AddScoped<IBrandRepository, BrandRepository>();
+        services.AddScoped<IVehicleRepository, VehicleRepository>();
         services.AddScoped<IUnitOfWork, CatalogUnitOfWork>();
         services.AddScoped<IOutbox>(provider => new OutboxStore(
             provider.GetRequiredService<CatalogDbContext>(),

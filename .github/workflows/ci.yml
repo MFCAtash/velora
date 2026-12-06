@@ -201,6 +201,12 @@ jobs:
             -v "$PWD/docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
             nginx:1.27-alpine nginx -t
 
+      - name: Build API image
+        run: docker build -f docker/Dockerfile -t velora-api:ci .
+
+      - name: Build web image
+        run: docker build -f docker/web.Dockerfile -t velora-web:ci .
+
   openapi:
     name: OpenAPI contract artifact
     runs-on: ubuntu-latest
@@ -235,6 +241,7 @@ jobs:
         env:
           ASPNETCORE_ENVIRONMENT: Development
           ConnectionStrings__Catalog: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Commerce: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
           Outbox__Enabled: "false"
         run: |
           dotnet run --project src/Host/Velora.Api --no-build --configuration Release --urls http://localhost:5080 &
