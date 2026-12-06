@@ -4,8 +4,11 @@ using Velora.Identity.Domain;
 namespace Velora.Identity.Infrastructure;
 
 /// <summary>EF Core `identity` schema (P4). Durable sessions + one-time tokens + (mapped) users.</summary>
+
 public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> options) : DbContext(options)
 {
+    public DbSet<User> Users => Set<User>();
+
     public DbSet<Session> Sessions => Set<Session>();
 
     public DbSet<OneTimeTokenEntity> OneTimeTokens => Set<OneTimeTokenEntity>();
@@ -15,6 +18,7 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("identity");
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(IdentityDbContext).Assembly);
 
         modelBuilder.Entity<Session>(b =>
         {

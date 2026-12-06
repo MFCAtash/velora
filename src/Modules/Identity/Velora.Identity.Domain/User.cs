@@ -12,14 +12,14 @@ public sealed class User : AggregateRoot<Guid>
     private readonly List<Consent> _consents = [];
     private readonly List<MfaFactor> _mfaFactors = [];
 
-    private User(Guid id, Email email, string? passwordHash, DateTimeOffset now) : base(id)
+    private User(Guid id, Email email, string? passwordHash, DateTimeOffset createdAt) : base(id)
     {
         Email = email;
         PasswordHash = passwordHash;
         Status = UserStatus.PendingVerification;
         ProfileLevel = ProfileLevel.L0;
-        CreatedAt = now;
-        UpdatedAt = now;
+        CreatedAt = createdAt;
+        UpdatedAt = createdAt;
     }
 
     public Email Email { get; private set; }

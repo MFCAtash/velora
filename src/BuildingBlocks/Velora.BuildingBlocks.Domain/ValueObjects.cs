@@ -5,7 +5,7 @@ public sealed record CountryCode
 {
     private CountryCode(string value) => Value = value;
 
-    public string Value { get; }
+    public string Value { get; private set; }
 
     public static CountryCode From(string code)
     {

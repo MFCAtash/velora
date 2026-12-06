@@ -89,6 +89,81 @@ namespace Velora.Identity.Infrastructure.Migrations
                     b.ToTable("sessions", "identity");
                 });
 
+            modelBuilder.Entity("Velora.Identity.Domain.User", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("display_name");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)")
+                        .HasColumnName("email");
+
+                    b.Property<bool>("EmailVerified")
+                        .HasColumnType("boolean")
+                        .HasColumnName("email_verified");
+
+                    b.Property<int>("FailedLoginAttempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_login_attempts");
+
+                    b.Property<DateTimeOffset?>("LockedUntil")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("locked_until");
+
+                    b.Property<string>("PasswordHash")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)")
+                        .HasColumnName("password_hash");
+
+                    b.Property<string>("ProfileLevel")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)")
+                        .HasColumnName("profile_level");
+
+                    b.Property<string>("SecurityStamp")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)")
+                        .HasColumnName("security_stamp");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("user_status");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("_roles")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("roles");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("ux_users_email");
+
+                    b.ToTable("users", "identity");
+                });
+
             modelBuilder.Entity("Velora.Identity.Infrastructure.AuditEventEntity", b =>
                 {
                     b.Property<long>("Id")
@@ -206,6 +281,79 @@ namespace Velora.Identity.Infrastructure.Migrations
                         .HasDatabaseName("ux_one_time_tokens_purpose_hash");
 
                     b.ToTable("one_time_tokens", "identity");
+                });
+
+            modelBuilder.Entity("Velora.Identity.Domain.User", b =>
+                {
+                    b.OwnsMany("Velora.Identity.Domain.Consent", "_consents", b1 =>
+                        {
+                            b1.Property<Guid>("user_id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Type")
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("type");
+
+                            b1.Property<DateTimeOffset>("At")
+                                .HasColumnType("timestamptz")
+                                .HasColumnName("at");
+
+                            b1.Property<bool>("Granted")
+                                .HasColumnType("boolean")
+                                .HasColumnName("granted");
+
+                            b1.Property<string>("Version")
+                                .IsRequired()
+                                .HasMaxLength(64)
+                                .HasColumnType("character varying(64)")
+                                .HasColumnName("version");
+
+                            b1.HasKey("user_id", "Type");
+
+                            b1.ToTable("user_consents", "identity");
+
+                            b1.WithOwner()
+                                .HasForeignKey("user_id");
+                        });
+
+                    b.OwnsMany("Velora.Identity.Domain.MfaFactor", "_mfaFactors", b1 =>
+                        {
+                            b1.Property<Guid>("user_id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Type")
+                                .HasMaxLength(32)
+                                .HasColumnType("character varying(32)")
+                                .HasColumnName("type");
+
+                            b1.Property<string>("Label")
+                                .HasMaxLength(128)
+                                .HasColumnType("character varying(128)")
+                                .HasColumnName("label");
+
+                            b1.Property<string>("ProtectedSecret")
+                                .IsRequired()
+                                .HasMaxLength(1024)
+                                .HasColumnType("character varying(1024)")
+                                .HasColumnName("protected_secret");
+
+                            b1.Property<string>("RecoveryCodeHashes")
+                                .IsRequired()
+                                .HasColumnType("jsonb")
+                                .HasColumnName("recovery_code_hashes");
+
+                            b1.HasKey("user_id", "Type", "Label");
+
+                            b1.ToTable("user_mfa_factors", "identity");
+
+                            b1.WithOwner()
+                                .HasForeignKey("user_id");
+                        });
+
+                    b.Navigation("_consents");
+
+                    b.Navigation("_mfaFactors");
                 });
 #pragma warning restore 612, 618
         }

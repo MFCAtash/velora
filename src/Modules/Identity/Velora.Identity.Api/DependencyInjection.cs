@@ -46,10 +46,11 @@ public static class DependencyInjection
             services.AddScoped<ISessionStore, EfSessionStore>();
             services.AddScoped<IOneTimeTokenStore, EfOneTimeTokenStore>();
             services.AddScoped<IAuditSink, EfAuditSink>();
+            services.AddScoped<IUserPrivacyService, UserPrivacyService>();
             services.AddHealthChecks().AddDbContextCheck<IdentityDbContext>("identity-db", tags: ["ready", "db"]);
 
-            // Users remain in-memory until the User aggregate EF mapping ships (documented P4 step).
-            services.AddSingleton<IUserRepository, InMemoryUserRepository>();
+            // P4/U1: durable EF `identity.users`.
+            services.AddScoped<IUserRepository, EfUserRepository>();
         }
         else
         {
