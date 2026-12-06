@@ -13,9 +13,9 @@
     "/api/v1/commerce/price-book": {
       "get": {
         "tags": [
-          "Commerce — Price book"
+          "Commerce - Price book"
         ],
-        "summary": "Append-only price history (owned by Pricing, not Catalog).",
+        "summary": "Append-only price history (owned by Pricing, not Catalog). Staff only.",
         "operationId": "ListPriceBook",
         "parameters": [
           {
@@ -49,6 +49,16 @@
                   "items": {
                     "$ref": "#/components/schemas/PriceBookEntryDto"
                   }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -148,6 +158,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "409": {
             "description": "Conflict",
             "content": {
@@ -241,6 +261,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -284,6 +314,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           },
           "404": {
             "description": "Not Found",
@@ -526,9 +566,9 @@
     "/api/v1/commerce/listings": {
       "get": {
         "tags": [
-          "Commerce — Listings"
+          "Commerce - Listings"
         ],
-        "summary": "Lists sale listings with status/vehicle filters.",
+        "summary": "Lists sale listings with status/vehicle filters. Drafts require staff.",
         "operationId": "ListListings",
         "parameters": [
           {
@@ -582,6 +622,16 @@
                 }
               }
             }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -589,7 +639,7 @@
     "/api/v1/commerce/listings/{id}": {
       "get": {
         "tags": [
-          "Commerce — Listings"
+          "Commerce - Listings"
         ],
         "operationId": "GetListing",
         "parameters": [
@@ -630,7 +680,7 @@
     "/api/v1/commerce/listings/by-vehicle/{vehicleId}": {
       "get": {
         "tags": [
-          "Commerce — Listings"
+          "Commerce - Listings"
         ],
         "operationId": "GetListingByVehicle",
         "parameters": [
@@ -670,7 +720,7 @@
     "/api/v1/commerce/listings/{id}/price": {
       "post": {
         "tags": [
-          "Commerce — Listings"
+          "Commerce - Listings"
         ],
         "operationId": "SetListingPrice",
         "parameters": [
@@ -715,6 +765,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -731,7 +791,7 @@
     "/api/v1/commerce/listings/{id}/approve": {
       "post": {
         "tags": [
-          "Commerce — Listings"
+          "Commerce - Listings"
         ],
         "operationId": "ApproveListing",
         "parameters": [
@@ -776,6 +836,26 @@
               }
             }
           },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "404": {
             "description": "Not Found",
             "content": {
@@ -792,7 +872,7 @@
     "/api/v1/commerce/listings/{id}/publish": {
       "post": {
         "tags": [
-          "Commerce — Listings"
+          "Commerce - Listings"
         ],
         "operationId": "PublishListing",
         "parameters": [
@@ -813,6 +893,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ListingDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -864,6 +954,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReservationDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2744,7 +2844,7 @@
   },
   "tags": [
     {
-      "name": "Commerce — Price book"
+      "name": "Commerce - Price book"
     },
     {
       "name": "Catalog · Brands"
@@ -2753,7 +2853,7 @@
       "name": "Catalog · Vehicles"
     },
     {
-      "name": "Commerce — Listings"
+      "name": "Commerce - Listings"
     },
     {
       "name": "Inventory"

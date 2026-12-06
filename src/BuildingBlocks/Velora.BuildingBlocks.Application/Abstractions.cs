@@ -39,3 +39,21 @@ public interface IIdempotencyStore
 {
     Task<bool> TryReserveAsync(string key, string requestHash, TimeSpan ttl, CancellationToken cancellationToken = default);
 }
+
+/// <summary>
+/// Resource/action authorization shared by every module endpoint. The Identity module implements
+/// it (RBAC matrix + object ownership) so Catalog, Commerce and Inventory never take a project
+/// reference on Identity. A denial is a 403, never a 404 leak or a silent success.
+/// </summary>
+public interface IResourceAuthorization
+{
+    /// <summary>True when the current caller may perform <paramref name="action"/> on the resource.</summary>
+    /// <param name="ownerId">Owner of the object, when the resource is customer-owned; otherwise null.</param>
+    bool CanAccess(string resource, string action, Guid? ownerId = null);
+
+    /// <summary>Throws <see cref="ForbiddenAccessException"/> when access is denied.</summary>
+    void RequireAccess(string resource, string action, Guid? ownerId = null);
+}
+
+/// <summary>Object/permission authorization denial; the host maps it to a 403 RFC 9457 problem.</summary>
+public sealed class ForbiddenAccessException(string message) : Exception(message);

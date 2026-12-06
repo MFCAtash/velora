@@ -19,7 +19,9 @@ public static class IdentityEndpoints
     /// </summary>
     public static IEndpointRouteBuilder MapIdentityEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/auth").WithTags("Identity");
+        var group = app.MapGroup("/api/v1/auth")
+            .WithTags("Identity")
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true)); // CSRF on all unsafe verbs
 
         // CSRF token issuance; then `X-CSRF-TOKEN` header required on all unsafe verbs.
         group.MapGet("/antiforgery", (IAntiforgery antiforgery, Microsoft.AspNetCore.Http.HttpContext ctx) =>
@@ -51,13 +53,16 @@ public static class IdentityEndpoints
                 var claims = new List<Claim>
                 {
                     new(ClaimTypes.NameIdentifier, r.Value.UserId.ToString()),
+                    // Antiforgery binds the request token to the principal name; without this the
+                    // token issued after sign-in would still be validated as anonymous.
+                    new(ClaimTypes.Name, r.Value.Email),
                     new(ClaimTypes.Email, r.Value.Email),
                     new(SecurityClaims.Amr, SecurityClaims.AmrMfa)
                 };
                 claims.AddRange(r.Value.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
                 var identity = new ClaimsIdentity(claims, "velora", ClaimTypes.Name, ClaimTypes.Role);
-                // HttpOnly + Secure + SameSite=Strict cookie (see IdentitySecurityExtensions).
-                return Results.SignIn(new ClaimsPrincipal(identity), null, "velora.auth");
+                // Sign in with the default cookie scheme (its cookie is named `velora.auth`).
+                return Results.SignIn(new ClaimsPrincipal(identity), null);
             }
 
             // No cookie on failed auth or when MFA is still required.
@@ -92,8 +97,6 @@ public static class IdentityEndpoints
 
         group.MapPost("/mfa/totp/verify", async (Guid userId, MfaVerifyRequest req, IIdentityService svc, CancellationToken ct) =>
             ResultsFrom(await svc.VerifyAndActivateMfaAsync(userId, req.Code, ct)));
-
-        group.WithMetadata(new RequireAntiforgeryTokenAttribute(true)); // S1: CSRF on all unsafe verbs
 
         // admin (requires Admin + step-up + audit + admin BFF; enforced at host/policy layer)
         group.MapPost("/users/{userId:guid}/roles", async (Guid userId, AssignRoleRequest req, IIdentityService svc, CancellationToken ct) =>

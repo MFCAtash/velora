@@ -17,6 +17,9 @@ public static class IdentitySecurityExtensions
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
         services.AddScoped<ObjectLevelAuthorization>();
+        // Shared contract consumed by Catalog/Commerce/Inventory endpoints; same instance as the
+        // concrete service so there is one role-resolution implementation.
+        services.AddScoped<IResourceAuthorization>(sp => sp.GetRequiredService<ObjectLevelAuthorization>());
         services.AddSingleton<IAuditSink, NullAuditSink>();
 
         services

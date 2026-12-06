@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Velora.Catalog.Application.Brands;
+using Velora.Identity.Domain;
 using Velora.IntegrationTests.Infrastructure;
 
 namespace Velora.IntegrationTests;
@@ -32,10 +33,10 @@ public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<Vel
     [DatabaseFact]
     public async Task Create_then_get_returns_the_brand()
     {
-        using var client = factory.CreateClient();
+        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
         var slug = $"test-brand-{Guid.NewGuid():N}"[..24];
 
-        var create = await client.PostAsJsonAsync(
+        var create = await auth.PostJsonAsync(
             "/api/v1/catalog/brands",
             new { name = "Test Brand", slug, logoUrl = (string?)null });
 
@@ -43,7 +44,7 @@ public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<Vel
         var id = await create.Content.ReadFromJsonAsync<Guid>();
         Assert.NotEqual(Guid.Empty, id);
 
-        var brand = await client.GetFromJsonAsync<BrandDto>($"/api/v1/catalog/brands/{id}");
+        var brand = await auth.Client.GetFromJsonAsync<BrandDto>($"/api/v1/catalog/brands/{id}");
 
         Assert.NotNull(brand);
         Assert.Equal(slug, brand!.Slug);
@@ -53,13 +54,13 @@ public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<Vel
     [DatabaseFact]
     public async Task Create_with_duplicate_slug_returns_conflict()
     {
-        using var client = factory.CreateClient();
+        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
         var slug = $"dup-brand-{Guid.NewGuid():N}"[..22];
 
-        var first = await client.PostAsJsonAsync(
+        var first = await auth.PostJsonAsync(
             "/api/v1/catalog/brands",
             new { name = "Dup Brand", slug, logoUrl = (string?)null });
-        var second = await client.PostAsJsonAsync(
+        var second = await auth.PostJsonAsync(
             "/api/v1/catalog/brands",
             new { name = "Dup Brand 2", slug, logoUrl = (string?)null });
 
@@ -70,9 +71,9 @@ public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<Vel
     [DatabaseFact]
     public async Task Create_with_invalid_payload_returns_validation_problem()
     {
-        using var client = factory.CreateClient();
+        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
 
-        var response = await client.PostAsJsonAsync(
+        var response = await auth.PostJsonAsync(
             "/api/v1/catalog/brands",
             new { name = "", slug = "invalid slug!", logoUrl = (string?)null });
 

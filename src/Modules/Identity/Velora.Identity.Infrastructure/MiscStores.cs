@@ -30,16 +30,78 @@ public sealed class AuthorizationService : IAuthorizationService
     // role -> (resource -> actions). `*` resource/action wildcard. Object-level ownership checked separately.
     private static readonly Dictionary<string, Dictionary<string, string[]>> Matrix = new(StringComparer.OrdinalIgnoreCase)
     {
-        [Roles.Customer] = new(StringComparer.OrdinalIgnoreCase) { ["Order"] = ["read", "request"], ["Catalog"] = ["read"], ["Favorites"] = ["*"], ["Consent"] = ["*"], ["User"] = ["read", "update"] },
-        [Roles.SalesAgent] = new(StringComparer.OrdinalIgnoreCase) { ["Lead"] = ["read", "update"], ["Order"] = ["read", "update"], ["Catalog"] = ["read"], ["Quotation"] = ["read", "create", "update"] },
-        [Roles.SalesManager] = new(StringComparer.OrdinalIgnoreCase) { ["*"] = ["read", "update"], ["Lead"] = ["*"], ["Order"] = ["*"], ["Quotation"] = ["*"], ["Report"] = ["read"] },
-        [Roles.InventoryManager] = new(StringComparer.OrdinalIgnoreCase) { ["Inventory"] = ["*"], ["Reservation"] = ["*"], ["Vehicle"] = ["*"], ["Catalog"] = ["read"] },
-        [Roles.ContentEditor] = new(StringComparer.OrdinalIgnoreCase) { ["Catalog"] = ["*"], ["Media"] = ["*"], ["Cms"] = ["*"] },
-        [Roles.DataReviewer] = new(StringComparer.OrdinalIgnoreCase) { ["Catalog"] = ["read", "update"], ["Verification"] = ["*"] },
-        [Roles.ContentManager] = new(StringComparer.OrdinalIgnoreCase) { ["Catalog"] = ["*"], ["Media"] = ["*"], ["Cms"] = ["*"], ["Journal"] = ["*"] },
-        [Roles.Finance] = new(StringComparer.OrdinalIgnoreCase) { ["Payment"] = ["read", "confirm"], ["Refund"] = ["*"], ["Reconciliation"] = ["*"], ["Report"] = ["read"], ["Price"] = ["read", "approve"] },
-        [Roles.Support] = new(StringComparer.OrdinalIgnoreCase) { ["Lead"] = ["read", "update"], ["Order"] = ["read"], ["Kb"] = ["read", "update"], ["Dispute"] = ["*"] },
-        [Roles.Admin] = new(StringComparer.OrdinalIgnoreCase) { ["*"] = ["*"] }
+        [Roles.Customer] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Order"] = ["read", "request"],
+            ["Catalog"] = ["read"],
+            ["Favorites"] = ["*"],
+            ["Consent"] = ["*"],
+            ["User"] = ["read", "update"],
+        },
+        [Roles.SalesAgent] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Lead"] = ["read", "update"],
+            ["Order"] = ["read", "update"],
+            ["Catalog"] = ["read"],
+            ["Quotation"] = ["read", "create", "update"],
+            ["Listing"] = ["read"],
+        },
+        [Roles.SalesManager] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["*"] = ["read", "update"],
+            ["Lead"] = ["*"],
+            ["Order"] = ["*"],
+            ["Quotation"] = ["*"],
+            ["Report"] = ["read"],
+            ["Listing"] = ["*"],
+        },
+        [Roles.InventoryManager] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Inventory"] = ["*"],
+            ["Reservation"] = ["*"],
+            ["Vehicle"] = ["*"],
+            ["Catalog"] = ["read"],
+            ["Listing"] = ["read"],
+        },
+        [Roles.ContentEditor] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Catalog"] = ["*"],
+            ["Media"] = ["*"],
+            ["Cms"] = ["*"],
+            ["Listing"] = ["read"],
+        },
+        [Roles.DataReviewer] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Catalog"] = ["read", "update"],
+            ["Verification"] = ["*"],
+            ["Listing"] = ["read"],
+        },
+        [Roles.ContentManager] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Catalog"] = ["*"],
+            ["Media"] = ["*"],
+            ["Cms"] = ["*"],
+            ["Journal"] = ["*"],
+            ["Listing"] = ["read"],
+        },
+        [Roles.Finance] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Payment"] = ["read", "confirm"],
+            ["Refund"] = ["*"],
+            ["Reconciliation"] = ["*"],
+            ["Report"] = ["read"],
+            ["Price"] = ["read", "approve"],
+            ["Listing"] = ["read"],
+        },
+        [Roles.Support] = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Lead"] = ["read", "update"],
+            ["Order"] = ["read"],
+            ["Kb"] = ["read", "update"],
+            ["Dispute"] = ["*"],
+            ["Listing"] = ["read"],
+        },
+        [Roles.Admin] = new(StringComparer.OrdinalIgnoreCase) { ["*"] = ["*"] },
     };
 
     public bool Can(string role, string resource, string action)
@@ -51,12 +113,13 @@ public sealed class AuthorizationService : IAuthorizationService
 
     public bool CanAccess(string role, string resource, string action, Guid? ownerId, Guid? userId)
     {
-        // Object-level (anti-IDOR): admin always; explicit permission required; then staff OR own object.
+        // Object-level (anti-IDOR): admin always; the role must grant the action; then either the
+        // caller is staff (may act on any object) or the caller owns the object. A null owner id is
+        // never treated as "no ownership required" for a non-staff role.
         if (Roles.IsAdmin(role)) return true;
         if (!Can(role, resource, action)) return false;
-        var owns = userId is not null && ownerId is not null && userId == ownerId;
-        var staff = Roles.IsStaff(role);
-        return staff || owns || ownerId is null;
+        if (Roles.IsStaff(role)) return true;
+        return ownerId is not null && userId is not null && ownerId == userId;
     }
 
     private static bool Match(Dictionary<string, string[]> resources, string resource, string action)

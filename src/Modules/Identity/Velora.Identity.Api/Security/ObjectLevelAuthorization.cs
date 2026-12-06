@@ -12,29 +12,34 @@ namespace Velora.Identity.Api.Security;
 /// </summary>
 public sealed class ObjectLevelAuthorization(
     IAuthorizationService authorization,
-    IHttpContextAccessor accessor)
+    IHttpContextAccessor accessor) : IResourceAuthorization
 {
-    public bool CanAccess(string resource, string action, Guid? ownerId)
+    public bool CanAccess(string resource, string action, Guid? ownerId = null)
     {
         var principal = accessor.HttpContext?.User;
-        var userId = Guid.TryParse(principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var g) ? g : (Guid?)null;
-        var role = Roles.Staff.FirstOrDefault(r => principal?.IsInRole(r) == true) ?? Roles.Customer;
-        return authorization.CanAccess(role, resource, action, ownerId, userId);
+        var userId = Guid.TryParse(principal?.FindFirstValue(ClaimTypes.NameIdentifier), out var parsed)
+            ? parsed
+            : (Guid?)null;
+
+        // Evaluate every role: a multi-role principal must get the union of its grants, not the
+        // first role in a fixed order (which could silently deny an Admin who is also a SalesAgent).
+        var roles = principal?.FindAll(ClaimTypes.Role).Select(claim => claim.Value).ToArray() ?? [];
+        if (roles.Length == 0)
+        {
+            roles = [Roles.Customer];
+        }
+
+        return roles.Any(role => authorization.CanAccess(role, resource, action, ownerId, userId));
     }
 
-    public bool RequireAccess(string resource, string action, Guid? ownerId)
+    public void RequireAccess(string resource, string action, Guid? ownerId = null)
     {
         if (!CanAccess(resource, action, ownerId))
         {
-            throw new ForbiddenException($"Access to {resource}:{action} denied.");
+            throw new ForbiddenAccessException($"Access to {resource}:{action} denied.");
         }
-
-        return true;
     }
 }
-
-/// <summary>Thrown when object-level authorization fails; mapped to 403.</summary>
-public sealed class ForbiddenException(string message) : Exception(message);
 
 /// <summary><see cref="ICurrentUser"/> backed by ASP.NET Core <see cref="ClaimsPrincipal"/>.</summary>
 public sealed class HttpContextCurrentUser(IHttpContextAccessor accessor) : ICurrentUser

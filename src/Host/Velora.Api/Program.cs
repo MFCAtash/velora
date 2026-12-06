@@ -7,6 +7,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
 using Serilog.Events;
 using Velora.Api.Infrastructure;
+using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.Catalog.Api;
 using Velora.Catalog.Infrastructure;
@@ -66,6 +67,20 @@ var app = builder.Build();
 app.UseExceptionHandler(handler => handler.Run(async context =>
 {
     var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+
+    // Permission denials are expected and must not be rendered as a 500 with a stack trace.
+    if (exception is ForbiddenAccessException)
+    {
+        await Results.Problem(
+                title: "Forbidden",
+                detail: "You do not have permission to perform this action.",
+                statusCode: StatusCodes.Status403Forbidden,
+                type: "https://velora.example/problems/forbidden",
+                extensions: new Dictionary<string, object?> { ["traceId"] = context.TraceIdentifier })
+            .ExecuteAsync(context);
+        return;
+    }
+
     var isDevelopment = app.Environment.IsDevelopment();
 
     await Results.Problem(
@@ -80,7 +95,6 @@ app.UseExceptionHandler(handler => handler.Run(async context =>
 app.UseVeloraCorrelationId();
 app.UseVeloraSecurityHeaders();
 app.UseRateLimiter();
-app.UseAntiforgery();
 app.UseSerilogRequestLogging(options =>
 {
     options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
@@ -100,6 +114,9 @@ app.UseSerilogRequestLogging(options =>
 app.UseVeloraLocalization();
 app.UseCors("spa");
 app.UseVeloraIdentityAuth();
+// Antiforgery must run after authentication so the request token is validated against the
+// authenticated principal (the token embeds the username).
+app.UseAntiforgery();
 
 // OpenAPI available in all environments (offline export possible without a DB).
 app.MapOpenApi();

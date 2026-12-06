@@ -1,129 +1,223 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Velora.BuildingBlocks.Application;
 using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Application.Pricing;
+using Velora.Commerce.Domain.Listings;
 
 namespace Velora.Commerce.Api.Listings;
 
 public static class ListingsEndpoints
 {
-    private const string Tag = "Commerce — Listings";
+    private const string Tag = "Commerce - Listings";
 
     public static IEndpointRouteBuilder MapListingEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/commerce/listings").WithTags(Tag);
+        var group = app.MapGroup("/api/v1/commerce/listings")
+            .WithTags(Tag)
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true)); // CSRF on unsafe verbs
 
-        group.MapGet("/", async (
+        group.MapGet("/", async Task<IResult> (
                 ListListingsHandler handler,
+                IResourceAuthorization authorization,
                 int page = 1,
                 int pageSize = 20,
                 string? status = null,
                 string? vehicleId = null,
                 CancellationToken cancellationToken = default) =>
             {
+                var canReadAll = authorization.CanAccess("Listing", "read");
+                ListingStatus? parsedStatus = null;
+
+                if (!string.IsNullOrWhiteSpace(status))
+                {
+                    if (!Enum.TryParse<ListingStatus>(status, true, out var value))
+                    {
+                        return TypedResults.ValidationProblem(new Dictionary<string, string[]>
+                        {
+                            ["status"] = [$"Unknown listing status '{status}'."],
+                        });
+                    }
+
+                    parsedStatus = value;
+                }
+
+                // Anonymous/customer callers only see active listings. Drafts, paused and archived
+                // rows require the staff `Listing:read` permission (no existence leak).
+                if (!canReadAll && parsedStatus is not null && parsedStatus != ListingStatus.Active)
+                {
+                    return TypedResults.Problem(
+                        title: "listing.forbidden",
+                        detail: "Only active listings are publicly visible.",
+                        statusCode: StatusCodes.Status403Forbidden);
+                }
+
+                var effectiveStatus = canReadAll ? status : nameof(ListingStatus.Active);
                 var result = await handler.HandleAsync(
-                    new ListListingsQuery(page, pageSize, status, vehicleId),
+                    new ListListingsQuery(page, pageSize, effectiveStatus, vehicleId),
                     cancellationToken);
                 return TypedResults.Ok(result);
             })
             .WithName("ListListings")
-            .WithSummary("Lists sale listings with status/vehicle filters.")
-            .Produces<PagedResult<ListingDto>>();
+            .WithSummary("Lists sale listings with status/vehicle filters. Drafts require staff.")
+            .Produces<PagedResult<ListingDto>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
-        group.MapGet("/{id:guid}", async (
+        group.MapGet("/{id:guid}", async Task<IResult> (
                 Guid id,
                 GetListingHandler handler,
+                IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 var result = await handler.HandleAsync(new GetListingQuery(id), cancellationToken);
-                return result.ToHttpResult(TypedResults.Ok);
+                return result.IsSuccess && !IsPubliclyReadable(result.Value, authorization)
+                    ? NotFoundListing()
+                    : result.ToHttpResult(TypedResults.Ok);
             })
             .WithName("GetListing")
             .Produces<ListingDto>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapGet("/by-vehicle/{vehicleId}", async (
+        group.MapGet("/by-vehicle/{vehicleId}", async Task<IResult> (
                 string vehicleId,
                 GetListingHandler handler,
+                IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 var result = await handler.HandleAsync(new GetListingByVehicleQuery(vehicleId), cancellationToken);
-                return result.ToHttpResult(TypedResults.Ok);
+                return result.IsSuccess && !IsPubliclyReadable(result.Value, authorization)
+                    ? NotFoundListing()
+                    : result.ToHttpResult(TypedResults.Ok);
             })
             .WithName("GetListingByVehicle")
             .Produces<ListingDto>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPost("/{id:guid}/price", async (
+        group.MapPost("/{id:guid}/price", async Task<IResult> (
                 Guid id,
                 SetListingPriceCommand command,
                 SetListingPriceHandler handler,
+                IResourceAuthorization authorization,
+                ICurrentUser currentUser,
                 CancellationToken cancellationToken) =>
             {
-                var result = await handler.HandleAsync(command with { ListingId = id }, cancellationToken);
+                // Price changes are restricted to Finance/Admin (permission matrix) and always
+                // require an authenticated caller; the route id is the only listing id trusted.
+                authorization.RequireAccess("Price", "approve");
+
+                // Never trust a body-supplied verifier: the audit trail names the real caller.
+                var actor = Actor(currentUser);
+                var effective = string.IsNullOrWhiteSpace(command.VerifiedBy) || actor is null
+                    ? command
+                    : command with { VerifiedBy = actor };
+
+                var result = await handler.HandleAsync(effective with { ListingId = id }, cancellationToken);
                 return result.ToHttpResult(TypedResults.Ok);
             })
             .AddEndpointFilter<ValidationFilter<SetListingPriceCommand>>()
+            .RequireAuthorization()
             .WithName("SetListingPrice")
             .Produces<ListingDto>()
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPost("/{id:guid}/approve", async (
+        group.MapPost("/{id:guid}/approve", async Task<IResult> (
                 Guid id,
                 ApproveListingCommand command,
                 ApproveListingHandler handler,
+                IResourceAuthorization authorization,
+                ICurrentUser currentUser,
                 CancellationToken cancellationToken) =>
             {
+                authorization.RequireAccess("Listing", "approve");
+
+                // Legal approval must name the real actor, not a body-supplied string.
+                var actor = Actor(currentUser);
+                if (actor is null)
+                {
+                    return TypedResults.Problem(
+                        title: "auth.required",
+                        detail: "An authenticated approver is required.",
+                        statusCode: StatusCodes.Status401Unauthorized);
+                }
+
                 var result = await handler.HandleAsync(
-                    command with { ListingId = id },
+                    command with { ListingId = id, ApprovedBy = actor },
                     cancellationToken);
                 return result.ToHttpResult(TypedResults.Ok);
             })
             .AddEndpointFilter<ValidationFilter<ApproveListingCommand>>()
+            .RequireAuthorization()
             .WithName("ApproveListing")
             .Produces<ListingDto>()
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
-        group.MapPost("/{id:guid}/publish", async (
+        group.MapPost("/{id:guid}/publish", async Task<IResult> (
                 Guid id,
                 PublishListingHandler handler,
+                IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
+                authorization.RequireAccess("Listing", "publish");
                 var result = await handler.HandleAsync(new PublishListingCommand(id), cancellationToken);
                 return result.ToHttpResult(TypedResults.Ok);
             })
+            .RequireAuthorization()
             .WithName("PublishListing")
             .Produces<ListingDto>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
         return app;
     }
+
+    private static bool IsPubliclyReadable(ListingDto listing, IResourceAuthorization authorization) =>
+        string.Equals(listing.Status, nameof(ListingStatus.Active), StringComparison.OrdinalIgnoreCase)
+        || authorization.CanAccess("Listing", "read");
+
+    private static ProblemHttpResult NotFoundListing() =>
+        TypedResults.Problem(
+            title: "listing.not_found",
+            detail: "The listing was not found.",
+            statusCode: StatusCodes.Status404NotFound);
+
+    private static string? Actor(ICurrentUser currentUser) =>
+        string.IsNullOrWhiteSpace(currentUser.Email)
+            ? currentUser.UserId?.ToString()
+            : currentUser.Email;
 }
 
 public static class PriceBookEndpoints
 {
-    private const string Tag = "Commerce — Price book";
+    private const string Tag = "Commerce - Price book";
 
     public static IEndpointRouteBuilder MapPriceBookEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("/api/v1/commerce/price-book", async (
                 ListPriceBookHandler handler,
+                IResourceAuthorization authorization,
                 string? vehicleId = null,
                 int take = 50,
                 CancellationToken cancellationToken = default) =>
             {
+                authorization.RequireAccess("Price", "read");
                 var result = await handler.HandleAsync(new ListPriceBookQuery(vehicleId, take), cancellationToken);
                 return TypedResults.Ok(result);
             })
+            .RequireAuthorization()
             .WithTags(Tag)
             .WithName("ListPriceBook")
-            .WithSummary("Append-only price history (owned by Pricing, not Catalog).")
-            .Produces<IReadOnlyList<PriceBookEntryDto>>();
+            .WithSummary("Append-only price history (owned by Pricing, not Catalog). Staff only.")
+            .Produces<IReadOnlyList<PriceBookEntryDto>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 
         return app;
     }

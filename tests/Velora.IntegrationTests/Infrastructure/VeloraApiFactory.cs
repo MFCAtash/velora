@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Velora.Identity.Application;
+using Velora.Identity.Infrastructure;
 
 namespace Velora.IntegrationTests.Infrastructure;
 
@@ -31,5 +35,10 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 ["Outbox:Enabled"] = "false"
             });
         });
+
+        // Keep the suite deterministic: registration must not depend on the public HIBP endpoint.
+        // Everything else (cookies, CSRF, MFA, RBAC) still runs through the production pipeline.
+        builder.ConfigureTestServices(services =>
+            services.AddSingleton<IBreachChecker, NoOpBreachChecker>());
     }
 }

@@ -1,10 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
+using Velora.Identity.Domain;
 using Velora.IntegrationTests.Infrastructure;
 
 namespace Velora.IntegrationTests;
 
-/// <summary>S1 CSRF + S3 mass-assignment + admin protection integration (real PG). Not executable without Docker.</summary>
+/// <summary>S1 CSRF + S3 mass-assignment + admin protection integration (real PG).</summary>
 public sealed class SecurityApiTests(VeloraApiFactory factory) : IClassFixture<VeloraApiFactory>
 {
     [DatabaseFact]
@@ -50,11 +51,11 @@ public sealed class SecurityApiTests(VeloraApiFactory factory) : IClassFixture<V
     [DatabaseFact]
     public async Task Mass_Assignment_Extra_Fields_Do_Not_Overpost_Role_Or_Status()
     {
-        using var client = factory.CreateClient();
+        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
         var slug = $"ma-{Guid.NewGuid():N}"[..20];
 
         // `role`, `status`, `id`, `createdAt`, `roles` are not part of CreateBrandCommand.
-        var response = await client.PostAsJsonAsync(
+        var response = await auth.PostJsonAsync(
             "/api/v1/catalog/brands",
             new
             {
@@ -69,15 +70,14 @@ public sealed class SecurityApiTests(VeloraApiFactory factory) : IClassFixture<V
                 passwordHash = "x",
             });
 
-        Assert.True(response.StatusCode is HttpStatusCode.Created or HttpStatusCode.BadRequest,
-            $"unexpected {response.StatusCode}");
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var id = await response.Content.ReadFromJsonAsync<Guid>();
+        var brand = await auth.Client.GetFromJsonAsync<BrandResponse>($"/api/v1/catalog/brands/{id}");
 
-        if (response.StatusCode == HttpStatusCode.Created)
-        {
-            var id = await response.Content.ReadFromJsonAsync<Guid>();
-            var brand = await client.GetFromJsonAsync<dynamic>($"/api/v1/catalog/brands/{id}");
-            // Not auto-published; no role injection.
-            Assert.Equal("Draft", (string)brand!.status.ToString());
-        }
+        Assert.NotNull(brand);
+        // BrandStatus.Draft == 0: the body's `status` was ignored.
+        Assert.Equal(0, brand!.Status);
     }
+
+    private sealed record BrandResponse(int Status);
 }
