@@ -3,6 +3,8 @@ import { I18nContext, type I18nValue, type Variables } from './I18nContext';
 import { messages, type Language } from './messages';
 
 function readInitialLanguage(): Language {
+  // SSR/SSG-safe: no `window` on the server. `lang` query is read client-side after hydration.
+  if (typeof window === 'undefined') return 'fa';
   const requested = new URLSearchParams(window.location.search).get('lang');
   return requested === 'en' ? 'en' : 'fa';
 }
@@ -16,8 +18,8 @@ function interpolate(template: string, variables?: Variables): string {
   );
 }
 
-export function I18nProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(readInitialLanguage);
+export function I18nProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage?: Language }) {
+  const [language, setLanguage] = useState<Language>(initialLanguage ?? readInitialLanguage);
 
   useEffect(() => {
     document.documentElement.lang = language;
