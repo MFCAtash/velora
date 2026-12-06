@@ -1,0 +1,21 @@
+{
+  "description": "Human conflict resolution. For each suffix set resolvedCarId to a carId, or null to unmap. Set resolvedBy (your name/handle) and resolvedAt (ISO-8601) so the decision is auditable. Then run: node tools/vehicle-data/scripts/resolve-image-conflicts.mjs",
+  "resolutions": [
+    { "suffix": "181751", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "M5 vs M4 Competition" },
+    { "suffix": "182555", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "XM Label vs X7" },
+    { "suffix": "183227", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "Cullinan / Spectre / Ghost Series II" },
+    { "suffix": "183335", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "Cullinan / Spectre / Ghost Series II" },
+    { "suffix": "183403", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "Cullinan / Spectre / Ghost Series II" },
+    { "suffix": "184638", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "911 GT3 RS vs 911 Turbo S" },
+    { "suffix": "184814", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "911 GT3 RS vs 911 Turbo S" },
+    { "suffix": "184850", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "911 GT3 RS vs 911 Turbo S" },
+    { "suffix": "182807", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "AMG G 63 vs AMG GT 63 Coupe" },
+    { "suffix": "182823", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "AMG G 63 vs AMG GT 63 Coupe" },
+    { "suffix": "182838", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "AMG G 63 vs AMG GT 63 Coupe" },
+    { "suffix": "182957", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "S-Class vs Maybach GLS 600" },
+    { "suffix": "183032", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "S-Class vs Maybach GLS 600" },
+    { "suffix": "181525", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "M3 vs X5 M" },
+    { "suffix": "181847", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "M3 vs X5 M" },
+    { "suffix": "182103", "resolvedCarId": null, "resolvedBy": null, "resolvedAt": null, "angle": null, "notes": "M3 vs X5 M" }
+  ]
+}

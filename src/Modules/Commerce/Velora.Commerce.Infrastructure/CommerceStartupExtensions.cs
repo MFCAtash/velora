@@ -1,0 +1,64 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Velora.BuildingBlocks.Domain;
+using Velora.Commerce.Application.Listings;
+using Velora.Commerce.Application.Pricing;
+
+namespace Velora.Commerce.Infrastructure;
+
+public static class CommerceStartupExtensions
+{
+    /// <summary>
+    /// Applies pending Commerce migrations and imports the file-only listings.
+    /// Development/demo only; production runs migrations as a deploy step.
+    /// </summary>
+    public static async Task InitializeCommerceAsync(
+        this IServiceProvider services,
+        bool applyMigrations,
+        IConfiguration configuration,
+        CancellationToken cancellationToken = default)
+    {
+        await using var scope = services.CreateAsyncScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<CommerceDbContext>();
+        var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+
+        if (applyMigrations)
+        {
+            await dbContext.Database.MigrateAsync(cancellationToken);
+        }
+
+        await CommerceSeeder.SeedAsync(dbContext, clock, configuration, cancellationToken);
+    }
+}
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddCommerceInfrastructure(
+        this IServiceCollection services,
+        Func<string> connectionStringFactory,
+        IConfiguration? configuration = null)
+    {
+        ArgumentNullException.ThrowIfNull(connectionStringFactory);
+
+        services.AddDbContext<CommerceDbContext>((_, options) =>
+            options.UseNpgsql(connectionStringFactory(), npgsql =>
+                npgsql.MigrationsHistoryTable("__ef_migrations_history", "commerce")));
+
+        services.AddScoped<IListingRepository, ListingRepository>();
+        services.AddScoped<IPriceBookRepository, PriceBookRepository>();
+        services.AddScoped<ICommerceUnitOfWork, CommerceUnitOfWork>();
+        services.AddSingleton<IDatabaseApplyPolicy, DatabaseApplyPolicy>();
+
+        services.AddHealthChecks()
+            .AddDbContextCheck<CommerceDbContext>("commerce-db", tags: ["ready", "db"]);
+
+        // The Commerce outbox relay is intentionally not registered here: the
+        // building block registers a single relay source, and Catalog already
+        // owns it. Commerce rows are written durably and relayed by the future
+        // dedicated worker (see docs/operations/runbooks/veloxia-30-data.md).
+        _ = configuration;
+
+        return services;
+    }
+}

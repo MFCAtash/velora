@@ -1,0 +1,306 @@
+using Velora.BuildingBlocks.Domain;
+using Velora.Commerce.Domain.Listings.Events;
+
+namespace Velora.Commerce.Domain.Listings;
+
+/// <summary>
+/// Commerce listing aggregate. It references a Catalog vehicle by opaque id and
+/// owns the sale snapshot (price, media references, legal approval, status).
+/// Per ADR-006 it never stores VIN or inventory data.
+/// </summary>
+public sealed class Listing : AggregateRoot<Guid>
+{
+    public const int MinimumImagesForActivation = 8;
+    public const string SettlementCurrency = "USD";
+
+    private readonly List<ListingImage> _images = [];
+
+    private Listing()
+    {
+    }
+
+    private Listing(Guid id, string reference, string vehicleId, ListingType type, string currency, DateTimeOffset now)
+        : base(id)
+    {
+        Reference = reference;
+        VehicleId = vehicleId;
+        Type = type;
+        Status = ListingStatus.Draft;
+        Currency = currency;
+        CreatedAt = now;
+        UpdatedAt = now;
+    }
+
+    public string Reference { get; private set; } = string.Empty;
+
+    public string VehicleId { get; private set; } = string.Empty;
+
+    public ListingType Type { get; private set; }
+
+    public ListingStatus Status { get; private set; }
+
+    public string Currency { get; private set; } = SettlementCurrency;
+
+    public bool Concept => Type == ListingType.Concept;
+
+    public bool LegalApproved { get; private set; }
+
+    public string? LegalApprovedBy { get; private set; }
+
+    public DateTimeOffset? LegalApprovedAt { get; private set; }
+
+    public string? Notes { get; private set; }
+
+    public DateTimeOffset CreatedAt { get; private set; }
+
+    public DateTimeOffset UpdatedAt { get; private set; }
+
+    public ListingPrice? Price { get; private set; }
+
+    public IReadOnlyCollection<ListingImage> Images => _images.AsReadOnly();
+
+    /// <summary>Comma-separated market codes (e.g. <c>US,EU</c>) persisted as a single column.</summary>
+    public string MarketsCsv { get; private set; } = string.Empty;
+
+    public IReadOnlyCollection<string> Markets =>
+        MarketsCsv.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    public static Result<Listing> Create(
+        string? vehicleId,
+        ListingType type,
+        string? currency,
+        IEnumerable<string>? markets,
+        IClock clock)
+    {
+        if (string.IsNullOrWhiteSpace(vehicleId))
+        {
+            return Result.Failure<Listing>(Error.Validation("listing.vehicle_required", "A listing requires a vehicle id."));
+        }
+
+        var normalizedCurrency = string.IsNullOrWhiteSpace(currency)
+            ? SettlementCurrency
+            : currency.Trim().ToUpperInvariant();
+
+        if (normalizedCurrency.Length != 3)
+        {
+            return Result.Failure<Listing>(
+                Error.Validation("listing.currency_invalid", "Currency must be a 3-letter ISO code."));
+        }
+
+        var now = clock.UtcNow;
+        var listing = new Listing(
+            Guid.CreateVersion7(),
+            $"lst_{vehicleId.Trim()}",
+            vehicleId.Trim(),
+            type,
+            normalizedCurrency,
+            now);
+
+        listing.SetMarkets(markets);
+        listing.RaiseDomainEvent(new ListingCreated(listing.Id, listing.VehicleId, type, now));
+        return Result.Success(listing);
+    }
+
+    public Result SetPrice(ListingPriceInput input, IClock clock)
+    {
+        if (Concept)
+        {
+            return Result.Failure(
+                Error.Validation("listing.concept_no_price", "A concept listing cannot carry a sale price."));
+        }
+
+        Price = Price is null
+            ? ListingPrice.Create(Id, input, clock)
+            : Price.Update(input, clock);
+
+        Touch(clock);
+        RaiseDomainEvent(new ListingPriceChanged(
+            Id,
+            VehicleId,
+            Price.Verified,
+            Price.BasePrice,
+            Price.MarketPrice,
+            Price.EstimatedLandedPrice,
+            clock.UtcNow));
+
+        return Result.Success();
+    }
+
+    public Result ReplaceImages(IEnumerable<ListingImageInput> images, IClock clock)
+    {
+        _images.Clear();
+        foreach (var image in images)
+        {
+            _images.Add(ListingImage.Create(
+                image.File,
+                image.OriginalName,
+                image.Angle,
+                image.Source,
+                image.License,
+                image.Verified,
+                image.VerifiedBy));
+        }
+
+        Touch(clock);
+        return Result.Success();
+    }
+
+    public Result ApproveLegal(string? approvedBy, IClock clock)
+    {
+        if (string.IsNullOrWhiteSpace(approvedBy))
+        {
+            return Result.Failure(
+                Error.Validation("listing.legal.approver_required", "A legal approval requires an approver."));
+        }
+
+        if (Concept)
+        {
+            return Result.Failure(
+                Error.Validation("listing.concept_no_legal", "A concept listing is not offered for sale."));
+        }
+
+        LegalApproved = true;
+        LegalApprovedBy = approvedBy.Trim();
+        LegalApprovedAt = clock.UtcNow;
+        Touch(clock);
+        RaiseDomainEvent(new ListingLegalApproved(Id, VehicleId, LegalApprovedBy, clock.UtcNow));
+        return Result.Success();
+    }
+
+    public ActivationCheck CheckActivation(bool databaseApplied)
+    {
+        var reasons = new List<string>();
+
+        if (Concept)
+        {
+            reasons.Add("concept listing is not sellable");
+        }
+
+        if (!string.Equals(Currency, SettlementCurrency, StringComparison.OrdinalIgnoreCase))
+        {
+            reasons.Add($"settlement currency must be {SettlementCurrency}");
+        }
+
+        if (Price is null)
+        {
+            reasons.Add("price missing");
+        }
+        else
+        {
+            if (!Price.IsComplete)
+            {
+                reasons.Add("base, market and estimated landed prices are required");
+            }
+
+            if (!Price.Verified)
+            {
+                reasons.Add("price is not verified (source, date and verifier required)");
+            }
+
+            if (!Price.Sellable)
+            {
+                reasons.Add("price is not marked sellable");
+            }
+        }
+
+        if (_images.Count < MinimumImagesForActivation)
+        {
+            reasons.Add($"at least {MinimumImagesForActivation} images are required (found {_images.Count})");
+        }
+
+        if (_images.Any(image => !image.Verified))
+        {
+            reasons.Add("every image must be human-verified");
+        }
+
+        if (!LegalApproved)
+        {
+            reasons.Add("legal approval missing");
+        }
+
+        if (!databaseApplied)
+        {
+            reasons.Add("database apply marker missing");
+        }
+
+        return new ActivationCheck(reasons.Count == 0, reasons);
+    }
+
+    public Result Activate(bool databaseApplied, IClock clock)
+    {
+        var check = CheckActivation(databaseApplied);
+        if (!check.CanActivate)
+        {
+            return Result.Failure(Error.Conflict(
+                "listing.not_ready",
+                $"The listing cannot be activated: {string.Join("; ", check.Reasons)}."));
+        }
+
+        if (Status == ListingStatus.Active)
+        {
+            return Result.Success();
+        }
+
+        Status = ListingStatus.Active;
+        Touch(clock);
+        RaiseDomainEvent(new ListingActivated(Id, VehicleId, clock.UtcNow));
+        return Result.Success();
+    }
+
+    public Result Pause(IClock clock)
+    {
+        if (Status != ListingStatus.Active)
+        {
+            return Result.Failure(
+                Error.Conflict("listing.not_active", "Only an active listing can be paused."));
+        }
+
+        Status = ListingStatus.Paused;
+        Touch(clock);
+        return Result.Success();
+    }
+
+    public Result Archive(IClock clock)
+    {
+        Status = ListingStatus.Archived;
+        Touch(clock);
+        return Result.Success();
+    }
+
+    public Result SetNotes(string? notes, IClock clock)
+    {
+        Notes = string.IsNullOrWhiteSpace(notes) ? null : notes.Trim();
+        Touch(clock);
+        return Result.Success();
+    }
+
+    private void SetMarkets(IEnumerable<string>? markets)
+    {
+        var normalized = new List<string>();
+        foreach (var market in markets ?? [])
+        {
+            var code = market?.Trim().ToUpperInvariant();
+            if (!string.IsNullOrWhiteSpace(code) && !normalized.Contains(code))
+            {
+                normalized.Add(code);
+            }
+        }
+
+        MarketsCsv = string.Join(',', normalized);
+    }
+
+    private void Touch(IClock clock) => UpdatedAt = clock.UtcNow;
+}
+
+/// <summary>Result of evaluating every activation gate.</summary>
+public sealed record ActivationCheck(bool CanActivate, IReadOnlyList<string> Reasons);
+
+/// <summary>Input used when attaching a media reference to a listing.</summary>
+public sealed record ListingImageInput(
+    string? File,
+    string? OriginalName,
+    string? Angle,
+    string? Source,
+    string? License,
+    bool Verified = false,
+    string? VerifiedBy = null);

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Velora.Commerce.Contracts</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Velora.BuildingBlocks.Contracts\Velora.BuildingBlocks.Contracts.csproj" />
+  </ItemGroup>
+</Project>

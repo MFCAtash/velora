@@ -7,6 +7,8 @@
     <ProjectReference Include="..\..\Modules\Identity\Velora.Identity.Api\Velora.Identity.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Catalog\Velora.Catalog.Api\Velora.Catalog.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Catalog\Velora.Catalog.Infrastructure\Velora.Catalog.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Commerce\Velora.Commerce.Api\Velora.Commerce.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Commerce\Velora.Commerce.Infrastructure\Velora.Commerce.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,0 +1,34 @@
+using Microsoft.EntityFrameworkCore;
+using Velora.BuildingBlocks.Infrastructure;
+using Velora.BuildingBlocks.Infrastructure.Inbox;
+using Velora.BuildingBlocks.Infrastructure.Outbox;
+using Velora.Commerce.Domain.Listings;
+using Velora.Commerce.Domain.Pricing;
+
+namespace Velora.Commerce.Infrastructure;
+
+public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> options)
+    : DbContext(options), IOutboxDbContext, IInboxDbContext
+{
+    public DbSet<Listing> Listings => Set<Listing>();
+
+    public DbSet<ListingImage> ListingImages => Set<ListingImage>();
+
+    public DbSet<ListingPrice> ListingPrices => Set<ListingPrice>();
+
+    public DbSet<PriceBookEntry> PriceBookEntries => Set<PriceBookEntry>();
+
+    public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
+
+    public DbSet<InboxEntry> InboxEntries => Set<InboxEntry>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.HasDefaultSchema("commerce");
+        // Catalog owns the shared `infra` tables; Commerce maps them for the outbox
+        // but must not create them again in its own migration.
+        modelBuilder.ApplySharedInfrastructure(excludeFromMigrations: true);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(CommerceDbContext).Assembly);
+        base.OnModelCreating(modelBuilder);
+    }
+}

@@ -1,0 +1,235 @@
+{
+  "generatedAt": "2026-12-06T06:53:59.106Z",
+  "note": "Unresolved conflicts block readiness. The model cannot view images; resolution is a human decision.",
+  "unresolvedCount": 16,
+  "conflicts": [
+    {
+      "suffix": "181751",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg",
+      "currentCarId": "bmw-m5-g90-2026",
+      "candidates": [
+        "bmw-m5-g90-2026",
+        "bmw-m4-competition-2026"
+      ],
+      "notes": "M5 vs M4 Competition",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "182555",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۵۵.jpg",
+      "currentCarId": "bmw-xm-label-2026",
+      "candidates": [
+        "bmw-xm-label-2026",
+        "bmw-x7-2026"
+      ],
+      "notes": "XM Label vs X7",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "183227",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۲۷.jpg",
+      "currentCarId": "rolls-royce-cullinan-2026",
+      "candidates": [
+        "rolls-royce-cullinan-2026",
+        "rolls-royce-spectre-2026",
+        "rolls-royce-ghost-series-ii-2026"
+      ],
+      "notes": "Cullinan / Spectre / Ghost Series II",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "183335",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۳۵.jpg",
+      "currentCarId": "rolls-royce-spectre-2026",
+      "candidates": [
+        "rolls-royce-cullinan-2026",
+        "rolls-royce-spectre-2026",
+        "rolls-royce-ghost-series-ii-2026"
+      ],
+      "notes": "Cullinan / Spectre / Ghost Series II",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "183403",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۰۳.jpg",
+      "currentCarId": "rolls-royce-cullinan-2026",
+      "candidates": [
+        "rolls-royce-cullinan-2026",
+        "rolls-royce-spectre-2026",
+        "rolls-royce-ghost-series-ii-2026"
+      ],
+      "notes": "Cullinan / Spectre / Ghost Series II",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "184638",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۳۸.jpg",
+      "currentCarId": "porsche-911-gt3-rs-2026",
+      "candidates": [
+        "porsche-911-gt3-rs-2026",
+        "porsche-911-turbo-s-2026"
+      ],
+      "notes": "911 GT3 RS vs 911 Turbo S",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "184814",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۱۴.jpg",
+      "currentCarId": "porsche-911-gt3-rs-2026",
+      "candidates": [
+        "porsche-911-gt3-rs-2026",
+        "porsche-911-turbo-s-2026"
+      ],
+      "notes": "911 GT3 RS vs 911 Turbo S",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "184850",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۵۰.jpg",
+      "currentCarId": "porsche-911-gt3-rs-2026",
+      "candidates": [
+        "porsche-911-gt3-rs-2026",
+        "porsche-911-turbo-s-2026"
+      ],
+      "notes": "911 GT3 RS vs 911 Turbo S",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "182807",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۰۷.jpg",
+      "currentCarId": "mercedes-amg-g-63-2026",
+      "candidates": [
+        "mercedes-amg-g-63-2026",
+        "mercedes-amg-gt-63-coupe-2026"
+      ],
+      "notes": "AMG G 63 vs AMG GT 63 Coupe",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "182823",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۲۳.jpg",
+      "currentCarId": "mercedes-amg-g-63-2026",
+      "candidates": [
+        "mercedes-amg-g-63-2026",
+        "mercedes-amg-gt-63-coupe-2026"
+      ],
+      "notes": "AMG G 63 vs AMG GT 63 Coupe",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "182838",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۳۸.jpg",
+      "currentCarId": "mercedes-amg-g-63-2026",
+      "candidates": [
+        "mercedes-amg-g-63-2026",
+        "mercedes-amg-gt-63-coupe-2026"
+      ],
+      "notes": "AMG G 63 vs AMG GT 63 Coupe",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "182957",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۹۵۷.jpg",
+      "currentCarId": "mercedes-s-class-2026",
+      "candidates": [
+        "mercedes-s-class-2026",
+        "mercedes-maybach-gls-600-2026"
+      ],
+      "notes": "S-Class vs Maybach GLS 600",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "183032",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۳۲.jpg",
+      "currentCarId": "mercedes-s-class-2026",
+      "candidates": [
+        "mercedes-s-class-2026",
+        "mercedes-maybach-gls-600-2026"
+      ],
+      "notes": "S-Class vs Maybach GLS 600",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "181525",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg",
+      "currentCarId": "bmw-m5-g90-2026",
+      "candidates": [
+        "bmw-m3-competition-2026",
+        "bmw-x5-m-competition-2026"
+      ],
+      "notes": "M3 vs X5 M",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "181847",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg",
+      "currentCarId": "bmw-m5-g90-2026",
+      "candidates": [
+        "bmw-m3-competition-2026",
+        "bmw-x5-m-competition-2026"
+      ],
+      "notes": "M3 vs X5 M",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    },
+    {
+      "suffix": "182103",
+      "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg",
+      "currentCarId": "bmw-m5-g90-2026",
+      "candidates": [
+        "bmw-m3-competition-2026",
+        "bmw-x5-m-competition-2026"
+      ],
+      "notes": "M3 vs X5 M",
+      "resolved": false,
+      "resolvedCarId": null,
+      "resolvedBy": null,
+      "resolvedAt": null
+    }
+  ],
+  "duplicateMappings": []
+}

@@ -1,0 +1,1506 @@
+{
+  "generatedAt": "2026-12-06T06:53:59.129Z",
+  "minimumImages": 8,
+  "activateRequested": false,
+  "activated": 0,
+  "totals": {
+    "vehicles": 30,
+    "ready": 0,
+    "blocked": 29,
+    "concept": 1,
+    "mappedImages": 84,
+    "verifiedImages": 0,
+    "unresolvedConflicts": 16
+  },
+  "vehicles": [
+    {
+      "vehicle_id": "bmw-m5-g90-2026",
+      "brand": "BMW",
+      "model": "M5",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "7 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 181751"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 7,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/bmw-m5-g90.json"
+    },
+    {
+      "vehicle_id": "bmw-m4-competition-2026",
+      "brand": "BMW",
+      "model": "M4",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "5 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 181751"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 5,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/bmw-m4-competition.json"
+    },
+    {
+      "vehicle_id": "bmw-m3-competition-2026",
+      "brand": "BMW",
+      "model": "M3",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 181525, 181847, 182103"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/bmw-m3-competition.json"
+    },
+    {
+      "vehicle_id": "bmw-x5-m-competition-2026",
+      "brand": "BMW",
+      "model": "X5 M",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 181525, 181847, 182103"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/bmw-x5-m-competition.json"
+    },
+    {
+      "vehicle_id": "bmw-xm-label-2026",
+      "brand": "BMW",
+      "model": "XM",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "3 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 182555"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 3,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/bmw-xm-label.json"
+    },
+    {
+      "vehicle_id": "bmw-x7-2026",
+      "brand": "BMW",
+      "model": "X7",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "6 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 182555"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 6,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/bmw-x7.json"
+    },
+    {
+      "vehicle_id": "mercedes-amg-g-63-2026",
+      "brand": "Mercedes-Benz",
+      "model": "AMG G 63",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "3 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 182807, 182823, 182838"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 3,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/mercedes-amg-g-63.json"
+    },
+    {
+      "vehicle_id": "mercedes-amg-gt-63-coupe-2026",
+      "brand": "Mercedes-Benz",
+      "model": "AMG GT 63 Coupe",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 182807, 182823, 182838"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/mercedes-amg-gt-63-coupe.json"
+    },
+    {
+      "vehicle_id": "mercedes-s-class-2026",
+      "brand": "Mercedes-Benz",
+      "model": "S-Class",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "6 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 182957, 183032"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 6,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/mercedes-s-class.json"
+    },
+    {
+      "vehicle_id": "mercedes-maybach-gls-600-2026",
+      "brand": "Mercedes-Benz",
+      "model": "Maybach GLS 600",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 182957, 183032"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/mercedes-maybach-gls-600.json"
+    },
+    {
+      "vehicle_id": "rolls-royce-cullinan-2026",
+      "brand": "Rolls-Royce",
+      "model": "Cullinan",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "6 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 183227, 183335, 183403"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 6,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/rolls-royce-cullinan.json"
+    },
+    {
+      "vehicle_id": "rolls-royce-spectre-2026",
+      "brand": "Rolls-Royce",
+      "model": "Spectre",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "3 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 183227, 183335, 183403"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 3,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/rolls-royce-spectre.json"
+    },
+    {
+      "vehicle_id": "rolls-royce-ghost-series-ii-2026",
+      "brand": "Rolls-Royce",
+      "model": "Ghost Series II",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 183227, 183335, 183403"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/rolls-royce-ghost-series-ii.json"
+    },
+    {
+      "vehicle_id": "tesla-model-s-plaid-2026",
+      "brand": "Tesla",
+      "model": "Model S",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": false,
+          "detail": "no data/specs entry"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "spec",
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": null
+    },
+    {
+      "vehicle_id": "tesla-model-3-performance-2026",
+      "brand": "Tesla",
+      "model": "Model 3",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "3 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 3,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/tesla-model-3-performance.json"
+    },
+    {
+      "vehicle_id": "tesla-model-y-juniper-2026",
+      "brand": "Tesla",
+      "model": "Model Y",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "4 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 4,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/tesla-model-y-juniper.json"
+    },
+    {
+      "vehicle_id": "porsche-911-gt3-rs-2026",
+      "brand": "Porsche",
+      "model": "911 GT3 RS",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "6 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 184638, 184814, 184850"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 6,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/porsche-911-gt3-rs.json"
+    },
+    {
+      "vehicle_id": "porsche-911-turbo-s-2026",
+      "brand": "Porsche",
+      "model": "911 Turbo S",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 184638, 184814, 184850"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database",
+        "imageConflicts"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/porsche-911-turbo-s.json"
+    },
+    {
+      "vehicle_id": "porsche-cayenne-turbo-gt-2026",
+      "brand": "Porsche",
+      "model": "Cayenne Turbo GT",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "4 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 4,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/porsche-cayenne-turbo-gt.json"
+    },
+    {
+      "vehicle_id": "maserati-mc20-cielo-2026",
+      "brand": "Maserati",
+      "model": "MC20 Cielo",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "3 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 3,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/maserati-mc20-cielo.json"
+    },
+    {
+      "vehicle_id": "maserati-granturismo-trofeo-2026",
+      "brand": "Maserati",
+      "model": "GranTurismo Trofeo",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "5 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 5,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/maserati-granturismo-trofeo.json"
+    },
+    {
+      "vehicle_id": "jaguar-f-pace-svr-2026",
+      "brand": "Jaguar",
+      "model": "F-PACE SVR",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "2 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 2,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/jaguar-f-pace-svr.json"
+    },
+    {
+      "vehicle_id": "jaguar-type-00-concept-2026",
+      "brand": "Jaguar",
+      "model": "Type 00",
+      "concept": true,
+      "sellable": false,
+      "ready": false,
+      "status": "concept",
+      "gates": {
+        "spec": {
+          "passed": false,
+          "detail": "no data/specs entry"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": true,
+          "detail": "concept listing — sale approval not applicable"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "spec",
+        "price",
+        "images",
+        "provenance",
+        "database"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": null
+    },
+    {
+      "vehicle_id": "hyundai-ioniq-5-n-2026",
+      "brand": "Hyundai",
+      "model": "IONIQ 5 N",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "3 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 3,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/hyundai-ioniq-5-n.json"
+    },
+    {
+      "vehicle_id": "hyundai-palisade-2026",
+      "brand": "Hyundai",
+      "model": "Palisade",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "7 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 7,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/hyundai-palisade.json"
+    },
+    {
+      "vehicle_id": "byd-yangwang-u8-2026",
+      "brand": "BYD",
+      "model": "Yangwang U8",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": false,
+          "detail": "no data/specs entry"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "spec",
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": null
+    },
+    {
+      "vehicle_id": "denza-n9-2026",
+      "brand": "Denza",
+      "model": "N9",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": false,
+          "detail": "no data/specs entry"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "spec",
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": null
+    },
+    {
+      "vehicle_id": "xiaomi-su7-ultra-2026",
+      "brand": "Xiaomi",
+      "model": "SU7 Ultra",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "5 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 5,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/xiaomi-su7-ultra.json"
+    },
+    {
+      "vehicle_id": "zeekr-001-fr-2026",
+      "brand": "Zeekr",
+      "model": "001 FR",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "3 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 3,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/zeekr-001-fr.json"
+    },
+    {
+      "vehicle_id": "nio-et9-2026",
+      "brand": "NIO",
+      "model": "ET9",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": false,
+          "detail": "no data/specs entry"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "0 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": false,
+          "detail": "database apply marker missing (artifacts/db-apply.json)"
+        },
+        "imageConflicts": {
+          "passed": true,
+          "detail": "no unresolved conflict"
+        }
+      },
+      "blocking": [
+        "spec",
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "database"
+      ],
+      "imageCount": 0,
+      "verifiedImageCount": 0,
+      "specFile": null
+    }
+  ]
+}

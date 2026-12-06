@@ -5,8 +5,9 @@
 
 > **محدودیت مهم مدل:** این مدل **نمی‌تواند تصاویر را ببیند/خواندن** (`image input` پشتیبانی نمی‌شود).
 > بنابراین نمی‌تواند کدام عکس متعلق به کدام خودرو است را خودکار مشخص کند. همه‌ی **۱۰۰ عکس اصلی** به
-> `data/media/raw/` کپی و **manifest** شدند، اما `mappingStatus="unmapped"` است و `carId=null`. نگاشت
-> per-car + کیفیت + مجوز نیاز به **بازبینی انسانی** دارد. `vehiclesWithImage=0`.
+> `data/media/raw/` کپی و **manifest** شدند. **۸۴ نگاشت** بر اساس ادعای کاربر ثبت شد (`verified=false`,
+> `angle="unreviewed"`)، **۱۶ عکس بدون نگاشت** و **۱۶ تعارض** در `data/media/conflicts.json` باقی است.
+> `vehiclesWithImage=19`؛ هیچ تصویری هنوز انسانی-تأیید نشده و هیچ خودرویی به آستانه‌ی ≥۸ تصویر تأییدشده نرسیده.
 
 ## ۱. منبع داده
 - متن کامل و یکپارچه‌ی مرجع: `F:\ALL CODE 2026\CAR SHOPPING\PREMIUM GLOBAL AUTOMOTIVE CATALOG\VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt` (VELOXIA v… دسامبر ۲۰۲۶).
@@ -38,7 +39,7 @@ intake `vehicle-intake.schema.json`:
 - **E شاسی/تجهیزات:** (features + نقشه‌راه فاز۵؛ در intake `features`/`options`/`packages`).
 - **F رفاهی / G فناوری / H ایمنی:** `features` (+ نقشه‌راه فاز۱ Catalog G2؛ در intake حداقلی).
 - **I قیمت/فروش:** market.* + availability + **listing جداگانه** (پایین).
-- **`media`:** خالی (unmapped).
+- **`media`:** ۸۴ نگاشت ادعاشده در `vehicle.media` تزریق شده؛ `verified=false`.
 
 ## ۴. چه چیزهایی **تأییدشده/قابل اجرا** در این نوبت
 - `node tools/vehicle-data/scripts/build-veloxia-30.mjs` → تولید `data/seed/brands.json`, `models.json`,
@@ -46,14 +47,17 @@ intake `vehicle-intake.schema.json`:
 - `pnpm data:validate` → **Validation passed. Checked 30 intake document(s).**
 - `pnpm data:normalize` → **Normalized: 13 brands, 30 models, 30 vehicles.**
 - `pnpm data:build` → `dist/normalized` + MSW fixtures + seed؛ **trims=30, vehicles=30, vehiclesWithPrice=28,
-  vehiclesWithImage=0, verifiedVehicles=0.**
+  vehiclesWithImage=19, verifiedVehicles=0.**
 - `node tools/vehicle-data/scripts/build-media-manifest.mjs` → `data/media/manifest.json` (**۱۰۰** originals +
-  sha256 + bytes + mappingStatus=unmapped).
+  sha256 + bytes + ۸۴ mapped + ۱۶ unmapped).
 - ۱۰۰ عکس اصلی کپی شده در `data/media/raw/`.
-- listingهای پیش‌نویس: `data/listings/veloxia-30.listings.json` (۳۰; `status="draft"`, `price.verified=false`,
-  `images=[]`, `image_mapping_status="unmapped"`).
+- listingهای پیش‌نویس: `data/listings/veloxia-30.listings.json` (۳۰؛ ۱ concept؛ `status="draft"`, `price.verified=false`,
+  `images` نگاشت‌شده با `verified=false`).
+- `pnpm data:readiness` → `data/readiness.json` + `docs/data/readiness.md` (**ready=0, blocked=29, concept=1**).
+- `pnpm data:media:conflicts` → ۱۶ تعارض ثبت‌شده در `data/media/conflicts.json` + `docs/data/image-conflicts.md`.
 - `CatalogSeeder` → seed **۱۳ برند VELOXIA** در Catalog `brands`. `dotnet build` 0/0. **(اجرای واقعی DB تأیید نشد.)**
-- `pnpm web:build` سبز؛ MSW fixtureها از `data:build` تولید شدند.
+- ماژول **Commerce** (Listing/PriceBook/Images + migration `InitialCommerce`) ساخته شد؛ `dotnet build` 0/0، Unit 85.
+- `pnpm web:build` سبز؛ MSW fixtureها از `data:build` تولید شدند + بخش marketplace.
 
 ## ۵. ذخیره در چند بخش + DB (کجا باید باشد) — با احترام به ADR-006
 **ADR-006:** Catalog **بدون VIN / قیمت / Listing**. قیمت و listing به ماژول‌های جدا تعلق دارند. این تعارض با

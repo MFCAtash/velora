@@ -1,0 +1,9 @@
+{
+  "generatedAt": "2026-12-06T06:41:14.185Z",
+  "rows": 37,
+  "vehicles": 30,
+  "multiVariantVehicles": 6,
+  "template": "data\\listings\\price-input.template.csv",
+  "workingFile": "data\\listings\\price-input.csv",
+  "workingFileAction": "created"
+}

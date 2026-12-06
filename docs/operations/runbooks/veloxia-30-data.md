@@ -75,38 +75,57 @@ pnpm data:validate && pnpm data:normalize && pnpm data:build
 
 ---
 
-## ۳. `listings` / `pricing` / `media` migration — طبق ADR-006/015/013
-**الان Catalog EF فقط `brands` + shared `infra.outbox_messages`/`infra.inbox_messages`.** هیچ `listings`/`pricing`/
-`media` migration در کد **نیست و اجرا نشده**. تصمیم معماری + SQL verify آماده است. برای اجرای کامل:
+## ۳. `listings` / `pricing` / `media` — ماژول Commerce (کد آماده، DB اجرا نشده)
+**ماژول Commerce اضافه شده** (`src/Modules/Commerce/Velora.Commerce.{Domain,Application,Contracts,Infrastructure,Api}`):
 
-- **Catalog (`catalog.*`):** vehicle_model, generation, trim, spec, feature, provenance, media-ref. **no VIN/price/listing.**
-- **Inventory (`inventory.*`) — ADR-015:** `vehicle_listing`, `inventory_unit`, `location`, `stock_movement`, `reservation`
-  + **unique partial + capacity + concurrency + no-double + soft/hard + TTL + expiry + snapshot** + `Idempotency-Key`.
-- **Pricing (`commerce.*`/`inventory.*`):** `price_book`, `price_entry`, **base/market/estimated-landed**, `currency=USD`,
-  **FX + snapshot + tax** + history + approval + two-person + audit + **no price w/o currency + label** + `is_estimated`.
-- **Media (`media.*` + MinIO/S3 + CDN):** `media`, `media_variant`, `car_id`, `angle`, `source`, `license`,
-  `license_expires_at`, **no-leak + CSP + no raw HEX**; `mappingStatus`. 
-- **Commerce (`commerce.*`):** Order/PurchaseRequest/Quotation/Saga/Payment (ADR-007).
-- هر migration **ADR + migration no-downtime + expand/contract + backup + rollback + verify** (`docs/engineering/migrations.md`).
-- **verify:** `data/sql/veloxia-30-verify.sql` + `node tools/db/verify.mjs`. (Catalog no price/listing!)
+- **Domain:** `Listing` (aggregate، وضعیت Draft/Active/Paused/Archived، نوع Sale/Concept)، `ListingPrice`
+  (Base/Market/Estimated-Landed/Final، source + date + verifier + FX + costs/variants JSON)، `ListingImage`
+  (file/angle/source/license/verified)، `PriceBookEntry` (append-only).
+- **Application:** `ListListings`, `GetListing`, `GetListingByVehicle`, `SetListingPrice`, `ApproveListing`,
+  `PublishListing` + `ListPriceBook` + validatorها.
+- **Infrastructure:** `CommerceDbContext` با schema `commerce`، migration `InitialCommerce`، `CommerceSeeder`
+  (از `data/listings/veloxia-30.listings.json`، همه Draft، بدون قیمت ساختگی)، `DatabaseApplyPolicy` (marker
+  `artifacts/db-apply.json`)، outbox در همان transaction.
+- **Api:** `/api/v1/commerce/listings` (GET list/by-id/by-vehicle، POST price/approve/publish) و
+  `/api/v1/commerce/price-book`. `publish` تا وقتی همه‌ی gateها سبز نشوند 409 می‌دهد.
+- **مرزها (ADR-006):** Catalog هیچ VIN/قیمت/listing ندارد؛ قیمت و listing در Commerce/Pricing است.
+- **اجرا (وقتی Docker/PG بالا آمد):** **اول Catalog** (مالک جدول‌های مشترک `infra`)، بعد Commerce:
+```powershell
+dotnet ef database update `
+  --project src/Modules/Catalog/Velora.Catalog.Infrastructure `
+  --startup-project src/Modules/Catalog/Velora.Catalog.Infrastructure
+
+dotnet ef database update `
+  --project src/Modules/Commerce/Velora.Commerce.Infrastructure `
+  --startup-project src/Modules/Commerce/Velora.Commerce.Infrastructure
+# سپس API در Development: migration + seed خودکار (Catalog سپس Commerce)
+dotnet run --project src/Host/Velora.Api
+```
+- **verify:** `data/sql/veloxia-30-verify.sql` + `node tools/db/verify.mjs` + `GET /api/v1/commerce/listings`.
 
 ---
 
-## ۴. بازبینی انسانی تصاویر (اول انجام بده)
+## ۴. بازبینی انسانی تصاویر + حل تعارض‌ها (اول انجام بده)
 1. `docs/data/image-review.md` را باز کن (یا `data/media/raw/` را ببین). **۱۰۰ عکس اصلی.** مدل نمی‌تواند ببیند.
 2. `data/media/review-template.csv` → `data/media/review.csv`. ستون‌ها: `file,originalName,carId,angle,quality,notes,source,license,verifiedBy`.
-3. `carId` یکی از ۳۰ `vehicle_id`. angle: front/3q/hood/rear/interior/dash/wheel/detail. کیفیت. 
-4. یا تصاویر را **دوباره جداگانه بفرست** و بگو مال کدام خودرو است. 
+3. `carId` یکی از ۳۰ `vehicle_id`. angle: front/3q/hood/rear/interior/dash/wheel/detail. کیفیت.
+4. یا تصاویر را **دوباره جداگانه بفرست** و بگو مال کدام خودرو است.
 5. **نیازی به تأیید مجوز تجاری نیست** (طبق تو); منبع/حق‌نشر را در `license`/`source` بنویس. **تأیید مشخصات با کمک من.**
-6. سپس `data/media/manifest.json` را `mappingStatus=mapped`, `carId`, `angle`، و media `migration` را اجرا کن. ≥۸ تصویر + ≥۱۶۰۰px توصیه.
+6. **تعارض‌ها:** `pnpm data:media:conflicts` را اجرا کن؛ `data/media/conflicts.resolution.json` را پر کن
+   (`resolvedCarId`, `resolvedBy`, `resolvedAt`) و `pnpm data:media:resolve` بزن. هیچ re-map خودکار/سایلنت نداریم.
+7. `pnpm data:media:sync` سپس `data/media/manifest.json` را `mappingStatus=mapped`, `carId`, `angle` می‌کند
+   و تصاویر را در seed `vehicle.media` تزریق می‌کند. ≥۸ تصویر + ≥۱۶۰۰px توصیه.
 
 ---
 
-## ۵. قیمت دقیق USD — پرسش‌محور (تو می‌دهی، من می‌پرسم)
-- من **به‌طور پرسش‌محور** برای هر خودرو **قیمت دقیق دلاری** می‌پرسم (Base / Market / Estimated-Landed / مالیات/تحویل/هزینه‌ها).
-- تو عدد دقیق **USD** می‌دهی؛ سپس `price.verified=true`, `final_price_usd`, `market_price`, `estimated_landed_price`,
-  `price_source`, `price_updated_at`, `is_estimated`, `listing.status="active"`. 
-- **فعلاً `base_price` مرجع از متن منبع، `verified=false`, `final_price_usd=null`, `status="draft"`.** Jaguar Type 00 مفهومی بدون قیمت/قابل‌فروش نیست.
+## ۵. قیمت دقیق USD — از `price-input.csv`
+1. `pnpm data:price:input` قالب/شیت کاری می‌سازد: `data/listings/price-input.csv` (۳۷ ردیف، ۶ خودرو چند-variant).
+2. برای هر ردیف: `base_usd`, `market_usd`, `estimated_landed_usd`, هزینه‌ها (`tax/shipping/duty/delivery/registration`)،
+   `fx_rate/from/to/date`, `price_source`, `price_updated_at`, `is_estimated`, `sellable`, `verified_by`.
+3. اعتبارسنجی بدون تغییر فایل: `pnpm data:price:ingest -- --dry-run`؛ سپس `pnpm data:price:ingest`.
+   ingest فقط با ردیف کامل و verifier، `price.verified=true` می‌کند؛ **هیچ‌وقت خودکار active نمی‌کند**.
+4. `data/listings/price-book.json` append-only است؛ `final_price_usd` فقط از هزینه‌های داده‌شده مشتق می‌شود.
+5. **فعلاً `base_price` مرجع از متن منبع، `verified=false`, `final_price_usd=null`, `status="draft"`.** Jaguar Type 00 مفهومی بدون قیمت/قابل‌فروش نیست.
 
 ---
 
@@ -119,10 +138,14 @@ curl -fsS http://localhost:5080/health/ready
 psql ... -f data/sql/veloxia-30-verify.sql
 node tools/db/verify.mjs
 dotnet test tests/Velora.IntegrationTests   # با VELORA_TEST_DB
+pnpm data:readiness                         # gateها: spec/price/images/provenance/legal/database/imageConflicts
 ```
+**تنها مسیر فعال‌سازی:** `node tools/vehicle-data/scripts/readiness.mjs --activate` پس از نوشتن `artifacts/db-apply.json`.
 ---
 
 ## ۷. چه چیزی الان آماده است (قابل‌تأیید)
-`data/seed` (13/30/30, schema-valid), `data/listings/...draft`, `data/media/raw` 100 + `manifest`, `data/media/review-template.csv`,
-`docs/data/image-review.md`, `docs/data/veloxia-30.md`, `CatalogSeeder` 13 brands, `compose`, `initdb`, migrations, `tools/db`, `data/sql`. 
-`dotnet build` 0/0 + tests. **هیچ‌یک روی DB واقعی اجرا نشد.**
+`data/seed` (13/30/30, schema-valid)، `data/listings/...draft` (۳۰ listing، ۱ concept)، `data/media/raw` 100 +
+`manifest` (۸۴ mapped، ۱۶ conflict)، `data/readiness.json` (ready=0، blocked=29، concept=1)،
+`data/legal/approvals.json` (همه false)، `CatalogSeeder` 13 brands، ماژول Commerce + migration `InitialCommerce`،
+وب marketplace با MSW fixture، `compose`، `initdb`، `tools/db`، `data/sql`.
+`dotnet build` 0/0 + Unit 85 + Architecture 8 + web build/lint/size OK. **هیچ‌یک روی DB واقعی اجرا نشد؛ verifiedVehicles=0.**

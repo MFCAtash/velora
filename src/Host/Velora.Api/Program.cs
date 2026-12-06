@@ -10,6 +10,8 @@ using Velora.Api.Infrastructure;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.Catalog.Api;
 using Velora.Catalog.Infrastructure;
+using Velora.Commerce.Api;
+using Velora.Commerce.Infrastructure;
 using Velora.Identity.Api;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -38,6 +40,7 @@ builder.Services.AddRateLimiter(o =>
 builder.Services.AddOpenApi();
 builder.Services.AddBuildingBlocksInfrastructure();
 builder.Services.AddCatalogModule(builder.Configuration);
+builder.Services.AddCommerceModule(builder.Configuration);
 builder.Services.AddIdentityModule();
 builder.Services.AddHealthChecks();
 builder.Services.AddVeloraObservability(builder.Configuration, builder.Environment);
@@ -109,11 +112,13 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
 });
 
 app.MapCatalogEndpoints();
+app.MapCommerceEndpoints();
 app.MapIdentityEndpoints();
 
 if (app.Environment.IsDevelopment())
 {
     await app.Services.InitializeCatalogAsync(applyMigrations: true);
+    await app.Services.InitializeCommerceAsync(applyMigrations: true, builder.Configuration);
 }
 
 await app.RunAsync();

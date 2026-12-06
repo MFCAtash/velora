@@ -8,17 +8,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 123300,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 123300,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); 2025 $119,500 / 2026 $123,300 reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -26,56 +45,79 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۰۰.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۴۱.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۴۱.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_bmw-m4-competition-2026",
@@ -86,17 +128,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 91700,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 91700,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); RWD $86,600 / xDrive $91,700 reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -104,42 +165,59 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۴۶.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۵۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۵۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۱۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۱۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۲۸.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۲۸.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_bmw-m3-competition-2026",
@@ -150,24 +228,45 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 90000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 90000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); RWD $83,000-$86,000 / xDrive $88,000-$90,000 estimated",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_bmw-x5-m-competition-2026",
@@ -178,24 +277,45 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 135000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 135000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $130,000-$135,000 estimated",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_bmw-xm-label-2026",
@@ -206,17 +326,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 159600,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 159600,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $159,600 reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -224,28 +363,39 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۲۴.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۱۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۱۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۵۵.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۵۵.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_bmw-x7-2026",
@@ -256,17 +406,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 120000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 120000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); xDrive40i $87,000-$90,000 / M60i $115,000-$120,000",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -274,49 +443,69 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۱۱.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۲۶.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۲۶.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۴۲.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۴۲.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۰۴.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۰۴.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۲۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۲۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۵۱.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۵۱.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_mercedes-amg-g-63-2026",
@@ -327,17 +516,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 198750,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 198750,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $198,750 reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -345,28 +553,39 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۰۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۲۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۲۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۳۸.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۳۸.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_mercedes-amg-gt-63-coupe-2026",
@@ -377,24 +596,45 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 181350,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 181350,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $181,350 reference; not 4-door",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_mercedes-s-class-2026",
@@ -405,17 +645,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 130700,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 130700,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); S 500 $119,550 / S 580 $130,700 reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -423,49 +682,69 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۹۵۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۱۲.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۱۲.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۳۲.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۳۲.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۴۶.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۴۶.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۱۴۰.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۱۴۰.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۱۵۵.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۱۵۵.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_mercedes-maybach-gls-600-2026",
@@ -476,24 +755,45 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 180000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 180000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $180,000 reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_rolls-royce-cullinan-2026",
@@ -504,17 +804,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 420000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 420000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $420,000 reference; customs above $500,000",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -522,49 +841,69 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۱۲.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۲۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۲۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۴۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۴۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۰۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۰۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۲۱.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۲۱.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۴۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۴۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_rolls-royce-spectre-2026",
@@ -575,17 +914,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": null,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": null,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); 450000",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -593,28 +951,39 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۰۲.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۳۵.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۳۵.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۴۹.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۴۹.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_rolls-royce-ghost-series-ii-2026",
@@ -625,24 +994,45 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 400000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 400000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $350,000-$400,000 estimated; Black Badge higher",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_tesla-model-s-plaid-2026",
@@ -653,24 +1043,45 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 109990,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 109990,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $109,990 historical Plaid reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_tesla-model-3-performance-2026",
@@ -681,17 +1092,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 57000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 57000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $56,000-$57,000 reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -699,28 +1129,39 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۳۴.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۰۸.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۰۸.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۲۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۲۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_tesla-model-y-juniper-2026",
@@ -731,17 +1172,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 39990,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 39990,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -749,35 +1209,49 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۴۱.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۵۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۵۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۱۵.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۱۵.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۳۱.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۳۱.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_porsche-911-gt3-rs-2026",
@@ -788,17 +1262,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 250000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 250000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $241,000-$250,000 reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -806,49 +1299,69 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۴۹.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۱۲.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۱۲.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۳۸.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۳۸.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۰۴.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۰۴.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۱۴.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۱۴.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۵۰.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۵۰.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_porsche-911-turbo-s-2026",
@@ -859,24 +1372,45 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 270000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 270000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $270,000 reference 2027 model",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_porsche-cayenne-turbo-gt-2026",
@@ -887,17 +1421,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 214800,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 214800,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $214,800 MSRP; equipped >$230,000",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -905,35 +1458,49 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۰۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۲۴.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۲۴.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۴۰.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۴۰.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۰۲.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۰۲.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_maserati-mc20-cielo-2026",
@@ -944,17 +1511,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 270000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 270000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $250,000-$270,000 estimated",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -962,28 +1548,39 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۲۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۳۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۳۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۴۶.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۴۶.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_maserati-granturismo-trofeo-2026",
@@ -994,17 +1591,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 185000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 185000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $185,000 reference 2026",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -1012,42 +1628,59 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۱۰.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۳۰.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۳۰.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۴۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۴۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۰۱.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۰۱.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۱۹.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۱۹.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_jaguar-f-pace-svr-2026",
@@ -1058,17 +1691,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 96000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 96000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $92,000-$96,000 historical final SVR; check current availability",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -1076,49 +1728,78 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_jaguar-type-00-concept-2026",
     "vehicle_id": "jaguar-type-00-concept-2026",
-    "listing_type": "sale",
+    "listing_type": "concept",
     "status": "draft",
     "markets": [
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": true,
+    "sellable": false,
     "price": {
       "amount": null,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": null,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only);",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_hyundai-ioniq-5-n-2026",
@@ -1129,17 +1810,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 59900,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 59900,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); $59,900 MSRP 2026; N Grin Boost ~641 hp",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -1147,28 +1847,39 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۵۶.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۱۴.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۱۴.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۲۸.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۲۸.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_hyundai-palisade-2026",
@@ -1179,17 +1890,36 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 56780,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 56780,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); Petrol $39,435-$54,560 / Hybrid $44,160-$56,780 reference",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -1197,56 +1927,79 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۱۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۵۸.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۵۸.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۱۳.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۱۳.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۲۵.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۲۵.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۳۸.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۳۸.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۵۹.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۵۹.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۱۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۱۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_byd-yangwang-u8-2026",
@@ -1257,24 +2010,45 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 155000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 155000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); ~1,008,000 CNY ~ $140,000-$155,000 converted; not US/EU MSRP",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_denza-n9-2026",
@@ -1285,24 +2059,45 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 62000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 62000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); 389,800 CNY ~ $57,000-$62,000 converted; China market",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_xiaomi-su7-ultra-2026",
@@ -1313,17 +2108,36 @@
       "US",
       "EU"
     ],
+    "source_market": "CN",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 76000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 76000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); 529,900 CNY ~ $73,000-$76,000 converted; China market | China launch ~529,900 CNY ~ $73,000-$76,000 converted; not US MSRP",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -1331,42 +2145,59 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۱۱.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۲۵.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۲۵.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۴۲.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۴۲.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۵۸.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۵۸.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۲۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۲۷.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_zeekr-001-fr-2026",
@@ -1377,17 +2208,36 @@
       "US",
       "EU"
     ],
+    "source_market": "CN",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 110000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 110000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); 769,000 CNY ~ $105,000-$110,000 converted; China market",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [
       {
@@ -1395,28 +2245,39 @@
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۴۸.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۰۰.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۰۰.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       },
       {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۱۵.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۱۵.jpg",
         "angle": null,
         "source": "user-supplied",
-        "verified": false
+        "license": "not-required",
+        "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   },
   {
     "listing_id": "lst_nio-et9-2026",
@@ -1427,23 +2288,44 @@
       "US",
       "EU"
     ],
+    "source_market": "US",
     "currency": "USD",
+    "concept": false,
+    "sellable": false,
     "price": {
       "amount": 112000,
       "type": "reference",
+      "currency": "USD",
       "verified": false,
       "base_price": 112000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
       "source": "VELOXIA reference document (not verified against official catalog; reference only); 788,000 CNY ~ $108,000-$112,000 converted; 900V; battery swap",
-      "updated_at": null
+      "updated_at": null,
+      "is_estimated": false,
+      "sellable": false,
+      "verified_by": null,
+      "verified_at": null,
+      "destination_country": null,
+      "fx": null,
+      "variants": [],
+      "verification": {
+        "verified": false,
+        "verifiedBy": null,
+        "verifiedAt": null,
+        "reasons": [
+          "no verified price ingested"
+        ]
+      }
     },
     "images": [],
     "image_mapping_status": "unmapped",
+    "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
       "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    }
+    },
+    "notes": null
   }
 ]

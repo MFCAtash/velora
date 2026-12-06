@@ -3,11 +3,18 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Velora.BuildingBlocks.Infrastructure.Inbox;
 
-public sealed class InboxEntryConfiguration : IEntityTypeConfiguration<InboxEntry>
+public sealed class InboxEntryConfiguration(bool excludeFromMigrations = false)
+    : IEntityTypeConfiguration<InboxEntry>
 {
     public void Configure(EntityTypeBuilder<InboxEntry> builder)
     {
-        builder.ToTable("inbox_messages", "infra");
+        builder.ToTable("inbox_messages", "infra", table =>
+        {
+            if (excludeFromMigrations)
+            {
+                table.ExcludeFromMigrations();
+            }
+        });
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.Id).HasColumnName("id").UseIdentityAlwaysColumn();

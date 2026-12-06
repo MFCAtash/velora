@@ -1,0 +1,12 @@
+{
+  "generatedAt": "2026-12-06T06:58:59.374Z",
+  "ok": true,
+  "dryRun": true,
+  "input": "data\\listings\\price-input.csv",
+  "rows": 37,
+  "pricedRows": 0,
+  "verifiedRows": 0,
+  "errors": [],
+  "warnings": [],
+  "note": "Dry run only; no data files were modified."
+}

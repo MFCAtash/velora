@@ -44,7 +44,29 @@ export const fa = {
   'vehicle.availability.OnRequest': 'بر اساس درخواست',
   'vehicle.availability.Discontinued': 'توقف تولید',
   'footer.note': 'VELORA — اسکلت فاز ۰؛ داده‌ی این صفحه نمونه است.',
-  'footer.stack': 'ساخته‌شده با ASP.NET Core، React و MSW.'
+  'footer.stack': 'ساخته‌شده با ASP.NET Core، React و MSW.',
+  'marketplace.title': 'آگهی‌های فروش',
+  'marketplace.subtitle': 'قیمت، وضعیت و آمادگی انتشار هر آگهی؛ قیمت تأییدنشده «مرجع» است.',
+  'marketplace.badge': 'Commerce API (MSW)',
+  'marketplace.status.draft': 'پیش‌نویس',
+  'marketplace.status.active': 'فعال',
+  'marketplace.status.paused': 'متوقف',
+  'marketplace.status.archived': 'بایگانی',
+  'marketplace.status.concept': 'کانسپت',
+  'marketplace.price.verified': 'قیمت تأییدشده',
+  'marketplace.price.reference': 'قیمت مرجع — تأییدنشده',
+  'marketplace.readiness.ready': 'آماده‌ی انتشار',
+  'marketplace.readiness.blocked': 'مسدود',
+  'marketplace.readiness.reasons': 'دلیل‌های مسدودی',
+  'marketplace.concept': 'کانسپت — قابل فروش نیست',
+  'marketplace.empty': 'آگهی‌ای برای نمایش نیست.',
+  'marketplace.error': 'بارگذاری آگهی‌ها ناموفق بود.',
+  'marketplace.retry': 'تلاش دوباره',
+  'marketplace.noPrice': 'قیمت ثبت نشده',
+  'marketplace.images': 'تصویر',
+  'marketplace.priceSource': 'منبع قیمت',
+  'marketplace.verifiedBy': 'تأییدکننده',
+  'marketplace.markets': 'بازارها'
 } as const;
 
 export type MessageKey = keyof typeof fa;
@@ -94,7 +116,29 @@ export const en: Record<MessageKey, string> = {
   'vehicle.availability.OnRequest': 'On request',
   'vehicle.availability.Discontinued': 'Discontinued',
   'footer.note': 'VELORA — phase 0 scaffold; data on this page is sample data.',
-  'footer.stack': 'Built with ASP.NET Core, React and MSW.'
+  'footer.stack': 'Built with ASP.NET Core, React and MSW.',
+  'marketplace.title': 'Sale listings',
+  'marketplace.subtitle': 'Price, status and publish readiness for every listing; unverified prices stay reference-only.',
+  'marketplace.badge': 'Commerce API (MSW)',
+  'marketplace.status.draft': 'Draft',
+  'marketplace.status.active': 'Active',
+  'marketplace.status.paused': 'Paused',
+  'marketplace.status.archived': 'Archived',
+  'marketplace.status.concept': 'Concept',
+  'marketplace.price.verified': 'Verified price',
+  'marketplace.price.reference': 'Reference price — not verified',
+  'marketplace.readiness.ready': 'Ready to publish',
+  'marketplace.readiness.blocked': 'Blocked',
+  'marketplace.readiness.reasons': 'Blocking reasons',
+  'marketplace.concept': 'Concept — not for sale',
+  'marketplace.empty': 'No listings to show.',
+  'marketplace.error': 'Listings failed to load.',
+  'marketplace.retry': 'Try again',
+  'marketplace.noPrice': 'No price recorded',
+  'marketplace.images': 'images',
+  'marketplace.priceSource': 'Price source',
+  'marketplace.verifiedBy': 'Verified by',
+  'marketplace.markets': 'Markets'
 };
 
 export const messages = { fa, en } as const;

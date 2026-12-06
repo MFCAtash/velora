@@ -2,10 +2,13 @@ import { http, HttpResponse, delay } from 'msw';
 import brandsFixture from './fixtures/brands.json';
 import vehiclesFixture from './fixtures/vehicles.json';
 import facetsFixture from './fixtures/facets.json';
+import listingsFixture from './fixtures/listings.json';
 import type { Brand, VehicleCard } from '../api/catalog';
+import type { ListingCard } from '../api/listings';
 
 const brands = brandsFixture as Brand[];
 const vehicles = vehiclesFixture as VehicleCard[];
+const listings = listingsFixture as ListingCard[];
 
 function paginate<T>(items: T[], url: URL) {
   const page = Math.max(1, Number(url.searchParams.get('page') ?? 1));
@@ -68,5 +71,25 @@ export const handlers = [
     return vehicle
       ? HttpResponse.json(vehicle)
       : HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
+  }),
+
+  http.get('/api/v1/commerce/listings', async ({ request }) => {
+    await delay(220);
+    const url = new URL(request.url);
+    const status = url.searchParams.get('status');
+    const vehicleId = url.searchParams.get('vehicleId');
+    const filtered = listings
+      .filter((listing) => !status || listing.status === status)
+      .filter((listing) => !vehicleId || listing.vehicleId === vehicleId);
+
+    return HttpResponse.json(paginate(filtered, url));
+  }),
+
+  http.get('/api/v1/commerce/listings/:id', async ({ params }) => {
+    await delay(160);
+    const listing = listings.find((item) => item.id === params.id || item.vehicleId === params.id);
+    return listing
+      ? HttpResponse.json(listing)
+      : HttpResponse.json({ title: 'listing.not_found' }, { status: 404 });
   })
 ];

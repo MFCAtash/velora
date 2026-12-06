@@ -3,12 +3,23 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace Velora.BuildingBlocks.Infrastructure.Outbox;
 
-/// <summary>Shared outbox mapping (schema <c>infra</c>); applied by every module DbContext.</summary>
-public sealed class OutboxMessageConfiguration : IEntityTypeConfiguration<OutboxMessage>
+/// <summary>
+/// Shared outbox mapping (schema <c>infra</c>); applied by every module DbContext.
+/// A module whose migrations run after Catalog can pass <c>excludeFromMigrations</c>
+/// so it maps the table without trying to create it twice.
+/// </summary>
+public sealed class OutboxMessageConfiguration(bool excludeFromMigrations = false)
+    : IEntityTypeConfiguration<OutboxMessage>
 {
     public void Configure(EntityTypeBuilder<OutboxMessage> builder)
     {
-        builder.ToTable("outbox_messages", "infra");
+        builder.ToTable("outbox_messages", "infra", table =>
+        {
+            if (excludeFromMigrations)
+            {
+                table.ExcludeFromMigrations();
+            }
+        });
         builder.HasKey(x => x.Id);
 
         builder.Property(x => x.Id).HasColumnName("id");

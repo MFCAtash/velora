@@ -10,6 +10,16 @@ const OUT = path.join(ROOT, 'dist');
 const WEB_FIXTURES = path.join(ROOT, 'src', 'Clients', 'web', 'src', 'mocks', 'fixtures');
 
 const readJson = async (file) => JSON.parse(await readFile(file, 'utf8'));
+const readOptionalJson = async (file, fallback) => {
+  try {
+    return await readJson(file);
+  } catch (error) {
+    if (error.code === 'ENOENT') {
+      return fallback;
+    }
+    throw error;
+  }
+};
 const writeJson = async (file, value) =>
   writeFile(file, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
 
@@ -135,6 +145,71 @@ async function main() {
     vehicles: vehicleCards
   };
 
+  // Commerce listing cards for the MSW marketplace. The shape mirrors the
+  // Commerce API DTO, but ids are deterministic so the fixture is stable.
+  const listingsRaw = await readOptionalJson(path.join(ROOT, 'data', 'listings', 'veloxia-30.listings.json'), []);
+  const readinessRaw = await readOptionalJson(path.join(ROOT, 'data', 'readiness.json'), { vehicles: [] });
+  const readinessByVehicle = new Map((readinessRaw.vehicles ?? []).map((entry) => [entry.vehicle_id, entry]));
+  const vehicleById = new Map(vehicleCards.map((card) => [card.id, card]));
+
+  const listingCards = listingsRaw.map((listing, index) => {
+    const vehicle = vehicleById.get(listing.vehicle_id);
+    const readiness = readinessByVehicle.get(listing.vehicle_id);
+    const price = listing.price ?? {};
+    const images = (listing.images ?? []).map((image) => ({
+      file: image.file?.startsWith('/media/') ? image.file : `/media/${image.file ?? ''}`,
+      originalName: image.originalName ?? '',
+      angle: image.angle ?? 'unreviewed',
+      source: image.source ?? 'user-supplied',
+      license: image.license ?? 'not-required',
+      verified: image.verified === true,
+      verifiedBy: image.verifiedBy ?? null
+    }));
+
+    return {
+      id: `00000000-0000-0000-0000-${String(index + 1).padStart(12, '0')}`,
+      reference: listing.listing_id,
+      vehicleId: listing.vehicle_id,
+      brandName: vehicle?.brandName ?? '',
+      modelName: vehicle?.modelName ?? '',
+      modelYear: vehicle?.modelYear ?? null,
+      type: listing.concept ? 'Concept' : 'Sale',
+      status: listing.status ?? 'draft',
+      concept: listing.concept === true,
+      sellable: listing.sellable === true && listing.concept !== true,
+      currency: listing.currency ?? 'USD',
+      markets: listing.markets ?? [],
+      price: {
+        amount: price.amount ?? null,
+        basePrice: price.base_price ?? null,
+        marketPrice: price.market_price ?? null,
+        estimatedLandedPrice: price.estimated_landed_price ?? null,
+        finalPriceUsd: price.final_price_usd ?? null,
+        currency: price.currency ?? 'USD',
+        verified: price.verified === true,
+        verifiedBy: price.verified_by ?? null,
+        verifiedAt: price.verified_at ?? null,
+        source: price.source ?? null,
+        updatedAt: price.updated_at ?? null,
+        isEstimated: price.is_estimated === true,
+        sellable: price.sellable === true,
+        destinationCountry: price.destination_country ?? null,
+        costs: price.variants ? [] : [],
+        variants: price.variants ?? []
+      },
+      images,
+      image: images[0] ? { src: images[0].file, alt: `${vehicle?.brandName ?? ''} ${vehicle?.modelName ?? ''}` } : null,
+      legalApproved: false,
+      activation: {
+        canActivate: readiness?.ready === true,
+        reasons: readiness?.blocking ?? []
+      },
+      readinessStatus: readiness?.status ?? 'blocked',
+      createdAt: '2026-12-06T00:00:00Z',
+      updatedAt: '2026-12-06T00:00:00Z'
+    };
+  });
+
   const brandDtos = seed.brands.map((brand) => ({
     id: brand.id,
     name: brand.name,
@@ -163,7 +238,8 @@ async function main() {
     writeJson(path.join(OUT, 'report.json'), coverage),
     writeJson(path.join(WEB_FIXTURES, 'brands.json'), brandDtos),
     writeJson(path.join(WEB_FIXTURES, 'vehicles.json'), vehicleCards),
-    writeJson(path.join(WEB_FIXTURES, 'facets.json'), facets)
+    writeJson(path.join(WEB_FIXTURES, 'facets.json'), facets),
+    writeJson(path.join(WEB_FIXTURES, 'listings.json'), listingCards)
   ]);
 
   console.log('Seed built:');

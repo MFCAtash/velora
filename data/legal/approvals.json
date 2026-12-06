@@ -1,0 +1,185 @@
+{
+  "description": "Legal approval register for active sale. Set approved=true only after human/legal review; readiness.mjs enforces it.",
+  "approvals": {
+    "bmw-m5-g90-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "bmw-m4-competition-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "bmw-m3-competition-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "bmw-x5-m-competition-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "bmw-xm-label-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "bmw-x7-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "mercedes-amg-g-63-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "mercedes-amg-gt-63-coupe-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "mercedes-s-class-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "mercedes-maybach-gls-600-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "rolls-royce-cullinan-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "rolls-royce-spectre-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "rolls-royce-ghost-series-ii-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "tesla-model-s-plaid-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "tesla-model-3-performance-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "tesla-model-y-juniper-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "porsche-911-gt3-rs-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "porsche-911-turbo-s-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "porsche-cayenne-turbo-gt-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "maserati-mc20-cielo-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "maserati-granturismo-trofeo-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "jaguar-f-pace-svr-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "jaguar-type-00-concept-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "hyundai-ioniq-5-n-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "hyundai-palisade-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "byd-yangwang-u8-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "denza-n9-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "xiaomi-su7-ultra-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "zeekr-001-fr-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    },
+    "nio-et9-2026": {
+      "approved": false,
+      "approvedBy": null,
+      "approvedAt": null,
+      "notes": "Legal review not performed. Concept cars are exempt from sale approval."
+    }
+  }
+}

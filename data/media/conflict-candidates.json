@@ -1,0 +1,21 @@
+{
+  "description": "Images the user flagged as ambiguous. Keyed by the ASCII digits in the filename (the Persian date/time suffix). The detector resolves the exact manifest filename, so no Unicode filename is duplicated here. Fill `resolvedCarId` (or null to unmap) and `resolvedBy`/`resolvedAt` in data/media/conflicts.resolution.json, then run resolve-image-conflicts.mjs.",
+  "candidates": [
+    { "suffix": "181751", "candidates": ["bmw-m5-g90-2026", "bmw-m4-competition-2026"], "notes": "M5 vs M4 Competition" },
+    { "suffix": "182555", "candidates": ["bmw-xm-label-2026", "bmw-x7-2026"], "notes": "XM Label vs X7" },
+    { "suffix": "183227", "candidates": ["rolls-royce-cullinan-2026", "rolls-royce-spectre-2026", "rolls-royce-ghost-series-ii-2026"], "notes": "Cullinan / Spectre / Ghost Series II" },
+    { "suffix": "183335", "candidates": ["rolls-royce-cullinan-2026", "rolls-royce-spectre-2026", "rolls-royce-ghost-series-ii-2026"], "notes": "Cullinan / Spectre / Ghost Series II" },
+    { "suffix": "183403", "candidates": ["rolls-royce-cullinan-2026", "rolls-royce-spectre-2026", "rolls-royce-ghost-series-ii-2026"], "notes": "Cullinan / Spectre / Ghost Series II" },
+    { "suffix": "184638", "candidates": ["porsche-911-gt3-rs-2026", "porsche-911-turbo-s-2026"], "notes": "911 GT3 RS vs 911 Turbo S" },
+    { "suffix": "184814", "candidates": ["porsche-911-gt3-rs-2026", "porsche-911-turbo-s-2026"], "notes": "911 GT3 RS vs 911 Turbo S" },
+    { "suffix": "184850", "candidates": ["porsche-911-gt3-rs-2026", "porsche-911-turbo-s-2026"], "notes": "911 GT3 RS vs 911 Turbo S" },
+    { "suffix": "182807", "candidates": ["mercedes-amg-g-63-2026", "mercedes-amg-gt-63-coupe-2026"], "notes": "AMG G 63 vs AMG GT 63 Coupe" },
+    { "suffix": "182823", "candidates": ["mercedes-amg-g-63-2026", "mercedes-amg-gt-63-coupe-2026"], "notes": "AMG G 63 vs AMG GT 63 Coupe" },
+    { "suffix": "182838", "candidates": ["mercedes-amg-g-63-2026", "mercedes-amg-gt-63-coupe-2026"], "notes": "AMG G 63 vs AMG GT 63 Coupe" },
+    { "suffix": "182957", "candidates": ["mercedes-s-class-2026", "mercedes-maybach-gls-600-2026"], "notes": "S-Class vs Maybach GLS 600" },
+    { "suffix": "183032", "candidates": ["mercedes-s-class-2026", "mercedes-maybach-gls-600-2026"], "notes": "S-Class vs Maybach GLS 600" },
+    { "suffix": "181525", "candidates": ["bmw-m3-competition-2026", "bmw-x5-m-competition-2026"], "notes": "M3 vs X5 M" },
+    { "suffix": "181847", "candidates": ["bmw-m3-competition-2026", "bmw-x5-m-competition-2026"], "notes": "M3 vs X5 M" },
+    { "suffix": "182103", "candidates": ["bmw-m3-competition-2026", "bmw-x5-m-competition-2026"], "notes": "M3 vs X5 M" }
+  ]
+}

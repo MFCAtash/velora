@@ -1,40 +1,83 @@
 #!/usr/bin/env node
-/** Builds draft sale listings (one per vehicle) honestly: reference price, no verification, no images. */
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+/**
+ * Builds one draft sale listing per vehicle, preserving anything a human has
+ * already supplied (images, price breakdown, status, notes).
+ *
+ * A rebuild must never silently wipe verified work, so this script merges the
+ * existing listing into the freshly derived one instead of replacing it.
+ */
+import { paths, readJson, writeJson } from './lib/files.mjs';
+import { loadManifest, mediaStats, syncListings } from './lib/media.mjs';
 
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '../../..');
-const SRC = path.join(ROOT, 'dist', 'normalized', 'vehicles.json');
-const OUT_DIR = path.join(ROOT, 'data', 'listings');
+const seed = await readJson(paths.vehicles);
+const existing = await readJson(paths.listingsFile, []);
+const existingByVehicle = new Map(existing.map((listing) => [listing.vehicle_id, listing]));
+const manifest = await loadManifest();
 
-const docs = JSON.parse(await readFile(SRC, 'utf8'));
-const vehicles = docs.map((d) => d.vehicle ?? d);
+const listings = seed.map((doc) => {
+  const vehicle = doc.vehicle;
+  const previous = existingByVehicle.get(vehicle.vehicle_id);
+  const isConcept =
+    vehicle.vehicle_id.includes('concept') ||
+    vehicle.body_type?.toLowerCase().includes('concept') ||
+    vehicle.provenance?.notes?.toLowerCase().includes('concept');
 
-const listings = vehicles.map((v) => ({
-  listing_id: `lst_${v.vehicle_id}`,
-  vehicle_id: v.vehicle_id,
-  listing_type: 'sale',
-  status: 'draft', // -> 'active' only after verification + image mapping + legal + user-confirmed USD price
-  markets: ['US', 'EU'],
-  currency: 'USD',
-  price: {
-    amount: v.market?.base_price ?? null, // reference transcribed; NOT verified sale price
-    type: 'reference',
-    verified: false, // user will confirm exact USD price (question-answering); commercial-license check not required by user
-    base_price: v.market?.base_price ?? null,
-    market_price: null,
-    estimated_landed_price: null,
-    final_price_usd: null, // filled after user provides exact USD
-    source: v.market?.price_source ?? null,
-    updated_at: null,
-  },
-  images: [], // mapping pending human review; model cannot view images
-  image_mapping_status: 'unmapped',
-  provenance: { verification_status: 'Unverified', source_name: v.provenance?.source_name ?? null },
-}));
+  const reference = vehicle.market?.base_price ?? null;
+  const previousPrice = previous?.price ?? {};
 
-await mkdir(OUT_DIR, { recursive: true });
-await writeFile(path.join(OUT_DIR, 'veloxia-30.listings.json'), `${JSON.stringify(listings, null, 2)}\n`, 'utf8');
-console.log(`listings: ${listings.length} draft listings`);
+  return {
+    listing_id: `lst_${vehicle.vehicle_id}`,
+    vehicle_id: vehicle.vehicle_id,
+    listing_type: isConcept ? 'concept' : 'sale',
+    status: previous?.status ?? 'draft',
+    markets: previous?.markets ?? ['US', 'EU'],
+    source_market: vehicle.market?.country ?? null,
+    currency: 'USD',
+    concept: isConcept,
+    sellable: isConcept ? false : previousPrice.sellable ?? false,
+    price: {
+      amount: previousPrice.amount ?? reference,
+      type: previousPrice.type ?? 'reference',
+      currency: 'USD',
+      verified: previousPrice.verified ?? false,
+      base_price: previousPrice.base_price ?? reference,
+      market_price: previousPrice.market_price ?? null,
+      estimated_landed_price: previousPrice.estimated_landed_price ?? null,
+      final_price_usd: previousPrice.final_price_usd ?? null,
+      source:
+        previousPrice.source ??
+        vehicle.market?.price_source ??
+        'VELOXIA reference document; not verified',
+      updated_at: previousPrice.updated_at ?? vehicle.market?.price_updated_at ?? null,
+      is_estimated: previousPrice.is_estimated ?? false,
+      sellable: isConcept ? false : previousPrice.sellable ?? false,
+      verified_by: previousPrice.verified_by ?? null,
+      verified_at: previousPrice.verified_at ?? null,
+      destination_country: previousPrice.destination_country ?? null,
+      fx: previousPrice.fx ?? null,
+      variants: previousPrice.variants ?? [],
+      verification: previousPrice.verification ?? {
+        verified: false,
+        verifiedBy: null,
+        verifiedAt: null,
+        reasons: ['no verified price ingested'],
+      },
+    },
+    images: previous?.images ?? [],
+    image_mapping_status: previous?.image_mapping_status ?? 'unmapped',
+    readiness: previous?.readiness ?? null,
+    provenance: {
+      verification_status: vehicle.provenance?.verification_status ?? 'Unverified',
+      source_name: vehicle.provenance?.source_name ?? null,
+    },
+    notes: previous?.notes ?? null,
+  };
+});
+
+syncListings(manifest, listings);
+
+await writeJson(paths.listingsFile, listings);
+const stats = mediaStats(manifest);
+console.log(
+  `listings: ${listings.length} draft listings (${listings.filter((listing) => listing.concept).length} concept); mapped images=${stats.mapped}`
+);

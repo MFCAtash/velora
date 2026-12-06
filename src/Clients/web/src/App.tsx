@@ -3,6 +3,7 @@ import { fetchBrands, fetchVehicles, type Brand, type VehicleCard as Vehicle } f
 import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { VehicleCard } from './components/VehicleCard';
+import { Marketplace } from './components/Marketplace';
 import { useI18n } from './i18n/useI18n';
 
 export default function App() {
@@ -154,6 +155,8 @@ export default function App() {
             </div>
           )}
         </section>
+
+        <Marketplace />
       </main>
 
       <footer className="site-footer">

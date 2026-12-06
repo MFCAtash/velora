@@ -10,11 +10,13 @@ namespace Velora.BuildingBlocks.Infrastructure;
 /// </summary>
 public static class PersistenceModelExtensions
 {
-    public static ModelBuilder ApplySharedInfrastructure(this ModelBuilder modelBuilder)
+    public static ModelBuilder ApplySharedInfrastructure(
+        this ModelBuilder modelBuilder,
+        bool excludeFromMigrations = false)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
         return modelBuilder
-            .ApplyConfiguration(new OutboxMessageConfiguration())
-            .ApplyConfiguration(new InboxEntryConfiguration());
+            .ApplyConfiguration(new OutboxMessageConfiguration(excludeFromMigrations))
+            .ApplyConfiguration(new InboxEntryConfiguration(excludeFromMigrations));
     }
 }

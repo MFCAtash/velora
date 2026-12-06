@@ -8,7 +8,15 @@
     "validate": "node scripts/validate.mjs",
     "normalize": "node scripts/normalize.mjs",
     "build": "node scripts/build-seed.mjs",
-    "images:manifest": "node scripts/image-manifest.mjs"
+    "images:manifest": "node scripts/image-manifest.mjs",
+    "listings:build": "node scripts/build-listings.mjs",
+    "price:input": "node scripts/build-price-input.mjs",
+    "price:ingest": "node scripts/ingest-prices.mjs",
+    "media:sync": "node scripts/sync-media.mjs",
+    "media:conflicts": "node scripts/detect-image-conflicts.mjs",
+    "media:resolve": "node scripts/resolve-image-conflicts.mjs",
+    "readiness": "node scripts/readiness.mjs",
+    "unified": "node scripts/build-unified.mjs"
   },
   "devDependencies": {
     "ajv": "^8.17.1",

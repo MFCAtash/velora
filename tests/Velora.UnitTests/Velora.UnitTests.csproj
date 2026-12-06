@@ -12,6 +12,7 @@
     <ProjectReference Include="..\..\src\Modules\Identity\Velora.Identity.Infrastructure\Velora.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\Velora.BuildingBlocks.Infrastructure\Velora.BuildingBlocks.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Catalog\Velora.Catalog.Domain\Velora.Catalog.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Commerce\Velora.Commerce.Domain\Velora.Commerce.Domain.csproj" />
   </ItemGroup>
 
   <ItemGroup>

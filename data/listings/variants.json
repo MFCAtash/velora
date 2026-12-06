@@ -1,0 +1,30 @@
+{
+  "description": "Variant rows used by the price pipeline. A vehicle with several rows produces one listing with a per-variant price breakdown. Prices are NOT invented: referenceBaseUsd stays null unless the supplied VELOXIA document states it explicitly.",
+  "vehicles": {
+    "bmw-m4-competition-2026": [
+      { "variant": "RWD", "referenceBaseUsd": 86600, "notes": "Reference document: RWD $86,600" },
+      { "variant": "xDrive", "referenceBaseUsd": 91700, "notes": "Reference document: xDrive $91,700" }
+    ],
+    "bmw-x7-2026": [
+      { "variant": "xDrive40i", "referenceBaseUsd": null, "notes": "Combined reference only; split price not supplied" },
+      { "variant": "M60i", "referenceBaseUsd": null, "notes": "Combined reference only; split price not supplied" }
+    ],
+    "mercedes-s-class-2026": [
+      { "variant": "S 500", "referenceBaseUsd": null, "notes": "Combined reference only; split price not supplied" },
+      { "variant": "S 580", "referenceBaseUsd": null, "notes": "Combined reference only; split price not supplied" }
+    ],
+    "tesla-model-y-juniper-2026": [
+      { "variant": "Long Range RWD (Base)", "referenceBaseUsd": null, "notes": "Variant split required before verification" },
+      { "variant": "Long Range AWD (Premium)", "referenceBaseUsd": null, "notes": "Variant split required before verification" },
+      { "variant": "Performance", "referenceBaseUsd": null, "notes": "Variant split required before verification" }
+    ],
+    "hyundai-palisade-2026": [
+      { "variant": "Petrol", "referenceBaseUsd": null, "notes": "Powertrain split required before verification" },
+      { "variant": "Hybrid", "referenceBaseUsd": null, "notes": "Powertrain split required before verification" }
+    ],
+    "jaguar-f-pace-svr-2026": [
+      { "variant": "SVR", "referenceBaseUsd": null, "notes": "Reference document covers SVR / 575 Edition together" },
+      { "variant": "575 Edition", "referenceBaseUsd": null, "notes": "Reference document covers SVR / 575 Edition together" }
+    ]
+  }
+}

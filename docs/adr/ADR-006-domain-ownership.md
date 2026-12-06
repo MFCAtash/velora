@@ -40,3 +40,14 @@
 - «مدل خودرو» و «نمونه‌ی قابل فروش» دو زبان متفاوت دارند و گزارش‌ها شفاف می‌شوند.
 - برای نمایش یک Listing کامل، Read Model جستجو/کاتالوگ از چند رویداد ساخته می‌شود.
 - Architecture Testها وابستگی مستقیم بین ماژول‌ها را مسدود می‌کنند.
+
+## یادداشت اجرا (۲۰۲۶-۱۲-۰۶)
+
+- `Listing`، `ListingPrice` و `ListingImage` در `Velora.Commerce.Domain.Listings` پیاده شدند؛
+  `Listing` فقط `vehicle_id` را به‌صورت opaque نگه می‌دارد و هیچ FK/Query مستقیم به schema کاتالوگ ندارد.
+- `PriceBookEntry` موقتاً در namespace `Velora.Commerce.Domain.Pricing` (مرز Pricing) قرار دارد تا
+  ماژول Pricing مستقل شود؛ append-only است و تاریخچه را بازنویسی نمی‌کند.
+- تصویر باینری خارج از DB می‌ماند؛ `ListingImage` فقط reference + `source`/`license`/`verified` را
+  نگه می‌دارد. هیچ فایل تصویری داخل جدول‌های Commerce ذخیره نمی‌شود.
+- `PublishListing` تا سبز شدن همه‌ی gateها (price کامل/تأییدشده، ≥۸ تصویر تأییدشده، legal approval،
+  database-apply marker) با 409 رد می‌شود؛ فعال‌سازی خودکار وجود ندارد.

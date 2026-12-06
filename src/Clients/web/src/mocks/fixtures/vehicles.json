@@ -19,7 +19,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۰۰.jpg",
+      "alt": "BMW M5 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "BMW M5 2026 | VELORA",
       "description": "BMW M5 M5 2026 — Performance Luxury Sedan, Plug-in Hybrid.",
@@ -47,7 +50,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۴۶.jpg",
+      "alt": "BMW M4 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "BMW M4 2026 | VELORA",
       "description": "BMW M4 Competition 2026 — High-performance Coupe, Petrol Premium.",
@@ -131,7 +137,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۲۴.jpg",
+      "alt": "BMW XM 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "BMW XM 2026 | VELORA",
       "description": "BMW XM Label 2026 — Ultra-Performance Plug-in Hybrid SUV, Plug-in Hybrid.",
@@ -159,7 +168,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۱۱.jpg",
+      "alt": "BMW X7 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "BMW X7 2026 | VELORA",
       "description": "BMW X7 xDrive40i / M60i 2026 — Full-size Luxury SUV, Petrol Premium.",
@@ -187,7 +199,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۰۷.jpg",
+      "alt": "Mercedes-Benz AMG G 63 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Mercedes-Benz AMG G 63 2026 | VELORA",
       "description": "Mercedes-Benz AMG G 63 G 63 2026 — Luxury Performance Off-road SUV, Petrol Premium.",
@@ -243,7 +258,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۹۵۷.jpg",
+      "alt": "Mercedes-Benz S-Class 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Mercedes-Benz S-Class 2026 | VELORA",
       "description": "Mercedes-Benz S-Class S 500 / S 580 2026 — Full-size Luxury Sedan, Petrol Premium.",
@@ -299,7 +317,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۱۲.jpg",
+      "alt": "Rolls-Royce Cullinan 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Rolls-Royce Cullinan 2026 | VELORA",
       "description": "Rolls-Royce Cullinan Cullinan 2026 — Ultra-luxury SUV, Petrol Premium.",
@@ -327,7 +348,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۰۲.jpg",
+      "alt": "Rolls-Royce Spectre 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Rolls-Royce Spectre 2026 | VELORA",
       "description": "Rolls-Royce Spectre Spectre 2026 — Ultra-luxury Electric Coupe, Electric.",
@@ -411,7 +435,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۳۴.jpg",
+      "alt": "Tesla Model 3 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Tesla Model 3 2026 | VELORA",
       "description": "Tesla Model 3 Performance 2026 — Performance Sports Sedan, Electric.",
@@ -439,7 +466,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۴۱.jpg",
+      "alt": "Tesla Model Y 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Tesla Model Y 2026 | VELORA",
       "description": "Tesla Model Y Long Range / Performance 2026 — Electric SUV, Electric.",
@@ -467,7 +497,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۴۹.jpg",
+      "alt": "Porsche 911 GT3 RS 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Porsche 911 GT3 RS 2026 | VELORA",
       "description": "Porsche 911 GT3 RS GT3 RS 2026 — Track-focused sports car, Petrol.",
@@ -523,7 +556,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۰۷.jpg",
+      "alt": "Porsche Cayenne Turbo GT 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Porsche Cayenne Turbo GT 2026 | VELORA",
       "description": "Porsche Cayenne Turbo GT Turbo GT 2026 — Luxury Performance Coupe SUV, Petrol Premium.",
@@ -551,7 +587,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۲۷.jpg",
+      "alt": "Maserati MC20 Cielo 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Maserati MC20 Cielo 2026 | VELORA",
       "description": "Maserati MC20 Cielo Cielo 2026 — Luxury supersport convertible, Petrol.",
@@ -579,7 +618,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۱۰.jpg",
+      "alt": "Maserati GranTurismo Trofeo 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Maserati GranTurismo Trofeo 2026 | VELORA",
       "description": "Maserati GranTurismo Trofeo Trofeo 2026 — Luxury grand touring coupe, Petrol.",
@@ -607,7 +649,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
+      "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Jaguar F-PACE SVR 2026 | VELORA",
       "description": "Jaguar F-PACE SVR SVR / 575 Edition 2026 — Luxury performance SUV, Petrol.",
@@ -663,7 +708,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۵۶.jpg",
+      "alt": "Hyundai IONIQ 5 N 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Hyundai IONIQ 5 N 2026 | VELORA",
       "description": "Hyundai IONIQ 5 N N 2026 — Performance electric crossover, Electric.",
@@ -691,7 +739,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۱۷.jpg",
+      "alt": "Hyundai Palisade 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Hyundai Palisade 2026 | VELORA",
       "description": "Hyundai Palisade Palisade 2026 — Family mid-size 3-row SUV, Petrol or Hybrid.",
@@ -775,7 +826,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۱۱.jpg",
+      "alt": "Xiaomi SU7 Ultra 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Xiaomi SU7 Ultra 2026 | VELORA",
       "description": "Xiaomi SU7 Ultra Ultra 2026 — Performance electric sedan, Electric.",
@@ -803,7 +857,10 @@
     },
     "availability": "OnRequest",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۴۸.jpg",
+      "alt": "Zeekr 001 FR 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Zeekr 001 FR 2026 | VELORA",
       "description": "Zeekr 001 FR FR 2026 — Performance electric shooting brake, Electric.",
