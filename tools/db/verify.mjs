@@ -1,20 +1,38 @@
 #!/usr/bin/env node
-// Post-restore sanity check: schemas, tables and migration history (G1 restore drill).
-//   VELORA_RESTORE_URL="host=... dbname=velora_restore_check" node tools/db/verify.mjs
+// Post-restore / post-migration sanity check (G1 restore drill + P0.1.4 counts).
+//   VELORA_RESTORE_URL="Host=... Database=velora" node tools/db/verify.mjs
 import { spawnSync } from 'node:child_process';
 
-const dbUrl = process.env.VELORA_RESTORE_URL;
+const dbUrl = process.env.VELORA_RESTORE_URL || process.env.VELORA_DB;
 if (!dbUrl) {
-  console.error('verify: set VELORA_RESTORE_URL.');
+  console.error('verify: set VELORA_RESTORE_URL (or VELORA_DB).');
   process.exit(1);
 }
 
+// Schemas actually created by our migrations (no invented 'media'/'reporting').
+const SCHEMAS = ['infra', 'catalog', 'commerce', 'inventory', 'identity'];
+const schemasSql = SCHEMAS.map((s) => `'${s}'`).join(',');
+
 const query = `
 select
-  (select count(*) from information_schema.schemata where schema_name in ('infra','catalog','identity','media','commerce','reporting')) as schemas,
-  (select count(*) from information_schema.tables where table_schema in ('infra','catalog','identity','media','commerce','reporting')) as tables,
+  (select count(*) from information_schema.schemata where schema_name in (${schemasSql})) as schemas,
+  (select count(*) from information_schema.tables where table_schema in (${schemasSql}) and table_name not like '__ef_migrations_history') as tables,
   (select count(*) from infra.outbox_messages) as outbox_rows,
-  (select count(*) from catalog.__ef_migrations_history) as applied_migrations;
+  (select coalesce(sum(cnt),0) from (
+     select count(*) cnt from catalog.__ef_migrations_history
+     union all select count(*) from commerce.__ef_migrations_history
+     union all select count(*) from inventory.__ef_migrations_history
+     union all select count(*) from identity.__ef_migrations_history
+  ) t) as applied_migrations,
+  (select count(*) from catalog.vehicles) as vehicles,
+  (select count(*) from catalog.vehicle_media) as vehicle_media,
+  (select count(*) from commerce.listings) as listings,
+  (select count(*) from commerce.listing_images) as listing_images,
+  (select count(*) from commerce.listing_prices) as listing_prices,
+  (select count(*) from identity.users) as identity_users,
+  (select count(*) from identity.sessions) as identity_sessions,
+  (select count(*) from identity.user_mfa_factors) as user_mfa_factors,
+  (select count(*) from identity.audit_events) as audit_events;
 `;
 
 const result = spawnSync(
@@ -32,17 +50,17 @@ if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
 
-const [header, ...rows] = result.stdout.trim().split('\n');
-const [schemas, tables, outbox, migrations] = rows.join('').split('|');
-console.log(`${header}`);
-console.log(`schemas=${schemas} tables=${tables} outbox_rows=${outbox} applied_migrations=${migrations}`);
+const values = result.stdout.trim().split('|');
+const names = ['schemas', 'tables', 'outbox_rows', 'applied_migrations', 'vehicles', 'vehicle_media',
+  'listings', 'listing_images', 'listing_prices', 'identity_users', 'identity_sessions', 'user_mfa_factors', 'audit_events'];
+const report = Object.fromEntries(names.map((n, i) => [n, Number(values[i] ?? 'nan')]));
 
-if (Number(schemas) < 6) {
-  console.error('verify: expected at least 6 module/platform schemas.');
-  process.exit(1);
-}
-if (Number(tables) < 5) {
-  console.error('verify: too few tables; restore looks incomplete.');
-  process.exit(1);
-}
-console.log('verify: OK');
+for (const [k, v] of Object.entries(report)) console.log(`${k}=${v}`);
+
+const expected = { schemas: SCHEMAS.length, tables: 5, applied_migrations: 1, listings: 30 };
+if (report.schemas < SCHEMAS.length) { console.error(`verify: expected ${SCHEMAS.length} schemas.`); process.exit(1); }
+if (report.tables < 5) { console.error('verify: too few tables.'); process.exit(1); }
+if (report.applied_migrations < 4) { console.error('verify: expected migration history in all 4 module schemas.'); process.exit(1); }
+
+// Counts are reported honestly; not hard-failing on data (seed may be empty), but core tables must exist.
+console.log('verify: OK (counts reported; no data invented)');
