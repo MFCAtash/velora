@@ -24,6 +24,9 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Catalog"] = ConnectionString,
+                ["ConnectionStrings:Commerce"] = ConnectionString,
+                ["ConnectionStrings:Inventory"] = ConnectionString,
+                ["ConnectionStrings:Identity"] = ConnectionString,
                 // The integration host claims manually; a background relay would race the assertions.
                 ["Outbox:Enabled"] = "false"
             });

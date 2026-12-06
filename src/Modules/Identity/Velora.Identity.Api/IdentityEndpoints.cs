@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -19,6 +20,13 @@ public static class IdentityEndpoints
     public static IEndpointRouteBuilder MapIdentityEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/auth").WithTags("Identity");
+
+        // CSRF token issuance; then `X-CSRF-TOKEN` header required on all unsafe verbs.
+        group.MapGet("/antiforgery", (IAntiforgery antiforgery, Microsoft.AspNetCore.Http.HttpContext ctx) =>
+        {
+            var tokens = antiforgery.GetAndStoreTokens(ctx);
+            return Results.Ok(new { token = tokens.RequestToken, headerName = tokens.HeaderName });
+        }).WithName("GetAntiforgeryToken");
 
         group.MapPost("/register", async (RegisterUserRequest req, IIdentityService svc, CancellationToken ct) =>
         {
@@ -84,6 +92,8 @@ public static class IdentityEndpoints
 
         group.MapPost("/mfa/totp/verify", async (Guid userId, MfaVerifyRequest req, IIdentityService svc, CancellationToken ct) =>
             ResultsFrom(await svc.VerifyAndActivateMfaAsync(userId, req.Code, ct)));
+
+        group.WithMetadata(new RequireAntiforgeryTokenAttribute(true)); // S1: CSRF on all unsafe verbs
 
         // admin (requires Admin + step-up + audit + admin BFF; enforced at host/policy layer)
         group.MapPost("/users/{userId:guid}/roles", async (Guid userId, AssignRoleRequest req, IIdentityService svc, CancellationToken ct) =>
