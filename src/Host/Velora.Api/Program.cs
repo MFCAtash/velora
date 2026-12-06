@@ -101,10 +101,8 @@ app.UseVeloraLocalization();
 app.UseCors("spa");
 app.UseVeloraIdentityAuth();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
+// OpenAPI available in all environments (offline export possible without a DB).
+app.MapOpenApi();
 
 app.MapGet("/", () => Results.Ok(new { service = "velora-api", status = "ok" }))
     .ExcludeFromDescription();
@@ -127,7 +125,8 @@ app.MapCommerceEndpoints();
 app.MapInventoryEndpoints();
 app.MapIdentityEndpoints();
 
-if (app.Environment.IsDevelopment())
+var openApiOnly = builder.Configuration.GetValue<bool>("Velora:OpenApiOnly");
+if (app.Environment.IsDevelopment() && !openApiOnly)
 {
     await app.Services.InitializeCatalogAsync(applyMigrations: true);
     await app.Services.InitializeCommerceAsync(applyMigrations: true, builder.Configuration);
