@@ -1,0 +1,63 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Velora.BuildingBlocks.Application;
+
+namespace Velora.Identity.Api.Security;
+
+/// <summary>
+/// ASP.NET Core authn/z + antiforgery + RBAC + object-level + hardening (P4).
+/// Cookie HttpOnly + Secure + SameSite; no token in URL/body; uniform auth errors.
+/// </summary>
+public static class IdentitySecurityExtensions
+{
+    public static IServiceCollection AddVeloraIdentityAuth(this IServiceCollection services)
+    {
+        services.AddHttpContextAccessor();
+        services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
+        services.AddScoped<ObjectLevelAuthorization>();
+        services.AddSingleton<IAuditSink, NullAuditSink>();
+
+        services
+            .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options =>
+            {
+                options.Cookie.Name = "velora.auth";
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SameSite = SameSiteMode.Strict;
+                options.Cookie.IsEssential = true;
+                options.SlidingExpiration = true;
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+                // Uniform 401/403 (no enumeration / no redirect leak for API).
+                options.Events.OnRedirectToLogin = ctx =>
+                {
+                    ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                    return Task.CompletedTask;
+                };
+                options.Events.OnRedirectToAccessDenied = ctx =>
+                {
+                    ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                    return Task.CompletedTask;
+                };
+            });
+
+        services.AddAuthorization(Policies.Register);
+
+        // Real antiforgery (P4): cookie token + header; required on unsafe verbs.
+        services.AddAntiforgery(options =>
+        {
+            options.HeaderName = "X-CSRF-TOKEN";
+            options.Cookie.Name = "velora.csrf";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+        });
+
+        return services;
+    }
+
+    public static IApplicationBuilder UseVeloraIdentityAuth(this IApplicationBuilder app) =>
+        app.UseAuthentication().UseAuthorization();
+}

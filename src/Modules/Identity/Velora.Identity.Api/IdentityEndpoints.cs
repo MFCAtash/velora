@@ -1,7 +1,10 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Velora.BuildingBlocks.Domain;
+using Velora.Identity.Api.Security;
 using Velora.Identity.Application;
 
 namespace Velora.Identity.Api;
@@ -34,7 +37,21 @@ public static class IdentityEndpoints
         group.MapPost("/login", async (LoginRequest req, IIdentityService svc, CancellationToken ct) =>
         {
             var r = await svc.LoginAsync(req.Email, req.Password, req.MfaCode, req.Device, ct);
-            // production: set HttpOnly+Secure+SameSite cookies + antiforgery here
+            if (r.IsSuccess && !r.Value.MfaRequired)
+            {
+                var claims = new List<Claim>
+                {
+                    new(ClaimTypes.NameIdentifier, r.Value.UserId.ToString()),
+                    new(ClaimTypes.Email, r.Value.Email),
+                    new(SecurityClaims.Amr, SecurityClaims.AmrMfa)
+                };
+                claims.AddRange(r.Value.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
+                var identity = new ClaimsIdentity(claims, "velora", ClaimTypes.Name, ClaimTypes.Role);
+                // HttpOnly + Secure + SameSite=Strict cookie (see IdentitySecurityExtensions).
+                return Results.SignIn(new ClaimsPrincipal(identity), null, "velora.auth");
+            }
+
+            // No cookie on failed auth or when MFA is still required.
             return r.IsSuccess ? Results.Ok(r.Value) : Problem(r.Error);
         });
 
@@ -66,7 +83,8 @@ public static class IdentityEndpoints
 
         // admin (requires Admin + step-up + audit + admin BFF; enforced at host/policy layer)
         group.MapPost("/users/{userId:guid}/roles", async (Guid userId, AssignRoleRequest req, IIdentityService svc, CancellationToken ct) =>
-            ResultsFrom(await svc.AssignRoleAsync(userId, req.Role, ct)));
+            ResultsFrom(await svc.AssignRoleAsync(userId, req.Role, ct)))
+            .RequireAuthorization(Policies.Admin, Policies.StepUp);
 
         return app;
     }

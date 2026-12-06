@@ -13,6 +13,8 @@ using Velora.Catalog.Infrastructure;
 using Velora.Commerce.Api;
 using Velora.Commerce.Infrastructure;
 using Velora.Identity.Api;
+using Velora.Identity.Api.Security;
+using Velora.Identity.Infrastructure;
 using Velora.Inventory.Api;
 using Velora.Inventory.Infrastructure;
 
@@ -44,7 +46,7 @@ builder.Services.AddBuildingBlocksInfrastructure();
 builder.Services.AddCatalogModule(builder.Configuration);
 builder.Services.AddCommerceModule(builder.Configuration);
 builder.Services.AddInventoryModule(builder.Configuration);
-builder.Services.AddIdentityModule();
+builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddHealthChecks();
 builder.Services.AddVeloraObservability(builder.Configuration, builder.Environment);
 
@@ -92,6 +94,7 @@ app.UseSerilogRequestLogging(options =>
 });
 app.UseVeloraLocalization();
 app.UseCors("spa");
+app.UseVeloraIdentityAuth();
 
 if (app.Environment.IsDevelopment())
 {
@@ -124,6 +127,7 @@ if (app.Environment.IsDevelopment())
     await app.Services.InitializeCatalogAsync(applyMigrations: true);
     await app.Services.InitializeCommerceAsync(applyMigrations: true, builder.Configuration);
     await app.Services.InitializeInventoryAsync(applyMigrations: true);
+    await app.Services.InitializeIdentityAsync(applyMigrations: true);
 }
 
 await app.RunAsync();

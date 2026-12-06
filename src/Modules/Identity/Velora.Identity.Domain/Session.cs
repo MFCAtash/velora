@@ -9,13 +9,13 @@ namespace Velora.Identity.Domain;
 public sealed class Session : AggregateRoot<Guid>
 {
     private Session(Guid id, Guid userId, string tokenHash, string refreshTokenHash, string securityStamp,
-        DateTimeOffset now, DateTimeOffset expiresAt, DateTimeOffset refreshExpiresAt, string? device) : base(id)
+        DateTimeOffset createdAt, DateTimeOffset expiresAt, DateTimeOffset refreshExpiresAt, string? device) : base(id)
     {
         UserId = userId;
         TokenHash = tokenHash;
         RefreshTokenHash = refreshTokenHash;
         SecurityStamp = securityStamp;
-        CreatedAt = now;
+        CreatedAt = createdAt;
         ExpiresAt = expiresAt;
         RefreshExpiresAt = refreshExpiresAt;
         Device = device;

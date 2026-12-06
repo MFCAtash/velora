@@ -1,0 +1,41 @@
+# P5 / P6 — Production Deployment + Launch (scaffold + checklist)
+
+> **صادقانه:** این سند + scaffoldها انجام شد، اما **هیچ‌چیز روی cloud اعمال/اجرا نشده**. بدون Docker daemon، PostgreSQL، cloud account، secrets و CI runtime هیچ claim «deployed/verified» نیست. P5/P6 نیاز به انتخاب cloud/region و تصمیم تو دارد.
+
+## محیط‌ها
+local (compose) · CI (ephemeral PG 17) · staging (شبیه prod) · production.
+
+## IaC
+`infra/terraform/` scaffold. واقعی: remote state + Secret Manager + least privilege. **هیچ secret در repo/tfvars.**
+
+## CI/CD
+`.github/workflows/cd.yml`: build+test+scan+SBOM+sign → push → **migration job جدا از app startup** → staging → smoke/k6 → rollback. migration order: Catalog → Commerce → Inventory → Identity. **production startup بدون auto-migrate.**
+
+## Data
+managed Postgres 17 + PITR + backup روزانه + **restore drill** (`docs/operations/runbooks/database-restore.md`) · PgBouncer · Redis · object storage/CDN media · `artifacts/db-apply.json`.
+
+## Observability
+OTel → Tempo/Jaeger + Prometheus + Grafana + Loki · dashboards latency/5xx/outbox lag/DB pool/readiness · alerts · SLO/error budget · runbooks incident/rollback/restore/outbox replay.
+
+## Edge
+TLS + WAF + CSP + rate limit + cache · DNS.
+
+## P6 Launch checklist (Go/No-Go)
+- [ ] compose --profile app سبز + `/health/ready`
+- [ ] migration job + rollback تمرین
+- [ ] backup/restore drill موفق
+- [ ] k6 P95 قابل قبول
+- [ ] E2E staging داده‌ی **معتبر** (قیمت/تصویر/legal) + ready>0
+- [ ] Lighthouse A11y/SEO ≥95 + RTL/LTR mobile
+- [ ] payment proof + manual finance + admin publish
+- [ ] legal/privacy/terms + consent
+- [ ] zero Critical/High + ASVS L2 + DAST + no secrets/PII
+- [ ] soft launch + KPI + on-call/incident + Go/No-Go
+
+## سوالات لازم (P5/P6)
+1. cloud/region؟ managed provider؟ 
+2. secret manager؟ 
+3. CDN/object storage؟ 
+4. registry؟ signing؟ 
+5. staging domain؟ 
+6. DBA/restore SLA؟

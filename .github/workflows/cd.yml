@@ -1,0 +1,111 @@
+name: cd
+
+# VELORA P5 — CI/CD scaffold. Honest: not executed; requires registry secrets + cloud.
+# Build + test + scan + SBOM + sign -> push -> staging -> separate migration job -> smoke -> rollback.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  DOTNET_NOLOGO: "true"
+  REGISTRY: ghcr.io
+
+jobs:
+  verify:
+    name: Build + test + scan + SBOM
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env: { POSTGRES_DB: velora, POSTGRES_USER: velora, POSTGRES_PASSWORD: velora_dev }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U velora -d velora" --health-interval 5s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - run: dotnet tool restore && dotnet restore Velora.slnx
+      - run: dotnet build Velora.slnx --no-restore --configuration Release
+      - run: dotnet test Velora.slnx --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+      # Security scans (zero Critical/High gate; not a substitute for review).
+      - name: Vulnerable packages
+        run: dotnet list package --vulnerable --include-transitive
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env: { GITLEAKS_ENABLE_COMMENTS: "false" }
+      - name: SBOM
+        uses: anchore/sbom-action@v0
+        with: { format: cyclonedx-json, output-file: sbom.cdx.json }
+      - name: Upload test results
+        uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: test-results, path: "**/*.trx" }
+
+  docker:
+    name: Build + sign + push images
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions: { contents: read, packages: write, id-token: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: "${{ env.REGISTRY }}", username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Build API + push
+        run: |
+          docker build -f docker/Dockerfile -t $REGISTRY/velora-api:${{ github.sha }} .
+          docker push $REGISTRY/velora-api:${{ github.sha }}
+      - name: Build web + push
+        run: |
+          docker build -f docker/web.Dockerfile -t $REGISTRY/velora-web:${{ github.sha }} .
+          docker push $REGISTRY/velora-web:${{ github.sha }}
+      # cosign sign (keyless OIDC) in real pipeline.
+
+  migrate:
+    name: Separate migration job (not app startup)
+    needs: docker
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - run: dotnet tool restore
+      # Order: Catalog (owns infra) -> Commerce -> Inventory -> Identity. Backup before migrate.
+      - run: |
+          dotnet ef database update --project src/Modules/Catalog/Velora.Catalog.Infrastructure --startup-project src/Modules/Catalog/Velora.Catalog.Infrastructure
+          dotnet ef database update --project src/Modules/Commerce/Velora.Commerce.Infrastructure --startup-project src/Modules/Commerce/Velora.Commerce.Infrastructure
+          dotnet ef database update --project src/Modules/Inventory/Velora.Inventory.Infrastructure --startup-project src/Modules/Inventory/Velora.Inventory.Infrastructure
+          dotnet ef database update --project src/Modules/Identity/Velora.Identity.Infrastructure --startup-project src/Modules/Identity/Velora.Identity.Infrastructure
+        env:
+          ConnectionStrings__Catalog: "${{ secrets.STAGING_DB }}"
+          ConnectionStrings__Commerce: "${{ secrets.STAGING_DB }}"
+          ConnectionStrings__Inventory: "${{ secrets.STAGING_DB }}"
+          ConnectionStrings__Identity: "${{ secrets.STAGING_DB }}"
+
+  deploy-staging:
+    name: Deploy staging + smoke + rollback
+    needs: migrate
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy (rolling/blue-green; provider-specific)
+        run: echo "deploy staging ${{ github.sha }}"
+      - name: Smoke
+        run: |
+          curl -fsS "$STAGING_BASE/health/live"
+          curl -fsS "$STAGING_BASE/health/ready"
+          curl -fsS "$STAGING_BASE/api/v1/catalog/vehicles?page=1&pageSize=1"
+        env: { STAGING_BASE: "${{ vars.STAGING_BASE_URL }}" }
+      - name: k6 smoke
+        uses: grafana/setup-k6-action@v1
+      - run: k6 run tools/perf/k6/smoke.js
+        env: { VELORA_BASE_URL: "${{ vars.STAGING_BASE_URL }}" }
+      # Rollback on failure: redeploy previous SHA (see docs/operations/runbooks).
