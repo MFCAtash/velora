@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -21,8 +22,11 @@ public static class DependencyInjection
     {
         services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();
         services.AddSingleton<IPasswordPolicy, PasswordPolicy>();
-        services.AddSingleton<IBreachChecker, NoOpBreachChecker>(); // production: HIBP k-anonymity
-        services.AddSingleton<ISecretProtector, Base64SecretProtector>(); // production: KMS/DataProtection + key_version
+        services.AddHttpClient("hibp");
+        services.AddSingleton<IBreachChecker, HibpBreachChecker>(); // P4-4 HIBP k-anonymity; offline no-op
+        // P4-3: ASP.NET Core Data Protection key ring; production persist shared store + KMS + key_version + rotation.
+        services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "dp-keys")));
+        services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
         services.AddSingleton<IOneTimeTokenService, OneTimeTokenService>();
         services.AddSingleton<IAuthorizationService, AuthorizationService>();
         services.AddSingleton<IMfaService>(sp => new TotpService(sp.GetRequiredService<ISecretProtector>()));
@@ -41,6 +45,7 @@ public static class DependencyInjection
 
             services.AddScoped<ISessionStore, EfSessionStore>();
             services.AddScoped<IOneTimeTokenStore, EfOneTimeTokenStore>();
+            services.AddScoped<IAuditSink, EfAuditSink>();
             services.AddHealthChecks().AddDbContextCheck<IdentityDbContext>("identity-db", tags: ["ready", "db"]);
 
             // Users remain in-memory until the User aggregate EF mapping ships (documented P4 step).

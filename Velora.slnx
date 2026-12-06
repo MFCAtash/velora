@@ -7,6 +7,7 @@
     <Project Path="src/BuildingBlocks/Velora.BuildingBlocks.Infrastructure/Velora.BuildingBlocks.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Host/">
+    <Project Path="src/Host/Velora.AdminBff/Velora.AdminBff.csproj" />
     <Project Path="src/Host/Velora.Api/Velora.Api.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />

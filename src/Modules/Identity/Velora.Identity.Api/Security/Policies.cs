@@ -17,11 +17,12 @@ public static class Policies
     public static void Register(AuthorizationOptions options)
     {
         options.AddPolicy(Authenticated, p => p.RequireAuthenticatedUser());
-        options.AddPolicy(Admin, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin));
-        options.AddPolicy(Staff, p => p.RequireAuthenticatedUser().RequireRole(Roles.Staff));
-        options.AddPolicy(Finance, p => p.RequireAuthenticatedUser().RequireRole(Roles.Finance, Roles.Admin));
-        options.AddPolicy(InventoryManager, p => p.RequireAuthenticatedUser().RequireRole(Roles.InventoryManager, Roles.Admin));
-        options.AddPolicy(Sales, p => p.RequireAuthenticatedUser().RequireRole(Roles.SalesAgent, Roles.SalesManager, Roles.Admin));
+        // P4-1: MFA mandatory for staff; `amr=mfa` set at sign-in. Customer not required.
+        options.AddPolicy(Admin, p => p.RequireAuthenticatedUser().RequireRole(Roles.Admin).RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
+        options.AddPolicy(Staff, p => p.RequireAuthenticatedUser().RequireRole(Roles.Staff).RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
+        options.AddPolicy(Finance, p => p.RequireAuthenticatedUser().RequireRole(Roles.Finance, Roles.Admin).RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
+        options.AddPolicy(InventoryManager, p => p.RequireAuthenticatedUser().RequireRole(Roles.InventoryManager, Roles.Admin).RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
+        options.AddPolicy(Sales, p => p.RequireAuthenticatedUser().RequireRole(Roles.SalesAgent, Roles.SalesManager, Roles.Admin).RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
         // Step-up: recently re-authenticated (amr claim set at sign-in; MFA admin mandatory).
         options.AddPolicy(StepUp, p => p.RequireAuthenticatedUser().RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
     }

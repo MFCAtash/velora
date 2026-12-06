@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Velora.BuildingBlocks.Domain;
 using Velora.Identity.Api.Security;
@@ -53,7 +54,8 @@ public static class IdentityEndpoints
 
             // No cookie on failed auth or when MFA is still required.
             return r.IsSuccess ? Results.Ok(r.Value) : Problem(r.Error);
-        });
+        })
+        .RequireRateLimiting("login");
 
         group.MapPost("/logout", async (Guid sessionId, IIdentityService svc, CancellationToken ct) => ResultsFrom(await svc.LogoutAsync(sessionId, ct)));
         group.MapPost("/logout-all", async (Guid userId, IIdentityService svc, CancellationToken ct) => ResultsFrom(await svc.LogoutAllAsync(userId, ct)));
@@ -67,10 +69,12 @@ public static class IdentityEndpoints
         {
             await svc.ForgotPasswordAsync(req.Email, ct); // uniform
             return Results.Ok(new { status = "ok" });
-        });
+        })
+        .RequireRateLimiting("password");
 
         group.MapPost("/reset-password", async (ResetPasswordRequest req, IIdentityService svc, CancellationToken ct) =>
-            ResultsFrom(await svc.ResetPasswordAsync(req.Token, req.NewPassword, ct)));
+            ResultsFrom(await svc.ResetPasswordAsync(req.Token, req.NewPassword, ct)))
+        .RequireRateLimiting("password");
 
         group.MapPost("/mfa/totp/enroll", async (Guid userId, IIdentityService svc, CancellationToken ct) =>
         {
