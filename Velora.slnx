@@ -31,6 +31,13 @@
     <Project Path="src/Modules/Commerce/Velora.Commerce.Domain/Velora.Commerce.Domain.csproj" />
     <Project Path="src/Modules/Commerce/Velora.Commerce.Infrastructure/Velora.Commerce.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Inventory/">
+    <Project Path="src/Modules/Inventory/Velora.Inventory.Api/Velora.Inventory.Api.csproj" />
+    <Project Path="src/Modules/Inventory/Velora.Inventory.Application/Velora.Inventory.Application.csproj" />
+    <Project Path="src/Modules/Inventory/Velora.Inventory.Contracts/Velora.Inventory.Contracts.csproj" />
+    <Project Path="src/Modules/Inventory/Velora.Inventory.Domain/Velora.Inventory.Domain.csproj" />
+    <Project Path="src/Modules/Inventory/Velora.Inventory.Infrastructure/Velora.Inventory.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Velora.Architecture.Tests/Velora.Architecture.Tests.csproj" />
     <Project Path="tests/Velora.IntegrationTests/Velora.IntegrationTests.csproj" />

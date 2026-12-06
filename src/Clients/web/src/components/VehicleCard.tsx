@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { VehicleCard as Vehicle } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
@@ -78,9 +79,9 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
 
         <div className="vehicle-footer">
           <p className="vehicle-price">{price}</p>
-          <a className="button" href={`/vehicles/${vehicle.seo.slug}`}>
+          <Link className="button" to={`/vehicles/${vehicle.seo.slug}`}>
             {t('vehicle.view')}
-          </a>
+          </Link>
         </div>
       </div>
     </article>

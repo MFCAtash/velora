@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Velora.Inventory.Api</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Velora.Inventory.Application\Velora.Inventory.Application.csproj" />
+    <ProjectReference Include="..\Velora.Inventory.Contracts\Velora.Inventory.Contracts.csproj" />
+    <ProjectReference Include="..\Velora.Inventory.Infrastructure\Velora.Inventory.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+</Project>

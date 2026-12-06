@@ -1,0 +1,74 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Velora.Inventory.Domain;
+
+namespace Velora.Inventory.Infrastructure.Configurations;
+
+public sealed class StockItemConfiguration : IEntityTypeConfiguration<StockItem>
+{
+    public void Configure(EntityTypeBuilder<StockItem> builder)
+    {
+        builder.ToTable("stock_items", "inventory");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.VehicleId).HasColumnName("vehicle_id").HasMaxLength(120).IsRequired();
+        // VIN ciphertext; never clear text; not logged. No PII/secret in clear.
+        builder.Property(x => x.VinEncrypted).HasColumnName("vin_encrypted").HasMaxLength(512);
+        builder.Property(x => x.Location).HasColumnName("location").HasMaxLength(160).IsRequired();
+        builder.Property(x => x.QuantityAvailable).HasColumnName("quantity_available").IsRequired();
+        builder.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
+        builder.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz").IsRequired();
+        // Domain version (in-memory/tests) not persisted; DB concurrency uses Postgres xmin shadow.
+        builder.Ignore(x => x.RowVersion);
+        builder.Property<uint>("xmin").HasColumnName("xmin").IsRowVersion();
+
+        builder.HasIndex(x => x.VehicleId).HasDatabaseName("ix_stock_items_vehicle_id");
+
+        builder.HasMany(x => x.Movements).WithOne().HasForeignKey(m => m.StockItemId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Movements).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+public sealed class StockMovementConfiguration : IEntityTypeConfiguration<StockMovement>
+{
+    public void Configure(EntityTypeBuilder<StockMovement> builder)
+    {
+        builder.ToTable("stock_movements", "inventory");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.StockItemId).HasColumnName("stock_item_id").IsRequired();
+        builder.Property(x => x.Type).HasColumnName("type").HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.Delta).HasColumnName("delta").IsRequired();
+        builder.Property(x => x.Reason).HasColumnName("reason").HasMaxLength(400).IsRequired();
+        builder.Property(x => x.OccurredAt).HasColumnName("occurred_at").HasColumnType("timestamptz").IsRequired();
+        builder.HasIndex(x => x.StockItemId).HasDatabaseName("ix_stock_movements_stock_item_id");
+    }
+}
+
+public sealed class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
+{
+    public void Configure(EntityTypeBuilder<Reservation> builder)
+    {
+        builder.ToTable("reservations", "inventory");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.StockItemId).HasColumnName("stock_item_id").IsRequired();
+        builder.Property(x => x.VehicleId).HasColumnName("vehicle_id").HasMaxLength(120).IsRequired();
+        builder.Property(x => x.Kind).HasColumnName("kind").HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.IdempotencyKey).HasColumnName("idempotency_key").HasMaxLength(256).IsRequired();
+        builder.Property(x => x.ExpiresAt).HasColumnName("expires_at").HasColumnType("timestamptz").IsRequired();
+        builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
+        builder.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz").IsRequired();
+
+        // Replay safety: Idempotency-Key unique.
+        builder.HasIndex(x => x.IdempotencyKey).IsUnique().HasDatabaseName("ux_reservations_idempotency_key");
+        // No double-booking: at most one active reservation per stock unit (partial unique index).
+        builder.HasIndex(x => x.StockItemId)
+            .IsUnique()
+            .HasDatabaseName("ux_reservations_active_per_stock")
+            .HasFilter("status IN ('Pending','Confirmed')");
+        builder.HasIndex(x => x.ExpiresAt).HasDatabaseName("ix_reservations_expires_at");
+    }
+}

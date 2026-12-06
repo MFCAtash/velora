@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Route, Routes } from 'react-router-dom';
 import { fetchBrands, fetchVehicles, type Brand, type VehicleCard as Vehicle } from './api/catalog';
 import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
@@ -6,7 +7,7 @@ import { VehicleCard } from './components/VehicleCard';
 import { Marketplace } from './components/Marketplace';
 import { useI18n } from './i18n/useI18n';
 
-export default function App() {
+function Home() {
   const { t, formatNumber } = useI18n();
   const [brands, setBrands] = useState<Brand[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -166,5 +167,21 @@ export default function App() {
         </div>
       </footer>
     </>
+  );
+}
+const VehicleDetailPage = lazy(() => import('./components/VehicleDetailPage').then((m) => ({ default: m.VehicleDetailPage })));
+const ListingDetailPage = lazy(() => import('./components/ListingDetailPage').then((m) => ({ default: m.ListingDetailPage })));
+const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ default: m.NotFound })));
+
+export default function App() {
+  return (
+    <Suspense fallback={<div className="state-box" role="status"><p>Loading�</p></div>}>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
+        <Route path="/listings/:reference" element={<ListingDetailPage />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
   );
 }

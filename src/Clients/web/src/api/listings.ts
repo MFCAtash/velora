@@ -76,3 +76,8 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 export function fetchListings(signal?: AbortSignal): Promise<PagedListings> {
   return getJson<PagedListings>('/api/v1/commerce/listings?page=1&pageSize=60', signal);
 }
+
+export async function fetchListing(reference: string, signal?: AbortSignal): Promise<ListingCard | null> {
+  const page = await fetchListings(signal);
+  return page.items.find((l) => l.reference === reference || l.id === reference || l.vehicleId === reference) ?? null;
+}

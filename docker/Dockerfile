@@ -20,6 +20,11 @@ COPY src/Modules/Commerce/Velora.Commerce.Application/Velora.Commerce.Applicatio
 COPY src/Modules/Commerce/Velora.Commerce.Contracts/Velora.Commerce.Contracts.csproj src/Modules/Commerce/Velora.Commerce.Contracts/
 COPY src/Modules/Commerce/Velora.Commerce.Infrastructure/Velora.Commerce.Infrastructure.csproj src/Modules/Commerce/Velora.Commerce.Infrastructure/
 COPY src/Modules/Commerce/Velora.Commerce.Api/Velora.Commerce.Api.csproj src/Modules/Commerce/Velora.Commerce.Api/
+COPY src/Modules/Inventory/Velora.Inventory.Domain/Velora.Inventory.Domain.csproj src/Modules/Inventory/Velora.Inventory.Domain/
+COPY src/Modules/Inventory/Velora.Inventory.Application/Velora.Inventory.Application.csproj src/Modules/Inventory/Velora.Inventory.Application/
+COPY src/Modules/Inventory/Velora.Inventory.Contracts/Velora.Inventory.Contracts.csproj src/Modules/Inventory/Velora.Inventory.Contracts/
+COPY src/Modules/Inventory/Velora.Inventory.Infrastructure/Velora.Inventory.Infrastructure.csproj src/Modules/Inventory/Velora.Inventory.Infrastructure/
+COPY src/Modules/Inventory/Velora.Inventory.Api/Velora.Inventory.Api.csproj src/Modules/Inventory/Velora.Inventory.Api/
 COPY src/Host/Velora.Api/Velora.Api.csproj src/Host/Velora.Api/
 RUN dotnet restore src/Host/Velora.Api/Velora.Api.csproj
 

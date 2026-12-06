@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Velora.Inventory.Application</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\Velora.Inventory.Domain\Velora.Inventory.Domain.csproj" />
+    <ProjectReference Include="..\Velora.Inventory.Contracts\Velora.Inventory.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Velora.BuildingBlocks.Application\Velora.BuildingBlocks.Application.csproj" />
+  </ItemGroup>
+</Project>

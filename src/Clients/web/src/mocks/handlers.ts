@@ -65,6 +65,14 @@ export const handlers = [
     return HttpResponse.json(facetsFixture);
   }),
 
+  http.get('/api/v1/catalog/vehicles/by-slug/:slug', async ({ params }) => {
+    await delay(160);
+    const vehicle = vehicles.find((item) => item.id === params.slug || item.seo.slug === params.slug);
+    return vehicle
+      ? HttpResponse.json({ card: vehicle, specs: {}, provenance: { verification_status: vehicle.verificationStatus }, media: vehicle.image ? [{ src: vehicle.image.src, alt: vehicle.image.alt, verified: false }] : [] })
+      : HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
+  }),
+
   http.get('/api/v1/catalog/vehicles/:id', async ({ params }) => {
     await delay(160);
     const vehicle = vehicles.find((item) => item.id === params.id);

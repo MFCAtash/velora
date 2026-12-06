@@ -28,6 +28,7 @@ export interface VehicleCard {
   image: { src: string; alt: string } | null;
   seo: { title: string; description: string; slug: string };
   verificationStatus: string;
+  isConcept?: boolean;
 }
 
 export interface Paged<T> {
@@ -38,6 +39,13 @@ export interface Paged<T> {
   totalPages: number;
   hasPrevious: boolean;
   hasNext: boolean;
+}
+
+export interface VehicleDetail {
+  card: VehicleCard;
+  specs: Record<string, unknown>;
+  provenance: Record<string, unknown>;
+  media: { src: string; alt: string; verified: boolean }[];
 }
 
 export interface VehicleQuery {
@@ -57,6 +65,14 @@ async function getJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 
 export function fetchBrands(signal?: AbortSignal): Promise<Paged<Brand>> {
   return getJson<Paged<Brand>>('/api/v1/catalog/brands?page=1&pageSize=50', signal);
+}
+
+export function fetchVehicleBySlug(slug: string, signal?: AbortSignal): Promise<VehicleDetail> {
+  return getJson<VehicleDetail>('/api/v1/catalog/vehicles/by-slug/' + encodeURIComponent(slug), signal);
+}
+
+export function fetchVehicle(id: string, signal?: AbortSignal): Promise<VehicleDetail> {
+  return getJson<VehicleDetail>('/api/v1/catalog/vehicles/' + encodeURIComponent(id), signal);
 }
 
 export function fetchVehicles(query: VehicleQuery, signal?: AbortSignal): Promise<Paged<VehicleCard>> {
