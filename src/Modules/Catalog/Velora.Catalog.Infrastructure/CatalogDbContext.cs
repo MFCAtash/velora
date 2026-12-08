@@ -18,6 +18,8 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<VehicleMedia> VehicleMedia => Set<VehicleMedia>();
 
+    public DbSet<EngagementEventEntity> EngagementEvents => Set<EngagementEventEntity>();
+
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     public DbSet<InboxEntry> InboxEntries => Set<InboxEntry>();

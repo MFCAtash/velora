@@ -101,6 +101,16 @@ export interface VehicleCardDto {
   isConcept: boolean;
 }
 
+/** Autocomplete suggestion (brand/model/trim/vehicle). No price/listing/VIN. */
+export interface VehicleSuggestionDto {
+  kind: string;
+  label: string;
+  subtitle: string;
+  value: string;
+  brandSlug: string;
+  modelSlug: string | null;
+}
+
 export interface VehicleDetailDto {
   card: VehicleCardDto;
   specs: JsonElement;
@@ -252,7 +262,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
       return get(`/api/v1/catalog/brands/${encodeURIComponent(id)}`, signal);
     },
     listVehicles(
-      query: { brand?: string; search?: string; bodyType?: string; fuelType?: string; page?: number; pageSize?: number } = {},
+      query: { brand?: string; search?: string; bodyType?: string; fuelType?: string; page?: number; pageSize?: number; sort?: string } = {},
       signal?: AbortSignal,
     ): Promise<PagedResultOfVehicleCardDto> {
       const params = new URLSearchParams();
@@ -262,7 +272,15 @@ export function createApiClient(options: ApiClientOptions = {}) {
       if (query.search?.trim()) params.set('search', query.search.trim());
       if (query.bodyType) params.set('bodyType', query.bodyType);
       if (query.fuelType) params.set('fuelType', query.fuelType);
+      if (query.sort) params.set('sort', query.sort);
       return get(`/api/v1/catalog/vehicles?${params.toString()}`, signal);
+    },
+    listVehicleSuggestions(q: string, limit = 8, signal?: AbortSignal): Promise<VehicleSuggestionDto[]> {
+      const params = new URLSearchParams({ q: q.trim(), limit: String(limit) });
+      return get(`/api/v1/catalog/vehicles/search/suggestions?${params.toString()}`, signal);
+    },
+    listVehicleFacets(signal?: AbortSignal): Promise<unknown> {
+      return get('/api/v1/catalog/facets', signal);
     },
     getVehicle(id: string, signal?: AbortSignal): Promise<VehicleDetailDto> {
       return get(`/api/v1/catalog/vehicles/${encodeURIComponent(id)}`, signal);

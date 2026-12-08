@@ -21,6 +21,9 @@ public static class DependencyInjection
         services.AddScoped<ListVehicleModelsHandler>();
         services.AddScoped<ListVehicleTrimsHandler>();
         services.AddScoped<ListVehicleFacetsHandler>();
+        services.AddScoped<ListVehicleSuggestionsHandler>();
+        services.AddScoped<RecordEngagementHandler>();
+        services.AddScoped<GetEngagementSummaryHandler>();
 
         services.AddValidatorsFromAssemblyContaining<CreateBrandValidator>(ServiceLifetime.Scoped);
         return services;

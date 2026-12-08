@@ -24,16 +24,28 @@ public static class VehiclesEndpoints
                 string? search = null,
                 string? bodyType = null,
                 string? fuelType = null,
+                string? sort = null,
                 CancellationToken cancellationToken = default) =>
             {
                 var result = await handler.HandleAsync(
-                    new ListVehiclesQuery(page, pageSize, brand, search, bodyType, fuelType),
+                    new ListVehiclesQuery(page, pageSize, brand, search, bodyType, fuelType, sort),
                     cancellationToken);
                 return TypedResults.Ok(result);
             })
             .WithName("ListVehicles")
-            .WithSummary("Lists vehicles with pagination + brand/search/bodyType/fuelType filters. Reference-only price; no listing.")
+            .WithSummary("Lists vehicles with pagination + brand/search/bodyType/fuelType/sort. Reference-only price; no listing.")
             .Produces<PagedResult<VehicleCardDto>>();
+
+        app.MapGroup("/api/v1/catalog/vehicles").WithTags(Tag)
+            .MapGet("/search/suggestions", async (
+                ListVehicleSuggestionsHandler handler,
+                string q = "",
+                int limit = 8,
+                CancellationToken cancellationToken = default) =>
+                TypedResults.Ok(await handler.HandleAsync(new ListVehicleSuggestionsQuery(q, limit), cancellationToken)))
+            .WithName("ListVehicleSuggestions")
+            .WithSummary("Autocomplete suggestions (brand/model/trim/vehicle). No price/listing/VIN.")
+            .Produces<IReadOnlyList<VehicleSuggestionDto>>();
 
         group.MapGet("/{id}", async (
                 string id,

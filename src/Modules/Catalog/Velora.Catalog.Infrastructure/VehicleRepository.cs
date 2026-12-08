@@ -10,19 +10,43 @@ public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepo
         VehicleQuery query,
         CancellationToken cancellationToken = default)
     {
-        var filtered = ApplyFilters(dbContext.Vehicles.AsNoTracking().Include(v => v.Media), query);
+        var filtered = ApplyFacetFilters(dbContext.Vehicles.AsNoTracking().Include(v => v.Media), query);
 
-        var total = await filtered.LongCountAsync(cancellationToken);
+        var page = Math.Max(1, query.Page);
+        var pageSize = Math.Max(1, query.PageSize);
+        var skip = (page - 1) * pageSize;
+        var hasSearch = !string.IsNullOrWhiteSpace(query.Search);
 
-        var items = await filtered
-            .OrderBy(v => v.BrandSlug)
-            .ThenBy(v => v.ModelSlug)
-            .ThenBy(v => v.Id)
-            .Skip((query.Page - 1) * query.PageSize)
-            .Take(query.PageSize)
-            .ToListAsync(cancellationToken);
+        if (!hasSearch)
+        {
+            var totalNoSearch = await filtered.LongCountAsync(cancellationToken);
+            var pageItems = await ApplySort(filtered, query.Sort)
+                .Skip(skip)
+                .Take(pageSize)
+                .ToListAsync(cancellationToken);
 
-        return (items, total);
+            return (pageItems, totalNoSearch);
+        }
+
+        // Search path: honest relevance scoring + typo + Persian/Latin + alias handling.
+        // Catalog datasets are reference-sized; filters run in SQL, ranking in memory,
+        // preserving totals + paging correctness without inventing a second index.
+        var candidates = await filtered.ToListAsync(cancellationToken);
+        var search = query.Search!.Trim();
+
+        var ranked = candidates
+            .Select(vehicle => (Vehicle: vehicle, Score: VehicleSearchScorer.Score(vehicle, search)))
+            .Where(row => row.Score > 0)
+            .ToList();
+
+        var total = ranked.Count;
+        var pageSlice = OrderRanked(ranked, query.Sort)
+            .Skip(skip)
+            .Take(pageSize)
+            .Select(row => row.Vehicle)
+            .ToList();
+
+        return (pageSlice, total);
     }
 
     public Task<Vehicle?> GetByIdAsync(string vehicleId, CancellationToken cancellationToken = default) =>
@@ -50,7 +74,7 @@ public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepo
         return new VehicleFacetsDto(brands, bodyTypes, fuelTypes, drivetrains);
     }
 
-    private static IQueryable<Vehicle> ApplyFilters(IQueryable<Vehicle> source, VehicleQuery query)
+    private static IQueryable<Vehicle> ApplyFacetFilters(IQueryable<Vehicle> source, VehicleQuery query)
     {
         if (!string.IsNullOrWhiteSpace(query.Brand))
         {
@@ -70,17 +94,33 @@ public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepo
             source = source.Where(v => v.FuelType == fuelType);
         }
 
-        if (!string.IsNullOrWhiteSpace(query.Search))
-        {
-            var search = query.Search.Trim();
-            source = source.Where(v =>
-                v.BrandName.Contains(search) ||
-                v.ModelName.Contains(search) ||
-                (v.TrimName != null && v.TrimName.Contains(search)) ||
-                v.Id.Contains(search));
-        }
-
         return source;
+    }
+
+    private static IQueryable<Vehicle> ApplySort(IQueryable<Vehicle> source, string? sort)
+    {
+        return (sort?.Trim().ToLowerInvariant()) switch
+        {
+            "brand" => source.OrderBy(v => v.BrandName).ThenBy(v => v.ModelName).ThenBy(v => v.Id),
+            "model" => source.OrderBy(v => v.ModelName).ThenBy(v => v.BrandName).ThenBy(v => v.Id),
+            "year" => source.OrderByDescending(v => v.ModelYear).ThenBy(v => v.BrandSlug).ThenBy(v => v.ModelSlug).ThenBy(v => v.Id),
+            "power" => source.OrderByDescending(v => v.PowerHp).ThenBy(v => v.BrandSlug).ThenBy(v => v.ModelSlug).ThenBy(v => v.Id),
+            _ => source.OrderBy(v => v.BrandSlug).ThenBy(v => v.ModelSlug).ThenBy(v => v.Id),
+        };
+    }
+
+    private static IEnumerable<(Vehicle Vehicle, int Score)> OrderRanked(
+        List<(Vehicle Vehicle, int Score)> ranked,
+        string? sort)
+    {
+        return (sort?.Trim().ToLowerInvariant()) switch
+        {
+            "brand" => ranked.OrderBy(r => r.Vehicle.BrandName).ThenBy(r => r.Vehicle.ModelName).ThenBy(r => r.Vehicle.Id),
+            "model" => ranked.OrderBy(r => r.Vehicle.ModelName).ThenBy(r => r.Vehicle.BrandName).ThenBy(r => r.Vehicle.Id),
+            "year" => ranked.OrderByDescending(r => r.Vehicle.ModelYear).ThenBy(r => r.Vehicle.BrandSlug).ThenBy(r => r.Vehicle.ModelSlug).ThenBy(r => r.Vehicle.Id),
+            "power" => ranked.OrderByDescending(r => r.Vehicle.PowerHp).ThenBy(r => r.Vehicle.BrandSlug).ThenBy(r => r.Vehicle.ModelSlug).ThenBy(r => r.Vehicle.Id),
+            _ => ranked.OrderByDescending(r => r.Score).ThenBy(r => r.Vehicle.BrandSlug).ThenBy(r => r.Vehicle.ModelSlug).ThenBy(r => r.Vehicle.Id),
+        };
     }
 
     private static async Task<IReadOnlyList<FacetValueDto>> GroupCounts(

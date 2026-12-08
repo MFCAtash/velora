@@ -343,7 +343,7 @@
         "tags": [
           "Catalog · Vehicles"
         ],
-        "summary": "Lists vehicles with pagination + brand/search/bodyType/fuelType filters. Reference-only price; no listing.",
+        "summary": "Lists vehicles with pagination + brand/search/bodyType/fuelType/sort. Reference-only price; no listing.",
         "operationId": "ListVehicles",
         "parameters": [
           {
@@ -395,6 +395,13 @@
           },
           {
             "name": "fuelType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sort",
             "in": "query",
             "schema": {
               "type": "string"
@@ -497,6 +504,53 @@
         }
       }
     },
+    "/api/v1/catalog/vehicles/search/suggestions": {
+      "get": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Autocomplete suggestions (brand/model/trim/vehicle). No price/listing/VIN.",
+        "operationId": "ListVehicleSuggestions",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": ""
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 8
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VehicleSuggestionDto"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/models": {
       "get": {
         "tags": [
@@ -556,6 +610,89 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VehicleFacetsDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/engagement": {
+      "post": {
+        "tags": [
+          "Catalog · Engagement"
+        ],
+        "summary": "Records an anonymous allow-listed engagement event. Requires CSRF. No PII.",
+        "operationId": "RecordEngagement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordEngagementCommand"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/engagement/summary": {
+      "get": {
+        "tags": [
+          "Catalog · Engagement"
+        ],
+        "summary": "Aggregate anonymous engagement counts by type + top vehicles. No PII.",
+        "operationId": "GetEngagementSummary",
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 30
+            }
+          },
+          {
+            "name": "topVehicles",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 10
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EngagementSummary"
                 }
               }
             }
@@ -1450,6 +1587,61 @@
           }
         }
       },
+      "EngagementSummary": {
+        "required": [
+          "totalEvents",
+          "byType",
+          "topVehicles",
+          "since"
+        ],
+        "type": "object",
+        "properties": {
+          "totalEvents": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "byType": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EngagementTypeCount"
+            }
+          },
+          "topVehicles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehicleEngagementCount"
+            }
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "EngagementTypeCount": {
+        "required": [
+          "eventType",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "FacetValueDto": {
         "required": [
           "value",
@@ -2302,6 +2494,34 @@
           }
         }
       },
+      "RecordEngagementCommand": {
+        "required": [
+          "eventType",
+          "vehicleId",
+          "resultCount"
+        ],
+        "type": "object",
+        "properties": {
+          "eventType": {
+            "type": "string"
+          },
+          "vehicleId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "resultCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "ReferencePriceDto": {
         "required": [
           "amount",
@@ -2780,6 +3000,26 @@
           }
         }
       },
+      "VehicleEngagementCount": {
+        "required": [
+          "vehicleId",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "string"
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "VehicleFacetsDto": {
         "required": [
           "brands",
@@ -2866,6 +3106,40 @@
           }
         }
       },
+      "VehicleSuggestionDto": {
+        "required": [
+          "kind",
+          "label",
+          "subtitle",
+          "value",
+          "brandSlug",
+          "modelSlug"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "brandSlug": {
+            "type": "string"
+          },
+          "modelSlug": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "VehicleTrimDto": {
         "required": [
           "brandSlug",
@@ -2909,6 +3183,9 @@
     },
     {
       "name": "Catalog · Vehicles"
+    },
+    {
+      "name": "Catalog · Engagement"
     },
     {
       "name": "Commerce - Listings"

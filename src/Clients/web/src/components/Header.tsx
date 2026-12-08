@@ -1,15 +1,18 @@
+import { Link } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { useDiscovery } from '../discovery/discoveryStore';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { useI18n } from '../i18n/useI18n';
 
 export function Header() {
   const { t } = useI18n();
+  const discovery = useDiscovery();
 
   return (
     <header className="site-header">
       <div className="shell header-inner">
-        <a className="brand-mark" href="/" aria-label={t('header.home')}>
+        <Link className="brand-mark" to="/" aria-label={t('header.home')}>
           <span className="brand-glyph">
             <BrandMark className="brand-glyph-svg" />
           </span>
@@ -17,11 +20,19 @@ export function Header() {
             <strong>{t('app.name')}</strong>
             <small>{t('app.tagline')}</small>
           </span>
-        </a>
+        </Link>
         <nav className="site-nav" aria-label={t('header.nav.aria')}>
-          <a href="#catalog">{t('header.nav.catalog')}</a>
-          <a href="#brands">{t('header.nav.brands')}</a>
-          <a href="#about">{t('header.nav.about')}</a>
+          <Link to="/#catalog">{t('header.nav.catalog')}</Link>
+          <Link to="/compare">
+            {t('discovery.compare')}
+            {discovery.compareIds.length > 0 ? ` (${discovery.compareIds.length})` : ''}
+          </Link>
+          <Link to="/favorites">
+            {t('discovery.favorites')}
+            {discovery.favoriteIds.length > 0 ? ` (${discovery.favoriteIds.length})` : ''}
+          </Link>
+          <Link to="/#brands">{t('header.nav.brands')}</Link>
+          <Link to="/#about">{t('header.nav.about')}</Link>
         </nav>
         <div className="header-controls">
           <ThemeSwitcher />

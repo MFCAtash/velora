@@ -57,6 +57,30 @@ export interface VehicleQuery {
   fuelType?: string;
   page?: number;
   pageSize?: number;
+  sort?: string;
+}
+
+export type SortOrder = 'relevance' | 'brand' | 'model' | 'year' | 'power';
+
+export interface VehicleSuggestion {
+  kind: 'brand' | 'model' | 'trim' | 'vehicle' | string;
+  label: string;
+  subtitle: string;
+  value: string;
+  brandSlug: string;
+  modelSlug: string | null;
+}
+
+export interface FacetValue {
+  value: string;
+  count: number;
+}
+
+export interface VehicleFacets {
+  brands: FacetValue[];
+  bodyTypes: FacetValue[];
+  fuelTypes: FacetValue[];
+  drivetrains: FacetValue[];
 }
 
 /**
@@ -103,10 +127,24 @@ export function fetchVehicles(query: VehicleQuery, signal?: AbortSignal): Promis
       fuelType: query.fuelType,
       page: query.page,
       pageSize: query.pageSize,
+      sort: query.sort,
     },
     signal,
   ).then((page) => ({
     ...page,
     items: page.items.map((card) => normalizeCard(card)),
   }) as unknown as Paged<VehicleCard>);
+}
+
+export function fetchVehicleFacets(signal?: AbortSignal): Promise<VehicleFacets> {
+  return api.listVehicleFacets(signal).then((facets) => facets as unknown as VehicleFacets);
+}
+
+export function fetchVehicleSuggestions(query: string, signal?: AbortSignal, limit = 8): Promise<VehicleSuggestion[]> {
+  const trimmed = query.trim();
+  if (!trimmed) return Promise.resolve([]);
+
+  return api
+    .listVehicleSuggestions(trimmed, limit, signal)
+    .then((items) => items as unknown as VehicleSuggestion[]);
 }

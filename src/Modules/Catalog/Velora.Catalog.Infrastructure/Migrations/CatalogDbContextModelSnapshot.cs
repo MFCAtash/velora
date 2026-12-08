@@ -483,6 +483,46 @@ namespace Velora.Catalog.Infrastructure.Migrations
                     b.ToTable("vehicle_media", "catalog");
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Infrastructure.EngagementEventEntity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("event_type");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("occurred_at");
+
+                    b.Property<int?>("ResultCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("result_count");
+
+                    b.Property<string>("VehicleId")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventType")
+                        .HasDatabaseName("ix_engagement_events_event_type");
+
+                    b.HasIndex("OccurredAt")
+                        .HasDatabaseName("ix_engagement_events_occurred_at");
+
+                    b.HasIndex("VehicleId")
+                        .HasDatabaseName("ix_engagement_events_vehicle_id");
+
+                    b.ToTable("engagement_events", "catalog");
+                });
+
             modelBuilder.Entity("Velora.Catalog.Domain.Brands.BrandTranslation", b =>
                 {
                     b.HasOne("Velora.Catalog.Domain.Brands.Brand", null)

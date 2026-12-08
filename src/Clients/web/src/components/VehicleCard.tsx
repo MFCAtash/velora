@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { VehicleCard as Vehicle } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
+import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 
 const availabilityKeys: Record<string, MessageKey> = {
   InStock: 'vehicle.availability.InStock',
@@ -13,13 +14,18 @@ const availabilityKeys: Record<string, MessageKey> = {
   Discontinued: 'vehicle.availability.Discontinued'
 };
 
-export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
+export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuickView?: (vehicle: Vehicle) => void }) {
   const { t, formatNumber } = useI18n();
+  const discovery = useDiscovery();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = vehicle.image !== null && !imageFailed;
   const trimName = vehicle.trimName?.trim();
   const showTrim = Boolean(trimName) && trimName?.toLowerCase() !== vehicle.modelName.toLowerCase();
   const availabilityKey = availabilityKeys[vehicle.availability];
+
+  const favoriteActive = discovery.favoriteIds.includes(vehicle.id);
+  const compareActive = discovery.compareIds.includes(vehicle.id);
+  const compareFull = discovery.compareIds.length >= MAX_COMPARE && !compareActive;
 
   const price =
     vehicle.price.amount == null
@@ -49,6 +55,7 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
         <span className="availability-pill">
           {availabilityKey ? t(availabilityKey) : vehicle.availability}
         </span>
+        {vehicle.isConcept ? <span className="concept-pill">{t('marketplace.status.concept')}</span> : null}
       </div>
 
       <div className="vehicle-body">
@@ -78,6 +85,43 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             <dd>{vehicle.drivetrain}</dd>
           </div>
         </dl>
+
+        <div className="card-toolbar" aria-label={t('discovery.compareTray')}>
+          <button
+            type="button"
+            className={favoriteActive ? 'icon-chip is-pressed' : 'icon-chip'}
+            aria-pressed={favoriteActive}
+            title={favoriteActive ? t('discovery.favoriteRemove') : t('discovery.favorite')}
+            onClick={() => {
+              const adding = !favoriteActive;
+              toggleFavorite(vehicle.id);
+              trackEngagement(adding ? 'Favorite' : 'Unfavorite', vehicle.id);
+            }}
+          >
+            <span aria-hidden="true">{favoriteActive ? '★' : '☆'}</span>
+            <span className="visually-hidden">{favoriteActive ? t('discovery.favoriteRemove') : t('discovery.favorite')}</span>
+          </button>
+          <button
+            type="button"
+            className={compareActive ? 'icon-chip is-pressed' : 'icon-chip'}
+            aria-pressed={compareActive}
+            disabled={compareFull}
+            title={compareFull ? t('discovery.compareMax') : compareActive ? t('discovery.compareRemove') : t('discovery.compare')}
+            onClick={() => {
+              toggleCompare(vehicle.id);
+              trackEngagement('Compare', vehicle.id);
+            }}
+          >
+            <span aria-hidden="true">↔</span>
+            <span className="visually-hidden">{compareActive ? t('discovery.compareRemove') : t('discovery.compare')}</span>
+          </button>
+          {onQuickView ? (
+            <button type="button" className="icon-chip" onClick={() => onQuickView(vehicle)} title={t('discovery.quickView')}>
+              <span aria-hidden="true">⌕</span>
+              <span className="visually-hidden">{t('discovery.quickView')}</span>
+            </button>
+          ) : null}
+        </div>
 
         <div className="vehicle-footer">
           <p className="vehicle-price">{price}</p>

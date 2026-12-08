@@ -8,7 +8,8 @@ public sealed record VehicleQuery(
     string? Brand,
     string? Search,
     string? BodyType,
-    string? FuelType);
+    string? FuelType,
+    string? Sort = null);
 
 public interface IVehicleRepository
 {

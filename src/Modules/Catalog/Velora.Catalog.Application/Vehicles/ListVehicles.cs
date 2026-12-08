@@ -9,7 +9,8 @@ public sealed record ListVehiclesQuery(
     string? Brand = null,
     string? Search = null,
     string? BodyType = null,
-    string? FuelType = null) : IQuery<PagedResult<VehicleCardDto>>;
+    string? FuelType = null,
+    string? Sort = null) : IQuery<PagedResult<VehicleCardDto>>;
 
 public sealed class ListVehiclesHandler(IVehicleRepository repository)
     : IQueryHandler<ListVehiclesQuery, PagedResult<VehicleCardDto>>
@@ -24,7 +25,7 @@ public sealed class ListVehiclesHandler(IVehicleRepository repository)
         var pageSize = Math.Clamp(query.PageSize, 1, MaxPageSize);
 
         var (items, total) = await repository.ListAsync(
-            new VehicleQuery(page, pageSize, query.Brand, query.Search, query.BodyType, query.FuelType),
+            new VehicleQuery(page, pageSize, query.Brand, query.Search, query.BodyType, query.FuelType, query.Sort),
             cancellationToken);
 
         return new PagedResult<VehicleCardDto>(

@@ -1,62 +1,304 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { fetchVehicleSuggestions, type VehicleSuggestion } from '../api/catalog';
 import type { Brand } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
+import type { MessageKey } from '../i18n/messages';
+import {
+  addRecentSearch,
+  clearRecentSearches,
+  removeSavedSearch,
+  saveSearch,
+  trackEngagement,
+  useDiscovery,
+  type SavedSearch,
+} from '../discovery/discoveryStore';
+
+export type ViewMode = 'grid' | 'list';
+export type SortOrder = 'relevance' | 'brand' | 'model' | 'year' | 'power';
 
 interface FilterBarProps {
   brands: Brand[];
   activeBrand: string;
   search: string;
+  bodyType: string;
+  fuelType: string;
+  bodyTypeOptions: string[];
+  fuelTypeOptions: string[];
   onBrandChange: (slug: string) => void;
   onSearchChange: (value: string) => void;
+  onBodyTypeChange: (value: string) => void;
+  onFuelTypeChange: (value: string) => void;
+  sort: SortOrder;
+  onSortChange: (value: SortOrder) => void;
+  view: ViewMode;
+  onViewChange: (value: ViewMode) => void;
+  currentParams: Record<string, string>;
+  onRestoreSaved: (saved: SavedSearch) => void;
+  onClearFilters: () => void;
 }
+
+const suggestionLabelKeys: Record<string, MessageKey> = {
+  brand: 'filter.suggestion.brand',
+  model: 'filter.suggestion.model',
+  trim: 'filter.suggestion.trim',
+  vehicle: 'filter.suggestion.vehicle',
+};
 
 export function FilterBar({
   brands,
   activeBrand,
   search,
+  bodyType,
+  fuelType,
+  bodyTypeOptions,
+  fuelTypeOptions,
   onBrandChange,
-  onSearchChange
+  onSearchChange,
+  onBodyTypeChange,
+  onFuelTypeChange,
+  sort,
+  onSortChange,
+  view,
+  onViewChange,
+  currentParams,
+  onRestoreSaved,
+  onClearFilters,
 }: FilterBarProps) {
   const { t } = useI18n();
+  const discovery = useDiscovery();
+  const [saveName, setSaveName] = useState('');
+  const [suggestions, setSuggestions] = useState<VehicleSuggestion[]>([]);
+  const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  const trimmedSearch = search.trim();
+
+  useEffect(() => {
+    if (trimmedSearch.length < 2) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      fetchVehicleSuggestions(trimmedSearch, controller.signal, 8)
+        .then((items) => {
+          if (!controller.signal.aborted) {
+            setSuggestions(items);
+            setSuggestionsOpen(searchInputRef.current === document.activeElement);
+          }
+        })
+        .catch(() => {
+          if (!controller.signal.aborted) setSuggestions([]);
+        });
+    }, 180);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [trimmedSearch]);
+
+  const suggestionKindLabel = useMemo(
+    () => (kind: string) => t(suggestionLabelKeys[kind] ?? 'filter.suggestion.vehicle'),
+    [t],
+  );
+
+  function rememberSearch(value: string): void {
+    if (value.trim().length >= 2) addRecentSearch(value);
+  }
+
+  function applySuggestion(suggestion: VehicleSuggestion): void {
+    setSuggestionsOpen(false);
+    trackEngagement('Suggestion', suggestion.kind === 'vehicle' ? suggestion.value : undefined);
+
+    if (suggestion.kind === 'brand') {
+      onBrandChange(suggestion.value);
+      onSearchChange('');
+      return;
+    }
+
+    onSearchChange(suggestion.label);
+    rememberSearch(suggestion.label);
+  }
+
+  function handleSaveSearch(): void {
+    const name = saveName.trim() || trimmedSearch || t('filter.saved.name');
+    saveSearch(name, currentParams);
+    trackEngagement('SavedSearch');
+    setSaveName('');
+  }
 
   return (
-    <div className="filter-bar">
-      <div className="brand-chips" role="group" aria-label={t('filter.brandGroup.aria')}>
-        <button
-          type="button"
-          className={activeBrand === '' ? 'chip is-active' : 'chip'}
-          aria-pressed={activeBrand === ''}
-          onClick={() => onBrandChange('')}
-        >
-          {t('filter.all')}
-        </button>
-        {brands.map((brand) => (
+    <div className="filter-panel">
+      <div className="filter-bar">
+        <div className="brand-chips" role="group" aria-label={t('filter.brandGroup.aria')}>
           <button
-            key={brand.slug}
             type="button"
-            className={activeBrand === brand.slug ? 'chip is-active' : 'chip'}
-            aria-pressed={activeBrand === brand.slug}
-            onClick={() => onBrandChange(brand.slug)}
+            className={activeBrand === '' ? 'chip is-active' : 'chip'}
+            aria-pressed={activeBrand === ''}
+            onClick={() => onBrandChange('')}
           >
-            {brand.name}
+            {t('filter.all')}
           </button>
-        ))}
+          {brands.map((brand) => (
+            <button
+              key={brand.slug}
+              type="button"
+              className={activeBrand === brand.slug ? 'chip is-active' : 'chip'}
+              aria-pressed={activeBrand === brand.slug}
+              onClick={() => onBrandChange(brand.slug)}
+            >
+              {brand.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="search-wrap">
+          <label className="search-field">
+            <span className="visually-hidden">{t('filter.search.label')}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+              <path
+                d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25 1.42-1.42-4.25-4.24A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"
+                fill="currentColor"
+              />
+            </svg>
+            <input
+              ref={searchInputRef}
+              type="search"
+              value={search}
+              placeholder={t('filter.search.placeholder')}
+              onChange={(event) => onSearchChange(event.target.value)}
+              onFocus={() => suggestions.length > 0 && setSuggestionsOpen(true)}
+              onBlur={() => {
+                rememberSearch(trimmedSearch);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') setSuggestionsOpen(false);
+              }}
+              aria-label={t('filter.search.label')}
+              aria-expanded={suggestionsOpen}
+              aria-controls="vehicle-search-suggestions"
+              role="combobox"
+              autoComplete="off"
+            />
+          </label>
+
+          {suggestionsOpen && trimmedSearch.length >= 2 && suggestions.length > 0 ? (
+            <ul className="suggestion-list" id="vehicle-search-suggestions" role="listbox" aria-label={t('filter.autocomplete.aria')}>
+              {suggestions.map((suggestion, index) => (
+                <li key={`${suggestion.kind}-${suggestion.value}-${index}`} role="option" aria-selected={false}>
+                  <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => applySuggestion(suggestion)}>
+                    <span className="suggestion-kind">{suggestionKindLabel(suggestion.kind)}</span>
+                    <strong>{suggestion.label}</strong>
+                    {suggestion.subtitle ? <small>{suggestion.subtitle}</small> : null}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </div>
 
-      <label className="search-field">
-        <span className="visually-hidden">{t('filter.search.label')}</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
-          <path
-            d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25 1.42-1.42-4.25-4.24A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"
-            fill="currentColor"
-          />
-        </svg>
-        <input
-          type="search"
-          value={search}
-          placeholder={t('filter.search.placeholder')}
-          onChange={(event) => onSearchChange(event.target.value)}
-        />
-      </label>
+      <div className="filter-row filter-row-advanced">
+        <label className="select-field">
+          <span>{t('filter.bodyType')}</span>
+          <select value={bodyType} onChange={(event) => onBodyTypeChange(event.target.value)}>
+            <option value="">{t('filter.allBodyTypes')}</option>
+            {bodyTypeOptions.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="select-field">
+          <span>{t('filter.fuelType')}</span>
+          <select value={fuelType} onChange={(event) => onFuelTypeChange(event.target.value)}>
+            <option value="">{t('filter.allFuelTypes')}</option>
+            {fuelTypeOptions.map((option) => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
+        </label>
+
+        <label className="select-field">
+          <span>{t('filter.sort')}</span>
+          <select value={sort} onChange={(event) => onSortChange(event.target.value as SortOrder)}>
+            <option value="relevance">{t('filter.sort.relevance')}</option>
+            <option value="brand">{t('filter.sort.brand')}</option>
+            <option value="model">{t('filter.sort.model')}</option>
+            <option value="year">{t('filter.sort.year')}</option>
+            <option value="power">{t('filter.sort.power')}</option>
+          </select>
+        </label>
+
+        <div className="view-toggle" role="group" aria-label={t('filter.view')}>
+          <span className="view-toggle-label">{t('filter.view')}</span>
+          <button type="button" className={view === 'grid' ? 'is-active' : ''} aria-pressed={view === 'grid'} onClick={() => { setSuggestionsOpen(false); onViewChange('grid'); }}>
+            {t('filter.view.grid')}
+          </button>
+          <button type="button" className={view === 'list' ? 'is-active' : ''} aria-pressed={view === 'list'} onClick={() => { setSuggestionsOpen(false); onViewChange('list'); }}>
+            {t('filter.view.list')}
+          </button>
+        </div>
+      </div>
+
+      <div className="filter-row discovery-search">
+        {discovery.recentSearches.length > 0 ? (
+          <section className="recent-searches" aria-label={t('filter.recent')}>
+            <div className="recent-header">
+              <span>{t('filter.recent')}</span>
+              <button type="button" className="link-button" onClick={clearRecentSearches}>{t('filter.recent.clear')}</button>
+            </div>
+            <div className="chip-row">
+              {discovery.recentSearches.map((recent) => (
+                <button key={recent} type="button" className="chip" onClick={() => { onSearchChange(recent); rememberSearch(recent); }}>
+                  {recent}
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        <section className="saved-searches" aria-label={t('filter.saved')}>
+          <div className="saved-header">
+            <span>{t('filter.saved')}</span>
+          </div>
+          <form
+            className="save-search-form"
+            onSubmit={(event) => { event.preventDefault(); handleSaveSearch(); }}
+          >
+            <label>
+              <span className="visually-hidden">{t('filter.saved.name')}</span>
+              <input
+                value={saveName}
+                placeholder={t('filter.saved.namePlaceholder')}
+                onChange={(event) => setSaveName(event.target.value)}
+              />
+            </label>
+            <button type="submit" className="button" disabled={!trimmedSearch && !saveName.trim()}>{t('filter.saved.save')}</button>
+          </form>
+
+          {discovery.savedSearches.length === 0 ? (
+            <p className="muted-note">{t('filter.saved.empty')}</p>
+          ) : (
+            <ul className="saved-list">
+              {discovery.savedSearches.map((saved) => (
+                <li key={saved.id}>
+                  <button type="button" className="link-button saved-restore" onClick={() => { onRestoreSaved(saved); trackEngagement('SavedSearch'); }}>
+                    {saved.name}
+                  </button>
+                  <span className="saved-params">
+                    {Object.entries(saved.params).map(([key, value]) => `${key}: ${value}`).join(' · ')}
+                  </span>
+                  <button type="button" className="link-button danger-link" onClick={() => removeSavedSearch(saved.id)}>{t('filter.saved.remove')}</button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <button type="button" className="button button-ghost clear-filters" onClick={onClearFilters}>{t('filter.clear')}</button>
+      </div>
     </div>
   );
 }
