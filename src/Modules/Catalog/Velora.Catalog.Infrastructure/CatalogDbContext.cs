@@ -20,6 +20,12 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<EngagementEventEntity> EngagementEvents => Set<EngagementEventEntity>();
 
+    public DbSet<UserCollectionEntity> UserCollections => Set<UserCollectionEntity>();
+
+    public DbSet<UserCollectionVehicleEntity> UserCollectionVehicles => Set<UserCollectionVehicleEntity>();
+
+    public DbSet<UserSavedSearchEntity> UserSavedSearches => Set<UserSavedSearchEntity>();
+
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     public DbSet<InboxEntry> InboxEntries => Set<InboxEntry>();

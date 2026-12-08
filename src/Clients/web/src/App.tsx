@@ -243,6 +243,7 @@ const VehicleDetailPage = lazy(() => import('./components/VehicleDetailPage').th
 const ListingDetailPage = lazy(() => import('./components/ListingDetailPage').then((m) => ({ default: m.ListingDetailPage })));
 const ComparePage = lazy(() => import('./components/ComparePage').then((m) => ({ default: m.ComparePage })));
 const FavoritesPage = lazy(() => import('./components/FavoritesPage').then((m) => ({ default: m.FavoritesPage })));
+const GaragePage = lazy(() => import('./components/GaragePage').then((m) => ({ default: m.GaragePage })));
 const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ default: m.NotFound })));
 
 export default function App() {
@@ -255,6 +256,7 @@ export default function App() {
           <Route path="/listings/:reference" element={<ListingDetailPage />} />
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/favorites" element={<FavoritesPage />} />
+          <Route path="/garage" element={<GaragePage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

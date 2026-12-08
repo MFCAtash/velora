@@ -1584,6 +1584,125 @@ img {
   padding-bottom: 56px;
 }
 
+/* Garage + per-user collections + notes + saved searches */
+.garage-page {
+  padding-top: 48px;
+  padding-bottom: 56px;
+}
+
+.garage-create,
+.server-saved-searches .save-search-form {
+  align-items: end;
+}
+
+.garage-create label,
+.server-saved-searches label {
+  display: grid;
+  gap: 5px;
+  min-width: 160px;
+  flex: 1;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.garage-create input,
+.server-saved-searches input,
+.server-saved-searches select {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.garage-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.collection-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 94%, var(--paper));
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+}
+
+.collection-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.collection-header h3 {
+  margin: 0;
+}
+
+.garage-vehicle-list {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+  padding: 0;
+  list-style: none;
+}
+
+.garage-vehicle {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.garage-vehicle textarea,
+.garage-add-vehicle input,
+.garage-add-vehicle select {
+  width: 100%;
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.garage-vehicle textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.garage-vehicle-actions,
+.garage-add-vehicle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.garage-add-vehicle label {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 160px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.server-saved-searches {
+  margin-top: 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+}
+
 @media (max-width: 720px) {
   .vehicle-grid.is-list .vehicle-card {
     grid-template-columns: 1fr;

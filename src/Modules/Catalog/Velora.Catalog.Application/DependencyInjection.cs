@@ -25,6 +25,16 @@ public static class DependencyInjection
         services.AddScoped<RecordEngagementHandler>();
         services.AddScoped<GetEngagementSummaryHandler>();
 
+        services.AddScoped<ListUserCollectionsHandler>();
+        services.AddScoped<CreateUserCollectionHandler>();
+        services.AddScoped<DeleteUserCollectionHandler>();
+        services.AddScoped<AddUserCollectionVehicleHandler>();
+        services.AddScoped<RemoveUserCollectionVehicleHandler>();
+        services.AddScoped<SetUserCollectionVehicleNoteHandler>();
+        services.AddScoped<ListUserSavedSearchesHandler>();
+        services.AddScoped<CreateUserSavedSearchHandler>();
+        services.AddScoped<DeleteUserSavedSearchHandler>();
+
         services.AddValidatorsFromAssemblyContaining<CreateBrandValidator>(ServiceLifetime.Scoped);
         return services;
     }

@@ -312,11 +312,17 @@ export function createApiClient(options: ApiClientOptions = {}) {
     },
 
     // Unsafe verbs require an authenticated session + CSRF (enforced server-side).
+    get<T>(path: string, signal?: AbortSignal): Promise<T> {
+      return get<T>(path, signal);
+    },
     post<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
       return send<T>('POST', path, body, signal);
     },
     put<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
       return send<T>('PUT', path, body, signal);
+    },
+    delete<T>(path: string, signal?: AbortSignal): Promise<T> {
+      return send<T>('DELETE', path, undefined, signal);
     },
   };
 

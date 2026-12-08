@@ -33,6 +33,7 @@ public static class DependencyInjection
         app.MapBrandsEndpoints();
         app.MapVehiclesEndpoints();
         app.MapEngagementEndpoints();
+        app.MapUserDiscoveryEndpoints();
         return app;
     }
 }

@@ -36,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IBrandRepository, BrandRepository>();
         services.AddScoped<IVehicleRepository, VehicleRepository>();
         services.AddScoped<IEngagementEventStore, EfEngagementEventStore>();
+        services.AddScoped<IUserDiscoveryStore, EfUserDiscoveryStore>();
         services.AddScoped<IUnitOfWork, CatalogUnitOfWork>();
         services.AddScoped<IOutbox>(provider => new OutboxStore(
             provider.GetRequiredService<CatalogDbContext>(),
