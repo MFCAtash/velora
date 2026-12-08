@@ -23,6 +23,7 @@ dist-server/
 coverage/
 test-results/
 playwright-report/
+.lighthouseci/
 .turbo/
 .vite/
 *.tsbuildinfo

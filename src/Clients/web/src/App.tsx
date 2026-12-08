@@ -5,7 +5,9 @@ import { Header } from './components/Header';
 import { FilterBar } from './components/FilterBar';
 import { VehicleCard } from './components/VehicleCard';
 import { Marketplace } from './components/Marketplace';
+import { mocksEnabled } from './config/env';
 import { useI18n } from './i18n/useI18n';
+import { ThemeProvider } from './theme/ThemeProvider';
 
 function Home() {
   const { t, formatNumber } = useI18n();
@@ -103,7 +105,9 @@ function Home() {
               <h2 id="catalog-title">{t('catalog.title')}</h2>
               <p>{t('catalog.subtitle')}</p>
             </div>
-            <span className="mock-badge">{t('catalog.sampleBadge')}</span>
+            {mocksEnabled ? (
+              <span className="mock-badge">{t('catalog.sampleBadge')}</span>
+            ) : null}
           </div>
 
           <div id="brands">
@@ -175,13 +179,15 @@ const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ defau
 
 export default function App() {
   return (
-    <Suspense fallback={<div className="state-box" role="status"><p>Loading�</p></div>}>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
-        <Route path="/listings/:reference" element={<ListingDetailPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
+    <ThemeProvider>
+      <Suspense fallback={<div className="state-box" role="status"><p>Loading…</p></div>}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
+          <Route path="/listings/:reference" element={<ListingDetailPage />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </ThemeProvider>
   );
 }

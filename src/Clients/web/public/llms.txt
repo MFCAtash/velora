@@ -1,0 +1,20 @@
+# VELORA
+
+> VELORA is a curated premium car marketplace. The verified catalog shares technical
+> specifications, reference pricing and sourced data; listings stay draft until every
+> readiness gate passes. No invented prices, no unverified claims; concept cars are
+> never sellable.
+
+## Key pages
+
+- [Home / Vehicle catalog](https://velora.example/): curated vehicles, brands, filters, verified data sources.
+- [Marketplace listings](https://velora.example/#marketplace): sale listings, readiness, honestly marked reference vs verified prices.
+- [Brands](https://velora.example/#brands): active premium brands in the catalog.
+- [Sitemap](https://velora.example/sitemap.xml): all canonical URLs with hreflang.
+
+## Product notes for agents
+
+- Content is bilingual (Persian fa / English en); RTL/LTR; `?lang=fa|en`.
+- Data is sourced per field; unknown fields stay empty and are never invented.
+- Vehicle data stays in Catalog; price/listing data in Commerce; inventory in Inventory; identity in Identity (see `docs/adr/ADR-006-catalog-boundary.md`).
+- The Jaguar Type 00 concept car is present for transparency and is never sellable.

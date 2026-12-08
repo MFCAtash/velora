@@ -1,3 +1,5 @@
+import { BrandMark } from './BrandMark';
+import { ThemeSwitcher } from './ThemeSwitcher';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { useI18n } from '../i18n/useI18n';
 
@@ -8,8 +10,8 @@ export function Header() {
     <header className="site-header">
       <div className="shell header-inner">
         <a className="brand-mark" href="/" aria-label={t('header.home')}>
-          <span className="brand-glyph" aria-hidden="true">
-            V
+          <span className="brand-glyph">
+            <BrandMark className="brand-glyph-svg" />
           </span>
           <span className="brand-text">
             <strong>{t('app.name')}</strong>
@@ -21,7 +23,10 @@ export function Header() {
           <a href="#brands">{t('header.nav.brands')}</a>
           <a href="#about">{t('header.nav.about')}</a>
         </nav>
-        <LanguageSwitch />
+        <div className="header-controls">
+          <ThemeSwitcher />
+          <LanguageSwitch />
+        </div>
       </div>
     </header>
   );

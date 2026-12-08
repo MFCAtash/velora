@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { mocksEnabled } from './config/env';
 import { I18nProvider } from './i18n/I18nProvider';
 import './styles.css';
 
@@ -12,7 +13,6 @@ import './styles.css';
  * run with `VITE_ENABLE_MOCKS=true`.
  */
 async function enableMocking(): Promise<void> {
-  const mocksEnabled = import.meta.env.DEV && import.meta.env.VITE_ENABLE_MOCKS === 'true';
   if (!mocksEnabled) {
     return;
   }

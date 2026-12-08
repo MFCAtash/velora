@@ -21,6 +21,7 @@ const origin = process.env.SITE_ORIGIN ?? 'https://velora.example';
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8');
 const { render } = await import(pathToFileURL(serverEntry).href);
 
+const initialTheme = /data-theme="([^"]+)"/.exec(template)?.[1] ?? 'obsidian';
 const routes = ['/'];
 
 const esc = (value) =>
@@ -42,7 +43,7 @@ function seoHead(route) {
 for (const route of routes) {
   const { html, language, dir } = render(route, { origin });
   const output = template
-    .replace(/<html[^>]*>/, `<html lang="${language}" dir="${dir}">`)
+    .replace(/<html[^>]*>/, `<html lang="${language}" dir="${dir}" data-theme="${initialTheme}">`)
     .replace('<div id="root"></div>', `<div id="root">${html}</div>`)
     .replace('</head>', `${seoHead(route)}\n</head>`);
 

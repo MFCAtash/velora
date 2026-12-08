@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchListings, type ListingCard as Listing } from '../api/listings';
 import { ListingCard } from './ListingCard';
+import { mocksEnabled } from '../config/env';
 import { useI18n } from '../i18n/useI18n';
 
 export function Marketplace() {
@@ -42,7 +43,9 @@ export function Marketplace() {
           <h2 id="marketplace-title">{t('marketplace.title')}</h2>
           <p>{t('marketplace.subtitle')}</p>
         </div>
-        <span className="mock-badge">{t('marketplace.badge')}</span>
+        {mocksEnabled ? (
+          <span className="mock-badge">{t('marketplace.badge')}</span>
+        ) : null}
       </div>
 
       {failed ? (

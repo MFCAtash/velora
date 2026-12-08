@@ -18,6 +18,9 @@ export default defineConfig({
     baseURL: process.env.E2E_BASE_URL ?? 'http://localhost:5173',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    // Use an installed Chrome when the Playwright browser download is unavailable
+    // (for example in restricted regions). CI images normally keep the default.
+    launchOptions: process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {},
   },
   webServer: {
     command: 'pnpm dev',

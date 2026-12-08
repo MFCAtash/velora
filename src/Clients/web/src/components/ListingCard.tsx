@@ -35,6 +35,8 @@ export function ListingCard({ listing }: { listing: Listing }) {
             src={image.src}
             alt={image.alt}
             loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             width={640}
             height={420}
             onError={() => setImageFailed(true)}

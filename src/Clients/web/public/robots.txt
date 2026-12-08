@@ -4,4 +4,4 @@ Allow: /
 # Reference-only catalog; do not index honest placeholder/404 assets.
 Disallow: /api/
 
-Sitemap: /sitemap.xml
+Sitemap: https://velora.example/sitemap.xml

@@ -34,6 +34,8 @@ export function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
             src={vehicle.image?.src}
             alt={vehicle.image?.alt ?? ''}
             loading="lazy"
+            decoding="async"
+            fetchPriority="low"
             width={640}
             height={420}
             onError={() => setImageFailed(true)}
