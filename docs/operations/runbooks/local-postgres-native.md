@@ -1,0 +1,171 @@
+# Local PostgreSQL 17 on Windows (no Docker, no WSL)
+
+VELORA requires a real PostgreSQL 17 instance. Docker and WSL are **not**
+required. This runbook describes the supported local path:
+
+- portable PostgreSQL 17 binaries (EnterpriseDB build) extracted into `F:\pg`
+- a private cluster in `F:\pg\data` bound to `127.0.0.1`
+- **no Windows service, no administrator rights, no PATH changes**
+- the same PostgreSQL features used in CI and production
+  (`xmin`, `jsonb`, `citext`, `pg_trgm`, `unaccent`, `pgcrypto`,
+  `SECURITY DEFINER`, schema-qualified migrations)
+
+> This is a **development-only** instance. The default password
+> (`velora_dev`) must never be reused for staging or production.
+
+---
+
+## 1. Install the portable server
+
+```powershell
+Set-Location 'F:\ALL CODE 2026\CAR SHOPPING\velora'
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\setup-native-pg.ps1
+```
+
+What the script does:
+
+1. downloads `postgresql-17.12-3-windows-x64-binaries.zip` from
+   `get.enterprisedb.com` into `%TEMP%`
+2. verifies the published SHA-256 checksum
+3. extracts the `pgsql` folder into `F:\pg`
+4. runs `initdb` into `F:\pg\data` with user `velora`, password `velora_dev`,
+   `scram-sha-256` authentication, `UTF8` encoding
+5. binds the server to `127.0.0.1:5432`
+6. creates the `velora` and `velora_test` databases
+7. enables `pg_trgm`, `unaccent`, `citext`, `pgcrypto`, `pg_stat_statements`
+8. writes the server log to `F:\pg\server.log`
+
+Overrides:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\setup-native-pg.ps1 `
+  -InstallDir 'D:\velora-pg' `
+  -Port 55432 `
+  -SuperUser velora `
+  -SuperPassword velora_dev
+```
+
+Do **not** pass a production password. Parameters are local defaults only.
+
+---
+
+## 2. Manage the server
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\pg.ps1 start
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\pg.ps1 status
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\pg.ps1 stop
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\pg.ps1 log
+```
+
+The server does not auto-start on boot. Start it before running migrations,
+the API, integration tests, or the smoke check.
+
+---
+
+## 3. Point VELORA at it
+
+```powershell
+$env:VELORA_DB_URL   = 'Host=127.0.0.1;Port=5432;Database=velora;Username=velora;Password=velora_dev'
+$env:VELORA_TEST_DB  = 'Host=127.0.0.1;Port=5432;Database=velora_test;Username=velora;Password=velora_dev'
+$env:PATH            = 'F:\pg\pgsql\bin;' + $env:PATH
+$env:ASPNETCORE_ENVIRONMENT = 'Development'
+```
+
+`tools/db/*.mjs` and the API read `VELORA_DB_URL`. Integration tests read
+`VELORA_TEST_DB` and skip themselves when it is missing.
+
+---
+
+## 4. Apply migrations, seed, verify
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\apply-migrations.ps1 -DryRun
+node tools\db\backup.mjs
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\apply-migrations.ps1 -Seed
+node tools\db\check-sql.mjs
+node tools\db\check-migrations.mjs
+```
+
+Start the API in a second terminal:
+
+```powershell
+dotnet run --project src\Host\Velora.Api --urls http://localhost:5080
+```
+
+Then, back in the project terminal:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\smoke.ps1 -RequireSeed
+node tools\db\verify.mjs --strict
+node tools\db\write-db-apply.mjs   # only after verify --strict passes
+```
+
+`artifacts/db-apply.json` is git-ignored evidence. It must never be written
+by hand.
+
+---
+
+## 5. Integration tests
+
+```powershell
+$env:VELORA_TEST_DB = 'Host=127.0.0.1;Port=5432;Database=velora_test;Username=velora;Password=velora_dev'
+dotnet test tests\Velora.IntegrationTests
+```
+
+Without `VELORA_TEST_DB` the suite reports skipped tests, not failures.
+
+---
+
+## 6. Restore drill
+
+```powershell
+node tools\db\backup.mjs
+node tools\db\restore.mjs
+node tools\db\verify.mjs --strict
+```
+
+See `docs/operations/runbooks/database-restore.md` for the full procedure.
+
+---
+
+## 7. Reset the cluster (development only)
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\pg.ps1 stop
+Remove-Item 'F:\pg\data' -Recurse -Force
+powershell -NoProfile -ExecutionPolicy Bypass -File tools\db\setup-native-pg.ps1
+```
+
+This destroys all local data. Never run it against a shared environment.
+
+---
+
+## 8. Troubleshooting
+
+| Symptom | Check |
+| --- | --- |
+| `pg_ctl: no database directory specified` | `F:\pg\data\PG_VERSION` missing; rerun the setup script |
+| port 5432 already in use | `Get-NetTCPConnection -LocalPort 5432`; rerun with `-Port 55432` |
+| `psql: command not found` | prepend `F:\pg\pgsql\bin` to `PATH` (section 3) |
+| checksum warning | archive download was interrupted; rerun with `-Force` |
+| connection refused | `tools\db\pg.ps1 status` then `start` |
+| authentication failed | `pg_hba.conf` uses `scram-sha-256`; use the configured password |
+| extension missing | rerun the setup script without `-SkipExtensions` |
+
+---
+
+## 9. Why this matches production
+
+| Feature | Used by VELORA |
+| --- | --- |
+| `xmin` system column | optimistic concurrency in Commerce / Inventory |
+| `jsonb` | RBAC roles, audit payloads |
+| `citext` | case-insensitive slugs and emails |
+| `pg_trgm`, `unaccent` | catalog search |
+| `pgcrypto` | VIN / sensitive field encryption |
+| `SECURITY DEFINER` functions | idempotent migration helpers |
+| schema-qualified `__ef_migrations_history` | ordered migrations |
+
+No Docker-specific behaviour is required by the application. The compose file
+remains an alternative for CI and developers who prefer containers.

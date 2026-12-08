@@ -1,3 +1,6 @@
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -9,16 +12,97 @@ using Velora.Identity.Infrastructure;
 namespace Velora.IntegrationTests.Infrastructure;
 
 /// <summary>
-/// Boots the real host against a disposable PostgreSQL database.
+/// Boots the real host against a disposable per-test-class PostgreSQL database.
 /// Tests are skipped unless <c>VELORA_TEST_DB</c> is set (CI and local compose provide it).
 /// </summary>
 public sealed class VeloraApiFactory : WebApplicationFactory<Program>
 {
     public const string ConnectionStringVariable = "VELORA_TEST_DB";
 
-    public static string ConnectionString =>
+    private readonly bool _disableRateLimitingForTests;
+    private readonly Type _testClassType;
+    private readonly string _connectionString;
+
+    public VeloraApiFactory() : this(disableRateLimitingForTests: true, testClassType: typeof(VeloraApiFactory))
+    {
+    }
+
+    private VeloraApiFactory(bool disableRateLimitingForTests, Type testClassType)
+    {
+        _disableRateLimitingForTests = disableRateLimitingForTests;
+        _testClassType = testClassType;
+        _connectionString = ConnectionStringFor(testClassType);
+    }
+
+    public static VeloraApiFactory CreateForTestClass(Type testClassType) =>
+        new(disableRateLimitingForTests: true, testClassType);
+
+    public static VeloraApiFactory CreateWithProductionRateLimits(Type testClassType) =>
+        new(disableRateLimitingForTests: false, testClassType);
+
+    public static string BaseConnectionString =>
         Environment.GetEnvironmentVariable(ConnectionStringVariable)
         ?? "Host=localhost;Port=5432;Database=velora_test;Username=velora;Password=velora_dev";
+
+    /// <summary>
+    /// Builds a safe per test-class database name on the same PostgreSQL instance.
+    /// `VELORA_TEST_DB=velora_test` + `AuthorizationApiTests` => `velora_test_authorizationapi_&lt;hash&gt;`.
+    /// </summary>
+    public static string ConnectionStringFor(Type testClassType)
+    {
+        ArgumentNullException.ThrowIfNull(testClassType);
+
+        var baseConnectionString = BaseConnectionString;
+        var databaseMatch = Regex.Match(
+            baseConnectionString,
+            @"(?i)(database|initial catalog|dbname)(\s*=\s*)([^;]+)");
+
+        var baseDatabaseName = databaseMatch.Success
+            ? databaseMatch.Groups[3].Value.Trim()
+            : "velora_test";
+
+        var suffix = Sanitize(testClassType.Name).ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(suffix)) suffix = "tests";
+
+        var stableHash = Convert.ToHexString(
+                SHA256.HashData(Encoding.UTF8.GetBytes(testClassType.FullName ?? testClassType.Name)))
+            .Substring(0, 8)
+            .ToLowerInvariant();
+
+        var uniqueSuffix = $"{suffix}_{stableHash}";
+        var maxBaseLength = Math.Max(1, 63 - uniqueSuffix.Length - 1);
+        var basePrefix = Sanitize(baseDatabaseName).ToLowerInvariant();
+        if (string.IsNullOrWhiteSpace(basePrefix)) basePrefix = "velora_test";
+        if (basePrefix.Length > maxBaseLength) basePrefix = basePrefix[..maxBaseLength];
+
+        var perClassDatabase = $"{basePrefix}_{uniqueSuffix}";
+        if (!perClassDatabase.Contains("test", StringComparison.OrdinalIgnoreCase))
+        {
+            perClassDatabase = $"test_{perClassDatabase}";
+        }
+
+        if (!databaseMatch.Success)
+        {
+            return baseConnectionString.TrimEnd(';') + $";Database={perClassDatabase}";
+        }
+
+        return Regex.Replace(
+            baseConnectionString,
+            @"(?i)(database|initial catalog|dbname)(\s*=\s*)([^;]+)",
+            match => match.Groups[1].Value + match.Groups[2].Value + perClassDatabase);
+    }
+
+    /// <summary>
+    /// HTTPS client with secure cookies. Production antiforgery uses CookieSecurePolicy.Always;
+    /// `CreateClient()` (http://localhost) cannot issue or validate antiforgery tokens.
+    /// </summary>
+    public HttpClient CreateSecureClient() =>
+        CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+            HandleCookies = true,
+        });
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -27,12 +111,14 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         {
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:Catalog"] = ConnectionString,
-                ["ConnectionStrings:Commerce"] = ConnectionString,
-                ["ConnectionStrings:Inventory"] = ConnectionString,
-                ["ConnectionStrings:Identity"] = ConnectionString,
+                ["ConnectionStrings:Catalog"] = _connectionString,
+                ["ConnectionStrings:Commerce"] = _connectionString,
+                ["ConnectionStrings:Inventory"] = _connectionString,
+                ["ConnectionStrings:Identity"] = _connectionString,
                 // The integration host claims manually; a background relay would race the assertions.
-                ["Outbox:Enabled"] = "false"
+                ["Outbox:Enabled"] = "false",
+                // Isolated test class servers; RateLimitingTests opts out + verifies production 429.
+                ["RateLimiting:DisabledForTests"] = _disableRateLimitingForTests.ToString()
             });
         });
 
@@ -40,5 +126,15 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         // Everything else (cookies, CSRF, MFA, RBAC) still runs through the production pipeline.
         builder.ConfigureTestServices(services =>
             services.AddSingleton<IBreachChecker, NoOpBreachChecker>());
+    }
+
+    private static string Sanitize(string value)
+    {
+        var builder = new StringBuilder(value.Length);
+        foreach (var ch in value)
+        {
+            builder.Append(char.IsLetterOrDigit(ch) ? ch : '_');
+        }
+        return builder.ToString().Trim('_');
     }
 }

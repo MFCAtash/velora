@@ -69,8 +69,17 @@ if ($vehicles.items -and $vehicles.items.Count -gt 0) {
 
 Write-Host '==> commerce listings'
 $listings = Get-Json '/api/v1/commerce/listings?page=1&pageSize=60'
-Write-Host "    listings total=$($listings.totalCount)"
-if ($RequireSeed -and $listings.totalCount -ne 30) { throw "listings totalCount=$($listings.totalCount) (expected 30)" }
+Write-Host "    public/active listings total=$($listings.totalCount); seeded listings may remain Draft"
+if ($RequireSeed) {
+    # Public /listings intentionally returns only Active listings; seeded verification checks
+    # that the database really contains the seeded Drafts/Actives without forcing activation.
+    $verifyPath = 'artifacts/db-verify.json'
+    if (-not (Test-Path $verifyPath)) { throw "$verifyPath is missing; run verify --strict first." }
+    $verified = Get-Content $verifyPath -Raw | ConvertFrom-Json
+    $listingsCountProperty = $verified.counts.PSObject.Properties['commerce.listings']
+    $listingsCount = if ($null -eq $listingsCountProperty) { $null } else { $listingsCountProperty.Value }
+    if ($listingsCount -ne 30) { throw "commerce.listings verified count=$listingsCount (expected 30)" }
+}
 
 Write-Host '==> database apply marker'
 if (-not (Test-Path 'artifacts/db-apply.json')) { throw 'artifacts/db-apply.json is missing' }

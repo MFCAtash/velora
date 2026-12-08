@@ -34,20 +34,36 @@ builder.Services.AddSerilog((_, logger) => logger
 
 builder.Services.AddProblemDetails();
 builder.Services.AddAntiforgery();
-builder.Services.AddRateLimiter(o =>
+if (builder.Configuration.GetValue<bool>("RateLimiting:DisabledForTests") && builder.Environment.IsDevelopment())
 {
-    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    o.AddFixedWindowLimiter("api", w => { w.PermitLimit = 200; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-    // P4: per-route rate limits for sensitive flows.
-    o.AddFixedWindowLimiter("login", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-    o.AddFixedWindowLimiter("password", w => { w.PermitLimit = 5; w.Window = TimeSpan.FromMinutes(5); w.QueueLimit = 0; });
-    o.AddFixedWindowLimiter("mfa", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-    o.AddFixedWindowLimiter("payment", w => { w.PermitLimit = 20; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-        RateLimitPartition.GetFixedWindowLimiter(
-            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-            _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromMinutes(1) }));
-});
+    // Explicitly injected by integration tests; production keeps the strict policy below.
+    // `RateLimitingTests` uses a separate server with test hook disabled to verify `429`.
+    builder.Services.AddRateLimiter(o =>
+    {
+        o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        foreach (var policy in new[] { "api", "login", "password", "mfa", "payment" })
+        {
+            o.AddFixedWindowLimiter(policy, w => { w.PermitLimit = 10_000; w.Window = TimeSpan.FromMinutes(5); w.QueueLimit = 0; });
+        }
+    });
+}
+else
+{
+    builder.Services.AddRateLimiter(o =>
+    {
+        o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        o.AddFixedWindowLimiter("api", w => { w.PermitLimit = 200; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+        // P4: per-route rate limits for sensitive flows.
+        o.AddFixedWindowLimiter("login", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+        o.AddFixedWindowLimiter("password", w => { w.PermitLimit = 5; w.Window = TimeSpan.FromMinutes(5); w.QueueLimit = 0; });
+        o.AddFixedWindowLimiter("mfa", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+        o.AddFixedWindowLimiter("payment", w => { w.PermitLimit = 20; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+        o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromMinutes(1) }));
+    });
+}
 builder.Services.AddOpenApi();
 builder.Services.AddBuildingBlocksInfrastructure();
 builder.Services.AddCatalogModule(builder.Configuration);
@@ -97,7 +113,11 @@ app.UseExceptionHandler(handler => handler.Run(async context =>
 
 app.UseVeloraCorrelationId();
 app.UseVeloraSecurityHeaders();
-app.UseRateLimiter();
+app.UseRouting();
+if (!(builder.Configuration.GetValue<bool>("RateLimiting:DisabledForTests") && app.Environment.IsDevelopment()))
+{
+    app.UseRateLimiter();
+}
 app.UseSerilogRequestLogging(options =>
 {
     options.EnrichDiagnosticContext = (diagnosticContext, httpContext) =>
@@ -120,6 +140,9 @@ app.UseVeloraIdentityAuth();
 // Antiforgery must run after authentication so the request token is validated against the
 // authenticated principal (the token embeds the username).
 app.UseAntiforgery();
+// ASP.NET Core minimal APIs only reject invalid antiforgery automatically for form posts;
+// this enforces the same protection for JSON and all unsafe verbs on marked endpoints.
+app.UseVeloraAntiforgeryValidation();
 
 // OpenAPI available in all environments (offline export possible without a DB).
 app.MapOpenApi();

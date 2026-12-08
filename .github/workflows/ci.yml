@@ -19,6 +19,7 @@ jobs:
   backend:
     name: Build & test (.NET)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
 
     services:
       postgres:
@@ -63,15 +64,21 @@ jobs:
           PGPASSWORD=velora_dev psql -h localhost -U velora -d velora -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
           PGPASSWORD=velora_dev psql -h localhost -U velora -d velora -tAc "SELECT datctype FROM pg_database WHERE datname = current_database()"
 
-      - name: Create integration test database
+      - name: Verify test prerequisites (psql + pwsh)
         run: |
-          PGPASSWORD=velora_dev psql -h localhost -U velora -d velora -v ON_ERROR_STOP=1 -c "CREATE DATABASE velora_test;"
-          PGPASSWORD=velora_dev psql -h localhost -U velora -d velora_test -v ON_ERROR_STOP=1 -c "CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS citext; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+          command -v psql
+          command -v pwsh
+          pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
 
-      - name: Integration tests
+      - name: Integration tests (per-class disposable database)
         env:
           VELORA_TEST_DB: "Host=localhost;Port=5432;Database=velora_test;Username=velora;Password=velora_dev"
-        run: dotnet test tests/Velora.IntegrationTests --no-build --configuration Release --logger "trx;LogFileName=integration.trx"
+        run: |
+          dotnet test tests/Velora.IntegrationTests \
+            --no-build \
+            --configuration Release \
+            --logger "trx;LogFileName=integration.trx" \
+            --results-directory artifacts/test-results
 
       - name: Upload test results
         if: always()

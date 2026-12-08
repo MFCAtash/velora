@@ -6,24 +6,26 @@ using Velora.IntegrationTests.Infrastructure;
 namespace Velora.IntegrationTests;
 
 /// <summary>P0.1.4 counts on real PostgreSQL. `[DatabaseFact]` skipped without Docker/PG.</summary>
-public sealed class VerifyCountsApiTests(VeloraApiFactory factory) : IClassFixture<VeloraApiFactory>
+[DatabaseReset]
+public sealed class VerifyCountsApiTests : IAsyncDisposable
 {
+    private readonly VeloraApiFactory _factory = VeloraApiFactory.CreateForTestClass(typeof(VerifyCountsApiTests));
     [DatabaseFact]
     public async Task Catalog_and_Commerce_and_Identity_counts_match_seed()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
 
-        var vehicles = await db.Database.SqlQuery<int>($"SELECT count(*)::int FROM catalog.vehicles").SingleAsync();
-        var vehicleMedia = await db.Database.SqlQuery<int>($"SELECT count(*)::int FROM catalog.vehicle_media").SingleAsync();
+        var vehicles = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM catalog.vehicles").SingleAsync();
+        var vehicleMedia = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM catalog.vehicle_media").SingleAsync();
 
         Assert.Equal(30, vehicles);
         Assert.Equal(84, vehicleMedia);
 
         // Commerce tables (different schema; raw SQL).
-        var listings = await db.Database.SqlQuery<int>($"SELECT count(*)::int FROM commerce.listings").SingleAsync();
-        var listingImages = await db.Database.SqlQuery<int>($"SELECT count(*)::int FROM commerce.listing_images").SingleAsync();
-        var listingPrices = await db.Database.SqlQuery<int>($"SELECT count(*)::int FROM commerce.listing_prices").SingleAsync();
+        var listings = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM commerce.listings").SingleAsync();
+        var listingImages = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM commerce.listing_images").SingleAsync();
+        var listingPrices = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM commerce.listing_prices").SingleAsync();
 
         Assert.Equal(30, listings);
         Assert.Equal(84, listingImages);
@@ -32,18 +34,18 @@ public sealed class VerifyCountsApiTests(VeloraApiFactory factory) : IClassFixtu
 
         // Identity schema exists.
         var identityTables = await db.Database.SqlQuery<int>(
-            $"SELECT count(*)::int FROM information_schema.tables WHERE table_schema='identity'").SingleAsync();
+            $"SELECT count(*)::int AS \"Value\" FROM information_schema.tables WHERE table_schema='identity'").SingleAsync();
         Assert.True(identityTables >= 4); // users, sessions, one_time_tokens, audit_events, user_mfa_factors, ...
     }
 
     [DatabaseFact]
     public async Task No_price_or_vin_in_catalog()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
 
         var hasPrice = await db.Database.SqlQuery<int>(
-            $"SELECT count(*)::int FROM information_schema.columns WHERE table_schema='catalog' AND table_name='vehicles' AND column_name IN ('price','base_price','market_price','final_price','vin')").SingleAsync();
+            $"SELECT count(*)::int AS \"Value\" FROM information_schema.columns WHERE table_schema='catalog' AND table_name='vehicles' AND column_name IN ('price','base_price','market_price','final_price','vin')").SingleAsync();
 
         Assert.Equal(0, hasPrice); // ADR-006
     }
@@ -51,16 +53,18 @@ public sealed class VerifyCountsApiTests(VeloraApiFactory factory) : IClassFixtu
     [DatabaseFact]
     public async Task Importer_is_idempotent_on_real_pg()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
-        var before = await db.Database.SqlQuery<int>($"SELECT count(*)::int FROM catalog.vehicles").SingleAsync();
+        var before = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM catalog.vehicles").SingleAsync();
 
         await Velora.Catalog.Infrastructure.VeloxiaVehicleImporter.ImportAsync(db, new Velora.BuildingBlocks.Infrastructure.SystemClock(), null, default);
-        var afterFirst = await db.Database.SqlQuery<int>($"SELECT count(*)::int FROM catalog.vehicles").SingleAsync();
+        var afterFirst = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM catalog.vehicles").SingleAsync();
         await Velora.Catalog.Infrastructure.VeloxiaVehicleImporter.ImportAsync(db, new Velora.BuildingBlocks.Infrastructure.SystemClock(), null, default);
-        var afterSecond = await db.Database.SqlQuery<int>($"SELECT count(*)::int FROM catalog.vehicles").SingleAsync();
+        var afterSecond = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM catalog.vehicles").SingleAsync();
 
         Assert.Equal(before, afterFirst);
         Assert.Equal(afterFirst, afterSecond); // no duplication
     }
+
+    public ValueTask DisposeAsync() => _factory.DisposeAsync();
 }

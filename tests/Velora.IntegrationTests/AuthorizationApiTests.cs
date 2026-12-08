@@ -15,14 +15,17 @@ namespace Velora.IntegrationTests;
 /// authentication, RBAC, draft visibility, and server-controlled audit fields (no IDOR/overposting).
 /// Requires a real PostgreSQL database (skipped otherwise).
 /// </summary>
-public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixture<VeloraApiFactory>
+[DatabaseReset]
+public sealed class AuthorizationApiTests : IAsyncDisposable
 {
+    private readonly VeloraApiFactory _factory = VeloraApiFactory.CreateForTestClass(typeof(AuthorizationApiTests));
+
     private const string CsrfHeader = "X-CSRF-TOKEN";
 
     [DatabaseFact]
     public async Task Catalog_brand_create_without_csrf_is_rejected()
     {
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
 
         // Authenticated but no X-CSRF-TOKEN: antiforgery must reject before the handler runs.
         var response = await auth.Client.PostAsJsonAsync(
@@ -35,7 +38,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     [DatabaseFact]
     public async Task Catalog_brand_create_without_auth_is_rejected()
     {
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateSecureClient();
         var response = await PostWithCsrfAsync(
             client,
             "/api/v1/catalog/brands",
@@ -47,7 +50,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     [DatabaseFact]
     public async Task Commerce_price_without_csrf_is_rejected()
     {
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.Finance);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.Finance);
 
         var response = await auth.Client.PostAsJsonAsync(
             $"/api/v1/commerce/listings/{Guid.NewGuid()}/price",
@@ -59,7 +62,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     [DatabaseFact]
     public async Task Commerce_price_without_auth_is_rejected()
     {
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateSecureClient();
         var response = await PostWithCsrfAsync(
             client,
             $"/api/v1/commerce/listings/{Guid.NewGuid()}/price",
@@ -71,7 +74,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     [DatabaseFact]
     public async Task Inventory_reserve_without_csrf_is_rejected()
     {
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.InventoryManager);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.InventoryManager);
 
         var response = await auth.Client.PostAsJsonAsync(
             "/api/v1/inventory/reservations",
@@ -83,7 +86,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     [DatabaseFact]
     public async Task Inventory_reserve_without_auth_is_rejected()
     {
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateSecureClient();
         var response = await PostWithCsrfAsync(client, "/api/v1/inventory/reservations", ReservationBody());
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
@@ -93,7 +96,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     public async Task Anonymous_cannot_read_a_draft_listing()
     {
         var listingId = await CreateDraftListingAsync();
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateSecureClient();
 
         var response = await client.GetAsync($"/api/v1/commerce/listings/{listingId}");
 
@@ -105,7 +108,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     public async Task Staff_can_read_a_draft_listing()
     {
         var listingId = await CreateDraftListingAsync();
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
 
         var response = await auth.Client.GetAsync($"/api/v1/commerce/listings/{listingId}");
 
@@ -116,7 +119,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     public async Task Customer_cannot_set_a_price()
     {
         var listingId = await CreateDraftListingAsync();
-        await using var auth = await TestAuth.SignInAsync(factory); // registered as Customer
+        await using var auth = await TestAuth.SignInAsync(_factory); // registered as Customer
 
         var response = await auth.PostJsonAsync(
             $"/api/v1/commerce/listings/{listingId}/price",
@@ -129,7 +132,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     public async Task Finance_can_set_a_price_and_the_body_cannot_overpost()
     {
         var listingId = await CreateDraftListingAsync();
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.Finance);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.Finance);
 
         var response = await auth.PostJsonAsync(
             $"/api/v1/commerce/listings/{listingId}/price",
@@ -152,7 +155,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     public async Task Finance_cannot_publish_a_listing()
     {
         var listingId = await CreateDraftListingAsync();
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.Finance);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.Finance);
 
         var response = await auth.PostJsonAsync(
             $"/api/v1/commerce/listings/{listingId}/publish",
@@ -165,7 +168,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     public async Task SalesManager_approval_uses_the_server_actor()
     {
         var listingId = await CreateDraftListingAsync();
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.SalesManager);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.SalesManager);
 
         var response = await auth.PostJsonAsync(
             $"/api/v1/commerce/listings/{listingId}/approve",
@@ -183,7 +186,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     public async Task SalesAgent_cannot_approve_legal()
     {
         var listingId = await CreateDraftListingAsync();
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.SalesAgent);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.SalesAgent);
 
         var response = await auth.PostJsonAsync(
             $"/api/v1/commerce/listings/{listingId}/approve",
@@ -195,17 +198,17 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
     [DatabaseFact]
     public async Task Price_book_is_staff_only()
     {
-        using var anonymous = factory.CreateClient();
+        using var anonymous = _factory.CreateSecureClient();
         Assert.Equal(
             HttpStatusCode.Unauthorized,
             (await anonymous.GetAsync("/api/v1/commerce/price-book")).StatusCode);
 
-        await using var customer = await TestAuth.SignInAsync(factory);
+        await using var customer = await TestAuth.SignInAsync(_factory);
         Assert.Equal(
             HttpStatusCode.Forbidden,
             (await customer.Client.GetAsync("/api/v1/commerce/price-book")).StatusCode);
 
-        await using var finance = await TestAuth.SignInAsync(factory, Roles.Finance);
+        await using var finance = await TestAuth.SignInAsync(_factory, Roles.Finance);
         Assert.Equal(
             HttpStatusCode.OK,
             (await finance.Client.GetAsync("/api/v1/commerce/price-book")).StatusCode);
@@ -258,7 +261,7 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
 
     private async Task<Guid> CreateDraftListingAsync()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CommerceDbContext>();
         var clock = scope.ServiceProvider.GetRequiredService<IClock>();
 
@@ -280,4 +283,6 @@ public sealed class AuthorizationApiTests(VeloraApiFactory factory) : IClassFixt
         PriceResponse? Price);
 
     private sealed record PriceResponse(bool Verified, string? VerifiedBy);
+
+    public ValueTask DisposeAsync() => _factory.DisposeAsync();
 }

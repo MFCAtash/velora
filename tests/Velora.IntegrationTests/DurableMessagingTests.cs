@@ -11,12 +11,14 @@ namespace Velora.IntegrationTests;
 /// PostgreSQL-backed messaging guarantees: outbox claiming is atomic + leased, and inbox
 /// deduplication is effectively-once per consumer (ADR-017).
 /// </summary>
-public sealed class DurableMessagingTests(VeloraApiFactory factory) : IClassFixture<VeloraApiFactory>
+[DatabaseReset]
+public sealed class DurableMessagingTests : IAsyncDisposable
 {
+    private readonly VeloraApiFactory _factory = VeloraApiFactory.CreateForTestClass(typeof(DurableMessagingTests));
     [DatabaseFact]
     public async Task Outbox_row_is_claimed_once_then_marked_processed()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
         var clock = scope.ServiceProvider.GetRequiredService<IClock>();
         var outbox = scope.ServiceProvider.GetRequiredService<IOutbox>();
@@ -49,7 +51,7 @@ public sealed class DurableMessagingTests(VeloraApiFactory factory) : IClassFixt
     [DatabaseFact]
     public async Task Failed_attempt_is_rescheduled_and_dead_letter_is_terminal()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
         var clock = scope.ServiceProvider.GetRequiredService<IClock>();
         var outbox = scope.ServiceProvider.GetRequiredService<IOutbox>();
@@ -69,7 +71,9 @@ public sealed class DurableMessagingTests(VeloraApiFactory factory) : IClassFixt
 
         var retried = await db.OutboxMessages.AsNoTracking().SingleAsync(m => m.Id == claimed.Id);
         Assert.Equal(1, retried.Attempts);
-        Assert.Equal(nextAttempt, retried.NextAttemptAt);
+        Assert.NotNull(retried.NextAttemptAt);
+        // PostgreSQL timestamptz stores microseconds; .NET DateTimeOffset has 100ns ticks.
+        Assert.Equal(nextAttempt.UtcTicks / 10, retried.NextAttemptAt!.Value.UtcTicks / 10);
         Assert.Null(retried.DeadLetteredAt);
 
         // Not due yet, so it must not be claimed again before next_attempt_at.
@@ -89,7 +93,7 @@ public sealed class DurableMessagingTests(VeloraApiFactory factory) : IClassFixt
     [DatabaseFact]
     public async Task Inbox_deduplicates_per_consumer_and_survives_concurrent_inserts()
     {
-        using var scope = factory.Services.CreateScope();
+        using var scope = _factory.Services.CreateScope();
         var inbox = scope.ServiceProvider.GetRequiredService<IInboxStore>();
         var clock = scope.ServiceProvider.GetRequiredService<IClock>();
 
@@ -110,4 +114,6 @@ public sealed class DurableMessagingTests(VeloraApiFactory factory) : IClassFixt
         Assert.Equal("Processed", row.Status);
         Assert.NotNull(row.ProcessedAt);
     }
+
+    public ValueTask DisposeAsync() => _factory.DisposeAsync();
 }

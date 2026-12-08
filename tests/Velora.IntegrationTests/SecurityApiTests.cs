@@ -6,12 +6,14 @@ using Velora.IntegrationTests.Infrastructure;
 namespace Velora.IntegrationTests;
 
 /// <summary>S1 CSRF + S3 mass-assignment + admin protection integration (real PG).</summary>
-public sealed class SecurityApiTests(VeloraApiFactory factory) : IClassFixture<VeloraApiFactory>
+[DatabaseReset]
+public sealed class SecurityApiTests : IAsyncDisposable
 {
+    private readonly VeloraApiFactory _factory = VeloraApiFactory.CreateForTestClass(typeof(SecurityApiTests));
     [DatabaseFact]
     public async Task Csrf_Unsafe_Identity_Request_Without_Token_Is_Rejected()
     {
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateSecureClient();
 
         var response = await client.PostAsJsonAsync(
             "/api/v1/auth/register",
@@ -25,7 +27,7 @@ public sealed class SecurityApiTests(VeloraApiFactory factory) : IClassFixture<V
     [DatabaseFact]
     public async Task Csrf_Token_Endpoint_Issues_Token()
     {
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateSecureClient();
 
         var response = await client.GetAsync("/api/v1/auth/antiforgery");
 
@@ -38,7 +40,7 @@ public sealed class SecurityApiTests(VeloraApiFactory factory) : IClassFixture<V
     [DatabaseFact]
     public async Task Admin_Role_Assignment_Requires_Auth_And_StepUp_And_Csrf()
     {
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateSecureClient();
 
         var response = await client.PostAsJsonAsync(
             $"/api/v1/auth/users/{Guid.NewGuid()}/roles",
@@ -51,7 +53,7 @@ public sealed class SecurityApiTests(VeloraApiFactory factory) : IClassFixture<V
     [DatabaseFact]
     public async Task Mass_Assignment_Extra_Fields_Do_Not_Overpost_Role_Or_Status()
     {
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
         var slug = $"ma-{Guid.NewGuid():N}"[..20];
 
         // `role`, `status`, `id`, `createdAt`, `roles` are not part of CreateBrandCommand.
@@ -80,4 +82,6 @@ public sealed class SecurityApiTests(VeloraApiFactory factory) : IClassFixture<V
     }
 
     private sealed record BrandResponse(int Status);
+
+    public ValueTask DisposeAsync() => _factory.DisposeAsync();
 }

@@ -77,7 +77,10 @@ export async function collectReport(connectionString, options = {}) {
 
     const tables = {};
     for (const table of entry.required) {
-      const result = count(table, { ...options, connectionString });
+      // `required` holds schema-local names; `count()` needs a schema-qualified target.
+      // Unqualified `"vehicles"` would check `public.vehicles`, not `catalog.vehicles`.
+      const qualifiedTable = table.includes('.') ? table : `${entry.schema}.${table}`;
+      const result = count(qualifiedTable, { ...options, connectionString });
       tables[table] = result.count;
       if (result.count === null) {
         errors.push(`${entry.schema}: table ${table} missing or unreadable`);

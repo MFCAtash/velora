@@ -6,12 +6,14 @@ using Velora.IntegrationTests.Infrastructure;
 
 namespace Velora.IntegrationTests;
 
-public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<VeloraApiFactory>
+[DatabaseReset]
+public sealed class BrandsApiTests : IAsyncDisposable
 {
+    private readonly VeloraApiFactory _factory = VeloraApiFactory.CreateForTestClass(typeof(BrandsApiTests));
     [DatabaseFact]
     public async Task Health_live_returns_ok()
     {
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateSecureClient();
 
         var response = await client.GetAsync("/health/live");
 
@@ -21,7 +23,7 @@ public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<Vel
     [DatabaseFact]
     public async Task List_brands_returns_seeded_items()
     {
-        using var client = factory.CreateClient();
+        using var client = _factory.CreateSecureClient();
 
         var page = await client.GetFromJsonAsync<PagedBrands>("/api/v1/catalog/brands?page=1&pageSize=50");
 
@@ -33,7 +35,7 @@ public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<Vel
     [DatabaseFact]
     public async Task Create_then_get_returns_the_brand()
     {
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
         var slug = $"test-brand-{Guid.NewGuid():N}"[..24];
 
         var create = await auth.PostJsonAsync(
@@ -54,7 +56,7 @@ public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<Vel
     [DatabaseFact]
     public async Task Create_with_duplicate_slug_returns_conflict()
     {
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
         var slug = $"dup-brand-{Guid.NewGuid():N}"[..22];
 
         var first = await auth.PostJsonAsync(
@@ -71,7 +73,7 @@ public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<Vel
     [DatabaseFact]
     public async Task Create_with_invalid_payload_returns_validation_problem()
     {
-        await using var auth = await TestAuth.SignInAsync(factory, Roles.ContentEditor);
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
 
         var response = await auth.PostJsonAsync(
             "/api/v1/catalog/brands",
@@ -81,4 +83,6 @@ public sealed class BrandsApiTests(VeloraApiFactory factory) : IClassFixture<Vel
     }
 
     private sealed record PagedBrands(IReadOnlyList<BrandDto> Items, long TotalCount);
+
+    public ValueTask DisposeAsync() => _factory.DisposeAsync();
 }
