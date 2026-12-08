@@ -35,6 +35,16 @@ public static class DependencyInjection
         services.AddScoped<CreateUserSavedSearchHandler>();
         services.AddScoped<DeleteUserSavedSearchHandler>();
 
+        services.AddScoped<ListUserAlertRulesHandler>();
+        services.AddScoped<CreateUserAlertRuleHandler>();
+        services.AddScoped<DeleteUserAlertRuleHandler>();
+        services.AddScoped<SetUserAlertRuleActiveHandler>();
+        services.AddScoped<CheckUserAlertsHandler>();
+        services.AddScoped<ListUserNotificationsHandler>();
+        services.AddScoped<MarkUserNotificationReadHandler>();
+        services.AddScoped<MarkAllUserNotificationsReadHandler>();
+        services.AddScoped<DeleteUserNotificationHandler>();
+
         services.AddValidatorsFromAssemblyContaining<CreateBrandValidator>(ServiceLifetime.Scoped);
         return services;
     }

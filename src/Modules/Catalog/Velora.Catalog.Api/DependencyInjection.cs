@@ -34,6 +34,7 @@ public static class DependencyInjection
         app.MapVehiclesEndpoints();
         app.MapEngagementEndpoints();
         app.MapUserDiscoveryEndpoints();
+        app.MapUserAlertsEndpoints();
         return app;
     }
 }

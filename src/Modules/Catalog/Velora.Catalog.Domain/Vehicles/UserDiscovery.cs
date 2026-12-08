@@ -25,3 +25,26 @@ public sealed record UserSavedSearch(
     string ParamsJson,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt);
+
+/// <summary>Per-user alert rule: saved-search matching, active flag, no-double notifications.</summary>
+public sealed record UserAlertRule(
+    Guid Id,
+    Guid UserId,
+    string Name,
+    string ParamsJson,
+    bool IsActive,
+    DateTimeOffset CreatedAt,
+    DateTimeOffset UpdatedAt);
+
+/// <summary>Per-user notification. Content generated from verified Catalog; no PII/query payload duplication.</summary>
+public sealed record UserNotification(
+    Guid Id,
+    Guid UserId,
+    Guid RuleId,
+    string VehicleId,
+    string Title,
+    string Body,
+    string EventType,
+    DateTimeOffset CreatedAt,
+    bool IsRead,
+    DateTimeOffset? ReadAt);

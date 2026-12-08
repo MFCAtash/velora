@@ -189,6 +189,162 @@ public sealed class EfUserDiscoveryStore(CatalogDbContext dbContext) : IUserDisc
         return true;
     }
 
+    // ---------- Alerts + Rules + Notifications ----------
+
+    public async Task<IReadOnlyList<UserAlertRule>> ListAlertRulesAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var rules = await dbContext.UserAlertRules.AsNoTracking()
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+        return rules.Select(ToAlertRule).ToList();
+    }
+
+    public async Task<UserAlertRule?> GetAlertRuleAsync(Guid userId, Guid ruleId, CancellationToken cancellationToken = default)
+    {
+        var rule = await dbContext.UserAlertRules.AsNoTracking().FirstOrDefaultAsync(r => r.Id == ruleId && r.UserId == userId, cancellationToken);
+        return rule is null ? null : ToAlertRule(rule);
+    }
+
+    public Task<int> CountAlertRulesAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        dbContext.UserAlertRules.CountAsync(r => r.UserId == userId, cancellationToken);
+
+    public async Task<UserAlertRule> CreateAlertRuleAsync(Guid userId, string name, string paramsJson, bool isActive, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var entity = new UserAlertRuleEntity
+        {
+            Id = Guid.NewGuid(),
+            UserId = userId,
+            Name = name,
+            ParamsJson = paramsJson,
+            IsActive = isActive,
+            CreatedAt = now,
+            UpdatedAt = now,
+        };
+
+        dbContext.UserAlertRules.Add(entity);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return ToAlertRule(entity);
+    }
+
+    public async Task<bool> SetAlertRuleActiveAsync(Guid userId, Guid ruleId, bool isActive, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var rule = await dbContext.UserAlertRules.FirstOrDefaultAsync(r => r.Id == ruleId && r.UserId == userId, cancellationToken);
+        if (rule is null) return false;
+
+        rule.IsActive = isActive;
+        rule.UpdatedAt = now;
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task<bool> DeleteAlertRuleAsync(Guid userId, Guid ruleId, CancellationToken cancellationToken = default)
+    {
+        var rule = await dbContext.UserAlertRules.FirstOrDefaultAsync(r => r.Id == ruleId && r.UserId == userId, cancellationToken);
+        if (rule is null) return false;
+
+        dbContext.UserAlertRules.Remove(rule);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public Task<bool> HasNotificationAsync(Guid ruleId, string vehicleId, string eventType, CancellationToken cancellationToken = default) =>
+        dbContext.UserNotifications.AnyAsync(
+            n => n.RuleId == ruleId && n.VehicleId == vehicleId && n.EventType == eventType,
+            cancellationToken);
+
+    public async Task AddNotificationAsync(UserNotification notification, CancellationToken cancellationToken = default)
+    {
+        dbContext.UserNotifications.Add(new UserNotificationEntity
+        {
+            Id = notification.Id,
+            UserId = notification.UserId,
+            RuleId = notification.RuleId,
+            VehicleId = notification.VehicleId,
+            Title = notification.Title,
+            Body = notification.Body,
+            EventType = notification.EventType,
+            CreatedAt = notification.CreatedAt,
+            IsRead = notification.IsRead,
+            ReadAt = notification.ReadAt,
+        });
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<UserNotification>> ListNotificationsAsync(Guid userId, bool unreadOnly = false, int limit = 50, CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.UserNotifications.AsNoTracking().Where(n => n.UserId == userId);
+        if (unreadOnly) query = query.Where(n => !n.IsRead);
+
+        var notifications = await query
+            .OrderByDescending(n => n.CreatedAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
+        return notifications.Select(ToNotification).ToList();
+    }
+
+    public async Task<bool> MarkNotificationReadAsync(Guid userId, Guid notificationId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var notification = await dbContext.UserNotifications.FirstOrDefaultAsync(n => n.Id == notificationId && n.UserId == userId, cancellationToken);
+        if (notification is null) return false;
+
+        if (!notification.IsRead)
+        {
+            notification.IsRead = true;
+            notification.ReadAt = now;
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+
+        return true;
+    }
+
+    public async Task<int> MarkAllNotificationsReadAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var unread = await dbContext.UserNotifications.Where(n => n.UserId == userId && !n.IsRead).ToListAsync(cancellationToken);
+        foreach (var notification in unread)
+        {
+            notification.IsRead = true;
+            notification.ReadAt = now;
+        }
+
+        if (unread.Count > 0) await dbContext.SaveChangesAsync(cancellationToken);
+        return unread.Count;
+    }
+
+    public async Task<bool> DeleteNotificationAsync(Guid userId, Guid notificationId, CancellationToken cancellationToken = default)
+    {
+        var notification = await dbContext.UserNotifications.FirstOrDefaultAsync(n => n.Id == notificationId && n.UserId == userId, cancellationToken);
+        if (notification is null) return false;
+
+        dbContext.UserNotifications.Remove(notification);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    private static UserAlertRule ToAlertRule(UserAlertRuleEntity entity) => new(
+        entity.Id,
+        entity.UserId,
+        entity.Name,
+        entity.ParamsJson,
+        entity.IsActive,
+        entity.CreatedAt,
+        entity.UpdatedAt);
+
+    private static UserNotification ToNotification(UserNotificationEntity entity) => new(
+        entity.Id,
+        entity.UserId,
+        entity.RuleId,
+        entity.VehicleId,
+        entity.Title,
+        entity.Body,
+        entity.EventType,
+        entity.CreatedAt,
+        entity.IsRead,
+        entity.ReadAt);
+
     private async Task TouchCollectionAsync(Guid collectionId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var collection = await dbContext.UserCollections.FirstOrDefaultAsync(c => c.Id == collectionId, cancellationToken);

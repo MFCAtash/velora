@@ -32,6 +32,7 @@ export function Header() {
             {discovery.favoriteIds.length > 0 ? ` (${discovery.favoriteIds.length})` : ''}
           </Link>
           <Link to="/garage">{t('garage.title')}</Link>
+          <Link to="/alerts">{t('alerts.title')}</Link>
           <Link to="/#brands">{t('header.nav.brands')}</Link>
           <Link to="/#about">{t('header.nav.about')}</Link>
         </nav>

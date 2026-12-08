@@ -244,6 +244,7 @@ const ListingDetailPage = lazy(() => import('./components/ListingDetailPage').th
 const ComparePage = lazy(() => import('./components/ComparePage').then((m) => ({ default: m.ComparePage })));
 const FavoritesPage = lazy(() => import('./components/FavoritesPage').then((m) => ({ default: m.FavoritesPage })));
 const GaragePage = lazy(() => import('./components/GaragePage').then((m) => ({ default: m.GaragePage })));
+const AlertsPage = lazy(() => import('./components/AlertsPage').then((m) => ({ default: m.AlertsPage })));
 const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ default: m.NotFound })));
 
 export default function App() {
@@ -257,6 +258,7 @@ export default function App() {
           <Route path="/compare" element={<ComparePage />} />
           <Route path="/favorites" element={<FavoritesPage />} />
           <Route path="/garage" element={<GaragePage />} />
+          <Route path="/alerts" element={<AlertsPage />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>

@@ -26,6 +26,10 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<UserSavedSearchEntity> UserSavedSearches => Set<UserSavedSearchEntity>();
 
+    public DbSet<UserAlertRuleEntity> UserAlertRules => Set<UserAlertRuleEntity>();
+
+    public DbSet<UserNotificationEntity> UserNotifications => Set<UserNotificationEntity>();
+
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     public DbSet<InboxEntry> InboxEntries => Set<InboxEntry>();

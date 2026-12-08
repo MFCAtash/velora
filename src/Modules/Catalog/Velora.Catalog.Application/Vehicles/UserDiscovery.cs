@@ -120,6 +120,19 @@ public static class UserDiscoveryValidator
 
         return output;
     }
+
+    public static Dictionary<string, string> ParseSavedSearchParams(string? json)
+    {
+        try
+        {
+            var parsed = JsonSerializer.Deserialize<Dictionary<string, string>>(json ?? "{}");
+            return parsed ?? new Dictionary<string, string>();
+        }
+        catch (JsonException)
+        {
+            return new Dictionary<string, string>();
+        }
+    }
 }
 
 // ---------- store ----------
@@ -149,6 +162,31 @@ public interface IUserDiscoveryStore
     Task<UserSavedSearch> CreateSavedSearchAsync(Guid userId, string name, string paramsJson, DateTimeOffset now, CancellationToken cancellationToken = default);
 
     Task<bool> DeleteSavedSearchAsync(Guid userId, Guid savedSearchId, CancellationToken cancellationToken = default);
+
+    // Alerts + Rules + Notifications
+    Task<IReadOnlyList<UserAlertRule>> ListAlertRulesAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    Task<UserAlertRule?> GetAlertRuleAsync(Guid userId, Guid ruleId, CancellationToken cancellationToken = default);
+
+    Task<int> CountAlertRulesAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    Task<UserAlertRule> CreateAlertRuleAsync(Guid userId, string name, string paramsJson, bool isActive, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    Task<bool> SetAlertRuleActiveAsync(Guid userId, Guid ruleId, bool isActive, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteAlertRuleAsync(Guid userId, Guid ruleId, CancellationToken cancellationToken = default);
+
+    Task<bool> HasNotificationAsync(Guid ruleId, string vehicleId, string eventType, CancellationToken cancellationToken = default);
+
+    Task AddNotificationAsync(UserNotification notification, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<UserNotification>> ListNotificationsAsync(Guid userId, bool unreadOnly = false, int limit = 50, CancellationToken cancellationToken = default);
+
+    Task<bool> MarkNotificationReadAsync(Guid userId, Guid notificationId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    Task<int> MarkAllNotificationsReadAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    Task<bool> DeleteNotificationAsync(Guid userId, Guid notificationId, CancellationToken cancellationToken = default);
 }
 
 // ---------- handlers ----------
