@@ -45,6 +45,8 @@ public sealed class CommerceUnitOfWork(CommerceDbContext dbContext) : ICommerceU
             }
         }
 
+        await MarkNewListingPricesAsAddedAsync(cancellationToken);
+
         var affected = await dbContext.SaveChangesAsync(cancellationToken);
 
         foreach (var aggregate in aggregates)
@@ -53,5 +55,35 @@ public sealed class CommerceUnitOfWork(CommerceDbContext dbContext) : ICommerceU
         }
 
         return affected;
+    }
+
+    /// <summary>
+    /// EF can expose a newly assigned navigation value as <see cref="EntityState.Modified"/> when
+    /// relationship fixup ran after a tracked aggregate was loaded with no price. Convert those
+    /// entries to inserts only when the row is truly absent; genuine updates stay Modified.
+    /// </summary>
+    private async Task MarkNewListingPricesAsAddedAsync(CancellationToken cancellationToken)
+    {
+        var candidates = dbContext.ChangeTracker
+            .Entries<ListingPrice>()
+            .Where(entry => entry.State == EntityState.Modified)
+            .ToList();
+
+        if (candidates.Count == 0) return;
+
+        var ids = candidates.Select(entry => entry.Entity.Id).ToList();
+        var existingIds = await dbContext.Set<ListingPrice>()
+            .AsNoTracking()
+            .Where(price => ids.Contains(price.Id))
+            .Select(price => price.Id)
+            .ToListAsync(cancellationToken);
+
+        foreach (var candidate in candidates)
+        {
+            if (!existingIds.Contains(candidate.Entity.Id))
+            {
+                candidate.State = EntityState.Added;
+            }
+        }
     }
 }
