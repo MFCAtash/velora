@@ -1,10 +1,13 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Velora.BuildingBlocks.Domain;
 using Velora.Identity.Api.Security;
 using Velora.Identity.Application;
@@ -17,11 +20,31 @@ public static class IdentityEndpoints
     /// Phase-2 endpoints (§38 + §34.4). HttpOnly+Secure+SameSite cookies + antiforgery + admin BFF + MFA at host.
     /// Uniform errors; no PII; RFC9457; `Idempotency-Key`. (Cookie issuance shown; production uses `CookieAuthentication`.)
     /// </summary>
-    public static IEndpointRouteBuilder MapIdentityEndpoints(this IEndpointRouteBuilder app)
+    public static IEndpointRouteBuilder MapIdentityEndpoints(
+        this IEndpointRouteBuilder app,
+        IHostEnvironment environment,
+        IConfiguration configuration)
     {
         var group = app.MapGroup("/api/v1/auth")
             .WithTags("Identity")
             .WithMetadata(new RequireAntiforgeryTokenAttribute(true)); // CSRF on all unsafe verbs
+
+        // Session probe for the SPA: the only way the browser learns who the HttpOnly cookie belongs to.
+        group.MapGet("/me", async (ClaimsPrincipal principal, IUserRepository users, CancellationToken ct) =>
+        {
+            if (principal.Identity?.IsAuthenticated != true) return Results.Unauthorized();
+            if (!Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var userId)) return Results.Unauthorized();
+
+            var user = await users.GetByIdAsync(userId, ct);
+            var roles = principal.FindAll(ClaimTypes.Role).Select(claim => claim.Value).ToArray();
+            var email = principal.FindFirstValue(ClaimTypes.Email) ?? user?.Email.Value ?? string.Empty;
+            return Results.Ok(new MeResponse(
+                userId,
+                email,
+                roles,
+                user?.MfaEnabled ?? false,
+                user?.EmailVerified ?? false));
+        }).RequireAuthorization().WithName("GetCurrentUser").Produces<MeResponse>();
 
         // CSRF token issuance; then `X-CSRF-TOKEN` header required on all unsafe verbs.
         group.MapGet("/antiforgery", (IAntiforgery antiforgery, Microsoft.AspNetCore.Http.HttpContext ctx) =>
@@ -45,7 +68,7 @@ public static class IdentityEndpoints
         group.MapPost("/email/verify", async (TokenRequest req, IIdentityService svc, CancellationToken ct) =>
             ResultsFrom(await svc.VerifyEmailAsync(req.Token, ct)));
 
-        group.MapPost("/login", async (LoginRequest req, IIdentityService svc, CancellationToken ct) =>
+        group.MapPost("/login", async (LoginRequest req, IIdentityService svc, HttpContext http, CancellationToken ct) =>
         {
             var r = await svc.LoginAsync(req.Email, req.Password, req.MfaCode, req.Device, ct);
             if (r.IsSuccess && !r.Value.MfaRequired)
@@ -61,16 +84,33 @@ public static class IdentityEndpoints
                 };
                 claims.AddRange(r.Value.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
                 var identity = new ClaimsIdentity(claims, "velora", ClaimTypes.Name, ClaimTypes.Role);
-                // Sign in with the default cookie scheme (its cookie is named `velora.auth`).
-                return Results.SignIn(new ClaimsPrincipal(identity), null);
+
+                // Sign in with the default cookie scheme (its cookie is named `velora.auth`), then
+                // return a session summary. Session/refresh tokens are HttpOnly cookie material and
+                // are NEVER echoed back to scripts in the response body.
+                await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+                return Results.Ok(new LoginResponse(r.Value.UserId, r.Value.Email, MfaRequired: false, r.Value.Roles));
             }
 
             // No cookie on failed auth or when MFA is still required.
-            return r.IsSuccess ? Results.Ok(r.Value) : Problem(r.Error);
+            return r.IsSuccess
+                ? Results.Ok(new LoginResponse(r.Value.UserId, r.Value.Email, MfaRequired: true, r.Value.Roles))
+                : Problem(r.Error);
         })
-        .RequireRateLimiting("login");
+        .RequireRateLimiting("login")
+        .Produces<LoginResponse>();
 
-        group.MapPost("/logout", async (Guid sessionId, IIdentityService svc, CancellationToken ct) => ResultsFrom(await svc.LogoutAsync(sessionId, ct)));
+        // Web logout: revoke the server session when the caller supplies its id, then always clear the cookie.
+        group.MapPost("/logout", async (HttpContext http, IIdentityService svc, Guid? sessionId, CancellationToken ct) =>
+        {
+            if (sessionId is { } id && id != Guid.Empty)
+            {
+                await svc.LogoutAsync(id, ct);
+            }
+
+            await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return Results.NoContent();
+        });
         group.MapPost("/logout-all", async (Guid userId, IIdentityService svc, CancellationToken ct) => ResultsFrom(await svc.LogoutAllAsync(userId, ct)));
         group.MapPost("/refresh", async (TokenRequest req, IIdentityService svc, CancellationToken ct) =>
         {
@@ -102,6 +142,27 @@ public static class IdentityEndpoints
         group.MapPost("/users/{userId:guid}/roles", async (Guid userId, AssignRoleRequest req, IIdentityService svc, CancellationToken ct) =>
             ResultsFrom(await svc.AssignRoleAsync(userId, req.Role, ct)))
             .RequireAuthorization(Policies.Admin, Policies.StepUp);
+
+        // Local-development mail substitute (explicitly opt-in, never mapped in production).
+        // Production delivers tokens out-of-band through the email provider; these routes exist so
+        // the browser flow (register -> verify -> login -> reset) is testable end-to-end on localhost.
+        // Excluded from the exported OpenAPI contract on purpose.
+        if (environment.IsDevelopment() && configuration.GetValue<bool>("Identity:ExposeDevTokens"))
+        {
+            group.MapPost("/dev/email-verification-token", async (Guid userId, IIdentityService svc, CancellationToken ct) =>
+            {
+                var r = await svc.CreateEmailVerificationTokenAsync(userId, ct);
+                return r.IsSuccess ? Results.Ok(new { token = r.Value }) : Problem(r.Error);
+            })
+            .ExcludeFromDescription();
+
+            group.MapPost("/dev/password-reset-token", async (EmailRequest req, IIdentityService svc, CancellationToken ct) =>
+            {
+                var r = await svc.ForgotPasswordAsync(req.Email, ct);
+                return r.IsSuccess ? Results.Ok(new { token = r.Value }) : Problem(r.Error);
+            })
+            .ExcludeFromDescription();
+        }
 
         return app;
     }
@@ -135,3 +196,5 @@ public sealed record EmailRequest(string Email);
 public sealed record ResetPasswordRequest(string Token, string NewPassword);
 public sealed record MfaVerifyRequest(string Code);
 public sealed record AssignRoleRequest(string Role);
+public sealed record MeResponse(Guid UserId, string Email, string[] Roles, bool MfaEnabled, bool EmailVerified);
+public sealed record LoginResponse(Guid UserId, string Email, bool MfaRequired, string[] Roles);

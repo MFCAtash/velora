@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --radius-lg: 24px;
   --radius-md: 16px;
   --radius-sm: 10px;
@@ -35,7 +35,7 @@ html {
 
 /* Theme palette tokens live below; components only read these variables. */
 
-/* Obsidian Gold — default: gallery-at-night, warm metal on deep ink. */
+/* Obsidian Gold â€” default: gallery-at-night, warm metal on deep ink. */
 [data-theme="obsidian"] {
   --ink: #f4f7fb;
   --ink-soft: #c3ccdb;
@@ -61,7 +61,7 @@ html {
   color-scheme: dark;
 }
 
-/* Ivory Atelier — daylight, warm paper, deep green ink. */
+/* Ivory Atelier â€” daylight, warm paper, deep green ink. */
 [data-theme="ivory"] {
   --ink: #161a1f;
   --ink-soft: #4a5361;
@@ -87,7 +87,7 @@ html {
   color-scheme: light;
 }
 
-/* Midnight Sapphire — electric blue for EV/tech emphasis. */
+/* Midnight Sapphire â€” electric blue for EV/tech emphasis. */
 [data-theme="sapphire"] {
   --ink: #eef3ff;
   --ink-soft: #b6c6e6;
@@ -113,7 +113,7 @@ html {
   color-scheme: dark;
 }
 
-/* Rosso Corsa — motorsport heat: crimson, graphite and warm amber. */
+/* Rosso Corsa â€” motorsport heat: crimson, graphite and warm amber. */
 [data-theme="rosso"] {
   --ink: #fdf4f2;
   --ink-soft: #d9c3bf;
@@ -672,7 +672,7 @@ img {
     border-color 0.24s var(--ease-out);
 }
 
-/* Halo ring: a 1px gradient border that lights up on hover/focus — no blur cost. */
+/* Halo ring: a 1px gradient border that lights up on hover/focus â€” no blur cost. */
 .vehicle-card::before,
 .listing-card::before {
   content: "";
@@ -1777,4 +1777,196 @@ img {
   .compare-tray-inner {
     align-items: stretch;
   }
+}
+
+/* Authentication (login / register / verify / reset / MFA) */
+.auth-page {
+  padding-top: 48px;
+  padding-bottom: 56px;
+  display: grid;
+  place-items: start center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  box-shadow: var(--shadow-card);
+}
+
+.auth-card h1 {
+  margin: 0 0 10px;
+  font-size: 26px;
+}
+
+.auth-subtitle {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.auth-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.auth-form input {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  padding: 8px 12px;
+  width: 100%;
+}
+
+.auth-form input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.auth-form .button {
+  width: 100%;
+  margin-top: 4px;
+}
+
+.auth-hint {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.auth-error {
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--danger) 55%, var(--line));
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  font-size: 13px;
+}
+
+.auth-success {
+  margin: 12px 0;
+  border: 1px solid color-mix(in srgb, var(--green-700) 55%, var(--line));
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.auth-links {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.auth-links a,
+.auth-back {
+  color: var(--green-700);
+  text-decoration: none;
+}
+
+.auth-links a:hover,
+.auth-links a:focus-visible,
+.auth-back:hover,
+.auth-back:focus-visible {
+  text-decoration: underline;
+}
+
+.auth-back {
+  display: block;
+  margin-top: 22px;
+  text-align: center;
+  font-size: 13px;
+}
+
+.auth-dev-token {
+  display: grid;
+  gap: 8px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+}
+
+/* Header account area */
+.account-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  max-width: 220px;
+}
+
+.account-email {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  direction: ltr;
+}
+
+.account-chip .link-button {
+  color: var(--green-700);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.account-login {
+  min-height: 40px;
+  padding-inline: 16px;
+}
+
+/* Phase 6 MVP-0 sales + quotations */
+.sales-page {
+  display: grid;
+  gap: 24px;
+}
+
+.sales-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+
+.sales-grid h3,
+.sales-admin h3 {
+  margin: 0 0 12px;
+}
+
+.sales-quotations .saved-list li,
+.sales-admin .saved-list li {
+  display: grid;
+  gap: 6px;
+}
+
+.sales-admin {
+  border-top: 1px solid var(--line);
+  padding-top: 24px;
+  display: grid;
+  gap: 16px;
+}
+
+.sales-admin > .button {
+  width: fit-content;
 }

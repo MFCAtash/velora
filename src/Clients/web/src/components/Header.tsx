@@ -1,6 +1,7 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { useAuth } from '../auth/useAuth';
 import { useDiscovery } from '../discovery/discoveryStore';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { useI18n } from '../i18n/useI18n';
@@ -8,6 +9,14 @@ import { useI18n } from '../i18n/useI18n';
 export function Header() {
   const { t } = useI18n();
   const discovery = useDiscovery();
+  const { user, loading, signOut } = useAuth();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  async function handleSignOut(): Promise<void> {
+    await signOut();
+    navigate('/');
+  }
 
   return (
     <header className="site-header">
@@ -33,10 +42,26 @@ export function Header() {
           </Link>
           <Link to="/garage">{t('garage.title')}</Link>
           <Link to="/alerts">{t('alerts.title')}</Link>
+          <Link to="/sales">{t('sales.title')}</Link>
           <Link to="/#brands">{t('header.nav.brands')}</Link>
           <Link to="/#about">{t('header.nav.about')}</Link>
         </nav>
         <div className="header-controls">
+          {user ? (
+            <div className="account-chip">
+              <span className="account-email" title={user.email}>{user.email}</span>
+              <button type="button" className="link-button" onClick={() => void handleSignOut()}>
+                {t('auth.logout')}
+              </button>
+            </div>
+          ) : !loading ? (
+            <Link
+              className="button button-ghost account-login"
+              to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+            >
+              {t('auth.login.submit')}
+            </Link>
+          ) : null}
           <ThemeSwitcher />
           <LanguageSwitch />
         </div>

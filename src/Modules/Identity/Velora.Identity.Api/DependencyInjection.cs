@@ -18,7 +18,8 @@ public static class DependencyInjection
     public static IServiceCollection AddIdentityModule(
         this IServiceCollection services,
         IConfiguration? configuration = null,
-        string? connectionString = null)
+        string? connectionString = null,
+        bool secureCookies = true)
     {
         services.AddSingleton<IPasswordHasher, Argon2idPasswordHasher>();
         services.AddSingleton<IPasswordPolicy, PasswordPolicy>();
@@ -32,7 +33,7 @@ public static class DependencyInjection
         services.AddSingleton<IMfaService>(sp => new TotpService(sp.GetRequiredService<ISecretProtector>()));
         services.AddSingleton<IdentityOptions>();
         services.AddScoped<IIdentityService, IdentityService>();
-        services.AddVeloraIdentityAuth();
+        services.AddVeloraIdentityAuth(secureCookies);
 
         var connection = connectionString
             ?? configuration?.GetConnectionString("Identity")

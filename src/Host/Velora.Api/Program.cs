@@ -71,7 +71,7 @@ builder.Services.AddCommerceModule(builder.Configuration);
 // Read-only Catalog join for Commerce listing DTOs (brandName/modelName/modelYear); overrides NullVehicleInfoLookup.
 builder.Services.AddScoped<IVehicleInfoLookup, CatalogVehicleInfoLookup>();
 builder.Services.AddInventoryModule(builder.Configuration);
-builder.Services.AddIdentityModule(builder.Configuration);
+builder.Services.AddIdentityModule(builder.Configuration, secureCookies: !builder.Environment.IsDevelopment());
 builder.Services.AddHealthChecks();
 builder.Services.AddVeloraObservability(builder.Configuration, builder.Environment);
 
@@ -166,7 +166,7 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
 app.MapCatalogEndpoints();
 app.MapCommerceEndpoints();
 app.MapInventoryEndpoints();
-app.MapIdentityEndpoints();
+app.MapIdentityEndpoints(app.Environment, builder.Configuration);
 
 var openApiOnly = builder.Configuration.GetValue<bool>("Velora:OpenApiOnly");
 var seedOnly = builder.Configuration.GetValue<bool>("Velora:SeedOnly");

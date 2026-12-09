@@ -109,9 +109,11 @@ jobs:
       - run: pnpm --dir src/Clients/web run lint
       - run: pnpm run lint:i18n
       - run: pnpm run lint:forbidden
-      - run: pnpm --dir src/Clients/web run build
+      - run: pnpm --dir src/Clients/web run typecheck
+      - name: Build + prerender (SSG)
+        run: pnpm --dir src/Clients/web run build:ssg
       - name: Route budget (gzip size of built assets)
-        run: node tools/perf/size-budget.mjs
+        run: pnpm run web:size
 
   security:
     name: Security (vuln + secret + sbom)
@@ -318,6 +320,8 @@ jobs:
           ASPNETCORE_ENVIRONMENT: Development
           ConnectionStrings__Catalog: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
           ConnectionStrings__Commerce: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Inventory: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Identity: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
           Outbox__Enabled: "false"
         run: |
           dotnet run --project src/Host/Velora.Api --no-build --configuration Release --urls http://localhost:5080 &
@@ -326,13 +330,82 @@ jobs:
             sleep 2
           done
           curl -fsS http://localhost:5080/health/live >/dev/null
-          node tools/openapi/export.mjs --out docs/api/openapi.json
+          node tools/openapi/export.mjs --check
 
       - name: Upload OpenAPI artifact
         uses: actions/upload-artifact@v4
         with:
           name: openapi
           path: docs/api/openapi.json
+
+  lighthouse:
+    name: Lighthouse (preview, ≥95)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: velora
+          POSTGRES_USER: velora
+          POSTGRES_PASSWORD: velora_dev
+          POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U velora -d velora"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.12.0 }
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
+
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+
+      - run: pnpm install --frozen-lockfile
+      - run: dotnet tool restore && dotnet restore Velora.slnx
+      - run: dotnet build src/Host/Velora.Api --no-restore --configuration Release
+
+      - name: Build web + prerender
+        run: pnpm --dir src/Clients/web run build:ssg
+
+      - name: Boot API + preview + Lighthouse
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__Catalog: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Commerce: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Inventory: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Identity: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          Outbox__Enabled: "false"
+        run: |
+          dotnet run --project src/Host/Velora.Api --no-build --configuration Release --urls http://localhost:5080 &
+          pnpm --dir src/Clients/web preview &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:5080/health/live >/dev/null; then break; fi
+            sleep 2
+          done
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:4173/ >/dev/null; then break; fi
+            sleep 2
+          done
+          npx lhci autorun --config tools/perf/lighthouse/lighthouserc.preview.json
+
+      - name: Upload Lighthouse artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse
+          path: .lighthouseci
+          if-no-files-found: warn
 
   perf-smoke:
     name: Perf smoke (k6, manual)
@@ -341,6 +414,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: grafana/setup-k6-action@v1
-      - run: k6 run tools/perf/k6/smoke.js
+      - name: k6 smoke + summary artifact
+        run: |
+          mkdir -p artifacts/k6
+          k6 run tools/perf/k6/smoke.js --summary-export artifacts/k6/summary.json
         env:
           VELORA_BASE_URL: ${{ vars.VELORA_STAGING_URL }}
+      - name: Upload k6 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: k6-smoke
+          path: artifacts/k6
+          if-no-files-found: warn

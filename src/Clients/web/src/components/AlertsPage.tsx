@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link } from 'react-router-dom';
 import { api } from '../api/sdk';
 import { useI18n } from '../i18n/useI18n';
+import { Header } from './Header';
 
 export interface AlertRule {
   id: string;
@@ -160,18 +161,23 @@ export function AlertsPage() {
 
   if (loginRequired) {
     return (
-      <section className="catalog shell alerts-page" aria-labelledby="alerts-title">
-        <div className="state-box">
-          <h2 id="alerts-title">{t('alerts.title')}</h2>
-          <p>{t('alerts.loginRequired')}</p>
-          <Link className="button button-primary" to="/">{t('hero.cta.catalog')}</Link>
-        </div>
-      </section>
+      <>
+        <Header />
+        <section className="catalog shell alerts-page" aria-labelledby="alerts-title">
+          <div className="state-box">
+            <h2 id="alerts-title">{t('alerts.title')}</h2>
+            <p>{t('alerts.loginRequired')}</p>
+            <Link className="button button-primary" to="/login?returnTo=%2Falerts">{t('auth.login.submit')}</Link>
+          </div>
+        </section>
+      </>
     );
   }
 
   return (
-    <section className="catalog shell alerts-page" aria-labelledby="alerts-title">
+    <>
+      <Header />
+      <section className="catalog shell alerts-page" aria-labelledby="alerts-title">
       <div className="section-heading">
         <div>
           <h2 id="alerts-title">{t('alerts.title')}</h2>
@@ -246,6 +252,7 @@ export function AlertsPage() {
           </section>
         </>
       )}
-    </section>
+      </section>
+    </>
   );
 }

@@ -320,3 +320,205 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208081705_Phase4EngagementEvents') THEN
+    CREATE TABLE catalog.engagement_events (
+        id uuid NOT NULL,
+        event_type character varying(50) NOT NULL,
+        vehicle_id character varying(120),
+        result_count integer,
+        occurred_at timestamptz NOT NULL,
+        CONSTRAINT "PK_engagement_events" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208081705_Phase4EngagementEvents') THEN
+    CREATE INDEX ix_engagement_events_event_type ON catalog.engagement_events (event_type);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208081705_Phase4EngagementEvents') THEN
+    CREATE INDEX ix_engagement_events_occurred_at ON catalog.engagement_events (occurred_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208081705_Phase4EngagementEvents') THEN
+    CREATE INDEX ix_engagement_events_vehicle_id ON catalog.engagement_events (vehicle_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208081705_Phase4EngagementEvents') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261208081705_Phase4EngagementEvents', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208140239_Phase4UserDiscovery') THEN
+    CREATE TABLE catalog.user_collection_vehicles (
+        collection_id uuid NOT NULL,
+        vehicle_id character varying(120) NOT NULL,
+        note character varying(2000),
+        added_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_user_collection_vehicles" PRIMARY KEY (collection_id, vehicle_id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208140239_Phase4UserDiscovery') THEN
+    CREATE TABLE catalog.user_collections (
+        id uuid NOT NULL,
+        user_id uuid NOT NULL,
+        name character varying(80) NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_user_collections" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208140239_Phase4UserDiscovery') THEN
+    CREATE TABLE catalog.user_saved_searches (
+        id uuid NOT NULL,
+        user_id uuid NOT NULL,
+        name character varying(80) NOT NULL,
+        params jsonb NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_user_saved_searches" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208140239_Phase4UserDiscovery') THEN
+    CREATE INDEX ix_user_collection_vehicles_vehicle_id ON catalog.user_collection_vehicles (vehicle_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208140239_Phase4UserDiscovery') THEN
+    CREATE INDEX ix_user_collections_user_id ON catalog.user_collections (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208140239_Phase4UserDiscovery') THEN
+    CREATE UNIQUE INDEX ux_user_collections_user_name ON catalog.user_collections (user_id, name);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208140239_Phase4UserDiscovery') THEN
+    CREATE INDEX ix_user_saved_searches_user_id ON catalog.user_saved_searches (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208140239_Phase4UserDiscovery') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261208140239_Phase4UserDiscovery', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208145332_Phase4Alerts') THEN
+    CREATE TABLE catalog.user_alert_rules (
+        id uuid NOT NULL,
+        user_id uuid NOT NULL,
+        name character varying(80) NOT NULL,
+        params jsonb NOT NULL,
+        is_active boolean NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_user_alert_rules" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208145332_Phase4Alerts') THEN
+    CREATE TABLE catalog.user_notifications (
+        id uuid NOT NULL,
+        user_id uuid NOT NULL,
+        rule_id uuid NOT NULL,
+        vehicle_id character varying(120) NOT NULL,
+        title character varying(240) NOT NULL,
+        body character varying(500) NOT NULL,
+        event_type character varying(50) NOT NULL,
+        created_at timestamptz NOT NULL,
+        is_read boolean NOT NULL,
+        read_at timestamptz,
+        CONSTRAINT "PK_user_notifications" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208145332_Phase4Alerts') THEN
+    CREATE INDEX ix_user_alert_rules_user_id ON catalog.user_alert_rules (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208145332_Phase4Alerts') THEN
+    CREATE INDEX ix_user_notifications_unread ON catalog.user_notifications (user_id, is_read);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208145332_Phase4Alerts') THEN
+    CREATE INDEX ix_user_notifications_user_id ON catalog.user_notifications (user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208145332_Phase4Alerts') THEN
+    CREATE UNIQUE INDEX ux_user_notifications_no_double ON catalog.user_notifications (rule_id, vehicle_id, event_type);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261208145332_Phase4Alerts') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261208145332_Phase4Alerts', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

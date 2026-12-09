@@ -32,13 +32,18 @@ public sealed class HibpBreachChecker(IHttpClientFactory httpClientFactory) : IB
             var client = httpClientFactory.CreateClient("hibp");
             client.DefaultRequestHeaders.UserAgent.ParseAdd("VELORA-Identity");
 
-            using var response = await client.GetAsync(RangeEndpoint + prefix, cancellationToken);
+            // Bound the check: registration must not hang on a slow/unreachable third party.
+            // On timeout we apply the existing fail-open policy; never block on a service issue.
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            timeout.CancelAfter(TimeSpan.FromSeconds(3));
+
+            using var response = await client.GetAsync(RangeEndpoint + prefix, timeout.Token);
             if (response.StatusCode != HttpStatusCode.OK)
             {
                 return false; // don't block on service issue
             }
 
-            var body = await response.Content.ReadAsStringAsync(cancellationToken);
+            var body = await response.Content.ReadAsStringAsync(timeout.Token);
             foreach (var line in body.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
                 var colon = line.IndexOf(':', StringComparison.Ordinal);

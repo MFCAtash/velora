@@ -187,6 +187,29 @@ export interface ListingDto {
 
 export type PagedResultOfListingDto = Paged<ListingDto>;
 
+/**
+ * Server-side session summary (Identity). The browser never sees the HttpOnly session cookie;
+ * `GET /api/v1/auth/me` is the only source of truth for who is signed in.
+ */
+export interface AuthUser {
+  userId: string;
+  email: string;
+  roles: string[];
+  mfaEnabled: boolean;
+  emailVerified: boolean;
+}
+
+/**
+ * Safe login summary. Session/refresh tokens are HttpOnly cookie material; they are never
+ * returned to scripts. `mfaRequired` responses set no cookie and ask for a second step.
+ */
+export interface LoginResult {
+  userId: string;
+  email: string;
+  mfaRequired: boolean;
+  roles: string[];
+}
+
 export interface ApiClientOptions {
   baseUrl?: string;
   fetchFn?: typeof fetch;
@@ -309,6 +332,48 @@ export function createApiClient(options: ApiClientOptions = {}) {
     },
     getListingByReference(reference: string, signal?: AbortSignal): Promise<ListingDto> {
       return get(`/api/v1/commerce/listings/by-reference/${encodeURIComponent(reference)}`, signal);
+    },
+
+    // Identity (cookie session; CSRF on every unsafe verb; uniform error bodies).
+    me(signal?: AbortSignal): Promise<AuthUser> {
+      return get('/api/v1/auth/me', signal);
+    },
+    login(email: string, password: string, mfaCode?: string, signal?: AbortSignal): Promise<LoginResult> {
+      return send<LoginResult>('POST', '/api/v1/auth/login', {
+        email,
+        password,
+        mfaCode: mfaCode ?? null,
+        device: 'web',
+      }, signal);
+    },
+    async logout(sessionId?: string, signal?: AbortSignal): Promise<void> {
+      const path = sessionId ? `/api/v1/auth/logout?sessionId=${encodeURIComponent(sessionId)}` : '/api/v1/auth/logout';
+      await send<void>('POST', path, undefined, signal);
+    },
+    register(email: string, password: string, signal?: AbortSignal): Promise<{ id: string }> {
+      return send<{ id: string }>('POST', '/api/v1/auth/register', { email, password }, signal);
+    },
+    requestEmailVerification(userId: string, signal?: AbortSignal): Promise<{ delivered: boolean }> {
+      return send<{ delivered: boolean }>('POST', `/api/v1/auth/email/verify-token?userId=${encodeURIComponent(userId)}`, undefined, signal);
+    },
+    verifyEmail(token: string, signal?: AbortSignal): Promise<void> {
+      return send('POST', '/api/v1/auth/email/verify', { token }, signal);
+    },
+    forgotPassword(email: string, signal?: AbortSignal): Promise<{ status: string }> {
+      return send<{ status: string }>('POST', '/api/v1/auth/forgot-password', { email }, signal);
+    },
+    resetPassword(token: string, newPassword: string, signal?: AbortSignal): Promise<void> {
+      return send('POST', '/api/v1/auth/reset-password', { token, newPassword }, signal);
+    },
+    /**
+     * Development-only mail substitute (`Identity:ExposeDevTokens`). Returns a token only when the
+     * API runs in Development with the flag enabled; production rejects the route with 404.
+     */
+    devEmailVerificationToken(userId: string, signal?: AbortSignal): Promise<{ token: string }> {
+      return send<{ token: string }>('POST', `/api/v1/auth/dev/email-verification-token?userId=${encodeURIComponent(userId)}`, undefined, signal);
+    },
+    devPasswordResetToken(email: string, signal?: AbortSignal): Promise<{ token: string | null }> {
+      return send<{ token: string | null }>('POST', '/api/v1/auth/dev/password-reset-token', { email }, signal);
     },
 
     // Unsafe verbs require an authenticated session + CSRF (enforced server-side).

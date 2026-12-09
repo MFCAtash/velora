@@ -177,3 +177,127 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE TABLE commerce.purchase_requests (
+        id uuid NOT NULL,
+        owner_user_id uuid,
+        vehicle_id character varying(200) NOT NULL,
+        customer_name character varying(120) NOT NULL,
+        customer_email character varying(320) NOT NULL,
+        customer_phone character varying(32) NOT NULL,
+        note character varying(2000) NOT NULL,
+        status character varying(20) NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_purchase_requests" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE TABLE commerce.crm_activities (
+        id uuid NOT NULL,
+        purchase_request_id uuid NOT NULL,
+        type character varying(60) NOT NULL,
+        actor character varying(200) NOT NULL,
+        summary character varying(2000) NOT NULL,
+        created_at timestamptz NOT NULL,
+        CONSTRAINT "PK_crm_activities" PRIMARY KEY (id),
+        CONSTRAINT "FK_crm_activities_purchase_requests_purchase_request_id" FOREIGN KEY (purchase_request_id) REFERENCES commerce.purchase_requests (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE TABLE commerce.quotations (
+        id uuid NOT NULL,
+        purchase_request_id uuid NOT NULL,
+        owner_user_id uuid,
+        reference character varying(60) NOT NULL,
+        status character varying(20) NOT NULL,
+        snapshot_json jsonb NOT NULL,
+        content_sha256 character varying(64) NOT NULL,
+        created_at timestamptz NOT NULL,
+        expires_at timestamptz NOT NULL,
+        responded_at timestamptz,
+        created_by character varying(200) NOT NULL,
+        responded_by character varying(200),
+        CONSTRAINT "PK_quotations" PRIMARY KEY (id),
+        CONSTRAINT "FK_quotations_purchase_requests_purchase_request_id" FOREIGN KEY (purchase_request_id) REFERENCES commerce.purchase_requests (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE INDEX ix_crm_activities_purchase_request ON commerce.crm_activities (purchase_request_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE INDEX ix_purchase_requests_owner ON commerce.purchase_requests (owner_user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE INDEX ix_purchase_requests_status ON commerce.purchase_requests (status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE INDEX ix_purchase_requests_vehicle ON commerce.purchase_requests (vehicle_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE INDEX ix_quotations_owner ON commerce.quotations (owner_user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE INDEX ix_quotations_purchase_request ON commerce.quotations (purchase_request_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE INDEX ix_quotations_status ON commerce.quotations (status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    CREATE UNIQUE INDEX ux_quotations_reference ON commerce.quotations (reference);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261209101839_Phase6Mvp0Sales') THEN
+    INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261209101839_Phase6Mvp0Sales', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

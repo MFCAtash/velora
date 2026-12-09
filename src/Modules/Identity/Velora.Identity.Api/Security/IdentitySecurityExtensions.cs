@@ -12,8 +12,14 @@ namespace Velora.Identity.Api.Security;
 /// </summary>
 public static class IdentitySecurityExtensions
 {
-    public static IServiceCollection AddVeloraIdentityAuth(this IServiceCollection services)
+    /// <param name="secureCookies">
+    /// Production keeps `Always` (TLS-only). Local HTTP development and the browser E2E preview
+    /// pass <c>false</c> so the auth/CSRF cookies are actually stored over plain HTTP instead of
+    /// being dropped by the browser; HTTPS requests still receive `Secure` cookies via `SameAsRequest`.
+    /// </param>
+    public static IServiceCollection AddVeloraIdentityAuth(this IServiceCollection services, bool secureCookies = true)
     {
+        var cookieSecurePolicy = secureCookies ? CookieSecurePolicy.Always : CookieSecurePolicy.SameAsRequest;
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, HttpContextCurrentUser>();
         services.AddScoped<ObjectLevelAuthorization>();
@@ -28,7 +34,7 @@ public static class IdentitySecurityExtensions
             {
                 options.Cookie.Name = "velora.auth";
                 options.Cookie.HttpOnly = true;
-                options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                options.Cookie.SecurePolicy = cookieSecurePolicy;
                 options.Cookie.SameSite = SameSiteMode.Strict;
                 options.Cookie.IsEssential = true;
                 options.SlidingExpiration = true;
@@ -54,7 +60,7 @@ public static class IdentitySecurityExtensions
             options.HeaderName = "X-CSRF-TOKEN";
             options.Cookie.Name = "velora.csrf";
             options.Cookie.HttpOnly = true;
-            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SecurePolicy = cookieSecurePolicy;
             options.Cookie.SameSite = SameSiteMode.Strict;
         });
 

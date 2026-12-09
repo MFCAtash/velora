@@ -7,6 +7,7 @@ import { Header } from './components/Header';
 import { Marketplace } from './components/Marketplace';
 import { QuickView } from './components/QuickView';
 import { VehicleCard } from './components/VehicleCard';
+import { AuthProvider } from './auth/AuthProvider';
 import { mocksEnabled } from './config/env';
 import { addRecentSearch, trackEngagement } from './discovery/discoveryStore';
 import { useI18n } from './i18n/useI18n';
@@ -245,23 +246,39 @@ const ComparePage = lazy(() => import('./components/ComparePage').then((m) => ({
 const FavoritesPage = lazy(() => import('./components/FavoritesPage').then((m) => ({ default: m.FavoritesPage })));
 const GaragePage = lazy(() => import('./components/GaragePage').then((m) => ({ default: m.GaragePage })));
 const AlertsPage = lazy(() => import('./components/AlertsPage').then((m) => ({ default: m.AlertsPage })));
+const SalesPage = lazy(() => import('./components/SalesPage').then((m) => ({ default: m.SalesPage })));
 const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ default: m.NotFound })));
+const LoginPage = lazy(() => import('./components/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = lazy(() => import('./components/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
+const VerifyEmailPage = lazy(() => import('./components/auth/VerifyEmailPage').then((m) => ({ default: m.VerifyEmailPage })));
+const ForgotPasswordPage = lazy(() => import('./components/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
+const ResetPasswordPage = lazy(() => import('./components/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
+const MfaPage = lazy(() => import('./components/auth/MfaPage').then((m) => ({ default: m.MfaPage })));
 
 export default function App() {
   return (
     <ThemeProvider>
-      <Suspense fallback={<div className="state-box" role="status"><p>Loading…</p></div>}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
-          <Route path="/listings/:reference" element={<ListingDetailPage />} />
-          <Route path="/compare" element={<ComparePage />} />
-          <Route path="/favorites" element={<FavoritesPage />} />
-          <Route path="/garage" element={<GaragePage />} />
-          <Route path="/alerts" element={<AlertsPage />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
+      <AuthProvider>
+        <Suspense fallback={<div className="state-box" role="status"><p>Loading…</p></div>}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
+            <Route path="/listings/:reference" element={<ListingDetailPage />} />
+            <Route path="/compare" element={<ComparePage />} />
+            <Route path="/favorites" element={<FavoritesPage />} />
+            <Route path="/garage" element={<GaragePage />} />
+            <Route path="/alerts" element={<AlertsPage />} />
+            <Route path="/sales" element={<SalesPage />} />
+            <Route path="/login" element={<LoginPage />} />
+            <Route path="/register" element={<RegisterPage />} />
+            <Route path="/verify-email" element={<VerifyEmailPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/mfa" element={<MfaPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </AuthProvider>
       {/* Compare tray is rendered on catalog; Compare/Favorites pages keep their own controls. */}
     </ThemeProvider>
   );

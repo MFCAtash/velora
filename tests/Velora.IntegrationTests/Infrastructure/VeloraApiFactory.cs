@@ -117,6 +117,8 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 ["ConnectionStrings:Identity"] = _connectionString,
                 // The integration host claims manually; a background relay would race the assertions.
                 ["Outbox:Enabled"] = "false",
+                // Development-only token delivery routes for end-to-end verification tests.
+                ["Identity:ExposeDevTokens"] = "true",
                 // Isolated test class servers; RateLimitingTests opts out + verifies production 429.
                 ["RateLimiting:DisabledForTests"] = _disableRateLimitingForTests.ToString()
             });

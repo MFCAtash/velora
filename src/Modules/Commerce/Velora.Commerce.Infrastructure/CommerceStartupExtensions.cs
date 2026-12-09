@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Velora.BuildingBlocks.Domain;
 using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Application.Pricing;
+using Velora.Commerce.Application.Sales;
 
 namespace Velora.Commerce.Infrastructure;
 
@@ -48,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<IListingRepository, ListingRepository>();
         services.AddScoped<IPriceBookRepository, PriceBookRepository>();
         services.AddScoped<ICommerceUnitOfWork, CommerceUnitOfWork>();
+        services.AddScoped<ISalesService, SalesService>();
         services.AddSingleton<IDatabaseApplyPolicy, DatabaseApplyPolicy>();
 
         services.AddHealthChecks()
