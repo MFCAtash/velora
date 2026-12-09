@@ -111,7 +111,11 @@ public static class IdentityEndpoints
             await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
             return Results.NoContent();
         });
-        group.MapPost("/logout-all", async (Guid userId, IIdentityService svc, CancellationToken ct) => ResultsFrom(await svc.LogoutAllAsync(userId, ct)));
+        group.MapPost("/logout-all", async (Guid userId, HttpContext http, IIdentityService svc, CancellationToken ct) =>
+            !IsCurrentUser(http, userId)
+                ? Forbidden()
+                : ResultsFrom(await svc.LogoutAllAsync(userId, ct)))
+            .RequireAuthorization();
         group.MapPost("/refresh", async (TokenRequest req, IIdentityService svc, CancellationToken ct) =>
         {
             var r = await svc.RefreshAsync(req.Token, ct);
@@ -129,14 +133,21 @@ public static class IdentityEndpoints
             ResultsFrom(await svc.ResetPasswordAsync(req.Token, req.NewPassword, ct)))
         .RequireRateLimiting("password");
 
-        group.MapPost("/mfa/totp/enroll", async (Guid userId, IIdentityService svc, CancellationToken ct) =>
+        group.MapPost("/mfa/totp/enroll", async (Guid userId, HttpContext http, IIdentityService svc, CancellationToken ct) =>
         {
+            // Security: callers may only enroll MFA for their own account; arbitrary user ids are rejected.
+            if (!IsCurrentUser(http, userId)) return Forbidden();
+
             var r = await svc.EnrollTotpAsync(userId, ct);
             return r.IsSuccess ? Results.Ok(r.Value) : Problem(r.Error);
-        });
+        })
+        .RequireAuthorization();
 
-        group.MapPost("/mfa/totp/verify", async (Guid userId, MfaVerifyRequest req, IIdentityService svc, CancellationToken ct) =>
-            ResultsFrom(await svc.VerifyAndActivateMfaAsync(userId, req.Code, ct)));
+        group.MapPost("/mfa/totp/verify", async (Guid userId, MfaVerifyRequest req, IIdentityService svc, HttpContext http, CancellationToken ct) =>
+            !IsCurrentUser(http, userId)
+                ? Forbidden()
+                : ResultsFrom(await svc.VerifyAndActivateMfaAsync(userId, req.Code, ct)))
+            .RequireAuthorization();
 
         // admin (requires Admin + step-up + audit + admin BFF; enforced at host/policy layer)
         group.MapPost("/users/{userId:guid}/roles", async (Guid userId, AssignRoleRequest req, IIdentityService svc, CancellationToken ct) =>
@@ -166,6 +177,16 @@ public static class IdentityEndpoints
 
         return app;
     }
+
+    private static bool IsCurrentUser(HttpContext http, Guid userId) =>
+        Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId)
+        && currentUserId == userId;
+
+    private static IResult Forbidden() =>
+        Results.Problem(
+            title: "auth.forbidden",
+            detail: "You do not have permission to perform this action.",
+            statusCode: StatusCodes.Status403Forbidden);
 
     private static IResult ResultsFrom(Result result) => result.IsSuccess ? Results.NoContent() : Problem(result.Error);
 
