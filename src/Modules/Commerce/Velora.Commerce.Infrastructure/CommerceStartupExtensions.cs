@@ -55,6 +55,8 @@ public static class DependencyInjection
         services.AddHealthChecks()
             .AddDbContextCheck<CommerceDbContext>("commerce-db", tags: ["ready", "db"]);
 
+        services.AddHostedService<SalesExpiryHostedService>();
+
         // The Commerce outbox relay is intentionally not registered here: the
         // building block registers a single relay source, and Catalog already
         // owns it. Commerce rows are written durably and relayed by the future

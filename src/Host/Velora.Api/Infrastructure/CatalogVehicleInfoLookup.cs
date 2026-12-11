@@ -21,6 +21,6 @@ public sealed class CatalogVehicleInfoLookup(CatalogDbContext db) : IVehicleInfo
             .AsNoTracking()
             .FirstOrDefaultAsync(v => v.Id == vehicleId, cancellationToken);
 
-        return vehicle is null ? null : new VehicleInfo(vehicle.BrandName, vehicle.ModelName, vehicle.ModelYear);
+        return vehicle is null ? null : new VehicleInfo(vehicle.BrandName, vehicle.ModelName, vehicle.ModelYear, vehicle.IsConcept);
     }
 }

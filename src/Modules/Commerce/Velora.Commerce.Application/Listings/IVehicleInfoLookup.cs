@@ -1,7 +1,7 @@
 namespace Velora.Commerce.Application.Listings;
 
 /// <summary>Catalog vehicle identity for display. Commerce never stores Catalog data; joined read-only.</summary>
-public sealed record VehicleInfo(string BrandName, string ModelName, int? ModelYear);
+public sealed record VehicleInfo(string BrandName, string ModelName, int? ModelYear, bool IsConcept = false);
 
 /// <summary>
 /// Resolves a Catalog vehicle by `vehicle_id` to `brandName`/`modelName`/`modelYear`.

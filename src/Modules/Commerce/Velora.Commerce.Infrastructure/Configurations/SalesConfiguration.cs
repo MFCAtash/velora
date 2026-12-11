@@ -20,6 +20,9 @@ public sealed class PurchaseRequestConfiguration : IEntityTypeConfiguration<Purc
         builder.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20).IsRequired();
         builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
         builder.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz").IsRequired();
+        builder.Property(x => x.AssignedTo).HasColumnName("assigned_to").HasMaxLength(200);
+        builder.Property(x => x.FollowUpAt).HasColumnName("follow_up_at").HasColumnType("timestamptz");
+        builder.Property(x => x.LostReason).HasColumnName("lost_reason").HasMaxLength(500);
         builder.HasIndex(x => x.OwnerUserId).HasDatabaseName("ix_purchase_requests_owner");
         builder.HasIndex(x => x.Status).HasDatabaseName("ix_purchase_requests_status");
         builder.HasIndex(x => x.VehicleId).HasDatabaseName("ix_purchase_requests_vehicle");
@@ -44,6 +47,22 @@ public sealed class QuotationConfiguration : IEntityTypeConfiguration<Quotation>
         builder.Property(x => x.RespondedAt).HasColumnName("responded_at").HasColumnType("timestamptz");
         builder.Property(x => x.CreatedBy).HasColumnName("created_by").HasMaxLength(200).IsRequired();
         builder.Property(x => x.RespondedBy).HasColumnName("responded_by").HasMaxLength(200);
+        builder.Property(x => x.FinanceConfirmedAt).HasColumnName("finance_confirmed_at").HasColumnType("timestamptz");
+        builder.Property(x => x.FinanceConfirmedBy).HasColumnName("finance_confirmed_by").HasMaxLength(200);
+        builder.Property(x => x.FinanceConfirmedByUserId).HasColumnName("finance_confirmed_by_user_id");
+        builder.Property(x => x.BankTransferReference).HasColumnName("bank_transfer_reference").HasMaxLength(200);
+        builder.Property(x => x.FinanceConfirmedAmount).HasColumnName("finance_confirmed_amount").HasPrecision(18, 2);
+        builder.Property(x => x.FinanceConfirmedCurrency).HasColumnName("finance_confirmed_currency").HasMaxLength(3);
+        builder.Property(x => x.FinanceProofAssetId).HasColumnName("finance_proof_asset_id").HasMaxLength(200);
+        builder.Property(x => x.FinanceProofUrl).HasColumnName("finance_proof_url").HasMaxLength(2048);
+        builder.Property(x => x.FinanceBankName).HasColumnName("finance_bank_name").HasMaxLength(200);
+        builder.Property(x => x.FinanceSenderName).HasColumnName("finance_sender_name").HasMaxLength(200);
+        builder.Property(x => x.FinancePaidAt).HasColumnName("finance_paid_at").HasColumnType("timestamptz");
+        builder.Property(x => x.FinanceNotes).HasColumnName("finance_notes").HasMaxLength(2000);
+        builder.HasIndex(x => x.BankTransferReference)
+            .IsUnique()
+            .HasDatabaseName("ux_quotations_bank_transfer_reference")
+            .HasFilter("bank_transfer_reference IS NOT NULL");
         builder.HasIndex(x => x.Reference).IsUnique().HasDatabaseName("ux_quotations_reference");
         builder.HasIndex(x => x.PurchaseRequestId).HasDatabaseName("ix_quotations_purchase_request");
         builder.HasIndex(x => x.OwnerUserId).HasDatabaseName("ix_quotations_owner");

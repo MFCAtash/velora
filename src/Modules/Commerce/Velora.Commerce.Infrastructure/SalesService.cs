@@ -64,6 +64,10 @@ public sealed class SalesService(
 
         var vehicle = await vehicleInfoLookup.GetAsync(vehicleId, cancellationToken);
         if (vehicle is null) return Result.Failure<PurchaseRequestDto>(Error.NotFound("purchase_request.vehicle_not_found", "No catalog vehicle with this id."));
+        if (IsConceptVehicle(vehicleId, vehicle))
+        {
+            return Result.Failure<PurchaseRequestDto>(Error.Conflict("purchase_request.concept_not_sellable", "Concept vehicles are never sellable."));
+        }
 
         var id = Guid.CreateVersion7();
         var now = clock.UtcNow;
@@ -128,6 +132,10 @@ public sealed class SalesService(
 
         var vehicle = await vehicleInfoLookup.GetAsync(purchaseRequest.VehicleId, cancellationToken);
         if (vehicle is null) return Result.Failure<QuotationDto>(Error.NotFound("purchase_request.vehicle_not_found", "No catalog vehicle with this id."));
+        if (IsConceptVehicle(purchaseRequest.VehicleId, vehicle))
+        {
+            return Result.Failure<QuotationDto>(Error.Conflict("purchase_request.concept_not_sellable", "Concept vehicles are never sellable."));
+        }
 
         var now = clock.UtcNow;
         var brandName = !string.IsNullOrWhiteSpace(vehicle.BrandName) ? vehicle.BrandName : Trim(input.BrandName, 120);
@@ -290,17 +298,40 @@ public sealed class SalesService(
         bool isStaff,
         CancellationToken cancellationToken = default)
     {
-        var quotation = await dbContext.Quotations.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        if (quotation is null || (!isStaff && quotation.OwnerUserId != actorUserId))
-        {
-            return Result.Failure<string>(Error.NotFound("quotation.not_found", "The quotation was not found."));
-        }
+        var quotation = await FindQuotationForActorAsync(id, actorUserId, isStaff, cancellationToken);
+        if (quotation is null) return Result.Failure<string>(Error.NotFound("quotation.not_found", "The quotation was not found."));
 
         var snapshot = JsonSerializer.Deserialize<QuotationSnapshot>(quotation.SnapshotJson, SerializerOptions)
             ?? new QuotationSnapshot(string.Empty, string.Empty, string.Empty, 0, string.Empty, string.Empty, 0, 0, 0, 0, string.Empty, quotation.CreatedAt, string.Empty);
 
         string money(decimal value) => value.ToString("N2", CultureInfo.InvariantCulture);
         string encode(string value) => System.Net.WebUtility.HtmlEncode(value);
+
+        var financeSection = string.Empty;
+        if (quotation.FinanceConfirmedAt is { } financeConfirmedAt)
+        {
+            var proofUrlPart = string.IsNullOrWhiteSpace(quotation.FinanceProofUrl)
+                ? string.Empty
+                : $"<p class=\"muted\">Proof: <a href=\"{encode(quotation.FinanceProofUrl)}\" rel=\"noreferrer noopener\">external proof</a></p>";
+            var proofAssetPart = string.IsNullOrWhiteSpace(quotation.FinanceProofAssetId)
+                ? string.Empty
+                : $"<p class=\"muted\">Proof asset id: {encode(quotation.FinanceProofAssetId)}</p>";
+            financeSection = $"""
+            <h2>Finance confirmation</h2>
+            <p class="muted">
+              Finance confirmed by {encode(quotation.FinanceConfirmedBy ?? string.Empty)} at
+              {financeConfirmedAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)};
+              bank transfer reference {encode(quotation.BankTransferReference ?? string.Empty)};
+              amount {money(quotation.FinanceConfirmedAmount ?? 0m)} {encode(quotation.FinanceConfirmedCurrency ?? string.Empty)}.
+            </p>
+            <p class="muted">
+              Paid at {(quotation.FinancePaidAt?.UtcDateTime.ToString("u", CultureInfo.InvariantCulture) ?? "-")};
+              bank {encode(quotation.FinanceBankName ?? "-")}; sender {encode(quotation.FinanceSenderName ?? "-")}.
+            </p>
+            {proofUrlPart}
+            {proofAssetPart}
+            """;
+        }
 
         var html = $$"""
         <!DOCTYPE html>
@@ -349,14 +380,90 @@ public sealed class SalesService(
           </p>
           {{(string.IsNullOrWhiteSpace(snapshot.Notes) ? string.Empty : $"<h2>Notes</h2><p>{encode(snapshot.Notes)}</p>")}}
 
+          {{financeSection}}
+
           <h2>Integrity</h2>
           <p class="muted">Content SHA-256: <code>{{quotation.ContentSha256}}</code></p>
-          <p class="muted">Snapshot digest verifies immutability; this document is printable. (PDF rendering pending.)</p>
+          <p class="muted">Snapshot digest verifies immutability; this document is printable and available as PDF.</p>
         </body>
         </html>
         """;
 
         return Result.Success(html);
+    }
+
+    public async Task<Result<byte[]>> RenderQuotationDocumentPdfAsync(
+        Guid id,
+        Guid? actorUserId,
+        bool isStaff,
+        CancellationToken cancellationToken = default)
+    {
+        var quotation = await FindQuotationForActorAsync(id, actorUserId, isStaff, cancellationToken);
+        if (quotation is null) return Result.Failure<byte[]>(Error.NotFound("quotation.not_found", "The quotation was not found."));
+
+        var snapshot = JsonSerializer.Deserialize<QuotationSnapshot>(quotation.SnapshotJson, SerializerOptions)
+            ?? new QuotationSnapshot(string.Empty, string.Empty, string.Empty, 0, string.Empty, string.Empty, 0, 0, 0, 0, string.Empty, quotation.CreatedAt, string.Empty);
+
+        var lines = new List<string>
+        {
+            $"VELORA - Quotation {quotation.Reference}",
+            $"Status: {quotation.Status}",
+            $"Created: {quotation.CreatedAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)}",
+            $"Expires: {quotation.ExpiresAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)}",
+            string.Empty,
+            $"Vehicle: {snapshot.BrandName} {snapshot.ModelName} {snapshot.ModelYear} {snapshot.TrimName}".Trim(),
+            $"Vehicle id: {snapshot.VehicleId}",
+            string.Empty,
+            $"Price ({snapshot.Currency})",
+            $"Base price: {snapshot.BasePrice.ToString("N2", CultureInfo.InvariantCulture)}",
+            $"Additional: {snapshot.AdditionalPrice.ToString("N2", CultureInfo.InvariantCulture)}",
+            $"Tax: {snapshot.Tax.ToString("N2", CultureInfo.InvariantCulture)}",
+            $"Total: {snapshot.Total.ToString("N2", CultureInfo.InvariantCulture)}",
+            string.Empty,
+            $"Price verified by {snapshot.PriceVerifiedBy} at {snapshot.PriceVerifiedAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)}",
+            $"Created by {quotation.CreatedBy}",
+            $"Content SHA-256: {quotation.ContentSha256}",
+        };
+
+        if (!string.IsNullOrWhiteSpace(snapshot.Notes))
+        {
+            lines.Add(string.Empty);
+            lines.Add($"Notes: {snapshot.Notes}");
+        }
+
+        if (quotation.FinanceConfirmedAt is { } financeConfirmedAt)
+        {
+            lines.Add(string.Empty);
+            lines.Add("Finance confirmation");
+            lines.Add($"Finance confirmed by {quotation.FinanceConfirmedBy} at {financeConfirmedAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)}");
+            lines.Add($"Bank transfer reference: {quotation.BankTransferReference}");
+            lines.Add($"Confirmed amount: {(quotation.FinanceConfirmedAmount ?? 0m).ToString("N2", CultureInfo.InvariantCulture)} {quotation.FinanceConfirmedCurrency}");
+            if (quotation.FinancePaidAt is { } paidAt)
+            {
+                lines.Add($"Paid at: {paidAt.UtcDateTime.ToString("u", CultureInfo.InvariantCulture)}");
+            }
+
+            if (!string.IsNullOrWhiteSpace(quotation.FinanceBankName)) lines.Add($"Bank: {quotation.FinanceBankName}");
+            if (!string.IsNullOrWhiteSpace(quotation.FinanceSenderName)) lines.Add($"Sender: {quotation.FinanceSenderName}");
+            if (!string.IsNullOrWhiteSpace(quotation.FinanceProofUrl)) lines.Add($"Proof: {quotation.FinanceProofUrl}");
+            if (!string.IsNullOrWhiteSpace(quotation.FinanceProofAssetId)) lines.Add($"Proof asset id: {quotation.FinanceProofAssetId}");
+            if (!string.IsNullOrWhiteSpace(quotation.FinanceNotes)) lines.Add($"Finance notes: {quotation.FinanceNotes}");
+        }
+
+        var pdf = SalesDocumentPdf.Render(lines);
+        return Result.Success(pdf);
+    }
+
+    private async Task<Quotation?> FindQuotationForActorAsync(Guid id, Guid? actorUserId, bool isStaff, CancellationToken cancellationToken)
+    {
+        var quotation = await dbContext.Quotations.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (quotation is null || (!isStaff && quotation.OwnerUserId != actorUserId))
+        {
+            // No existence leak; anti-IDOR.
+            return null;
+        }
+
+        return quotation;
     }
 
     public async Task<Result<string>> ListLeadsCsvAsync(CancellationToken cancellationToken = default)
@@ -387,6 +494,60 @@ public sealed class SalesService(
         return Result.Success(csv.ToString());
     }
 
+    public async Task<Result<string>> ListFinanceConfirmationsCsvAsync(CancellationToken cancellationToken = default)
+    {
+        var quotations = await dbContext.Quotations
+            .AsNoTracking()
+            .Where(q => q.FinanceConfirmedAt != null)
+            .OrderByDescending(q => q.FinanceConfirmedAt)
+            .Take(1000)
+            .ToListAsync(cancellationToken);
+
+        var purchaseRequestIds = quotations.Select(q => q.PurchaseRequestId).ToList();
+        var purchaseRequests = await dbContext.PurchaseRequests
+            .AsNoTracking()
+            .Where(p => purchaseRequestIds.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, cancellationToken);
+
+        var csv = new StringBuilder();
+        csv.AppendLine(string.Join(',', new[]
+        {
+            "QuotationReference", "PurchaseRequestId", "CustomerName", "CustomerEmail", "CustomerPhone", "VehicleId",
+            "Amount", "Currency", "BankTransferReference", "ProofLink", "ProofAssetId", "BankName", "SenderName",
+            "PaidAt", "VerifiedBy", "ConfirmedAt", "Notes", "ContentSha256",
+        }.Select(Csv)));
+
+        foreach (var quotation in quotations)
+        {
+            purchaseRequests.TryGetValue(quotation.PurchaseRequestId, out var purchaseRequest);
+            var proofLink = quotation.FinanceProofUrl ?? string.Empty;
+            var proofAssetId = quotation.FinanceProofAssetId ?? string.Empty;
+            csv.AppendLine(string.Join(',', new[]
+            {
+                Csv(quotation.Reference),
+                Csv(quotation.PurchaseRequestId.ToString()),
+                Csv(purchaseRequest?.CustomerName ?? string.Empty),
+                Csv(purchaseRequest?.CustomerEmail ?? string.Empty),
+                Csv(purchaseRequest?.CustomerPhone ?? string.Empty),
+                Csv(purchaseRequest?.VehicleId ?? string.Empty),
+                Csv((quotation.FinanceConfirmedAmount ?? 0m).ToString(CultureInfo.InvariantCulture)),
+                Csv(quotation.FinanceConfirmedCurrency ?? string.Empty),
+                Csv(quotation.BankTransferReference ?? string.Empty),
+                Csv(proofLink),
+                Csv(proofAssetId),
+                Csv(quotation.FinanceBankName ?? string.Empty),
+                Csv(quotation.FinanceSenderName ?? string.Empty),
+                Csv(quotation.FinancePaidAt?.UtcDateTime.ToString("u", CultureInfo.InvariantCulture) ?? string.Empty),
+                Csv(quotation.FinanceConfirmedBy ?? string.Empty),
+                Csv(quotation.FinanceConfirmedAt?.UtcDateTime.ToString("u", CultureInfo.InvariantCulture) ?? string.Empty),
+                Csv(quotation.FinanceNotes ?? string.Empty),
+                Csv(quotation.ContentSha256),
+            }));
+        }
+
+        return Result.Success(csv.ToString());
+    }
+
     public async Task<Result<IReadOnlyList<CrmActivityDto>>> ListCrmActivitiesAsync(Guid purchaseRequestId, CancellationToken cancellationToken = default)
     {
         var items = await dbContext.CrmActivities
@@ -399,6 +560,156 @@ public sealed class SalesService(
         return Result.Success<IReadOnlyList<CrmActivityDto>>(items.Select(x => new CrmActivityDto(
             x.Id, x.PurchaseRequestId, x.Type, x.Actor, x.Summary, x.CreatedAt)).ToList());
     }
+
+    public async Task<Result<PurchaseRequestDto>> MarkContactedAsync(Guid id, string actor, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "Contacted", null, p => p.MarkContacted(clock.UtcNow), cancellationToken);
+
+    public async Task<Result<PurchaseRequestDto>> MarkLostAsync(Guid id, string actor, string? reason, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "Lost", reason, p => p.MarkLost(reason, clock.UtcNow), cancellationToken);
+
+    public async Task<Result<PurchaseRequestDto>> MarkClosedAsync(Guid id, string actor, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "Closed", null, p => p.MarkClosed(clock.UtcNow), cancellationToken);
+
+    public async Task<Result<PurchaseRequestDto>> AssignLeadAsync(Guid id, string actor, string assignedTo, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "Assigned", assignedTo, p => p.Assign(assignedTo, clock.UtcNow), cancellationToken);
+
+    public async Task<Result<PurchaseRequestDto>> ScheduleFollowUpAsync(Guid id, string actor, DateTimeOffset followUpAt, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "FollowUpScheduled", followUpAt.ToString("u", CultureInfo.InvariantCulture), p => p.ScheduleFollowUp(followUpAt, clock.UtcNow), cancellationToken);
+
+    private async Task<Result<PurchaseRequestDto>> TransitionLeadAsync(
+        Guid id,
+        string actor,
+        string activityType,
+        string? summary,
+        Func<PurchaseRequest, Result> transition,
+        CancellationToken cancellationToken)
+    {
+        var purchaseRequest = await dbContext.PurchaseRequests.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (purchaseRequest is null) return Result.Failure<PurchaseRequestDto>(Error.NotFound("purchase_request.not_found", "The purchase request was not found."));
+
+        var result = transition(purchaseRequest);
+        if (result.IsFailure) return Result.Failure<PurchaseRequestDto>(result.Error);
+
+        var now = clock.UtcNow;
+        AddActivity(
+            id,
+            activityType,
+            string.IsNullOrWhiteSpace(actor) ? "staff" : actor.Trim(),
+            string.IsNullOrWhiteSpace(summary) ? activityType : summary.Trim(),
+            now);
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return Result.Success(ToDto(purchaseRequest));
+    }
+
+    public async Task<Result<QuotationDto>> ConfirmFinanceAsync(
+        Guid id,
+        ConfirmFinanceInput input,
+        string confirmedBy,
+        Guid? confirmedByUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (input is null) return Result.Failure<QuotationDto>(Error.Validation("quotation.finance_required", "Request body required."));
+
+        var quotation = await dbContext.Quotations.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (quotation is null) return Result.Failure<QuotationDto>(Error.NotFound("quotation.not_found", "The quotation was not found."));
+
+        var bankTransferReference = Trim(input.BankTransferReference, 200);
+        var prohibited = CheckProhibited(
+            bankTransferReference,
+            Trim(input.BankName, 200),
+            Trim(input.SenderName, 200),
+            Trim(input.Notes, 2000),
+            Trim(input.ProofAssetId, 200),
+            Trim(input.ProofUrl, 2048));
+        if (prohibited is not null) return Result.Failure<QuotationDto>(prohibited);
+
+        if (!IsValidMoney(input.Amount) || input.Amount <= 0m)
+        {
+            return Result.Failure<QuotationDto>(Error.Validation("quotation.finance_amount_invalid", "Confirmed amount must be a finite positive amount."));
+        }
+
+        var currency = (input.Currency ?? string.Empty).Trim().ToUpperInvariant();
+        if (currency.Length != 3 || !currency.All(char.IsLetter))
+        {
+            return Result.Failure<QuotationDto>(Error.Validation("quotation.finance_currency_invalid", "Currency must be a 3-letter ISO code."));
+        }
+
+        var snapshot = JsonSerializer.Deserialize<QuotationSnapshot>(quotation.SnapshotJson, SerializerOptions)
+            ?? new QuotationSnapshot(string.Empty, string.Empty, string.Empty, 0, string.Empty, string.Empty, 0, 0, 0, 0, string.Empty, quotation.CreatedAt, string.Empty);
+
+        if (input.Amount != snapshot.Total)
+        {
+            return Result.Failure<QuotationDto>(Error.Validation("quotation.finance_amount_mismatch", "Confirmed amount must equal the immutable quotation total."));
+        }
+
+        if (!string.Equals(currency, snapshot.Currency.Trim().ToUpperInvariant(), StringComparison.Ordinal))
+        {
+            return Result.Failure<QuotationDto>(Error.Validation("quotation.finance_currency_mismatch", "Confirmed currency must equal the immutable quotation currency."));
+        }
+
+        var vehicleId = snapshot.VehicleId;
+        var vehicle = await vehicleInfoLookup.GetAsync(vehicleId, cancellationToken);
+        if (IsConceptVehicle(vehicleId, vehicle))
+        {
+            return Result.Failure<QuotationDto>(Error.Conflict("purchase_request.concept_not_sellable", "Concept vehicles are never sellable."));
+        }
+
+        if (bankTransferReference.Length == 0)
+        {
+            return Result.Failure<QuotationDto>(Error.Validation("quotation.bank_transfer_required", "Bank transfer reference is required."));
+        }
+
+        if (await dbContext.Quotations.AsNoTracking().AnyAsync(
+                q => q.Id != id && q.BankTransferReference == bankTransferReference,
+                cancellationToken))
+        {
+            return Result.Failure<QuotationDto>(Error.Conflict("quotation.finance_duplicate_reference", "This bank transfer reference was already used."));
+        }
+
+        var now = clock.UtcNow;
+        var details = new FinanceConfirmationDetails(
+            bankTransferReference,
+            input.Amount,
+            currency,
+            input.PaidAt,
+            Trim(input.ProofAssetId, 200),
+            Trim(input.ProofUrl, 2048),
+            Trim(input.BankName, 200),
+            Trim(input.SenderName, 200),
+            Trim(input.Notes, 2000));
+
+        var result = quotation.ConfirmFinance(details, confirmedBy.Trim(), confirmedByUserId, now);
+        if (result.IsFailure) return Result.Failure<QuotationDto>(result.Error);
+
+        var actor = confirmedBy.Trim();
+        AddActivity(
+            quotation.PurchaseRequestId,
+            "FinanceConfirmed",
+            actor,
+            $"Quotation {quotation.Reference}; bankTransferReference={bankTransferReference}; amount={input.Amount.ToString(CultureInfo.InvariantCulture)}; currency={currency}; sha256={quotation.ContentSha256}",
+            now);
+        AddOutbox(
+            "sales.finance.confirmed",
+            new
+            {
+                quotationId = id,
+                purchaseRequestId = quotation.PurchaseRequestId,
+                quotation.Reference,
+                quotation.ContentSha256,
+                amount = input.Amount,
+                currency,
+            },
+            now);
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        return Result.Success(ToDto(quotation));
+    }
+
+    private static bool IsConceptVehicle(string vehicleId, VehicleInfo? vehicle) =>
+        vehicle?.IsConcept == true
+        || vehicleId.Contains("concept", StringComparison.OrdinalIgnoreCase)
+        || vehicleId.Contains("type-00", StringComparison.OrdinalIgnoreCase);
 
     private void AddActivity(Guid purchaseRequestId, string type, string actor, string summary, DateTimeOffset now)
     {
@@ -432,7 +743,10 @@ public sealed class SalesService(
         x.Note,
         x.Status.ToString(),
         x.CreatedAt,
-        x.UpdatedAt);
+        x.UpdatedAt,
+        x.AssignedTo,
+        x.FollowUpAt,
+        x.LostReason);
 
     private static QuotationDto ToDto(Quotation x)
     {
@@ -464,7 +778,19 @@ public sealed class SalesService(
             x.ExpiresAt,
             x.RespondedAt,
             x.CreatedBy,
-            x.RespondedBy);
+            x.RespondedBy,
+            x.FinanceConfirmedAt,
+            x.FinanceConfirmedBy,
+            x.FinanceConfirmedByUserId,
+            x.BankTransferReference,
+            x.FinanceConfirmedAmount,
+            x.FinanceConfirmedCurrency,
+            x.FinanceProofAssetId,
+            x.FinanceProofUrl,
+            x.FinanceBankName,
+            x.FinanceSenderName,
+            x.FinancePaidAt,
+            x.FinanceNotes);
     }
 
     private static QuotationSnapshotDto EmptySnapshot(DateTimeOffset createdAt) => new(

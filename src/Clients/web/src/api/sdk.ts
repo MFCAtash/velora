@@ -276,6 +276,28 @@ export function createApiClient(options: ApiClientOptions = {}) {
     });
   }
 
+  /** Multipart upload with CSRF; no `Content-Type` header (browser sets boundary). */
+  async function postForm<T>(path: string, formData: FormData, signal?: AbortSignal): Promise<T> {
+    const tokenResponse = await fetchFn(joinUrl(baseUrl, '/api/v1/auth/antiforgery'), {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    if (!tokenResponse.ok) throw new ApiError(tokenResponse.status, { status: tokenResponse.status });
+    const token = (await tokenResponse.json()) as { token: string; headerName?: string };
+
+    const headers = new Headers({ Accept: 'application/json' });
+    headers.set(token.headerName ?? CSRF_HEADER, token.token);
+
+    return request<T>(path, {
+      method: 'POST',
+      signal,
+      headers,
+      body: formData,
+    });
+  }
+
   const api = {
     // Catalog (read-only; no price/listing/VIN in Catalog per ADR-006).
     listBrands(signal?: AbortSignal, page = 1, pageSize = 50): Promise<PagedResultOfBrandDto> {
@@ -382,6 +404,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
     },
     post<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
       return send<T>('POST', path, body, signal);
+    },
+    postForm<T>(path: string, formData: FormData, signal?: AbortSignal): Promise<T> {
+      return postForm<T>(path, formData, signal);
     },
     put<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
       return send<T>('PUT', path, body, signal);

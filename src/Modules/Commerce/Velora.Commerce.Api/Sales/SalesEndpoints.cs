@@ -16,6 +16,9 @@ namespace Velora.Commerce.Api.Sales;
 /// </summary>
 public static class SalesEndpoints
 {
+    public sealed record LostLeadInput(string? Reason);
+    public sealed record AssignLeadInput(string AssignedTo);
+    public sealed record FollowUpInput(DateTimeOffset FollowUpAt);
     public static IEndpointRouteBuilder MapSalesEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/commerce/sales")
@@ -83,6 +86,22 @@ public static class SalesEndpoints
             .WithName("ExportSalesLeadsCsv")
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
+        group.MapGet("/leads/finance-export.csv", async (
+                ISalesService sales,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Payment", "read");
+                var result = await sales.ListFinanceConfirmationsCsvAsync(cancellationToken);
+                if (result.IsFailure) return Results.Problem(title: result.Error.Code, detail: result.Error.Message, statusCode: 400);
+
+                var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(result.Value)).ToArray();
+                return Results.File(bytes, "text/csv; charset=utf-8", "velora-finance-confirmations.csv");
+            })
+            .RequireAuthorization("Velora.Finance")
+            .WithName("ExportFinanceConfirmationsCsv")
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
         group.MapGet("/leads/{id:guid}/activities", async (
                 Guid id,
                 ISalesService sales,
@@ -97,6 +116,99 @@ public static class SalesEndpoints
             .WithName("ListSalesCrmActivities")
             .Produces<IReadOnlyList<CrmActivityDto>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        group.MapPost("/leads/{id:guid}/contacted", async (
+                Guid id,
+                ISalesService sales,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Lead", "update");
+                var result = await sales.MarkContactedAsync(id, Actor(currentUser), cancellationToken);
+                return result.ToHttpResult(dto => TypedResults.Ok(dto));
+            })
+            .RequireAuthorization()
+            .WithName("MarkSalesLeadContacted")
+            .Produces<PurchaseRequestDto>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/leads/{id:guid}/lost", async (
+                Guid id,
+                LostLeadInput? input,
+                ISalesService sales,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Lead", "update");
+                var result = await sales.MarkLostAsync(id, Actor(currentUser), input?.Reason, cancellationToken);
+                return result.ToHttpResult(dto => TypedResults.Ok(dto));
+            })
+            .RequireAuthorization()
+            .WithName("MarkSalesLeadLost")
+            .Produces<PurchaseRequestDto>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/leads/{id:guid}/closed", async (
+                Guid id,
+                ISalesService sales,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Lead", "update");
+                var result = await sales.MarkClosedAsync(id, Actor(currentUser), cancellationToken);
+                return result.ToHttpResult(dto => TypedResults.Ok(dto));
+            })
+            .RequireAuthorization()
+            .WithName("MarkSalesLeadClosed")
+            .Produces<PurchaseRequestDto>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/leads/{id:guid}/assign", async (
+                Guid id,
+                AssignLeadInput input,
+                ISalesService sales,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Lead", "update");
+                var result = await sales.AssignLeadAsync(id, Actor(currentUser), input.AssignedTo, cancellationToken);
+                return result.ToHttpResult(dto => TypedResults.Ok(dto));
+            })
+            .RequireAuthorization()
+            .WithName("AssignSalesLead")
+            .Produces<PurchaseRequestDto>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/leads/{id:guid}/follow-up", async (
+                Guid id,
+                FollowUpInput input,
+                ISalesService sales,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Lead", "update");
+                var result = await sales.ScheduleFollowUpAsync(id, Actor(currentUser), input.FollowUpAt, cancellationToken);
+                return result.ToHttpResult(dto => TypedResults.Ok(dto));
+            })
+            .RequireAuthorization()
+            .WithName("ScheduleSalesLeadFollowUp")
+            .Produces<PurchaseRequestDto>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/leads/{id:guid}/quotations", async (
                 Guid id,
@@ -131,6 +243,57 @@ public static class SalesEndpoints
             .Produces<IReadOnlyList<QuotationDto>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
+        group.MapGet("/finance-quotations", async (
+                ISalesService sales,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Payment", "read");
+                var result = await sales.ListQuotationsAsync(cancellationToken);
+                return result.ToHttpResult(items => TypedResults.Ok(items));
+            })
+            .RequireAuthorization("Velora.Finance")
+            .WithName("ListFinanceQuotations")
+            .Produces<IReadOnlyList<QuotationDto>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        // ---------------- Finance proof (private, staff-only) ----------------
+        group.MapPost("/finance-proof", async (
+                IFormFile file,
+                ICurrentUser currentUser,
+                CancellationToken cancellationToken) =>
+            {
+                _ = currentUser;
+                if (file is null || !SalesProofStorage.IsAllowed(file))
+                {
+                    return Results.Problem(
+                        title: "finance_proof.invalid",
+                        detail: "Upload a PDF, JPEG, or PNG proof file up to 5 MB. Card data is never accepted.",
+                        statusCode: StatusCodes.Status400BadRequest);
+                }
+
+                var assetId = await SalesProofStorage.SaveAsync(file, cancellationToken);
+                return Results.Ok(new { proofAssetId = assetId, contentType = file.ContentType, sizeBytes = file.Length });
+            })
+            .RequireAuthorization("Velora.Finance")
+            .WithName("UploadFinanceProof")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
+        group.MapGet("/finance-proof/{assetId}", (string assetId) =>
+            {
+                if (!SalesProofStorage.TryGetPath(assetId, out var path, out var contentType))
+                {
+                    return Results.NotFound();
+                }
+
+                return Results.File(path, contentType, assetId);
+            })
+            .RequireAuthorization("Velora.Finance")
+            .WithName("DownloadFinanceProof")
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
         // ---------------- Owner / staff reads + respond ----------------
         group.MapGet("/quotations/{id:guid}", async (
                 Guid id,
@@ -159,6 +322,20 @@ public static class SalesEndpoints
             })
             .RequireAuthorization()
             .WithName("GetQuotationDocumentHtml")
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapGet("/quotations/{id:guid}/document.pdf", async (
+                Guid id,
+                ISalesService sales,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await sales.RenderQuotationDocumentPdfAsync(id, currentUser.UserId, IsStaff(authorization), cancellationToken);
+                return result.ToHttpResult(bytes => TypedResults.File(bytes, "application/pdf", $"velora-quotation-{id}.pdf"));
+            })
+            .RequireAuthorization()
+            .WithName("GetQuotationDocumentPdf")
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/quotations/{id:guid}/accept", async (
@@ -191,6 +368,34 @@ public static class SalesEndpoints
             .WithName("RejectQuotation")
             .Produces<QuotationDto>()
             .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/quotations/{id:guid}/confirm-finance", async (
+                Guid id,
+                ConfirmFinanceInput input,
+                ISalesService sales,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                if (!string.IsNullOrWhiteSpace(input.ProofAssetId)
+                    && !SalesProofStorage.TryGetPath(input.ProofAssetId, out _, out _))
+                {
+                    return Results.Problem(
+                        title: "finance_proof.not_found",
+                        detail: "Uploaded proof asset was not found.",
+                        statusCode: StatusCodes.Status400BadRequest);
+                }
+
+                var result = await sales.ConfirmFinanceAsync(id, input, Actor(currentUser), currentUser.UserId, cancellationToken);
+                return result.ToHttpResult(dto => TypedResults.Ok(dto));
+            })
+            .RequireAuthorization("Velora.Finance")
+            .WithName("ConfirmFinance")
+            .Produces<QuotationDto>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict);
 
         return app;

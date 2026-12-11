@@ -8,7 +8,7 @@ namespace Velora.IntegrationTests;
 
 /// <summary>
 /// Phase 6 MVP-0 slice: purchase request -> immutable verified quotation -> accept/reject +
-/// expiry + content hash + CRM + CSV + outbox + anti-IDOR + CSRF + no-card-data.
+/// expiry + content hash + CRM + CSV + HTML/PDF document + outbox + anti-IDOR + CSRF + no-card-data.
 /// </summary>
 [DatabaseReset]
 public sealed class Phase6Mvp0SalesTests : IAsyncDisposable
@@ -109,12 +109,30 @@ public sealed class Phase6Mvp0SalesTests : IAsyncDisposable
         Assert.Equal(contentSha256, reread.GetProperty("contentSha256").GetString());
         Assert.Equal(126_000m, reread.GetProperty("snapshot").GetProperty("total").GetDecimal());
 
-        // Printable document (HTML; PDF rendering pending) carries snapshot + integrity hash.
+        // Printable document (HTML) carries snapshot + integrity hash.
         var document = await customer.Client.GetStringAsync($"/api/v1/commerce/sales/quotations/{quotationId}/document.html");
         Assert.Contains(reference!, document);
         Assert.Contains(contentSha256!, document);
         Assert.Contains("126,000.00", document);
         Assert.DoesNotContain("4111", document);
+
+        // PDF document is served with the right content type and a valid PDF header/footer; no card data.
+        var pdfResponse = await customer.Client.GetAsync($"/api/v1/commerce/sales/quotations/{quotationId}/document.pdf");
+        Assert.Equal(HttpStatusCode.OK, pdfResponse.StatusCode);
+        Assert.Equal("application/pdf", pdfResponse.Content.Headers.ContentType?.MediaType);
+        Assert.Equal($"velora-quotation-{quotationId}.pdf", pdfResponse.Content.Headers.ContentDisposition?.FileNameStar ?? pdfResponse.Content.Headers.ContentDisposition?.FileName?.Trim('"'));
+        var pdfBytes = await pdfResponse.Content.ReadAsByteArrayAsync();
+        Assert.True(pdfBytes.Length > 400, $"PDF too small: {pdfBytes.Length} bytes");
+        Assert.Equal("%PDF-1.4", System.Text.Encoding.ASCII.GetString(pdfBytes, 0, 8));
+        Assert.EndsWith("%%EOF", System.Text.Encoding.ASCII.GetString(pdfBytes, pdfBytes.Length - 16, 16).TrimEnd('\n', '\r'));
+        var pdfText = System.Text.Encoding.Latin1.GetString(pdfBytes);
+        Assert.Contains(reference!, pdfText);
+        Assert.Contains(contentSha256!, pdfText);
+        Assert.DoesNotContain("4111", pdfText);
+
+        // Anti-IDOR applies to the PDF document as well.
+        var idorPdf = await otherCustomer.Client.GetAsync($"/api/v1/commerce/sales/quotations/{quotationId}/document.pdf");
+        Assert.Equal(HttpStatusCode.NotFound, idorPdf.StatusCode);
 
         var activities = await admin.Client.GetFromJsonAsync<JsonElement>($"/api/v1/commerce/sales/leads/{purchaseRequestId}/activities");
         var types = activities.EnumerateArray().Select(a => a.GetProperty("type").GetString()).ToList();

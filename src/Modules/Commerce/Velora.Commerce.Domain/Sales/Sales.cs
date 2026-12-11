@@ -68,6 +68,12 @@ public sealed class PurchaseRequest : AggregateRoot<Guid>
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    public string? AssignedTo { get; private set; }
+
+    public DateTimeOffset? FollowUpAt { get; private set; }
+
+    public string? LostReason { get; private set; }
+
     public static PurchaseRequest Create(
         Guid id,
         Guid? ownerUserId,
@@ -104,6 +110,35 @@ public sealed class PurchaseRequest : AggregateRoot<Guid>
         UpdatedAt = now;
         return Result.Success();
     }
+
+    public Result MarkContacted(DateTimeOffset now) => Transition(PurchaseRequestStatus.Contacted, now);
+
+    public Result MarkLost(string? reason, DateTimeOffset now)
+    {
+        var result = Transition(PurchaseRequestStatus.Lost, now);
+        if (result.IsFailure) return result;
+        var clean = (reason ?? string.Empty).Trim();
+        LostReason = clean.Length == 0 ? null : clean[..Math.Min(clean.Length, 500)];
+        return Result.Success();
+    }
+
+    public Result MarkClosed(DateTimeOffset now) => Transition(PurchaseRequestStatus.Closed, now);
+
+    public Result Assign(string assignedTo, DateTimeOffset now)
+    {
+        var clean = assignedTo.Trim();
+        if (clean.Length == 0) return Result.Failure(Error.Validation("purchase_request.assignee_required", "Assignee is required."));
+        AssignedTo = clean[..Math.Min(clean.Length, 200)];
+        UpdatedAt = now;
+        return Result.Success();
+    }
+
+    public Result ScheduleFollowUp(DateTimeOffset followUpAt, DateTimeOffset now)
+    {
+        FollowUpAt = followUpAt;
+        UpdatedAt = now;
+        return Result.Success();
+    }
 }
 
 /// <summary>
@@ -125,6 +160,21 @@ public sealed record QuotationSnapshot(
     string PriceVerifiedBy,
     DateTimeOffset PriceVerifiedAt,
     string Notes);
+
+/// <summary>
+/// Manual MVP-0 finance confirmation. No card data; bank transfer proof is referenced only,
+/// amount/currency are checked server-side against the immutable quotation snapshot.
+/// </summary>
+public sealed record FinanceConfirmationDetails(
+    string BankTransferReference,
+    decimal Amount,
+    string Currency,
+    DateTimeOffset PaidAt,
+    string? ProofAssetId = null,
+    string? ProofUrl = null,
+    string? BankName = null,
+    string? SenderName = null,
+    string? Notes = null);
 
 public sealed class Quotation : AggregateRoot<Guid>
 {
@@ -155,6 +205,30 @@ public sealed class Quotation : AggregateRoot<Guid>
     public string CreatedBy { get; private set; } = string.Empty;
 
     public string? RespondedBy { get; private set; }
+
+    public DateTimeOffset? FinanceConfirmedAt { get; private set; }
+
+    public string? FinanceConfirmedBy { get; private set; }
+
+    public Guid? FinanceConfirmedByUserId { get; private set; }
+
+    public string? BankTransferReference { get; private set; }
+
+    public decimal? FinanceConfirmedAmount { get; private set; }
+
+    public string? FinanceConfirmedCurrency { get; private set; }
+
+    public string? FinanceProofAssetId { get; private set; }
+
+    public string? FinanceProofUrl { get; private set; }
+
+    public string? FinanceBankName { get; private set; }
+
+    public string? FinanceSenderName { get; private set; }
+
+    public DateTimeOffset? FinancePaidAt { get; private set; }
+
+    public string? FinanceNotes { get; private set; }
 
     public static Quotation Create(
         Guid id,
@@ -217,6 +291,88 @@ public sealed class Quotation : AggregateRoot<Guid>
         RespondedAt = now;
         RespondedBy = respondedBy;
         return Result.Success();
+    }
+
+    public Result ConfirmFinance(FinanceConfirmationDetails details, string confirmedBy, Guid? confirmedByUserId, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+
+        if (Status != QuotationStatus.Accepted && Status != QuotationStatus.Sent)
+        {
+            return Result.Failure(Error.Conflict("quotation.finance_invalid_status", $"Cannot confirm finance for a {Status} quotation."));
+        }
+
+        if (FinanceConfirmedAt is not null)
+        {
+            return Result.Failure(Error.Conflict("quotation.finance_already_confirmed", "Finance was already confirmed."));
+        }
+
+        var actor = Clean(confirmedBy, 200);
+        if (actor.Length == 0) return Result.Failure(Error.Validation("quotation.finance_actor_required", "A named finance actor is required."));
+
+        var bankTransferReference = Clean(details.BankTransferReference, 200);
+        if (bankTransferReference.Length == 0) return Result.Failure(Error.Validation("quotation.bank_transfer_required", "Bank transfer reference is required."));
+
+        if (details.Amount <= 0m)
+        {
+            return Result.Failure(Error.Validation("quotation.finance_amount_invalid", "Confirmed amount must be a finite positive amount."));
+        }
+
+        var currency = (details.Currency ?? string.Empty).Trim().ToUpperInvariant();
+        if (currency.Length != 3 || !currency.All(char.IsLetter))
+        {
+            return Result.Failure(Error.Validation("quotation.finance_currency_invalid", "Currency must be a 3-letter ISO code."));
+        }
+
+        if (details.PaidAt > now)
+        {
+            return Result.Failure(Error.Validation("quotation.finance_paid_at_future", "Paid-at timestamp cannot be in the future."));
+        }
+
+        var proofAssetId = Clean(details.ProofAssetId, 200);
+        var proofUrl = Clean(details.ProofUrl, 2048);
+        if (proofUrl.Length > 0 && !IsSafeProofUrl(proofUrl))
+        {
+            return Result.Failure(Error.Validation("quotation.finance_proof_url_invalid", "Proof URL must be an absolute HTTPS URL without credentials."));
+        }
+
+        FinanceConfirmedAt = now;
+        FinanceConfirmedBy = actor;
+        FinanceConfirmedByUserId = confirmedByUserId;
+        BankTransferReference = bankTransferReference;
+        FinanceConfirmedAmount = details.Amount;
+        FinanceConfirmedCurrency = currency;
+        FinanceProofAssetId = proofAssetId.Length == 0 ? null : proofAssetId;
+        FinanceProofUrl = proofUrl.Length == 0 ? null : proofUrl;
+        FinanceBankName = BlankToNull(Clean(details.BankName, 200));
+        FinanceSenderName = BlankToNull(Clean(details.SenderName, 200));
+        FinancePaidAt = details.PaidAt;
+        FinanceNotes = BlankToNull(Clean(details.Notes, 2000));
+        return Result.Success();
+    }
+
+    /// <summary>Scheduled expiry for unanswered sent quotations; terminal states are untouched.</summary>
+    public bool ExpireIfDue(DateTimeOffset now)
+    {
+        if (Status != QuotationStatus.Sent || now < ExpiresAt) return false;
+        Status = QuotationStatus.Expired;
+        return true;
+    }
+
+    private static string Clean(string? value, int maxLength)
+    {
+        var clean = (value ?? string.Empty).Trim();
+        return clean.Length > maxLength ? clean[..maxLength] : clean;
+    }
+
+    private static string? BlankToNull(string value) => value.Length == 0 ? null : value;
+
+    private static bool IsSafeProofUrl(string value)
+    {
+        if (!Uri.TryCreate(value, UriKind.Absolute, out var uri)) return false;
+        if (!string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase)) return false;
+        if (!string.IsNullOrEmpty(uri.UserInfo)) return false;
+        return !string.IsNullOrWhiteSpace(uri.Host);
     }
 }
 

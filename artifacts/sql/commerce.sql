@@ -301,3 +301,126 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD bank_transfer_reference character varying(200);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_bank_name character varying(200);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_confirmed_amount numeric(18,2);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_confirmed_at timestamptz;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_confirmed_by character varying(200);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_confirmed_by_user_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_confirmed_currency character varying(3);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_notes character varying(2000);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_paid_at timestamptz;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_proof_asset_id character varying(200);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_proof_url character varying(2048);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.quotations ADD finance_sender_name character varying(200);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.purchase_requests ADD assigned_to character varying(200);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.purchase_requests ADD follow_up_at timestamptz;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    ALTER TABLE commerce.purchase_requests ADD lost_reason character varying(500);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    CREATE UNIQUE INDEX ux_quotations_bank_transfer_reference ON commerce.quotations (bank_transfer_reference) WHERE bank_transfer_reference IS NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261211205337_FinanceConfirmation') THEN
+    INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261211205337_FinanceConfirmation', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

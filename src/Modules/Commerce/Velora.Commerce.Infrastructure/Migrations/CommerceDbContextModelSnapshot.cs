@@ -567,6 +567,11 @@ namespace Velora.Commerce.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("AssignedTo")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("assigned_to");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("created_at");
@@ -588,6 +593,15 @@ namespace Velora.Commerce.Infrastructure.Migrations
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("customer_phone");
+
+                    b.Property<DateTimeOffset?>("FollowUpAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("follow_up_at");
+
+                    b.Property<string>("LostReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("lost_reason");
 
                     b.Property<string>("Note")
                         .IsRequired()
@@ -636,6 +650,11 @@ namespace Velora.Commerce.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("BankTransferReference")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("bank_transfer_reference");
+
                     b.Property<string>("ContentSha256")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -655,6 +674,58 @@ namespace Velora.Commerce.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("expires_at");
+
+                    b.Property<string>("FinanceBankName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("finance_bank_name");
+
+                    b.Property<decimal?>("FinanceConfirmedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("finance_confirmed_amount");
+
+                    b.Property<DateTimeOffset?>("FinanceConfirmedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("finance_confirmed_at");
+
+                    b.Property<string>("FinanceConfirmedBy")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("finance_confirmed_by");
+
+                    b.Property<Guid?>("FinanceConfirmedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("finance_confirmed_by_user_id");
+
+                    b.Property<string>("FinanceConfirmedCurrency")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)")
+                        .HasColumnName("finance_confirmed_currency");
+
+                    b.Property<string>("FinanceNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("finance_notes");
+
+                    b.Property<DateTimeOffset?>("FinancePaidAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("finance_paid_at");
+
+                    b.Property<string>("FinanceProofAssetId")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("finance_proof_asset_id");
+
+                    b.Property<string>("FinanceProofUrl")
+                        .HasMaxLength(2048)
+                        .HasColumnType("character varying(2048)")
+                        .HasColumnName("finance_proof_url");
+
+                    b.Property<string>("FinanceSenderName")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("finance_sender_name");
 
                     b.Property<Guid?>("OwnerUserId")
                         .HasColumnType("uuid")
@@ -691,6 +762,11 @@ namespace Velora.Commerce.Infrastructure.Migrations
                         .HasColumnName("status");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BankTransferReference")
+                        .IsUnique()
+                        .HasDatabaseName("ux_quotations_bank_transfer_reference")
+                        .HasFilter("bank_transfer_reference IS NOT NULL");
 
                     b.HasIndex("OwnerUserId")
                         .HasDatabaseName("ix_quotations_owner");
