@@ -15,6 +15,8 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
 
     public DbSet<Reservation> Reservations => Set<Reservation>();
 
+    public DbSet<VehicleReservation> VehicleReservations => Set<VehicleReservation>();
+
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     public DbSet<InboxEntry> InboxEntries => Set<InboxEntry>();

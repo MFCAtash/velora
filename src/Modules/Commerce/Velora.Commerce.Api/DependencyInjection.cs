@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Velora.Commerce.Api.Listings;
+using Velora.Commerce.Api.Orders;
 using Velora.Commerce.Api.Sales;
 using Velora.Commerce.Application;
 using Velora.Commerce.Infrastructure;
@@ -30,5 +31,5 @@ public static class DependencyInjection
     }
 
     public static IEndpointRouteBuilder MapCommerceEndpoints(this IEndpointRouteBuilder app) =>
-        app.MapListingEndpoints().MapPriceBookEndpoints().MapSalesEndpoints();
+        app.MapListingEndpoints().MapPriceBookEndpoints().MapSalesEndpoints().MapOrderEndpoints();
 }

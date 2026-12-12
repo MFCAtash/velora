@@ -50,6 +50,8 @@ public static class DependencyInjection
         services.AddScoped<IPriceBookRepository, PriceBookRepository>();
         services.AddScoped<ICommerceUnitOfWork, CommerceUnitOfWork>();
         services.AddScoped<ISalesService, SalesService>();
+        services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<IOrderSagaService, OrderSagaService>();
         services.AddSingleton<IDatabaseApplyPolicy, DatabaseApplyPolicy>();
 
         services.AddHealthChecks()

@@ -3,6 +3,7 @@ using Velora.BuildingBlocks.Infrastructure;
 using Velora.BuildingBlocks.Infrastructure.Inbox;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Commerce.Domain.Listings;
+using Velora.Commerce.Domain.Orders;
 using Velora.Commerce.Domain.Pricing;
 using Velora.Commerce.Domain.Sales;
 
@@ -24,6 +25,14 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     public DbSet<Quotation> Quotations => Set<Quotation>();
 
     public DbSet<CrmActivity> CrmActivities => Set<CrmActivity>();
+
+    public DbSet<Order> Orders => Set<Order>();
+
+    public DbSet<OrderStatusHistory> OrderStatusHistories => Set<OrderStatusHistory>();
+
+    public DbSet<OrderDelivery> OrderDeliveries => Set<OrderDelivery>();
+
+    public DbSet<OrderNumberCounter> OrderNumberCounters => Set<OrderNumberCounter>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 

@@ -424,3 +424,151 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE TABLE commerce.order_number_counters (
+        year integer NOT NULL,
+        next_value integer NOT NULL,
+        xmin xid NOT NULL,
+        CONSTRAINT "PK_order_number_counters" PRIMARY KEY (year)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE TABLE commerce.orders (
+        id uuid NOT NULL,
+        order_number character varying(20) NOT NULL,
+        quotation_id uuid NOT NULL,
+        purchase_request_id uuid NOT NULL,
+        owner_user_id uuid,
+        vehicle_id character varying(200) NOT NULL,
+        brand_name character varying(200) NOT NULL,
+        model_name character varying(200) NOT NULL,
+        model_year integer NOT NULL,
+        trim_name character varying(200) NOT NULL,
+        customer_name character varying(120) NOT NULL,
+        customer_email character varying(320) NOT NULL,
+        customer_phone character varying(32) NOT NULL,
+        currency character varying(3) NOT NULL,
+        total_amount numeric(18,2) NOT NULL,
+        quotation_reference character varying(60) NOT NULL,
+        bank_transfer_reference character varying(200),
+        status character varying(20) NOT NULL,
+        saga_step character varying(60) NOT NULL,
+        vehicle_reserved_at timestamptz,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_orders" PRIMARY KEY (id),
+        CONSTRAINT "FK_orders_purchase_requests_purchase_request_id" FOREIGN KEY (purchase_request_id) REFERENCES commerce.purchase_requests (id) ON DELETE RESTRICT,
+        CONSTRAINT "FK_orders_quotations_quotation_id" FOREIGN KEY (quotation_id) REFERENCES commerce.quotations (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE TABLE commerce.order_deliveries (
+        id uuid NOT NULL,
+        order_id uuid NOT NULL,
+        city character varying(120),
+        address character varying(500),
+        scheduled_at timestamptz,
+        notes character varying(1000),
+        updated_by character varying(200),
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_order_deliveries" PRIMARY KEY (id),
+        CONSTRAINT "FK_order_deliveries_orders_order_id" FOREIGN KEY (order_id) REFERENCES commerce.orders (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE TABLE commerce.order_status_history (
+        id uuid NOT NULL,
+        order_id uuid NOT NULL,
+        kind character varying(60) NOT NULL,
+        from_status character varying(20),
+        to_status character varying(20),
+        actor character varying(200) NOT NULL,
+        note character varying(2000),
+        created_at timestamptz NOT NULL,
+        CONSTRAINT "PK_order_status_history" PRIMARY KEY (id),
+        CONSTRAINT "FK_order_status_history_orders_order_id" FOREIGN KEY (order_id) REFERENCES commerce.orders (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE UNIQUE INDEX ux_order_deliveries_order ON commerce.order_deliveries (order_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE INDEX ix_order_status_history_order_created ON commerce.order_status_history (order_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE INDEX ix_orders_owner ON commerce.orders (owner_user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE INDEX "IX_orders_purchase_request_id" ON commerce.orders (purchase_request_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE INDEX ix_orders_status ON commerce.orders (status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE INDEX ix_orders_vehicle ON commerce.orders (vehicle_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE UNIQUE INDEX ux_orders_number ON commerce.orders (order_number);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    CREATE UNIQUE INDEX ux_orders_quotation ON commerce.orders (quotation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
+    INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261212122120_PhaseBOrders', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

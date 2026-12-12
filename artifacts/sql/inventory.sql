@@ -116,3 +116,59 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261212122034_PhaseBVehicleReservations') THEN
+    CREATE TABLE inventory.vehicle_reservations (
+        id uuid NOT NULL,
+        vehicle_id character varying(120) NOT NULL,
+        order_id uuid NOT NULL,
+        status character varying(32) NOT NULL,
+        idempotency_key character varying(256) NOT NULL,
+        expires_at timestamptz NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_vehicle_reservations" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261212122034_PhaseBVehicleReservations') THEN
+    CREATE INDEX ix_vehicle_reservations_expires_at ON inventory.vehicle_reservations (expires_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261212122034_PhaseBVehicleReservations') THEN
+    CREATE INDEX ix_vehicle_reservations_order_id ON inventory.vehicle_reservations (order_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261212122034_PhaseBVehicleReservations') THEN
+    CREATE UNIQUE INDEX ux_vehicle_reservations_active_per_vehicle ON inventory.vehicle_reservations (vehicle_id) WHERE status = 'Active';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261212122034_PhaseBVehicleReservations') THEN
+    CREATE UNIQUE INDEX ux_vehicle_reservations_idempotency_key ON inventory.vehicle_reservations (idempotency_key);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261212122034_PhaseBVehicleReservations') THEN
+    INSERT INTO inventory.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261212122034_PhaseBVehicleReservations', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

@@ -65,6 +65,53 @@ export interface PurchaseRequestDto {
   lostReason: string | null;
 }
 
+export interface OrderDto {
+  id: string;
+  orderNumber: string;
+  quotationId: string;
+  purchaseRequestId: string;
+  ownerUserId: string | null;
+  vehicleId: string;
+  brandName: string;
+  modelName: string;
+  modelYear: number;
+  trimName: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
+  currency: string;
+  totalAmount: number;
+  quotationReference: string;
+  bankTransferReference: string | null;
+  status: string;
+  sagaStep: string;
+  vehicleReservedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OrderTimelineItemDto {
+  id: string;
+  orderId: string;
+  kind: string;
+  fromStatus: string | null;
+  toStatus: string | null;
+  actor: string;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface OrderDeliveryDto {
+  id: string;
+  orderId: string;
+  city: string | null;
+  address: string | null;
+  scheduledAt: string | null;
+  notes: string | null;
+  updatedBy: string | null;
+  updatedAt: string;
+}
+
 const salesBase = '/api/v1/commerce/sales';
 
 export function SalesPage() {
@@ -107,6 +154,16 @@ export function SalesPage() {
   const [financeNotes, setFinanceNotes] = useState('');
   const [financeProofFile, setFinanceProofFile] = useState<File | null>(null);
 
+  // Phase B orders (saga-created after finance confirmation)
+  const [orders, setOrders] = useState<OrderDto[]>([]);
+  const [selectedOrderId, setSelectedOrderId] = useState('');
+  const [orderTimeline, setOrderTimeline] = useState<OrderTimelineItemDto[]>([]);
+  const [deliveryCity, setDeliveryCity] = useState('');
+  const [deliveryAddress, setDeliveryAddress] = useState('');
+  const [deliveryScheduledAt, setDeliveryScheduledAt] = useState('');
+  const [deliveryNotes, setDeliveryNotes] = useState('');
+  const [savedDelivery, setSavedDelivery] = useState<OrderDeliveryDto | null>(null);
+
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   const isStaff = useMemo(() => {
@@ -117,6 +174,11 @@ export function SalesPage() {
   const isFinance = useMemo(() => {
     const roles = user?.roles ?? [];
     return roles.some((role) => ['Admin', 'Finance'].includes(role));
+  }, [user]);
+
+  const canManageOrders = useMemo(() => {
+    const roles = user?.roles ?? [];
+    return roles.some((role) => ['Admin', 'SalesAgent', 'SalesManager'].includes(role));
   }, [user]);
 
   useEffect(() => {
@@ -146,6 +208,13 @@ export function SalesPage() {
           const financeQuotations = await api.get<QuotationDto[]>(`${salesBase}/finance-quotations`);
           if (!cancelled) setStaffQuotations(financeQuotations);
         }
+        if (canManageOrders) {
+          const loadedOrders = await api.get<OrderDto[]>(`${salesBase}/orders`);
+          if (!cancelled) setOrders(loadedOrders);
+        } else {
+          const myOrders = await api.get<OrderDto[]>(`${salesBase}/me/orders`);
+          if (!cancelled) setOrders(myOrders);
+        }
         if (!cancelled) setError(null);
       } catch {
         if (!cancelled) setError(t('sales.failed'));
@@ -158,7 +227,7 @@ export function SalesPage() {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, reloadKey, isStaff, isFinance]);
+  }, [user, reloadKey, isStaff, isFinance, canManageOrders]);
 
   async function submitPurchaseRequest(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -238,6 +307,82 @@ export function SalesPage() {
       setError(t('sales.failed'));
     }
   }
+
+  useEffect(() => {
+    if (!selectedOrderId) {
+      setOrderTimeline([]);
+      return;
+    }
+
+    let cancelled = false;
+    void api
+      .get<OrderTimelineItemDto[]>(`${salesBase}/orders/${selectedOrderId}/timeline`)
+      .then((items) => {
+        if (!cancelled) setOrderTimeline(items);
+      })
+      .catch(() => {
+        if (!cancelled) setError(t('sales.failed'));
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedOrderId, reloadKey]);
+
+  async function transitionOrder(id: string, toStatus: string): Promise<void> {
+    try {
+      await api.post(`${salesBase}/orders/${id}/transitions`, { toStatus, note: null });
+      reload();
+    } catch {
+      setError(t('sales.failed'));
+    }
+  }
+
+  async function submitDelivery(event: FormEvent): Promise<void> {
+    event.preventDefault();
+    if (!selectedOrderId) return;
+
+    try {
+      const saved = await api.put<OrderDeliveryDto>(`${salesBase}/orders/${selectedOrderId}/delivery`, {
+        city: deliveryCity || null,
+        address: deliveryAddress || null,
+        scheduledAt: deliveryScheduledAt ? new Date(deliveryScheduledAt).toISOString() : null,
+        notes: deliveryNotes || null,
+      });
+      setSavedDelivery(saved);
+      reload();
+    } catch {
+      setError(t('sales.failed'));
+    }
+  }
+
+  function orderStatusLabel(status: string): string {
+    switch (status) {
+      case 'Preparation':
+        return t('orders.status.preparation');
+      case 'Logistics':
+        return t('orders.status.logistics');
+      case 'Delivered':
+        return t('orders.status.delivered');
+      case 'Completed':
+        return t('orders.status.completed');
+      case 'Cancelled':
+        return t('orders.status.cancelled');
+      case 'Refunded':
+        return t('orders.status.refunded');
+      default:
+        return t('orders.status.confirmed');
+    }
+  }
+
+  const selectedOrder = orders.find((order) => order.id === selectedOrderId) ?? null;
+  const nextOrderStatuses: Record<string, string[]> = {
+    Confirmed: ['Preparation', 'Cancelled'],
+    Preparation: ['Logistics', 'Cancelled'],
+    Logistics: ['Delivered', 'Cancelled'],
+    Delivered: ['Completed', 'Refunded'],
+    Completed: ['Refunded'],
+  };
 
   async function submitQuotation(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -349,6 +494,77 @@ export function SalesPage() {
             </ul>
           </section>
         </div>
+
+        <section className="sales-admin" aria-label={t('orders.title')}>
+          <h3>{t('orders.title')}</h3>
+          {orders.length === 0 ? <p className="muted-note">{t('orders.empty')}</p> : null}
+          <ul className="saved-list">
+            {orders.map((order) => (
+              <li key={order.id}>
+                <strong>{order.orderNumber} — {order.brandName} {order.modelName} {order.trimName}</strong>
+                <span className="saved-params">
+                  {t('orders.customer')}: {order.customerName} · {order.currency} {formatNumber(order.totalAmount)} · {orderStatusLabel(order.status)}
+                  {order.sagaStep === 'Reserved' ? ` · ${t('orders.sagaReserved')}` : null}
+                </span>
+                <span className="saved-params">{order.quotationReference} · {new Date(order.createdAt).toLocaleString()}</span>
+                <div className="garage-vehicle-actions">
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => {
+                      setSelectedOrderId(order.id);
+                      setSavedDelivery(null);
+                    }}
+                  >
+                    {t('orders.viewTimeline')}
+                  </button>
+                  {canManageOrders
+                    ? (nextOrderStatuses[order.status] ?? []).map((next) => (
+                        <button key={next} type="button" className="button" onClick={() => void transitionOrder(order.id, next)}>
+                          {orderStatusLabel(next)}
+                        </button>
+                      ))
+                    : null}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          {selectedOrder ? (
+            <>
+              <h4>{t('orders.timeline')} — {selectedOrder.orderNumber}</h4>
+              {orderTimeline.length === 0 ? <p className="muted-note">{t('orders.timelineEmpty')}</p> : null}
+              <ul className="saved-list">
+                {orderTimeline.map((item) => (
+                  <li key={item.id}>
+                    <strong>{item.kind}</strong>
+                    <span className="saved-params">
+                      {item.fromStatus && item.toStatus ? `${orderStatusLabel(item.fromStatus)} → ${orderStatusLabel(item.toStatus)} · ` : ''}
+                      {item.actor} · {new Date(item.createdAt).toLocaleString()}
+                    </span>
+                    {item.note ? <span className="saved-params">{item.note}</span> : null}
+                  </li>
+                ))}
+              </ul>
+
+              {canManageOrders ? (
+                <form className="auth-form" onSubmit={(event) => void submitDelivery(event)}>
+                  <h4>{t('orders.delivery')}</h4>
+                  <label><span>{t('orders.deliveryCity')}</span><input value={deliveryCity} maxLength={120} onChange={(event) => setDeliveryCity(event.target.value)} /></label>
+                  <label><span>{t('orders.deliveryAddress')}</span><input value={deliveryAddress} maxLength={500} onChange={(event) => setDeliveryAddress(event.target.value)} /></label>
+                  <label><span>{t('orders.deliveryScheduledAt')}</span><input type="datetime-local" value={deliveryScheduledAt} onChange={(event) => setDeliveryScheduledAt(event.target.value)} /></label>
+                  <label><span>{t('orders.deliveryNotes')}</span><textarea value={deliveryNotes} maxLength={1000} onChange={(event) => setDeliveryNotes(event.target.value)} /></label>
+                  <button type="submit" className="button button-primary">{t('orders.saveDelivery')}</button>
+                  {savedDelivery ? (
+                    <p className="auth-success" role="status">
+                      {t('orders.savedDelivery')} {savedDelivery.city ?? ''} {savedDelivery.scheduledAt ? `· ${new Date(savedDelivery.scheduledAt).toLocaleString()}` : ''}
+                    </p>
+                  ) : null}
+                </form>
+              ) : null}
+            </>
+          ) : null}
+        </section>
 
         {isFinance ? (
           <section className="sales-admin" aria-label={t('sales.finance')}>

@@ -53,8 +53,9 @@ gateهای readiness ‏(60s/600s) عمداً سست‌تر از SLO هستند 
 
 ## SLIهای آینده (تعریف آماده، فعال‌سازی با فاز مربوطه)
 
-- **Payment/Order correctness (no lost/double):** پس از Phase B (Order/Saga) با شمارنده‌های
-  تراکنش و reconciliation؛ تا آن زمان هدف تعریف‌شده ولی بدون سیگنال تولیدی.
+- **Payment/Order correctness (no lost/double):** سفارش از Phase B با saga ساخته و با timeline
+  اندازه‌گیری می‌شود (ایجاد idempotent از تأیید مالی + رزرو hard خودرو + جبران لغو)؛ پرداخت
+  PSP و reconciliation پس از MVP-1 به همین SLI اضافه می‌شوند.
 - **Webhook delivery ≥99%:** پس از MVP-1 ‏(PSP) با متریک delivery/retry/DLQ.
 - **Restore RTO/RPO:** drill فصلی طبق `runbooks/database-restore.md` (اولین drill اجراشده:
   2026-12-12، قلم ۱۴ G1 — restore در scratch + ‏verify ‏strict). اهداف عددی RTO/RPO در G4.

@@ -72,3 +72,30 @@ public sealed class ReservationConfiguration : IEntityTypeConfiguration<Reservat
         builder.HasIndex(x => x.ExpiresAt).HasDatabaseName("ix_reservations_expires_at");
     }
 }
+
+public sealed class VehicleReservationConfiguration : IEntityTypeConfiguration<VehicleReservation>
+{
+    public void Configure(EntityTypeBuilder<VehicleReservation> builder)
+    {
+        builder.ToTable("vehicle_reservations", "inventory");
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.VehicleId).HasColumnName("vehicle_id").HasMaxLength(VehicleReservation.MaxVehicleIdLength).IsRequired();
+        builder.Property(x => x.OrderId).HasColumnName("order_id").IsRequired();
+        builder.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.IdempotencyKey).HasColumnName("idempotency_key").HasMaxLength(VehicleReservation.MaxIdempotencyKeyLength).IsRequired();
+        builder.Property(x => x.ExpiresAt).HasColumnName("expires_at").HasColumnType("timestamptz").IsRequired();
+        builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
+        builder.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz").IsRequired();
+
+        // Replay safety: one reservation per saga attempt key.
+        builder.HasIndex(x => x.IdempotencyKey).IsUnique().HasDatabaseName("ux_vehicle_reservations_idempotency_key");
+        // No double-booking: at most one active reservation per vehicle (ADR-015).
+        builder.HasIndex(x => x.VehicleId)
+            .IsUnique()
+            .HasDatabaseName("ux_vehicle_reservations_active_per_vehicle")
+            .HasFilter("status = 'Active'");
+        builder.HasIndex(x => x.OrderId).HasDatabaseName("ix_vehicle_reservations_order_id");
+        builder.HasIndex(x => x.ExpiresAt).HasDatabaseName("ix_vehicle_reservations_expires_at");
+    }
+}
