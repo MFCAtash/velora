@@ -3,7 +3,34 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۰۵ (پس از Durable Messaging + Observability + CI hardening).
+آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (PostgreSQL قابل‌حمل روی پورت 55432 + اجرای کامل suite انتگرایی ۴۵/۴۵ سبز + ۳ اصلاح root-cause).
+
+> **به‌روزرسانی ۲۰۲۶-۱۲-۱۲ — رفع مسدودیت دیتابیس تست (گام ۱):**
+> - **ریشه مشکل:** سرویس ویندوزی `postgresql-x64-18` پورت `5432` را روی `0.0.0.0` اشغال کرده بود؛
+>   کلاستر قابل‌حمل پروژه با خطای `could not bind IPv4 address "127.0.0.1": Permission denied` بالا نمی‌آمد
+>   (بدون دسترسی Administrator قابل‌توقف نبود).
+> - **راه‌حل اعمال‌شده (طبق runbook):** `port = 5432` → `port = 55432` در `F:\pg\data\postgresql.conf`،
+>   سپس `tools/db/pg.ps1 start`. ریشه‌یابی با `F:\pg\server.log`.
+> - **تأییدشده در این محیط:** اتصال `velora@127.0.0.1:55432` موفق است؛ PostgreSQL **17.12**؛
+>   `server_encoding=UTF8`؛ نصب بودن `pg_trgm`، `unaccent`، `citext`، `pgcrypto`، `pg_stat_statements`
+>   با `SELECT extname FROM pg_extension` تأیید شد.
+> - **یافته‌ی صادقانه (هنوز باز):** `datcollate=C` و `datctype=C` است، نه `C.UTF-8`. یعنی بند ۶
+>   («locale غیر-C») هنوز کامل نشده و نیازمند `initdb` مجدد با locale درست است.
+> - **نتیجهٔ اجرای کامل suite انتگرایی (۲۰۲۶-۱۲-۱۲):**
+>   `VELORA_TEST_DB=Host=127.0.0.1;Port=55432;Database=velora_test;Username=velora;Password=velora_dev`;
+>   `ASPNETCORE_ENVIRONMENT=Development`; `dotnet test -c Release --no-build`.
+>   **۴۵ / ۴۵ PASSED؛ ۰ Failed؛ ~۵٫۶ دقیقه.** ۴۵ `[DatabaseFact]` در ۱۲ کلاس؛
+>   هر تست: reset per-class DB + ۴ migration + seed + شروع host + `[DatabaseReset]`.
+>   `Phase6Mvp0SalesTests` **۲/۲**؛ `DurableMessagingTests` **۳/۳**؛ `RateLimitingTests` **۱/۱**؛
+>   `AuthorizationApiTests` **۱۴/۱۴**؛ `AuthWebTests` **۲/۲**؛ `BrandsApiTests` **۵/۵**؛ `SecurityApiTests` **۴/۴**؛
+>   `VerifyCountsApiTests` **۳/۳**؛ `Phase4*` **۹/۹**؛ `ListingPriceConcurrencyTests` **۲/۲**.
+>   **۳ اصلاح root-cause (این session؛ uncommitted working tree؛ هر سه پس از شکست اولیهٔ ۴۵/۴۵ لازم‌وکافی):**
+>   ۱. `Velora.Identity.Api` — connection string **lazy** در ساخت `IdentityDbContext` (مثل Catalog/Commerce/Inventory)؛
+>      eager read هنگام ثبت قبلاً مقدار خام `appsettings` (`velora@5432`) می‌گرفت → `28P01`؛
+>   ۲. `OutboxRelayHostedService` — gate runtime `Outbox:Enabled=false` در `ExecuteAsync`؛ read زمان registration زودتر
+>      از merge override بود (relay همیشه ON؛ race تست‌ها)؛ missing = ON؛ `Outbox relay disabled by configuration` در log تأیید شد؛
+>   ۳. `Program.cs` — rate limiter: حذف policy شل test-only که *هرگز* enforced نمی‌شد؛ همیشه strict production policies؛
+>      `RateLimiting:DisabledForTests` فقط در gate `UseRateLimiter` post-`Build` تصمیم‌ساز است.
 
 | # | آیتم G1 (§۳۴.۲) | وضعیت | شاهد / یادداشت |
 |---|---|---|---|
@@ -11,8 +38,8 @@
 | 2 | CPM + WaE + analyzers + `dotnet format` | ✅ | `Directory.Packages.props`, `Directory.Build.props` |
 | 3 | Unit tests | ✅ | 73 passed |
 | 4 | Architecture tests | ✅ | 5 passed (لایه‌ها + مالکیت) |
-| 5 | Integration tests (PG) | ◑ | 8 test نوشته شد (شامل outbox/inbox)؛ اجرا نیازمند PG |
-| 6 | PostgreSQL provisioning: locale غیر-C + extensions + schemas | ◑ | `docker/initdb/00-...sql` + CI؛ **اجرا نشده** |
+| 5 | Integration tests (PG) | ✅ | **۴۵ / ۴۵ passed**؛ ۰ failed؛ ~۵٫۶m؛ ۴۵ `[DatabaseFact]` در ۱۲ کلاس؛ per-class DB + reset + ۴ migration + seed؛ PG **17.12** @ `127.0.0.1:55432`؛ نیازمند ۳ اصلاح root-cause (Identity lazy conn، Outbox `Enabled` runtime gate، RateLimiting strict registration) — **uncommitted working tree**؛ پس از ادغام، CI باید تکرار کند |
+| 6 | PostgreSQL provisioning: locale غیر-C + extensions + schemas | ◑ | کلاستر قابل‌حمل PG **17.12** روی `127.0.0.1:55432` بالا آمد؛ ۵ extension نصب/تأیید شد؛ **اما `datcollate=C` است (غیر از `C.UTF-8`)** — برای بستن کامل بند ۶ باید `initdb` با locale غیر-C انجام شود |
 | 7 | Durable outbox: SKIP LOCKED + lease + backoff + dead-letter | ◑ | `EfOutboxRelaySource`, `OutboxProcessor`; unit ✅ |
 | 8 | Durable inbox + dedupe | ◑ | `EfInboxStore`, `InboxConsumer`; unit ✅ |
 | 9 | Outbox relay hosted service | ◑ | `OutboxRelayHostedService` (drain + backoff) |

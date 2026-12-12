@@ -34,36 +34,25 @@ builder.Services.AddSerilog((_, logger) => logger
 
 builder.Services.AddProblemDetails();
 builder.Services.AddAntiforgery();
-if (builder.Configuration.GetValue<bool>("RateLimiting:DisabledForTests") && builder.Environment.IsDevelopment())
+// Policies are always registered with production limits. Whether rate limiting is
+// enforced — and which configuration wins — is decided after all sources (including
+// integration-test overrides merged at builder.Build()) are in place:
+// see the UseRateLimiter gate below. (Any test-only relaxation would never apply:
+// when `RateLimiting:DisabledForTests` is true the middleware is not added at all.)
+builder.Services.AddRateLimiter(o =>
 {
-    // Explicitly injected by integration tests; production keeps the strict policy below.
-    // `RateLimitingTests` uses a separate server with test hook disabled to verify `429`.
-    builder.Services.AddRateLimiter(o =>
-    {
-        o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-        foreach (var policy in new[] { "api", "login", "password", "mfa", "payment" })
-        {
-            o.AddFixedWindowLimiter(policy, w => { w.PermitLimit = 10_000; w.Window = TimeSpan.FromMinutes(5); w.QueueLimit = 0; });
-        }
-    });
-}
-else
-{
-    builder.Services.AddRateLimiter(o =>
-    {
-        o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-        o.AddFixedWindowLimiter("api", w => { w.PermitLimit = 200; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-        // P4: per-route rate limits for sensitive flows.
-        o.AddFixedWindowLimiter("login", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-        o.AddFixedWindowLimiter("password", w => { w.PermitLimit = 5; w.Window = TimeSpan.FromMinutes(5); w.QueueLimit = 0; });
-        o.AddFixedWindowLimiter("mfa", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-        o.AddFixedWindowLimiter("payment", w => { w.PermitLimit = 20; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-        o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-            RateLimitPartition.GetFixedWindowLimiter(
-                ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromMinutes(1) }));
-    });
-}
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    o.AddFixedWindowLimiter("api", w => { w.PermitLimit = 200; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+    // P4: per-route rate limits for sensitive flows.
+    o.AddFixedWindowLimiter("login", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+    o.AddFixedWindowLimiter("password", w => { w.PermitLimit = 5; w.Window = TimeSpan.FromMinutes(5); w.QueueLimit = 0; });
+    o.AddFixedWindowLimiter("mfa", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+    o.AddFixedWindowLimiter("payment", w => { w.PermitLimit = 20; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromMinutes(1) }));
+});
 builder.Services.AddOpenApi();
 builder.Services.AddBuildingBlocksInfrastructure();
 builder.Services.AddCatalogModule(builder.Configuration);

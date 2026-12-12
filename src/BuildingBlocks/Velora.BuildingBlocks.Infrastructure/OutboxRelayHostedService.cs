@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -18,13 +19,24 @@ namespace Velora.BuildingBlocks.Infrastructure;
 public sealed class OutboxRelayHostedService(
     IServiceScopeFactory scopeFactory,
     ILogger<OutboxRelayHostedService> logger,
-    OutboxProcessorOptions options) : BackgroundService
+    OutboxProcessorOptions options,
+    IConfiguration configuration) : BackgroundService
 {
     private const int MaxBatchesPerPass = 10;
     private static readonly TimeSpan MaxErrorBackoff = TimeSpan.FromMinutes(1);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        // The relay is opt-out (`Outbox:Enabled=false`); missing means enabled.
+        // The registration-time check in DurableMessagingExtensions only sees configuration
+        // available when services are registered; hosts that merge configuration later
+        // (e.g. integration-test overrides) are honoured by re-reading here, at host start.
+        if (configuration["Outbox:Enabled"] is { } raw && bool.TryParse(raw, out var enabled) && !enabled)
+        {
+            logger.LogInformation("Outbox relay disabled by configuration; not polling.");
+            return;
+        }
+
         using var timer = new PeriodicTimer(options.PollInterval);
         var errorBackoff = TimeSpan.Zero;
 

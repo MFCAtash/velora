@@ -147,6 +147,8 @@ This destroys all local data. Never run it against a shared environment.
 | --- | --- |
 | `pg_ctl: no database directory specified` | `F:\pg\data\PG_VERSION` missing; rerun the setup script |
 | port 5432 already in use | `Get-NetTCPConnection -LocalPort 5432`; rerun with `-Port 55432` |
+| `could not bind IPv4 address "127.0.0.1": Permission denied` on start | Another server (e.g. the Windows `postgresql-*` service) already owns `0.0.0.0:5432`, and the portable cluster cannot be rebound without Administrator rights. Switch the **existing** cluster instead of reinstalling: set `port = 55432` (and keep `listen_addresses = '127.0.0.1'`) at the end of `F:\pg\data\postgresql.conf`, then `tools\db\pg.ps1 start`. Verify with `psql -h 127.0.0.1 -p 55432 -U velora -d velora_test -c 'select 1'`, and point `VELORA_TEST_DB` at port `55432`. Log: `F:\pg\server.log`. |
+| `datcollate` is `C` | The cluster was initialized with the C locale. CI/production require a non-C locale (`C.UTF-8`) for correct `unaccent`/`pg_trgm` behaviour — see the roadmap §`[31–60]`. Re-run `initdb` with the target locale (dev-only; destroys local data). |
 | `psql: command not found` | prepend `F:\pg\pgsql\bin` to `PATH` (section 3) |
 | checksum warning | archive download was interrupted; rerun with `-Force` |
 | connection refused | `tools\db\pg.ps1 status` then `start` |

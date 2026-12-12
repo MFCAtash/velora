@@ -41,8 +41,16 @@ public static class DependencyInjection
 
         if (!string.IsNullOrWhiteSpace(connection))
         {
+            // Resolved when the context is created — the same lazy pattern as Catalog,
+            // Commerce and Inventory — so configuration sources merged after registration
+            // (e.g. integration-test overrides in VeloraApiFactory) win over appsettings.
             services.AddDbContext<IdentityDbContext>((_, options) =>
-                options.UseNpgsql(connection, npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", "identity")));
+                options.UseNpgsql(
+                    connectionString
+                        ?? configuration?.GetConnectionString("Identity")
+                        ?? configuration?.GetConnectionString("Catalog")
+                        ?? throw new InvalidOperationException("ConnectionStrings:Identity is not configured."),
+                    npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", "identity")));
 
             services.AddScoped<ISessionStore, EfSessionStore>();
             services.AddScoped<IOneTimeTokenStore, EfOneTimeTokenStore>();
