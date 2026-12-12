@@ -66,8 +66,9 @@ the API, integration tests, or the smoke check.
 ## 3. Point VELORA at it
 
 ```powershell
-$env:VELORA_DB_URL   = 'Host=127.0.0.1;Port=5432;Database=velora;Username=velora;Password=velora_dev'
-$env:VELORA_TEST_DB  = 'Host=127.0.0.1;Port=5432;Database=velora_test;Username=velora;Password=velora_dev'
+# If another service owns 5432, the portable cluster listens on 55432 (see Troubleshooting).
+$env:VELORA_DB_URL   = 'Host=127.0.0.1;Port=55432;Database=velora;Username=velora;Password=velora_dev'
+$env:VELORA_TEST_DB  = 'Host=127.0.0.1;Port=55432;Database=velora_test;Username=velora;Password=velora_dev'
 $env:PATH            = 'F:\pg\pgsql\bin;' + $env:PATH
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 ```
@@ -109,7 +110,7 @@ by hand.
 ## 5. Integration tests
 
 ```powershell
-$env:VELORA_TEST_DB = 'Host=127.0.0.1;Port=5432;Database=velora_test;Username=velora;Password=velora_dev'
+$env:VELORA_TEST_DB = 'Host=127.0.0.1;Port=55432;Database=velora_test;Username=velora;Password=velora_dev'
 dotnet test tests\Velora.IntegrationTests
 ```
 
