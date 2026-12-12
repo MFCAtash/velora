@@ -25,11 +25,22 @@ const listings = seed.map((doc) => {
   const reference = vehicle.market?.base_price ?? null;
   const previousPrice = previous?.price ?? {};
 
+  // `draft` was the legacy default. New and migrated listings are published as public
+  // reference offerings; the price they carry is still unverified and unsellable, and
+  // the sale-activation gates are the only path back to `active`. Any other explicit
+  // status (active, paused, archived) is preserved.
+  const previousStatus = previous?.status;
+  const status = isConcept
+    ? 'draft'
+    : !previousStatus || previousStatus === 'draft'
+      ? 'reference'
+      : previousStatus;
+
   return {
     listing_id: `lst_${vehicle.vehicle_id}`,
     vehicle_id: vehicle.vehicle_id,
     listing_type: isConcept ? 'concept' : 'sale',
-    status: previous?.status ?? 'draft',
+    status,
     markets: previous?.markets ?? ['US', 'EU'],
     source_market: vehicle.market?.country ?? null,
     currency: 'USD',
@@ -78,6 +89,8 @@ syncListings(manifest, listings);
 
 await writeJson(paths.listingsFile, listings);
 const stats = mediaStats(manifest);
+const referenceCount = listings.filter((listing) => listing.status === 'reference').length;
 console.log(
-  `listings: ${listings.length} draft listings (${listings.filter((listing) => listing.concept).length} concept); mapped images=${stats.mapped}`
+  `listings: ${listings.length} listings (${referenceCount} reference, ` +
+    `${listings.filter((listing) => listing.concept).length} concept); mapped images=${stats.mapped}`
 );

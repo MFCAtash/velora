@@ -29,8 +29,8 @@ public sealed class VerifyCountsApiTests : IAsyncDisposable
 
         Assert.Equal(29, listings);
         Assert.Equal(105, listingImages);
-        // reference prices seeded; no invented verified price
-        Assert.True(listingPrices >= 0);
+        // One unverified reference price per listing; no invented verified price.
+        Assert.Equal(29, listingPrices);
 
         // Identity schema exists.
         var identityTables = await db.Database.SqlQuery<int>(

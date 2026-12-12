@@ -1,3 +1,4 @@
+using Velora.BuildingBlocks.Domain;
 using Velora.Commerce.Domain.Listings;
 using Velora.UnitTests.Fakes;
 
@@ -102,6 +103,88 @@ public sealed class ListingTests
         Assert.Equal("listing.not_ready", result.Error.Code);
         Assert.Equal(ListingStatus.Draft, listing.Status);
     }
+
+    [Fact]
+    public void Reference_price_may_omit_the_date_and_is_never_verified()
+    {
+        var clock = new FakeClock();
+        var listing = Listing.Create("bmw-m5-g90-2026", ListingType.Sale, "USD", ["US"], clock).Value;
+
+        // No verifier and no date: a reference price. It must be stored but never Verified.
+        var result = listing.SetPrice(ReferencePrice(), clock);
+
+        Assert.True(result.IsSuccess);
+        Assert.NotNull(listing.Price);
+        Assert.Equal(123_300m, listing.Price!.BasePrice);
+        Assert.False(listing.Price.Verified);
+        Assert.Null(listing.Price.VerifiedAt);
+    }
+
+    [Fact]
+    public void Verified_price_without_a_date_is_rejected()
+    {
+        var clock = new FakeClock();
+        var listing = Listing.Create("bmw-m5-g90-2026", ListingType.Sale, "USD", ["US"], clock).Value;
+
+        // A verifier claims a verified price, so the observation date becomes mandatory.
+        var priceWithoutDate = VerifiedPrice() with { UpdatedAt = null };
+
+        Assert.Throws<DomainException>(() => listing.SetPrice(priceWithoutDate, clock));
+    }
+
+    [Fact]
+    public void PublishAsReference_makes_a_reference_listing_public_but_not_active()
+    {
+        var clock = new FakeClock();
+        var listing = Listing.Create("bmw-m5-g90-2026", ListingType.Sale, "USD", ["US"], clock).Value;
+        listing.SetPrice(ReferencePrice(), clock);
+
+        var result = listing.PublishAsReference(clock);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(ListingStatus.Reference, listing.Status);
+        // Reference publication never satisfies the sale gates.
+        Assert.False(listing.CheckActivation(databaseApplied: true).CanActivate);
+        Assert.False(listing.Price!.Sellable);
+    }
+
+    [Fact]
+    public void PublishAsReference_requires_a_price()
+    {
+        var clock = new FakeClock();
+        var listing = Listing.Create("bmw-m5-g90-2026", ListingType.Sale, "USD", ["US"], clock).Value;
+
+        var result = listing.PublishAsReference(clock);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("listing.price_required", result.Error.Code);
+        Assert.Equal(ListingStatus.Draft, listing.Status);
+    }
+
+    [Fact]
+    public void PublishAsReference_refuses_a_concept_listing()
+    {
+        var clock = new FakeClock();
+        var listing = Listing.Create("jaguar-type-00-concept-2026", ListingType.Concept, "USD", ["US"], clock).Value;
+
+        var result = listing.PublishAsReference(clock);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("listing.concept_not_reference", result.Error.Code);
+        Assert.Equal(ListingStatus.Draft, listing.Status);
+    }
+
+    private static ListingPriceInput ReferencePrice() => new(
+        BasePrice: 123_300m,
+        MarketPrice: null,
+        EstimatedLandedPrice: null,
+        FinalPriceUsd: null,
+        Currency: "USD",
+        Source: "unit-test reference document; not verified",
+        UpdatedAt: null,
+        IsEstimated: false,
+        Sellable: false,
+        VerifiedBy: null);
 
     private static ListingPriceInput VerifiedPrice(string? verifiedBy = "price-reviewer") => new(
         BasePrice: 123_300m,

@@ -247,6 +247,45 @@ public sealed class Listing : AggregateRoot<Guid>
         return Result.Success();
     }
 
+    /// <summary>
+    /// Publishes a listing as a public, reference-only offering. Unlike
+    /// <see cref="Activate"/> this makes no claim of a verified sale: it only requires a
+    /// non-concept listing in the settlement currency that carries a price. The price
+    /// stays unverified (the storefront must label it as a reference) and the listing is
+    /// never sellable, so the sale-activation gates remain the only path to
+    /// <see cref="ListingStatus.Active"/>.
+    /// </summary>
+    public Result PublishAsReference(IClock clock)
+    {
+        if (Concept)
+        {
+            return Result.Failure(
+                Error.Validation("listing.concept_not_reference", "A concept listing is not published for reference."));
+        }
+
+        if (!string.Equals(Currency, SettlementCurrency, StringComparison.OrdinalIgnoreCase))
+        {
+            return Result.Failure(
+                Error.Validation("listing.currency_invalid", $"The settlement currency must be {SettlementCurrency}."));
+        }
+
+        if (Price is null || Price.BasePrice is null)
+        {
+            return Result.Failure(
+                Error.Validation("listing.price_required", "A reference listing requires a base price."));
+        }
+
+        if (Status is ListingStatus.Active or ListingStatus.Reference)
+        {
+            return Result.Success();
+        }
+
+        Status = ListingStatus.Reference;
+        Touch(clock);
+        RaiseDomainEvent(new ListingPublishedAsReference(Id, VehicleId, clock.UtcNow));
+        return Result.Success();
+    }
+
     public Result Pause(IClock clock)
     {
         if (Status != ListingStatus.Active)

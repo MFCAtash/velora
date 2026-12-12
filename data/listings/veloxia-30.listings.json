@@ -3,7 +3,7 @@
     "listing_id": "lst_bmw-m5-g90-2026",
     "vehicle_id": "bmw-m5-g90-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -133,7 +133,7 @@
     "listing_id": "lst_bmw-m4-competition-2026",
     "vehicle_id": "bmw-m4-competition-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -253,7 +253,7 @@
     "listing_id": "lst_bmw-m3-competition-2026",
     "vehicle_id": "bmw-m3-competition-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -325,7 +325,7 @@
     "listing_id": "lst_bmw-x5-m-competition-2026",
     "vehicle_id": "bmw-x5-m-competition-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -395,7 +395,7 @@
     "listing_id": "lst_bmw-xm-label-2026",
     "vehicle_id": "bmw-xm-label-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -485,7 +485,7 @@
     "listing_id": "lst_bmw-x7-2026",
     "vehicle_id": "bmw-x7-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -595,7 +595,7 @@
     "listing_id": "lst_mercedes-amg-g-63-2026",
     "vehicle_id": "mercedes-amg-g-63-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -675,7 +675,7 @@
     "listing_id": "lst_mercedes-amg-gt-63-coupe-2026",
     "vehicle_id": "mercedes-amg-gt-63-coupe-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -735,7 +735,7 @@
     "listing_id": "lst_mercedes-s-class-2026",
     "vehicle_id": "mercedes-s-class-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -845,7 +845,7 @@
     "listing_id": "lst_mercedes-maybach-gls-600-2026",
     "vehicle_id": "mercedes-maybach-gls-600-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -907,7 +907,7 @@
     "listing_id": "lst_rolls-royce-cullinan-2026",
     "vehicle_id": "rolls-royce-cullinan-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1017,7 +1017,7 @@
     "listing_id": "lst_rolls-royce-spectre-2026",
     "vehicle_id": "rolls-royce-spectre-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1097,7 +1097,7 @@
     "listing_id": "lst_rolls-royce-ghost-series-ii-2026",
     "vehicle_id": "rolls-royce-ghost-series-ii-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1167,7 +1167,7 @@
     "listing_id": "lst_tesla-model-s-plaid-2026",
     "vehicle_id": "tesla-model-s-plaid-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1229,7 +1229,7 @@
     "listing_id": "lst_tesla-model-3-performance-2026",
     "vehicle_id": "tesla-model-3-performance-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1309,7 +1309,7 @@
     "listing_id": "lst_tesla-model-y-juniper-2026",
     "vehicle_id": "tesla-model-y-juniper-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1399,7 +1399,7 @@
     "listing_id": "lst_porsche-911-gt3-rs-2026",
     "vehicle_id": "porsche-911-gt3-rs-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1509,7 +1509,7 @@
     "listing_id": "lst_porsche-911-turbo-s-2026",
     "vehicle_id": "porsche-911-turbo-s-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1579,7 +1579,7 @@
     "listing_id": "lst_porsche-cayenne-turbo-gt-2026",
     "vehicle_id": "porsche-cayenne-turbo-gt-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1669,7 +1669,7 @@
     "listing_id": "lst_maserati-mc20-cielo-2026",
     "vehicle_id": "maserati-mc20-cielo-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1749,7 +1749,7 @@
     "listing_id": "lst_maserati-granturismo-trofeo-2026",
     "vehicle_id": "maserati-granturismo-trofeo-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1849,7 +1849,7 @@
     "listing_id": "lst_jaguar-f-pace-svr-2026",
     "vehicle_id": "jaguar-f-pace-svr-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -1939,7 +1939,7 @@
     "listing_id": "lst_hyundai-ioniq-5-n-2026",
     "vehicle_id": "hyundai-ioniq-5-n-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -2019,7 +2019,7 @@
     "listing_id": "lst_hyundai-palisade-2026",
     "vehicle_id": "hyundai-palisade-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -2139,7 +2139,7 @@
     "listing_id": "lst_byd-yangwang-u8-2026",
     "vehicle_id": "byd-yangwang-u8-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -2199,7 +2199,7 @@
     "listing_id": "lst_denza-n9-2026",
     "vehicle_id": "denza-n9-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -2261,7 +2261,7 @@
     "listing_id": "lst_xiaomi-su7-ultra-2026",
     "vehicle_id": "xiaomi-su7-ultra-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -2361,7 +2361,7 @@
     "listing_id": "lst_zeekr-001-fr-2026",
     "vehicle_id": "zeekr-001-fr-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"
@@ -2451,7 +2451,7 @@
     "listing_id": "lst_nio-et9-2026",
     "vehicle_id": "nio-et9-2026",
     "listing_type": "sale",
-    "status": "draft",
+    "status": "reference",
     "markets": [
       "US",
       "EU"

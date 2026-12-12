@@ -27,3 +27,12 @@ public sealed record ListingActivated(
     Guid ListingId,
     string VehicleId,
     DateTimeOffset OccurredAt) : DomainEvent(OccurredAt);
+
+/// <summary>
+/// A listing was published as a public, reference-only offering. It is visible to
+/// anonymous callers but is not sellable and carries no verified sale price.
+/// </summary>
+public sealed record ListingPublishedAsReference(
+    Guid ListingId,
+    string VehicleId,
+    DateTimeOffset OccurredAt) : DomainEvent(OccurredAt);

@@ -7,7 +7,8 @@ public sealed record ListListingsQuery(
     int Page = 1,
     int PageSize = 20,
     string? Status = null,
-    string? VehicleId = null) : IQuery<PagedResult<ListingDto>>;
+    string? VehicleId = null,
+    bool PublicOnly = false) : IQuery<PagedResult<ListingDto>>;
 
 public sealed class ListListingsHandler(
     IListingRepository repository,
@@ -40,6 +41,7 @@ public sealed class ListListingsHandler(
             pageSize,
             status,
             query.VehicleId,
+            query.PublicOnly,
             cancellationToken);
 
         var listings = items.Select(listing => ListingDto.FromDomain(listing, databaseApplyPolicy.IsApplied)).ToList();

@@ -82,6 +82,11 @@ export default defineConfig({
   plugins: [react(), mediaPlugin()],
   server: {
     port: 5173,
+    watch: {
+      // Build outputs are written while the dev server may be running; watching them
+      // can crash the watcher with EBUSY on Windows.
+      ignored: ['**/dist/**', '**/dist-server/**']
+    },
     proxy: {
       // Used only when MSW is disabled (VITE_ENABLE_MOCKS=false).
       '/api': {

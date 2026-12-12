@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { VehicleCard as Vehicle } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
+import { useReferencePrice } from '../reference/useReferencePrice';
 import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 
 const availabilityKeys: Record<string, MessageKey> = {
@@ -22,15 +23,18 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
   const trimName = vehicle.trimName?.trim();
   const showTrim = Boolean(trimName) && trimName?.toLowerCase() !== vehicle.modelName.toLowerCase();
   const availabilityKey = availabilityKeys[vehicle.availability];
+  const reference = useReferencePrice(vehicle.id);
 
   const favoriteActive = discovery.favoriteIds.includes(vehicle.id);
   const compareActive = discovery.compareIds.includes(vehicle.id);
   const compareFull = discovery.compareIds.length >= MAX_COMPARE && !compareActive;
 
-  const price =
-    vehicle.price.amount == null
-      ? t('vehicle.priceOnRequest')
-      : `${formatNumber(vehicle.price.amount)} ${vehicle.price.currency}`;
+  const amount = reference?.amount ?? vehicle.price.amount;
+  const currency = reference?.currency ?? vehicle.price.currency;
+  // An unverified price that came from the public reference listing, not a cleared sale.
+  const isReference = reference != null && amount != null && !reference.verified;
+
+  const price = amount == null ? t('vehicle.priceOnRequest') : `${formatNumber(amount)} ${currency}`;
 
   return (
     <article className="vehicle-card">
@@ -131,7 +135,10 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
 
         <div className="vehicle-footer">
           <p className="vehicle-price">
-            <small>{t('vehicle.priceLabel')}</small>
+            <small title={isReference ? t('vehicle.priceReferenceNote') : undefined}>
+              {t('vehicle.priceLabel')}
+              {isReference ? <span className="price-badge is-reference">{t('vehicle.priceUnverified')}</span> : null}
+            </small>
             <strong>{price}</strong>
           </p>
           <Link className="button vehicle-cta" to={`/vehicles/${vehicle.seo.slug}`}>

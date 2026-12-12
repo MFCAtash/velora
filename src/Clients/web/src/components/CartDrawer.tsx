@@ -3,11 +3,24 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../cart/useCart';
 import { useCartVehicles } from '../cart/useCartVehicles';
 import { useI18n } from '../i18n/useI18n';
+import { useReferencePrices } from '../reference/useReferencePrice';
 
 export function CartDrawer() {
   const { t, formatNumber } = useI18n();
   const { items, drawerOpen, closeDrawer, remove, pendingId, error, refresh, loading } = useCart();
   const { vehicles } = useCartVehicles(items.map((line) => line.vehicleId));
+  const { prices } = useReferencePrices();
+
+  // Cart lines carry only ids; the amount comes from the public reference listing,
+  // falling back to the catalog card when it happens to carry a price.
+  const priceOf = (vehicleId: string): { amount: number | null; currency: string } => {
+    const reference = prices[vehicleId];
+    const fallback = vehicles[vehicleId]?.price.amount;
+    return {
+      amount: reference?.amount ?? (typeof fallback === 'number' ? fallback : null),
+      currency: reference?.currency ?? vehicles[vehicleId]?.price.currency ?? 'USD',
+    };
+  };
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -27,12 +40,9 @@ export function CartDrawer() {
 
   if (!drawerOpen) return null;
 
-  const subtotal = items.reduce((total, line) => {
-    const amount = vehicles[line.vehicleId]?.price.amount;
-    return total + (typeof amount === 'number' ? amount : 0);
-  }, 0);
-  const pricedCount = items.filter((line) => typeof vehicles[line.vehicleId]?.price.amount === 'number').length;
-  const currency = items.map((line) => vehicles[line.vehicleId]?.price.currency).find(Boolean) ?? 'USD';
+  const subtotal = items.reduce((total, line) => total + (priceOf(line.vehicleId).amount ?? 0), 0);
+  const pricedCount = items.filter((line) => priceOf(line.vehicleId).amount != null).length;
+  const currency = items.map((line) => priceOf(line.vehicleId).currency).find(Boolean) ?? 'USD';
 
   return (
     <div className="cart-drawer-root">
@@ -76,9 +86,9 @@ export function CartDrawer() {
                         {vehicle?.modelName ?? line.vehicleId}
                       </Link>
                       <p className="cart-line-price">
-                        {vehicle?.price.amount == null
+                        {priceOf(line.vehicleId).amount == null
                           ? t('vehicle.priceOnRequest')
-                          : `${formatNumber(vehicle.price.amount)} ${vehicle.price.currency}`}
+                          : `${formatNumber(priceOf(line.vehicleId).amount ?? 0)} ${priceOf(line.vehicleId).currency}`}
                       </p>
                     </div>
                     <button

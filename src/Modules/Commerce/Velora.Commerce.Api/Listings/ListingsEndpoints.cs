@@ -45,19 +45,21 @@ public static class ListingsEndpoints
                     parsedStatus = value;
                 }
 
-                // Anonymous/customer callers only see active listings. Drafts, paused and archived
-                // rows require the staff `Listing:read` permission (no existence leak).
-                if (!canReadAll && parsedStatus is not null && parsedStatus != ListingStatus.Active)
+                // Anonymous/customer callers see active and reference listings only. Drafts,
+                // paused and archived rows require the staff `Listing:read` permission, and
+                // cannot be requested by status either (no existence leak).
+                var publiclyVisible = parsedStatus is null
+                    || parsedStatus is ListingStatus.Active or ListingStatus.Reference;
+                if (!canReadAll && !publiclyVisible)
                 {
                     return TypedResults.Problem(
                         title: "listing.forbidden",
-                        detail: "Only active listings are publicly visible.",
+                        detail: "Only active and reference listings are publicly visible.",
                         statusCode: StatusCodes.Status403Forbidden);
                 }
 
-                var effectiveStatus = canReadAll ? status : nameof(ListingStatus.Active);
                 var result = await handler.HandleAsync(
-                    new ListListingsQuery(page, pageSize, effectiveStatus, vehicleId),
+                    new ListListingsQuery(page, pageSize, status, vehicleId, PublicOnly: !canReadAll),
                     cancellationToken);
                 return TypedResults.Ok(result);
             })
@@ -197,6 +199,7 @@ public static class ListingsEndpoints
 
     private static bool IsPubliclyReadable(ListingDto listing, IResourceAuthorization authorization) =>
         string.Equals(listing.Status, nameof(ListingStatus.Active), StringComparison.OrdinalIgnoreCase)
+        || string.Equals(listing.Status, nameof(ListingStatus.Reference), StringComparison.OrdinalIgnoreCase)
         || authorization.CanAccess("Listing", "read");
 
     private static ProblemHttpResult NotFoundListing() =>

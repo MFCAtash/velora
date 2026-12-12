@@ -9,9 +9,11 @@ namespace Velora.Commerce.Infrastructure;
 /// <summary>
 /// Imports the file-only VELOXIA listings into the Commerce schema.
 ///
-/// The import is deliberately conservative: every listing is created as Draft,
-/// no legal approval is granted and no price is invented. Images keep
-/// <c>verified: false</c> because the generator cannot inspect pixels.
+/// The import is deliberately conservative: a listing is only published as a
+/// public <see cref="ListingStatus.Reference"/> offering when the source row asks
+/// for it, and even then it keeps an unverified, reference-only price and is never
+/// sellable. Legal approval is never granted and no price is verified or invented.
+/// Images keep <c>verified: false</c> because the generator cannot inspect pixels.
 /// </summary>
 public static class CommerceSeeder
 {
@@ -132,6 +134,15 @@ public static class CommerceSeeder
                 listing.SetNotes(notes.GetString(), clock);
             }
 
+            // Only an explicit source request publishes the listing, and only as a
+            // reference offering: the price stays unverified and the listing stays
+            // unsellable. A failed publish (for example a missing price) is left as a
+            // draft and reported by readiness.
+            if (IsReferenceStatus(ReadString(item, "status")))
+            {
+                listing.PublishAsReference(clock);
+            }
+
             dbContext.Listings.Add(listing);
         }
 
@@ -160,6 +171,9 @@ public static class CommerceSeeder
 
         return null;
     }
+
+    private static bool IsReferenceStatus(string? status) =>
+        string.Equals(status, nameof(ListingStatus.Reference), StringComparison.OrdinalIgnoreCase);
 
     private static string? ReadString(JsonElement element, string property) =>
         element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String

@@ -13,6 +13,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { mocksEnabled } from './config/env';
 import { addRecentSearch, trackEngagement } from './discovery/discoveryStore';
 import { useI18n } from './i18n/useI18n';
+import { ReferencePriceProvider } from './reference/ReferencePriceProvider';
 import { ThemeProvider } from './theme/ThemeProvider';
 
 function Home() {
@@ -265,29 +266,31 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <CartProvider>
-          <Suspense fallback={<div className="state-box" role="status"><p>Loading…</p></div>}>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
-              <Route path="/listings/:reference" element={<ListingDetailPage />} />
-              <Route path="/catalog" element={<CatalogPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="/cart" element={<CartPage />} />
-              <Route path="/compare" element={<ComparePage />} />
-              <Route path="/favorites" element={<FavoritesPage />} />
-              <Route path="/garage" element={<GaragePage />} />
-              <Route path="/alerts" element={<AlertsPage />} />
-              <Route path="/sales" element={<SalesPage />} />
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/verify-email" element={<VerifyEmailPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
-              <Route path="/mfa" element={<MfaPage />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </Suspense>
-          <CartDrawer />
+          <ReferencePriceProvider>
+            <Suspense fallback={<div className="state-box" role="status"><p>Loading…</p></div>}>
+              <Routes>
+                <Route path="/" element={<Home />} />
+                <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
+                <Route path="/listings/:reference" element={<ListingDetailPage />} />
+                <Route path="/catalog" element={<CatalogPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="/compare" element={<ComparePage />} />
+                <Route path="/favorites" element={<FavoritesPage />} />
+                <Route path="/garage" element={<GaragePage />} />
+                <Route path="/alerts" element={<AlertsPage />} />
+                <Route path="/sales" element={<SalesPage />} />
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/verify-email" element={<VerifyEmailPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+                <Route path="/mfa" element={<MfaPage />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </Suspense>
+            <CartDrawer />
+          </ReferencePriceProvider>
         </CartProvider>
       </AuthProvider>
       {/* Compare tray is rendered on catalog; Compare/Favorites pages keep their own controls. */}

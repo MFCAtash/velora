@@ -145,7 +145,10 @@ if (activate) {
       listing.status = 'active';
       activated += 1;
     } else if (!entry.ready && listing.status === 'active') {
-      listing.status = 'draft';
+      // An activated listing that no longer passes every gate is republished as a
+      // public reference offering (visible, unsellable, unverified price) rather than
+      // left appearing to be a cleared sale. It is never silently hidden.
+      listing.status = 'reference';
     }
   }
   await writeJson(paths.listingsFile, listings);

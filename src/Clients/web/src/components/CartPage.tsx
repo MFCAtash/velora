@@ -2,19 +2,27 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../cart/useCart';
 import { useCartVehicles } from '../cart/useCartVehicles';
 import { useI18n } from '../i18n/useI18n';
+import { useReferencePrices } from '../reference/useReferencePrice';
 import { Header } from './Header';
 
 export function CartPage() {
   const { t, formatNumber } = useI18n();
   const { items, count, loading, error, pendingId, remove, refresh } = useCart();
   const { vehicles, loading: vehiclesLoading, failed } = useCartVehicles(items.map((line) => line.vehicleId));
+  const { prices } = useReferencePrices();
 
-  const subtotal = items.reduce((total, line) => {
-    const amount = vehicles[line.vehicleId]?.price.amount;
-    return total + (typeof amount === 'number' ? amount : 0);
-  }, 0);
-  const pricedCount = items.filter((line) => typeof vehicles[line.vehicleId]?.price.amount === 'number').length;
-  const currency = items.map((line) => vehicles[line.vehicleId]?.price.currency).find(Boolean) ?? 'USD';
+  const priceOf = (vehicleId: string): { amount: number | null; currency: string } => {
+    const reference = prices[vehicleId];
+    const fallback = vehicles[vehicleId]?.price.amount;
+    return {
+      amount: reference?.amount ?? (typeof fallback === 'number' ? fallback : null),
+      currency: reference?.currency ?? vehicles[vehicleId]?.price.currency ?? 'USD',
+    };
+  };
+
+  const subtotal = items.reduce((total, line) => total + (priceOf(line.vehicleId).amount ?? 0), 0);
+  const pricedCount = items.filter((line) => priceOf(line.vehicleId).amount != null).length;
+  const currency = items.map((line) => priceOf(line.vehicleId).currency).find(Boolean) ?? 'USD';
   const busy = loading || (items.length > 0 && vehiclesLoading);
 
   return (
@@ -62,7 +70,7 @@ export function CartPage() {
                       </p>
                     </div>
                     <div className="cart-page-price">
-                      <span>{vehicle?.price.amount == null ? t('vehicle.priceOnRequest') : `${formatNumber(vehicle.price.amount)} ${vehicle.price.currency}`}</span>
+                      <span>{priceOf(line.vehicleId).amount == null ? t('vehicle.priceOnRequest') : `${formatNumber(priceOf(line.vehicleId).amount ?? 0)} ${priceOf(line.vehicleId).currency}`}</span>
                       <button
                         type="button"
                         className="link-button"

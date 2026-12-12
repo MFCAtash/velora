@@ -6,6 +6,7 @@ import type { MessageKey } from '../i18n/messages';
 const statusKeys: Record<string, MessageKey> = {
   draft: 'marketplace.status.draft',
   active: 'marketplace.status.active',
+  reference: 'marketplace.status.reference',
   paused: 'marketplace.status.paused',
   archived: 'marketplace.status.archived'
 };

@@ -20,6 +20,7 @@ public sealed class ListingRepository(CommerceDbContext dbContext) : IListingRep
         int pageSize,
         ListingStatus? status,
         string? vehicleId,
+        bool publicOnly,
         CancellationToken cancellationToken = default)
     {
         var query = Query();
@@ -27,6 +28,13 @@ public sealed class ListingRepository(CommerceDbContext dbContext) : IListingRep
         if (status is not null)
         {
             query = query.Where(listing => listing.Status == status);
+        }
+        else if (publicOnly)
+        {
+            // Anonymous/customer callers see the reference catalogue together with any
+            // legally activated listings. Drafts, paused and archived rows stay hidden.
+            query = query.Where(listing =>
+                listing.Status == ListingStatus.Active || listing.Status == ListingStatus.Reference);
         }
 
         if (!string.IsNullOrWhiteSpace(vehicleId))

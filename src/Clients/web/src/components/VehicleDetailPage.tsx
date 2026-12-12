@@ -5,6 +5,7 @@ import { useCart } from '../cart/useCart';
 import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
+import { useReferencePrice } from '../reference/useReferencePrice';
 import { Header } from './Header';
 
 type State =
@@ -139,12 +140,14 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
   }, [detail.media, card.image]);
 
   const availabilityKey = availabilityKeys[card.availability];
+  const reference = useReferencePrice(card.id);
   const trimName = card.trimName?.trim();
   const showTrim = Boolean(trimName) && trimName?.toLowerCase() !== card.modelName.toLowerCase();
+  const amount = reference?.amount ?? card.price.amount;
+  const currency = reference?.currency ?? card.price.currency;
+  const priceIsReference = reference != null && amount != null && !reference.verified;
   const price =
-    card.price.amount == null
-      ? t('vehicle.priceOnRequest')
-      : `${formatNumber(card.price.amount)} ${card.price.currency}`;
+    amount == null ? t('vehicle.priceOnRequest') : `${formatNumber(amount)} ${currency}`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -190,7 +193,10 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
           </p>
 
           <div className="detail-price">
-            <small>{t('vehicle.priceLabel')}</small>
+            <small>
+              {t('vehicle.priceLabel')}
+              {priceIsReference ? <span className="price-badge is-reference">{t('vehicle.priceUnverified')}</span> : null}
+            </small>
             <strong>{price}</strong>
           </div>
 

@@ -16,6 +16,7 @@ public interface IListingRepository
         int pageSize,
         ListingStatus? status,
         string? vehicleId,
+        bool publicOnly,
         CancellationToken cancellationToken = default);
 
     Task<bool> ReferenceExistsAsync(string reference, CancellationToken cancellationToken = default);

@@ -42,7 +42,7 @@ export interface ListingCard {
   modelName: string;
   modelYear: number | null;
   type: 'Sale' | 'Concept' | string;
-  status: 'draft' | 'active' | 'paused' | 'archived' | string;
+  status: 'draft' | 'active' | 'reference' | 'paused' | 'archived' | string;
   concept: boolean;
   sellable: boolean;
   currency: string;
@@ -155,7 +155,7 @@ function mapListing(listing: ListingDto): ListingCard {
   };
 }
 
-/** Commerce listings. Public sees only `active`; drafts require staff (enforced server-side). */
+/** Commerce listings. Public sees `active` and `reference`; drafts require staff (enforced server-side). */
 export function fetchListings(signal?: AbortSignal): Promise<PagedListings> {
   return api.listListings({ page: 1, pageSize: 60 }, signal).then((page) => ({
     ...page,

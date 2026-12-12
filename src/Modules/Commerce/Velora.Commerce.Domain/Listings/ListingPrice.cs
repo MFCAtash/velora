@@ -91,9 +91,14 @@ public sealed class ListingPrice : Entity<Guid>
             throw new DomainException("listing.price.source_required", "A price requires a source.");
         }
 
-        if (hasAnyPrice && input.UpdatedAt is null)
+        // A price that claims to be verified must name when it was observed. An
+        // unverified reference price carries its provenance in `Source` instead, so it
+        // may omit the date (it can never be Verified without one, see below).
+        if (hasAnyPrice && input.UpdatedAt is null && !string.IsNullOrWhiteSpace(input.VerifiedBy))
         {
-            throw new DomainException("listing.price.updated_at_required", "A price requires an updated-at timestamp.");
+            throw new DomainException(
+                "listing.price.updated_at_required",
+                "A verified price requires an updated-at timestamp.");
         }
 
         if (input.FxRate is not null
