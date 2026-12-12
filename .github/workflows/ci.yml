@@ -145,6 +145,10 @@ jobs:
 
   codeql:
     name: SAST (CodeQL)
+    # Code scanning is unavailable on this private repo without GHAS
+    # (enable attempt returned HTTP 422 on 2026-12-12). Skipped here;
+    # NetAnalyzers with warnings-as-errors still run in the backend job.
+    if: github.repository_visibility == 'public'
     runs-on: ubuntu-latest
     permissions:
       security-events: write
@@ -252,7 +256,7 @@ jobs:
           node tools/db/backup.mjs --out artifacts/backups
           psql -h localhost -U velora -d velora -v ON_ERROR_STOP=1 -c "CREATE DATABASE velora_restore_check;"
           VELORA_RESTORE_URL="Host=localhost;Port=5432;Database=velora_restore_check;Username=velora;Password=velora_dev" \
-            node tools/db/restore.mjs --file "$(ls artifacts/backups/*.dump | head -n1)" --yes
+            node tools/db/restore.mjs --file "$(ls -t artifacts/backups/*.dump | head -n1)" --yes
           VELORA_DB_URL="Host=localhost;Port=5432;Database=velora_restore_check;Username=velora;Password=velora_dev" \
             node tools/db/verify.mjs --strict
 
@@ -341,7 +345,7 @@ jobs:
           path: docs/api/openapi.json
 
   lighthouse:
-    name: Lighthouse (preview, ≥95)
+    name: Lighthouse (preview)
     runs-on: ubuntu-latest
     timeout-minutes: 15
 

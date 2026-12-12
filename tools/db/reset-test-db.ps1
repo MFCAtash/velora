@@ -67,7 +67,7 @@ if (-not $psql) {
 if (-not $psql) { throw 'psql not found in PATH or F:\pg\pgsql\bin.' }
 
 $psqlBin = Split-Path -Parent $psql.Source
-if (-not [string]::IsNullOrWhiteSpace($psqlBin)) { $env:PATH = "$psqlBin;$env:PATH" }
+if (-not [string]::IsNullOrWhiteSpace($psqlBin)) { $env:PATH = "$psqlBin$([IO.Path]::PathSeparator)$env:PATH" }
 $env:VELORA_DB_RUNNER = 'psql'
 
 # ---------------- per-test-class database ----------------
@@ -98,7 +98,8 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 '@
 
-$sqlFile = Join-Path $env:TEMP "velora-test-reset-$([guid]::NewGuid().ToString('N')).sql"
+$tempDir = if ($env:TEMP) { $env:TEMP } elseif ($env:TMPDIR) { $env:TMPDIR } else { '/tmp' }
+$sqlFile = Join-Path $tempDir "velora-test-reset-$([guid]::NewGuid().ToString('N')).sql"
 try {
     [IO.File]::WriteAllText($sqlFile, $sql, (New-Object Text.UTF8Encoding($false)))
     & $psql.Source -v ON_ERROR_STOP=1 -f $sqlFile
