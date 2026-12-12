@@ -178,7 +178,10 @@ if ($Force -or -not (Test-Path $versionFile)) {
     $pwFile = Join-Path $env:TEMP "velora-pg-pw-$([guid]::NewGuid().ToString('N')).txt"
     try {
         [IO.File]::WriteAllText($pwFile, $SuperPassword, (New-Object System.Text.UTF8Encoding($false)))
-        & $InitDb -D $DataDir -U $SuperUser "--pwfile=$pwFile" -A scram-sha-256 -E UTF8 --locale=C
+        # Non-C locale is required for correct pg_trgm/unaccent behaviour (G1 item 6).
+        # C.UTF-8 does not exist on Windows (libc rejects it and ICU rejects the name),
+        # so the portable cluster uses ICU en-US collation/ctype with UTF8 encoding.
+        & $InitDb -D $DataDir -U $SuperUser "--pwfile=$pwFile" -A scram-sha-256 -E UTF8 --locale-provider=icu --icu-locale=en-US --lc-collate=en-US --lc-ctype=en-US
         if ($LASTEXITCODE -ne 0) { throw "initdb failed with exit code $LASTEXITCODE" }
     }
     finally {

@@ -3,7 +3,7 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (PostgreSQL قابل‌حمل روی پورت 55432 + اجرای کامل suite انتگرایی ۴۵/۴۵ سبز + ۳ اصلاح root-cause).
+آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C).
 
 > **به‌روزرسانی ۲۰۲۶-۱۲-۱۲ — رفع مسدودیت دیتابیس تست (گام ۱):**
 > - **ریشه مشکل:** سرویس ویندوزی `postgresql-x64-18` پورت `5432` را روی `0.0.0.0` اشغال کرده بود؛
@@ -14,8 +14,14 @@
 > - **تأییدشده در این محیط:** اتصال `velora@127.0.0.1:55432` موفق است؛ PostgreSQL **17.12**؛
 >   `server_encoding=UTF8`؛ نصب بودن `pg_trgm`، `unaccent`، `citext`، `pgcrypto`، `pg_stat_statements`
 >   با `SELECT extname FROM pg_extension` تأیید شد.
-> - **یافته‌ی صادقانه (هنوز باز):** `datcollate=C` و `datctype=C` است، نه `C.UTF-8`. یعنی بند ۶
->   («locale غیر-C») هنوز کامل نشده و نیازمند `initdb` مجدد با locale درست است.
+> - **بند ۶ بسته شد (همان روز):** ‏`C.UTF-8` روی Windows وجود ندارد (libc آن را رد می‌کند:
+>   `invalid locale name`؛ ICU هم نام را به language tag تبدیل نمی‌کند — هر دو با خطای واقعی
+>   ثابت شدند). معادل درست روی این پلتفرم ICU ‏en-US است. `setup-native-pg.ps1` اصلاح شد
+>   (حذف `--locale=C`؛ افزودن `--locale-provider=icu --icu-locale=en-US --lc-collate=en-US
+>   --lc-ctype=en-US`)، کلاستر قدیم C به `F:\pg\data-c-locale-backup-20261212` منتقل شد
+>   (rename قابل‌بازگشت)، کلاستر جدید ساخته و دامپ پیش از بازسازی در آن restore شد؛
+>   `datcollate/datctype=en-US` برای همهٔ دیتابیس‌ها تأیید شد و suite انتگرایی
+>   **۴۵/۴۵ روی locale غیر-C** سبز اجرا شد.
 > - **نتیجهٔ اجرای کامل suite انتگرایی (۲۰۲۶-۱۲-۱۲):**
 >   `VELORA_TEST_DB=Host=127.0.0.1;Port=55432;Database=velora_test;Username=velora;Password=velora_dev`;
 >   `ASPNETCORE_ENVIRONMENT=Development`; `dotnet test -c Release --no-build`.
@@ -24,7 +30,7 @@
 >   `Phase6Mvp0SalesTests` **۲/۲**؛ `DurableMessagingTests` **۳/۳**؛ `RateLimitingTests` **۱/۱**؛
 >   `AuthorizationApiTests` **۱۴/۱۴**؛ `AuthWebTests` **۲/۲**؛ `BrandsApiTests` **۵/۵**؛ `SecurityApiTests` **۴/۴**؛
 >   `VerifyCountsApiTests` **۳/۳**؛ `Phase4*` **۹/۹**؛ `ListingPriceConcurrencyTests` **۲/۲**.
->   **۳ اصلاح root-cause (این session؛ uncommitted working tree؛ هر سه پس از شکست اولیهٔ ۴۵/۴۵ لازم‌وکافی):**
+>   **۳ اصلاح root-cause (این session؛ commit ‏`9a1d2db`؛ هر سه پس از شکست اولیهٔ ۴۵/۴۵ لازم‌وکافی):**
 >   ۱. `Velora.Identity.Api` — connection string **lazy** در ساخت `IdentityDbContext` (مثل Catalog/Commerce/Inventory)؛
 >      eager read هنگام ثبت قبلاً مقدار خام `appsettings` (`velora@5432`) می‌گرفت → `28P01`؛
 >   ۲. `OutboxRelayHostedService` — gate runtime `Outbox:Enabled=false` در `ExecuteAsync`؛ read زمان registration زودتر
@@ -36,10 +42,10 @@
 |---|---|---|---|
 | 1 | Solution + BuildingBlocks + Catalog + Identity | ✅ | `dotnet build` 0/0؛ ۵ Architecture test |
 | 2 | CPM + WaE + analyzers + `dotnet format` | ✅ | `Directory.Packages.props`, `Directory.Build.props` |
-| 3 | Unit tests | ✅ | 73 passed |
-| 4 | Architecture tests | ✅ | 5 passed (لایه‌ها + مالکیت) |
-| 5 | Integration tests (PG) | ✅ | **۴۵ / ۴۵ passed**؛ ۰ failed؛ ~۵٫۶m؛ ۴۵ `[DatabaseFact]` در ۱۲ کلاس؛ per-class DB + reset + ۴ migration + seed؛ PG **17.12** @ `127.0.0.1:55432`؛ نیازمند ۳ اصلاح root-cause (Identity lazy conn، Outbox `Enabled` runtime gate، RateLimiting strict registration) — **uncommitted working tree**؛ پس از ادغام، CI باید تکرار کند |
-| 6 | PostgreSQL provisioning: locale غیر-C + extensions + schemas | ◑ | کلاستر قابل‌حمل PG **17.12** روی `127.0.0.1:55432` بالا آمد؛ ۵ extension نصب/تأیید شد؛ **اما `datcollate=C` است (غیر از `C.UTF-8`)** — برای بستن کامل بند ۶ باید `initdb` با locale غیر-C انجام شود |
+| 3 | Unit tests | ✅ | 122 passed |
+| 4 | Architecture tests | ✅ | 8 passed (لایه‌ها + مالکیت) |
+| 5 | Integration tests (PG) | ✅ | **۴۵ / ۴۵ passed**؛ ۰ failed؛ ~۵٫۶m؛ ۴۵ `[DatabaseFact]` در ۱۲ کلاس؛ per-class DB + reset + ۴ migration + seed؛ PG **17.12** @ `127.0.0.1:55432`؛ نیازمند ۳ اصلاح root-cause (Identity lazy conn، Outbox `Enabled` runtime gate، RateLimiting strict registration) — commit ‏`9a1d2db`؛ روی locale‏ ICU ‏en-US هم **۴۵/۴۵** تکرار شد؛ CI باید تکرار کند |
+| 6 | PostgreSQL provisioning: locale غیر-C + extensions + schemas | ✅ | کلاستر بازسازی‌شده PG **17.12** @ `127.0.0.1:55432` با ICU ‏en-US؛ `datcollate/datctype=en-US` برای همهٔ دیتابیس‌ها؛ `C.UTF-8` روی Windows ناموجود است (با خطای واقعی ثابت شد) و `setup-native-pg.ps1` اصلاح شد؛ ۵ extension در velora؛ کلاستر C قدیم در `F:\pg\data-c-locale-backup-20261212` حفظ شده (rename قابل‌بازگشت) |
 | 7 | Durable outbox: SKIP LOCKED + lease + backoff + dead-letter | ◑ | `EfOutboxRelaySource`, `OutboxProcessor`; unit ✅ |
 | 8 | Durable inbox + dedupe | ◑ | `EfInboxStore`, `InboxConsumer`; unit ✅ |
 | 9 | Outbox relay hosted service | ◑ | `OutboxRelayHostedService` (drain + backoff) |
@@ -47,10 +53,10 @@
 | 11 | Observability: OTel SDK + OTLP + metrics + correlation | ◑ | OTel 1.21 wired؛ **export اجرا نشده** |
 | 12 | Serilog no-PII + request correlation | ✅ | `Program.cs`, `CorrelationIdMiddleware` |
 | 13 | Production config fail-fast | ✅ | `StartupConfigurationGuard` + 8 unit test |
-| 14 | Backup / restore / verify tools | ◑ | `tools/db/*`؛ روی PG واقعی اجرا نشده |
+| 14 | Backup / restore / verify tools | ✅ | `tools/db/*` روی PG واقعی اجراشده: backup (dump+SHA256) → restore در `velora_restore_check` → `verify --strict` سبز؛ و restore کامل دامپ در بازسازی کلاستر en-US (بند ۶) |
 | 15 | CI: build/test/format/vulnerable/gitleaks/SBOM/CodeQL | ◑ | `.github/workflows/ci.yml`؛ روی GitHub اجرا نشده |
 | 16 | CI: integration با PG17 + locale غیر-C | ◑ | job `backend` |
-| 17 | OpenAPI artifact | ◑ | job `openapi` + `tools/openapi/export.mjs` |
+| 17 | OpenAPI artifact | ✅ | baseline بازتولید و commit شد (`d2aeaf4`، 72 paths/66 schemas)؛ `openapi:check` روی API زنده: `no drift`؛ اجرای job روی GitHub هنوز مانده (بند ۱۵) |
 | 18 | Web build + lint + size budget | ✅ (build/lint/size) | `tools/perf/size-budget.mjs` → OK |
 | 19 | k6 smoke + Lighthouse config | ◑ | `tools/perf/*`؛ ابزار نصب/اجرا نشده |
 | 20 | `docker compose up` کل | ⛔ | Docker daemon خطای 500 می‌دهد؛ WSL نصب نیست |
@@ -64,7 +70,7 @@
 1. CI سبز روی GitHub (شامل integration با PG non-C).
 2. `docker compose up` + `/health/ready` سالم + relay در حال drain.
 3. OTLP در collector دیده شود و SLO/alert پایه ثبت شود.
-4. بکاپ/restore drill مستند و اجراشده.
+4. بکاپ/restore drill مستند و اجراشده. ✅ (محلی — ۲۰۲۶-۱۲-۱۲، بندهای ۶ و ۱۴)
 5. هیچ‌کدام از موارد ⛔ باقی نماند (یا با ADR صریح به فاز بعد منتقل شود).
 
 ## به‌روزرسانی — ۲۰۲۶-۱۲-۰۵ (G1 پیشرفت‌های لحظه‌ای)
