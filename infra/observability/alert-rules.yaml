@@ -1,0 +1,166 @@
+# VELORA base alert rules (G1 exit criterion 3 — SLO/alert definitions).
+#
+# Status: DEFINED and YAML-validated 2026-12-12. NOT firing anywhere yet:
+# no Prometheus/Alertmanager backend is deployed (monitoring backend is
+# P5/G4 work, see docs/operations/P5-P6-Deployment-Launch.md; Docker is
+# unavailable in the current dev environment). Enforcement starts when
+# the backend lands; thresholds below are starting values to tune after
+# a 30-day baseline.
+#
+# Metric naming: rules use the Prometheus names expected from the OTel
+# collector prometheus exporter (planned): dots -> underscores, counters
+# gain a "_total" suffix, histogram units s -> "_seconds" and ms ->
+# "_milliseconds". VERIFY every name against the first real scrape
+# before enabling. Source instruments in code:
+#   - src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs
+#     (velora.outbox.processed/.failed/.dead_lettered, velora.outbox.batch.duration)
+#   - src/Host/Velora.Api/Infrastructure/Observability.cs
+#     (AspNetCore + Runtime instrumentation -> http.server.request.duration etc.)
+# Prerequisites for the probe-based rules: blackbox_exporter probing
+# /health/ready and a Prometheus scrape target fed by the collector.
+groups:
+  - name: velora-slo-availability
+    rules:
+      # --- Error-budget burn alerts for the 99.9%/30d API availability SLO.
+      # Allowed error ratio = 0.001. Burn rate 14.4 = exhausts the monthly
+      # budget in ~2 days; 6 / 3 / 1 are the standard slow-burn tiers.
+      # Windows are multi-window/multi-burn-rate (Google SRE workbook).
+      - alert: VeloraApiFastBurnRate
+        expr: |
+          (1 - (sum(rate(http_server_request_duration_seconds_count{http_response_status_code!~"5.."}[1h]))
+                / sum(rate(http_server_request_duration_seconds_count[1h])))) / 0.001 > 14.4
+          and
+          (1 - (sum(rate(http_server_request_duration_seconds_count{http_response_status_code!~"5.."}[5m]))
+                / sum(rate(http_server_request_duration_seconds_count[5m])))) / 0.001 > 14.4
+        for: 2m
+        labels:
+          severity: page
+          slo: availability
+        annotations:
+          summary: "VELORA API fast error-budget burn ({{ $labels.instance }})"
+          description: "API is burning its 30d error budget at >14.4x. Check /health/ready, recent deploys and outbox lag. Runbook: docs/operations/slo.md"
+          runbook: "docs/operations/slo.md"
+
+      - alert: VeloraApiSlowBurnRate
+        expr: |
+          (1 - (sum(rate(http_server_request_duration_seconds_count{http_response_status_code!~"5.."}[6h]))
+                / sum(rate(http_server_request_duration_seconds_count[6h])))) / 0.001 > 6
+          and
+          (1 - (sum(rate(http_server_request_duration_seconds_count{http_response_status_code!~"5.."}[30m]))
+                / sum(rate(http_server_request_duration_seconds_count[30m])))) / 0.001 > 6
+        for: 15m
+        labels:
+          severity: page
+          slo: availability
+        annotations:
+          summary: "VELORA API slow error-budget burn ({{ $labels.instance }})"
+          description: "API error budget burning at >6x over 6h/30m windows. Investigate within the hour. Runbook: docs/operations/slo.md"
+          runbook: "docs/operations/slo.md"
+
+      - alert: VeloraApiBudgetBurnTicket
+        expr: |
+          (1 - (sum(rate(http_server_request_duration_seconds_count{http_response_status_code!~"5.."}[3d]))
+                / sum(rate(http_server_request_duration_seconds_count[3d])))) / 0.001 > 1
+          and
+          (1 - (sum(rate(http_server_request_duration_seconds_count{http_response_status_code!~"5.."}[6h]))
+                / sum(rate(http_server_request_duration_seconds_count[6h])))) / 0.001 > 1
+        for: 1h
+        labels:
+          severity: ticket
+          slo: availability
+        annotations:
+          summary: "VELORA API error budget burning above sustainable rate"
+          description: "3d burn rate >1 against the 99.9% SLO. Plan a fix before the budget is exhausted. Runbook: docs/operations/slo.md"
+          runbook: "docs/operations/slo.md"
+
+      # Requires blackbox_exporter probing /health/ready (planned backend).
+      # The readiness payload already fails on outbox lag >= 600s or any
+      # dead letter (OutboxHealthCheck), so this pages on real saturation.
+      - alert: VeloraReadinessUnhealthy
+        expr: probe_success{instance=~".*/health/ready.*"} == 0
+        for: 2m
+        labels:
+          severity: page
+          slo: availability
+        annotations:
+          summary: "VELORA readiness probe failing ({{ $labels.instance }})"
+          description: "/health/ready is not succeeding for 2m. Likely DB unreachable or outbox saturated (lag>=600s/dead letters). Runbook: docs/operations/slo.md"
+
+      # Requires a Prometheus scrape target for the API/collector (planned).
+      - alert: VeloraApiInstanceDown
+        expr: up{job="velora-api"} == 0
+        for: 2m
+        labels:
+          severity: page
+          slo: availability
+        annotations:
+          summary: "VELORA API instance down ({{ $labels.instance }})"
+          description: "No scrape success for 2m. Check process/container health and /health/live. Runbook: docs/operations/slo.md"
+
+  - name: velora-slo-latency
+    rules:
+      # API latency SLO: P95 < 500ms (30d). Health routes excluded.
+      - alert: VeloraApiLatencyP95High
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_server_request_duration_seconds_bucket{http_route!="/health/live"}[5m])) by (le, http_route)) > 0.5
+        for: 10m
+        labels:
+          severity: ticket
+          slo: latency
+        annotations:
+          summary: "VELORA API latency P95 above 500ms (route {{ $labels.http_route }})"
+          description: "5m P95 latency exceeds the 500ms API SLO for 10m. Check DB/pool and slow routes. Runbook: docs/operations/slo.md"
+
+      # Search SLO: P95 < 300ms (30d) on vehicle search/suggestions routes.
+      - alert: VeloraSearchLatencyP95High
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(http_server_request_duration_seconds_bucket{http_route=~"/api/v1/catalog/vehicles/?|/api/v1/catalog/vehicles/search/suggestions/?"}[5m])) by (le, http_route)) > 0.3
+        for: 10m
+        labels:
+          severity: ticket
+          slo: search-latency
+        annotations:
+          summary: "VELORA search latency P95 above 300ms (route {{ $labels.http_route }})"
+          description: "Search route P95 exceeds the 300ms SLO for 10m. Check pg_trgm/unaccent path and DB load. Runbook: docs/operations/slo.md"
+
+  - name: velora-slo-outbox
+    rules:
+      # Any dead letter pages immediately: readiness also fails at >=1
+      # (OutboxHealthOptions.UnhealthyDeadLetterCount = 1 in code).
+      - alert: VeloraOutboxDeadLettered
+        expr: increase(velora_outbox_dead_lettered_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: page
+          slo: outbox
+        annotations:
+          summary: "VELORA outbox message dead-lettered (module {{ $labels.module }})"
+          description: "A message exhausted its retry budget. Inspect the dead-letter row and handler logs before replay. Runbook: docs/operations/slo.md"
+
+      # Leading indicator: sustained dispatch failures (retries will
+      # dead-letter if the underlying fault persists).
+      - alert: VeloraOutboxFailureRateHigh
+        expr: sum(rate(velora_outbox_failed_total[5m])) > 0.1
+        for: 10m
+        labels:
+          severity: ticket
+          slo: outbox
+        annotations:
+          summary: "VELORA outbox dispatch failures elevated"
+          description: "Outbox failure rate above ~6/min for 10m (module={{ $labels.module }}). Check downstream handlers/DB. Runbook: docs/operations/slo.md"
+
+      # Relay pass duration p95: a pass taking >5s signals saturation
+      # well before the 600s readiness-unhealthy lag gate.
+      - alert: VeloraOutboxBatchDurationHigh
+        expr: |
+          histogram_quantile(0.95,
+            sum(rate(velora_outbox_batch_duration_milliseconds_bucket[5m])) by (le)) > 5000
+        for: 10m
+        labels:
+          severity: ticket
+          slo: outbox
+        annotations:
+          summary: "VELORA outbox relay batch duration p95 above 5s"
+          description: "Relay passes are slow; backlog lag may follow. Check DB locks/pool and handler latency. Runbook: docs/operations/slo.md"

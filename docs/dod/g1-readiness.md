@@ -3,7 +3,7 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP).
+آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه).
 
 > **به‌روزرسانی ۲۰۲۶-۱۲-۱۲ — رفع مسدودیت دیتابیس تست (گام ۱):**
 > - **ریشه مشکل:** سرویس ویندوزی `postgresql-x64-18` پورت `5432` را روی `0.0.0.0` اشغال کرده بود؛
@@ -69,7 +69,7 @@
 ## معیار خروج G1
 1. CI سبز روی GitHub (شامل integration با PG non-C).
 2. `docker compose up` + `/health/ready` سالم + relay در حال drain.
-3. OTLP در collector دیده شود و SLO/alert پایه ثبت شود. — بخش OTLP ✅ (collector مستقل native، ۲۰۲۶-۱۲-۱۲)؛ SLO/alert هنوز باز است.
+3. OTLP در collector دیده شود و SLO/alert پایه ثبت شود. — بخش OTLP ✅ (collector مستقل native، ۲۰۲۶-۱۲-۱۲)؛ SLO/alert پایه تعریف و YAML آن اعتبارسنجی شد (`docs/operations/slo.md` + ‏`infra/observability/alert-rules.yaml`، ‏10 alert) — firing واقعی پس از استقرار بک‌اند مانیتورینگ (G4).
 4. بکاپ/restore drill مستند و اجراشده. ✅ (محلی — ۲۰۲۶-۱۲-۱۲، بندهای ۶ و ۱۴)
 5. هیچ‌کدام از موارد ⛔ باقی نماند (یا با ADR صریح به فاز بعد منتقل شود).
 
