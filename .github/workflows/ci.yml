@@ -275,7 +275,9 @@ jobs:
 
       - name: Validate nginx config
         run: |
+          # The api host only resolves inside the compose network; stub it for the syntax check.
           docker run --rm \
+            --add-host api:127.0.0.1 \
             -v "$PWD/docker/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
             nginx:1.27-alpine nginx -t
 

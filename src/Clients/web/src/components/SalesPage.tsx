@@ -310,7 +310,6 @@ export function SalesPage() {
 
   useEffect(() => {
     if (!selectedOrderId) {
-      setOrderTimeline([]);
       return;
     }
 
@@ -376,6 +375,7 @@ export function SalesPage() {
   }
 
   const selectedOrder = orders.find((order) => order.id === selectedOrderId) ?? null;
+  const visibleTimeline = selectedOrderId ? orderTimeline : [];
   const nextOrderStatuses: Record<string, string[]> = {
     Confirmed: ['Preparation', 'Cancelled'],
     Preparation: ['Logistics', 'Cancelled'],
@@ -533,9 +533,9 @@ export function SalesPage() {
           {selectedOrder ? (
             <>
               <h4>{t('orders.timeline')} — {selectedOrder.orderNumber}</h4>
-              {orderTimeline.length === 0 ? <p className="muted-note">{t('orders.timelineEmpty')}</p> : null}
+              {visibleTimeline.length === 0 ? <p className="muted-note">{t('orders.timelineEmpty')}</p> : null}
               <ul className="saved-list">
-                {orderTimeline.map((item) => (
+                {visibleTimeline.map((item) => (
                   <li key={item.id}>
                     <strong>{item.kind}</strong>
                     <span className="saved-params">

@@ -98,7 +98,7 @@ public sealed class OutboxRelayHostedService(
             var result = await processor.ProcessBatchAsync(cancellationToken).ConfigureAwait(false);
             totalClaimed += result.Claimed;
 
-            if (result.Claimed > 0)
+            if (result.Claimed > 0 && logger.IsEnabled(LogLevel.Information))
             {
                 logger.LogInformation(
                     "Outbox relay: claimed={Claimed} processed={Processed} failed={Failed} deadLetter={DeadLettered}",

@@ -111,7 +111,11 @@ public sealed class OutboxDispatcher(IEnumerable<IOutboxHandler> handlers, ILogg
         if (!_byType.TryGetValue(message.Type, out var handler))
         {
             // No consumer for this event yet; do not block the outbox. Log and treat as handled.
-            logger.LogInformation("No outbox handler for type {Type}; marking processed.", message.Type);
+            if (logger.IsEnabled(LogLevel.Information))
+            {
+                logger.LogInformation("No outbox handler for type {Type}; marking processed.", message.Type);
+            }
+
             return;
         }
 
