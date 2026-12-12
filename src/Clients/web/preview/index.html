@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05070b" />
+    <title>VELORA — استودیوی طراحی</title>
+    <link rel="stylesheet" href="./preview.css" />
+  </head>
+  <body>
+    <header class="lab-top">
+      <div class="lab-shell lab-top-inner">
+        <a class="lab-brand" href="#top">
+          <span class="lab-glyph">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M6 7l10 19L26 7" stroke="#d3ad5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M11 7l5 9.5L21 7" stroke="#f2dea7" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".7" />
+            </svg>
+          </span>
+          <span class="lab-brand-text">
+            <strong>VELORA</strong>
+            <small>استودیوی طراحی · نسخهٔ پیش‌نمایش</small>
+          </span>
+        </a>
+
+        <nav class="lab-tabs" aria-label="بخش‌های پیش‌نمایش">
+          <button type="button" class="is-active" data-go="menus">منو</button>
+          <button type="button" data-go="themes">تم‌ها</button>
+          <button type="button" data-go="cards">کارت محصول</button>
+          <button type="button" data-go="detail">صفحهٔ محصول</button>
+          <button type="button" data-go="cart">سبد خرید</button>
+          <button type="button" data-go="ideas">ایده‌ها</button>
+          <button type="button" data-go="decisions">جمع‌بندی</button>
+        </nav>
+
+        <div class="lab-meta">
+          <span class="pulse" aria-hidden="true"></span>
+          <span>پیش‌نمایش زنده · RTL</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="lab-shell" id="top">
+      <section class="lab-hero">
+        <p class="eyebrow">Design directions · 2026</p>
+        <h1>چیدمان تازهٔ VELORA؛ <mark>منو، تم و ویترین</mark> در یک نگاه</h1>
+        <p class="lead">
+          این صفحه یک پیش‌نمایش تعاملی است، نه تغییر نهایی. سه لایه را کنار هم می‌بینید: معماری منو، پالت‌های رنگی تازه و
+          ویترین محصول (کارت، گالری، مشخصات و سبد خرید). هر بخش را ببینید و بعد انتخاب کنید کدام جهت به پروژه اضافه شود.
+        </p>
+        <div class="lab-hero-meta">
+          <span class="pill"><b>۴</b> مفهوم منو</span>
+          <span class="pill"><b>۱۳</b> تم کامل</span>
+          <span class="pill"><b>۳</b> کارت محصول</span>
+          <span class="pill"><b>۲</b> چیدمان صفحهٔ محصول</span>
+          <span class="pill"><b>۱۲</b> ایدهٔ قابلیت</span>
+        </div>
+        <div class="lab-note">
+          <span aria-hidden="true">✦</span>
+          <span>
+            <strong>قاعدهٔ بازی:</strong> هیچ‌کدام از این پیشنهادها هنوز در پروژهٔ اصلی اعمال نشده است. اول انتخاب شما، بعد
+            کدنویسی. قیمت‌ها همان قیمت مرجع فعلی کاتالوگ‌اند و «موجود» در این پیش‌نمایش یعنی طرح نهایی موجودی کامل را نشان
+            می‌دهد؛ وضعیت واقعی موجودی در گام بعد به‌صورت داده‌ای ثبت می‌شود.
+          </span>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           MENUS
+           ================================================================== -->
+      <section class="lab-section" id="menus">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">01 · Navigation architecture</p>
+            <h2>منو؛ چهار معماری، یک زبان بصری</h2>
+            <p>
+              هر چهار گزینه همان هشت مقصد موردنظر شما را پوشش می‌دهند: صفحه اصلی، محصولات، علاقه‌مندی‌ها، کاتالوگ، سبد خرید،
+              ثبت‌نام و ورود، درباره ما و برندها. تفاوت در «وزن بصری» و «نحوهٔ دسترسی» است. در پنجرهٔ باریک، هر پیش‌نمایش
+              را افقی بکشید تا نسخهٔ کامل دسکتاپ را ببینید؛ در موبایل واقعی، ناوبری به آیکن ☰ جمع می‌شود.
+            </p>
+          </div>
+          <span class="sec-count"><b>۴</b> گزینه · تعاملی</span>
+        </div>
+
+        <!-- Variant A -->
+        <div class="frame">
+          <div class="frame-top">
+            <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
+            <span class="frame-title">velora — command bar</span>
+            <span class="frame-tag">گزینهٔ A</span>
+          </div>
+          <div class="frame-body">
+            <div class="variant-head">
+              <div>
+                <h3><span>A</span>نوار فرمان — Command Bar</h3>
+                <p>همه‌چیز در یک ردیف: برند، ناوبری مرکزی، جست‌وجو و اقدام‌ها. مناسب وقتی می‌خواهید کاتالوگ همیشه «یک کلیک» دور باشد.</p>
+              </div>
+              <div class="variant-tags">
+                <span class="vtag good">فشرده</span>
+                <span class="vtag good">حرفه‌ای</span>
+                <span class="vtag warn">در موبایل نیاز به منوی همبرگری</span>
+              </div>
+            </div>
+
+            <div class="menu-canvas">
+              <nav class="mnav-a" aria-label="نمونهٔ منوی نوار فرمان">
+                <a class="mbrand" href="#menus">
+                  <span class="mglyph">
+                    <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 7l10 19L26 7" stroke="#d3ad5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /><path d="M11 7l5 9.5L21 7" stroke="#f2dea7" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" opacity=".7" /></svg>
+                  </span>
+                  <span class="brand-text"><strong>VELORA</strong><small>بازار خودروی ممتاز</small></span>
+                </a>
+
+                <div class="mnav-links">
+                  <a class="is-active" href="#menus">صفحه اصلی</a>
+                  <div class="mhas-mega">
+                    <a href="#menus">محصولات <span class="caret">▾</span></a>
+                    <div class="mega">
+                      <div class="mega-col">
+                        <h4>بر اساس برند</h4>
+                        <a href="#menus">BMW <span>۶ مدل</span></a>
+                        <a href="#menus">Mercedes-Benz <span>۴ مدل</span></a>
+                        <a href="#menus">Porsche <span>۳ مدل</span></a>
+                        <a href="#menus">Rolls-Royce <span>۳ مدل</span></a>
+                        <a href="#menus">BYD / Denza <span>۲ مدل</span></a>
+                      </div>
+                      <div class="mega-col">
+                        <h4>بر اساس سبک</h4>
+                        <a href="#menus">سدان لوکس</a>
+                        <a href="#menus">شاسی‌بلند اسپرت</a>
+                        <a href="#menus">کوپه و گرندتور</a>
+                        <a href="#menus">خودروی برقی</a>
+                        <a href="#menus">آفرود و لوکس</a>
+                      </div>
+                      <div class="mega-feature">
+                        <img src="/media/curated/bmw-m5-cover.jpg" alt="BMW M5" loading="lazy" />
+                        <div>
+                          <small>پیشنهاد این هفته</small>
+                          <strong>BMW M5 ۲۰۲۶</strong>
+                          <em>۱۲۳٬۳۰۰ دلار</em>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <a href="#menus">کاتالوگ</a>
+                  <a href="#menus">برندها</a>
+                  <a href="#menus">درباره ما</a>
+                </div>
+
+                <div class="mactions"><span class="micon mburger" title="منو" aria-hidden="true">☰</span>
+                  <span class="micon" title="جست‌وجو" aria-hidden="true">⌕</span>
+                  <span class="micon" title="علاقه‌مندی‌ها">♡<span class="badge">۳</span></span>
+                  <span class="micon" title="سبد خرید">⌂<span class="badge">۲</span></span>
+                  <a class="mlogin" href="#menus">ورود / ثبت‌نام</a>
+                </div>
+              </nav>
+            </div>
+
+            <div class="anatomy">
+              <div><strong>ناحیهٔ راست</strong> هویت برند + بازگشت به خانه</div>
+              <div><strong>ناحیهٔ مرکز</strong> هشت مقصد در ۵ گره، با مگامنوی محصولات</div>
+              <div><strong>ناحیهٔ چپ</strong> جست‌وجو، علاقه‌مندی، سبد و ورود</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Variant B -->
+        <div class="frame">
+          <div class="frame-top">
+            <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
+            <span class="frame-title">velora — editorial two-tier</span>
+            <span class="frame-tag">گزینهٔ B</span>
+          </div>
+          <div class="frame-body">
+            <div class="variant-head">
+              <div>
+                <h3><span>B</span>دو طبقه — Editorial</h3>
+                <p>یک ردیف خدماتی آرام برای «درباره ما / برندها / پشتیبانی» و یک ردیف اصلی برای خرید. حس برند لوکس و فضای کافی برای جست‌وجوی بزرگ.</p>
+              </div>
+              <div class="variant-tags">
+                <span class="vtag good">لوکس</span>
+                <span class="vtag good">جست‌وجوی برجسته</span>
+                <span class="vtag warn">ارتفاع بیشتر هدر</span>
+              </div>
+            </div>
+
+            <div class="menu-canvas compact">
+              <nav class="mnav-b" aria-label="نمونهٔ منوی دو طبقه">
+                <div class="mutility">
+                  <div class="mutility-links">
+                    <a href="#menus">درباره ما</a>
+                    <a href="#menus">برندها</a>
+                    <a href="#menus">پشتیبانی</a>
+                    <a href="#menus">سوالات متداول</a>
+                  </div>
+                  <div class="mutility-tools">
+                    <span>۰۲۱‑۹۱۰۰۲۲۳۳</span>
+                    <span class="lang"><i class="on">فا</i><i>EN</i></span>
+                    <span class="micon" style="width: 22px; height: 22px; font-size: 10px" title="تغییر تم">◐</span>
+                  </div>
+                </div>
+                <div class="mainrow">
+                  <a class="mbrand" href="#menus">
+                    <span class="mglyph"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6 7l10 19L26 7" stroke="#d3ad5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                    <span class="brand-text"><strong>VELORA</strong><small>بازار خودروی ممتاز</small></span>
+                  </a>
+                  <div class="mnav-links">
+                    <a class="is-active" href="#menus">صفحه اصلی</a>
+                    <a href="#menus">محصولات</a>
+                    <a href="#menus">کاتالوگ</a>
+                    <a href="#menus">علاقه‌مندی‌ها</a>
+                    <a href="#menus">برندها</a>
+                  </div>
+                  <div class="msearch"><i>⌕</i><span>جست‌وجوی برند، مدل یا نسخه…</span></div>
+                  <div class="mactions"><span class="micon mburger" title="منو" aria-hidden="true">☰</span>
+                    <span class="micon" title="سبد خرید">⌂<span class="badge">۲</span></span>
+                    <a class="mlogin" href="#menus">ورود</a>
+                  </div>
+                </div>
+              </nav>
+            </div>
+
+            <div class="anatomy">
+              <div><strong>ردیف خدماتی</strong> درباره ما و برندها از شلوغی خرید جدا می‌شوند</div>
+              <div><strong>جست‌وجوی بزرگ</strong> مناسب کاتالوگ ۳۰+ مدل و فیلترهای بیشتر</div>
+              <div><strong>ورود و سبد</strong> همیشه در لبهٔ چپ، بدون جابه‌جایی</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Variant C -->
+        <div class="frame">
+          <div class="frame-top">
+            <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
+            <span class="frame-title">velora — floating capsule</span>
+            <span class="frame-tag">گزینهٔ C</span>
+          </div>
+          <div class="frame-body">
+            <div class="variant-head">
+              <div>
+                <h3><span>C</span>کپسول شناور — Floating Capsule</h3>
+                <p>منوی شیشه‌ای شناور روی تصویر خودرو؛ سبک‌ترین حالت و مدرن‌ترین حس. لوگو مستقل می‌ماند و مگامنو از دل کپسول باز می‌شود.</p>
+              </div>
+              <div class="variant-tags">
+                <span class="vtag good">مدرن</span>
+                <span class="vtag good">سبک</span>
+                <span class="vtag warn">نیازمند فضای بالای صفحه</span>
+              </div>
+            </div>
+
+            <div class="menu-canvas">
+              <nav class="mnav-c" aria-label="نمونهٔ منوی کپسولی">
+                <span class="mfloat-logo">
+                  <svg viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true"><path d="M6 7l10 19L26 7" stroke="#d3ad5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                </span>
+                <div class="mcapsule">
+                  <a class="is-active" href="#menus">صفحه اصلی</a>
+                  <div class="mhas-mega">
+                    <a href="#menus">محصولات <span class="caret">▾</span></a>
+                    <div class="mega mega-c">
+                      <div class="mega-col">
+                        <h4>تازه‌ها</h4>
+                        <a href="#menus">BMW M5 <span>جدید</span></a>
+                        <a href="#menus">Yangwang U8 <span>آفرود</span></a>
+                        <a href="#menus">Denza N9 <span>خانوادگی</span></a>
+                        <a href="#menus">NIO ET9 <span>برقی</span></a>
+                      </div>
+                      <div class="mega-col">
+                        <h4>کاتالوگ</h4>
+                        <a href="#menus">همهٔ خودروها</a>
+                        <a href="#menus">مقایسهٔ هوشمند</a>
+                        <a href="#menus">موجود در نمایشگاه</a>
+                        <a href="#menus">تحویل فوری</a>
+                      </div>
+                      <div class="mega-feature">
+                        <img src="/media/curated/mercedes-gls600-cover.jpg" alt="Maybach GLS 600" loading="lazy" />
+                        <div><small>انتخاب سردبیر</small><strong>Maybach GLS 600</strong><em>۱۸۰٬۰۰۰ دلار</em></div>
+                      </div>
+                    </div>
+                  </div>
+                  <a href="#menus">کاتالوگ</a>
+                  <a href="#menus">برندها</a>
+                  <a href="#menus">درباره ما</a>
+                </div>
+                <div class="mactions"><span class="micon mburger" title="منو" aria-hidden="true">☰</span>
+                  <span class="micon" title="علاقه‌مندی‌ها">♡<span class="badge">۳</span></span>
+                  <span class="micon" title="سبد خرید">⌂<span class="badge">۲</span></span>
+                  <a class="mlogin" href="#menus">ورود</a>
+                </div>
+              </nav>
+            </div>
+
+            <div class="anatomy">
+              <div><strong>شناوری</strong> کپسول با اسکرول جمع می‌شود و فقط آیکن‌ها می‌مانند</div>
+              <div><strong>مگامنوی محصولات</strong> ۴ تازه + ۴ مسیر کاتالوگ + یک کارت ویژه</div>
+              <div><strong>هشت مقصد</strong> سه مقصد پرکاربرد در آیکن‌های کنار کپسول</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Variant D -->
+        <div class="frame">
+          <div class="frame-top">
+            <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
+            <span class="frame-title">velora — side rail</span>
+            <span class="frame-tag">گزینهٔ D</span>
+          </div>
+          <div class="frame-body">
+            <div class="variant-head">
+              <div>
+                <h3><span>D</span>ریل کناری — Side Rail</h3>
+                <p>یک ریل باریک و همیشه‌در‌دسترس در کنار صفحه؛ مناسب نمایشگرهای بزرگ و حس «اتاق فرمان». هر آیکن برچسب متنی دارد و ورود/ثبت‌نام ته ریل می‌نشیند.</p>
+              </div>
+              <div class="variant-tags">
+                <span class="vtag good">همیشه در دسترس</span>
+                <span class="vtag good">متمایز</span>
+                <span class="vtag warn">فضای افقی کم می‌کند</span>
+              </div>
+            </div>
+
+            <div class="menu-canvas">
+              <nav class="mnav-d" aria-label="نمونهٔ منوی ریل کناری">
+                <div class="mrail">
+                  <a class="is-active" href="#menus" title="صفحه اصلی">⌂<span class="visually-hidden">صفحه اصلی</span></a>
+                  <a href="#menus" title="محصولات">▦</a>
+                  <a href="#menus" title="کاتالوگ">▤</a>
+                  <a href="#menus" title="علاقه‌مندی‌ها">♡</a>
+                  <a href="#menus" title="سبد خرید">🛒</a>
+                  <a href="#menus" title="برندها">◎</a>
+                  <div class="divider"></div>
+                  <a href="#menus" title="درباره ما">ⓘ</a>
+                  <a href="#menus" title="ثبت‌نام و ورود">⇥</a>
+                </div>
+                <div class="mnav-d-main">
+                  <div class="mnav-d-top">
+                    <a class="mbrand" href="#menus">
+                      <span class="mglyph" style="width: 30px; height: 30px; border-radius: 9px"><svg viewBox="0 0 32 32" width="18" height="18" fill="none" aria-hidden="true"><path d="M6 7l10 19L26 7" stroke="#d3ad5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></span>
+                      <span class="brand-text"><strong style="font-size: 12px">VELORA</strong></span>
+                    </a>
+                    <div class="mnav-links">
+                      <a class="is-active" href="#menus">صفحه اصلی</a>
+                      <a href="#menus">محصولات</a>
+                      <a href="#menus">کاتالوگ</a>
+                      <a href="#menus">برندها</a>
+                      <a href="#menus">درباره ما</a>
+                    </div>
+                    <div class="mactions"><span class="micon mburger" title="منو" aria-hidden="true">☰</span>
+                      <span class="micon" title="جست‌وجو">⌕</span>
+                      <span class="micon" title="سبد خرید">⌂<span class="badge">۲</span></span>
+                      <a class="mlogin" href="#menus">ورود</a>
+                    </div>
+                  </div>
+                  <div class="mnav-d-hero">
+                    <div>
+                      <small>ویترین امروز</small>
+                      <strong>سری M، آمادهٔ تحویل</strong>
+                      <span>موجودی کامل ۳۰ خودرو · قیمت مرجع شفاف</span>
+                      <span class="ghost-btn">دیدن کاتالوگ ←</span>
+                    </div>
+                  </div>
+                </div>
+              </nav>
+            </div>
+
+            <div class="anatomy">
+              <div><strong>ریل ۸ مقصدی</strong> صفحه اصلی، محصولات، کاتالوگ، علاقه‌مندی، سبد، برندها، درباره ما، ورود</div>
+              <div><strong>نوار بالا</strong> فقط برند، ناوبری متنی و جست‌وجو</div>
+              <div><strong>ویترین</strong> یک بنر کوچک که با هر صفحه عوض می‌شود</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           THEMES
+           ================================================================== -->
+      <section class="lab-section" id="themes">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">02 · Theme system</p>
+            <h2>۱۳ پالت، یک ساختار؛ از شب گالری تا آتلیهٔ روشن</h2>
+            <p>
+              چهار تم فعلی حفظ می‌شوند و نه پالت تازه در همان زبان (شیشه، طلای گرم، عمق رنگی) اضافه می‌شود. روی هر کارت کلیک
+              کنید تا همان لحظه روی «صحنهٔ زنده» پایین اعمال شود.
+            </p>
+          </div>
+          <span class="sec-count"><b>۱۳</b> پالت کامل</span>
+        </div>
+
+        <div class="theme-grid" id="themeGrid" role="list"></div>
+
+        <div class="theme-stage" id="themeStage">
+          <div class="ts-top">
+            <div class="ts-logo"><i id="tsGlyph">V</i><b>VELORA</b></div>
+            <div class="ts-nav">
+              <span class="on">صفحه اصلی</span><span>محصولات</span><span>کاتالوگ</span><span>برندها</span><span>درباره ما</span>
+            </div>
+            <div class="ts-actions">
+              <span class="ts-dot"></span><span class="ts-dot" style="border-radius: 8px"></span>
+              <button type="button" class="ts-cta" id="tsCta">ورود / ثبت‌نام</button>
+            </div>
+          </div>
+          <div class="ts-hero">
+            <div>
+              <p class="ts-kicker">کاتالوگ تأییدشده · بازار خلیج فارس</p>
+              <h3 class="ts-title">خودروی بعدی‌ات را با <mark>اطمینان</mark> انتخاب کن.</h3>
+              <p class="ts-lead">
+                مشخصات فنی کامل، گالری چندزاویه، قیمت مرجع و موجودی شفاف — همه با منبع مشخص و بدون داده‌ی تأییدنشده.
+              </p>
+              <div class="ts-btns">
+                <button type="button" class="ts-btn-primary">دیدن کاتالوگ ←</button>
+                <button type="button" class="ts-btn-ghost">مقایسهٔ خودروها</button>
+              </div>
+              <div class="ts-stats">
+                <div><b id="tsStatBrands">۱۳</b><span>برند فعال</span></div>
+                <div><b>۳۰</b><span>خودروی موجود</span></div>
+                <div><b>۱۰۰٪</b><span>منبع مشخص</span></div>
+              </div>
+            </div>
+            <div class="ts-preview-card">
+              <img src="/media/curated/bmw-m5-cover.jpg" alt="BMW M5" loading="lazy" />
+              <div class="ts-pc-body">
+                <div class="ts-pc-top">
+                  <small>BMW · ۲۰۲۶</small>
+                  <span class="ts-stock">● موجود در نمایشگاه</span>
+                </div>
+                <h4>BMW M5</h4>
+                <div class="ts-pc-row">
+                  <span class="ts-price">۱۲۳٬۳۰۰ <small>دلار · قیمت مرجع</small></span>
+                  <span style="font-size: 10px; color: var(--t-accent)">مشاهده ←</span>
+                </div>
+                <div class="ts-chips"><span>۷۱۷ اسب</span><span>۳٫۵ ثانیه</span><span>پلاگین هیبرید</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="ts-palette" id="tsPalette"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PRODUCT CARDS
+           ================================================================== -->
+      <section class="lab-section" id="cards">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">03 · Catalogue cards</p>
+            <h2>کارت محصول؛ قیمت و نام بالا، عکس تمام‌قد، دکمهٔ روشن</h2>
+            <p>
+              هر سه نسخه با تصویر واقعی، نام و قیمت در بالا، سه مشخصهٔ کلیدی و دکمهٔ «مشاهده» کار می‌کنند. نشان «موجود در
+              نمایشگاه» جای «بر اساس درخواست» را می‌گیرد. ماوس را روی کارت‌ها ببرید.
+            </p>
+          </div>
+          <span class="sec-count"><b>۳</b> سبک کارت</span>
+        </div>
+
+        <div class="frame">
+          <div class="frame-top">
+            <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
+            <span class="frame-title">cards — gallery overlay</span><span class="frame-tag">A · سینمایی</span>
+          </div>
+          <div class="frame-body">
+            <div class="variant-head">
+              <div><h3><span>A</span>گالری روی تصویر — Gallery Overlay</h3><p>عکس تمام‌قاب، اطلاعات روی شیشهٔ تیره؛ مناسب ویترین صفحهٔ اصلی و پیشنهادهای ویژه.</p></div>
+              <div class="variant-tags"><span class="vtag good">بیشترین حس لوکس</span><span class="vtag warn">متن روی عکس روشن کم‌کنتراست می‌شود</span></div>
+            </div>
+            <div class="demo-grid" id="cardsA"></div>
+          </div>
+        </div>
+
+        <div class="frame">
+          <div class="frame-top">
+            <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
+            <span class="frame-title">cards — showroom sheet</span><span class="frame-tag">B · پیشنهاد اصلی</span>
+          </div>
+          <div class="frame-body">
+            <div class="variant-head">
+              <div><h3><span>B</span>برگ نمایشگاه — Showroom Sheet</h3><p>تعادل عکس، مشخصات و قیمت؛ خوانایی بالا برای شبکهٔ کاتالوگ و موبایل. پیشنهاد ما برای کارت پیش‌فرض.</p></div>
+              <div class="variant-tags"><span class="vtag good">خواناترین</span><span class="vtag good">مقیاس‌پذیر</span></div>
+            </div>
+            <div class="demo-grid" id="cardsB"></div>
+          </div>
+        </div>
+
+        <div class="frame">
+          <div class="frame-top">
+            <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
+            <span class="frame-title">cards — cinematic floating</span><span class="frame-tag">C · متمایز</span>
+          </div>
+          <div class="frame-body">
+            <div class="variant-head">
+              <div><h3><span>C</span>شیشهٔ شناور — Cinematic Floating</h3><p>کارت اطلاعات شیشه‌ای روی تصویر می‌نشیند؛ مناسب صفحهٔ برند و کمپین‌های ویژه، نه کل گرید.</p></div>
+              <div class="variant-tags"><span class="vtag good">خلاقانه</span><span class="vtag warn">برای گرید بزرگ سنگین است</span></div>
+            </div>
+            <div class="demo-grid" id="cardsC"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PRODUCT DETAIL
+           ================================================================== -->
+      <section class="lab-section" id="detail">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">04 · Product detail</p>
+            <h2>صفحهٔ محصول؛ گالری افقی با فلش، مشخصات کامل، خرید در دسترس</h2>
+            <p>
+              عکس‌ها دیگر عمودی چیده نمی‌شوند: یک صحنهٔ بزرگ، فلش چپ/راست، نوار بندانگشتی، شمارنده، حالت تمام‌صفحه و
+              بزرگ‌نمایی. کنار آن، قیمت، موجودی، افزودن به سبد و تب‌های مشخصات کامل قرار دارد.
+            </p>
+          </div>
+          <span class="sec-count"><b>۲</b> چیدمان</span>
+        </div>
+
+        <div class="frame">
+          <div class="frame-top">
+            <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
+            <span class="frame-title">vehicle — showroom split</span><span class="frame-tag">A · پیشنهاد اصلی</span>
+          </div>
+          <div class="frame-body tight">
+            <div class="variant-head">
+              <div><h3><span>A</span>نمایشگاه دوستونه — Showroom Split</h3><p>گالری چسبان در یک ستون و ستون خرید/مشخصات در ستون دیگر. مناسب دسکتاپ و تبدیل بالاتر.</p></div>
+              <div class="variant-tags"><span class="vtag good">تمرکز روی خرید</span><span class="vtag good">گالری همیشه دیده می‌شود</span></div>
+            </div>
+            <div class="detail-a" id="detailA"></div>
+          </div>
+        </div>
+
+        <div class="frame">
+          <div class="frame-top">
+            <span class="frame-dot"></span><span class="frame-dot"></span><span class="frame-dot"></span>
+            <span class="frame-title">vehicle — editorial</span><span class="frame-tag">B · جایگزین</span>
+          </div>
+          <div class="frame-body tight">
+            <div class="variant-head">
+              <div><h3><span>B</span>روایت تصویری — Editorial</h3><p>تصویر قهرمان تمام‌عرض، بعد آکاردئون مشخصات و کارت خرید چسبان. مناسب خودروهای خاص و داستان‌محور.</p></div>
+              <div class="variant-tags"><span class="vtag good">احساس مجله</span><span class="vtag warn">گالری کوچک‌تر</span></div>
+            </div>
+            <div class="detail-b" id="detailB"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           CART
+           ================================================================== -->
+      <section class="lab-section" id="cart">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">05 · Cart & request</p>
+            <h2>سبد خرید؛ کشوی شیشه‌ای با مسیر روشن تا «ثبت درخواست»</h2>
+            <p>
+              سبد به‌صورت کشوی کنار صفحه باز می‌شود تا کاربر از کاتالوگ خارج نشود. قیمت مرجع، تعداد، حذف، جمع کل و سه مرحلهٔ
+              روشن: سبد ← اطلاعات ← تأیید درخواست. پرداخت آنلاین در MVP-0 فعال نیست و دکمه به «ثبت درخواست خرید» ختم می‌شود.
+            </p>
+          </div>
+          <span class="sec-count"><b>۱</b> الگوی کشو</span>
+        </div>
+
+        <div class="cart-scene">
+          <div class="cart-ghost">
+            <small>سبد خرید شما</small>
+            <h3>خودرو را نگه دارید،<br />بقیه‌اش با ما.</h3>
+            <p>افزودن به سبد یعنی «رزرو بررسی»؛ تیم فروش برای تأیید قیمت و تحویل تماس می‌گیرد. هیچ پرداختی در این مرحله انجام نمی‌شود.</p>
+          </div>
+          <aside class="cart-drawer" aria-label="نمونهٔ سبد خرید">
+            <div class="cart-head">
+              <h4>سبد خرید</h4><span id="cartCount">۲ خودرو</span>
+              <button type="button" class="cart-close" id="cartClose" aria-label="بستن">×</button>
+            </div>
+            <div class="cart-steps">
+              <span class="cart-step on"><b>۱</b> سبد</span>
+              <span class="cart-step"><b>۲</b> اطلاعات</span>
+              <span class="cart-step"><b>۳</b> تأیید درخواست</span>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+            <div class="cart-empty" id="cartEmpty">سبد خالی است. از کاتالوگ خودرو اضافه کنید.</div>
+            <div class="cart-summary">
+              <div class="sum-row"><span>جمع قیمت مرجع</span><b id="cartSubtotal">—</b></div>
+              <div class="sum-row"><span>هزینهٔ بررسی و بازرسی</span><b>در پیش‌فاکتور</b></div>
+              <div class="sum-row"><span>تحویل</span><b>بر اساس مقصد</b></div>
+              <div class="sum-total"><span>قابل پرداخت در مرحلهٔ بعد</span><b id="cartTotal">—</b></div>
+              <button type="button" class="cart-checkout" id="cartCheckout">ثبت درخواست خرید ←</button>
+              <p class="cart-note">قیمت‌ها مرجع و غیرقطعی‌اند؛ پس از تأیید کارشناس، پیش‌فاکتور رسمی صادر می‌شود.</p>
+            </div>
+          </aside>
+          <button type="button" class="cart-reopen" id="cartReopen">
+            <span aria-hidden="true">🛍</span> باز کردن سبد خرید <b id="cartReopenCount">۲</b>
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           IDEAS
+           ================================================================== -->
+      <section class="lab-section" id="ideas">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">06 · Beyond the brief</p>
+            <h2>۱۲ قابلیت که صفحهٔ محصول را از «کاتالوگ» به «تجربه» می‌برد</h2>
+            <p>این‌ها ایده‌های تکمیلی‌اند؛ لازم نیست همه در یک مرحله ساخته شوند. برچسب هر کارت می‌گوید پیشنهاد ما کدام است.</p>
+          </div>
+          <span class="sec-count"><b>۱۲</b> ایده</span>
+        </div>
+
+        <div class="idea-grid">
+          <article class="idea"><span class="idea-tag hot">پیشنهاد فوری</span><div class="idea-top"><span class="idea-icon">⟳</span><h4>گالری ۳۶۰ درجه</h4></div><p>چرخش خودرو با درگ ماوس/لمس و نقاط داغ روی چرخ، جلوپنجره و کابین.</p></article>
+          <article class="idea"><span class="idea-tag hot">پیشنهاد فوری</span><div class="idea-top"><span class="idea-icon">◐</span><h4>استودیوی رنگ</h4></div><p>تغییر رنگ بدنه و رینگ روی همان عکس، با نام رسمی رنگ و کد HEX.</p></article>
+          <article class="idea"><span class="idea-tag hot">پیشنهاد فوری</span><div class="idea-top"><span class="idea-icon">⌗</span><h4>مقایسهٔ کنارِ کنار</h4></div><p>تا ۳ خودرو، ۱۲ ردیف مشخصات و برجسته‌سازی تفاوت‌ها؛ اتصال به سبد تصمیم.</p></article>
+          <article class="idea"><span class="idea-tag">فاز بعد</span><div class="idea-top"><span class="idea-icon">₮</span><h4>ماشین‌حساب تأمین مالی</h4></div><p>پیش‌پرداخت، اقساط و نرخ مرجع — با برچسب شفاف «تخمینی، نه پیشنهاد رسمی».</p></article>
+          <article class="idea"><span class="idea-tag">فاز بعد</span><div class="idea-top"><span class="idea-icon">⇄</span><h4>برآورد خودروی فعلی</h4></div><p>ورود مدل، سال و کارکرد و دریافت بازهٔ قیمت پیشنهادی برای معاوضه.</p></article>
+          <article class="idea"><span class="idea-tag soon">سریع</span><div class="idea-top"><span class="idea-icon">◫</span><h4>دانلود بروشور PDF</h4></div><p>بروشور فارسی با مشخصات، گالری و شرایط تحویل؛ آماده برای چاپ یا ارسال.</p></article>
+          <article class="idea"><span class="idea-tag soon">سریع</span><div class="idea-top"><span class="idea-icon">↗</span><h4>اشتراک‌گذاری هوشمند</h4></div><p>لینک کوتاه با تصویر OpenGraph خودرو و متن آماده برای واتساپ.</p></article>
+          <article class="idea"><span class="idea-tag soon">سریع</span><div class="idea-top"><span class="idea-icon">✓</span><h4>گزارش بازرسی</h4></div><p>وضعیت بدنه، رنگ‌شدگی، لاستیک و مدارک با تاریخ و بازرس؛ قابل دانلود.</p></article>
+          <article class="idea"><span class="idea-tag">فاز بعد</span><div class="idea-top"><span class="idea-icon">⌖</span><h4>پیگیری تحویل</h4></div><p>تایم‌لاین سفارش: تأیید، حمل، ترخیص، آماده‌سازی و تحویل در نمایشگاه.</p></article>
+          <article class="idea"><span class="idea-tag">فاز بعد</span><div class="idea-top"><span class="idea-icon">♡</span><h4>همگام‌سازی علاقه‌مندی‌ها</h4></div><p>ذخیره در حساب کاربری به‌جای مرورگر، با امکان یادآوری قیمت.</p></article>
+          <article class="idea"><span class="idea-tag">فاز بعد</span><div class="idea-top"><span class="idea-icon">◎</span><h4>هشدار قیمت و موجودی</h4></div><p>اعلان زمانی که قیمت مرجع تأیید شد یا خودرو وارد موجودی شد.</p></article>
+          <article class="idea"><span class="idea-tag soon">سریع</span><div class="idea-top"><span class="idea-icon">☰</span><h4>مشاهدهٔ اخیر و مشابه</h4></div><p>ردیف «اخیراً دیدید» و ۴ خودروی هم‌کلاس در انتهای صفحهٔ محصول.</p></article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           DECISIONS
+           ================================================================== -->
+      <section class="lab-section" id="decisions">
+        <div class="sec-head">
+          <div>
+            <p class="sec-eyebrow">07 · Decisions</p>
+            <h2>جمع‌بندی؛ پیشنهاد ما برای نسخهٔ بعد</h2>
+            <p>این ترکیب، کم‌ریسک‌ترین و در عین حال متمایزترین مسیر است. انتخاب نهایی با شماست.</p>
+          </div>
+        </div>
+
+        <div class="summary-panel">
+          <div>
+            <h3>پیشنهاد سردبیر</h3>
+            <p>
+              منوی کپسولی برای هدر + مگامنوی محصولات، کارت «برگ نمایشگاه» برای گرید و کارت «گالری روی تصویر» فقط برای
+              پیشنهادهای ویژه، صفحهٔ محصول دوستونه با گالری افقی، و تم پیش‌فرض تازهٔ Emerald Noir در کنار چهار تم فعلی.
+            </p>
+            <ul class="summary-list">
+              <li><i>۱</i><span>هشت مقصد منو در سه ناحیهٔ روشن؛ بدون شلوغی و بدون پنهان‌کردن سبد خرید.</span></li>
+              <li><i>۲</i><span>همهٔ ۳۰ خودرو عکس کاور دارند؛ چهار مدل بدون عکس، عکس دارای مجوز گرفتند.</span></li>
+              <li><i>۳</i><span>وضعیت «موجود در نمایشگاه» برای همهٔ خودروهای غیرکانسپت؛ کانسپت Type 00 از ویترین حذف می‌شود.</span></li>
+              <li><i>۴</i><span>گالری افقی + مشخصات کامل از فایل دادهٔ یکپارچه؛ پایانِ نمایش JSON خام.</span></li>
+            </ul>
+          </div>
+          <div class="summary-picks">
+            <div class="pick"><span>منو</span><b>C · کپسول شناور</b></div>
+            <div class="pick"><span>کارت پیش‌فرض</span><b>B · برگ نمایشگاه</b></div>
+            <div class="pick"><span>کارت ویژه</span><b>A · گالری روی تصویر</b></div>
+            <div class="pick"><span>صفحهٔ محصول</span><b>A · نمایشگاه دوستونه</b></div>
+            <div class="pick"><span>تم تازهٔ پیشنهادی</span><b>Emerald Noir</b></div>
+            <div class="pick"><span>سبد خرید</span><b>کشوی کنار صفحه</b></div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="lab-footer">
+        <span>VELORA Design Lab · پیش‌نمایش بدون تغییر در باندل تولید</span>
+        <span>تصاویر: آرشیو کاربر + Wikimedia Commons (CC0 / CC BY-SA) · جزئیات در مانیفست رسانه</span>
+      </footer>
+    </main>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="نمایش تمام‌صفحهٔ تصویر">
+      <button type="button" class="lightbox-close" id="lbClose" aria-label="بستن">×</button>
+      <button type="button" class="lightbox-nav prev" id="lbPrev" aria-label="تصویر قبلی">‹</button>
+      <img id="lbImg" src="/media/curated/bmw-m5-front.jpg" alt="" />
+      <button type="button" class="lightbox-nav next" id="lbNext" aria-label="تصویر بعدی">›</button>
+      <div class="lightbox-caption" id="lbCaption"></div>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./preview.js" defer></script>
+  </body>
+</html>
