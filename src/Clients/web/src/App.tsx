@@ -8,6 +8,8 @@ import { Marketplace } from './components/Marketplace';
 import { QuickView } from './components/QuickView';
 import { VehicleCard } from './components/VehicleCard';
 import { AuthProvider } from './auth/AuthProvider';
+import { CartProvider } from './cart/CartProvider';
+import { CartDrawer } from './components/CartDrawer';
 import { mocksEnabled } from './config/env';
 import { addRecentSearch, trackEngagement } from './discovery/discoveryStore';
 import { useI18n } from './i18n/useI18n';
@@ -254,30 +256,39 @@ const VerifyEmailPage = lazy(() => import('./components/auth/VerifyEmailPage').t
 const ForgotPasswordPage = lazy(() => import('./components/auth/ForgotPasswordPage').then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import('./components/auth/ResetPasswordPage').then((m) => ({ default: m.ResetPasswordPage })));
 const MfaPage = lazy(() => import('./components/auth/MfaPage').then((m) => ({ default: m.MfaPage })));
+const CatalogPage = lazy(() => import('./components/CatalogPage').then((m) => ({ default: m.CatalogPage })));
+const AboutPage = lazy(() => import('./components/AboutPage').then((m) => ({ default: m.AboutPage })));
+const CartPage = lazy(() => import('./components/CartPage').then((m) => ({ default: m.CartPage })));
 
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <Suspense fallback={<div className="state-box" role="status"><p>Loading…</p></div>}>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
-            <Route path="/listings/:reference" element={<ListingDetailPage />} />
-            <Route path="/compare" element={<ComparePage />} />
-            <Route path="/favorites" element={<FavoritesPage />} />
-            <Route path="/garage" element={<GaragePage />} />
-            <Route path="/alerts" element={<AlertsPage />} />
-            <Route path="/sales" element={<SalesPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
-            <Route path="/verify-email" element={<VerifyEmailPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/mfa" element={<MfaPage />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
+        <CartProvider>
+          <Suspense fallback={<div className="state-box" role="status"><p>Loading…</p></div>}>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
+              <Route path="/listings/:reference" element={<ListingDetailPage />} />
+              <Route path="/catalog" element={<CatalogPage />} />
+              <Route path="/about" element={<AboutPage />} />
+              <Route path="/cart" element={<CartPage />} />
+              <Route path="/compare" element={<ComparePage />} />
+              <Route path="/favorites" element={<FavoritesPage />} />
+              <Route path="/garage" element={<GaragePage />} />
+              <Route path="/alerts" element={<AlertsPage />} />
+              <Route path="/sales" element={<SalesPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/verify-email" element={<VerifyEmailPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/mfa" element={<MfaPage />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+          <CartDrawer />
+        </CartProvider>
       </AuthProvider>
       {/* Compare tray is rendered on catalog; Compare/Favorites pages keep their own controls. */}
     </ThemeProvider>

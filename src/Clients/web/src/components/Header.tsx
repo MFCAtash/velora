@@ -2,13 +2,23 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { useAuth } from '../auth/useAuth';
+import { useCart } from '../cart/useCart';
 import { useDiscovery } from '../discovery/discoveryStore';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { useI18n } from '../i18n/useI18n';
+import type { MessageKey } from '../i18n/messages';
+
+interface NavItem {
+  to: string;
+  label: MessageKey;
+  hash?: string;
+  count?: number;
+}
 
 export function Header() {
   const { t } = useI18n();
   const discovery = useDiscovery();
+  const { count: cartCount, openDrawer } = useCart();
   const { user, loading, signOut } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -16,6 +26,27 @@ export function Header() {
   async function handleSignOut(): Promise<void> {
     await signOut();
     navigate('/');
+  }
+
+  const items: NavItem[] = [
+    { to: '/', label: 'header.nav.home' },
+    { to: '/#catalog', label: 'header.nav.products', hash: '#catalog' },
+    { to: '/favorites', label: 'header.nav.favorites', count: discovery.favoriteIds.length },
+    { to: '/catalog', label: 'header.nav.catalog' },
+    { to: '/cart', label: 'header.nav.cart', count: cartCount },
+    { to: '/login', label: 'header.nav.account' },
+    { to: '/about', label: 'header.nav.about' },
+    { to: '/#brands', label: 'header.nav.brands', hash: '#brands' }
+  ];
+
+  function isActive(item: NavItem): boolean {
+    if (item.hash) {
+      return location.pathname === '/' && location.hash === item.hash;
+    }
+    if (item.to === '/') {
+      return location.pathname === '/' && location.hash === '';
+    }
+    return location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
   }
 
   return (
@@ -30,22 +61,21 @@ export function Header() {
             <small>{t('app.tagline')}</small>
           </span>
         </Link>
-        <nav className="site-nav" aria-label={t('header.nav.aria')}>
-          <Link to="/#catalog">{t('header.nav.catalog')}</Link>
-          <Link to="/compare">
-            {t('discovery.compare')}
-            {discovery.compareIds.length > 0 ? ` (${discovery.compareIds.length})` : ''}
-          </Link>
-          <Link to="/favorites">
-            {t('discovery.favorites')}
-            {discovery.favoriteIds.length > 0 ? ` (${discovery.favoriteIds.length})` : ''}
-          </Link>
-          <Link to="/garage">{t('garage.title')}</Link>
-          <Link to="/alerts">{t('alerts.title')}</Link>
-          <Link to="/sales">{t('sales.title')}</Link>
-          <Link to="/#brands">{t('header.nav.brands')}</Link>
-          <Link to="/#about">{t('header.nav.about')}</Link>
+
+        <nav className="site-nav liquid-nav" aria-label={t('header.nav.aria')}>
+          {items.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={isActive(item) ? 'is-active' : undefined}
+              aria-current={isActive(item) ? 'page' : undefined}
+            >
+              <span>{t(item.label)}</span>
+              {item.count ? <span className="nav-count">{item.count}</span> : null}
+            </Link>
+          ))}
         </nav>
+
         <div className="header-controls">
           {user ? (
             <div className="account-chip">
@@ -62,6 +92,19 @@ export function Header() {
               {t('auth.login.submit')}
             </Link>
           ) : null}
+          <button
+            type="button"
+            className="header-cart"
+            onClick={openDrawer}
+            aria-label={cartCount > 0 ? `${t('cart.open')} (${cartCount})` : t('cart.open')}
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 5h2l2.2 10.4a1.6 1.6 0 0 0 1.6 1.3h7.9a1.6 1.6 0 0 0 1.6-1.3L21 8H7" />
+              <circle cx="10" cy="20" r="1.2" />
+              <circle cx="18" cy="20" r="1.2" />
+            </svg>
+            {cartCount > 0 ? <span className="header-cart-count">{cartCount}</span> : null}
+          </button>
           <ThemeSwitcher />
           <LanguageSwitch />
         </div>

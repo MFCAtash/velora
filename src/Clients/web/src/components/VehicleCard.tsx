@@ -52,41 +52,14 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
             <strong>{vehicle.modelName}</strong>
           </div>
         )}
-        <span className="availability-pill">
-          {availabilityKey ? t(availabilityKey) : vehicle.availability}
-        </span>
-        {vehicle.isConcept ? <span className="concept-pill">{t('marketplace.status.concept')}</span> : null}
-      </div>
+        <div className="vehicle-badges">
+          <span className="availability-pill">
+            {availabilityKey ? t(availabilityKey) : vehicle.availability}
+          </span>
+          {vehicle.isConcept ? <span className="concept-pill">{t('marketplace.status.concept')}</span> : null}
+        </div>
 
-      <div className="vehicle-body">
-        <p className="vehicle-eyebrow">
-          {vehicle.brandName} · {vehicle.generation ?? '—'} · {vehicle.modelYear}
-        </p>
-        <h3>
-          {vehicle.modelName}
-          {showTrim ? <span>{trimName}</span> : null}
-        </h3>
-
-        <dl className="vehicle-specs">
-          <div>
-            <dt>{t('vehicle.spec.power')}</dt>
-            <dd>
-              {vehicle.powerHp
-                ? `${formatNumber(vehicle.powerHp)} ${t('vehicle.powerUnit')}`
-                : '—'}
-            </dd>
-          </div>
-          <div>
-            <dt>{t('vehicle.spec.fuel')}</dt>
-            <dd>{vehicle.fuelType}</dd>
-          </div>
-          <div>
-            <dt>{t('vehicle.spec.drivetrain')}</dt>
-            <dd>{vehicle.drivetrain}</dd>
-          </div>
-        </dl>
-
-        <div className="card-toolbar" aria-label={t('discovery.compareTray')}>
+        <div className="card-toolbar vehicle-tools" aria-label={t('discovery.compareTray')}>
           <button
             type="button"
             className={favoriteActive ? 'icon-chip is-pressed' : 'icon-chip'}
@@ -122,11 +95,48 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
             </button>
           ) : null}
         </div>
+      </div>
+
+      <div className="vehicle-body">
+        <p className="vehicle-eyebrow">
+          <b>{vehicle.brandName}</b>
+          <span aria-hidden="true">·</span>
+          {vehicle.bodyType}
+          <span aria-hidden="true">·</span>
+          {vehicle.modelYear}
+        </p>
+        <h3>
+          {vehicle.modelName}
+          {showTrim ? <span>{trimName}</span> : null}
+        </h3>
+
+        <dl className="vehicle-specs">
+          <div>
+            <dt>{t('vehicle.spec.power')}</dt>
+            <dd>
+              {vehicle.powerHp
+                ? `${formatNumber(vehicle.powerHp)} ${t('vehicle.powerUnit')}`
+                : '—'}
+            </dd>
+          </div>
+          <div>
+            <dt>{t('vehicle.spec.fuel')}</dt>
+            <dd>{vehicle.fuelType}</dd>
+          </div>
+          <div>
+            <dt>{t('vehicle.spec.drivetrain')}</dt>
+            <dd>{vehicle.drivetrain}</dd>
+          </div>
+        </dl>
 
         <div className="vehicle-footer">
-          <p className="vehicle-price">{price}</p>
-          <Link className="button" to={`/vehicles/${vehicle.seo.slug}`}>
+          <p className="vehicle-price">
+            <small>{t('vehicle.priceLabel')}</small>
+            <strong>{price}</strong>
+          </p>
+          <Link className="button vehicle-cta" to={`/vehicles/${vehicle.seo.slug}`}>
             {t('vehicle.view')}
+            <span aria-hidden="true">←</span>
           </Link>
         </div>
       </div>

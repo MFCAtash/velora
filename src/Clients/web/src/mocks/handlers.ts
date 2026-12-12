@@ -10,6 +10,14 @@ const brands = brandsFixture as Brand[];
 const vehicles = vehiclesFixture as VehicleCard[];
 const listings = listingsFixture as ListingCard[];
 
+// Mock session cart (dev-only MSW mode). The real app stores it server-side with a cookie.
+const cartIds = new Set<string>();
+
+function cartPayload() {
+  const items = [...cartIds].map((vehicleId) => ({ vehicleId, quantity: 1 }));
+  return { items, count: items.length };
+}
+
 function paginate<T>(items: T[], url: URL) {
   const page = Math.max(1, Number(url.searchParams.get('page') ?? 1));
   const pageSize = Math.min(100, Math.max(1, Number(url.searchParams.get('pageSize') ?? 20)));
@@ -99,5 +107,34 @@ export const handlers = [
     return listing
       ? HttpResponse.json(listing)
       : HttpResponse.json({ title: 'listing.not_found' }, { status: 404 });
+  }),
+
+  http.get('/api/v1/auth/antiforgery', () =>
+    HttpResponse.json({ headerName: 'X-CSRF-TOKEN', token: 'mock-antiforgery-token' })
+  ),
+
+  http.get('/api/v1/commerce/cart', async () => {
+    await delay(100);
+    return HttpResponse.json(cartPayload());
+  }),
+
+  http.post('/api/v1/commerce/cart/items', async ({ request }) => {
+    const body = (await request.json()) as { vehicleId?: string };
+    const vehicleId = body.vehicleId?.trim();
+    if (!vehicleId || !vehicles.some((vehicle) => vehicle.id === vehicleId)) {
+      return HttpResponse.json({ title: 'cart.vehicle_not_found' }, { status: 404 });
+    }
+    cartIds.add(vehicleId);
+    return HttpResponse.json(cartPayload());
+  }),
+
+  http.delete('/api/v1/commerce/cart/items/:vehicleId', async ({ params }) => {
+    cartIds.delete(String(params.vehicleId));
+    return HttpResponse.json(cartPayload());
+  }),
+
+  http.delete('/api/v1/commerce/cart', async () => {
+    cartIds.clear();
+    return HttpResponse.json(cartPayload());
   })
 ];

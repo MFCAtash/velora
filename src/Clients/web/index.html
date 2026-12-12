@@ -24,7 +24,23 @@
         try {
           var match = document.cookie.match(/(?:^|;\s*)velora_theme=([^;]+)/);
           var theme = match ? decodeURIComponent(match[1]) : '';
-          if (['obsidian', 'ivory', 'sapphire', 'rosso'].indexOf(theme) !== -1) {
+          if (
+            [
+              'obsidian',
+              'ivory',
+              'sapphire',
+              'rosso',
+              'emerald',
+              'bronze',
+              'arctic',
+              'amethyst',
+              'monaco',
+              'sage',
+              'carbon',
+              'bordeaux',
+              'teal'
+            ].indexOf(theme) !== -1
+          ) {
             document.documentElement.setAttribute('data-theme', theme);
           }
         } catch (error) {

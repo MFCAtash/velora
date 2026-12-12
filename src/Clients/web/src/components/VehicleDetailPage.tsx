@@ -1,34 +1,100 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchVehicleBySlug, type VehicleDetail } from '../api/catalog';
+import { useCart } from '../cart/useCart';
+import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import type { MessageKey } from '../i18n/messages';
+import { useI18n } from '../i18n/useI18n';
 import { Header } from './Header';
 
 type State =
   | { kind: 'loading' }
-  | { kind: 'error'; message: string }
+  | { kind: 'error' }
   | { kind: 'notfound' }
   | { kind: 'ready'; detail: VehicleDetail };
 
+interface DetailMedia {
+  src: string;
+  alt: string;
+  verified: boolean;
+}
+
+interface DetailSpecs {
+  trim?: { name?: string | null } | null;
+  brand?: { name?: string | null } | null;
+  model?: { name?: string | null } | null;
+  generation?: { name?: string | null; year_from?: number | null } | null;
+  model_year?: number | null;
+  body_type?: string | null;
+  fuel_type?: string | null;
+  transmission?: string | null;
+  drivetrain?: string | null;
+  engine?: { description?: string | null; displacement_cc?: number | null } | null;
+  performance?: {
+    power_hp?: number | null;
+    torque_nm?: number | null;
+    acceleration_0_100_s?: number | null;
+    top_speed_kph?: number | null;
+  } | null;
+  dimensions?: {
+    length_mm?: number | null;
+    width_mm?: number | null;
+    height_mm?: number | null;
+    wheelbase_mm?: number | null;
+    weight_kg?: number | null;
+  } | null;
+  capacity?: { seats?: number | null; doors?: number | null; cargo_l?: number | null } | null;
+  efficiency?: {
+    consumption_l_100km?: number | null;
+    consumption_kwh_100km?: number | null;
+    co2_g_km?: number | null;
+    battery_kwh?: number | null;
+    range_km?: number | null;
+    charging_time_min?: number | null;
+  } | null;
+  features?: string[];
+  options?: string[];
+  packages?: string[];
+  warranty?: string | null;
+  provenance?: {
+    notes?: string | null;
+    source_name?: string | null;
+    source_url?: string | null;
+    verification_status?: string | null;
+  } | null;
+}
+
+const availabilityKeys: Record<string, MessageKey> = {
+  InStock: 'vehicle.availability.InStock',
+  Available: 'vehicle.availability.Available',
+  Reserved: 'vehicle.availability.Reserved',
+  OutOfStock: 'vehicle.availability.OutOfStock',
+  OnRequest: 'vehicle.availability.OnRequest',
+  Discontinued: 'vehicle.availability.Discontinued'
+};
+
 export function VehicleDetailPage() {
   const { slug = '' } = useParams();
+  const { t } = useI18n();
   const [state, setState] = useState<State>({ kind: 'loading' });
 
   useEffect(() => {
     const controller = new AbortController();
 
     fetchVehicleBySlug(slug, controller.signal)
-      .then((detail) => setState({ kind: 'ready', detail }))
+      .then((detail) => {
+        if (controller.signal.aborted) return;
+        setState({ kind: 'ready', detail });
+      })
       .catch((cause: unknown) => {
         if (controller.signal.aborted) return;
-        const message = cause instanceof Error ? cause.message : 'Unknown error';
-        if (message.includes('404')) setState({ kind: 'notfound' });
-        else setState({ kind: 'error', message });
+        const message = cause instanceof Error ? cause.message : '';
+        setState(message.includes('404') ? { kind: 'notfound' } : { kind: 'error' });
       });
 
     return () => controller.abort();
   }, [slug]);
 
-  // SEO (honest reference-only data).
   useEffect(() => {
     if (state.kind !== 'ready') return;
     const { card } = state.detail;
@@ -41,20 +107,17 @@ export function VehicleDetailPage() {
     <>
       <Header />
       <main className="shell vehicle-detail">
-        <p>
-          <Link to="/">← Back</Link>
-        </p>
-
         {state.kind === 'loading' ? (
-          <div className="state-box" role="status">Loading…</div>
+          <div className="state-box" role="status">{t('detail.loading')}</div>
         ) : state.kind === 'notfound' ? (
           <div className="state-box" role="alert">
-            <p>Vehicle not found.</p>
-            <Link className="button" to="/">Back to catalog</Link>
+            <p>{t('detail.notFound.title')}</p>
+            <Link className="button button-primary" to="/#catalog">{t('detail.notFound.cta')}</Link>
           </div>
         ) : state.kind === 'error' ? (
           <div className="state-box" role="alert">
-            <p>Could not load this vehicle. {state.message}</p>
+            <p>{t('detail.error')}</p>
+            <Link className="button" to="/#catalog">{t('detail.notFound.cta')}</Link>
           </div>
         ) : (
           <VehicleDetailView detail={state.detail} />
@@ -65,7 +128,24 @@ export function VehicleDetailPage() {
 }
 
 function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
-  const { card, specs, provenance, media } = detail;
+  const { t, formatNumber } = useI18n();
+  const { card } = detail;
+  const specs = detail.specs as unknown as DetailSpecs;
+
+  const media = useMemo<DetailMedia[]>(() => {
+    const gallery = (detail.media ?? []).filter((item) => item?.src);
+    if (gallery.length > 0) return gallery;
+    return card.image ? [{ src: card.image.src, alt: card.image.alt, verified: false }] : [];
+  }, [detail.media, card.image]);
+
+  const availabilityKey = availabilityKeys[card.availability];
+  const trimName = card.trimName?.trim();
+  const showTrim = Boolean(trimName) && trimName?.toLowerCase() !== card.modelName.toLowerCase();
+  const price =
+    card.price.amount == null
+      ? t('vehicle.priceOnRequest')
+      : `${formatNumber(card.price.amount)} ${card.price.currency}`;
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Vehicle',
@@ -75,46 +155,395 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
     vehicleModelDate: String(card.modelYear),
     bodyType: card.bodyType,
     fuelType: card.fuelType,
-    image: media.map((m) => m.src),
+    image: media.map((item) => item.src)
   };
 
   return (
-    <article>
+    <article className="detail-article">
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
 
-      <h1>{card.brandName} {card.modelName}{card.trimName ? ` ${card.trimName}` : ''}</h1>
-      <p className="muted">
-        {card.modelYear} · {card.bodyType} · {card.fuelType} · {card.drivetrain} · {card.transmission}
-        {card.generation ? ` · ${card.generation}` : ''}
-      </p>
-      <p><strong>Verification:</strong> {card.verificationStatus}{card.isConcept ? ' · Concept (not sellable)' : ''}</p>
+      <nav className="detail-crumbs" aria-label={t('detail.back')}>
+        <Link to="/#catalog">
+          <span aria-hidden="true">→</span>
+          {t('detail.back')}
+        </Link>
+      </nav>
 
-      {media.length > 0 ? (
-        <div className="vehicle-gallery">
-          {media.map((m, i) => (
-            <figure key={i}>
-              <img src={m.src} alt={m.alt} loading="lazy" width={640} height={420} />
-              <figcaption>{m.verified ? 'human-verified' : 'not verified'}</figcaption>
-            </figure>
-          ))}
-        </div>
-      ) : (
-        <p className="state-box">No verified image available.</p>
-      )}
+      <div className="detail-layout">
+        <Gallery media={media} />
 
-      <h2>Reference price</h2>
-      <p>{card.price.amount == null ? 'Price on request' : `${card.price.amount} ${card.price.currency}`}</p>
-      <p className="muted">
-        Catalog has no price (ADR-006); reference-only, not a verified sale price. See Commerce listings.
-        {' '}<Link to={`/listings/${card.id}`}>View listing</Link>
-      </p>
+        <aside className="detail-summary">
+          <p className="detail-eyebrow">
+            <b>{card.brandName}</b>
+            <span aria-hidden="true">·</span>
+            {card.bodyType}
+          </p>
+          <h1 className="detail-title">
+            {card.modelName}
+            {showTrim ? <span>{trimName}</span> : null}
+          </h1>
+          <p className="detail-subline">
+            {formatNumber(card.modelYear)}
+            {card.generation ? ` · ${card.generation}` : ''}
+            {card.drivetrain ? ` · ${card.drivetrain}` : ''}
+            {card.transmission ? ` · ${card.transmission}` : ''}
+          </p>
 
-      <h2>Specifications (reference)</h2>
-      <pre className="spec-json">{JSON.stringify(specs, null, 2)}</pre>
+          <div className="detail-price">
+            <small>{t('vehicle.priceLabel')}</small>
+            <strong>{price}</strong>
+          </div>
 
-      <h2>Provenance</h2>
-      <pre className="spec-json">{JSON.stringify(provenance, null, 2)}</pre>
+          <dl className="detail-key-specs">
+            <KeySpec label={t('vehicle.spec.power')} value={card.powerHp ? `${formatNumber(card.powerHp)} ${t('vehicle.powerUnit')}` : null} />
+            <KeySpec
+              label={t('detail.spec.torque')}
+              value={specs.performance?.torque_nm ? `${formatNumber(specs.performance.torque_nm)} ${t('detail.unit.torque')}` : null}
+            />
+            <KeySpec
+              label={t('detail.spec.accel')}
+              value={specs.performance?.acceleration_0_100_s ? `${formatNumber(specs.performance.acceleration_0_100_s)} ${t('detail.unit.accel')}` : null}
+            />
+            <KeySpec label={t('vehicle.spec.fuel')} value={card.fuelType || null} />
+          </dl>
+
+          <DetailActions detail={detail} availabilityKey={availabilityKey} />
+        </aside>
+      </div>
+
+      <SpecsSection specs={specs} />
+
+      <TagLists specs={specs} />
+
+      <ProvenanceSection specs={specs} />
     </article>
+  );
+}
+
+function Gallery({ media }: { media: DetailMedia[] }) {
+  const { t, formatNumber } = useI18n();
+  const [index, setIndex] = useState(0);
+
+  const count = media.length;
+  const go = useCallback(
+    (step: number) => setIndex((current) => (count === 0 ? 0 : (current + step + count) % count)),
+    [count]
+  );
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'ArrowRight') go(1);
+      if (event.key === 'ArrowLeft') go(-1);
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [go]);
+
+  if (count === 0) {
+    return <div className="detail-gallery state-box">{t('detail.noImage')}</div>;
+  }
+
+  const active = media[Math.min(index, count - 1)] as DetailMedia;
+
+  return (
+    <section className="detail-gallery" aria-label={t('detail.gallery.label')}>
+      <div className="gallery-stage">
+        <img src={active.src} alt={active.alt} width={1280} height={800} fetchPriority="high" />
+        {count > 1 ? (
+          <>
+            <button type="button" className="gallery-arrow gallery-arrow-prev" onClick={() => go(-1)} aria-label={t('detail.gallery.prev')}>
+              <span aria-hidden="true">‹</span>
+            </button>
+            <button type="button" className="gallery-arrow gallery-arrow-next" onClick={() => go(1)} aria-label={t('detail.gallery.next')}>
+              <span aria-hidden="true">›</span>
+            </button>
+          </>
+        ) : null}
+        <span className="gallery-counter">
+          {formatNumber(index + 1)} {t('detail.gallery.of')} {formatNumber(count)}
+        </span>
+      </div>
+
+      {count > 1 ? (
+        <ol className="gallery-thumbs">
+          {media.map((item, position) => (
+            <li key={`${item.src}-${position}`}>
+              <button
+                type="button"
+                className={position === index ? 'gallery-thumb is-active' : 'gallery-thumb'}
+                onClick={() => setIndex(position)}
+                aria-label={`${t('detail.gallery.label')} ${formatNumber(position + 1)}`}
+                aria-current={position === index}
+              >
+                <img src={item.src} alt="" width={160} height={100} loading="lazy" />
+              </button>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </section>
+  );
+}
+
+function DetailActions({ detail, availabilityKey }: { detail: VehicleDetail; availabilityKey: MessageKey | undefined }) {
+  const { t } = useI18n();
+  const { card } = detail;
+  const discovery = useDiscovery();
+  const { add, has, pendingId } = useCart();
+  const [shared, setShared] = useState(false);
+
+  const inCart = has(card.id);
+  const favoriteActive = discovery.favoriteIds.includes(card.id);
+  const compareActive = discovery.compareIds.includes(card.id);
+  const compareFull = discovery.compareIds.length >= MAX_COMPARE && !compareActive;
+
+  async function share(): Promise<void> {
+    const url = window.location.href;
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share({ title: card.seo.title, url });
+        return;
+      }
+      if (navigator.clipboard) await navigator.clipboard.writeText(url);
+      setShared(true);
+      window.setTimeout(() => setShared(false), 2400);
+    } catch {
+      /* dismissed by the user — nothing to report */
+    }
+  }
+
+  return (
+    <div className="detail-actions">
+      <div className="detail-chips">
+        <span className="availability-pill detail-availability">
+          {availabilityKey ? t(availabilityKey) : card.availability}
+        </span>
+        {card.verificationStatus ? (
+          <span className="detail-verify-chip">
+            {card.verificationStatus === 'Verified' ? t('detail.provenance.verified') : t('detail.provenance.unverified')}
+          </span>
+        ) : null}
+      </div>
+
+      <button
+        type="button"
+        className={inCart ? 'button button-primary detail-add is-added' : 'button button-primary detail-add'}
+        onClick={() => void add(card.id)}
+        disabled={pendingId === card.id || inCart}
+      >
+        <span aria-hidden="true">{inCart ? '✓' : '+'}</span>
+        {inCart ? t('cart.inCart') : pendingId === card.id ? t('cart.adding') : t('cart.add')}
+      </button>
+
+      <div className="detail-tools">
+        <button
+          type="button"
+          className={favoriteActive ? 'icon-chip is-pressed' : 'icon-chip'}
+          aria-pressed={favoriteActive}
+          onClick={() => {
+            const adding = !favoriteActive;
+            toggleFavorite(card.id);
+            trackEngagement(adding ? 'Favorite' : 'Unfavorite', card.id);
+          }}
+        >
+          <span aria-hidden="true">{favoriteActive ? '★' : '☆'}</span>
+          <span className="visually-hidden">{favoriteActive ? t('discovery.favoriteRemove') : t('discovery.favorite')}</span>
+        </button>
+        <button
+          type="button"
+          className={compareActive ? 'icon-chip is-pressed' : 'icon-chip'}
+          aria-pressed={compareActive}
+          disabled={compareFull}
+          title={compareFull ? t('discovery.compareMax') : t('discovery.compare')}
+          onClick={() => {
+            toggleCompare(card.id);
+            trackEngagement('Compare', card.id);
+          }}
+        >
+          <span aria-hidden="true">↔</span>
+          <span className="visually-hidden">{t('discovery.compare')}</span>
+        </button>
+        <button type="button" className="icon-chip" onClick={() => void share()} title={t('detail.share')}>
+          <span aria-hidden="true">⇪</span>
+          <span className="visually-hidden">{t('detail.share')}</span>
+        </button>
+      </div>
+
+      <p className="cart-note" role="status">{shared ? t('detail.share.copied') : t('detail.priceNote')}</p>
+    </div>
+  );
+}
+
+function KeySpec({ label, value }: { label: string; value: string | null }) {
+  if (!value) return null;
+  return (
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function SpecItem({ label, value }: { label: string; value: string | null }) {
+  if (!value) return null;
+  return (
+    <div className="spec-item">
+      <dt>{label}</dt>
+      <dd>{value}</dd>
+    </div>
+  );
+}
+
+function SpecsSection({ specs }: { specs: DetailSpecs }) {
+  const { t, formatNumber } = useI18n();
+  const n = (value: number | null | undefined): string | null => (value == null ? null : formatNumber(value));
+  const unit = (value: number | null | undefined, suffix: MessageKey): string | null => {
+    const formatted = n(value);
+    return formatted == null ? null : `${formatted} ${t(suffix)}`;
+  };
+
+  const groups: { title: MessageKey; items: { label: MessageKey; value: string | null }[] }[] = [
+    {
+      title: 'detail.group.identity',
+      items: [
+        { label: 'detail.spec.generation', value: specs.generation?.name ?? null },
+        { label: 'detail.spec.modelYear', value: n(specs.model_year ?? undefined) },
+        { label: 'detail.spec.bodyType', value: specs.body_type ?? null },
+        { label: 'detail.spec.fuelType', value: specs.fuel_type ?? null }
+      ]
+    },
+    {
+      title: 'detail.group.engine',
+      items: [
+        { label: 'detail.spec.engine', value: specs.engine?.description ?? null },
+        { label: 'detail.spec.displacement', value: unit(specs.engine?.displacement_cc, 'detail.unit.displacement') }
+      ]
+    },
+    {
+      title: 'detail.group.performance',
+      items: [
+        { label: 'vehicle.spec.power', value: unit(specs.performance?.power_hp, 'vehicle.powerUnit') },
+        { label: 'detail.spec.torque', value: unit(specs.performance?.torque_nm, 'detail.unit.torque') },
+        { label: 'detail.spec.accel', value: unit(specs.performance?.acceleration_0_100_s, 'detail.unit.accel') },
+        { label: 'detail.spec.topSpeed', value: unit(specs.performance?.top_speed_kph, 'detail.unit.speed') }
+      ]
+    },
+    {
+      title: 'detail.group.dimensions',
+      items: [
+        { label: 'detail.spec.length', value: unit(specs.dimensions?.length_mm, 'detail.unit.dimension') },
+        { label: 'detail.spec.width', value: unit(specs.dimensions?.width_mm, 'detail.unit.dimension') },
+        { label: 'detail.spec.height', value: unit(specs.dimensions?.height_mm, 'detail.unit.dimension') },
+        { label: 'detail.spec.wheelbase', value: unit(specs.dimensions?.wheelbase_mm, 'detail.unit.dimension') },
+        { label: 'detail.spec.weight', value: unit(specs.dimensions?.weight_kg, 'detail.unit.weight') }
+      ]
+    },
+    {
+      title: 'detail.group.capacity',
+      items: [
+        { label: 'detail.spec.seats', value: n(specs.capacity?.seats) },
+        { label: 'detail.spec.doors', value: n(specs.capacity?.doors) },
+        { label: 'detail.spec.cargo', value: unit(specs.capacity?.cargo_l, 'detail.unit.cargo') }
+      ]
+    },
+    {
+      title: 'detail.group.efficiency',
+      items: [
+        { label: 'detail.spec.consumption', value: unit(specs.efficiency?.consumption_l_100km, 'detail.unit.consumption') },
+        { label: 'detail.spec.battery', value: unit(specs.efficiency?.battery_kwh, 'detail.unit.battery') },
+        { label: 'detail.spec.range', value: unit(specs.efficiency?.range_km, 'detail.unit.range') },
+        { label: 'detail.spec.co2', value: unit(specs.efficiency?.co2_g_km, 'detail.unit.co2') },
+        { label: 'detail.spec.charging', value: unit(specs.efficiency?.charging_time_min, 'detail.unit.charging') }
+      ]
+    }
+  ];
+
+  const populated = groups
+    .map((group) => ({ ...group, items: group.items.filter((item) => item.value != null) }))
+    .filter((group) => group.items.length > 0);
+
+  if (populated.length === 0) return null;
+
+  return (
+    <section className="detail-section" aria-labelledby="detail-specs-title">
+      <h2 id="detail-specs-title">{t('detail.specs.title')}</h2>
+      <div className="spec-groups">
+        {populated.map((group) => (
+          <div className="spec-group" key={group.title}>
+            <h3>{t(group.title)}</h3>
+            <dl className="spec-list">
+              {group.items.map((item) => (
+                <SpecItem key={item.label} label={t(item.label)} value={item.value} />
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function TagLists({ specs }: { specs: DetailSpecs }) {
+  const { t } = useI18n();
+  const allLists: { title: MessageKey; items: string[] }[] = [
+    { title: 'detail.features.title', items: specs.features ?? [] },
+    { title: 'detail.options.title', items: specs.options ?? [] },
+    { title: 'detail.packages.title', items: specs.packages ?? [] }
+  ];
+  const lists = allLists.filter((list) => list.items.length > 0);
+
+  if (lists.length === 0) return null;
+
+  return (
+    <section className="detail-section" aria-labelledby="detail-lists-title">
+      <h2 id="detail-lists-title" className="visually-hidden">{t('detail.features.title')}</h2>
+      <div className="tag-columns">
+        {lists.map((list) => (
+          <div className="tag-block" key={list.title}>
+            <h3>{t(list.title)}</h3>
+            <ul className="tag-list">
+              {list.items.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProvenanceSection({ specs }: { specs: DetailSpecs }) {
+  const { t } = useI18n();
+  const provenance = specs.provenance;
+  if (!provenance) return null;
+
+  const notes = (provenance.notes ?? '')
+    .split('|')
+    .map((note) => note.trim())
+    .filter(Boolean);
+
+  return (
+    <section className="detail-section detail-provenance" aria-labelledby="detail-provenance-title">
+      <h2 id="detail-provenance-title">{t('detail.provenance.title')}</h2>
+      <dl className="spec-list">
+        <SpecItem
+          label={t('detail.provenance.status')}
+          value={provenance.verification_status === 'Verified' ? t('detail.provenance.verified') : t('detail.provenance.unverified')}
+        />
+        <SpecItem label={t('detail.provenance.source')} value={provenance.source_name ?? null} />
+      </dl>
+      {notes.length > 0 ? (
+        <>
+          <h3>{t('detail.provenance.note')}</h3>
+          <ul className="provenance-notes">
+            {notes.map((note) => (
+              <li key={note}>{note}</li>
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </section>
   );
 }
 
