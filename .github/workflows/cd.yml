@@ -3,8 +3,8 @@ name: cd
 # VELORA P5 — CI/CD scaffold. Honest: not executed; requires registry secrets + cloud.
 # Build + test + scan + SBOM + sign -> push -> staging -> separate migration job -> smoke -> rollback.
 on:
-  push:
-    branches: [main]
+  # Manual only until registry/staging secrets and cloud exist (see header):
+  # firing on every push would fail the migration/deploy jobs by design.
   workflow_dispatch:
 
 concurrency:
@@ -59,12 +59,12 @@ jobs:
         with: { registry: "${{ env.REGISTRY }}", username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
       - name: Build API + push
         run: |
-          docker build -f docker/Dockerfile -t $REGISTRY/velora-api:${{ github.sha }} .
-          docker push $REGISTRY/velora-api:${{ github.sha }}
+          docker build -f docker/Dockerfile -t $REGISTRY/${{ github.repository_owner }}/velora-api:${{ github.sha }} .
+          docker push $REGISTRY/${{ github.repository_owner }}/velora-api:${{ github.sha }}
       - name: Build web + push
         run: |
-          docker build -f docker/web.Dockerfile -t $REGISTRY/velora-web:${{ github.sha }} .
-          docker push $REGISTRY/velora-web:${{ github.sha }}
+          docker build -f docker/web.Dockerfile -t $REGISTRY/${{ github.repository_owner }}/velora-web:${{ github.sha }} .
+          docker push $REGISTRY/${{ github.repository_owner }}/velora-web:${{ github.sha }}
       # cosign sign (keyless OIDC) in real pipeline.
 
   migrate:

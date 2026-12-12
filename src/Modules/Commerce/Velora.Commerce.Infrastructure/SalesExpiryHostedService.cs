@@ -36,7 +36,10 @@ public sealed class SalesExpiryHostedService(IServiceScopeFactory scopeFactory, 
                 if (due.Count > 0)
                 {
                     await db.SaveChangesAsync(stoppingToken);
-                    logger.LogInformation("Expired {Count} sent quotations", due.Count);
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        logger.LogInformation("Expired {Count} sent quotations", due.Count);
+                    }
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

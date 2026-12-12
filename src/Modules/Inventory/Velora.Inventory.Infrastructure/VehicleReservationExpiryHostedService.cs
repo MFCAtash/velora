@@ -61,7 +61,10 @@ public sealed class VehicleReservationExpiryHostedService(IServiceScopeFactory s
                 if (expired > 0)
                 {
                     await db.SaveChangesAsync(stoppingToken);
-                    logger.LogInformation("Expired {Count} vehicle reservations", expired);
+                    if (logger.IsEnabled(LogLevel.Information))
+                    {
+                        logger.LogInformation("Expired {Count} vehicle reservations", expired);
+                    }
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)

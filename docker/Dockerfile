@@ -4,7 +4,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
 # Restore layer: copy only what restore needs so source edits do not invalidate it.
-COPY Directory.Build.props Directory.Packages.props global.json NuGet.config ./
+COPY Directory.Build.props Directory.Packages.props global.json NuGet.config .editorconfig ./
 COPY src/BuildingBlocks/Velora.BuildingBlocks.Domain/Velora.BuildingBlocks.Domain.csproj src/BuildingBlocks/Velora.BuildingBlocks.Domain/
 COPY src/BuildingBlocks/Velora.BuildingBlocks.Application/Velora.BuildingBlocks.Application.csproj src/BuildingBlocks/Velora.BuildingBlocks.Application/
 COPY src/BuildingBlocks/Velora.BuildingBlocks.Infrastructure/Velora.BuildingBlocks.Infrastructure.csproj src/BuildingBlocks/Velora.BuildingBlocks.Infrastructure/
@@ -25,6 +25,11 @@ COPY src/Modules/Inventory/Velora.Inventory.Application/Velora.Inventory.Applica
 COPY src/Modules/Inventory/Velora.Inventory.Contracts/Velora.Inventory.Contracts.csproj src/Modules/Inventory/Velora.Inventory.Contracts/
 COPY src/Modules/Inventory/Velora.Inventory.Infrastructure/Velora.Inventory.Infrastructure.csproj src/Modules/Inventory/Velora.Inventory.Infrastructure/
 COPY src/Modules/Inventory/Velora.Inventory.Api/Velora.Inventory.Api.csproj src/Modules/Inventory/Velora.Inventory.Api/
+COPY src/Modules/Identity/Velora.Identity.Domain/Velora.Identity.Domain.csproj src/Modules/Identity/Velora.Identity.Domain/
+COPY src/Modules/Identity/Velora.Identity.Application/Velora.Identity.Application.csproj src/Modules/Identity/Velora.Identity.Application/
+COPY src/Modules/Identity/Velora.Identity.Contracts/Velora.Identity.Contracts.csproj src/Modules/Identity/Velora.Identity.Contracts/
+COPY src/Modules/Identity/Velora.Identity.Infrastructure/Velora.Identity.Infrastructure.csproj src/Modules/Identity/Velora.Identity.Infrastructure/
+COPY src/Modules/Identity/Velora.Identity.Api/Velora.Identity.Api.csproj src/Modules/Identity/Velora.Identity.Api/
 COPY src/Host/Velora.Api/Velora.Api.csproj src/Host/Velora.Api/
 RUN dotnet restore src/Host/Velora.Api/Velora.Api.csproj
 
