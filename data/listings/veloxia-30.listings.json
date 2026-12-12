@@ -51,6 +51,16 @@
         "verifiedBy": null
       },
       {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۲۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۲۰.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
         "angle": null,
@@ -191,6 +201,16 @@
         "verifiedBy": null
       },
       {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۲۹.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۲۹.jpg",
+        "angle": "interior",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
         "angle": null,
@@ -207,6 +227,16 @@
         "source": "user-supplied",
         "license": "not-required",
         "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۰۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۰۷.jpg",
+        "angle": "front-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
         "verified": false,
         "verifiedBy": null
       }
@@ -259,8 +289,31 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "curated/bmw-m3-competition-cover.jpg",
+        "originalName": "bmw-m3-competition-cover.jpg",
+        "angle": "front-three-quarter",
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "credit": "Alexander Migl",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMW_M3_Competition_(G80)_Auto_Zuerich_2021_IMG_0043.jpg",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۰۴۳.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۰۴۳.jpg",
+        "angle": "collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -308,8 +361,29 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۳۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۳۱.jpg",
+        "angle": "collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -375,6 +449,16 @@
         "source": "user-supplied",
         "license": "not-required",
         "mappedBy": "user",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۴۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۴۱.jpg",
+        "angle": "collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
         "verified": false,
         "verifiedBy": null
       },
@@ -627,8 +711,19 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+        "angle": "front-rear-collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -786,8 +881,21 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "curated/mercedes-gls600-cover.jpg",
+        "originalName": "mercedes-gls600-cover.jpg",
+        "angle": "front-three-quarter",
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "credit": "Damian B Oh",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mercedes-Maybach_X167_FL_GLS_600_MANUFAKTUR_Cote_d%27Azur_Light_Blue_(4).jpg",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -919,11 +1027,11 @@
     "concept": false,
     "sellable": false,
     "price": {
-      "amount": null,
+      "amount": 400000,
       "type": "reference",
       "currency": "USD",
       "verified": false,
-      "base_price": null,
+      "base_price": 400000,
       "market_price": null,
       "estimated_landed_price": null,
       "final_price_usd": null,
@@ -1025,8 +1133,29 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+        "angle": "front",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۴۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۴۷.jpg",
+        "angle": "interior",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -1074,8 +1203,21 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "curated/tesla-model-s-cover.jpg",
+        "originalName": "tesla-model-s-cover.jpg",
+        "angle": "front-three-quarter",
+        "source": "Wikimedia Commons",
+        "license": "CC0",
+        "credit": "Calreyn88",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023_Tesla_Model_S_Plaid.jpg",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -1403,8 +1545,29 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+        "angle": "front-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۱۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۱۰.jpg",
+        "angle": "collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -1724,6 +1887,26 @@
     },
     "images": [
       {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۰۵.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۰۵.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
         "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
         "angle": null,
@@ -1745,55 +1928,6 @@
       }
     ],
     "image_mapping_status": "mapped",
-    "readiness": null,
-    "provenance": {
-      "verification_status": "Unverified",
-      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt"
-    },
-    "notes": null
-  },
-  {
-    "listing_id": "lst_jaguar-type-00-concept-2026",
-    "vehicle_id": "jaguar-type-00-concept-2026",
-    "listing_type": "concept",
-    "status": "draft",
-    "markets": [
-      "US",
-      "EU"
-    ],
-    "source_market": "US",
-    "currency": "USD",
-    "concept": true,
-    "sellable": false,
-    "price": {
-      "amount": null,
-      "type": "reference",
-      "currency": "USD",
-      "verified": false,
-      "base_price": null,
-      "market_price": null,
-      "estimated_landed_price": null,
-      "final_price_usd": null,
-      "source": "VELOXIA reference document (not verified against official catalog; reference only);",
-      "updated_at": null,
-      "is_estimated": false,
-      "sellable": false,
-      "verified_by": null,
-      "verified_at": null,
-      "destination_country": null,
-      "fx": null,
-      "variants": [],
-      "verification": {
-        "verified": false,
-        "verifiedBy": null,
-        "verifiedAt": null,
-        "reasons": [
-          "no verified price ingested"
-        ]
-      }
-    },
-    "images": [],
-    "image_mapping_status": "unmapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -2041,8 +2175,19 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+        "angle": "front-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -2090,8 +2235,21 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "curated/denza-n9-cover.jpg",
+        "originalName": "denza-n9-cover.jpg",
+        "angle": "front-three-quarter",
+        "source": "Wikimedia Commons",
+        "license": "CC0",
+        "credit": "JustAnotherCarDesigner",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Denza_N9_003.jpg",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",
@@ -2108,7 +2266,7 @@
       "US",
       "EU"
     ],
-    "source_market": "CN",
+    "source_market": "US",
     "currency": "USD",
     "concept": false,
     "sellable": false,
@@ -2208,7 +2366,7 @@
       "US",
       "EU"
     ],
-    "source_market": "CN",
+    "source_market": "US",
     "currency": "USD",
     "concept": false,
     "sellable": false,
@@ -2269,6 +2427,16 @@
         "mappedBy": "user",
         "verified": false,
         "verifiedBy": null
+      },
+      {
+        "file": "raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image_mapping_status": "mapped",
@@ -2319,8 +2487,21 @@
         ]
       }
     },
-    "images": [],
-    "image_mapping_status": "unmapped",
+    "images": [
+      {
+        "file": "curated/nio-et9-cover.jpg",
+        "originalName": "nio-et9-cover.jpg",
+        "angle": "side",
+        "source": "Wikimedia Commons",
+        "license": "CC0",
+        "credit": "JustAnotherCarDesigner",
+        "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nio_ET9_003.jpg",
+        "mappedBy": "design-lab-visual-review",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image_mapping_status": "mapped",
     "readiness": null,
     "provenance": {
       "verification_status": "Unverified",

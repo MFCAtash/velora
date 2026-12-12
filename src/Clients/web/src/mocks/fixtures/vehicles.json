@@ -8,7 +8,7 @@
     "generation": "G90",
     "trimName": "M5",
     "modelYear": 2026,
-    "bodyType": "Performance Luxury Sedan",
+    "bodyType": "Sedan",
     "fuelType": "Plug-in Hybrid",
     "transmission": "8-speed M Steptronic",
     "drivetrain": "AWD",
@@ -17,7 +17,7 @@
       "amount": 123300,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۰۰.jpg",
@@ -25,7 +25,7 @@
     },
     "seo": {
       "title": "BMW M5 2026 | VELORA",
-      "description": "BMW M5 M5 2026 — Performance Luxury Sedan, Plug-in Hybrid.",
+      "description": "BMW M5 M5 2026 — Sedan, Plug-in Hybrid.",
       "slug": "bmw-m5-2026"
     },
     "verificationStatus": "Unverified"
@@ -39,16 +39,16 @@
     "generation": "F82 G82",
     "trimName": "Competition",
     "modelYear": 2026,
-    "bodyType": "High-performance Coupe",
-    "fuelType": "Petrol Premium",
+    "bodyType": "Coupe",
+    "fuelType": "Petrol",
     "transmission": "8-speed M Steptronic",
-    "drivetrain": "RWD or M xDrive",
+    "drivetrain": "RWD/AWD",
     "powerHp": 503,
     "price": {
       "amount": 91700,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۴۶.jpg",
@@ -56,7 +56,7 @@
     },
     "seo": {
       "title": "BMW M4 2026 | VELORA",
-      "description": "BMW M4 Competition 2026 — High-performance Coupe, Petrol Premium.",
+      "description": "BMW M4 Competition 2026 — Coupe, Petrol.",
       "slug": "bmw-m4-2026"
     },
     "verificationStatus": "Unverified"
@@ -70,21 +70,24 @@
     "generation": "G80",
     "trimName": "Competition",
     "modelYear": 2026,
-    "bodyType": "Performance Sports Sedan",
-    "fuelType": "Petrol Premium",
+    "bodyType": "Sedan",
+    "fuelType": "Petrol",
     "transmission": "8-speed M Steptronic",
-    "drivetrain": "RWD or xDrive",
+    "drivetrain": "RWD/AWD",
     "powerHp": 503,
     "price": {
       "amount": 90000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/curated/bmw-m3-competition-cover.jpg",
+      "alt": "BMW M3 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "BMW M3 2026 | VELORA",
-      "description": "BMW M3 Competition 2026 — Performance Sports Sedan, Petrol Premium.",
+      "description": "BMW M3 Competition 2026 — Sedan, Petrol.",
       "slug": "bmw-m3-2026"
     },
     "verificationStatus": "Unverified"
@@ -98,21 +101,24 @@
     "generation": "G05",
     "trimName": "M Competition",
     "modelYear": 2026,
-    "bodyType": "Performance Luxury SUV",
-    "fuelType": "Petrol Premium",
+    "bodyType": "SUV",
+    "fuelType": "Petrol",
     "transmission": "8-speed M Steptronic",
-    "drivetrain": "M xDrive",
+    "drivetrain": "AWD",
     "powerHp": 617,
     "price": {
       "amount": 135000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+      "alt": "BMW X5 M 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "BMW X5 M 2026 | VELORA",
-      "description": "BMW X5 M M Competition 2026 — Performance Luxury SUV, Petrol Premium.",
+      "description": "BMW X5 M M Competition 2026 — SUV, Petrol.",
       "slug": "bmw-x5-m-2026"
     },
     "verificationStatus": "Unverified"
@@ -126,16 +132,16 @@
     "generation": "XM",
     "trimName": "Label",
     "modelYear": 2026,
-    "bodyType": "Ultra-Performance Plug-in Hybrid SUV",
+    "bodyType": "SUV",
     "fuelType": "Plug-in Hybrid",
     "transmission": "8-speed M Steptronic",
-    "drivetrain": "M xDrive",
+    "drivetrain": "AWD",
     "powerHp": 738,
     "price": {
       "amount": 159600,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۲۴.jpg",
@@ -143,7 +149,7 @@
     },
     "seo": {
       "title": "BMW XM 2026 | VELORA",
-      "description": "BMW XM Label 2026 — Ultra-Performance Plug-in Hybrid SUV, Plug-in Hybrid.",
+      "description": "BMW XM Label 2026 — SUV, Plug-in Hybrid.",
       "slug": "bmw-xm-2026"
     },
     "verificationStatus": "Unverified"
@@ -157,16 +163,16 @@
     "generation": "G07",
     "trimName": "xDrive40i / M60i",
     "modelYear": 2026,
-    "bodyType": "Full-size Luxury SUV",
-    "fuelType": "Petrol Premium",
+    "bodyType": "SUV",
+    "fuelType": "Petrol",
     "transmission": "8-speed automatic",
-    "drivetrain": "xDrive AWD",
-    "powerHp": 375,
+    "drivetrain": "AWD",
+    "powerHp": 523,
     "price": {
       "amount": 120000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۱۱.jpg",
@@ -174,7 +180,7 @@
     },
     "seo": {
       "title": "BMW X7 2026 | VELORA",
-      "description": "BMW X7 xDrive40i / M60i 2026 — Full-size Luxury SUV, Petrol Premium.",
+      "description": "BMW X7 xDrive40i / M60i 2026 — SUV, Petrol.",
       "slug": "bmw-x7-2026"
     },
     "verificationStatus": "Unverified"
@@ -188,16 +194,16 @@
     "generation": "G466",
     "trimName": "G 63",
     "modelYear": 2026,
-    "bodyType": "Luxury Performance Off-road SUV",
-    "fuelType": "Petrol Premium",
+    "bodyType": "SUV",
+    "fuelType": "Petrol",
     "transmission": "9-speed AMG SPEEDSHIFT",
-    "drivetrain": "AMG Performance 4MATIC",
+    "drivetrain": "AWD",
     "powerHp": 577,
     "price": {
       "amount": 198750,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۰۷.jpg",
@@ -205,7 +211,7 @@
     },
     "seo": {
       "title": "Mercedes-Benz AMG G 63 2026 | VELORA",
-      "description": "Mercedes-Benz AMG G 63 G 63 2026 — Luxury Performance Off-road SUV, Petrol Premium.",
+      "description": "Mercedes-Benz AMG G 63 G 63 2026 — SUV, Petrol.",
       "slug": "mercedes-benz-amg-g-63-2026"
     },
     "verificationStatus": "Unverified"
@@ -219,21 +225,24 @@
     "generation": "C294",
     "trimName": "GT 63",
     "modelYear": 2026,
-    "bodyType": "High-performance Luxury Coupe",
-    "fuelType": "Petrol Premium",
+    "bodyType": "Coupe",
+    "fuelType": "Petrol",
     "transmission": "9-speed AMG SPEEDSHIFT MCT",
-    "drivetrain": "AMG Performance 4MATIC+",
+    "drivetrain": "AWD",
     "powerHp": 577,
     "price": {
       "amount": 181350,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+      "alt": "Mercedes-Benz AMG GT 63 Coupe 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Mercedes-Benz AMG GT 63 Coupe 2026 | VELORA",
-      "description": "Mercedes-Benz AMG GT 63 Coupe GT 63 2026 — High-performance Luxury Coupe, Petrol Premium.",
+      "description": "Mercedes-Benz AMG GT 63 Coupe GT 63 2026 — Coupe, Petrol.",
       "slug": "mercedes-benz-amg-gt-63-coupe-2026"
     },
     "verificationStatus": "Unverified"
@@ -247,16 +256,16 @@
     "generation": "W223",
     "trimName": "S 500 / S 580",
     "modelYear": 2026,
-    "bodyType": "Full-size Luxury Sedan",
-    "fuelType": "Petrol Premium",
+    "bodyType": "Sedan",
+    "fuelType": "Petrol",
     "transmission": "9G-TRONIC",
-    "drivetrain": "4MATIC",
-    "powerHp": 442,
+    "drivetrain": "AWD",
+    "powerHp": 496,
     "price": {
       "amount": 130700,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۹۵۷.jpg",
@@ -264,7 +273,7 @@
     },
     "seo": {
       "title": "Mercedes-Benz S-Class 2026 | VELORA",
-      "description": "Mercedes-Benz S-Class S 500 / S 580 2026 — Full-size Luxury Sedan, Petrol Premium.",
+      "description": "Mercedes-Benz S-Class S 500 / S 580 2026 — Sedan, Petrol.",
       "slug": "mercedes-benz-s-class-2026"
     },
     "verificationStatus": "Unverified"
@@ -278,21 +287,24 @@
     "generation": "X167",
     "trimName": "GLS 600",
     "modelYear": 2026,
-    "bodyType": "Ultra-luxury SUV",
-    "fuelType": "Petrol Premium",
+    "bodyType": "SUV",
+    "fuelType": "Petrol",
     "transmission": "9G-TRONIC",
-    "drivetrain": "4MATIC",
+    "drivetrain": "AWD",
     "powerHp": 550,
     "price": {
       "amount": 180000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/curated/mercedes-gls600-cover.jpg",
+      "alt": "Mercedes-Benz Maybach GLS 600 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Mercedes-Benz Maybach GLS 600 2026 | VELORA",
-      "description": "Mercedes-Benz Maybach GLS 600 GLS 600 2026 — Ultra-luxury SUV, Petrol Premium.",
+      "description": "Mercedes-Benz Maybach GLS 600 GLS 600 2026 — SUV, Petrol.",
       "slug": "mercedes-benz-maybach-gls-600-2026"
     },
     "verificationStatus": "Unverified"
@@ -306,8 +318,8 @@
     "generation": "Cullinan",
     "trimName": "Cullinan",
     "modelYear": 2026,
-    "bodyType": "Ultra-luxury SUV",
-    "fuelType": "Petrol Premium",
+    "bodyType": "SUV",
+    "fuelType": "Petrol",
     "transmission": "8-speed automatic",
     "drivetrain": "AWD",
     "powerHp": 563,
@@ -315,7 +327,7 @@
       "amount": 420000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۱۲.jpg",
@@ -323,7 +335,7 @@
     },
     "seo": {
       "title": "Rolls-Royce Cullinan 2026 | VELORA",
-      "description": "Rolls-Royce Cullinan Cullinan 2026 — Ultra-luxury SUV, Petrol Premium.",
+      "description": "Rolls-Royce Cullinan Cullinan 2026 — SUV, Petrol.",
       "slug": "rolls-royce-cullinan-2026"
     },
     "verificationStatus": "Unverified"
@@ -337,16 +349,16 @@
     "generation": "Spectre",
     "trimName": "Spectre",
     "modelYear": 2026,
-    "bodyType": "Ultra-luxury Electric Coupe",
+    "bodyType": "Coupe",
     "fuelType": "Electric",
     "transmission": "single-speed",
     "drivetrain": "AWD",
     "powerHp": 577,
     "price": {
-      "amount": null,
+      "amount": 400000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۰۲.jpg",
@@ -354,7 +366,7 @@
     },
     "seo": {
       "title": "Rolls-Royce Spectre 2026 | VELORA",
-      "description": "Rolls-Royce Spectre Spectre 2026 — Ultra-luxury Electric Coupe, Electric.",
+      "description": "Rolls-Royce Spectre Spectre 2026 — Coupe, Electric.",
       "slug": "rolls-royce-spectre-2026"
     },
     "verificationStatus": "Unverified"
@@ -368,8 +380,8 @@
     "generation": "Ghost",
     "trimName": "Ghost",
     "modelYear": 2026,
-    "bodyType": "Ultra-luxury Sedan",
-    "fuelType": "Petrol Premium",
+    "bodyType": "Sedan",
+    "fuelType": "Petrol",
     "transmission": "8-speed automatic",
     "drivetrain": "AWD",
     "powerHp": 563,
@@ -377,12 +389,15 @@
       "amount": 400000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+      "alt": "Rolls-Royce Ghost Series II 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Rolls-Royce Ghost Series II 2026 | VELORA",
-      "description": "Rolls-Royce Ghost Series II Ghost 2026 — Ultra-luxury Sedan, Petrol Premium.",
+      "description": "Rolls-Royce Ghost Series II Ghost 2026 — Sedan, Petrol.",
       "slug": "rolls-royce-ghost-series-ii-2026"
     },
     "verificationStatus": "Unverified"
@@ -405,9 +420,12 @@
       "amount": 109990,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/curated/tesla-model-s-cover.jpg",
+      "alt": "Tesla Model S 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Tesla Model S 2026 | VELORA",
       "description": "Tesla Model S Plaid 2026 — Sedan, Electric.",
@@ -424,7 +442,7 @@
     "generation": "Model 3",
     "trimName": "Performance",
     "modelYear": 2026,
-    "bodyType": "Performance Sports Sedan",
+    "bodyType": "Sedan",
     "fuelType": "Electric",
     "transmission": "single-speed",
     "drivetrain": "AWD",
@@ -433,7 +451,7 @@
       "amount": 57000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۳۴.jpg",
@@ -441,7 +459,7 @@
     },
     "seo": {
       "title": "Tesla Model 3 2026 | VELORA",
-      "description": "Tesla Model 3 Performance 2026 — Performance Sports Sedan, Electric.",
+      "description": "Tesla Model 3 Performance 2026 — Sedan, Electric.",
       "slug": "tesla-model-3-2026"
     },
     "verificationStatus": "Unverified"
@@ -455,16 +473,16 @@
     "generation": "Juniper",
     "trimName": "Long Range / Performance",
     "modelYear": 2026,
-    "bodyType": "Electric SUV",
+    "bodyType": "SUV",
     "fuelType": "Electric",
     "transmission": "single-speed",
-    "drivetrain": "RWD or AWD",
+    "drivetrain": "RWD/AWD",
     "powerHp": null,
     "price": {
-      "amount": 39990,
+      "amount": 57990,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۴۱.jpg",
@@ -472,7 +490,7 @@
     },
     "seo": {
       "title": "Tesla Model Y 2026 | VELORA",
-      "description": "Tesla Model Y Long Range / Performance 2026 — Electric SUV, Electric.",
+      "description": "Tesla Model Y Long Range / Performance 2026 — SUV, Electric.",
       "slug": "tesla-model-y-2026"
     },
     "verificationStatus": "Unverified"
@@ -486,7 +504,7 @@
     "generation": "992",
     "trimName": "GT3 RS",
     "modelYear": 2026,
-    "bodyType": "Track-focused sports car",
+    "bodyType": "Coupe",
     "fuelType": "Petrol",
     "transmission": "7-speed PDK",
     "drivetrain": "RWD",
@@ -495,7 +513,7 @@
       "amount": 250000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۴۹.jpg",
@@ -503,7 +521,7 @@
     },
     "seo": {
       "title": "Porsche 911 GT3 RS 2026 | VELORA",
-      "description": "Porsche 911 GT3 RS GT3 RS 2026 — Track-focused sports car, Petrol.",
+      "description": "Porsche 911 GT3 RS GT3 RS 2026 — Coupe, Petrol.",
       "slug": "porsche-911-gt3-rs-2026"
     },
     "verificationStatus": "Unverified"
@@ -517,7 +535,7 @@
     "generation": "992",
     "trimName": "Turbo S",
     "modelYear": 2026,
-    "bodyType": "Performance sports car",
+    "bodyType": "Coupe",
     "fuelType": "Petrol",
     "transmission": "8-speed PDK",
     "drivetrain": "AWD",
@@ -526,12 +544,15 @@
       "amount": 270000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+      "alt": "Porsche 911 Turbo S 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Porsche 911 Turbo S 2026 | VELORA",
-      "description": "Porsche 911 Turbo S Turbo S 2026 — Performance sports car, Petrol.",
+      "description": "Porsche 911 Turbo S Turbo S 2026 — Coupe, Petrol.",
       "slug": "porsche-911-turbo-s-2026"
     },
     "verificationStatus": "Unverified"
@@ -545,8 +566,8 @@
     "generation": "Cayenne",
     "trimName": "Turbo GT",
     "modelYear": 2026,
-    "bodyType": "Luxury Performance Coupe SUV",
-    "fuelType": "Petrol Premium",
+    "bodyType": "SUV",
+    "fuelType": "Petrol",
     "transmission": "8-speed Tiptronic S",
     "drivetrain": "AWD",
     "powerHp": 650,
@@ -554,7 +575,7 @@
       "amount": 214800,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۰۷.jpg",
@@ -562,7 +583,7 @@
     },
     "seo": {
       "title": "Porsche Cayenne Turbo GT 2026 | VELORA",
-      "description": "Porsche Cayenne Turbo GT Turbo GT 2026 — Luxury Performance Coupe SUV, Petrol Premium.",
+      "description": "Porsche Cayenne Turbo GT Turbo GT 2026 — SUV, Petrol.",
       "slug": "porsche-cayenne-turbo-gt-2026"
     },
     "verificationStatus": "Unverified"
@@ -576,7 +597,7 @@
     "generation": "MC20",
     "trimName": "Cielo",
     "modelYear": 2026,
-    "bodyType": "Luxury supersport convertible",
+    "bodyType": "Convertible",
     "fuelType": "Petrol",
     "transmission": "8-speed dual-clutch",
     "drivetrain": "RWD",
@@ -585,7 +606,7 @@
       "amount": 270000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۲۷.jpg",
@@ -593,7 +614,7 @@
     },
     "seo": {
       "title": "Maserati MC20 Cielo 2026 | VELORA",
-      "description": "Maserati MC20 Cielo Cielo 2026 — Luxury supersport convertible, Petrol.",
+      "description": "Maserati MC20 Cielo Cielo 2026 — Convertible, Petrol.",
       "slug": "maserati-mc20-cielo-2026"
     },
     "verificationStatus": "Unverified"
@@ -607,16 +628,16 @@
     "generation": "GranTurismo",
     "trimName": "Trofeo",
     "modelYear": 2026,
-    "bodyType": "Luxury grand touring coupe",
+    "bodyType": "Coupe",
     "fuelType": "Petrol",
-    "transmission": "8-speed ZF automatic",
-    "drivetrain": "Q4 AWD",
+    "transmission": "8-speed ZF",
+    "drivetrain": "AWD",
     "powerHp": 542,
     "price": {
       "amount": 185000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۱۰.jpg",
@@ -624,7 +645,7 @@
     },
     "seo": {
       "title": "Maserati GranTurismo Trofeo 2026 | VELORA",
-      "description": "Maserati GranTurismo Trofeo Trofeo 2026 — Luxury grand touring coupe, Petrol.",
+      "description": "Maserati GranTurismo Trofeo Trofeo 2026 — Coupe, Petrol.",
       "slug": "maserati-granturismo-trofeo-2026"
     },
     "verificationStatus": "Unverified"
@@ -638,7 +659,7 @@
     "generation": "F-PACE",
     "trimName": "SVR / 575 Edition",
     "modelYear": 2026,
-    "bodyType": "Luxury performance SUV",
+    "bodyType": "SUV",
     "fuelType": "Petrol",
     "transmission": "8-speed automatic",
     "drivetrain": "AWD",
@@ -647,44 +668,16 @@
       "amount": 96000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
-      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
       "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 1 (content not verified)"
     },
     "seo": {
       "title": "Jaguar F-PACE SVR 2026 | VELORA",
-      "description": "Jaguar F-PACE SVR SVR / 575 Edition 2026 — Luxury performance SUV, Petrol.",
+      "description": "Jaguar F-PACE SVR SVR / 575 Edition 2026 — SUV, Petrol.",
       "slug": "jaguar-f-pace-svr-2026"
-    },
-    "verificationStatus": "Unverified"
-  },
-  {
-    "id": "jaguar-type-00-concept-2026",
-    "brandSlug": "jaguar",
-    "brandName": "Jaguar",
-    "modelSlug": "type-00",
-    "modelName": "Type 00",
-    "generation": "Type 00",
-    "trimName": "Concept",
-    "modelYear": 2026,
-    "bodyType": "Coupe",
-    "fuelType": "Electric",
-    "transmission": "not production",
-    "drivetrain": "not production",
-    "powerHp": null,
-    "price": {
-      "amount": null,
-      "currency": "USD"
-    },
-    "availability": "OnRequest",
-    "location": null,
-    "image": null,
-    "seo": {
-      "title": "Jaguar Type 00 2026 | VELORA",
-      "description": "Jaguar Type 00 Concept 2026 — Coupe, Electric.",
-      "slug": "jaguar-type-00-2026"
     },
     "verificationStatus": "Unverified"
   },
@@ -697,16 +690,16 @@
     "generation": "IONIQ 5 N",
     "trimName": "N",
     "modelYear": 2026,
-    "bodyType": "Performance electric crossover",
+    "bodyType": "Crossover",
     "fuelType": "Electric",
     "transmission": "single-speed",
-    "drivetrain": "HTRAC AWD",
-    "powerHp": 601,
+    "drivetrain": "AWD",
+    "powerHp": 641,
     "price": {
       "amount": 59900,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۵۶.jpg",
@@ -714,7 +707,7 @@
     },
     "seo": {
       "title": "Hyundai IONIQ 5 N 2026 | VELORA",
-      "description": "Hyundai IONIQ 5 N N 2026 — Performance electric crossover, Electric.",
+      "description": "Hyundai IONIQ 5 N N 2026 — Crossover, Electric.",
       "slug": "hyundai-ioniq-5-n-2026"
     },
     "verificationStatus": "Unverified"
@@ -728,16 +721,16 @@
     "generation": "Palisade",
     "trimName": "Palisade",
     "modelYear": 2026,
-    "bodyType": "Family mid-size 3-row SUV",
-    "fuelType": "Petrol or Hybrid",
+    "bodyType": "SUV",
+    "fuelType": "Petrol / Hybrid",
     "transmission": "8-speed automatic",
-    "drivetrain": "FWD or HTRAC AWD",
+    "drivetrain": "FWD/AWD",
     "powerHp": 329,
     "price": {
       "amount": 56780,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۱۷.jpg",
@@ -745,7 +738,7 @@
     },
     "seo": {
       "title": "Hyundai Palisade 2026 | VELORA",
-      "description": "Hyundai Palisade Palisade 2026 — Family mid-size 3-row SUV, Petrol or Hybrid.",
+      "description": "Hyundai Palisade Palisade 2026 — SUV, Petrol / Hybrid.",
       "slug": "hyundai-palisade-2026"
     },
     "verificationStatus": "Unverified"
@@ -768,9 +761,12 @@
       "amount": 155000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+      "alt": "BYD Yangwang U8 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "BYD Yangwang U8 2026 | VELORA",
       "description": "BYD Yangwang U8 U8 2026 — SUV, EREV.",
@@ -796,9 +792,12 @@
       "amount": 62000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/curated/denza-n9-cover.jpg",
+      "alt": "Denza N9 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "Denza N9 2026 | VELORA",
       "description": "Denza N9 N9 2026 — SUV, Plug-in Hybrid.",
@@ -815,7 +814,7 @@
     "generation": "SU7",
     "trimName": "Ultra",
     "modelYear": 2026,
-    "bodyType": "Performance electric sedan",
+    "bodyType": "Sedan",
     "fuelType": "Electric",
     "transmission": "single-speed",
     "drivetrain": "AWD",
@@ -824,7 +823,7 @@
       "amount": 76000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۱۱.jpg",
@@ -832,7 +831,7 @@
     },
     "seo": {
       "title": "Xiaomi SU7 Ultra 2026 | VELORA",
-      "description": "Xiaomi SU7 Ultra Ultra 2026 — Performance electric sedan, Electric.",
+      "description": "Xiaomi SU7 Ultra Ultra 2026 — Sedan, Electric.",
       "slug": "xiaomi-su7-ultra-2026"
     },
     "verificationStatus": "Unverified"
@@ -846,7 +845,7 @@
     "generation": "001",
     "trimName": "FR",
     "modelYear": 2026,
-    "bodyType": "Performance electric shooting brake",
+    "bodyType": "Shooting Brake",
     "fuelType": "Electric",
     "transmission": "single-speed",
     "drivetrain": "AWD",
@@ -855,7 +854,7 @@
       "amount": 110000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
     "image": {
       "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۴۸.jpg",
@@ -863,7 +862,7 @@
     },
     "seo": {
       "title": "Zeekr 001 FR 2026 | VELORA",
-      "description": "Zeekr 001 FR FR 2026 — Performance electric shooting brake, Electric.",
+      "description": "Zeekr 001 FR FR 2026 — Shooting Brake, Electric.",
       "slug": "zeekr-001-fr-2026"
     },
     "verificationStatus": "Unverified"
@@ -886,9 +885,12 @@
       "amount": 112000,
       "currency": "USD"
     },
-    "availability": "OnRequest",
+    "availability": "InStock",
     "location": null,
-    "image": null,
+    "image": {
+      "src": "/media/curated/nio-et9-cover.jpg",
+      "alt": "NIO ET9 2026 — user-supplied image 1 (content not verified)"
+    },
     "seo": {
       "title": "NIO ET9 2026 | VELORA",
       "description": "NIO ET9 ET9 2026 — Sedan, Electric.",

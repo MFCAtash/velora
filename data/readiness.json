@@ -1,14 +1,14 @@
 {
-  "generatedAt": "2026-12-06T06:53:59.129Z",
+  "generatedAt": "2026-12-12T20:03:37.387Z",
   "minimumImages": 8,
   "activateRequested": false,
   "activated": 0,
   "totals": {
-    "vehicles": 30,
+    "vehicles": 29,
     "ready": 0,
     "blocked": 29,
-    "concept": 1,
-    "mappedImages": 84,
+    "concept": 0,
+    "mappedImages": 105,
     "verifiedImages": 0,
     "unresolvedConflicts": 16
   },
@@ -17,6 +17,55 @@
       "vehicle_id": "bmw-m5-g90-2026",
       "brand": "BMW",
       "model": "M5",
+      "concept": false,
+      "sellable": true,
+      "ready": false,
+      "status": "blocked",
+      "gates": {
+        "spec": {
+          "passed": true,
+          "detail": "reference spec file present"
+        },
+        "price": {
+          "passed": false,
+          "detail": "price not verified (no verified price ingested)"
+        },
+        "images": {
+          "passed": false,
+          "detail": "8 mapped / 0 human-verified; minimum 8"
+        },
+        "provenance": {
+          "passed": false,
+          "detail": "spec provenance is Unverified"
+        },
+        "legal": {
+          "passed": false,
+          "detail": "no legal approval record"
+        },
+        "database": {
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
+        },
+        "imageConflicts": {
+          "passed": false,
+          "detail": "unresolved: 181751"
+        }
+      },
+      "blocking": [
+        "price",
+        "images",
+        "provenance",
+        "legal",
+        "imageConflicts"
+      ],
+      "imageCount": 8,
+      "verifiedImageCount": 0,
+      "specFile": "data/specs/bmw-m5-g90.json"
+    },
+    {
+      "vehicle_id": "bmw-m4-competition-2026",
+      "brand": "BMW",
+      "model": "M4",
       "concept": false,
       "sellable": true,
       "ready": false,
@@ -43,8 +92,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -56,60 +105,9 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
       "imageCount": 7,
-      "verifiedImageCount": 0,
-      "specFile": "data/specs/bmw-m5-g90.json"
-    },
-    {
-      "vehicle_id": "bmw-m4-competition-2026",
-      "brand": "BMW",
-      "model": "M4",
-      "concept": false,
-      "sellable": true,
-      "ready": false,
-      "status": "blocked",
-      "gates": {
-        "spec": {
-          "passed": true,
-          "detail": "reference spec file present"
-        },
-        "price": {
-          "passed": false,
-          "detail": "price not verified (no verified price ingested)"
-        },
-        "images": {
-          "passed": false,
-          "detail": "5 mapped / 0 human-verified; minimum 8"
-        },
-        "provenance": {
-          "passed": false,
-          "detail": "spec provenance is Unverified"
-        },
-        "legal": {
-          "passed": false,
-          "detail": "no legal approval record"
-        },
-        "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
-        },
-        "imageConflicts": {
-          "passed": false,
-          "detail": "unresolved: 181751"
-        }
-      },
-      "blocking": [
-        "price",
-        "images",
-        "provenance",
-        "legal",
-        "database",
-        "imageConflicts"
-      ],
-      "imageCount": 5,
       "verifiedImageCount": 0,
       "specFile": "data/specs/bmw-m4-competition.json"
     },
@@ -132,7 +130,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "2 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -143,8 +141,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -156,10 +154,9 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
-      "imageCount": 0,
+      "imageCount": 2,
       "verifiedImageCount": 0,
       "specFile": "data/specs/bmw-m3-competition.json"
     },
@@ -182,7 +179,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "2 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -193,8 +190,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -206,10 +203,9 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
-      "imageCount": 0,
+      "imageCount": 2,
       "verifiedImageCount": 0,
       "specFile": "data/specs/bmw-x5-m-competition.json"
     },
@@ -232,7 +228,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "3 mapped / 0 human-verified; minimum 8"
+          "detail": "4 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -243,8 +239,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -256,10 +252,9 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
-      "imageCount": 3,
+      "imageCount": 4,
       "verifiedImageCount": 0,
       "specFile": "data/specs/bmw-xm-label.json"
     },
@@ -293,8 +288,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -306,7 +301,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
       "imageCount": 6,
@@ -343,8 +337,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -356,7 +350,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
       "imageCount": 3,
@@ -382,7 +375,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "1 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -393,8 +386,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -406,10 +399,9 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
-      "imageCount": 0,
+      "imageCount": 1,
       "verifiedImageCount": 0,
       "specFile": "data/specs/mercedes-amg-gt-63-coupe.json"
     },
@@ -443,8 +435,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -456,7 +448,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
       "imageCount": 6,
@@ -482,7 +473,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "1 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -493,8 +484,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -506,10 +497,9 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
-      "imageCount": 0,
+      "imageCount": 1,
       "verifiedImageCount": 0,
       "specFile": "data/specs/mercedes-maybach-gls-600.json"
     },
@@ -543,8 +533,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -556,7 +546,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
       "imageCount": 6,
@@ -593,8 +582,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -606,7 +595,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
       "imageCount": 3,
@@ -632,7 +620,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "2 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -643,8 +631,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -656,10 +644,9 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
-      "imageCount": 0,
+      "imageCount": 2,
       "verifiedImageCount": 0,
       "specFile": "data/specs/rolls-royce-ghost-series-ii.json"
     },
@@ -682,7 +669,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "1 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -693,8 +680,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -706,10 +693,9 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
-      "imageCount": 0,
+      "imageCount": 1,
       "verifiedImageCount": 0,
       "specFile": null
     },
@@ -743,8 +729,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -755,8 +741,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
       "imageCount": 3,
       "verifiedImageCount": 0,
@@ -792,8 +777,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -804,8 +789,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
       "imageCount": 4,
       "verifiedImageCount": 0,
@@ -841,8 +825,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -854,7 +838,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
       "imageCount": 6,
@@ -880,7 +863,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "2 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -891,8 +874,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": false,
@@ -904,10 +887,9 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ],
-      "imageCount": 0,
+      "imageCount": 2,
       "verifiedImageCount": 0,
       "specFile": "data/specs/porsche-911-turbo-s.json"
     },
@@ -941,8 +923,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -953,8 +935,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
       "imageCount": 4,
       "verifiedImageCount": 0,
@@ -990,8 +971,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1002,8 +983,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
       "imageCount": 3,
       "verifiedImageCount": 0,
@@ -1039,8 +1019,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1051,8 +1031,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
       "imageCount": 5,
       "verifiedImageCount": 0,
@@ -1077,7 +1056,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "2 mapped / 0 human-verified; minimum 8"
+          "detail": "4 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -1088,8 +1067,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1100,61 +1079,11 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
-      "imageCount": 2,
+      "imageCount": 4,
       "verifiedImageCount": 0,
       "specFile": "data/specs/jaguar-f-pace-svr.json"
-    },
-    {
-      "vehicle_id": "jaguar-type-00-concept-2026",
-      "brand": "Jaguar",
-      "model": "Type 00",
-      "concept": true,
-      "sellable": false,
-      "ready": false,
-      "status": "concept",
-      "gates": {
-        "spec": {
-          "passed": false,
-          "detail": "no data/specs entry"
-        },
-        "price": {
-          "passed": false,
-          "detail": "price not verified (no verified price ingested)"
-        },
-        "images": {
-          "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
-        },
-        "provenance": {
-          "passed": false,
-          "detail": "spec provenance is Unverified"
-        },
-        "legal": {
-          "passed": true,
-          "detail": "concept listing — sale approval not applicable"
-        },
-        "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
-        },
-        "imageConflicts": {
-          "passed": true,
-          "detail": "no unresolved conflict"
-        }
-      },
-      "blocking": [
-        "spec",
-        "price",
-        "images",
-        "provenance",
-        "database"
-      ],
-      "imageCount": 0,
-      "verifiedImageCount": 0,
-      "specFile": null
     },
     {
       "vehicle_id": "hyundai-ioniq-5-n-2026",
@@ -1186,8 +1115,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1198,8 +1127,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
       "imageCount": 3,
       "verifiedImageCount": 0,
@@ -1235,8 +1163,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1247,8 +1175,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
       "imageCount": 7,
       "verifiedImageCount": 0,
@@ -1273,7 +1200,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "1 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -1284,8 +1211,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1297,10 +1224,9 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
-      "imageCount": 0,
+      "imageCount": 1,
       "verifiedImageCount": 0,
       "specFile": null
     },
@@ -1323,7 +1249,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "1 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -1334,8 +1260,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1347,10 +1273,9 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
-      "imageCount": 0,
+      "imageCount": 1,
       "verifiedImageCount": 0,
       "specFile": null
     },
@@ -1384,8 +1309,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1396,8 +1321,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
       "imageCount": 5,
       "verifiedImageCount": 0,
@@ -1422,7 +1346,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "3 mapped / 0 human-verified; minimum 8"
+          "detail": "4 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -1433,8 +1357,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1445,10 +1369,9 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
-      "imageCount": 3,
+      "imageCount": 4,
       "verifiedImageCount": 0,
       "specFile": "data/specs/zeekr-001-fr.json"
     },
@@ -1471,7 +1394,7 @@
         },
         "images": {
           "passed": false,
-          "detail": "0 mapped / 0 human-verified; minimum 8"
+          "detail": "1 mapped / 0 human-verified; minimum 8"
         },
         "provenance": {
           "passed": false,
@@ -1482,8 +1405,8 @@
           "detail": "no legal approval record"
         },
         "database": {
-          "passed": false,
-          "detail": "database apply marker missing (artifacts/db-apply.json)"
+          "passed": true,
+          "detail": "applied at 2026-12-12T12:22:37.886Z"
         },
         "imageConflicts": {
           "passed": true,
@@ -1495,10 +1418,9 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ],
-      "imageCount": 0,
+      "imageCount": 1,
       "verifiedImageCount": 0,
       "specFile": null
     }

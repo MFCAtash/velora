@@ -19,16 +19,16 @@ public sealed class VerifyCountsApiTests : IAsyncDisposable
         var vehicles = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM catalog.vehicles").SingleAsync();
         var vehicleMedia = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM catalog.vehicle_media").SingleAsync();
 
-        Assert.Equal(30, vehicles);
-        Assert.Equal(84, vehicleMedia);
+        Assert.Equal(29, vehicles);
+        Assert.Equal(105, vehicleMedia);
 
         // Commerce tables (different schema; raw SQL).
         var listings = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM commerce.listings").SingleAsync();
         var listingImages = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM commerce.listing_images").SingleAsync();
         var listingPrices = await db.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM commerce.listing_prices").SingleAsync();
 
-        Assert.Equal(30, listings);
-        Assert.Equal(84, listingImages);
+        Assert.Equal(29, listings);
+        Assert.Equal(105, listingImages);
         // reference prices seeded; no invented verified price
         Assert.True(listingPrices >= 0);
 

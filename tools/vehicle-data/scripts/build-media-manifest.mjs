@@ -39,6 +39,40 @@ async function main() {
       note: 'Model cannot view images; per-car mapping + quality review required before publishing.',
     });
   }
+
+  // Curated free-license covers (Wikimedia Commons) survive a manifest rebuild:
+  // their metadata lives in data/media/curated/provenance.json and only the
+  // bytes/checksum are recomputed here.
+  const PROVENANCE = path.join(ROOT, 'data', 'media', 'curated', 'provenance.json');
+  try {
+    const provenance = JSON.parse(await readFile(PROVENANCE, 'utf8'));
+    for (const item of provenance.images ?? []) {
+      const bytes = await readFile(path.join(ROOT, 'data', 'media', item.file));
+      images.push({
+        file: item.file,
+        originalName: item.originalName,
+        bytes: bytes.length,
+        sha256: createHash('sha256').update(bytes).digest('hex'),
+        type: 'image',
+        source: 'Wikimedia Commons',
+        license: item.license,
+        credit: item.credit,
+        source_url: item.source_url,
+        mappingStatus: item.carId ? 'mapped' : 'unmapped',
+        carId: item.carId ?? null,
+        listingId: item.carId ? `lst_${item.carId}` : null,
+        angle: item.angle ?? null,
+        ...(item.cover === true ? { cover: true } : {}),
+        mappedBy: 'design-lab-visual-review',
+        verified: false,
+        verifiedBy: null,
+        verifiedAt: null,
+        note: item.note,
+      });
+    }
+  } catch {
+    // No curated provenance yet: the manifest stays raw-only.
+  }
   await writeFile(OUT, `${JSON.stringify({ generatedAt: new Date().toISOString(), count: images.length, images }, null, 2)}\n`, 'utf8');
   console.log(`media-manifest: ${images.length} originals listed`);
 }

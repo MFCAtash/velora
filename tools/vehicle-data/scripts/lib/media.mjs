@@ -50,6 +50,10 @@ export function applyMappings(manifest, mappings) {
     image.verified = mapping.verified === true;
     image.verifiedBy = mapping.verifiedBy ?? null;
     image.verifiedAt = mapping.verifiedAt ?? null;
+    if (mapping.credit) image.credit = mapping.credit;
+    if (mapping.sourceUrl) image.source_url = mapping.sourceUrl;
+    if (mapping.cover === true) image.cover = true;
+    else if (mapping.cover === false) delete image.cover;
     image.note = mapping.note ?? 'User-asserted mapping; model cannot view image; content not verified.';
     applied.push({ ...mapping, applied: true });
   }
@@ -57,17 +61,24 @@ export function applyMappings(manifest, mappings) {
   return applied;
 }
 
+/** Cover images first (stable for the rest), so media[0] is always the catalog cover. */
+export function coverFirst(images) {
+  return [...images].sort((a, b) => Number(b.cover === true) - Number(a.cover === true));
+}
+
 /** Rebuilds `listing.images` and `image_mapping_status` from the manifest. */
 export function syncListings(manifest, listings) {
   for (const listing of listings) {
-    const images = manifest.images
-      .filter((image) => image.carId === listing.vehicle_id && image.mappingStatus === 'mapped')
+    const images = coverFirst(manifest.images
+      .filter((image) => image.carId === listing.vehicle_id && image.mappingStatus === 'mapped'))
       .map((image) => ({
         file: image.file,
         originalName: image.originalName,
         angle: image.angle ?? null,
         source: image.source ?? 'user-supplied',
         license: image.license ?? 'not-required',
+        ...(image.credit ? { credit: image.credit } : {}),
+        ...(image.source_url ? { sourceUrl: image.source_url } : {}),
         mappedBy: image.mappedBy ?? 'user',
         verified: image.verified === true,
         verifiedBy: image.verifiedBy ?? null,
@@ -97,16 +108,16 @@ export function syncSeedMedia(seed, manifest) {
 
   for (const doc of seed) {
     const vehicle = doc.vehicle;
-    const images = byCar.get(vehicle.vehicle_id) ?? [];
+    const images = coverFirst(byCar.get(vehicle.vehicle_id) ?? []);
     vehicle.media = images.map((image, index) => ({
       type: 'image',
       angle: image.angle ?? 'unreviewed',
       file: `/media/${image.file.replace(/\\/g, '/')}`,
       alt: `${vehicle.brand.name} ${vehicle.model.name} ${vehicle.model_year} — user-supplied image ${index + 1} (content not verified)`,
-      credit: image.source ?? 'user-supplied',
+      credit: image.credit ?? image.source ?? 'user-supplied',
       license: image.license ?? 'not-required',
       license_expires_at: null,
-      source_url: null,
+      source_url: image.source_url ?? null,
       original_name: image.originalName,
       mapped_by: image.mappedBy ?? 'user',
       verified: image.verified === true,

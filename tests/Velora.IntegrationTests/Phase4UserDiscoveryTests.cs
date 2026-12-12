@@ -41,9 +41,10 @@ public sealed class Phase4UserDiscoveryTests : IAsyncDisposable
         Assert.Equal("bmw-m5-g90-2026", vehicle.VehicleId);
         Assert.Equal("یادداشت محرمانه‌ی کاربر", vehicle.Note);
 
-        // Concept can be saved in Garage, but concept itself remains non-sellable (no listing path here).
-        var concept = await SendCsrfAsync(alice, HttpMethod.Post, $"/api/v1/catalog/me/collections/{collectionId}/vehicles/jaguar-type-00-concept-2026", new { note = (string?)null });
-        Assert.Equal(HttpStatusCode.NoContent, concept.StatusCode);
+        // Jaguar Type 00 (concept) was retired from the catalog in the storefront
+        // refresh, so its id is now an unknown/invented vehicle like any other.
+        var retiredConcept = await SendCsrfAsync(alice, HttpMethod.Post, $"/api/v1/catalog/me/collections/{collectionId}/vehicles/jaguar-type-00-concept-2026", new { note = (string?)null });
+        Assert.Equal(HttpStatusCode.Forbidden, retiredConcept.StatusCode);
 
         // Unknown/invented vehicle ids are rejected.
         var invented = await SendCsrfAsync(alice, HttpMethod.Post, $"/api/v1/catalog/me/collections/{collectionId}/vehicles/not-a-vehicle", new { note = (string?)null });

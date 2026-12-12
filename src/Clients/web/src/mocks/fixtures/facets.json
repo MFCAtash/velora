@@ -25,12 +25,12 @@
       "count": 2
     },
     {
-      "value": "jaguar",
+      "value": "hyundai",
       "count": 2
     },
     {
-      "value": "hyundai",
-      "count": 2
+      "value": "jaguar",
+      "count": 1
     },
     {
       "value": "byd",
@@ -55,129 +55,45 @@
   ],
   "bodyTypes": [
     {
-      "value": "Performance Sports Sedan",
-      "count": 2
-    },
-    {
-      "value": "Ultra-luxury SUV",
-      "count": 2
+      "value": "SUV",
+      "count": 12
     },
     {
       "value": "Sedan",
-      "count": 2
-    },
-    {
-      "value": "SUV",
-      "count": 2
-    },
-    {
-      "value": "Performance Luxury Sedan",
-      "count": 1
-    },
-    {
-      "value": "High-performance Coupe",
-      "count": 1
-    },
-    {
-      "value": "Performance Luxury SUV",
-      "count": 1
-    },
-    {
-      "value": "Ultra-Performance Plug-in Hybrid SUV",
-      "count": 1
-    },
-    {
-      "value": "Full-size Luxury SUV",
-      "count": 1
-    },
-    {
-      "value": "Luxury Performance Off-road SUV",
-      "count": 1
-    },
-    {
-      "value": "High-performance Luxury Coupe",
-      "count": 1
-    },
-    {
-      "value": "Full-size Luxury Sedan",
-      "count": 1
-    },
-    {
-      "value": "Ultra-luxury Electric Coupe",
-      "count": 1
-    },
-    {
-      "value": "Ultra-luxury Sedan",
-      "count": 1
-    },
-    {
-      "value": "Electric SUV",
-      "count": 1
-    },
-    {
-      "value": "Track-focused sports car",
-      "count": 1
-    },
-    {
-      "value": "Performance sports car",
-      "count": 1
-    },
-    {
-      "value": "Luxury Performance Coupe SUV",
-      "count": 1
-    },
-    {
-      "value": "Luxury supersport convertible",
-      "count": 1
-    },
-    {
-      "value": "Luxury grand touring coupe",
-      "count": 1
-    },
-    {
-      "value": "Luxury performance SUV",
-      "count": 1
+      "count": 8
     },
     {
       "value": "Coupe",
+      "count": 6
+    },
+    {
+      "value": "Convertible",
       "count": 1
     },
     {
-      "value": "Performance electric crossover",
+      "value": "Crossover",
       "count": 1
     },
     {
-      "value": "Family mid-size 3-row SUV",
-      "count": 1
-    },
-    {
-      "value": "Performance electric sedan",
-      "count": 1
-    },
-    {
-      "value": "Performance electric shooting brake",
+      "value": "Shooting Brake",
       "count": 1
     }
   ],
   "fuelTypes": [
     {
-      "value": "Petrol Premium",
-      "count": 11
+      "value": "Petrol",
+      "count": 16
     },
     {
       "value": "Electric",
-      "count": 9
-    },
-    {
-      "value": "Petrol",
-      "count": 5
+      "count": 8
     },
     {
       "value": "Plug-in Hybrid",
       "count": 3
     },
     {
-      "value": "Petrol or Hybrid",
+      "value": "Petrol / Hybrid",
       "count": 1
     },
     {
@@ -187,8 +103,8 @@
   ],
   "availability": [
     {
-      "value": "OnRequest",
-      "count": 30
+      "value": "InStock",
+      "count": 29
     }
   ]
 }

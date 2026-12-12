@@ -1,9 +1,60 @@
 [
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۰۰.jpg", "carId": "bmw-m5-g90-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted BMW M5." },
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg", "carId": "bmw-m5-g90-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted BMW M5." },
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg", "carId": "bmw-m5-g90-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted BMW M5." },
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۴۱.jpg", "carId": "bmw-m5-g90-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted BMW M5." },
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg", "carId": "bmw-m5-g90-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted BMW M5." },
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg", "carId": "bmw-m5-g90-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted BMW M5." },
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg", "carId": "bmw-m5-g90-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted BMW M5." }
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۰۰.jpg",
+    "carId": "bmw-m5-g90-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted BMW M5."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
+    "carId": "bmw-m5-g90-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted BMW M5."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg",
+    "carId": "bmw-m5-g90-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted BMW M5."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۴۱.jpg",
+    "carId": "bmw-m5-g90-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted BMW M5."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg",
+    "carId": "bmw-m5-g90-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted BMW M5."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg",
+    "carId": "bmw-m5-g90-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted BMW M5."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg",
+    "carId": "bmw-m5-g90-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted BMW M5."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۲۰.jpg",
+    "carId": "bmw-m5-g90-2026",
+    "angle": "rear-three-quarter",
+    "source": "user-supplied",
+    "license": "not-required",
+    "mappedBy": "design-lab-visual-review",
+    "note": "Visually identified in design lab review (2026-12-12): Sao Paulo Yellow BMW M5 rear-three-quarter (M5 badge visible). User-supplied original."
+  }
 ]

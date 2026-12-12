@@ -271,18 +271,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/jaguar-f-pace-svr-2026" />
   </url>
   <url>
-    <loc>https://velora.example/vehicles/jaguar-type-00-concept-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/jaguar-type-00-concept-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/jaguar-type-00-concept-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/jaguar-type-00-concept-2026" />
-  </url>
-  <url>
-    <loc>https://velora.example/listings/jaguar-type-00-concept-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/jaguar-type-00-concept-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/jaguar-type-00-concept-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/jaguar-type-00-concept-2026" />
-  </url>
-  <url>
     <loc>https://velora.example/vehicles/hyundai-ioniq-5-n-2026</loc>
     <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/hyundai-ioniq-5-n-2026" />
     <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/hyundai-ioniq-5-n-2026" />

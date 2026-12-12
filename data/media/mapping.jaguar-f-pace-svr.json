@@ -1,4 +1,34 @@
 [
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg", "carId": "jaguar-f-pace-svr-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted Jaguar F-PACE SVR; cannot view." },
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg", "carId": "jaguar-f-pace-svr-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted Jaguar F-PACE SVR; cannot view." }
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
+    "carId": "jaguar-f-pace-svr-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted Jaguar F-PACE SVR; cannot view."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg",
+    "carId": "jaguar-f-pace-svr-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted Jaguar F-PACE SVR; cannot view."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
+    "carId": "jaguar-f-pace-svr-2026",
+    "angle": "rear-three-quarter",
+    "source": "user-supplied",
+    "license": "not-required",
+    "mappedBy": "design-lab-visual-review",
+    "note": "Visually identified in design lab review (2026-12-12): Blue Jaguar F-PACE SVR studio rear-three-quarter. User-supplied original."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۰۵.jpg",
+    "carId": "jaguar-f-pace-svr-2026",
+    "angle": "rear-three-quarter",
+    "source": "user-supplied",
+    "license": "not-required",
+    "mappedBy": "design-lab-visual-review",
+    "note": "Visually identified in design lab review (2026-12-12): Blue Jaguar F-PACE SVR studio rear view. User-supplied original."
+  }
 ]

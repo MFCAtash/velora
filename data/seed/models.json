@@ -275,31 +275,6 @@
     ]
   },
   {
-    "brandSlug": "jaguar",
-    "name": "Type 00",
-    "slug": "type-00",
-    "bodyType": "Coupe",
-    "generations": [
-      {
-        "name": "Type 00",
-        "yearFrom": 2026,
-        "yearTo": null,
-        "trims": [
-          {
-            "name": "Concept",
-            "slug": "concept",
-            "fuelType": "Electric",
-            "transmission": "not production",
-            "drivetrain": "not production",
-            "engine": "Electric concept",
-            "powerHp": null,
-            "acceleration0To100": null
-          }
-        ]
-      }
-    ]
-  },
-  {
     "brandSlug": "maserati",
     "name": "GranTurismo Trofeo",
     "slug": "granturismo-trofeo",

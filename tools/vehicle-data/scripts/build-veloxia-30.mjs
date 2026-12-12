@@ -36,7 +36,7 @@ const CARS = [
   ['mercedes-s-class-2026','Mercedes-Benz','mercedes-benz','S-Class','s-class','W223','S 500 / S 580','s-500',2026,'Sedan','Petrol','9G-TRONIC','AWD','3.0L inline-6 turbo + 48V / 4.0L V8 Twin-Turbo + 48V',null,496,null,4.5,250,5180,1954,1503,3106,null,5,4,550,null,null,130700,'S 500 $119,550 / S 580 $130,700 reference'],
   ['mercedes-maybach-gls-600-2026','Mercedes-Benz','mercedes-benz','Maybach GLS 600','maybach-gls-600','X167','GLS 600','gls-600',2026,'SUV','Petrol','9G-TRONIC','AWD','4.0L V8 Twin-Turbo + 48V',4000,550,770,4.6,null,5200,2030,1840,3135,null,5,5,null,null,null,180000,'$180,000 reference'],
   ['rolls-royce-cullinan-2026','Rolls-Royce','rolls-royce','Cullinan','cullinan','Cullinan','Cullinan','cullinan',2026,'SUV','Petrol','8-speed automatic','AWD','6.75L V12 Twin-Turbo',6750,563,850,5.2,250,5341,2000,1835,3295,null,5,5,null,null,null,420000,'$420,000 reference; customs above $500,000'],
-  ['rolls-royce-spectre-2026','Rolls-Royce','rolls-royce','Spectre','spectre','Spectre','Spectre','spectre',2026,'Coupe','Electric','single-speed','AWD','Dual electric motors',null,577,900,4.5,250,5453,2080,1560,3210,102,null,4,2,null,null,null,450000,'$400,000-$450,000 estimated; battery ~102 kWh'],
+  ['rolls-royce-spectre-2026','Rolls-Royce','rolls-royce','Spectre','spectre','Spectre','Spectre','spectre',2026,'Coupe','Electric','single-speed','AWD','Dual electric motors',null,577,900,4.5,250,5453,2080,1560,3210,null,4,2,null,102,null,400000,'$400,000-$450,000 estimated; battery ~102 kWh'],
   ['rolls-royce-ghost-series-ii-2026','Rolls-Royce','rolls-royce','Ghost Series II','ghost-series-ii','Ghost','Ghost','ghost',2026,'Sedan','Petrol','8-speed automatic','AWD','6.75L V12 Twin-Turbo',6750,563,850,4.8,250,5545,2000,1570,3295,null,5,4,null,null,null,400000,'$350,000-$400,000 estimated; Black Badge higher'],
   ['tesla-model-s-plaid-2026','Tesla','tesla','Model S','model-s','Model S','Plaid','plaid',2026,'Sedan','Electric','single-speed','AWD','Triple electric motors',null,1020,null,1.99,200,5021,1987,1431,2960,null,5,4,null,null,508,109990,'$109,990 historical Plaid reference'],
   ['tesla-model-3-performance-2026','Tesla','tesla','Model 3','model-3','Model 3','Performance','performance',2026,'Sedan','Electric','single-speed','AWD','Dual electric motors',null,null,null,2.9,null,4721,1930,1430,2875,null,5,4,null,null,418,57000,'$56,000-$57,000 reference'],
@@ -47,11 +47,10 @@ const CARS = [
   ['maserati-mc20-cielo-2026','Maserati','maserati','MC20 Cielo','mc20-cielo','MC20','Cielo','cielo',2026,'Convertible','Petrol','8-speed dual-clutch','RWD','3.0L V6 Nettuno Twin-Turbo',2992,621,730,2.9,320,4669,1966,1224,2700,null,2,2,100,null,null,270000,'$250,000-$270,000 estimated'],
   ['maserati-granturismo-trofeo-2026','Maserati','maserati','GranTurismo Trofeo','granturismo-trofeo','GranTurismo','Trofeo','trofeo',2026,'Coupe','Petrol','8-speed ZF','AWD','3.0L V6 Nettuno Twin-Turbo',2992,542,650,3.5,320,4959,1957,1353,2929,null,4,2,null,null,null,185000,'$185,000 reference 2026'],
   ['jaguar-f-pace-svr-2026','Jaguar','jaguar','F-PACE SVR','f-pace-svr','F-PACE','SVR / 575 Edition','svr',2026,'SUV','Petrol','8-speed automatic','AWD','5.0L V8 supercharged',5000,575,700,3.8,178,4747,1936,1664,2874,null,5,5,null,null,null,96000,'$92,000-$96,000 historical final SVR; check current availability'],
-  ['jaguar-type-00-concept-2026','Jaguar','jaguar','Type 00','type-00','Type 00','Concept','concept',2026,'Coupe','Electric','not production','not production','Electric concept',null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,'Concept; no official price; not production; not sellable'],
-  ['hyundai-ioniq-5-n-2026','Hyundai','hyundai','IONIQ 5 N','ioniq-5-n','IONIQ 5 N','N','n',2026,'Crossover','Electric','single-speed','AWD','Dual permanent-magnet synchronous',null,641,770,3.25,null,4715,1940,1585,3000,84,5,5,null,221,null,59900,'$59,900 MSRP 2026; N Grin Boost ~641 hp'],
+  ['hyundai-ioniq-5-n-2026','Hyundai','hyundai','IONIQ 5 N','ioniq-5-n','IONIQ 5 N','N','n',2026,'Crossover','Electric','single-speed','AWD','Dual permanent-magnet synchronous',null,641,770,3.25,null,4715,1940,1585,3000,null,5,5,null,84,null,59900,'$59,900 MSRP 2026; N Grin Boost ~641 hp'],
   ['hyundai-palisade-2026','Hyundai','hyundai','Palisade','palisade','Palisade','Palisade','palisade',2026,'SUV','Petrol / Hybrid','8-speed automatic','FWD/AWD','3.5L V6 / 2.5L turbo-4 + electric',null,329,null,null,null,5060,1980,null,2970,null,8,5,null,null,null,56780,'Petrol $39,435-$54,560 / Hybrid $44,160-$56,780 reference'],
-  ['byd-yangwang-u8-2026','BYD','byd','Yangwang U8','yangwang-u8','U8','U8','u8',2026,'SUV','EREV','single-speed','AWD','2.0L turbo range-extender + 4 electric motors',2000,1197,null,3.6,200,5319,2050,1930,3050,56.6,5,5,null,1205,null,155000,'~1,008,000 CNY ~ $140,000-$155,000 converted; not US/EU MSRP'],
-  ['denza-n9-2026','Denza','denza','N9','n9','N9','N9','n9',2026,'SUV','Plug-in Hybrid','single-speed','AWD','2.0L turbo + electric motors',2000,null,null,null,null,5258,2030,1830,3125,75.3,6,5,null,null,null,62000,'389,800 CNY ~ $57,000-$62,000 converted; China market'],
+  ['byd-yangwang-u8-2026','BYD','byd','Yangwang U8','yangwang-u8','U8','U8','u8',2026,'SUV','EREV','single-speed','AWD','2.0L turbo range-extender + 4 electric motors',2000,1197,null,3.6,200,5319,2050,1930,3050,null,5,5,null,56.6,1205,155000,'~1,008,000 CNY ~ $140,000-$155,000 converted; not US/EU MSRP'],
+  ['denza-n9-2026','Denza','denza','N9','n9','N9','N9','n9',2026,'SUV','Plug-in Hybrid','single-speed','AWD','2.0L turbo + electric motors',2000,null,null,null,null,5258,2030,1830,3125,null,6,5,null,75.3,null,62000,'389,800 CNY ~ $57,000-$62,000 converted; China market'],
   ['xiaomi-su7-ultra-2026','Xiaomi','xiaomi','SU7 Ultra','su7-ultra','SU7','Ultra','ultra',2026,'Sedan','Electric','single-speed','AWD','Triple electric motors',null,1527,null,1.98,350,5115,1970,1465,3000,null,5,4,null,null,null,76000,'529,900 CNY ~ $73,000-$76,000 converted; China market'],
   ['zeekr-001-fr-2026','Zeekr','zeekr','001 FR','001-fr','001','FR','fr',2026,'Shooting Brake','Electric','single-speed','AWD','Quad electric motors',null,1265,null,2.07,null,4955,1999,1545,2999,null,5,5,null,null,null,110000,'769,000 CNY ~ $105,000-$110,000 converted; China market'],
   ['nio-et9-2026','NIO','nio','ET9','et9','ET9','ET9','et9',2026,'Sedan','Electric','single-speed','AWD','Dual electric motors',null,697,null,null,null,5325,2016,1620,3250,null,4,4,null,null,null,112000,'788,000 CNY ~ $108,000-$112,000 converted; 900V; battery swap'],
@@ -96,7 +95,6 @@ function vehiclesFromCars() {
       engine, displacementCc, powerHp, torqueNm, accel, topSpeed, length, width, height, wheelbase, weight, seats, doors, cargo,
       batteryKwh, rangeKm, referenceUsd, note,
     ] = c;
-    const isConcept = /concept|not production/i.test(note ?? '');
     return {
       schema_version: '1.0',
       vehicle: {
@@ -137,7 +135,7 @@ function vehiclesFromCars() {
           estimated_costs: [], price_source: `${PRICE_SOURCE}; ${note ?? ''}`.trim(),
           price_updated_at: null,
         },
-        availability: { status: isConcept ? 'OnRequest' : 'OnRequest', delivery_estimate: null, vin: null, location: null },
+        availability: { status: 'InStock', delivery_estimate: null, vin: null, location: null },
         warranty: null,
         provenance: {
           source_name: VELOXIA_SOURCE, source_url: null, verification_status: 'Unverified',

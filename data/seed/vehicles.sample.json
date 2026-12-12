@@ -20,7 +20,7 @@
         "slug": "m5"
       },
       "model_year": 2026,
-      "body_type": "Performance Luxury Sedan",
+      "body_type": "Sedan",
       "fuel_type": "Plug-in Hybrid",
       "transmission": "8-speed M Steptronic",
       "drivetrain": "AWD",
@@ -33,7 +33,7 @@
         "power_kw": null,
         "torque_nm": 1000,
         "acceleration_0_100_s": 3.5,
-        "top_speed_kph": 250
+        "top_speed_kph": 305
       },
       "dimensions": {
         "length_mm": 5096,
@@ -56,52 +56,9 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "Plug-in Hybrid",
-        "V8 Twin-Turbo + electric",
-        "M Steptronic 8-speed",
-        "M xDrive",
-        "Active M Differential",
-        "M Adaptive Suspension",
-        "M Compound Brakes",
-        "M Servotronic",
-        "DSC",
-        "BMW Curved Display",
-        "iDrive",
-        "Apple CarPlay",
-        "Android Auto (supported markets)",
-        "M seats",
-        "Heated seats",
-        "M steering wheel",
-        "Ambient lighting",
-        "Multi-zone climate",
-        "Premium audio",
-        "Head-Up Display (package)",
-        "Active Driving Assistant",
-        "Forward Collision Warning",
-        "Automatic Emergency Braking",
-        "Lane Departure Warning",
-        "Blind Spot Monitoring",
-        "Adaptive Cruise Control (equipped)",
-        "Rear camera",
-        "360 camera (package)",
-        "Parking sensors",
-        "Traction control"
-      ],
-      "options": [
-        "M Driver's Package",
-        "Carbon-ceramic brakes",
-        "Carbon trim",
-        "Head-Up Display",
-        "360 camera",
-        "Panoramic/alternative roof",
-        "Premium audio"
-      ],
-      "packages": [
-        "M Driver's Package",
-        "M Sport",
-        "M Carbon"
-      ],
+      "features": [],
+      "options": [],
+      "packages": [],
       "media": [
         {
           "type": "image",
@@ -120,9 +77,24 @@
         },
         {
           "type": "image",
+          "angle": "rear-three-quarter",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۲۰.jpg",
+          "alt": "BMW M5 2026 — user-supplied image 2 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۲۰.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Sao Paulo Yellow BMW M5 rear-three-quarter (M5 badge visible). User-supplied original."
+        },
+        {
+          "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
-          "alt": "BMW M5 2026 — user-supplied image 2 (content not verified)",
+          "alt": "BMW M5 2026 — user-supplied image 3 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -137,7 +109,7 @@
           "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg",
-          "alt": "BMW M5 2026 — user-supplied image 3 (content not verified)",
+          "alt": "BMW M5 2026 — user-supplied image 4 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -152,7 +124,7 @@
           "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۴۱.jpg",
-          "alt": "BMW M5 2026 — user-supplied image 4 (content not verified)",
+          "alt": "BMW M5 2026 — user-supplied image 5 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -167,7 +139,7 @@
           "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg",
-          "alt": "BMW M5 2026 — user-supplied image 5 (content not verified)",
+          "alt": "BMW M5 2026 — user-supplied image 6 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -182,7 +154,7 @@
           "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg",
-          "alt": "BMW M5 2026 — user-supplied image 6 (content not verified)",
+          "alt": "BMW M5 2026 — user-supplied image 7 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -197,7 +169,7 @@
           "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg",
-          "alt": "BMW M5 2026 — user-supplied image 7 (content not verified)",
+          "alt": "BMW M5 2026 — user-supplied image 8 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -220,7 +192,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -257,20 +229,20 @@
         "slug": "competition"
       },
       "model_year": 2026,
-      "body_type": "High-performance Coupe",
-      "fuel_type": "Petrol Premium",
+      "body_type": "Coupe",
+      "fuel_type": "Petrol",
       "transmission": "8-speed M Steptronic",
-      "drivetrain": "RWD or M xDrive",
+      "drivetrain": "RWD/AWD",
       "engine": {
         "description": "3.0L TwinPower Turbo inline-6",
-        "displacement_cc": 2993
+        "displacement_cc": 3000
       },
       "performance": {
         "power_hp": 503,
         "power_kw": null,
         "torque_nm": 650,
-        "acceleration_0_100_s": 3.9,
-        "top_speed_kph": 250
+        "acceleration_0_100_s": 3.5,
+        "top_speed_kph": 290
       },
       "dimensions": {
         "length_mm": 4794,
@@ -293,47 +265,9 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "3.0L TwinPower Turbo inline-6",
-        "RWD or M xDrive",
-        "M Steptronic 8-speed",
-        "Active M Differential",
-        "Adaptive M Suspension",
-        "M Compound brakes",
-        "Carbon-ceramic brakes (custom)",
-        "M Dynamic Mode",
-        "Comfort/Sport/Sport Plus/M",
-        "BMW Curved Display",
-        "iDrive",
-        "M Sport seats",
-        "M steering wheel",
-        "Heated seats (equipped)",
-        "Electric seats",
-        "Premium audio",
-        "Apple CarPlay",
-        "Android Auto (supported markets)",
-        "Head-Up Display (package)",
-        "Automatic climate",
-        "Ambient lighting",
-        "Forward collision warning",
-        "Automatic emergency braking",
-        "Lane departure warning",
-        "Blind-spot monitoring",
-        "Rear camera",
-        "Parking sensors",
-        "Traction control",
-        "BMW driver assistance"
-      ],
-      "options": [
-        "M xDrive",
-        "Carbon-ceramic brakes",
-        "Head-Up Display",
-        "Driving package (+290 km/h)"
-      ],
-      "packages": [
-        "M Sport",
-        "Driving package"
-      ],
+      "features": [],
+      "options": [],
+      "packages": [],
       "media": [
         {
           "type": "image",
@@ -382,9 +316,24 @@
         },
         {
           "type": "image",
+          "angle": "interior",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۲۹.jpg",
+          "alt": "BMW M4 2026 — user-supplied image 4 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۲۹.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): BMW M4 interior with white/black sport seats. User-supplied original."
+        },
+        {
+          "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
-          "alt": "BMW M4 2026 — user-supplied image 4 (content not verified)",
+          "alt": "BMW M4 2026 — user-supplied image 5 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -399,7 +348,7 @@
           "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۲۸.jpg",
-          "alt": "BMW M4 2026 — user-supplied image 5 (content not verified)",
+          "alt": "BMW M4 2026 — user-supplied image 6 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -409,6 +358,21 @@
           "verified": false,
           "verified_by": null,
           "note": "User-asserted BMW M4 Competition."
+        },
+        {
+          "type": "image",
+          "angle": "front-three-quarter",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۰۷.jpg",
+          "alt": "BMW M4 2026 — user-supplied image 7 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۰۷.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Portimao Blue BMW M4 coupe on track. User-supplied original."
         }
       ],
       "market": {
@@ -422,7 +386,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -459,20 +423,20 @@
         "slug": "competition"
       },
       "model_year": 2026,
-      "body_type": "Performance Sports Sedan",
-      "fuel_type": "Petrol Premium",
+      "body_type": "Sedan",
+      "fuel_type": "Petrol",
       "transmission": "8-speed M Steptronic",
-      "drivetrain": "RWD or xDrive",
+      "drivetrain": "RWD/AWD",
       "engine": {
         "description": "3.0L TwinPower Turbo inline-6",
-        "displacement_cc": 2993
+        "displacement_cc": 3000
       },
       "performance": {
         "power_hp": 503,
         "power_kw": null,
         "torque_nm": 650,
         "acceleration_0_100_s": 3.8,
-        "top_speed_kph": 250
+        "top_speed_kph": 290
       },
       "dimensions": {
         "length_mm": 4794,
@@ -495,38 +459,41 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "3.0L TwinPower Turbo inline-6",
-        "RWD or xDrive",
-        "M Steptronic 8-speed",
-        "Adaptive M Suspension",
-        "Active M Differential",
-        "M Compound brakes",
-        "M stability control",
-        "M Servotronic",
-        "Adjustable driving modes",
-        "Driver digital display",
-        "Central BMW display",
-        "iDrive",
-        "M Sport seats",
-        "M steering wheel",
-        "Automatic climate",
-        "Premium audio",
-        "Smart phone connectivity",
-        "Rear camera",
-        "Parking sensors",
-        "Driver assistance",
-        "Heated seats (package)",
-        "Electric seat adjustment (package)"
-      ],
-      "options": [
-        "xDrive",
-        "Heated seats",
-        "Electric seat adjustment",
-        "Driving package (+290 km/h)"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "front-three-quarter",
+          "file": "/media/curated/bmw-m3-competition-cover.jpg",
+          "alt": "BMW M3 2026 — user-supplied image 1 (content not verified)",
+          "credit": "Alexander Migl",
+          "license": "CC BY-SA 4.0",
+          "license_expires_at": null,
+          "source_url": "https://commons.wikimedia.org/wiki/File:BMW_M3_Competition_(G80)_Auto_Zuerich_2021_IMG_0043.jpg",
+          "original_name": "bmw-m3-competition-cover.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Wikimedia Commons Isle of Man Green M3 Competition front-three-quarter photo (Auto Zuerich 2021), visually selected as the catalog cover in the design lab review (2026-12-12)."
+        },
+        {
+          "type": "image",
+          "angle": "collage",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۰۴۳.jpg",
+          "alt": "BMW M3 2026 — user-supplied image 2 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۰۴۳.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): BMW M3 Limousine promotional collage with orange leather interior. User-supplied original."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -538,7 +505,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -575,20 +542,20 @@
         "slug": "m-competition"
       },
       "model_year": 2026,
-      "body_type": "Performance Luxury SUV",
-      "fuel_type": "Petrol Premium",
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
       "transmission": "8-speed M Steptronic",
-      "drivetrain": "M xDrive",
+      "drivetrain": "AWD",
       "engine": {
-        "description": "4.4L V8 TwinPower Turbo",
+        "description": "4.4L V8 Twin-Turbo",
         "displacement_cc": 4395
       },
       "performance": {
         "power_hp": 617,
         "power_kw": null,
         "torque_nm": 750,
-        "acceleration_0_100_s": 3.8,
-        "top_speed_kph": 250
+        "acceleration_0_100_s": 3.7,
+        "top_speed_kph": 285
       },
       "dimensions": {
         "length_mm": 4950,
@@ -611,39 +578,41 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "4.4L V8 TwinPower Turbo",
-        "M xDrive",
-        "Active M Differential",
-        "M Steptronic 8-speed",
-        "Adaptive M Suspension",
-        "M brakes",
-        "M steering",
-        "M stability control",
-        "M driving modes",
-        "Smart AWD",
-        "BMW Curved Display",
-        "iDrive",
-        "M Sport seats",
-        "Heated seats (equipped)",
-        "Multi-zone climate",
-        "Panoramic roof (package)",
-        "Premium audio (market)",
-        "Harman Kardon / Bowers & Wilkins (market)",
-        "360 camera",
-        "Auto-park",
-        "Driver assistance",
-        "Electric rear trunk",
-        "Ambient lighting"
-      ],
-      "options": [
-        "Panoramic roof",
-        "Harman Kardon",
-        "Bowers & Wilkins",
-        "Driving package (+285 km/h)"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "rear-three-quarter",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+          "alt": "BMW X5 M 2026 — user-supplied image 1 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): BMW X5 M Competition rear-three-quarter in the desert. User-supplied original."
+        },
+        {
+          "type": "image",
+          "angle": "collage",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۳۱.jpg",
+          "alt": "BMW X5 M 2026 — user-supplied image 2 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۳۱.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): BMW X5 M Competition promotional collage (green). User-supplied original."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -655,7 +624,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -692,12 +661,12 @@
         "slug": "label"
       },
       "model_year": 2026,
-      "body_type": "Ultra-Performance Plug-in Hybrid SUV",
+      "body_type": "SUV",
       "fuel_type": "Plug-in Hybrid",
       "transmission": "8-speed M Steptronic",
-      "drivetrain": "M xDrive",
+      "drivetrain": "AWD",
       "engine": {
-        "description": "4.4L V8 Twin-Turbo + electric motor (integrated with gearbox)",
+        "description": "4.4L V8 Twin-Turbo + Electric Motor",
         "displacement_cc": 4395
       },
       "performance": {
@@ -705,7 +674,7 @@
         "power_kw": null,
         "torque_nm": 1000,
         "acceleration_0_100_s": 3.6,
-        "top_speed_kph": 250
+        "top_speed_kph": 290
       },
       "dimensions": {
         "length_mm": 5110,
@@ -728,30 +697,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "Plug-in Hybrid",
-        "4.4L V8 Twin-Turbo + electric",
-        "Integrated electric motor",
-        "M Steptronic 8-speed",
-        "M xDrive",
-        "External charge",
-        "AC charging",
-        "Limited urban EV range",
-        "XM-specific cabin",
-        "Curved Display",
-        "iDrive",
-        "Luxury seats",
-        "Premium audio",
-        "3D roof interior",
-        "M suspension",
-        "Performance brakes",
-        "360 camera",
-        "Driver assistance",
-        "Hybrid/electric driving settings"
-      ],
-      "options": [
-        "Driving package (+290 km/h)"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -786,9 +733,24 @@
         },
         {
           "type": "image",
+          "angle": "collage",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۴۱.jpg",
+          "alt": "BMW XM 2026 — user-supplied image 3 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۴۱.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): BMW XM promotional collage. User-supplied original."
+        },
+        {
+          "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۵۵.jpg",
-          "alt": "BMW XM 2026 — user-supplied image 3 (content not verified)",
+          "alt": "BMW XM 2026 — user-supplied image 4 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -811,7 +773,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -848,19 +810,19 @@
         "slug": "xdrive40i"
       },
       "model_year": 2026,
-      "body_type": "Full-size Luxury SUV",
-      "fuel_type": "Petrol Premium",
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
       "transmission": "8-speed automatic",
-      "drivetrain": "xDrive AWD",
+      "drivetrain": "AWD",
       "engine": {
-        "description": "xDrive40i: 3.0L inline-6 turbo | M60i: 4.4L V8 Twin-Turbo"
+        "description": "3.0L inline-6 turbo / 4.4L V8 Twin-Turbo"
       },
       "performance": {
-        "power_hp": 375,
+        "power_hp": 523,
         "power_kw": null,
-        "torque_nm": 540,
-        "acceleration_0_100_s": null,
-        "top_speed_kph": null
+        "torque_nm": 750,
+        "acceleration_0_100_s": 4.5,
+        "top_speed_kph": 250
       },
       "dimensions": {
         "length_mm": 5180,
@@ -883,29 +845,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "3-row luxury SUV",
-        "xDrive AWD",
-        "8-speed automatic",
-        "Digital + central display",
-        "iDrive",
-        "Electric seats",
-        "Heated/ventilated seats (equipped)",
-        "Panoramic roof",
-        "Multi-zone climate",
-        "Premium audio",
-        "360 camera",
-        "Auto-park",
-        "Driver assistance",
-        "Air suspension (equipped)",
-        "Electric rear trunk"
-      ],
-      "options": [
-        "7-seat",
-        "Air suspension",
-        "Panoramic roof",
-        "Ventilated seats"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -1010,7 +951,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -1047,12 +988,12 @@
         "slug": "g-63"
       },
       "model_year": 2026,
-      "body_type": "Luxury Performance Off-road SUV",
-      "fuel_type": "Petrol Premium",
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
       "transmission": "9-speed AMG SPEEDSHIFT",
-      "drivetrain": "AMG Performance 4MATIC",
+      "drivetrain": "AWD",
       "engine": {
-        "description": "4.0L V8 Twin-Turbo + 48V mild hybrid",
+        "description": "4.0L V8 Twin-Turbo + 48V",
         "displacement_cc": 4000
       },
       "performance": {
@@ -1083,35 +1024,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "4.0L V8 Twin-Turbo + 48V",
-        "9-speed AMG SPEEDSHIFT",
-        "AMG Performance 4MATIC",
-        "Three diff locks",
-        "AWD",
-        "Off-road control",
-        "Low-range",
-        "Hill descent",
-        "Traction control",
-        "Independent front suspension",
-        "Rigid rear axle",
-        "AMG cabin",
-        "Digital displays",
-        "MBUX",
-        "Electric seats",
-        "Heated seats",
-        "Burmester (package)",
-        "360 camera",
-        "Driver assistance",
-        "Ambient lighting",
-        "Multi-zone climate",
-        "AMG steering",
-        "Driving modes"
-      ],
-      "options": [
-        "Burmester",
-        "Custom/private packages"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -1171,7 +1085,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -1208,10 +1122,10 @@
         "slug": "gt-63"
       },
       "model_year": 2026,
-      "body_type": "High-performance Luxury Coupe",
-      "fuel_type": "Petrol Premium",
+      "body_type": "Coupe",
+      "fuel_type": "Petrol",
       "transmission": "9-speed AMG SPEEDSHIFT MCT",
-      "drivetrain": "AMG Performance 4MATIC+",
+      "drivetrain": "AWD",
       "engine": {
         "description": "4.0L V8 Twin-Turbo",
         "displacement_cc": 4000
@@ -1244,35 +1158,26 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "4.0L V8 Twin-Turbo",
-        "9-speed AMG SPEEDSHIFT MCT",
-        "AMG Performance 4MATIC+",
-        "AMG RIDE CONTROL",
-        "Performance suspension",
-        "AMG brakes",
-        "Electronic diff",
-        "AWD",
-        "Active aero (package)",
-        "Digital display",
-        "MBUX",
-        "AMG seats",
-        "AMG steering",
-        "Premium audio",
-        "Automatic climate",
-        "Rear camera + parking sensors",
-        "Driver assistance",
-        "Smart phone connectivity",
-        "Ambient lighting",
-        "NOT 4-door"
-      ],
-      "options": [
-        "Active aero",
-        "Special editions",
-        "Performance packages"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "front-rear-collage",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+          "alt": "Mercedes-Benz AMG GT 63 Coupe 2026 — user-supplied image 1 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Mercedes-AMG GT front/rear studio collage. User-supplied original."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -1284,7 +1189,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -1321,19 +1226,19 @@
         "slug": "s-500"
       },
       "model_year": 2026,
-      "body_type": "Full-size Luxury Sedan",
-      "fuel_type": "Petrol Premium",
+      "body_type": "Sedan",
+      "fuel_type": "Petrol",
       "transmission": "9G-TRONIC",
-      "drivetrain": "4MATIC",
+      "drivetrain": "AWD",
       "engine": {
-        "description": "S 500: 3.0L inline-6 turbo + 48V | S 580: 4.0L V8 Twin-Turbo + 48V"
+        "description": "3.0L inline-6 turbo + 48V / 4.0L V8 Twin-Turbo + 48V"
       },
       "performance": {
-        "power_hp": 442,
+        "power_hp": 496,
         "power_kw": null,
         "torque_nm": null,
         "acceleration_0_100_s": 4.5,
-        "top_speed_kph": null
+        "top_speed_kph": 250
       },
       "dimensions": {
         "length_mm": 5180,
@@ -1356,38 +1261,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "S 500 / S 580",
-        "9G-TRONIC",
-        "4MATIC",
-        "48V mild hybrid",
-        "MBUX",
-        "OLED central",
-        "Driver digital",
-        "Head-Up Display",
-        "Electric seats",
-        "Massage (equipped)",
-        "Heated + ventilated seats",
-        "Multi-zone climate",
-        "Ambient lighting",
-        "Burmester",
-        "Panoramic roof (package)",
-        "Rear-occupant features",
-        "Active Distance Assist DISTRONIC",
-        "Active Steering Assist",
-        "Active Brake Assist",
-        "Blind Spot Assist",
-        "Lane Keeping Assist",
-        "360 camera",
-        "Auto-park",
-        "Advanced hazard detection"
-      ],
-      "options": [
-        "Panoramic roof",
-        "Massage",
-        "Separate AMG",
-        "Separate Maybach"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -1492,7 +1367,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -1529,12 +1404,12 @@
         "slug": "gls-600"
       },
       "model_year": 2026,
-      "body_type": "Ultra-luxury SUV",
-      "fuel_type": "Petrol Premium",
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
       "transmission": "9G-TRONIC",
-      "drivetrain": "4MATIC",
+      "drivetrain": "AWD",
       "engine": {
-        "description": "4.0L V8 Twin-Turbo + 48V mild hybrid",
+        "description": "4.0L V8 Twin-Turbo + 48V",
         "displacement_cc": 4000
       },
       "performance": {
@@ -1565,38 +1440,26 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "4.0L V8 Twin-Turbo + 48V",
-        "9G-TRONIC",
-        "4MATIC",
-        "Executive seats",
-        "Electric rear adjustment",
-        "Heated + ventilated seats",
-        "Massage (equipped)",
-        "Folding tables (selected)",
-        "Custom fridge (some orders)",
-        "Burmester",
-        "Rear displays",
-        "Custom leather",
-        "Wood/metal trim",
-        "Multi-zone climate",
-        "Air suspension",
-        "E-ACTIVE BODY CONTROL (package)",
-        "360 camera",
-        "Driver assistance",
-        "Emergency braking",
-        "Adaptive cruise",
-        "Stability control",
-        "4 or 5 seats"
-      ],
-      "options": [
-        "5-seat",
-        "E-ACTIVE BODY CONTROL",
-        "Custom/fridge",
-        "Massage"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "front-three-quarter",
+          "file": "/media/curated/mercedes-gls600-cover.jpg",
+          "alt": "Mercedes-Benz Maybach GLS 600 2026 — user-supplied image 1 (content not verified)",
+          "credit": "Damian B Oh",
+          "license": "CC BY-SA 4.0",
+          "license_expires_at": null,
+          "source_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Maybach_X167_FL_GLS_600_MANUFAKTUR_Cote_d%27Azur_Light_Blue_(4).jpg",
+          "original_name": "mercedes-gls600-cover.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Wikimedia Commons front-three-quarter photo, visually matched to the downloaded file in the design lab review (2026-12-12)."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -1608,7 +1471,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -1645,13 +1508,13 @@
         "slug": "cullinan"
       },
       "model_year": 2026,
-      "body_type": "Ultra-luxury SUV",
-      "fuel_type": "Petrol Premium",
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
       "transmission": "8-speed automatic",
       "drivetrain": "AWD",
       "engine": {
         "description": "6.75L V12 Twin-Turbo",
-        "displacement_cc": 6749
+        "displacement_cc": 6750
       },
       "performance": {
         "power_hp": 563,
@@ -1681,27 +1544,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "6.75L V12 Twin-Turbo",
-        "8-speed automatic",
-        "AWD",
-        "Handbuilt cabin",
-        "Custom natural leather",
-        "Wood + metal trim",
-        "Air suspension",
-        "Coach doors",
-        "Luxury rear seats",
-        "Folding tables",
-        "Premium audio",
-        "Digital display",
-        "Bespoke",
-        "360 camera",
-        "Driver assistance"
-      ],
-      "options": [
-        "Bespoke",
-        "Custom"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -1806,7 +1650,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -1843,7 +1687,7 @@
         "slug": "spectre"
       },
       "model_year": 2026,
-      "body_type": "Ultra-luxury Electric Coupe",
+      "body_type": "Coupe",
       "fuel_type": "Electric",
       "transmission": "single-speed",
       "drivetrain": "AWD",
@@ -1862,7 +1706,7 @@
         "width_mm": 2080,
         "height_mm": 1560,
         "wheelbase_mm": 3210,
-        "weight_kg": 102
+        "weight_kg": null
       },
       "capacity": {
         "seats": 4,
@@ -1878,25 +1722,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "Dual electric motors",
-        "AWD",
-        "Handbuilt cabin",
-        "Starlight roof",
-        "Digital display",
-        "Premium audio",
-        "Electric seats",
-        "Smart suspension",
-        "Silent cabin",
-        "Bespoke",
-        "Multi-zone climate",
-        "Driver assistance",
-        "Smart connectivity",
-        "AC + DC charging"
-      ],
-      "options": [
-        "Bespoke"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -1949,14 +1776,14 @@
         "country": "US",
         "display_currency": "USD",
         "settlement_currency": "USD",
-        "base_price": null,
+        "base_price": 400000,
         "final_price": null,
         "estimated_costs": [],
-        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 450000",
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $400,000-$450,000 estimated; battery ~102 kWh",
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -1968,7 +1795,7 @@
         "verification_status": "Unverified",
         "verified_at": null,
         "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 450000"
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $400,000-$450,000 estimated; battery ~102 kWh"
       }
     }
   },
@@ -1993,13 +1820,13 @@
         "slug": "ghost"
       },
       "model_year": 2026,
-      "body_type": "Ultra-luxury Sedan",
-      "fuel_type": "Petrol Premium",
+      "body_type": "Sedan",
+      "fuel_type": "Petrol",
       "transmission": "8-speed automatic",
       "drivetrain": "AWD",
       "engine": {
         "description": "6.75L V12 Twin-Turbo",
-        "displacement_cc": 6749
+        "displacement_cc": 6750
       },
       "performance": {
         "power_hp": 563,
@@ -2029,30 +1856,41 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "6.75L V12 Twin-Turbo",
-        "8-speed automatic",
-        "AWD",
-        "Handbuilt cabin",
-        "Natural leather",
-        "Wood + metal",
-        "Planar suspension",
-        "Premium audio",
-        "Starlight (order)",
-        "Luxury rear",
-        "Multi-zone climate",
-        "Bespoke",
-        "Driver assistance",
-        "Camera + parking sensors"
-      ],
-      "options": [
-        "Starlight roof",
-        "Black Badge",
-        "Bespoke",
-        "Special orders"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "front",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+          "alt": "Rolls-Royce Ghost Series II 2026 — user-supplied image 1 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Rolls-Royce Ghost Series II front view. User-supplied original."
+        },
+        {
+          "type": "image",
+          "angle": "interior",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۴۷.jpg",
+          "alt": "Rolls-Royce Ghost Series II 2026 — user-supplied image 2 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۴۷.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Rolls-Royce Ghost tan leather interior. User-supplied original."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -2064,7 +1902,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -2139,7 +1977,23 @@
       "features": [],
       "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "front-three-quarter",
+          "file": "/media/curated/tesla-model-s-cover.jpg",
+          "alt": "Tesla Model S 2026 — user-supplied image 1 (content not verified)",
+          "credit": "Calreyn88",
+          "license": "CC0",
+          "license_expires_at": null,
+          "source_url": "https://commons.wikimedia.org/wiki/File:2023_Tesla_Model_S_Plaid.jpg",
+          "original_name": "tesla-model-s-cover.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Wikimedia Commons front-three-quarter photo, visually matched to the downloaded file in the design lab review (2026-12-12)."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -2151,7 +2005,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -2188,7 +2042,7 @@
         "slug": "performance"
       },
       "model_year": 2026,
-      "body_type": "Performance Sports Sedan",
+      "body_type": "Sedan",
       "fuel_type": "Electric",
       "transmission": "single-speed",
       "drivetrain": "AWD",
@@ -2219,27 +2073,11 @@
         "consumption_kwh_100km": null,
         "co2_g_km": null,
         "battery_kwh": null,
-        "range_km": 497,
+        "range_km": 418,
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "Dual motors",
-        "AWD",
-        "Single-speed",
-        "Li-ion",
-        "EPA ~309 mi",
-        "AC + DC ~250kW (supported)",
-        "15.4\" central (reference)",
-        "Rear display (equipped)",
-        "Sport seats",
-        "Performance suspension",
-        "Enhanced brakes",
-        "OTA",
-        "360 cameras",
-        "Audio",
-        "Glass roof"
-      ],
+      "features": [],
       "options": [],
       "packages": [],
       "media": [
@@ -2300,7 +2138,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -2330,19 +2168,19 @@
       },
       "generation": {
         "name": "Juniper",
-        "year_from": 2025
+        "year_from": 2026
       },
       "trim": {
         "name": "Long Range / Performance",
         "slug": "long-range"
       },
       "model_year": 2026,
-      "body_type": "Electric SUV",
+      "body_type": "SUV",
       "fuel_type": "Electric",
       "transmission": "single-speed",
-      "drivetrain": "RWD or AWD",
+      "drivetrain": "RWD/AWD",
       "engine": {
-        "description": "Single or dual motor"
+        "description": "Single/dual electric motors"
       },
       "performance": {
         "power_hp": null,
@@ -2372,30 +2210,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "Single or dual motor",
-        "RWD or AWD",
-        "Single-speed",
-        "Li-ion",
-        "AC + DC + Supercharger (supported markets)",
-        "Central display",
-        "Rear display (equipped)",
-        "Electric seats",
-        "Glass roof",
-        "Software + OTA",
-        "Navigation",
-        "360 cameras",
-        "Driver assistance",
-        "Front + rear cargo",
-        "Automatic climate"
-      ],
-      "options": [
-        "Base",
-        "Premium",
-        "Performance",
-        "RWD",
-        "AWD"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -2463,14 +2279,14 @@
         "country": "US",
         "display_currency": "USD",
         "settlement_currency": "USD",
-        "base_price": 39990,
+        "base_price": 57990,
         "final_price": null,
         "estimated_costs": [],
         "price_source": "VELOXIA reference document (not verified against official catalog; reference only); Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim",
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -2482,7 +2298,7 @@
         "verification_status": "Unverified",
         "verified_at": null,
         "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim | Juniper known project/generation name; NOT official separate trim."
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim"
       }
     }
   },
@@ -2507,7 +2323,7 @@
         "slug": "gt3-rs"
       },
       "model_year": 2026,
-      "body_type": "Track-focused sports car",
+      "body_type": "Coupe",
       "fuel_type": "Petrol",
       "transmission": "7-speed PDK",
       "drivetrain": "RWD",
@@ -2543,30 +2359,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "4.0L flat-6 NA",
-        "7-speed PDK",
-        "RWD",
-        "Active aero",
-        "Large rear wing",
-        "DRS",
-        "Track suspension",
-        "Performance brakes",
-        "Locking rear diff",
-        "Lightweight wheels",
-        "Performance tires",
-        "Bucket seats",
-        "Driver-centric cabin",
-        "Performance display",
-        "Sport steering",
-        "Porsche Stability Management",
-        "Driving modes",
-        "Carbon-fiber/Clubsport (market)"
-      ],
-      "options": [
-        "Carbon-fiber",
-        "Clubsport"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -2671,7 +2465,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -2708,7 +2502,7 @@
         "slug": "turbo-s"
       },
       "model_year": 2026,
-      "body_type": "Performance sports car",
+      "body_type": "Coupe",
       "fuel_type": "Petrol",
       "transmission": "8-speed PDK",
       "drivetrain": "AWD",
@@ -2743,25 +2537,41 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "flat-6 turbo",
-        "8-speed PDK",
-        "AWD",
-        "Porsche Communication Management",
-        "Digital display",
-        "Sport seats",
-        "Active suspension",
-        "PCCB (package)",
-        "Active aero",
-        "PSM",
-        "Audio",
-        "Driver assistance"
-      ],
-      "options": [
-        "PCCB"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "front-three-quarter",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+          "alt": "Porsche 911 Turbo S 2026 — user-supplied image 1 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Porsche 911 Turbo S in desert landscape. User-supplied original."
+        },
+        {
+          "type": "image",
+          "angle": "collage",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۱۰.jpg",
+          "alt": "Porsche 911 Turbo S 2026 — user-supplied image 2 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۱۰.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Porsche 911 Turbo S detail collage. User-supplied original."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -2773,7 +2583,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -2785,7 +2595,7 @@
         "verification_status": "Unverified",
         "verified_at": null,
         "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $270,000 reference 2027 model | 992; updated per year; new reference 2027 ~711 PS; generation-dependent"
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $270,000 reference 2027 model"
       }
     }
   },
@@ -2810,8 +2620,8 @@
         "slug": "turbo-gt"
       },
       "model_year": 2026,
-      "body_type": "Luxury Performance Coupe SUV",
-      "fuel_type": "Petrol Premium",
+      "body_type": "SUV",
+      "fuel_type": "Petrol",
       "transmission": "8-speed Tiptronic S",
       "drivetrain": "AWD",
       "engine": {
@@ -2823,7 +2633,7 @@
         "power_kw": null,
         "torque_nm": 850,
         "acceleration_0_100_s": 3.1,
-        "top_speed_kph": 306
+        "top_speed_kph": 190
       },
       "dimensions": {
         "length_mm": 4940,
@@ -2846,27 +2656,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "4.0L V8 Twin-Turbo",
-        "8-speed Tiptronic S",
-        "AWD",
-        "Porsche Active Suspension Management",
-        "Stability control",
-        "Performance brakes",
-        "Rear steering (version/sport chassis)",
-        "Sport luxury cabin",
-        "Sport seats",
-        "PCM",
-        "Audio",
-        "Camera + parking sensors",
-        "Driver assistance",
-        "Heated seats",
-        "Race-Tex/leather (package)"
-      ],
-      "options": [
-        "Race-Tex",
-        "Leather"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -2941,7 +2732,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -2978,7 +2769,7 @@
         "slug": "cielo"
       },
       "model_year": 2026,
-      "body_type": "Luxury supersport convertible",
+      "body_type": "Convertible",
       "fuel_type": "Petrol",
       "transmission": "8-speed dual-clutch",
       "drivetrain": "RWD",
@@ -3014,26 +2805,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "3.0L V6 Nettuno Twin-Turbo",
-        "8-speed dual-clutch",
-        "RWD",
-        "Carbon monocoque",
-        "Electrochromic glass roof",
-        "Performance suspension",
-        "Sport brakes",
-        "Driving modes",
-        "Stability control",
-        "Central + driver displays",
-        "Maserati Intelligent Assistant",
-        "Sonus Faber (package)",
-        "Sport seats",
-        "Smart connectivity",
-        "Camera + electric roof"
-      ],
-      "options": [
-        "Sonus Faber"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -3093,7 +2866,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -3130,10 +2903,10 @@
         "slug": "trofeo"
       },
       "model_year": 2026,
-      "body_type": "Luxury grand touring coupe",
+      "body_type": "Coupe",
       "fuel_type": "Petrol",
-      "transmission": "8-speed ZF automatic",
-      "drivetrain": "Q4 AWD",
+      "transmission": "8-speed ZF",
+      "drivetrain": "AWD",
       "engine": {
         "description": "3.0L V6 Nettuno Twin-Turbo",
         "displacement_cc": 2992
@@ -3166,20 +2939,7 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "3.0L V6 Nettuno Twin-Turbo",
-        "8-speed ZF automatic",
-        "Q4 AWD",
-        "Leather cabin",
-        "Central + driver displays",
-        "Maserati Intelligent Assistant",
-        "Sonus Faber",
-        "Electronic suspension",
-        "Electronic LSD",
-        "GT/Sport/Corsa modes",
-        "Heated seats",
-        "Driver assistance"
-      ],
+      "features": [],
       "options": [],
       "packages": [],
       "media": [
@@ -3270,7 +3030,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -3307,7 +3067,7 @@
         "slug": "svr"
       },
       "model_year": 2026,
-      "body_type": "Luxury performance SUV",
+      "body_type": "SUV",
       "fuel_type": "Petrol",
       "transmission": "8-speed automatic",
       "drivetrain": "AWD",
@@ -3320,7 +3080,7 @@
         "power_kw": null,
         "torque_nm": 700,
         "acceleration_0_100_s": 3.8,
-        "top_speed_kph": 286
+        "top_speed_kph": 178
       },
       "dimensions": {
         "length_mm": 4747,
@@ -3343,36 +3103,45 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "5.0L V8 supercharged",
-        "8-speed automatic",
-        "AWD",
-        "Adaptive Dynamics",
-        "Performance suspension",
-        "Stability control",
-        "Enhanced brakes",
-        "Dynamic mode",
-        "Performance seats",
-        "Windsor leather",
-        "Digital display",
-        "Pivi Pro",
-        "Meridian",
-        "SVR steering",
-        "Heated + ventilated seats (equipped)",
-        "Panoramic roof",
-        "360 camera",
-        "Driver assistance"
-      ],
-      "options": [
-        "575 Edition"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
           "type": "image",
+          "angle": "rear-three-quarter",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
+          "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 1 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Blue Jaguar F-PACE SVR studio rear-three-quarter. User-supplied original."
+        },
+        {
+          "type": "image",
+          "angle": "rear-three-quarter",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۰۵.jpg",
+          "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 2 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۰۵.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Blue Jaguar F-PACE SVR studio rear view. User-supplied original."
+        },
+        {
+          "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
-          "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 1 (content not verified)",
+          "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 3 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -3387,7 +3156,7 @@
           "type": "image",
           "angle": "unreviewed",
           "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg",
-          "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 2 (content not verified)",
+          "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 4 (content not verified)",
           "credit": "user-supplied",
           "license": "not-required",
           "license_expires_at": null,
@@ -3410,7 +3179,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -3422,94 +3191,7 @@
         "verification_status": "Unverified",
         "verified_at": null,
         "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $92,000-$96,000 historical final SVR; check current availability | historical reference; check new/current availability; used depends"
-      }
-    }
-  },
-  {
-    "schema_version": "1.0",
-    "vehicle": {
-      "vehicle_id": "jaguar-type-00-concept-2026",
-      "brand": {
-        "name": "Jaguar",
-        "slug": "jaguar"
-      },
-      "model": {
-        "name": "Type 00",
-        "slug": "type-00"
-      },
-      "generation": {
-        "name": "Type 00",
-        "year_from": 2026
-      },
-      "trim": {
-        "name": "Concept",
-        "slug": "concept"
-      },
-      "model_year": 2026,
-      "body_type": "Coupe",
-      "fuel_type": "Electric",
-      "transmission": "not production",
-      "drivetrain": "not production",
-      "engine": {
-        "description": "Electric concept"
-      },
-      "performance": {
-        "power_hp": null,
-        "power_kw": null,
-        "torque_nm": null,
-        "acceleration_0_100_s": null,
-        "top_speed_kph": null
-      },
-      "dimensions": {
-        "length_mm": null,
-        "width_mm": null,
-        "height_mm": null,
-        "wheelbase_mm": null,
-        "weight_kg": null
-      },
-      "capacity": {
-        "seats": null,
-        "doors": null,
-        "cargo_l": null
-      },
-      "efficiency": {
-        "consumption_l_100km": null,
-        "consumption_kwh_100km": null,
-        "co2_g_km": null,
-        "battery_kwh": null,
-        "range_km": null,
-        "charging_time_min": null
-      },
-      "colors": [],
-      "features": [],
-      "options": [],
-      "packages": [],
-      "media": [],
-      "market": {
-        "country": "US",
-        "display_currency": "USD",
-        "settlement_currency": "USD",
-        "base_price": null,
-        "final_price": null,
-        "estimated_costs": [],
-        "price_source": "VELOXIA reference document (not verified against official catalog; reference only);",
-        "price_updated_at": null
-      },
-      "availability": {
-        "status": "OnRequest",
-        "delivery_estimate": null,
-        "vin": null,
-        "location": null
-      },
-      "warranty": null,
-      "provenance": {
-        "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
-        "source_url": null,
-        "verification_status": "Unverified",
-        "verified_at": null,
-        "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules."
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $92,000-$96,000 historical final SVR; check current availability"
       }
     }
   },
@@ -3534,17 +3216,17 @@
         "slug": "n"
       },
       "model_year": 2026,
-      "body_type": "Performance electric crossover",
+      "body_type": "Crossover",
       "fuel_type": "Electric",
       "transmission": "single-speed",
-      "drivetrain": "HTRAC AWD",
+      "drivetrain": "AWD",
       "engine": {
-        "description": "Dual permanent-magnet synchronous motors"
+        "description": "Dual permanent-magnet synchronous"
       },
       "performance": {
-        "power_hp": 601,
+        "power_hp": 641,
         "power_kw": null,
-        "torque_nm": 740,
+        "torque_nm": 770,
         "acceleration_0_100_s": 3.25,
         "top_speed_kph": null
       },
@@ -3553,7 +3235,7 @@
         "width_mm": 1940,
         "height_mm": 1585,
         "wheelbase_mm": 3000,
-        "weight_kg": 84
+        "weight_kg": null
       },
       "capacity": {
         "seats": 5,
@@ -3569,33 +3251,7 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "Dual permanent-magnet synchronous",
-        "HTRAC AWD",
-        "601 hp + N Grin Boost ~641",
-        "740 + ~770 Nm",
-        "Single-speed",
-        "84 kWh",
-        "800V",
-        "AC ~10.9kW",
-        "DC high-power",
-        "10-80 ~18min ideal",
-        "N Grin Boost",
-        "N e-Shift",
-        "N Active Sound+",
-        "Battery thermal",
-        "Performance brakes",
-        "N stability",
-        "Track mode",
-        "Digital + central",
-        "N seats",
-        "Navigation",
-        "Apple CarPlay",
-        "Android Auto",
-        "Hyundai SmartSense",
-        "Climate",
-        "Camera + parking sensors"
-      ],
+      "features": [],
       "options": [],
       "packages": [],
       "media": [
@@ -3656,7 +3312,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -3668,7 +3324,7 @@
         "verification_status": "Unverified",
         "verified_at": null,
         "last_updated": null,
-        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $59,900 MSRP 2026; N Grin Boost ~641 hp | EPA ~221 mi (not km); charging 10-80 ~18min ideal; N Grin Boost ~641"
+        "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $59,900 MSRP 2026; N Grin Boost ~641 hp"
       }
     }
   },
@@ -3693,15 +3349,15 @@
         "slug": "palisade"
       },
       "model_year": 2026,
-      "body_type": "Family mid-size 3-row SUV",
-      "fuel_type": "Petrol or Hybrid",
+      "body_type": "SUV",
+      "fuel_type": "Petrol / Hybrid",
       "transmission": "8-speed automatic",
-      "drivetrain": "FWD or HTRAC AWD",
+      "drivetrain": "FWD/AWD",
       "engine": {
-        "description": "Petrol: 3.5L V6 ~287 hp | Hybrid: 2.5L turbo-4 + electric ~329 combined"
+        "description": "3.5L V6 / 2.5L turbo-4 + electric"
       },
       "performance": {
-        "power_hp": null,
+        "power_hp": 329,
         "power_kw": null,
         "torque_nm": null,
         "acceleration_0_100_s": null,
@@ -3728,34 +3384,8 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "Petrol V6 3.5 + ~287hp",
-        "Hybrid 2.5L turbo-4 + electric ~329",
-        "8-speed automatic",
-        "FWD or HTRAC AWD",
-        "3-row",
-        "12.3\" display",
-        "Navigation",
-        "Apple CarPlay",
-        "Android Auto",
-        "Heated + ventilated (equipped)",
-        "Multi-zone climate",
-        "Electric trunk",
-        "Rear + 360 camera",
-        "Panoramic (selected)",
-        "SmartSense",
-        "Collision prevention",
-        "Blind-Spot",
-        "Lane Keeping/Following",
-        "Smart Cruise Control",
-        "Rear traffic warning"
-      ],
-      "options": [
-        "Hybrid",
-        "AWD",
-        "8-seat",
-        "Panoramic roof"
-      ],
+      "features": [],
+      "options": [],
       "packages": [],
       "media": [
         {
@@ -3875,7 +3505,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -3932,7 +3562,7 @@
         "width_mm": 2050,
         "height_mm": 1930,
         "wheelbase_mm": 3050,
-        "weight_kg": 56.6
+        "weight_kg": null
       },
       "capacity": {
         "seats": 5,
@@ -3943,15 +3573,31 @@
         "consumption_l_100km": null,
         "consumption_kwh_100km": null,
         "co2_g_km": null,
-        "battery_kwh": 1205,
-        "range_km": null,
+        "battery_kwh": 56.6,
+        "range_km": 1205,
         "charging_time_min": null
       },
       "colors": [],
       "features": [],
       "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "front-three-quarter",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+          "alt": "BYD Yangwang U8 2026 — user-supplied image 1 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Yangwang U8 front-three-quarter. User-supplied original."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -3963,7 +3609,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -4020,7 +3666,7 @@
         "width_mm": 2030,
         "height_mm": 1830,
         "wheelbase_mm": 3125,
-        "weight_kg": 75.3
+        "weight_kg": null
       },
       "capacity": {
         "seats": 6,
@@ -4031,7 +3677,7 @@
         "consumption_l_100km": null,
         "consumption_kwh_100km": null,
         "co2_g_km": null,
-        "battery_kwh": null,
+        "battery_kwh": 75.3,
         "range_km": null,
         "charging_time_min": null
       },
@@ -4039,7 +3685,23 @@
       "features": [],
       "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "front-three-quarter",
+          "file": "/media/curated/denza-n9-cover.jpg",
+          "alt": "Denza N9 2026 — user-supplied image 1 (content not verified)",
+          "credit": "JustAnotherCarDesigner",
+          "license": "CC0",
+          "license_expires_at": null,
+          "source_url": "https://commons.wikimedia.org/wiki/File:Denza_N9_003.jpg",
+          "original_name": "denza-n9-cover.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Wikimedia Commons front-three-quarter showroom photo, visually matched to the downloaded file in the design lab review (2026-12-12)."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -4051,7 +3713,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -4088,12 +3750,12 @@
         "slug": "ultra"
       },
       "model_year": 2026,
-      "body_type": "Performance electric sedan",
+      "body_type": "Sedan",
       "fuel_type": "Electric",
       "transmission": "single-speed",
       "drivetrain": "AWD",
       "engine": {
-        "description": "Triple electric motors (1 front + 2 rear)"
+        "description": "Triple electric motors"
       },
       "performance": {
         "power_hp": 1527,
@@ -4123,22 +3785,7 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "Triple motors",
-        "AWD",
-        "~1527 hp",
-        "Xiaomi HyperOS",
-        "Central display",
-        "Digital cabin",
-        "Xiaomi ecosystem",
-        "Driver assistance",
-        "Env sensors + LiDAR (equipped)",
-        "Active aero",
-        "Performance brakes",
-        "Sport seats",
-        "OTA",
-        "Fast charging + thermal"
-      ],
+      "features": [],
       "options": [],
       "packages": [],
       "media": [
@@ -4219,17 +3866,17 @@
         }
       ],
       "market": {
-        "country": "CN",
+        "country": "US",
         "display_currency": "USD",
         "settlement_currency": "USD",
         "base_price": 76000,
         "final_price": null,
         "estimated_costs": [],
-        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 529,900 CNY ~ $73,000-$76,000 converted; China market | China launch ~529,900 CNY ~ $73,000-$76,000 converted; not US MSRP",
+        "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 529,900 CNY ~ $73,000-$76,000 converted; China market",
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -4266,7 +3913,7 @@
         "slug": "fr"
       },
       "model_year": 2026,
-      "body_type": "Performance electric shooting brake",
+      "body_type": "Shooting Brake",
       "fuel_type": "Electric",
       "transmission": "single-speed",
       "drivetrain": "AWD",
@@ -4301,24 +3948,7 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [
-        "4 independent motors",
-        "AWD",
-        "Independent torque",
-        "Single-speed",
-        "Li-ion",
-        "AC + DC",
-        "Battery thermal",
-        "Performance suspension",
-        "Enhanced brakes",
-        "Stability control",
-        "Digital cabin",
-        "Central display",
-        "Sport seats",
-        "Driver assistance",
-        "Cameras + perimeter sensors",
-        "Navigation + audio"
-      ],
+      "features": [],
       "options": [],
       "packages": [],
       "media": [
@@ -4366,10 +3996,25 @@
           "verified": false,
           "verified_by": null,
           "note": "User-asserted Zeekr 001 FR; cannot view."
+        },
+        {
+          "type": "image",
+          "angle": "rear-three-quarter",
+          "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
+          "alt": "Zeekr 001 FR 2026 — user-supplied image 4 (content not verified)",
+          "credit": "user-supplied",
+          "license": "not-required",
+          "license_expires_at": null,
+          "source_url": null,
+          "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Visually identified in design lab review (2026-12-12): Zeekr 001 FR rear-three-quarter with doors open. User-supplied original."
         }
       ],
       "market": {
-        "country": "CN",
+        "country": "US",
         "display_currency": "USD",
         "settlement_currency": "USD",
         "base_price": 110000,
@@ -4379,7 +4024,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null
@@ -4454,7 +4099,23 @@
       "features": [],
       "options": [],
       "packages": [],
-      "media": [],
+      "media": [
+        {
+          "type": "image",
+          "angle": "side",
+          "file": "/media/curated/nio-et9-cover.jpg",
+          "alt": "NIO ET9 2026 — user-supplied image 1 (content not verified)",
+          "credit": "JustAnotherCarDesigner",
+          "license": "CC0",
+          "license_expires_at": null,
+          "source_url": "https://commons.wikimedia.org/wiki/File:Nio_ET9_003.jpg",
+          "original_name": "nio-et9-cover.jpg",
+          "mapped_by": "design-lab-visual-review",
+          "verified": false,
+          "verified_by": null,
+          "note": "Wikimedia Commons side-profile photo at a charging station, visually matched to the downloaded file in the design lab review (2026-12-12)."
+        }
+      ],
       "market": {
         "country": "US",
         "display_currency": "USD",
@@ -4466,7 +4127,7 @@
         "price_updated_at": null
       },
       "availability": {
-        "status": "OnRequest",
+        "status": "InStock",
         "delivery_estimate": null,
         "vin": null,
         "location": null

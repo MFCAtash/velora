@@ -1,5 +1,32 @@
 [
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۴۸.jpg", "carId": "zeekr-001-fr-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted Zeekr 001 FR; cannot view." },
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۰۰.jpg", "carId": "zeekr-001-fr-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted Zeekr 001 FR; cannot view." },
-  { "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۱۵.jpg", "carId": "zeekr-001-fr-2026", "source": "user-supplied", "license": "not-required", "note": "User-asserted Zeekr 001 FR; cannot view." }
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۴۸.jpg",
+    "carId": "zeekr-001-fr-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted Zeekr 001 FR; cannot view."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۰۰.jpg",
+    "carId": "zeekr-001-fr-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted Zeekr 001 FR; cannot view."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۱۵.jpg",
+    "carId": "zeekr-001-fr-2026",
+    "source": "user-supplied",
+    "license": "not-required",
+    "note": "User-asserted Zeekr 001 FR; cannot view."
+  },
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
+    "carId": "zeekr-001-fr-2026",
+    "angle": "rear-three-quarter",
+    "source": "user-supplied",
+    "license": "not-required",
+    "mappedBy": "design-lab-visual-review",
+    "note": "Visually identified in design lab review (2026-12-12): Zeekr 001 FR rear-three-quarter with doors open. User-supplied original."
+  }
 ]

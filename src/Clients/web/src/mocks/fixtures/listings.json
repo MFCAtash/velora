@@ -44,6 +44,15 @@
         "verifiedBy": null
       },
       {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۲۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۲۰.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
         "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
         "angle": "unreviewed",
@@ -110,7 +119,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -181,6 +189,15 @@
         "verifiedBy": null
       },
       {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۲۹.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۲۹.jpg",
+        "angle": "interior",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
         "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
         "angle": "unreviewed",
@@ -193,6 +210,15 @@
         "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۲۸.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۲۸.jpg",
         "angle": "unreviewed",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۰۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۰۷.jpg",
+        "angle": "front-three-quarter",
         "source": "user-supplied",
         "license": "not-required",
         "verified": false,
@@ -211,7 +237,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -253,8 +278,30 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/curated/bmw-m3-competition-cover.jpg",
+        "originalName": "bmw-m3-competition-cover.jpg",
+        "angle": "front-three-quarter",
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۰۴۳.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۰۴۳.jpg",
+        "angle": "collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/curated/bmw-m3-competition-cover.jpg",
+      "alt": "BMW M3"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -263,7 +310,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -305,8 +351,30 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۳۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۳۱.jpg",
+        "angle": "collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+      "alt": "BMW X5 M"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -315,7 +383,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -377,6 +444,15 @@
         "verifiedBy": null
       },
       {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۴۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۴۱.jpg",
+        "angle": "collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
         "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۵۵.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۵۵.jpg",
         "angle": "unreviewed",
@@ -398,7 +474,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -508,7 +583,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -591,7 +665,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -633,8 +706,21 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+        "angle": "front-rear-collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+      "alt": "Mercedes-Benz AMG GT 63 Coupe"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -643,7 +729,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -753,7 +838,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -795,8 +879,21 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/curated/mercedes-gls600-cover.jpg",
+        "originalName": "mercedes-gls600-cover.jpg",
+        "angle": "front-three-quarter",
+        "source": "Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/curated/mercedes-gls600-cover.jpg",
+      "alt": "Mercedes-Benz Maybach GLS 600"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -805,7 +902,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -915,7 +1011,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -940,8 +1035,8 @@
       "EU"
     ],
     "price": {
-      "amount": null,
-      "basePrice": null,
+      "amount": 400000,
+      "basePrice": 400000,
       "marketPrice": null,
       "estimatedLandedPrice": null,
       "finalPriceUsd": null,
@@ -998,7 +1093,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -1040,8 +1134,30 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+        "angle": "front",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۴۷.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۴۷.jpg",
+        "angle": "interior",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+      "alt": "Rolls-Royce Ghost Series II"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -1050,7 +1166,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -1092,8 +1207,21 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/curated/tesla-model-s-cover.jpg",
+        "originalName": "tesla-model-s-cover.jpg",
+        "angle": "front-three-quarter",
+        "source": "Wikimedia Commons",
+        "license": "CC0",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/curated/tesla-model-s-cover.jpg",
+      "alt": "Tesla Model S"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -1102,8 +1230,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -1184,8 +1311,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -1275,8 +1401,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -1385,7 +1510,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -1427,8 +1551,30 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+        "angle": "front-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۱۰.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۱۰.jpg",
+        "angle": "collage",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+      "alt": "Porsche 911 Turbo S"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -1437,7 +1583,6 @@
         "images",
         "provenance",
         "legal",
-        "database",
         "imageConflicts"
       ]
     },
@@ -1528,8 +1673,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -1610,8 +1754,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -1710,8 +1853,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -1754,6 +1896,24 @@
     },
     "images": [
       {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۰۵.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۰۵.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      },
+      {
         "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
         "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
         "angle": "unreviewed",
@@ -1773,7 +1933,7 @@
       }
     ],
     "image": {
-      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
       "alt": "Jaguar F-PACE SVR"
     },
     "legalApproved": false,
@@ -1783,8 +1943,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -1793,57 +1952,6 @@
   },
   {
     "id": "00000000-0000-0000-0000-000000000023",
-    "reference": "lst_jaguar-type-00-concept-2026",
-    "vehicleId": "jaguar-type-00-concept-2026",
-    "brandName": "Jaguar",
-    "modelName": "Type 00",
-    "modelYear": 2026,
-    "type": "Concept",
-    "status": "draft",
-    "concept": true,
-    "sellable": false,
-    "currency": "USD",
-    "markets": [
-      "US",
-      "EU"
-    ],
-    "price": {
-      "amount": null,
-      "basePrice": null,
-      "marketPrice": null,
-      "estimatedLandedPrice": null,
-      "finalPriceUsd": null,
-      "currency": "USD",
-      "verified": false,
-      "verifiedBy": null,
-      "verifiedAt": null,
-      "source": "VELOXIA reference document (not verified against official catalog; reference only);",
-      "updatedAt": null,
-      "isEstimated": false,
-      "sellable": false,
-      "destinationCountry": null,
-      "costs": [],
-      "variants": []
-    },
-    "images": [],
-    "image": null,
-    "legalApproved": false,
-    "activation": {
-      "canActivate": false,
-      "reasons": [
-        "spec",
-        "price",
-        "images",
-        "provenance",
-        "database"
-      ]
-    },
-    "readinessStatus": "concept",
-    "createdAt": "2026-12-06T00:00:00Z",
-    "updatedAt": "2026-12-06T00:00:00Z"
-  },
-  {
-    "id": "00000000-0000-0000-0000-000000000024",
     "reference": "lst_hyundai-ioniq-5-n-2026",
     "vehicleId": "hyundai-ioniq-5-n-2026",
     "brandName": "Hyundai",
@@ -1916,8 +2024,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -1925,7 +2032,7 @@
     "updatedAt": "2026-12-06T00:00:00Z"
   },
   {
-    "id": "00000000-0000-0000-0000-000000000025",
+    "id": "00000000-0000-0000-0000-000000000024",
     "reference": "lst_hyundai-palisade-2026",
     "vehicleId": "hyundai-palisade-2026",
     "brandName": "Hyundai",
@@ -2034,8 +2141,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -2043,7 +2149,7 @@
     "updatedAt": "2026-12-06T00:00:00Z"
   },
   {
-    "id": "00000000-0000-0000-0000-000000000026",
+    "id": "00000000-0000-0000-0000-000000000025",
     "reference": "lst_byd-yangwang-u8-2026",
     "vehicleId": "byd-yangwang-u8-2026",
     "brandName": "BYD",
@@ -2076,8 +2182,21 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+        "angle": "front-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+      "alt": "BYD Yangwang U8"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -2086,8 +2205,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -2095,7 +2213,7 @@
     "updatedAt": "2026-12-06T00:00:00Z"
   },
   {
-    "id": "00000000-0000-0000-0000-000000000027",
+    "id": "00000000-0000-0000-0000-000000000026",
     "reference": "lst_denza-n9-2026",
     "vehicleId": "denza-n9-2026",
     "brandName": "Denza",
@@ -2128,8 +2246,21 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/curated/denza-n9-cover.jpg",
+        "originalName": "denza-n9-cover.jpg",
+        "angle": "front-three-quarter",
+        "source": "Wikimedia Commons",
+        "license": "CC0",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/curated/denza-n9-cover.jpg",
+      "alt": "Denza N9"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -2138,8 +2269,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -2147,7 +2277,7 @@
     "updatedAt": "2026-12-06T00:00:00Z"
   },
   {
-    "id": "00000000-0000-0000-0000-000000000028",
+    "id": "00000000-0000-0000-0000-000000000027",
     "reference": "lst_xiaomi-su7-ultra-2026",
     "vehicleId": "xiaomi-su7-ultra-2026",
     "brandName": "Xiaomi",
@@ -2238,8 +2368,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -2247,7 +2376,7 @@
     "updatedAt": "2026-12-06T00:00:00Z"
   },
   {
-    "id": "00000000-0000-0000-0000-000000000029",
+    "id": "00000000-0000-0000-0000-000000000028",
     "reference": "lst_zeekr-001-fr-2026",
     "vehicleId": "zeekr-001-fr-2026",
     "brandName": "Zeekr",
@@ -2307,6 +2436,15 @@
         "license": "not-required",
         "verified": false,
         "verifiedBy": null
+      },
+      {
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
+        "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
+        "angle": "rear-three-quarter",
+        "source": "user-supplied",
+        "license": "not-required",
+        "verified": false,
+        "verifiedBy": null
       }
     ],
     "image": {
@@ -2320,8 +2458,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",
@@ -2329,7 +2466,7 @@
     "updatedAt": "2026-12-06T00:00:00Z"
   },
   {
-    "id": "00000000-0000-0000-0000-000000000030",
+    "id": "00000000-0000-0000-0000-000000000029",
     "reference": "lst_nio-et9-2026",
     "vehicleId": "nio-et9-2026",
     "brandName": "NIO",
@@ -2362,8 +2499,21 @@
       "costs": [],
       "variants": []
     },
-    "images": [],
-    "image": null,
+    "images": [
+      {
+        "file": "/media/curated/nio-et9-cover.jpg",
+        "originalName": "nio-et9-cover.jpg",
+        "angle": "side",
+        "source": "Wikimedia Commons",
+        "license": "CC0",
+        "verified": false,
+        "verifiedBy": null
+      }
+    ],
+    "image": {
+      "src": "/media/curated/nio-et9-cover.jpg",
+      "alt": "NIO ET9"
+    },
     "legalApproved": false,
     "activation": {
       "canActivate": false,
@@ -2372,8 +2522,7 @@
         "price",
         "images",
         "provenance",
-        "legal",
-        "database"
+        "legal"
       ]
     },
     "readinessStatus": "blocked",

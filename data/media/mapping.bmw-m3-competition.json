@@ -1,0 +1,23 @@
+[
+  {
+    "originalName": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۰۴۳.jpg",
+    "carId": "bmw-m3-competition-2026",
+    "angle": "collage",
+    "source": "user-supplied",
+    "license": "not-required",
+    "mappedBy": "design-lab-visual-review",
+    "note": "Visually identified in design lab review (2026-12-12): BMW M3 Limousine promotional collage with orange leather interior. User-supplied original."
+  },
+  {
+    "originalName": "bmw-m3-competition-cover.jpg",
+    "carId": "bmw-m3-competition-2026",
+    "angle": "front-three-quarter",
+    "cover": true,
+    "source": "Wikimedia Commons",
+    "license": "CC BY-SA 4.0",
+    "credit": "Alexander Migl",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:BMW_M3_Competition_(G80)_Auto_Zuerich_2021_IMG_0043.jpg",
+    "mappedBy": "design-lab-visual-review",
+    "note": "Wikimedia Commons Isle of Man Green M3 Competition front-three-quarter photo (Auto Zuerich 2021), visually selected as the catalog cover in the design lab review (2026-12-12)."
+  }
+]
