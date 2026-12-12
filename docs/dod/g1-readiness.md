@@ -3,7 +3,7 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C).
+آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP).
 
 > **به‌روزرسانی ۲۰۲۶-۱۲-۱۲ — رفع مسدودیت دیتابیس تست (گام ۱):**
 > - **ریشه مشکل:** سرویس ویندوزی `postgresql-x64-18` پورت `5432` را روی `0.0.0.0` اشغال کرده بود؛
@@ -50,7 +50,7 @@
 | 8 | Durable inbox + dedupe | ◑ | `EfInboxStore`, `InboxConsumer`; unit ✅ |
 | 9 | Outbox relay hosted service | ◑ | `OutboxRelayHostedService` (drain + backoff) |
 | 10 | Health: live/ready + outbox lag | ◑ | `/health/live`, `/health/ready` JSON |
-| 11 | Observability: OTel SDK + OTLP + metrics + correlation | ◑ | OTel 1.21 wired؛ **export اجرا نشده** |
+| 11 | Observability: OTel SDK + OTLP + metrics + correlation | ✅ | runtime اثبات شد (۲۰۲۶-۱۲-۱۲): ‏`otelcol-contrib 0.114.0` به‌صورت native (همان نسخهٔ pin در compose؛ SHA256 در برابر checksums رسمی `MATCH=True`) با کانفیگ loopback از `docker/otel/config.yaml`؛ API با `Otel__Enabled=true` رو به `127.0.0.1:4317`؛ ترافیک واقعی (brands/openapi/root، همه 200) رسید: collector ‏traces با `resource spans=1, spans=5` و metrics دوره‌ای (34 metrics/52 datapoints هر 5s) با `service.name=velora-api` ثبت کرد؛ خطای exporter در لاگ API نیست. Docker محلی خراب است پس collector مستقل native اجرا شد |
 | 12 | Serilog no-PII + request correlation | ✅ | `Program.cs`, `CorrelationIdMiddleware` |
 | 13 | Production config fail-fast | ✅ | `StartupConfigurationGuard` + 8 unit test |
 | 14 | Backup / restore / verify tools | ✅ | `tools/db/*` روی PG واقعی اجراشده: backup (dump+SHA256) → restore در `velora_restore_check` → `verify --strict` سبز؛ و restore کامل دامپ در بازسازی کلاستر en-US (بند ۶) |
@@ -69,7 +69,7 @@
 ## معیار خروج G1
 1. CI سبز روی GitHub (شامل integration با PG non-C).
 2. `docker compose up` + `/health/ready` سالم + relay در حال drain.
-3. OTLP در collector دیده شود و SLO/alert پایه ثبت شود.
+3. OTLP در collector دیده شود و SLO/alert پایه ثبت شود. — بخش OTLP ✅ (collector مستقل native، ۲۰۲۶-۱۲-۱۲)؛ SLO/alert هنوز باز است.
 4. بکاپ/restore drill مستند و اجراشده. ✅ (محلی — ۲۰۲۶-۱۲-۱۲، بندهای ۶ و ۱۴)
 5. هیچ‌کدام از موارد ⛔ باقی نماند (یا با ADR صریح به فاز بعد منتقل شود).
 
