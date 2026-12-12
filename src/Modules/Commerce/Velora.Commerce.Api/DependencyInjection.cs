@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Velora.Commerce.Api.Cart;
 using Velora.Commerce.Api.Listings;
 using Velora.Commerce.Api.Orders;
 using Velora.Commerce.Api.Sales;
@@ -27,9 +28,10 @@ public static class DependencyInjection
                 ?? configuration.GetConnectionString("Catalog")
                 ?? throw new InvalidOperationException("ConnectionStrings:Commerce is not configured."),
             configuration);
+        services.AddSingleton<CartSessionStore>();
         return services;
     }
 
     public static IEndpointRouteBuilder MapCommerceEndpoints(this IEndpointRouteBuilder app) =>
-        app.MapListingEndpoints().MapPriceBookEndpoints().MapSalesEndpoints().MapOrderEndpoints();
+        app.MapListingEndpoints().MapPriceBookEndpoints().MapSalesEndpoints().MapOrderEndpoints().MapCartEndpoints();
 }

@@ -3170,6 +3170,138 @@
         }
       }
     },
+    "/api/v1/commerce/cart": {
+      "get": {
+        "tags": [
+          "Commerce - Cart"
+        ],
+        "summary": "Returns the current session cart. Anonymous visitors get an empty cart.",
+        "operationId": "GetCart",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Commerce - Cart"
+        ],
+        "summary": "Empties the session cart.",
+        "operationId": "ClearCart",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commerce/cart/items": {
+      "post": {
+        "tags": [
+          "Commerce - Cart"
+        ],
+        "summary": "Adds a catalog vehicle to the session cart (idempotent, quantity 1).",
+        "operationId": "AddCartItem",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddCartItemRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/commerce/cart/items/{vehicleId}": {
+      "delete": {
+        "tags": [
+          "Commerce - Cart"
+        ],
+        "summary": "Removes one vehicle from the session cart.",
+        "operationId": "RemoveCartItem",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartDto"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/inventory/reservations": {
       "post": {
         "tags": [
@@ -3571,6 +3703,20 @@
           }
         }
       },
+      "AddCartItemRequest": {
+        "required": [
+          "vehicleId"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "AddUserCollectionVehicleRequest": {
         "required": [
           "note"
@@ -3666,6 +3812,49 @@
       },
       "BrandStatus": {
         "type": "integer"
+      },
+      "CartDto": {
+        "required": [
+          "items",
+          "count"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartLineDto"
+            }
+          },
+          "count": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CartLineDto": {
+        "required": [
+          "vehicleId",
+          "quantity"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "string"
+          },
+          "quantity": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
       },
       "ConfirmFinanceInput": {
         "required": [
@@ -6448,6 +6637,9 @@
     },
     {
       "name": "Commerce - Orders"
+    },
+    {
+      "name": "Commerce - Cart"
     },
     {
       "name": "Inventory"
