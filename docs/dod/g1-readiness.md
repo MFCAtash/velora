@@ -3,7 +3,7 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه).
+آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub).
 
 > **به‌روزرسانی ۲۰۲۶-۱۲-۱۲ — رفع مسدودیت دیتابیس تست (گام ۱):**
 > - **ریشه مشکل:** سرویس ویندوزی `postgresql-x64-18` پورت `5432` را روی `0.0.0.0` اشغال کرده بود؛
@@ -54,12 +54,12 @@
 | 12 | Serilog no-PII + request correlation | ✅ | `Program.cs`, `CorrelationIdMiddleware` |
 | 13 | Production config fail-fast | ✅ | `StartupConfigurationGuard` + 8 unit test |
 | 14 | Backup / restore / verify tools | ✅ | `tools/db/*` روی PG واقعی اجراشده: backup (dump+SHA256) → restore در `velora_restore_check` → `verify --strict` سبز؛ و restore کامل دامپ در بازسازی کلاستر en-US (بند ۶) |
-| 15 | CI: build/test/format/vulnerable/gitleaks/SBOM/CodeQL | ◑ | `.github/workflows/ci.yml`؛ روی GitHub اجرا نشده |
-| 16 | CI: integration با PG17 + locale غیر-C | ◑ | job `backend` |
-| 17 | OpenAPI artifact | ✅ | baseline بازتولید و commit شد (`d2aeaf4`، 72 paths/66 schemas)؛ `openapi:check` روی API زنده: `no drift`؛ اجرای job روی GitHub هنوز مانده (بند ۱۵) |
+| 15 | CI: build/test/format/vulnerable/gitleaks/SBOM/CodeQL | ✅ | روی GitHub سبز (run ‏`48981884915` روی ‏`c5f12d2`، ۲۰۲۶-۱۲-۱۲): build/test/format/security (vuln+gitleaks+SBOM)/data/link-check/openapi/docker/lighthouse/migrations همه success؛ CodeQL روی private بدون GHAS ‏skip شد (gate ‏public-only در workflow؛ NetAnalyzers با warnings-as-errors در job ‏backend فعال است) |
+| 16 | CI: integration با PG17 + locale غیر-C | ✅ | job ‏`backend` روی GitHub با سرویس PostgreSQL 17 ‏(‏`C.UTF-8`) سبز: کل suite ‏integration (48 تست) روی Linux runner پاس شد (run ‏`48981884915`) |
+| 17 | OpenAPI artifact | ✅ | baseline روی ‏78 paths/71 schemas (پس از Phase B، ‏`1dd072b`)؛ `openapi:check` محلی و job ‏`openapi` روی GitHub هر دو بدون drift سبزند (run ‏`48981884915`) |
 | 18 | Web build + lint + size budget | ✅ (build/lint/size) | `tools/perf/size-budget.mjs` → OK |
 | 19 | k6 smoke + Lighthouse config | ◑ | `tools/perf/*`؛ ابزار نصب/اجرا نشده |
-| 20 | `docker compose up` کل | ⛔ | Docker daemon خطای 500 می‌دهد؛ WSL نصب نیست |
+| 20 | `docker compose up` کل | ⛔ | config معتبر و build هر دو ایمیج روی GitHub سبز است (job ‏`docker`)، ولی اجرای محلی `compose up` هنوز مسدود است: Docker daemon ‏500 برمی‌گرداند (حتی با API version پایین‌تر)؛ WSL نصب نیست |
 | 21 | Secret Manager + IaC apply | ⛔ | تصمیم cloud/region و بودجه باز است |
 | 22 | PITR / WAL archiving | ⛔ | نیازمند object storage + pgBackRest؛ طراحی در runbook |
 | 23 | DAST (ZAP) روی staging | ⛔ | staging وجود ندارد |
@@ -67,7 +67,7 @@
 | 25 | PoCهای P0 نهایی + ADR-003/005 | ◑ | PoC جستجو انجام شد؛ ADR-003/005 نهایی‌سازی باز |
 
 ## معیار خروج G1
-1. CI سبز روی GitHub (شامل integration با PG non-C).
+1. CI سبز روی GitHub (شامل integration با PG non-C). ✅ (run ‏`48981884915` روی ‏`c5f12d2`، ۲۰۲۶-۱۲-۱۲)
 2. `docker compose up` + `/health/ready` سالم + relay در حال drain.
 3. OTLP در collector دیده شود و SLO/alert پایه ثبت شود. — بخش OTLP ✅ (collector مستقل native، ۲۰۲۶-۱۲-۱۲)؛ SLO/alert پایه تعریف و YAML آن اعتبارسنجی شد (`docs/operations/slo.md` + ‏`infra/observability/alert-rules.yaml`، ‏10 alert) — firing واقعی پس از استقرار بک‌اند مانیتورینگ (G4).
 4. بکاپ/restore drill مستند و اجراشده. ✅ (محلی — ۲۰۲۶-۱۲-۱۲، بندهای ۶ و ۱۴)
