@@ -28,9 +28,10 @@ export function CartDrawer() {
   if (!drawerOpen) return null;
 
   const subtotal = items.reduce((total, line) => {
-    const vehicle = vehicles[line.vehicleId];
-    return total + (vehicle?.price.amount ?? 0);
+    const amount = vehicles[line.vehicleId]?.price.amount;
+    return total + (typeof amount === 'number' ? amount : 0);
   }, 0);
+  const pricedCount = items.filter((line) => typeof vehicles[line.vehicleId]?.price.amount === 'number').length;
   const currency = items.map((line) => vehicles[line.vehicleId]?.price.currency).find(Boolean) ?? 'USD';
 
   return (
@@ -98,7 +99,7 @@ export function CartDrawer() {
         <footer className="cart-drawer-foot">
           <div className="cart-drawer-total">
             <span>{t('cart.subtotal')}</span>
-            <strong>{items.length === 0 ? '—' : `${formatNumber(subtotal)} ${currency}`}</strong>
+            <strong>{items.length === 0 || pricedCount === 0 ? '—' : `${formatNumber(subtotal)} ${currency}`}</strong>
           </div>
           <Link className="button button-primary cart-drawer-cta" to="/cart" onClick={closeDrawer}>
             {t('cart.drawer.view')}

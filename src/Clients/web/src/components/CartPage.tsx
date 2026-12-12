@@ -9,7 +9,11 @@ export function CartPage() {
   const { items, count, loading, error, pendingId, remove, refresh } = useCart();
   const { vehicles, loading: vehiclesLoading, failed } = useCartVehicles(items.map((line) => line.vehicleId));
 
-  const subtotal = items.reduce((total, line) => total + (vehicles[line.vehicleId]?.price.amount ?? 0), 0);
+  const subtotal = items.reduce((total, line) => {
+    const amount = vehicles[line.vehicleId]?.price.amount;
+    return total + (typeof amount === 'number' ? amount : 0);
+  }, 0);
+  const pricedCount = items.filter((line) => typeof vehicles[line.vehicleId]?.price.amount === 'number').length;
   const currency = items.map((line) => vehicles[line.vehicleId]?.price.currency).find(Boolean) ?? 'USD';
   const busy = loading || (items.length > 0 && vehiclesLoading);
 
@@ -81,7 +85,7 @@ export function CartPage() {
               <dl className="cart-summary-rows">
                 <div>
                   <dt>{t('cart.subtotal')}</dt>
-                  <dd>{`${formatNumber(subtotal)} ${currency}`}</dd>
+                  <dd>{pricedCount === 0 ? '—' : `${formatNumber(subtotal)} ${currency}`}</dd>
                 </div>
               </dl>
               <Link className="button button-primary cart-summary-cta" to="/sales">{t('cart.checkout')}</Link>
