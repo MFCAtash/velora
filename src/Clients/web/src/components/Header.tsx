@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
 import { NotificationBell } from './NotificationBell';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { adminHasRole } from '../admin/adminMetrics';
 import { useAuth } from '../auth/useAuth';
 import { useCart } from '../cart/useCart';
 import { useDiscovery } from '../discovery/discoveryStore';
@@ -81,6 +82,9 @@ export function Header() {
           {user ? (
             <div className="account-chip">
               <span className="account-email" title={user.email}>{user.email}</span>
+              {adminHasRole(user.roles) ? (
+                <Link className="account-orders-link" to="/admin">{t('admin.nav')}</Link>
+              ) : null}
               <Link className="account-orders-link" to="/orders">{t('orders.myOrders')}</Link>
               <button type="button" className="link-button" onClick={() => void handleSignOut()}>
                 {t('auth.logout')}

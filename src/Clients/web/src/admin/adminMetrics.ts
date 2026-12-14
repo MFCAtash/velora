@@ -1,0 +1,64 @@
+/**
+ * Pure derivations for the admin console. No data is invented: every number here comes from a
+ * real timestamp already returned by the API, and buckets that fall outside the window are dropped.
+ */
+
+/**
+ * Role names that grant staff access, mirroring Velora.Identity `Roles.Staff`. A user holds only
+ * `Customer` until an admin assigns a role, so any role in this set means the console may open.
+ */
+const STAFF_ROLES = [
+  'SalesAgent',
+  'SalesManager',
+  'InventoryManager',
+  'ContentEditor',
+  'Finance',
+  'Support',
+  'Admin',
+  'DataReviewer',
+  'ContentManager',
+] as const;
+
+export function adminHasRole(roles: string[]): boolean {
+  return roles.some((role) => (STAFF_ROLES as readonly string[]).includes(role));
+}
+
+const DAY_MS = 86_400_000;
+
+export interface WeeklyBucket {
+  /** Approximate start of the seven-day window (for the bar's accessible label only). */
+  start: Date;
+  count: number;
+}
+
+/**
+ * Buckets ISO timestamps into `weeks` seven-day windows ending at `now`, oldest first. Timestamps
+ * before the window (or in the future) are ignored rather than folded into the nearest bar.
+ */
+export function weeklyBuckets(isoDates: string[], weeks: number, now: Date = new Date()): WeeklyBucket[] {
+  const buckets: WeeklyBucket[] = Array.from({ length: weeks }, (_, index) => {
+    const weeksAgo = weeks - 1 - index; // index 0 is the oldest window
+    return { start: new Date(now.getTime() - (weeksAgo * 7 + 6) * DAY_MS), count: 0 };
+  });
+
+  for (const iso of isoDates) {
+    const ts = Date.parse(iso);
+    if (Number.isNaN(ts)) continue;
+    const ageDays = Math.floor((now.getTime() - ts) / DAY_MS);
+    if (ageDays < 0 || ageDays >= weeks * 7) continue;
+    const index = weeks - 1 - Math.floor(ageDays / 7);
+    const bucket = buckets[index];
+    if (bucket) bucket.count += 1;
+  }
+
+  return buckets;
+}
+
+/** Count of timestamps within the last `days` days (inclusive of today), ignoring unparseable values. */
+export function countWithinDays(isoDates: string[], days: number, now: Date = new Date()): number {
+  const cutoff = now.getTime() - days * DAY_MS;
+  return isoDates.reduce((total, iso) => {
+    const ts = Date.parse(iso);
+    return !Number.isNaN(ts) && ts >= cutoff && ts <= now.getTime() ? total + 1 : total;
+  }, 0);
+}
