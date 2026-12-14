@@ -3,11 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import { fetchVehicleBySlug, type VehicleDetail } from '../api/catalog';
 import { useCart } from '../cart/useCart';
 import { MAX_COMPARE, markViewed, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { hasRotationSet } from '../discovery/rotationSets';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { useReferencePrice } from '../reference/useReferencePrice';
 import { ColorStudio } from './ColorStudio';
 import { DiscoveryRails } from './DiscoveryRails';
+import { Viewer360 } from './Viewer360';
 
 type State =
   | { kind: 'loading' }
@@ -225,6 +227,10 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       <TagLists specs={specs} />
 
       <ProvenanceSection specs={specs} />
+
+      {hasRotationSet(card.id) && media.length >= 4 ? (
+        <Viewer360 frames={media.slice(0, 8).map((item) => ({ src: item.src, alt: item.alt || card.seo.title }))} />
+      ) : null}
 
       {media[0] ? <ColorStudio image={media[0].src} alt={media[0].alt || card.seo.title} /> : null}
 
