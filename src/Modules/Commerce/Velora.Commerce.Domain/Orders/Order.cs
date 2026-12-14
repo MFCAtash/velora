@@ -38,7 +38,7 @@ public static class OrderStates
 /// One order exists per quotation (unique index); the order number comes from the
 /// per-year counter table (never COUNT(*), which races).
 /// </summary>
-public sealed class Order : AggregateRoot<Guid>
+public sealed class Order : AggregateRoot<Guid>, IAuditable
 {
     public const int MaxVehicleIdLength = 200;
     public const int MaxCustomerNameLength = 120;

@@ -120,7 +120,7 @@ export async function collectReport(connectionString, options = {}) {
     'identity.users',
     'identity.sessions',
     'identity.user_mfa_factors',
-    'identity.audit_events',
+    'infra.audit_events',
     'infra.outbox_messages',
   ]) {
     const result = count(table, { ...options, connectionString });

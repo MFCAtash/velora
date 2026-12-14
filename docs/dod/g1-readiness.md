@@ -83,3 +83,18 @@
 - Identity همچنان InMemory است (EF `identity` + cookie auth باقی است).
 - Catalog فقط Brands slice است؛ VehicleModel/Trim/Spec/Media/Import مربوط به مرحله ۴ است.
 - داده‌ی واقعی/مجوز/عکاسی، Legal، PSP و بودجه همچنان ورودی شما هستند.
+
+## به‌روزرسانی — گام ۰.۳ (Audit Log یکپارچه، ۲۰۲۶-۱۲-۱۴)
+
+- **✅ تصمیم و پیاده‌سازی ADR-019:** یک جدول append-only مشترک `infra.audit_events`
+  (‏`category=security|change`، ‏`changes` ‏jsonb با ماسک PII، hash chain SHA-256).
+- **مالک migration:** Catalog (`AddSharedAuditEvents`)؛ Identity/Commerce/Inventory با
+  `excludeFromMigrations` map می‌کنند. جدول قدیمی `identity.audit_events` با
+  `RetireIdentityAuditEvents` حذف شد.
+- **نوشتن:** `AuditChangeInterceptor` برای aggregateهای `IAuditable` در همان تراکنش؛
+  `EfAuditRecorder` برای رخدادهای امنیتی (ورود/خروج/قفل/تغییر نقش).
+- **خواندن:** `GET /api/v1/audit/events` با سیاست `Velora.AuditLogRead`
+  (Finance/Support/Admin + MFA)؛ anonymous/customer رد می‌شوند.
+- **گیت‌های اجراشده:** build 0/0؛ unit **۲۰۱/۲۰۱**؛ architecture **۸/۸**؛
+  integration **۵۳/۵۳** (شامل ۲ تست جدید audit)؛ `check-sql` و `lint:i18n`/`lint:forbidden` سبز.
+- **runbook:** [`docs/operations/runbooks/audit-log.md`](../operations/runbooks/audit-log.md).

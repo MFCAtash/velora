@@ -522,3 +522,66 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261214194423_AddSharedAuditEvents') THEN
+    CREATE TABLE infra.audit_events (
+        id bigint GENERATED ALWAYS AS IDENTITY,
+        occurred_at timestamptz NOT NULL,
+        category character varying(32) NOT NULL,
+        module character varying(64) NOT NULL,
+        actor_user_id uuid,
+        actor_label character varying(256),
+        action character varying(128) NOT NULL,
+        resource character varying(128) NOT NULL,
+        resource_id character varying(256),
+        outcome character varying(64) NOT NULL,
+        correlation_id character varying(128),
+        ip_address character varying(64),
+        changes jsonb,
+        previous_hash character varying(64) NOT NULL,
+        event_hash character varying(64) NOT NULL,
+        CONSTRAINT "PK_audit_events" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261214194423_AddSharedAuditEvents') THEN
+    CREATE INDEX ix_audit_events_actor_user_id ON infra.audit_events (actor_user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261214194423_AddSharedAuditEvents') THEN
+    CREATE INDEX ix_audit_events_category_occurred_at ON infra.audit_events (category, occurred_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261214194423_AddSharedAuditEvents') THEN
+    CREATE INDEX ix_audit_events_occurred_at ON infra.audit_events (occurred_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261214194423_AddSharedAuditEvents') THEN
+    CREATE UNIQUE INDEX ux_audit_events_event_hash ON infra.audit_events (event_hash);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261214194423_AddSharedAuditEvents') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261214194423_AddSharedAuditEvents', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

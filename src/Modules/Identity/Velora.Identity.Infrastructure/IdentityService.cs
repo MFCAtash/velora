@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.Identity.Application;
 using Velora.Identity.Domain;
@@ -31,6 +32,8 @@ public sealed class IdentityService(
     IOneTimeTokenService oneTimeToken,
     Velora.BuildingBlocks.Domain.IClock clock,
     Velora.BuildingBlocks.Domain.IIdGenerator idGenerator,
+    IAuditRecorder auditRecorder,
+    IAuditContext auditContext,
     IdentityOptions options) : IIdentityService
 {
     private const string InvalidCredentials = "invalidCredentials";
@@ -92,8 +95,29 @@ public sealed class IdentityService(
         var passwordOk = passwordHasher.Verify(password ?? string.Empty, user.PasswordHash);
         if (!passwordOk)
         {
+            var wasLocked = user.IsLockedOut(clock.UtcNow);
             user.RecordFailedLogin(options.MaxFailedLogins, options.LockoutDuration, clock.UtcNow);
             await users.UpdateAsync(user, cancellationToken).ConfigureAwait(false);
+
+            // Lockout is a security event in its own right. Never expose it to the caller (uniform
+            // failure above), but record it internally with correlation/IP and the affected user id.
+            if (!wasLocked && user.IsLockedOut(clock.UtcNow))
+            {
+                await auditRecorder.RecordAsync(
+                    new AuditRecord(
+                        AuditCategories.Security,
+                        "Identity",
+                        "auth.lockout",
+                        "User",
+                        user.Id.ToString(),
+                        "locked",
+                        user.Id,
+                        null,
+                        auditContext.CorrelationId,
+                        auditContext.IpAddress),
+                    cancellationToken).ConfigureAwait(false);
+            }
+
             return uniform;
         }
 

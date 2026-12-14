@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Velora.BuildingBlocks.Infrastructure;
+using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.BuildingBlocks.Infrastructure.Inbox;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Inventory.Domain;
@@ -7,7 +8,7 @@ using Velora.Inventory.Domain;
 namespace Velora.Inventory.Infrastructure;
 
 public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> options)
-    : DbContext(options), IOutboxDbContext, IInboxDbContext
+    : DbContext(options), IOutboxDbContext, IInboxDbContext, IAuditDbContext
 {
     public DbSet<StockItem> StockItems => Set<StockItem>();
 
@@ -20,6 +21,8 @@ public sealed class InventoryDbContext(DbContextOptions<InventoryDbContext> opti
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     public DbSet<InboxEntry> InboxEntries => Set<InboxEntry>();
+
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

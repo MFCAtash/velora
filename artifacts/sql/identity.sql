@@ -214,3 +214,21 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM identity.__ef_migrations_history WHERE "MigrationId" = '20261214194525_RetireIdentityAuditEvents') THEN
+    DROP TABLE identity.audit_events;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM identity.__ef_migrations_history WHERE "MigrationId" = '20261214194525_RetireIdentityAuditEvents') THEN
+    INSERT INTO identity.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261214194525_RetireIdentityAuditEvents', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

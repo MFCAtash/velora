@@ -7,7 +7,7 @@ namespace Velora.Inventory.Domain;
 /// by infrastructure; never logged/exposed in catalog; no PII/secret leakage),
 /// location and concurrency-safe quantity.
 /// </summary>
-public sealed class StockItem : AggregateRoot<Guid>
+public sealed class StockItem : AggregateRoot<Guid>, IAuditable
 {
     public const int MaxActiveReservationsDefault = 1;
 

@@ -27,6 +27,9 @@ public static class IdentitySecurityExtensions
         // concrete service so there is one role-resolution implementation.
         services.AddScoped<IResourceAuthorization>(sp => sp.GetRequiredService<ObjectLevelAuthorization>());
         services.AddSingleton<IAuditSink, NullAuditSink>();
+        // Ambient actor/correlation for the automatic change audit (ADR-019). Overrides the
+        // BuildingBlocks default (NullAuditContext) for web hosts.
+        services.AddScoped<IAuditContext, HttpAuditContext>();
 
         services
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)

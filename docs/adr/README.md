@@ -23,6 +23,7 @@
 | ۰۱۶ | مالکیت Search و Reporting | پذیرفته‌شده | [ADR-016](ADR-016-search-reporting-read-models.md) |
 | ۰۱۷ | Outbox متمرکز در Schema infra | پذیرفته‌شده | [ADR-017](ADR-017-centralized-outbox.md) |
 | ۰۱۸ | برش MVP-0 / MVP-1 | پذیرفته‌شده | [ADR-018](ADR-018-mvp-split.md) |
+| ۰۱۹ | Audit Log یکپارچه در Schema infra | پذیرفته‌شده | [ADR-019](ADR-019-audit-log.md) |
 
 ## قواعد
 

@@ -1,3 +1,4 @@
+using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.Identity.Application;
 using Velora.Identity.Domain;
@@ -17,7 +18,7 @@ public sealed class IdentityServiceTests
             users, sessions, tokens,
             new Argon2idPasswordHasher(), new PasswordPolicy(), new NoOpBreachChecker(),
             new TotpService(protector), protector, new OneTimeTokenService(),
-            clock, new GuidIdGenerator(), Options);
+            clock, new GuidIdGenerator(), new NullAuditRecorder(), new NullAuditContext(), Options);
     }
 
     [Fact]

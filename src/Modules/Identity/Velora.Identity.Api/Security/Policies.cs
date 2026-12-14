@@ -13,6 +13,8 @@ public static class Policies
     public const string Sales = "Velora.Sales";
     public const string Authenticated = "Velora.Authenticated";
     public const string StepUp = "Velora.StepUp";
+    /// <summary>Read-only audit log: Finance/Support/Admin (ADR-019).</summary>
+    public const string AuditLogRead = "Velora.AuditLogRead";
 
     public static void Register(AuthorizationOptions options)
     {
@@ -23,6 +25,7 @@ public static class Policies
         options.AddPolicy(Finance, p => p.RequireAuthenticatedUser().RequireRole(Roles.Finance, Roles.Admin).RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
         options.AddPolicy(InventoryManager, p => p.RequireAuthenticatedUser().RequireRole(Roles.InventoryManager, Roles.Admin).RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
         options.AddPolicy(Sales, p => p.RequireAuthenticatedUser().RequireRole(Roles.SalesAgent, Roles.SalesManager, Roles.Admin).RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
+        options.AddPolicy(AuditLogRead, p => p.RequireAuthenticatedUser().RequireRole(Roles.Finance, Roles.Support, Roles.Admin).RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
         // Step-up: recently re-authenticated (amr claim set at sign-in; MFA admin mandatory).
         options.AddPolicy(StepUp, p => p.RequireAuthenticatedUser().RequireClaim(SecurityClaims.Amr, SecurityClaims.AmrMfa));
     }

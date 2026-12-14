@@ -19,7 +19,7 @@ Crm(schema crm): leads(pipeline,assignment,activities,followups,lost_reasons), s
 Identity(schema identity): users, roles, permissions, sessions, devices, mfa_factors, consents(versioned), contacts
 Media(schema media): media_files(license,source,expires_at,mime,scan,category,order,signed_url)
 infra(schema infra): outbox_messages(module,...), inbox_messages(consumer,message_id UNIQUE,...), idempotency_keys,
-   __ef_migrations_history, audit_log, ...
+   __ef_migrations_history, audit_events(category security|change, changes jsonb, hash chain), ...
 ```
 
 ## قواعد (§۱۱ + §۱۰ + ADR-006)

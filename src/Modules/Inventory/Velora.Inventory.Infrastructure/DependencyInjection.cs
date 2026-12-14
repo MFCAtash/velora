@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure;
+using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.Inventory.Application;
 using Velora.Inventory.Application.OutboxHandlers;
 
@@ -27,9 +28,11 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(connectionStringFactory);
 
-        services.AddDbContext<InventoryDbContext>((_, options) =>
-            options.UseNpgsql(connectionStringFactory(), npgsql =>
-                npgsql.MigrationsHistoryTable("__ef_migrations_history", "inventory")));
+        services.AddDbContext<InventoryDbContext>((provider, options) =>
+            options
+                .UseNpgsql(connectionStringFactory(), npgsql =>
+                    npgsql.MigrationsHistoryTable("__ef_migrations_history", "inventory"))
+                .AddVeloraAuditInterceptor(provider));
 
         services.AddScoped<IInventoryRepository, InventoryRepository>();
         services.AddScoped<IVehicleReservationRepository, VehicleReservationRepository>();

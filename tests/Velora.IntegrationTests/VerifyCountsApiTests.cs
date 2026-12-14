@@ -35,7 +35,12 @@ public sealed class VerifyCountsApiTests : IAsyncDisposable
         // Identity schema exists.
         var identityTables = await db.Database.SqlQuery<int>(
             $"SELECT count(*)::int AS \"Value\" FROM information_schema.tables WHERE table_schema='identity'").SingleAsync();
-        Assert.True(identityTables >= 4); // users, sessions, one_time_tokens, audit_events, user_mfa_factors, ...
+        Assert.True(identityTables >= 4); // users, sessions, one_time_tokens, user_mfa_factors, user_consents
+
+        // The audit log moved to the shared infra schema (ADR-019); the legacy identity table is gone.
+        var sharedAudit = await db.Database.SqlQuery<int>(
+            $"SELECT count(*)::int AS \"Value\" FROM information_schema.tables WHERE table_schema='infra' AND table_name='audit_events'").SingleAsync();
+        Assert.Equal(1, sharedAudit);
     }
 
     [DatabaseFact]

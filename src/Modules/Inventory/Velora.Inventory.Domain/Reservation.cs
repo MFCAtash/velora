@@ -7,7 +7,7 @@ namespace Velora.Inventory.Domain;
 /// is enforced by infrastructure (partial unique index) + optimistic concurrency.
 /// Idempotency key prevents duplicate reservations on retry.
 /// </summary>
-public sealed class Reservation : AggregateRoot<Guid>
+public sealed class Reservation : AggregateRoot<Guid>, IAuditable
 {
     private Reservation() { }
 

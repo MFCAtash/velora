@@ -68,7 +68,7 @@ public static class IdentityEndpoints
         group.MapPost("/email/verify", async (TokenRequest req, IIdentityService svc, CancellationToken ct) =>
             ResultsFrom(await svc.VerifyEmailAsync(req.Token, ct)));
 
-        group.MapPost("/login", async (LoginRequest req, IIdentityService svc, HttpContext http, CancellationToken ct) =>
+        group.MapPost("/login", async (LoginRequest req, IIdentityService svc, IAuditSink audit, HttpContext http, CancellationToken ct) =>
         {
             var r = await svc.LoginAsync(req.Email, req.Password, req.MfaCode, req.Device, ct);
             if (r.IsSuccess && !r.Value.MfaRequired)
@@ -89,37 +89,62 @@ public static class IdentityEndpoints
                 // return a session summary. Session/refresh tokens are HttpOnly cookie material and
                 // are NEVER echoed back to scripts in the response body.
                 await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+                await AuditAsync(audit, http, r.Value.UserId, "auth.login", "User", r.Value.UserId.ToString(), "success", ct);
                 return Results.Ok(new LoginResponse(r.Value.UserId, r.Value.Email, MfaRequired: false, r.Value.Roles));
             }
 
             // No cookie on failed auth or when MFA is still required.
-            return r.IsSuccess
-                ? Results.Ok(new LoginResponse(r.Value.UserId, r.Value.Email, MfaRequired: true, r.Value.Roles))
-                : Problem(r.Error);
+            if (r.IsSuccess)
+            {
+                await AuditAsync(audit, http, r.Value.UserId, "auth.login", "User", r.Value.UserId.ToString(), "mfa_required", ct);
+                return Results.Ok(new LoginResponse(r.Value.UserId, r.Value.Email, MfaRequired: true, r.Value.Roles));
+            }
+
+            // Uniform failure: never reveal whether the account exists / is locked (no enumeration).
+            await AuditAsync(audit, http, null, "auth.login", "User", null, "failure", ct);
+            return Problem(r.Error);
         })
         .RequireRateLimiting("login")
         .Produces<LoginResponse>();
 
         // Web logout: revoke the server session when the caller supplies its id, then always clear the cookie.
-        group.MapPost("/logout", async (HttpContext http, IIdentityService svc, Guid? sessionId, CancellationToken ct) =>
+        group.MapPost("/logout", async (HttpContext http, IIdentityService svc, IAuditSink audit, Guid? sessionId, CancellationToken ct) =>
         {
+            var actor = CurrentUserId(http);
             if (sessionId is { } id && id != Guid.Empty)
             {
                 await svc.LogoutAsync(id, ct);
             }
 
             await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            await AuditAsync(audit, http, actor, "auth.logout", "Session", sessionId?.ToString(), "success", ct);
             return Results.NoContent();
         });
-        group.MapPost("/logout-all", async (Guid userId, HttpContext http, IIdentityService svc, CancellationToken ct) =>
-            !IsCurrentUser(http, userId)
-                ? Forbidden()
-                : ResultsFrom(await svc.LogoutAllAsync(userId, ct)))
+        group.MapPost("/logout-all", async (Guid userId, HttpContext http, IIdentityService svc, IAuditSink audit, CancellationToken ct) =>
+        {
+            if (!IsCurrentUser(http, userId))
+            {
+                await AuditAsync(audit, http, userId, "auth.logout-all", "User", userId.ToString(), "forbidden", ct);
+                return Forbidden();
+            }
+
+            var result = await svc.LogoutAllAsync(userId, ct);
+            await AuditAsync(audit, http, userId, "auth.logout-all", "User", userId.ToString(),
+                result.IsSuccess ? "success" : "failure", ct);
+            return ResultsFrom(result);
+        })
             .RequireAuthorization();
-        group.MapPost("/refresh", async (TokenRequest req, IIdentityService svc, CancellationToken ct) =>
+        group.MapPost("/refresh", async (TokenRequest req, IIdentityService svc, IAuditSink audit, HttpContext http, CancellationToken ct) =>
         {
             var r = await svc.RefreshAsync(req.Token, ct);
-            return r.IsSuccess ? Results.Ok(r.Value) : Problem(r.Error);
+            if (r.IsSuccess)
+            {
+                await AuditAsync(audit, http, r.Value.UserId, "auth.refresh", "Session", null, "success", ct);
+                return Results.Ok(r.Value);
+            }
+
+            await AuditAsync(audit, http, null, "auth.refresh", "Session", null, "failure", ct);
+            return Problem(r.Error);
         });
 
         group.MapPost("/forgot-password", async (EmailRequest req, IIdentityService svc, CancellationToken ct) =>
@@ -150,8 +175,13 @@ public static class IdentityEndpoints
             .RequireAuthorization();
 
         // admin (requires Admin + step-up + audit + admin BFF; enforced at host/policy layer)
-        group.MapPost("/users/{userId:guid}/roles", async (Guid userId, AssignRoleRequest req, IIdentityService svc, CancellationToken ct) =>
-            ResultsFrom(await svc.AssignRoleAsync(userId, req.Role, ct)))
+        group.MapPost("/users/{userId:guid}/roles", async (Guid userId, AssignRoleRequest req, IIdentityService svc, IAuditSink audit, HttpContext http, CancellationToken ct) =>
+        {
+            var result = await svc.AssignRoleAsync(userId, req.Role, ct);
+            await AuditAsync(audit, http, CurrentUserId(http), "admin.assign-role", "User", userId.ToString(),
+                result.IsSuccess ? "success" : "failure", ct);
+            return ResultsFrom(result);
+        })
             .RequireAuthorization(Policies.Admin, Policies.StepUp);
 
         // Local-development mail substitute (explicitly opt-in, never mapped in production).
@@ -175,12 +205,42 @@ public static class IdentityEndpoints
             .ExcludeFromDescription();
         }
 
+        app.MapAuditEndpoints();
+
         return app;
     }
 
     private static bool IsCurrentUser(HttpContext http, Guid userId) =>
         Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var currentUserId)
         && currentUserId == userId;
+
+    private static Guid? CurrentUserId(HttpContext http) =>
+        Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId) ? userId : null;
+
+    /// <summary>
+    /// Appends a security event to the shared audit log. Only metadata + correlation are recorded;
+    /// no emails, passwords, tokens or request bodies.
+    /// </summary>
+    private static Task AuditAsync(
+        IAuditSink audit,
+        HttpContext http,
+        Guid? actorUserId,
+        string action,
+        string resource,
+        string? resourceId,
+        string outcome,
+        CancellationToken cancellationToken) =>
+        audit.WriteAsync(
+            new AuditEvent(
+                DateTimeOffset.UtcNow,
+                actorUserId,
+                action,
+                resource,
+                resourceId,
+                outcome,
+                http.TraceIdentifier,
+                http.Connection.RemoteIpAddress?.ToString()),
+            cancellationToken);
 
     private static IResult Forbidden() =>
         Results.Problem(

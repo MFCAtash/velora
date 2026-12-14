@@ -8,7 +8,7 @@ namespace Velora.Commerce.Domain.Listings;
 /// owns the sale snapshot (price, media references, legal approval, status).
 /// Per ADR-006 it never stores VIN or inventory data.
 /// </summary>
-public sealed class Listing : AggregateRoot<Guid>
+public sealed class Listing : AggregateRoot<Guid>, IAuditable
 {
     public const int MinimumImagesForActivation = 8;
     public const string SettlementCurrency = "USD";

@@ -7,7 +7,7 @@ namespace Velora.Commerce.Domain.Pricing;
 /// when a listing price is ingested so a later price change cannot rewrite the
 /// audit trail.
 /// </summary>
-public sealed class PriceBookEntry : AggregateRoot<Guid>
+public sealed class PriceBookEntry : AggregateRoot<Guid>, IAuditable
 {
     private PriceBookEntry()
     {

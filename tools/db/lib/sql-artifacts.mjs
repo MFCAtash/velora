@@ -11,7 +11,7 @@ export const MODULES = [
   {
     module: 'Catalog',
     schema: 'catalog',
-    required: ['vehicles', 'vehicle_media', 'infra.outbox_messages', 'infra.inbox_messages'],
+    required: ['vehicles', 'vehicle_media', 'infra.outbox_messages', 'infra.inbox_messages', 'infra.audit_events'],
   },
   {
     module: 'Commerce',
@@ -26,7 +26,7 @@ export const MODULES = [
   {
     module: 'Identity',
     schema: 'identity',
-    required: ['users', 'sessions', 'one_time_tokens', 'user_mfa_factors', 'audit_events'],
+    required: ['users', 'sessions', 'one_time_tokens', 'user_mfa_factors'],
   },
 ];
 

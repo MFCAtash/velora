@@ -1,12 +1,13 @@
 using Microsoft.EntityFrameworkCore;
+using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.BuildingBlocks.Infrastructure.Inbox;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 
 namespace Velora.BuildingBlocks.Infrastructure;
 
 /// <summary>
-/// Applies the shared <c>infra</c> schema mappings (outbox + inbox) to a module DbContext.
-/// Modules own their business tables; these two tables are platform infrastructure (ADR-017).
+/// Applies the shared <c>infra</c> schema mappings (outbox + inbox + audit) to a module DbContext.
+/// Modules own their business tables; these tables are platform infrastructure (ADR-017, ADR-019).
 /// </summary>
 public static class PersistenceModelExtensions
 {
@@ -17,6 +18,19 @@ public static class PersistenceModelExtensions
         ArgumentNullException.ThrowIfNull(modelBuilder);
         return modelBuilder
             .ApplyConfiguration(new OutboxMessageConfiguration(excludeFromMigrations))
-            .ApplyConfiguration(new InboxEntryConfiguration(excludeFromMigrations));
+            .ApplyConfiguration(new InboxEntryConfiguration(excludeFromMigrations))
+            .ApplyConfiguration(new AuditEntryConfiguration(excludeFromMigrations));
+    }
+
+    /// <summary>
+    /// Maps just the shared audit table. Used by modules that append audit events but do not
+    /// participate in the outbox/inbox (Identity).
+    /// </summary>
+    public static ModelBuilder ApplyAuditInfrastructure(
+        this ModelBuilder modelBuilder,
+        bool excludeFromMigrations = true)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+        return modelBuilder.ApplyConfiguration(new AuditEntryConfiguration(excludeFromMigrations));
     }
 }

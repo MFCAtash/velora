@@ -8,7 +8,7 @@ namespace Velora.Inventory.Domain;
 /// Distinct from the stock-unit <see cref="Reservation"/> used by the stock flow:
 /// this one is keyed by (vehicleId, orderId) and is what the order saga creates.
 /// </summary>
-public sealed class VehicleReservation : AggregateRoot<Guid>
+public sealed class VehicleReservation : AggregateRoot<Guid>, IAuditable
 {
     public const int MaxVehicleIdLength = 120;
     public const int MaxIdempotencyKeyLength = 256;

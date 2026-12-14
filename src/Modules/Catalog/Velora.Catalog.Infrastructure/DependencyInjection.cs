@@ -5,6 +5,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure;
+using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.Catalog.Application.Brands;
 using Velora.Catalog.Application.Vehicles;
 
@@ -30,8 +31,10 @@ public static class DependencyInjection
         // Connection string is resolved lazily so hosting environments
         // (and tests) can add configuration before the first scope is created.
         services.AddDbContext<CatalogDbContext>((provider, options) =>
-            options.UseNpgsql(connectionStringFactory(), npgsql =>
-                npgsql.MigrationsHistoryTable("__ef_migrations_history", "catalog")));
+            options
+                .UseNpgsql(connectionStringFactory(), npgsql =>
+                    npgsql.MigrationsHistoryTable("__ef_migrations_history", "catalog"))
+                .AddVeloraAuditInterceptor(provider));
 
         services.AddScoped<IBrandRepository, BrandRepository>();
         services.AddScoped<IVehicleRepository, VehicleRepository>();

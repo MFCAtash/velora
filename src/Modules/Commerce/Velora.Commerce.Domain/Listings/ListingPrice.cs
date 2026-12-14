@@ -7,7 +7,7 @@ namespace Velora.Commerce.Domain.Listings;
 /// reference base price, the observed market price and the estimated landed
 /// price so a reference figure can never masquerade as a verified sale price.
 /// </summary>
-public sealed class ListingPrice : Entity<Guid>
+public sealed class ListingPrice : Entity<Guid>, IAuditable
 {
     private ListingPrice()
     {

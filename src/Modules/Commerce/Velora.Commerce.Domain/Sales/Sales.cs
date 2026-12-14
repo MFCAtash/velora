@@ -39,7 +39,7 @@ public static class PurchaseRequestStates
 /// never card data, secrets, or VIN invented outside Catalog. No price here; pricing is created
 /// only on a staff verified <see cref="Quotation"/>.
 /// </summary>
-public sealed class PurchaseRequest : AggregateRoot<Guid>
+public sealed class PurchaseRequest : AggregateRoot<Guid>, IAuditable
 {
     public const int MaxNoteLength = 2000;
     public const int MaxNameLength = 120;
@@ -176,7 +176,7 @@ public sealed record FinanceConfirmationDetails(
     string? SenderName = null,
     string? Notes = null);
 
-public sealed class Quotation : AggregateRoot<Guid>
+public sealed class Quotation : AggregateRoot<Guid>, IAuditable
 {
     public const int DefaultValidDays = 14;
 

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Velora.BuildingBlocks.Domain;
+using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Application.Pricing;
 using Velora.Commerce.Application.Sales;
@@ -42,9 +43,11 @@ public static class DependencyInjection
     {
         ArgumentNullException.ThrowIfNull(connectionStringFactory);
 
-        services.AddDbContext<CommerceDbContext>((_, options) =>
-            options.UseNpgsql(connectionStringFactory(), npgsql =>
-                npgsql.MigrationsHistoryTable("__ef_migrations_history", "commerce")));
+        services.AddDbContext<CommerceDbContext>((provider, options) =>
+            options
+                .UseNpgsql(connectionStringFactory(), npgsql =>
+                    npgsql.MigrationsHistoryTable("__ef_migrations_history", "commerce"))
+                .AddVeloraAuditInterceptor(provider));
 
         services.AddScoped<IListingRepository, ListingRepository>();
         services.AddScoped<IPriceBookRepository, PriceBookRepository>();

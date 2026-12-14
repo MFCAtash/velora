@@ -1,11 +1,14 @@
 using Microsoft.EntityFrameworkCore;
+using Velora.BuildingBlocks.Infrastructure;
+using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.Identity.Domain;
 
 namespace Velora.Identity.Infrastructure;
 
 /// <summary>EF Core `identity` schema (P4). Durable sessions + one-time tokens + (mapped) users.</summary>
 
-public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> options) : DbContext(options)
+public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> options)
+    : DbContext(options), IAuditDbContext
 {
     public DbSet<User> Users => Set<User>();
 
@@ -13,11 +16,14 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
 
     public DbSet<OneTimeTokenEntity> OneTimeTokens => Set<OneTimeTokenEntity>();
 
-    public DbSet<AuditEventEntity> AuditEvents => Set<AuditEventEntity>();
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasDefaultSchema("identity");
+        // Catalog owns the shared `infra` tables (ADR-006 rule 6); Identity maps the audit table
+        // without creating it so security events land in the same log as domain changes.
+        modelBuilder.ApplyAuditInfrastructure(excludeFromMigrations: true);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(IdentityDbContext).Assembly);
 
         modelBuilder.Entity<Session>(b =>
@@ -38,25 +44,6 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             b.HasIndex(x => x.RefreshTokenHash).IsUnique().HasDatabaseName("ux_sessions_refresh_token_hash");
             b.HasIndex(x => x.UserId).HasDatabaseName("ix_sessions_user_id");
         });
-
-        modelBuilder.Entity<AuditEventEntity>(b =>
-{
-    b.ToTable("audit_events", "identity");
-    b.HasKey(x => x.Id);
-    b.Property(x => x.Id).HasColumnName("id").UseIdentityAlwaysColumn();
-    b.Property(x => x.OccurredAt).HasColumnName("occurred_at").HasColumnType("timestamptz").IsRequired();
-    b.Property(x => x.ActorUserId).HasColumnName("actor_user_id");
-    b.Property(x => x.Action).HasColumnName("action").HasMaxLength(128).IsRequired();
-    b.Property(x => x.Resource).HasColumnName("resource").HasMaxLength(128).IsRequired();
-    b.Property(x => x.ResourceId).HasColumnName("resource_id").HasMaxLength(256);
-    b.Property(x => x.Outcome).HasColumnName("outcome").HasMaxLength(64).IsRequired();
-    b.Property(x => x.CorrelationId).HasColumnName("correlation_id").HasMaxLength(128);
-    b.Property(x => x.IpAddress).HasColumnName("ip_address").HasMaxLength(64);
-    b.Property(x => x.PreviousHash).HasColumnName("previous_hash").HasMaxLength(64).IsRequired();
-    b.Property(x => x.EventHash).HasColumnName("event_hash").HasMaxLength(64).IsRequired();
-    b.HasIndex(x => x.OccurredAt).HasDatabaseName("ix_audit_events_occurred_at");
-    b.HasIndex(x => x.EventHash).IsUnique().HasDatabaseName("ux_audit_events_event_hash");
-});
 
         modelBuilder.Entity<OneTimeTokenEntity>(b =>
                 {

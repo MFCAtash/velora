@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.Identity.Api.Security;
 using Velora.Identity.Application;
 using Velora.Identity.Infrastructure;
@@ -44,14 +46,18 @@ public static class DependencyInjection
             // Resolved when the context is created — the same lazy pattern as Catalog,
             // Commerce and Inventory — so configuration sources merged after registration
             // (e.g. integration-test overrides in VeloraApiFactory) win over appsettings.
-            services.AddDbContext<IdentityDbContext>((_, options) =>
-                options.UseNpgsql(
-                    connectionString
-                        ?? configuration?.GetConnectionString("Identity")
-                        ?? configuration?.GetConnectionString("Catalog")
-                        ?? throw new InvalidOperationException("ConnectionStrings:Identity is not configured."),
-                    npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", "identity")));
+            services.AddDbContext<IdentityDbContext>((provider, options) =>
+                options
+                    .UseNpgsql(
+                        connectionString
+                            ?? configuration?.GetConnectionString("Identity")
+                            ?? configuration?.GetConnectionString("Catalog")
+                            ?? throw new InvalidOperationException("ConnectionStrings:Identity is not configured."),
+                        npgsql => npgsql.MigrationsHistoryTable("__ef_migrations_history", "identity"))
+                    .AddVeloraAuditInterceptor(provider));
 
+            services.AddScoped<IAuditRecorder, EfAuditRecorder<IdentityDbContext>>();
+            services.AddScoped<IAuditQuery, EfAuditQuery<IdentityDbContext>>();
             services.AddScoped<ISessionStore, EfSessionStore>();
             services.AddScoped<IOneTimeTokenStore, EfOneTimeTokenStore>();
             services.AddScoped<IAuditSink, EfAuditSink>();
@@ -66,6 +72,8 @@ public static class DependencyInjection
             services.AddSingleton<IUserRepository, InMemoryUserRepository>();
             services.AddSingleton<ISessionStore, InMemorySessionStore>();
             services.AddSingleton<IOneTimeTokenStore, InMemoryOneTimeTokenStore>();
+            services.AddSingleton<IAuditRecorder, NullAuditRecorder>();
+            services.AddSingleton<IAuditQuery, NullAuditQuery>();
         }
 
         return services;

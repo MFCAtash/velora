@@ -11,6 +11,10 @@ public static class DependencyInjection
         services.AddSingleton<IClock, SystemClock>();
         services.AddSingleton<IIdGenerator, GuidIdGenerator>();
 
+        // Audit: explicit recorder + ambient context. Web hosts override the context (ADR-019).
+        services.AddSingleton<IAuditRecorder, NullAuditRecorder>();
+        services.AddSingleton<IAuditContext, NullAuditContext>();
+
         // 6.2.1 messaging + idempotency + outbox relay
         services.AddSingleton<IInboxStore, InMemoryInboxStore>();
         services.AddSingleton<IIdempotencyStore>(provider => new InMemoryIdempotencyStore(provider.GetRequiredService<IClock>()));
