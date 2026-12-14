@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchVehicleBySlug, type VehicleDetail } from '../api/catalog';
+import { vehicleTitle } from '../api/vehicleTitle';
 import { useCart } from '../cart/useCart';
 import { MAX_COMPARE, markViewed, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { hasRotationSet } from '../discovery/rotationSets';
+import { enumLabel } from '../i18n/enumLabels';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { useReferencePrice } from '../reference/useReferencePrice';
+import { BrochureSection } from './BrochureSection';
 import { ColorStudio } from './ColorStudio';
 import { DiscoveryRails } from './DiscoveryRails';
 import { Viewer360 } from './Viewer360';
@@ -154,6 +157,23 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
   const price =
     amount == null ? t('vehicle.priceOnRequest') : `${formatNumber(amount)} ${currency}`;
 
+  const brochureTitle = `${vehicleTitle([card.brandName, card.modelName, card.trimName])} ${formatNumber(card.modelYear)}`.trim();
+  const brochureImage = media[0]?.src ?? card.image?.src ?? null;
+  const shareUrl =
+    typeof window === 'undefined'
+      ? `/vehicles/${card.seo.slug}`
+      : `${window.location.origin}/vehicles/${card.seo.slug}`;
+  const brochureSpecs = [
+    { label: 'vehicle.spec.power' as const, value: card.powerHp ? `${formatNumber(card.powerHp)} ${t('vehicle.powerUnit')}` : null },
+    {
+      label: 'detail.spec.accel' as const,
+      value: specs.performance?.acceleration_0_100_s
+        ? `${formatNumber(specs.performance.acceleration_0_100_s)} ${t('detail.unit.accel')}`
+        : null,
+    },
+    { label: 'vehicle.spec.fuel' as const, value: enumLabel(card.fuelType, t) },
+  ];
+
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Vehicle',
@@ -215,7 +235,7 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
               label={t('detail.spec.accel')}
               value={specs.performance?.acceleration_0_100_s ? `${formatNumber(specs.performance.acceleration_0_100_s)} ${t('detail.unit.accel')}` : null}
             />
-            <KeySpec label={t('vehicle.spec.fuel')} value={card.fuelType || null} />
+            <KeySpec label={t('vehicle.spec.fuel')} value={enumLabel(card.fuelType, t)} />
           </dl>
 
           <DetailActions detail={detail} availabilityKey={availabilityKey} />
@@ -233,6 +253,15 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       ) : null}
 
       {media[0] ? <ColorStudio image={media[0].src} alt={media[0].alt || card.seo.title} /> : null}
+
+      <BrochureSection
+        title={brochureTitle}
+        image={brochureImage}
+        specs={brochureSpecs}
+        priceText={price}
+        priceIsReference={priceIsReference}
+        shareUrl={shareUrl}
+      />
 
       <DiscoveryRails currentVehicleId={card.id} bodyType={card.bodyType} priceAmount={amount} />
     </article>
