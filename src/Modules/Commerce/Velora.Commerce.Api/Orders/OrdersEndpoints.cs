@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
+using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
 using Velora.Commerce.Application.Sales;
 
@@ -131,10 +132,11 @@ public static class OrdersEndpoints
         authorization.CanAccess("Lead", "read"); // customers never hold this grant; any granting caller here is staff
 
     private static ProblemHttpResult Unauthorized() =>
-        TypedResults.Problem(
-            title: "auth.required",
-            detail: "An authenticated caller is required.",
-            statusCode: StatusCodes.Status401Unauthorized);
+        TypedResults.Problem(VeloraProblems.Build(
+            StatusCodes.Status401Unauthorized,
+            "auth.required",
+            "An authenticated caller is required.",
+            exposeInternalDetail: false));
 
     private static string Actor(ICurrentUser currentUser) =>
         !string.IsNullOrWhiteSpace(currentUser.Email)

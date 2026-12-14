@@ -3,6 +3,7 @@
     <RootNamespace>Velora.Inventory.Api</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Velora.BuildingBlocks.Api\Velora.BuildingBlocks.Api.csproj" />
     <ProjectReference Include="..\Velora.Inventory.Application\Velora.Inventory.Application.csproj" />
     <ProjectReference Include="..\Velora.Inventory.Contracts\Velora.Inventory.Contracts.csproj" />
     <ProjectReference Include="..\Velora.Inventory.Infrastructure\Velora.Inventory.Infrastructure.csproj" />

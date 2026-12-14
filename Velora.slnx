@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/" />
   <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Velora.BuildingBlocks.Api/Velora.BuildingBlocks.Api.csproj" />
     <Project Path="src/BuildingBlocks/Velora.BuildingBlocks.Application/Velora.BuildingBlocks.Application.csproj" />
     <Project Path="src/BuildingBlocks/Velora.BuildingBlocks.Contracts/Velora.BuildingBlocks.Contracts.csproj" />
     <Project Path="src/BuildingBlocks/Velora.BuildingBlocks.Domain/Velora.BuildingBlocks.Domain.csproj" />

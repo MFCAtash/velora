@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Hosting;
+using Velora.BuildingBlocks.Api;
 
 namespace Velora.Api.Infrastructure;
 
@@ -11,7 +12,7 @@ namespace Velora.Api.Infrastructure;
 /// <see cref="IAntiforgeryMetadata.RequiresValidation"/> require <c>X-CSRF-TOKEN</c> + antiforgery
 /// cookie on every unsafe verb, not only form posts.
 /// </summary>
-public sealed class AntiforgeryValidationMiddleware(RequestDelegate next, IAntiforgery antiforgery)
+public sealed class AntiforgeryValidationMiddleware(RequestDelegate next, IAntiforgery antiforgery, IHostEnvironment environment)
 {
     private static readonly HashSet<string> UnsafeMethods = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -66,17 +67,15 @@ public sealed class AntiforgeryValidationMiddleware(RequestDelegate next, IAntif
         || exception.Message.Contains("antiforgery", StringComparison.OrdinalIgnoreCase)
         || exception.Message.Contains("CSRF", StringComparison.OrdinalIgnoreCase);
 
-    private static Task RejectAsync(HttpContext context)
+    private Task RejectAsync(HttpContext context)
     {
-        var problem = new ProblemDetails
-        {
-            Title = "antiforgery.invalid",
-            Detail = "A valid antiforgery token is required. Fetch GET /api/v1/auth/antiforgery and send X-CSRF-TOKEN.",
-            Status = StatusCodes.Status400BadRequest,
-        };
+        var problem = VeloraProblems.Build(
+            StatusCodes.Status400BadRequest,
+            "antiforgery.invalid",
+            "A valid antiforgery token is required. Fetch GET /api/v1/auth/antiforgery and send X-CSRF-TOKEN.",
+            environment.IsDevelopment());
 
-        return Results.Problem(problem.Detail, statusCode: problem.Status, title: problem.Title)
-            .ExecuteAsync(context);
+        return Results.Problem(problem).ExecuteAsync(context);
     }
 }
 

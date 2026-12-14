@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
+using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
 using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Application.Pricing;
@@ -52,10 +53,11 @@ public static class ListingsEndpoints
                     || parsedStatus is ListingStatus.Active or ListingStatus.Reference;
                 if (!canReadAll && !publiclyVisible)
                 {
-                    return TypedResults.Problem(
-                        title: "listing.forbidden",
-                        detail: "Only active and reference listings are publicly visible.",
-                        statusCode: StatusCodes.Status403Forbidden);
+                    return TypedResults.Problem(VeloraProblems.Build(
+                        StatusCodes.Status403Forbidden,
+                        "listing.forbidden",
+                        "Only active and reference listings are publicly visible.",
+                        exposeInternalDetail: false));
                 }
 
                 var result = await handler.HandleAsync(
@@ -157,10 +159,11 @@ public static class ListingsEndpoints
                 var actor = Actor(currentUser);
                 if (actor is null)
                 {
-                    return TypedResults.Problem(
-                        title: "auth.required",
-                        detail: "An authenticated approver is required.",
-                        statusCode: StatusCodes.Status401Unauthorized);
+                    return TypedResults.Problem(VeloraProblems.Build(
+                        StatusCodes.Status401Unauthorized,
+                        "auth.required",
+                        "An authenticated approver is required.",
+                        exposeInternalDetail: false));
                 }
 
                 var result = await handler.HandleAsync(
@@ -203,10 +206,11 @@ public static class ListingsEndpoints
         || authorization.CanAccess("Listing", "read");
 
     private static ProblemHttpResult NotFoundListing() =>
-        TypedResults.Problem(
-            title: "listing.not_found",
-            detail: "The listing was not found.",
-            statusCode: StatusCodes.Status404NotFound);
+        TypedResults.Problem(VeloraProblems.Build(
+            StatusCodes.Status404NotFound,
+            "listing.not_found",
+            "The listing was not found.",
+            exposeInternalDetail: false));
 
     private static string? Actor(ICurrentUser currentUser) =>
         string.IsNullOrWhiteSpace(currentUser.Email)

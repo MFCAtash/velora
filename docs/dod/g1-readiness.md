@@ -99,3 +99,17 @@
   integration **۵۴/۵۴** (شامل ۳ تست جدید audit در `AuditLogApiTests`)؛ `check-sql`،
   `lint:i18n`، `lint:forbidden` و `link-check` سبز.
 - **runbook:** [`docs/operations/runbooks/audit-log.md`](../operations/runbooks/audit-log.md).
+
+## به‌روزرسانی — گام ۰.۴ (Problem Details یکدست / no-leak، ۲۰۲۶-۱۲-۱۵)
+
+- **✅ ADR-020:** پروژه‌ی جدید `Velora.BuildingBlocks.Api` تنها تولیدکننده‌ی problem (RFC 9457) است؛
+  شکل `type/title/status/detail/instance/code/traceId` با `title` خوانا و `code` ماشینی.
+- **یکدست‌سازی:** تابع‌های تکراری Catalog/Commerce و تابع داخلی Identity و نگاشت دست‌ساز Inventory حذف
+  شدند؛ هندلر جهانی، `AntiforgeryValidationMiddleware` و `IdempotencyEndpointFilter` هم به همان مرجع
+  منتقل شدند. باگ نگاشت ۴۰۱/۴۰۳→۵۰۰ در Inventory رفع شد.
+- **no-leak:** `detail` هر ۵xx در production عمومی می‌شود؛ فقط Development متن استثنا را افشا می‌کند.
+- **کلاینت وب:** `problem.code` (به‌جای `problem.title`) خوانده می‌شود.
+- **baseline OpenAPI** با schema توضیح‌داده‌شده‌ی `code`/`traceId` بازتولید شد (`pnpm openapi:export`).
+- **گیت‌ها:** build 0/0؛ unit **۲۱۲/۲۱۲** (+۱۱ تست problem)؛ architecture ۸/۸؛ integration (شامل
+  `ProblemDetailsApiTests` و به‌روزرسانی `AuthWebTests`)؛ `lint:i18n`/`lint:forbidden`/`web:lint`/`web:build`
+  و `openapi:check` سبز.

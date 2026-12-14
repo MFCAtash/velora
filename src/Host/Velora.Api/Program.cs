@@ -7,6 +7,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Serilog;
 using Serilog.Events;
 using Velora.Api.Infrastructure;
+using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.Catalog.Api;
@@ -41,7 +42,7 @@ builder.Services.AddSerilog((_, logger) => logger
     .Enrich.WithProperty("environment", builder.Environment.EnvironmentName)
     .WriteTo.Console(formatProvider: CultureInfo.InvariantCulture));
 
-builder.Services.AddProblemDetails();
+builder.Services.AddVeloraProblemDetails();
 builder.Services.AddAntiforgery();
 // Policies are always registered with production limits. Whether rate limiting is
 // enforced — and which configuration wins — is decided after all sources (including
@@ -62,7 +63,7 @@ builder.Services.AddRateLimiter(o =>
             ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromMinutes(1) }));
 });
-builder.Services.AddOpenApi();
+builder.Services.AddOpenApi(options => options.AddVeloraProblemSchema());
 builder.Services.AddBuildingBlocksInfrastructure();
 builder.Services.AddCatalogModule(builder.Configuration);
 builder.Services.AddCommerceModule(builder.Configuration);
@@ -84,28 +85,26 @@ var app = builder.Build();
 app.UseExceptionHandler(handler => handler.Run(async context =>
 {
     var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+    var isDevelopment = app.Environment.IsDevelopment();
 
     // Permission denials are expected and must not be rendered as a 500 with a stack trace.
     if (exception is ForbiddenAccessException)
     {
-        await Results.Problem(
-                title: "Forbidden",
-                detail: "You do not have permission to perform this action.",
-                statusCode: StatusCodes.Status403Forbidden,
-                type: "https://velora.example/problems/forbidden",
-                extensions: new Dictionary<string, object?> { ["traceId"] = context.TraceIdentifier })
+        await Results.Problem(VeloraProblems.Build(
+                StatusCodes.Status403Forbidden,
+                "auth.forbidden",
+                "You do not have permission to perform this action.",
+                exposeInternalDetail: false))
             .ExecuteAsync(context);
         return;
     }
 
-    var isDevelopment = app.Environment.IsDevelopment();
-
-    await Results.Problem(
-            title: "Unhandled error",
-            detail: isDevelopment ? exception?.ToString() : "An unexpected error occurred.",
-            statusCode: StatusCodes.Status500InternalServerError,
-            type: "https://velora.example/problems/unhandled",
-            extensions: new Dictionary<string, object?> { ["traceId"] = context.TraceIdentifier })
+    // Internal detail (including the exception text) is disclosed in development only.
+    await Results.Problem(VeloraProblems.Build(
+            StatusCodes.Status500InternalServerError,
+            "server.unhandled",
+            isDevelopment ? exception?.ToString() : null,
+            exposeInternalDetail: isDevelopment))
         .ExecuteAsync(context);
 }));
 

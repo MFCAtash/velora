@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
 
 namespace Velora.Api.Infrastructure;
@@ -25,22 +26,22 @@ public sealed class IdempotencyEndpointFilter(IIdempotencyStore store) : IEndpoi
         var key = http.Request.Headers[HeaderName].ToString();
         if (string.IsNullOrWhiteSpace(key))
         {
-            return Results.Problem(
-                title: "idempotency-key.required",
-                detail: $"Header '{HeaderName}' is required for {http.Request.Method}.",
-                statusCode: StatusCodes.Status400BadRequest,
-                type: "https://velora.example/problems/idempotency-key");
+            return Results.Problem(VeloraProblems.Build(
+                StatusCodes.Status400BadRequest,
+                "idempotency-key.required",
+                $"Header '{HeaderName}' is required for {http.Request.Method}.",
+                exposeInternalDetail: false));
         }
 
         var requestHash = Hash(http.Request.Method + " " + http.Request.Path + " " + (http.Request.ContentType ?? string.Empty));
         var reserved = await store.TryReserveAsync($"{http.Request.Path}:{key}", requestHash, Ttl, http.RequestAborted);
         if (!reserved)
         {
-            return Results.Problem(
-                title: "idempotency-key.replay",
-                detail: $"Idempotency-Key '{key}' has already been used.",
-                statusCode: StatusCodes.Status409Conflict,
-                type: "https://velora.example/problems/idempotency-key");
+            return Results.Problem(VeloraProblems.Build(
+                StatusCodes.Status409Conflict,
+                "idempotency-key.replay",
+                $"Idempotency-Key '{key}' has already been used.",
+                exposeInternalDetail: false));
         }
 
         return await next(context);

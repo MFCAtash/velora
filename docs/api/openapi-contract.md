@@ -16,3 +16,7 @@
 
 ## پیاده‌سازی فعلی
 OpenAPI (dev `/openapi/v1.json`); `IEndpointFilter`; `Cursor`; `ETag`; `IdempotencyEndpointFilter`; `LocalizationMiddleware`; `CorrelationIdMiddleware`; RFC9457; `II18n`. (+ `docs/api`.)
+
+- **RFC 9457 یکدست (ADR-020):** `Velora.BuildingBlocks.Api` تنها تولیدکننده‌ی problem است؛ شکل
+  `type/title/status/detail/instance/code/traceId` (title = عبارت خوانا، code = کد ماشینی). baseline
+  ‏`docs/api/openapi.json` با `pnpm openapi:export` بازتولید می‌شود و با `openapi:check` بررسی drift می‌شود.

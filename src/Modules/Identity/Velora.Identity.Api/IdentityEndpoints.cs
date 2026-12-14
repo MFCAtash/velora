@@ -4,10 +4,12 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Domain;
 using Velora.Identity.Api.Security;
 using Velora.Identity.Application;
@@ -242,32 +244,13 @@ public static class IdentityEndpoints
                 http.Connection.RemoteIpAddress?.ToString()),
             cancellationToken);
 
-    private static IResult Forbidden() =>
-        Results.Problem(
-            title: "auth.forbidden",
-            detail: "You do not have permission to perform this action.",
-            statusCode: StatusCodes.Status403Forbidden);
+    private static ProblemHttpResult Forbidden() =>
+        ApiResultExtensions.Problem(Error.Forbidden("auth.forbidden", "You do not have permission to perform this action."));
 
     private static IResult ResultsFrom(Result result) => result.IsSuccess ? Results.NoContent() : Problem(result.Error);
 
-    private static IResult Problem(Error error)
-    {
-        var status = error.Type switch
-        {
-            ErrorType.Validation => StatusCodes.Status400BadRequest,
-            ErrorType.Unauthorized => StatusCodes.Status401Unauthorized,
-            ErrorType.Forbidden => StatusCodes.Status403Forbidden,
-            ErrorType.NotFound => StatusCodes.Status404NotFound,
-            ErrorType.Conflict => StatusCodes.Status409Conflict,
-            _ => StatusCodes.Status500InternalServerError
-        };
-
-        return Results.Problem(
-            title: error.Code,
-            detail: error.Message, // no-leak; generic for auth
-            statusCode: status,
-            type: "https://velora.example/problems/" + error.Code);
-    }
+    // Delegates to the shared factory so Identity returns the same problem shape as every module (ADR-020).
+    private static ProblemHttpResult Problem(Error error) => ApiResultExtensions.Problem(error);
 }
 
 public sealed record RegisterUserRequest(string Email, string Password);

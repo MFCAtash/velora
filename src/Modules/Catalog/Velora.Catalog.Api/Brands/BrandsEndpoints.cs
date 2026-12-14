@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
 using Velora.Catalog.Application.Brands;
 

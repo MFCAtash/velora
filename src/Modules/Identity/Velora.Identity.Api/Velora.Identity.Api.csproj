@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><RootNamespace>Velora.Identity.Api</RootNamespace></PropertyGroup>
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Velora.BuildingBlocks.Api\Velora.BuildingBlocks.Api.csproj" />
     <ProjectReference Include="..\Velora.Identity.Application\Velora.Identity.Application.csproj" />
     <ProjectReference Include="..\Velora.Identity.Infrastructure\Velora.Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\Velora.Identity.Contracts\Velora.Identity.Contracts.csproj" />

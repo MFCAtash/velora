@@ -20,6 +20,8 @@
 
 ## RFC 9457
 - `type`,`title`,`status`,`detail`,`instance`,`traceId`,`code`; **no-leak** در production; `Accept-Language`; no PII.
+- **پیاده‌سازی یکدست (ADR-020):** `Velora.BuildingBlocks.Api` — `title` عبارت خوانای status،
+  `code` کد ماشینی، `traceId`/`instance` افزوده‌شده به همه‌ی problem‌ها؛ `detail` برای ۵xx در production عمومی.
 
 ## گزارش آسیب‌پذیری
 کانال امن + مهلت + عدم disclosure؛ `SECURITY` در مخزن. → `docs/security/threat-model.md`.

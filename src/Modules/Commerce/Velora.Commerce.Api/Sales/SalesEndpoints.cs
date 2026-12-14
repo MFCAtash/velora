@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
+using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
 using Velora.Commerce.Application.Sales;
 
@@ -77,7 +78,7 @@ public static class SalesEndpoints
             {
                 authorization.RequireAccess("Lead", "read");
                 var result = await sales.ListLeadsCsvAsync(cancellationToken);
-                if (result.IsFailure) return Results.Problem(title: result.Error.Code, detail: result.Error.Message, statusCode: 400);
+                if (result.IsFailure) return Results.Problem(VeloraProblems.Build(StatusCodes.Status400BadRequest, result.Error.Code, result.Error.Message, exposeInternalDetail: false));
 
                 var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(result.Value)).ToArray();
                 return Results.File(bytes, "text/csv; charset=utf-8", "velora-leads.csv");
@@ -93,7 +94,7 @@ public static class SalesEndpoints
             {
                 authorization.RequireAccess("Payment", "read");
                 var result = await sales.ListFinanceConfirmationsCsvAsync(cancellationToken);
-                if (result.IsFailure) return Results.Problem(title: result.Error.Code, detail: result.Error.Message, statusCode: 400);
+                if (result.IsFailure) return Results.Problem(VeloraProblems.Build(StatusCodes.Status400BadRequest, result.Error.Code, result.Error.Message, exposeInternalDetail: false));
 
                 var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(result.Value)).ToArray();
                 return Results.File(bytes, "text/csv; charset=utf-8", "velora-finance-confirmations.csv");
@@ -266,10 +267,11 @@ public static class SalesEndpoints
                 _ = currentUser;
                 if (file is null || !SalesProofStorage.IsAllowed(file))
                 {
-                    return Results.Problem(
-                        title: "finance_proof.invalid",
-                        detail: "Upload a PDF, JPEG, or PNG proof file up to 5 MB. Card data is never accepted.",
-                        statusCode: StatusCodes.Status400BadRequest);
+                    return Results.Problem(VeloraProblems.Build(
+                        StatusCodes.Status400BadRequest,
+                        "finance_proof.invalid",
+                        "Upload a PDF, JPEG, or PNG proof file up to 5 MB. Card data is never accepted.",
+                        exposeInternalDetail: false));
                 }
 
                 var assetId = await SalesProofStorage.SaveAsync(file, cancellationToken);
@@ -381,10 +383,11 @@ public static class SalesEndpoints
                 if (!string.IsNullOrWhiteSpace(input.ProofAssetId)
                     && !SalesProofStorage.TryGetPath(input.ProofAssetId, out _, out _))
                 {
-                    return Results.Problem(
-                        title: "finance_proof.not_found",
-                        detail: "Uploaded proof asset was not found.",
-                        statusCode: StatusCodes.Status400BadRequest);
+                    return Results.Problem(VeloraProblems.Build(
+                        StatusCodes.Status400BadRequest,
+                        "finance_proof.not_found",
+                        "Uploaded proof asset was not found.",
+                        exposeInternalDetail: false));
                 }
 
                 var result = await sales.ConfirmFinanceAsync(id, input, Actor(currentUser), currentUser.UserId, cancellationToken);
@@ -405,10 +408,11 @@ public static class SalesEndpoints
         authorization.CanAccess("Lead", "read"); // customers never hold this grant; any granting caller here is staff
 
     private static ProblemHttpResult Unauthorized() =>
-        TypedResults.Problem(
-            title: "auth.required",
-            detail: "An authenticated caller is required.",
-            statusCode: StatusCodes.Status401Unauthorized);
+        TypedResults.Problem(VeloraProblems.Build(
+            StatusCodes.Status401Unauthorized,
+            "auth.required",
+            "An authenticated caller is required.",
+            exposeInternalDetail: false));
 
     private static string Actor(ICurrentUser currentUser) =>
         !string.IsNullOrWhiteSpace(currentUser.Email)

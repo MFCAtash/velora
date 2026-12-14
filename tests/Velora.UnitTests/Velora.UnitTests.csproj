@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\BuildingBlocks\Velora.BuildingBlocks.Domain\Velora.BuildingBlocks.Domain.csproj" />
+    <ProjectReference Include="..\..\src\BuildingBlocks\Velora.BuildingBlocks.Api\Velora.BuildingBlocks.Api.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\Velora.BuildingBlocks.Application\Velora.BuildingBlocks.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Identity\Velora.Identity.Domain\Velora.Identity.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Identity\Velora.Identity.Application\Velora.Identity.Application.csproj" />

@@ -12,7 +12,7 @@ export function authErrorKey(error: unknown): MessageKey {
     if (error.status === 429) return 'auth.error.rateLimited';
 
     if (error.status === 400) {
-      const code = error.problem.title ?? '';
+      const code = error.problem.code ?? error.problem.title ?? '';
       if (code.startsWith('password')) return 'auth.error.passwordWeak';
       if (code.startsWith('token') || code.startsWith('mfa')) return 'auth.error.invalidToken';
     }

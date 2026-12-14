@@ -89,6 +89,10 @@ public sealed class AuthWebTests : IAsyncDisposable
 
         Assert.Equal(unknown.Title, wrongPassword.Title);
         Assert.Equal(unknown.Status, wrongPassword.Status);
+        // The uniform failure carries the same stable machine code as one field, the human
+        // title as another (ADR-020): title is the reason phrase, code is the machine code.
+        Assert.Equal("invalidCredentials", unknown.Code);
+        Assert.Equal("Unauthorized", unknown.Title);
     }
 
     private static async Task<ProblemShape> SendExpectingProblem(HttpClient client, object loginBody)
@@ -141,5 +145,5 @@ public sealed class AuthWebTests : IAsyncDisposable
     private sealed record LoginResult(Guid UserId, string Email, bool MfaRequired, string[] Roles);
 
     private sealed record MeResponse(Guid UserId, string Email, string[] Roles, bool MfaEnabled, bool EmailVerified);
-    private sealed record ProblemShape(string? Title, int? Status, string? Detail, string? Type);
+    private sealed record ProblemShape(string? Title, int? Status, string? Detail, string? Type, string? Code);
 }

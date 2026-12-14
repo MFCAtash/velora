@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.WebUtilities;
+using Velora.BuildingBlocks.Api;
 using Velora.Commerce.Application.Listings;
 
 namespace Velora.Commerce.Api.Cart;
@@ -139,18 +140,20 @@ public static class CartEndpoints
                 var info = await vehicles.GetAsync(vehicleId, cancellationToken);
                 if (info is null)
                 {
-                    return TypedResults.Problem(
-                        title: "cart.vehicle_not_found",
-                        detail: "No catalog vehicle with this id.",
-                        statusCode: StatusCodes.Status404NotFound);
+                    return TypedResults.Problem(VeloraProblems.Build(
+                        StatusCodes.Status404NotFound,
+                        "cart.vehicle_not_found",
+                        "No catalog vehicle with this id.",
+                        exposeInternalDetail: false));
                 }
 
                 if (info.IsConcept)
                 {
-                    return TypedResults.Problem(
-                        title: "cart.vehicle_not_sellable",
-                        detail: "Concept vehicles are never sellable.",
-                        statusCode: StatusCodes.Status409Conflict);
+                    return TypedResults.Problem(VeloraProblems.Build(
+                        StatusCodes.Status409Conflict,
+                        "cart.vehicle_not_sellable",
+                        "Concept vehicles are never sellable.",
+                        exposeInternalDetail: false));
                 }
 
                 var sessionId = EnsureSessionId(http);

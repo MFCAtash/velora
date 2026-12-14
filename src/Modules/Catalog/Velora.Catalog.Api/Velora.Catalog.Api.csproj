@@ -4,6 +4,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Velora.BuildingBlocks.Api\Velora.BuildingBlocks.Api.csproj" />
     <ProjectReference Include="..\Velora.Catalog.Application\Velora.Catalog.Application.csproj" />
     <ProjectReference Include="..\Velora.Catalog.Contracts\Velora.Catalog.Contracts.csproj" />
     <ProjectReference Include="..\Velora.Catalog.Infrastructure\Velora.Catalog.Infrastructure.csproj" />
