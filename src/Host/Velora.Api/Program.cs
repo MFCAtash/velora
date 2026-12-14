@@ -22,6 +22,15 @@ using Velora.Inventory.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// A single operator variable (VELORA_DB_URL, then the legacy VELORA_DB) can point every module
+// at the same database — the same variable the tools/db scripts already honour. An explicit
+// ConnectionStrings__<Module> environment variable always wins. This runs before module
+// registration because Identity reads its connection string eagerly to choose its store.
+foreach (var (key, value) in SharedConnectionString.ResolveOverrides(Environment.GetEnvironmentVariable))
+{
+    builder.Configuration[key] = value;
+}
+
 // Fail fast in non-development environments rather than silently running with dev defaults.
 StartupConfigurationGuard.ThrowIfInvalid(builder.Configuration, builder.Environment.IsDevelopment());
 
@@ -172,10 +181,18 @@ if (seedOnly)
 
 if (app.Environment.IsDevelopment() && !openApiOnly)
 {
-    await app.Services.InitializeCatalogAsync(applyMigrations: true);
-    await app.Services.InitializeCommerceAsync(applyMigrations: true, builder.Configuration);
-    await app.Services.InitializeInventoryAsync(applyMigrations: true);
-    await app.Services.InitializeIdentityAsync(applyMigrations: true);
+    // A local portable cluster can still be starting (57P03) when the API boots; wait it out
+    // instead of crashing. Migrations and the reference-data seed are idempotent, so retrying
+    // the whole batch is safe.
+    await StartupDatabaseRetry.RunAsync(
+        async cancellationToken =>
+        {
+            await app.Services.InitializeCatalogAsync(applyMigrations: true, cancellationToken);
+            await app.Services.InitializeCommerceAsync(applyMigrations: true, builder.Configuration, cancellationToken);
+            await app.Services.InitializeInventoryAsync(applyMigrations: true, cancellationToken);
+            await app.Services.InitializeIdentityAsync(applyMigrations: true, cancellationToken);
+        },
+        app.Logger);
 }
 
 await app.RunAsync();

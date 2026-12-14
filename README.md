@@ -14,9 +14,34 @@ Mock فرانت، به‌همراه زیرساخت محلی، CI و مستندا
 | .NET SDK | 10.0.101 (پین‌شده در `global.json`) |
 | Node.js | 22 یا بالاتر |
 | pnpm | 9.12.0 |
-| Docker + Compose | برای PostgreSQL و Redis |
+| PostgreSQL | ۱۷ — یا کلاستر پرتابل بدون Docker، یا `docker compose` (اختیاری) |
 
 ## شروع سریع
+
+### مسیر پیشنهادی محلی (بدون Docker)
+
+یک متغیر مشترک (`VELORA_DB_URL`) همه‌ی ماژول‌ها را به یک دیتابیس وصل می‌کند؛ همان
+متغیری که ابزارهای `tools/db/*` استفاده می‌کنند. اسکریپت زیر کلاستر پرتابل
+PostgreSQL را بالا می‌آورد، منتظر آمادگی دیتابیس می‌ماند، متغیرها را ست می‌کند و
+API را اجرا می‌کند (مهاجرت و Seed در Development خودکار انجام می‌شود).
+
+```powershell
+# یک‌بار: نصب کلاستر پرتابل (F:\pg) — جزئیات در runbook
+pnpm db:pg:setup
+
+# هر بار: بالا آوردن دیتابیس + متغیرها + API روی http://127.0.0.1:5080
+pnpm dev:up
+
+# فرانت با Mock (MSW) — نیازی به بک‌اند ندارد
+pnpm install
+pnpm web:dev
+```
+
+- راهنمای کامل کلاستر پرتابل: [`docs/operations/runbooks/local-postgres-native.md`](docs/operations/runbooks/local-postgres-native.md)
+- پورت پیش‌فرض کلاستر محلی همین مخزن `55432` است (روی برخی ماشین‌ها سرویس
+  ویندوزی `postgresql-x64-*` پورت `5432` را اشغال می‌کند).
+
+### مسیر Docker (اختیاری)
 
 ```powershell
 # ۱) دیتابیس و کش
@@ -25,17 +50,16 @@ docker compose up -d db cache
 # ۲) بک‌اند (مهاجرت و Seed در Development خودکار اجرا می‌شود)
 dotnet run --project src/Host/Velora.Api
 
-# ۳) فرانت با Mock (MSW) — نیازی به بک‌اند ندارد
-pnpm install
-pnpm web:dev
-
 # یا کل استک در کانتینر (API + SPA پشت nginx روی http://localhost:8080)
 docker compose --profile app up --build
 ```
 
+> کانتینر `api` فقط `VELORA_DB_URL` را می‌گیرد و همان یک مقدار به همه‌ی ماژول‌ها
+> تزریق می‌شود؛ یک `ConnectionStrings__<Module>` صریح همیشه اولویت دارد.
+
 - API: `http://localhost:5080` — OpenAPI در `/openapi/v1.json`، سلامت در `/health/live` و `/health/ready`
 - وب: `http://localhost:5173`
-- PostgreSQL: `localhost:5432` / دیتابیس `velora` / کاربر `velora` / رمز `velora_dev`
+- PostgreSQL: مسیر پرتابل `127.0.0.1:55432`، مسیر Docker `localhost:5432` / دیتابیس `velora` / کاربر `velora` / رمز `velora_dev`
 - Redis: `localhost:6379`
 
 > دیتابیس با locale غیر-C (`C.UTF-8`) و extensionهای `pg_trgm`/`unaccent`/`citext`/`pgcrypto`
@@ -52,8 +76,9 @@ dotnet build Velora.slnx
 dotnet test tests/Velora.UnitTests
 dotnet test tests/Velora.Architecture.Tests
 
-# تست‌های یکپارچه به دیتابیس نیاز دارند
-$env:VELORA_TEST_DB = 'Host=localhost;Port=5432;Database=velora_test;Username=velora;Password=velora_dev'
+# تست‌های یکپارچه به دیتابیس نیاز دارند؛ روی کلاستر پرتابل از پورت 55432 استفاده کنید
+# (pnpm dev:up این متغیر را از قبل ست می‌کند)
+$env:VELORA_TEST_DB = 'Host=127.0.0.1;Port=55432;Database=velora_test;Username=velora;Password=velora_dev'
 dotnet test tests/Velora.IntegrationTests
 
 # داده

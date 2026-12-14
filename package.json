@@ -28,6 +28,7 @@
     "db:pg:start": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/db/pg.ps1 start",
     "db:pg:stop": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/db/pg.ps1 stop",
     "db:pg:status": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/db/pg.ps1 status",
+    "dev:up": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/dev/up.ps1",
     "db:backup": "node tools/db/backup.mjs",
     "db:restore": "node tools/db/restore.mjs",
     "db:verify": "node tools/db/verify.mjs",

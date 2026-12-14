@@ -76,6 +76,20 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 `tools/db/*.mjs` and the API read `VELORA_DB_URL`. Integration tests read
 `VELORA_TEST_DB` and skip themselves when it is missing.
 
+### One command
+
+`tools/dev/up.ps1` does sections 2–3 for you (start the cluster, wait for it,
+export `VELORA_DB_URL`/`VELORA_DB`/`VELORA_TEST_DB`, prepend `pgsql\bin` to
+`PATH`) and then runs the API. The API applies migrations and seeds reference
+data automatically in Development, retrying briefly while the cluster is still
+starting (`57P03`) instead of crashing.
+
+```powershell
+pnpm dev:up                      # start DB + export variables + run API on 127.0.0.1:5080
+pnpm dev:up -- -NoRun            # prepare the environment only
+pnpm dev:up -- -ConnectionString 'Host=127.0.0.1;Port=55432;Database=velora;Username=velora;Password=velora_dev'
+```
+
 ---
 
 ## 4. Apply migrations, seed, verify
@@ -115,6 +129,12 @@ dotnet test tests\Velora.IntegrationTests
 ```
 
 Without `VELORA_TEST_DB` the suite reports skipped tests, not failures.
+
+The suite is capped at two parallel test threads (`xunit.runner.json`,
+`maxParallelThreads: 2`). A single local/portable PostgreSQL cannot absorb the
+default unbounded parallelism: dozens of concurrent migration databases make
+`reset-test-db` time out. Two threads keeps the suite green without slowing it
+noticeably on CI.
 
 ---
 
