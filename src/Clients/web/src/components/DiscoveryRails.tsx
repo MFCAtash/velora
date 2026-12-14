@@ -1,0 +1,122 @@
+import { Link } from 'react-router-dom';
+import { vehicleTitle } from '../api/vehicleTitle';
+import { useVehicleSummaries } from '../discovery/useVehicleSummaries';
+import { useSimilarVehicles } from '../discovery/useSimilarVehicles';
+import { useDiscovery } from '../discovery/discoveryStore';
+import { useI18n } from '../i18n/useI18n';
+import { useReferencePrices } from '../reference/useReferencePrice';
+
+const RECENT_LIMIT = 6;
+const SIMILAR_LIMIT = 6;
+
+function priceText(
+  amount: number | null,
+  currency: string,
+  formatNumber: (value: number) => string,
+  onRequest: string,
+): string {
+  return amount == null ? onRequest : `${formatNumber(amount)} ${currency}`;
+}
+
+interface DiscoveryRailsProps {
+  currentVehicleId: string;
+  bodyType: string;
+  priceAmount: number | null;
+}
+
+/**
+ * Two horizontal discovery rails at the foot of a product page: "recently viewed" (resolved from
+ * the first-party recently-viewed cookie via the shared catalog summary cache) and "similar
+ * vehicles" (real catalog neighbours ranked by body class and price). Renders nothing when both
+ * are empty, so a first visit never shows an empty shelf.
+ */
+export function DiscoveryRails({ currentVehicleId, bodyType, priceAmount }: DiscoveryRailsProps) {
+  const { t, formatNumber } = useI18n();
+  const { prices } = useReferencePrices();
+  const { recentIds } = useDiscovery();
+  const recent = recentIds.filter((id) => id !== currentVehicleId).slice(0, RECENT_LIMIT);
+  const recentSummaries = useVehicleSummaries(recent);
+  const similar = useSimilarVehicles({ excludeId: currentVehicleId, bodyType, priceAmount, limit: SIMILAR_LIMIT });
+
+  const hasRecent = recent.length > 0;
+  const hasSimilar = similar.length > 0;
+
+  if (!hasRecent && !hasSimilar) return null;
+
+  return (
+    <section className="discovery-rails" aria-label={t('rail.title')}>
+      {hasRecent ? (
+        <div className="discovery-rail">
+          <h2 className="discovery-rail-head">{t('rail.recent.title')}</h2>
+          <ul className="discovery-rail-track">
+            {recent.map((id) => {
+              const summary = recentSummaries[id];
+              const name = summary?.label ?? t('rail.loading');
+              return (
+                <li key={id} className="discovery-card">
+                  {summary?.slug ? (
+                    <Link className="discovery-card-link" to={`/vehicles/${summary.slug}`}>
+                      <span className="discovery-card-media">
+                        {summary.image ? (
+                          <img src={summary.image} alt="" width={220} height={140} loading="lazy" />
+                        ) : (
+                          <span className="discovery-card-media-empty" aria-hidden="true" />
+                        )}
+                      </span>
+                      <strong className="discovery-card-name">{name}</strong>
+                      <span className="discovery-card-price">
+                        {priceText(
+                          prices[id]?.amount ?? null,
+                          prices[id]?.currency ?? 'USD',
+                          formatNumber,
+                          t('vehicle.priceOnRequest'),
+                        )}
+                      </span>
+                    </Link>
+                  ) : (
+                    <span className="discovery-card-link is-loading" aria-busy="true">
+                      <span className="discovery-card-media discovery-card-media-empty" aria-hidden="true" />
+                      <strong className="discovery-card-name">{name}</strong>
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ) : null}
+
+      {hasSimilar ? (
+        <div className="discovery-rail">
+          <h2 className="discovery-rail-head">{t('rail.similar.title')}</h2>
+          <ul className="discovery-rail-track">
+            {similar.map((card) => (
+              <li key={card.id} className="discovery-card">
+                <Link className="discovery-card-link" to={`/vehicles/${card.seo.slug}`}>
+                  <span className="discovery-card-media">
+                    {card.image ? (
+                      <img src={card.image.src} alt="" width={220} height={140} loading="lazy" />
+                    ) : (
+                      <span className="discovery-card-media-empty" aria-hidden="true" />
+                    )}
+                  </span>
+                  <strong className="discovery-card-name">
+                    {vehicleTitle([card.brandName, card.modelName, card.trimName])}
+                  </strong>
+                  <span className="discovery-card-price">
+                    {priceText(
+                      prices[card.id]?.amount ?? card.price.amount,
+                      prices[card.id]?.currency ?? card.price.currency,
+                      formatNumber,
+                      t('vehicle.priceOnRequest'),
+                    )}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+    </section>
+  );
+}

@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { fetchListing, type ListingCard } from '../api/listings';
 import { fetchVehicle, type VehicleDetail } from '../api/catalog';
 import { specNumber } from '../api/specs';
+import { vehicleTitle } from '../api/vehicleTitle';
 import { useCart } from '../cart/useCart';
 import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { enumLabel } from '../i18n/enumLabels';
@@ -46,12 +47,8 @@ function mediaUrl(file: string): string {
   return `/media/${file}`;
 }
 
-function vehicleTitle(brandName: string, modelName: string, trimName?: string | null, generation?: string | null): string {
-  const parts = [brandName, modelName, trimName ?? '', generation ?? '']
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .filter((part, index, all) => all.findIndex((other) => other.toLowerCase() === part.toLowerCase()) === index);
-  return parts.join(' ');
+function vehicleLabel(listing: ListingCard, vehicle: VehicleDetail | null): string {
+  return vehicleTitle([listing.brandName, listing.modelName, vehicle?.card.trimName, vehicle?.card.generation]);
 }
 
 export function ListingDetailPage() {
@@ -144,7 +141,7 @@ function ListingView({ listing, vehicle }: { listing: ListingCard; vehicle: Vehi
   const index = images.length === 0 ? 0 : Math.min(active, images.length - 1);
   const hero = images[index];
 
-  const title = vehicleTitle(listing.brandName, listing.modelName, vehicle?.card.trimName, vehicle?.card.generation);
+  const title = vehicleLabel(listing, vehicle);
   const priceText = listing.price.amount == null
     ? t('listing.priceOnRequest')
     : `${formatNumber(listing.price.amount)} ${listing.currency || listing.price.currency}`;

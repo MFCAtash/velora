@@ -1,4 +1,5 @@
 import { fetchVehicle, type VehicleCard } from './catalog';
+import { vehicleTitle } from './vehicleTitle';
 
 /**
  * Small in-memory cache of catalog summaries (id -> name/slug/cover) so the compare tray and
@@ -17,12 +18,9 @@ const cache = new Map<string, VehicleSummary>();
 const inflight = new Map<string, Promise<VehicleSummary>>();
 
 function toSummary(card: VehicleCard): VehicleSummary {
-  const parts = [card.brandName, card.modelName, card.trimName].filter(Boolean);
-  const label = parts.filter((part, index) => parts.indexOf(part) === index).join(' ');
-
   return {
     id: card.id,
-    label,
+    label: vehicleTitle([card.brandName, card.modelName, card.trimName]),
     slug: card.seo?.slug ?? '',
     image: card.image?.src ?? null,
     modelYear: typeof card.modelYear === 'number' ? card.modelYear : null,

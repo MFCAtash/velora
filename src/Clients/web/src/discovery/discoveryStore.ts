@@ -2,8 +2,8 @@ import { useSyncExternalStore } from 'react';
 import { api } from '../api/sdk';
 
 /**
- * Phase 4 discovery state: compare (≤4), favorites, recent searches, saved searches.
- * Persisted in first-party cookies (no web-storage; see security lint). No PII,
+ * Phase 4 discovery state: compare (≤4), favorites, recently viewed, recent searches, saved
+ * searches. Persisted in first-party cookies (no web-storage; see security lint). No PII,
  * no price/listing/VIN; only public catalog ids + user-entered local notes/names
  * stored in the user's own browser — never sent to the server except event types.
  */
@@ -11,6 +11,7 @@ import { api } from '../api/sdk';
 export const MAX_COMPARE = 4;
 export const MAX_RECENT_SEARCHES = 8;
 export const MAX_SAVED_SEARCHES = 20;
+export const MAX_RECENT_VIEWS = 8;
 
 export interface SavedSearch {
   id: string;
@@ -22,6 +23,7 @@ export interface SavedSearch {
 export interface DiscoveryState {
   compareIds: string[];
   favoriteIds: string[];
+  recentIds: string[];
   recentSearches: string[];
   savedSearches: SavedSearch[];
 }
@@ -31,6 +33,7 @@ export type DiscoverySlice = keyof DiscoveryState;
 const cookieNames: Record<DiscoverySlice, string> = {
   compareIds: 'velora_compare',
   favoriteIds: 'velora_favorites',
+  recentIds: 'velora_recent_views',
   recentSearches: 'velora_recent_searches',
   savedSearches: 'velora_saved_searches',
 };
@@ -38,6 +41,7 @@ const cookieNames: Record<DiscoverySlice, string> = {
 const emptyState: DiscoveryState = {
   compareIds: [],
   favoriteIds: [],
+  recentIds: [],
   recentSearches: [],
   savedSearches: [],
 };
@@ -102,6 +106,7 @@ function load(): DiscoveryState {
   return {
     compareIds: readJson(cookieNames.compareIds, [], isStringArray).slice(0, MAX_COMPARE),
     favoriteIds: readJson(cookieNames.favoriteIds, [], isStringArray).slice(0, 50),
+    recentIds: readJson(cookieNames.recentIds, [], isStringArray).slice(0, MAX_RECENT_VIEWS),
     recentSearches: readJson(cookieNames.recentSearches, [], isStringArray).slice(0, MAX_RECENT_SEARCHES),
     savedSearches: readJson(cookieNames.savedSearches, [], isSavedSearchArray).slice(0, MAX_SAVED_SEARCHES),
   };
@@ -171,6 +176,23 @@ export function toggleFavorite(id: string): void {
 
 export function clearFavorites(): void {
   setSlice('favoriteIds', []);
+}
+
+/**
+ * Records a viewed vehicle id (most recent first, de-duplicated). Only the public catalog id
+ * is persisted — never price, listing or VIN. The rails resolve names/covers from the catalog.
+ */
+export function markViewed(id: string): void {
+  const clean = id.trim();
+  if (!clean) return;
+  if (state.recentIds[0] === clean) return;   // already the most recent: nothing changed
+
+  const next = [clean, ...state.recentIds.filter((value) => value !== clean)].slice(0, MAX_RECENT_VIEWS);
+  setSlice('recentIds', next);
+}
+
+export function clearRecentlyViewed(): void {
+  setSlice('recentIds', []);
 }
 
 export function addRecentSearch(query: string): void {

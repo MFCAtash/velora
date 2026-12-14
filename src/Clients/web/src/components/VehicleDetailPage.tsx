@@ -2,10 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchVehicleBySlug, type VehicleDetail } from '../api/catalog';
 import { useCart } from '../cart/useCart';
-import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { MAX_COMPARE, markViewed, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { useReferencePrice } from '../reference/useReferencePrice';
+import { DiscoveryRails } from './DiscoveryRails';
 
 type State =
   | { kind: 'loading' }
@@ -101,6 +102,9 @@ export function VehicleDetailPage() {
     document.title = `${card.seo.title} | VELORA`;
     setMeta('description', card.seo.description);
     setCanonical(`/vehicles/${card.seo.slug}`);
+    // Remember the visit locally (public id only) and record an anonymous view event.
+    markViewed(card.id);
+    trackEngagement('View', card.id);
   }, [state]);
 
   return (
@@ -220,6 +224,8 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       <TagLists specs={specs} />
 
       <ProvenanceSection specs={specs} />
+
+      <DiscoveryRails currentVehicleId={card.id} bodyType={card.bodyType} priceAmount={amount} />
     </article>
   );
 }
