@@ -81,6 +81,7 @@ export function Header() {
           {user ? (
             <div className="account-chip">
               <span className="account-email" title={user.email}>{user.email}</span>
+              <Link className="account-orders-link" to="/orders">{t('orders.myOrders')}</Link>
               <button type="button" className="link-button" onClick={() => void handleSignOut()}>
                 {t('auth.logout')}
               </button>
