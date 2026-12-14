@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
+import { NotificationBell } from './NotificationBell';
 import { ThemeSwitcher } from './ThemeSwitcher';
 import { useAuth } from '../auth/useAuth';
 import { useCart } from '../cart/useCart';
@@ -92,6 +93,7 @@ export function Header() {
               {t('auth.login.submit')}
             </Link>
           ) : null}
+          {user ? <NotificationBell /> : null}
           <button
             type="button"
             className="header-cart"
