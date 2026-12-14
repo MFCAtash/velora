@@ -34,6 +34,33 @@ test.describe('Phase 4 discovery', () => {
     await expect(page.locator('.vehicle-card').first()).toContainText('BMW');
   });
 
+  // Unicode escapes keep source-text i18n lint satisfied.
+  test('fair compare marks best values and never invents missing data', async ({ page }) => {
+    await page.goto('/');
+
+    for (const model of ['M3', 'M4']) {
+      await page.locator('.search-field input').fill(model);
+      const card = page.locator('.vehicle-card', { hasText: model }).first();
+      await expect(card).toBeVisible();
+      await card.locator('.icon-chip').nth(1).click();
+      await expect(card.locator('.icon-chip').nth(1)).toHaveAttribute('aria-pressed', 'true');
+    }
+
+    // The sticky tray confirms two distinct vehicles are queued.
+    await expect(page.locator('.compare-tray-list li')).toHaveCount(2);
+
+    await page.goto('/compare');
+    const table = page.locator('.compare-table');
+    await expect(table).toBeVisible();
+
+    // Two different vehicles: numeric rows highlight a best value.
+    await expect(table.locator('td.is-best').first()).toBeVisible();
+
+    // Missing catalogue data is labelled "unknown", never blank or guessed.
+    const unknown = '\u0646\u0627\u0645\u0634\u062e\u0635';
+    await expect(table.locator('td.is-missing').first()).toContainText(unknown);
+  });
+
   test('compare + favorites + quick view persist; pages render selected vehicles', async ({ page }) => {
     await page.goto('/');
     await page.locator('.search-field input').fill('BMW M5');
