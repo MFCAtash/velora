@@ -4,10 +4,13 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
+using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Contracts;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Application.Sales;
+using Velora.Commerce.Contracts.Events;
 using Velora.Commerce.Domain.Sales;
 
 namespace Velora.Commerce.Infrastructure;
@@ -75,7 +78,7 @@ public sealed class SalesService(
 
         dbContext.PurchaseRequests.Add(request);
         AddActivity(id, "Received", ownerUserId?.ToString() ?? "customer", "Purchase request received.", now);
-        AddOutbox("sales.purchase_request.created", new { purchaseRequestId = id, vehicleId, ownerUserId }, now);
+        AddOutbox(new PurchaseRequestCreated { PurchaseRequestId = id, VehicleId = vehicleId, OwnerUserId = ownerUserId, OccurredAt = now });
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(ToDto(request));
@@ -187,7 +190,7 @@ public sealed class SalesService(
         _ = purchaseRequest.Transition(PurchaseRequestStatus.Quoted, now); // allowed from Received/Contacted; terminal states are not reopened
 
         AddActivity(purchaseRequest.Id, "QuotationSent", actor, $"Quotation {reference} sent; sha256={contentSha256}", now);
-        AddOutbox("sales.quotation.sent", new { quotationId = id, purchaseRequestId, reference, contentSha256 }, now);
+        AddOutbox(new QuotationSent { QuotationId = id, PurchaseRequestId = purchaseRequestId, Reference = reference, ContentSha256 = contentSha256, OccurredAt = now });
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(ToDto(quotation));
@@ -262,7 +265,7 @@ public sealed class SalesService(
         }
 
         AddActivity(quotation.PurchaseRequestId, "QuotationAccepted", respondedBy, $"Quotation {quotation.Reference} accepted; sha256={quotation.ContentSha256}", now);
-        AddOutbox("sales.quotation.accepted", new { quotationId = id, purchaseRequestId = quotation.PurchaseRequestId, quotation.Reference, quotation.ContentSha256 }, now);
+        AddOutbox(new QuotationAccepted { QuotationId = id, PurchaseRequestId = quotation.PurchaseRequestId, Reference = quotation.Reference, ContentSha256 = quotation.ContentSha256, OccurredAt = now });
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(ToDto(quotation));
@@ -286,7 +289,7 @@ public sealed class SalesService(
         if (result.IsFailure) return Result.Failure<QuotationDto>(result.Error);
 
         AddActivity(quotation.PurchaseRequestId, "QuotationRejected", respondedBy, $"Quotation {quotation.Reference} rejected.", now);
-        AddOutbox("sales.quotation.rejected", new { quotationId = id, purchaseRequestId = quotation.PurchaseRequestId, quotation.Reference }, now);
+        AddOutbox(new QuotationRejected { QuotationId = id, PurchaseRequestId = quotation.PurchaseRequestId, Reference = quotation.Reference, OccurredAt = now });
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(ToDto(quotation));
@@ -689,18 +692,16 @@ public sealed class SalesService(
             actor,
             $"Quotation {quotation.Reference}; bankTransferReference={bankTransferReference}; amount={input.Amount.ToString(CultureInfo.InvariantCulture)}; currency={currency}; sha256={quotation.ContentSha256}",
             now);
-        AddOutbox(
-            "sales.finance.confirmed",
-            new
-            {
-                quotationId = id,
-                purchaseRequestId = quotation.PurchaseRequestId,
-                quotation.Reference,
-                quotation.ContentSha256,
-                amount = input.Amount,
-                currency,
-            },
-            now);
+        AddOutbox(new FinanceConfirmed
+        {
+            OccurredAt = now,
+            QuotationId = id,
+            PurchaseRequestId = quotation.PurchaseRequestId,
+            Reference = quotation.Reference,
+            ContentSha256 = quotation.ContentSha256,
+            Amount = input.Amount,
+            Currency = currency,
+        });
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return Result.Success(ToDto(quotation));
@@ -722,14 +723,18 @@ public sealed class SalesService(
             now));
     }
 
-    private void AddOutbox(string type, object payload, DateTimeOffset now)
+    private void AddOutbox<TEvent>(TEvent integrationEvent)
+        where TEvent : IntegrationEvent
     {
         dbContext.OutboxMessages.Add(new OutboxMessage
         {
+            Id = integrationEvent.EventId,
             Module = "commerce",
-            Type = type,
-            Payload = JsonSerializer.Serialize(payload, SerializerOptions),
-            OccurredAt = now,
+            Type = integrationEvent.EventName,
+            Payload = OutboxJson.Serialize(integrationEvent),
+            OccurredAt = integrationEvent.OccurredAt,
+            CorrelationId = integrationEvent.CorrelationId,
+            CausationId = integrationEvent.CausationId,
         });
     }
 

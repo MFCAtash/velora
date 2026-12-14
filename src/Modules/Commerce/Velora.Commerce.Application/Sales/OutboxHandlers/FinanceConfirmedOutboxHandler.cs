@@ -1,5 +1,5 @@
-using System.Text.Json;
 using Velora.BuildingBlocks.Application;
+using Velora.Commerce.Contracts.Events;
 
 namespace Velora.Commerce.Application.Sales.OutboxHandlers;
 
@@ -9,24 +9,11 @@ namespace Velora.Commerce.Application.Sales.OutboxHandlers;
 /// event. Business-idempotent: a redelivery after a transient failure re-runs
 /// safely, and a duplicate delivery after success is a no-op (unique quotation).
 /// </summary>
-internal sealed class FinanceConfirmedOutboxHandler(IOrderSagaService saga) : IOutboxHandler
+internal sealed class FinanceConfirmedOutboxHandler(IOrderSagaService saga)
+    : TypedOutboxHandler<FinanceConfirmed>(FinanceConfirmed.MessageType)
 {
-    public string MessageType => "sales.finance.confirmed";
-
-    public async Task HandleAsync(OutboxRelayItem message, CancellationToken cancellationToken = default)
+    public override async Task HandleAsync(FinanceConfirmed message, CancellationToken cancellationToken)
     {
-        var quotationId = RequiredGuid(message.Payload, "quotationId");
-        await saga.HandleFinanceConfirmedAsync(quotationId, cancellationToken);
-    }
-
-    private static Guid RequiredGuid(string payload, string property)
-    {
-        using var document = JsonDocument.Parse(payload);
-        if (!document.RootElement.TryGetProperty(property, out var value) || !value.TryGetGuid(out var id))
-        {
-            throw new InvalidOperationException($"Outbox payload is missing '{property}'.");
-        }
-
-        return id;
+        await saga.HandleFinanceConfirmedAsync(message.QuotationId, cancellationToken);
     }
 }

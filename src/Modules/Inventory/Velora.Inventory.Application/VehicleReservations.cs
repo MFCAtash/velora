@@ -1,3 +1,4 @@
+using Velora.BuildingBlocks.Contracts;
 using Velora.Inventory.Domain;
 
 namespace Velora.Inventory.Application;
@@ -17,8 +18,9 @@ public interface IVehicleReservationRepository
 
     void Add(VehicleReservation reservation);
 
-    /// <summary>Stages an outbox row in the same unit of work (Module = "inventory").</summary>
-    void AddOutbox(string type, object payload, DateTimeOffset occurredAt);
+    /// <summary>Stages an outbox row for the given inventory integration event (Module = "inventory").</summary>
+    void AddOutbox<TEvent>(TEvent integrationEvent)
+        where TEvent : IntegrationEvent;
 
     /// <summary>Drops tracked changes after a failed save so the caller can re-query and retry cleanly.</summary>
     void ClearTracking();

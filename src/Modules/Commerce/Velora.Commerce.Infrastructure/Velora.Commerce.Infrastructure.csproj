@@ -5,6 +5,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Velora.Commerce.Application\Velora.Commerce.Application.csproj" />
+    <ProjectReference Include="..\Velora.Commerce.Contracts\Velora.Commerce.Contracts.csproj" />
     <ProjectReference Include="..\..\..\BuildingBlocks\Velora.BuildingBlocks.Infrastructure\Velora.BuildingBlocks.Infrastructure.csproj" />
   </ItemGroup>
 

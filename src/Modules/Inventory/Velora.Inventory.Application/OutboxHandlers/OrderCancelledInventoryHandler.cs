@@ -1,6 +1,6 @@
-using System.Text.Json;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
+using Velora.Commerce.Contracts.Events;
 
 namespace Velora.Inventory.Application.OutboxHandlers;
 
@@ -12,14 +12,11 @@ namespace Velora.Inventory.Application.OutboxHandlers;
 public sealed class OrderCancelledInventoryHandler(
     IVehicleReservationRepository repository,
     IInventoryUnitOfWork unitOfWork,
-    IClock clock) : IOutboxHandler
+    IClock clock) : TypedOutboxHandler<OrderCancelled>(OrderCancelled.MessageType)
 {
-    public string MessageType => "commerce.order.cancelled";
-
-    public async Task HandleAsync(OutboxRelayItem message, CancellationToken cancellationToken = default)
+    public override async Task HandleAsync(OrderCancelled message, CancellationToken cancellationToken)
     {
-        var orderId = RequiredGuid(message.Payload, "orderId");
-        var active = await repository.GetActiveByOrderAsync(orderId, cancellationToken);
+        var active = await repository.GetActiveByOrderAsync(message.OrderId, cancellationToken);
         if (active is null)
         {
             return;
@@ -32,16 +29,5 @@ public sealed class OrderCancelledInventoryHandler(
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-    }
-
-    private static Guid RequiredGuid(string payload, string property)
-    {
-        using var document = JsonDocument.Parse(payload);
-        if (!document.RootElement.TryGetProperty(property, out var value) || !value.TryGetGuid(out var id))
-        {
-            throw new InvalidOperationException($"Outbox payload is missing '{property}'.");
-        }
-
-        return id;
     }
 }

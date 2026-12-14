@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
+using Velora.Commerce.Contracts.Events;
 using Velora.Commerce.Infrastructure;
 using Velora.Identity.Domain;
 using Velora.IntegrationTests.Infrastructure;
@@ -65,6 +66,20 @@ public sealed class PhaseBOrdersTests : IAsyncDisposable
             var types = await commerce.OutboxMessages.AsNoTracking().Select(m => m.Type).ToListAsync();
             Assert.Contains("commerce.order.confirmed", types);
             Assert.Contains("inventory.vehicle_reservation.created", types);
+
+            // The typed contract (step 0.1) deserializes the real row payload.
+            var confirmedRow = await commerce.OutboxMessages.AsNoTracking()
+                .SingleAsync(m => m.Type == OrderConfirmed.MessageType);
+            var confirmedEvent = OutboxJson.Deserialize<OrderConfirmed>(confirmedRow.Payload);
+            Assert.Equal(orderId, confirmedEvent.OrderId);
+            Assert.Equal(VehicleId, confirmedEvent.VehicleId);
+            Assert.Equal(order.GetProperty("orderNumber").GetString(), confirmedEvent.OrderNumber);
+
+            var reservedRow = await commerce.OutboxMessages.AsNoTracking()
+                .SingleAsync(m => m.Type == Velora.Inventory.Contracts.Events.VehicleReservationCreated.MessageType);
+            var reservedEvent = OutboxJson.Deserialize<Velora.Inventory.Contracts.Events.VehicleReservationCreated>(reservedRow.Payload);
+            Assert.Equal(orderId, reservedEvent.OrderId);
+            Assert.Equal(VehicleId, reservedEvent.VehicleId);
         }
 
         // Timeline: creation milestone, then reservation milestone.

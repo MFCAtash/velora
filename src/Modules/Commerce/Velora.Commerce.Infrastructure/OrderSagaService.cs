@@ -1,8 +1,11 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Contracts;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Commerce.Application.Sales;
+using Velora.Commerce.Contracts.Events;
 using Velora.Commerce.Domain.Orders;
 using Velora.Commerce.Domain.Sales;
 
@@ -81,17 +84,15 @@ public sealed class OrderSagaService(CommerceDbContext dbContext, IClock clock) 
             "saga:finance-confirmed",
             $"Order {orderNumber} created from quotation {quotation.Reference}.",
             now));
-        AddOutbox(
-            "commerce.order.confirmed",
-            new
-            {
-                orderId = order.Id,
-                orderNumber,
-                vehicleId = order.VehicleId,
-                quotationId = quotation.Id,
-                purchaseRequestId = purchaseRequest.Id,
-            },
-            now);
+        AddOutbox(new OrderConfirmed
+        {
+            OccurredAt = now,
+            OrderId = order.Id,
+            OrderNumber = orderNumber,
+            VehicleId = order.VehicleId,
+            QuotationId = quotation.Id,
+            PurchaseRequestId = purchaseRequest.Id,
+        });
 
         try
         {
@@ -154,15 +155,13 @@ public sealed class OrderSagaService(CommerceDbContext dbContext, IClock clock) 
 
         order.SetSagaStep("Cancelled", now);
         AddHistory(order, "VehicleReservationFailed", from.ToString(), OrderStatus.Cancelled.ToString(), "saga:inventory", $"Reservation failed ({cleanReason}); order cancelled. Finance refund is handled manually outside the system.", now);
-        AddOutbox(
-            "commerce.order.cancelled",
-            new
-            {
-                orderId = order.Id,
-                order.OrderNumber,
-                reason = cleanReason,
-            },
-            now);
+        AddOutbox(new OrderCancelled
+        {
+            OccurredAt = now,
+            OrderId = order.Id,
+            OrderNumber = order.OrderNumber,
+            Reason = cleanReason,
+        });
         await dbContext.SaveChangesAsync(cancellationToken);
     }
 
@@ -199,14 +198,18 @@ public sealed class OrderSagaService(CommerceDbContext dbContext, IClock clock) 
             now));
     }
 
-    private void AddOutbox(string type, object payload, DateTimeOffset now)
+    private void AddOutbox<TEvent>(TEvent integrationEvent)
+        where TEvent : IntegrationEvent
     {
         dbContext.OutboxMessages.Add(new OutboxMessage
         {
+            Id = integrationEvent.EventId,
             Module = "commerce",
-            Type = type,
-            Payload = JsonSerializer.Serialize(payload, SerializerOptions),
-            OccurredAt = now,
+            Type = integrationEvent.EventName,
+            Payload = OutboxJson.Serialize(integrationEvent),
+            OccurredAt = integrationEvent.OccurredAt,
+            CorrelationId = integrationEvent.CorrelationId,
+            CausationId = integrationEvent.CausationId,
         });
     }
 }

@@ -1,6 +1,7 @@
-using System.Text.Json;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
+using Velora.Commerce.Contracts.Events;
+using Velora.Inventory.Contracts.Events;
 using Velora.Inventory.Domain;
 
 namespace Velora.Inventory.Application.OutboxHandlers;
@@ -14,15 +15,14 @@ namespace Velora.Inventory.Application.OutboxHandlers;
 public sealed class OrderConfirmedInventoryHandler(
     IVehicleReservationRepository repository,
     IInventoryUnitOfWork unitOfWork,
-    IClock clock) : IOutboxHandler
+    IClock clock) : TypedOutboxHandler<OrderConfirmed>(OrderConfirmed.MessageType)
 {
     private static readonly TimeSpan ReservationTtl = TimeSpan.FromDays(7);
 
-    public string MessageType => "commerce.order.confirmed";
-
-    public async Task HandleAsync(OutboxRelayItem message, CancellationToken cancellationToken = default)
+    public override async Task HandleAsync(OrderConfirmed message, CancellationToken cancellationToken)
     {
-        var (orderId, vehicleId) = Parse(message.Payload);
+        var orderId = message.OrderId;
+        var vehicleId = message.VehicleId;
         var now = clock.UtcNow;
         var idempotencyKey = $"order:{orderId}";
 
@@ -86,42 +86,21 @@ public sealed class OrderConfirmedInventoryHandler(
     }
 
     private void PublishCreated(VehicleReservation reservation, DateTimeOffset now) =>
-        repository.AddOutbox(
-            "inventory.vehicle_reservation.created",
-            new
-            {
-                orderId = reservation.OrderId,
-                reservation.VehicleId,
-                reservationId = reservation.Id,
-                reservation.ExpiresAt,
-            },
-            now);
+        repository.AddOutbox(new VehicleReservationCreated
+        {
+            OccurredAt = now,
+            OrderId = reservation.OrderId,
+            VehicleId = reservation.VehicleId,
+            ReservationId = reservation.Id,
+            ExpiresAt = reservation.ExpiresAt,
+        });
 
     private void PublishFailed(Guid orderId, string vehicleId, string reason, DateTimeOffset now) =>
-        repository.AddOutbox(
-            "inventory.vehicle_reservation.failed",
-            new
-            {
-                orderId,
-                vehicleId,
-                reason,
-            },
-            now);
-
-    private static (Guid OrderId, string VehicleId) Parse(string payload)
-    {
-        using var document = JsonDocument.Parse(payload);
-        var root = document.RootElement;
-        if (!root.TryGetProperty("orderId", out var orderIdElement) || !orderIdElement.TryGetGuid(out var orderId))
+        repository.AddOutbox(new VehicleReservationFailed
         {
-            throw new InvalidOperationException("Outbox payload is missing 'orderId'.");
-        }
-
-        if (!root.TryGetProperty("vehicleId", out var vehicleElement) || string.IsNullOrWhiteSpace(vehicleElement.GetString()))
-        {
-            throw new InvalidOperationException("Outbox payload is missing 'vehicleId'.");
-        }
-
-        return (orderId, vehicleElement.GetString()!.Trim());
-    }
+            OccurredAt = now,
+            OrderId = orderId,
+            VehicleId = vehicleId,
+            Reason = reason,
+        });
 }

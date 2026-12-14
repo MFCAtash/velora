@@ -1,8 +1,10 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Contracts;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Commerce.Application.Sales;
+using Velora.Commerce.Contracts.Events;
 using Velora.Commerce.Domain.Orders;
 
 namespace Velora.Commerce.Infrastructure;
@@ -15,8 +17,6 @@ namespace Velora.Commerce.Infrastructure;
 /// </summary>
 public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IOrderService
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
-
     public async Task<Result<IReadOnlyList<OrderDto>>> ListOrdersAsync(CancellationToken cancellationToken = default)
     {
         var orders = await dbContext.Orders.AsNoTracking()
@@ -87,15 +87,13 @@ public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IO
         if (to == OrderStatus.Cancelled)
         {
             order.SetSagaStep("Cancelled", now);
-            AddOutbox(
-                "commerce.order.cancelled",
-                new
-                {
-                    orderId = order.Id,
-                    order.OrderNumber,
-                    reason = Clean(input.Note, 500),
-                },
-                now);
+            AddOutbox(new OrderCancelled
+            {
+                OccurredAt = now,
+                OrderId = order.Id,
+                OrderNumber = order.OrderNumber,
+                Reason = Clean(input.Note, 500),
+            });
         }
 
         dbContext.OrderStatusHistories.Add(OrderStatusHistory.Create(
@@ -162,14 +160,18 @@ public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IO
         return order;
     }
 
-    private void AddOutbox(string type, object payload, DateTimeOffset now)
+    private void AddOutbox<TEvent>(TEvent integrationEvent)
+        where TEvent : IntegrationEvent
     {
         dbContext.OutboxMessages.Add(new OutboxMessage
         {
+            Id = integrationEvent.EventId,
             Module = "commerce",
-            Type = type,
-            Payload = JsonSerializer.Serialize(payload, SerializerOptions),
-            OccurredAt = now,
+            Type = integrationEvent.EventName,
+            Payload = OutboxJson.Serialize(integrationEvent),
+            OccurredAt = integrationEvent.OccurredAt,
+            CorrelationId = integrationEvent.CorrelationId,
+            CausationId = integrationEvent.CausationId,
         });
     }
 

@@ -1,5 +1,6 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Contracts;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Inventory.Application;
 using Velora.Inventory.Domain;
@@ -8,8 +9,6 @@ namespace Velora.Inventory.Infrastructure;
 
 public sealed class VehicleReservationRepository(InventoryDbContext dbContext) : IVehicleReservationRepository
 {
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
-
     public Task<VehicleReservation?> GetByIdempotencyKeyAsync(string idempotencyKey, CancellationToken cancellationToken = default) =>
         dbContext.VehicleReservations.FirstOrDefaultAsync(r => r.IdempotencyKey == idempotencyKey, cancellationToken);
 
@@ -21,13 +20,17 @@ public sealed class VehicleReservationRepository(InventoryDbContext dbContext) :
 
     public void Add(VehicleReservation reservation) => dbContext.VehicleReservations.Add(reservation);
 
-    public void AddOutbox(string type, object payload, DateTimeOffset occurredAt) =>
+    public void AddOutbox<TEvent>(TEvent integrationEvent)
+        where TEvent : IntegrationEvent =>
         dbContext.OutboxMessages.Add(new OutboxMessage
         {
+            Id = integrationEvent.EventId,
             Module = "inventory",
-            Type = type,
-            Payload = JsonSerializer.Serialize(payload, SerializerOptions),
-            OccurredAt = occurredAt,
+            Type = integrationEvent.EventName,
+            Payload = OutboxJson.Serialize(integrationEvent),
+            OccurredAt = integrationEvent.OccurredAt,
+            CorrelationId = integrationEvent.CorrelationId,
+            CausationId = integrationEvent.CausationId,
         });
 
     public void ClearTracking() => dbContext.ChangeTracker.Clear();

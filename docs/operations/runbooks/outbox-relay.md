@@ -4,7 +4,12 @@
 Transactional outbox shared table `infra.outbox_messages`. Business writes and their integration
 events commit in one database transaction; a background relay dispatches the events to handlers.
 
-- Publisher: `IOutbox.EnqueueAsync(...)` inside the module transaction (`CatalogDbContext`).
+- Publisher: modules stage a **typed** `IntegrationEvent` contract in the same unit of work
+  (`AddOutbox<TEvent>(...)` / `<Module>DbContext.OutboxMessages`); the row carries the event's
+  `EventId`, `EventName` and JSON payload (web/camelCase defaults) plus `CorrelationId`/`CausationId`.
+- Contracts: event records live in `Velora.Commerce.Contracts.Events` / `Velora.Inventory.Contracts.Events`;
+  their `MessageType` constant is the stable wire name. Consumers inherit `TypedOutboxHandler<TEvent>`
+  (`Velora.BuildingBlocks.Application`) and never compare magic strings (ADR-006 rule 5).
 - Relay: `EfOutboxRelaySource<TContext>` claims rows with `FOR UPDATE SKIP LOCKED` + a lease.
 - Processor: `OutboxProcessor` dispatches, marks processed, retries with exponential backoff,
   dead-letters after `Outbox:MaxAttempts`.

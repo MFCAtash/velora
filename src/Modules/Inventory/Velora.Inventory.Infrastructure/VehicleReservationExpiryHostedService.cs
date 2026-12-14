@@ -1,10 +1,11 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
+using Velora.Inventory.Contracts.Events;
 using Velora.Inventory.Domain;
 
 namespace Velora.Inventory.Infrastructure;
@@ -17,7 +18,6 @@ namespace Velora.Inventory.Infrastructure;
 public sealed class VehicleReservationExpiryHostedService(IServiceScopeFactory scopeFactory, ILogger<VehicleReservationExpiryHostedService> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
-    private static readonly JsonSerializerOptions SerializerOptions = new(JsonSerializerDefaults.Web);
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -44,17 +44,23 @@ public sealed class VehicleReservationExpiryHostedService(IServiceScopeFactory s
                     }
 
                     expired++;
+                    var expiredEvent = new VehicleReservationExpired
+                    {
+                        OccurredAt = now,
+                        OrderId = reservation.OrderId,
+                        VehicleId = reservation.VehicleId,
+                        ReservationId = reservation.Id,
+                    };
+
                     db.OutboxMessages.Add(new OutboxMessage
                     {
+                        Id = expiredEvent.EventId,
                         Module = "inventory",
-                        Type = "inventory.vehicle_reservation.expired",
-                        Payload = JsonSerializer.Serialize(new
-                        {
-                            orderId = reservation.OrderId,
-                            reservation.VehicleId,
-                            reservationId = reservation.Id,
-                        }, SerializerOptions),
+                        Type = expiredEvent.EventName,
+                        Payload = OutboxJson.Serialize(expiredEvent),
                         OccurredAt = now,
+                        CorrelationId = expiredEvent.CorrelationId,
+                        CausationId = expiredEvent.CausationId,
                     });
                 }
 
