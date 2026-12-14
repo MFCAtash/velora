@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchVehicle, type VehicleCard as Vehicle, type VehicleDetail } from '../api/catalog';
+import { specNumber } from '../api/specs';
 import { clearCompare, removeCompare, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { useI18n } from '../i18n/useI18n';
+import { enumLabel } from '../i18n/enumLabels';
 import type { MessageKey } from '../i18n/messages';
 
 interface CellContext {
@@ -27,68 +29,16 @@ function card(detail: VehicleDetail): Vehicle {
   return detail.card;
 }
 
-function spec(detail: VehicleDetail, path: string): unknown {
-  let current: unknown = detail.specs;
-  for (const segment of path.split('.')) {
-    if (current == null || typeof current !== 'object') return undefined;
-    current = (current as Record<string, unknown>)[segment];
-  }
-  return current;
-}
-
-function specNumber(detail: VehicleDetail, path: string): number | null {
-  const raw = spec(detail, path);
-  const parsed = typeof raw === 'number' ? raw : typeof raw === 'string' && raw.trim() !== '' ? Number(raw) : NaN;
-  return Number.isFinite(parsed) ? parsed : null;
-}
-
-/** Raw backend enum value -> catalogue label. Unknown values fall through unchanged (never invented). */
-const enumKeys: Record<string, MessageKey> = {
-  InStock: 'compare.value.inStock',
-  OutOfStock: 'compare.value.outOfStock',
-  PreOrder: 'compare.value.preOrder',
-  ComingSoon: 'compare.value.comingSoon',
-  Verified: 'compare.value.verified',
-  Unverified: 'compare.value.unverified',
-  Sedan: 'compare.value.sedan',
-  SUV: 'compare.value.suv',
-  Coupe: 'compare.value.coupe',
-  Hatchback: 'compare.value.hatchback',
-  Convertible: 'compare.value.convertible',
-  Crossover: 'compare.value.crossover',
-  'Shooting Brake': 'compare.value.shootingBrake',
-  Petrol: 'compare.value.petrol',
-  Diesel: 'compare.value.diesel',
-  Hybrid: 'compare.value.hybrid',
-  Electric: 'compare.value.electric',
-  EREV: 'compare.value.erev',
-  'Petrol / Hybrid': 'compare.value.petrolHybrid',
-  'Plug-in Hybrid': 'compare.value.plugInHybrid',
-  Automatic: 'compare.value.automatic',
-  Manual: 'compare.value.manual',
-  AWD: 'compare.value.awd',
-  RWD: 'compare.value.rwd',
-  FWD: 'compare.value.fwd',
-  'FWD/AWD': 'compare.value.fwdAwd',
-  'RWD/AWD': 'compare.value.rwdAwd',
-};
-
-function localize(value: string | null | undefined, ctx: CellContext): string | null {
-  if (value == null || value.trim() === '') return null;
-  const key = enumKeys[value];
-  return key ? ctx.t(key) : value;
-}
-
 /**
  * Fair comparison: only key, verifiable rows. Numeric rows with a `better` direction
  * highlight the winning value in gold; a row where every vehicle is equal is never
  * "best". Missing data is always shown as `compare.missing`, never as a blank or a guess.
  */
 const rows: CompareRow[] = [
-  { key: 'body', label: 'compare.row.bodyType', text: (d, ctx) => localize(card(d).bodyType, ctx) },
-  { key: 'fuel', label: 'compare.row.fuelType', text: (d, ctx) => localize(card(d).fuelType, ctx) },
-  { key: 'transmission', label: 'compare.row.transmission', text: (d, ctx) => localize(card(d).transmission, ctx) },
-  { key: 'drivetrain', label: 'compare.row.drivetrain', text: (d, ctx) => localize(card(d).drivetrain, ctx) },
+  { key: 'body', label: 'compare.row.bodyType', text: (d, ctx) => enumLabel(card(d).bodyType, ctx.t) },
+  { key: 'fuel', label: 'compare.row.fuelType', text: (d, ctx) => enumLabel(card(d).fuelType, ctx.t) },
+  { key: 'transmission', label: 'compare.row.transmission', text: (d, ctx) => enumLabel(card(d).transmission, ctx.t) },
+  { key: 'drivetrain', label: 'compare.row.drivetrain', text: (d, ctx) => enumLabel(card(d).drivetrain, ctx.t) },
   {
     key: 'power',
     label: 'compare.row.power',
@@ -104,8 +54,8 @@ const rows: CompareRow[] = [
   { key: 'width', label: 'compare.row.width', unit: 'compare.dimensionUnit', metric: (d) => specNumber(d, 'dimensions.width_mm') },
   { key: 'height', label: 'compare.row.height', unit: 'compare.dimensionUnit', metric: (d) => specNumber(d, 'dimensions.height_mm') },
   { key: 'weight', label: 'compare.row.weight', better: 'lower', unit: 'compare.weightUnit', metric: (d) => specNumber(d, 'dimensions.weight_kg') },
-  { key: 'availability', label: 'compare.row.availability', text: (d, ctx) => localize(card(d).availability, ctx) },
-  { key: 'verification', label: 'compare.row.verification', text: (d, ctx) => localize(card(d).verificationStatus, ctx) },
+  { key: 'availability', label: 'compare.row.availability', text: (d, ctx) => enumLabel(card(d).availability, ctx.t) },
+  { key: 'verification', label: 'compare.row.verification', text: (d, ctx) => enumLabel(card(d).verificationStatus, ctx.t) },
   { key: 'concept', label: 'compare.row.concept', text: (d, ctx) => (card(d).isConcept ? ctx.t('compare.yes') : ctx.t('compare.no')) },
 ];
 
