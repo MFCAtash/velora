@@ -126,6 +126,17 @@
           "Catalog · Brands"
         ],
         "operationId": "CreateBrand",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -235,6 +246,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -308,6 +328,15 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1607,6 +1636,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -1677,6 +1715,15 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1759,6 +1806,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1811,6 +1867,17 @@
           "Commerce - Sales"
         ],
         "operationId": "CreatePurchaseRequest",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2371,6 +2438,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -2699,6 +2775,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2750,6 +2835,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2800,6 +2894,15 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -3000,6 +3103,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -3080,6 +3192,15 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],

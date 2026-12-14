@@ -222,6 +222,16 @@ export interface ApiClientOptions {
 }
 
 const CSRF_HEADER = 'X-CSRF-TOKEN';
+const IDEMPOTENCY_HEADER = 'Idempotency-Key';
+
+/** Client-generated idempotency key (ADR-022); no web storage, no secrets. */
+function newIdempotencyKey(): string {
+  const cryptoObj = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
+    return cryptoObj.randomUUID();
+  }
+  return `idem-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
 
 function joinUrl(base: string, path: string): string {
   if (!base) return path;
@@ -273,6 +283,8 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
     const headers = new Headers({ Accept: 'application/json', 'Content-Type': 'application/json' });
     headers.set(token.headerName ?? CSRF_HEADER, token.token);
+    // Sent on every unsafe verb; the server enforces it only where idempotency is required (ADR-022).
+    headers.set(IDEMPOTENCY_HEADER, newIdempotencyKey());
 
     return request<T>(path, {
       method,

@@ -585,3 +585,39 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261214214645_AddSharedIdempotencyKeys') THEN
+    CREATE TABLE infra.idempotency_keys (
+        key character varying(400) NOT NULL,
+        request_hash character varying(64) NOT NULL,
+        state character varying(16) NOT NULL,
+        response_status integer,
+        response_body text,
+        response_content_type character varying(256),
+        created_at timestamptz NOT NULL,
+        expires_at timestamptz NOT NULL,
+        completed_at timestamptz,
+        CONSTRAINT "PK_idempotency_keys" PRIMARY KEY (key)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261214214645_AddSharedIdempotencyKeys') THEN
+    CREATE INDEX ix_idempotency_keys_expires_at ON infra.idempotency_keys (expires_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261214214645_AddSharedIdempotencyKeys') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261214214645_AddSharedIdempotencyKeys', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

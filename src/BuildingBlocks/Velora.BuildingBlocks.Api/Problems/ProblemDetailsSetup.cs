@@ -35,6 +35,7 @@ public static class ProblemDetailsSetup
     public static OpenApiOptions AddVeloraProblemSchema(this OpenApiOptions options)
     {
         options.AddSchemaTransformer<ProblemSchemaTransformer>();
+        options.AddOperationTransformer<IdempotencyKeyOperationTransformer>();
         return options;
     }
 }

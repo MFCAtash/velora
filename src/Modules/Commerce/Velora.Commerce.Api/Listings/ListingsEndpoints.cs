@@ -139,6 +139,7 @@ public static class ListingsEndpoints
             })
             .AddEndpointFilter<ValidationFilter<SetListingPriceCommand>>()
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("SetListingPrice")
             .Produces<ListingDto>()
             .ProducesValidationProblem()
@@ -173,6 +174,7 @@ public static class ListingsEndpoints
             })
             .AddEndpointFilter<ValidationFilter<ApproveListingCommand>>()
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("ApproveListing")
             .Produces<ListingDto>()
             .ProducesValidationProblem()
@@ -191,6 +193,7 @@ public static class ListingsEndpoints
                 return result.ToHttpResult(TypedResults.Ok);
             })
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("PublishListing")
             .Produces<ListingDto>()
             .ProducesProblem(StatusCodes.Status403Forbidden)

@@ -18,6 +18,7 @@ public sealed class TestAuth : IAsyncDisposable
     private const string Password = "Sup3rSecret!Pass";
     private const string BaseAddress = "https://localhost";
     private const string CsrfHeader = "X-CSRF-TOKEN";
+    private const string IdempotencyHeader = "Idempotency-Key";
 
     private TestAuth(HttpClient client, Guid userId, string email)
     {
@@ -109,6 +110,7 @@ public sealed class TestAuth : IAsyncDisposable
             Content = JsonContent.Create(body),
         };
         request.Headers.Add(CsrfHeader, await RefreshCsrfAsync());
+        request.Headers.Add(IdempotencyHeader, Guid.NewGuid().ToString("N"));
         return await Client.SendAsync(request);
     }
 
@@ -119,6 +121,7 @@ public sealed class TestAuth : IAsyncDisposable
             Content = JsonContent.Create(body),
         };
         request.Headers.Add(CsrfHeader, await RefreshCsrfAsync());
+        request.Headers.Add(IdempotencyHeader, Guid.NewGuid().ToString("N"));
         return await Client.SendAsync(request);
     }
 

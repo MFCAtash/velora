@@ -15,9 +15,9 @@ public static class DependencyInjection
         services.AddSingleton<IAuditRecorder, NullAuditRecorder>();
         services.AddSingleton<IAuditContext, NullAuditContext>();
 
-        // 6.2.1 messaging + idempotency + outbox relay
+        // 6.2.1 messaging + outbox relay. The durable idempotency store is registered by the
+        // schema owner (Catalog) because it lives in the shared `infra` schema (ADR-022).
         services.AddSingleton<IInboxStore, InMemoryInboxStore>();
-        services.AddSingleton<IIdempotencyStore>(provider => new InMemoryIdempotencyStore(provider.GetRequiredService<IClock>()));
         services.AddSingleton<OutboxProcessorOptions>();
         services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
 

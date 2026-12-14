@@ -38,8 +38,6 @@ public static class DependencyInjection
         services.AddScoped<IVehicleReservationRepository, VehicleReservationRepository>();
         services.AddScoped<IInventoryUnitOfWork, InventoryUnitOfWork>();
         services.AddHostedService<VehicleReservationExpiryHostedService>();
-        // Durable production swap: Postgres-backed idempotency table; in-memory for local/tests.
-        services.AddSingleton<IIdempotencyStore>(p => new InMemoryIdempotencyStore(p.GetRequiredService<IClock>()));
 
         services.AddHealthChecks().AddDbContextCheck<InventoryDbContext>("inventory-db", tags: ["ready", "db"]);
         return services;

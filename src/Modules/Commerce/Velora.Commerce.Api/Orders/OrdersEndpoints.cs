@@ -81,6 +81,7 @@ public static class OrdersEndpoints
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("TransitionOrder")
             .Produces<OrderDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -101,6 +102,7 @@ public static class OrdersEndpoints
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("UpdateOrderDelivery")
             .Produces<OrderDeliveryDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)

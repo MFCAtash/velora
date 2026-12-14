@@ -45,26 +45,71 @@ public sealed class InMemoryInboxStore : IInboxStore
     }
 }
 
-/// <summary>Thread-safe in-memory <see cref="IIdempotencyStore"/>. Production uses a durable table.</summary>
+/// <summary>
+/// Thread-safe in-memory <see cref="IIdempotencyStore"/> for tests and single-node use.
+/// Production uses the durable <c>infra.idempotency_keys</c> table (ADR-022).
+/// </summary>
 public sealed class InMemoryIdempotencyStore(IClock clock) : IIdempotencyStore
 {
-    private readonly ConcurrentDictionary<string, (string Hash, DateTimeOffset Expires)> _keys = new();
+    private sealed record Entry(string Hash, DateTimeOffset Expires, bool Completed, int? Status, string? Body, string? ContentType);
 
-    public Task<bool> TryReserveAsync(string key, string requestHash, TimeSpan ttl, CancellationToken cancellationToken = default)
+    private readonly ConcurrentDictionary<string, Entry> _keys = new();
+
+    public Task<IdempotencyReservation> TryReserveAsync(string key, string requestHash, TimeSpan ttl, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
-        var now = clock.UtcNow;
-        Prune(now);
 
-        var added = _keys.TryAdd(key, (requestHash, now + ttl));
-        return Task.FromResult(added);
+        while (true)
+        {
+            var now = clock.UtcNow;
+            Prune(now);
+
+            if (_keys.TryGetValue(key, out var existing))
+            {
+                if (existing.Hash != requestHash)
+                {
+                    return Task.FromResult(new IdempotencyReservation(IdempotencyOutcome.Conflict));
+                }
+
+                return Task.FromResult(existing.Completed
+                    ? new IdempotencyReservation(IdempotencyOutcome.Replay, existing.Status, existing.Body, existing.ContentType)
+                    : new IdempotencyReservation(IdempotencyOutcome.InProgress));
+            }
+
+            // TryAdd loses cleanly to a concurrent reservation; the loop then re-evaluates it.
+            if (_keys.TryAdd(key, new Entry(requestHash, now + ttl, Completed: false, Status: null, Body: null, ContentType: null)))
+            {
+                return Task.FromResult(new IdempotencyReservation(IdempotencyOutcome.Started));
+            }
+        }
+    }
+
+    public Task CompleteAsync(string key, int statusCode, string? body, string? contentType, CancellationToken cancellationToken = default)
+    {
+        _keys.AddOrUpdate(
+            key,
+            _ => new Entry(string.Empty, clock.UtcNow, Completed: true, statusCode, body, contentType),
+            (_, existing) => existing with { Completed = true, Status = statusCode, Body = body, ContentType = contentType });
+        return Task.CompletedTask;
+    }
+
+    public Task ReleaseAsync(string key, CancellationToken cancellationToken = default)
+    {
+        // Only a still-in-flight reservation is released; the value-compare overload cannot remove a
+        // reservation another thread completed in the meantime.
+        if (_keys.TryGetValue(key, out var entry) && !entry.Completed)
+        {
+            _keys.TryRemove(new KeyValuePair<string, Entry>(key, entry));
+        }
+
+        return Task.CompletedTask;
     }
 
     private void Prune(DateTimeOffset now)
     {
         foreach (var entry in _keys.Where(kv => kv.Value.Expires <= now).ToArray())
         {
-            _keys.TryRemove(entry.Key, out _);
+            _keys.TryRemove(entry);
         }
     }
 }

@@ -36,6 +36,7 @@ public static class SalesEndpoints
                 return result.ToCreatedResult(dto => $"/api/v1/commerce/sales/me/quotations?purchaseRequestId={dto.Id}");
             })
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("CreatePurchaseRequest")
             .Produces<PurchaseRequestDto>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -224,6 +225,7 @@ public static class SalesEndpoints
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("CreateQuotation")
             .Produces<QuotationDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
@@ -351,6 +353,7 @@ public static class SalesEndpoints
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("AcceptQuotation")
             .Produces<QuotationDto>()
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -367,6 +370,7 @@ public static class SalesEndpoints
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("RejectQuotation")
             .Produces<QuotationDto>()
             .ProducesProblem(StatusCodes.Status404NotFound)
@@ -394,6 +398,7 @@ public static class SalesEndpoints
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization("Velora.Finance")
+            .RequireIdempotencyKey()
             .WithName("ConfirmFinance")
             .Produces<QuotationDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)

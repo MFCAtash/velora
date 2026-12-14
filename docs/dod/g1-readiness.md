@@ -124,3 +124,19 @@
 - **گیت‌ها:** build 0/0؛ unit **۲۱۴/۲۱۴** (+۲ تست problem/rate-limit)؛ architecture ۸/۸؛
   integration (شامل `RateLimitingTests` به‌روزشده و تقویت تست اعتبارسنجی `BrandsApiTests`)؛
   `lint:i18n`/`lint:forbidden`/`web:lint`/`web:build` و `openapi:check` سبز.
+
+## به‌روزرسانی — گام ۰.۶ (Idempotency دوام‌آور، ۲۰۲۶-۱۲-۱۵)
+
+- **✅ ADR-022:** جدول دوام‌آور `infra.idempotency_keys` (مالک migration: Catalog)؛
+  `IIdempotencyStore` غنی با outcomeهای `Started/Replay/InProgress/Conflict` + `CompleteAsync`/`ReleaseAsync`.
+- **Middleware به‌جای filter:** `IdempotencyMiddleware` + `RequireIdempotencyKeyAttribute` /
+  `.RequireIdempotencyKey()`؛ `app.UseVeloraIdempotency()` بعد از authorization/CSRF اجرا می‌شود، پس
+  درخواست ۴۰۱/۴۰۰ کلید رزرو نمی‌کند. `IdempotencyEndpointFilter` مرده حذف شد.
+- **پاسخ‌محور:** پاسخ handler بافر و ذخیره می‌شود؛ تکرارِ همان کلید+body پاسخ اصلی را با هدر
+  `Idempotency-Replayed: true` replay می‌کند؛ ۵xx/exception کلید را آزاد می‌کند.
+- **دامنه‌ی محافظت:** فقط mutationهای حساس (برندها، لیستینگ، فروش، سفارش‌ها)؛
+  `ReserveStock` idempotency دامنه‌ای (کلید در بدنه) را نگه می‌دارد.
+- **کلاینت وب/SDK:** `Idempotency-Key` تازه روی هر فعل ناامن (`crypto.randomUUID()`، بدون web-storage).
+- **گیت‌ها:** build 0/0؛ unit **۲۱۷/۲۱۷** (+۳ تست store)؛ architecture ۸/۸؛
+  integration (شامل `IdempotencyApiTests`: required/replay/conflict/optional)؛
+  `check-sql`/`check-migrations`/`lint:i18n`/`lint:forbidden`/`web:build` و `openapi:check` سبز.

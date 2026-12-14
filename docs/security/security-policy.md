@@ -9,7 +9,7 @@
 - کوکی‌ها `HttpOnly + Secure + SameSite`, Host-only (admin), **Antiforgery** برای cookie + mutation. **XSS: no unsafe innerHTML; no raw HEX از ورودی; no localStorage برای داده‌ی حساس.**
 
 ## Idempotency + Correlation + Retry
-- **`Idempotency-Key`** اجباری روی POST/PUT/PATCH (پیاده‌سازی `IdempotencyEndpointFilter`); ۴۰۹ با تکرار body متفاوت. **`X-Correlation-Id`** (پیاده‌سازی `CorrelationIdMiddleware`); `Retry-After`; **Saga idempotent + Inbox + Outbox**.
+- **`Idempotency-Key`** اجباری روی mutationهای حساس (پیاده‌سازی `IdempotencyMiddleware` + `.RequireIdempotencyKey()`، دوام در `infra.idempotency_keys`، ADR-022); ۴۰۹ با تکرار body متفاوت و تکرارِ همان body پاسخ ذخیره‌شده را replay می‌کند. **`X-Correlation-Id`** (پیاده‌سازی `CorrelationIdMiddleware`); `Retry-After`; **Saga idempotent + Inbox + Outbox**.
 - **ETag/If-None-Match + Cache-Control + Surrogate-Key** (پیاده‌سازی `ETag`); **Accept-Language** (پیاده‌سازی `LocalizationMiddleware`).
 
 ## Rate Limiting (پیاده‌سازی)

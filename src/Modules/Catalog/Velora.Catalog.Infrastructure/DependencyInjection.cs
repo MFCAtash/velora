@@ -6,6 +6,7 @@ using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.BuildingBlocks.Infrastructure.Audit;
+using Velora.BuildingBlocks.Infrastructure.Idempotency;
 using Velora.Catalog.Application.Brands;
 using Velora.Catalog.Application.Vehicles;
 
@@ -44,6 +45,9 @@ public static class DependencyInjection
         services.AddScoped<IOutbox>(provider => new OutboxStore(
             provider.GetRequiredService<CatalogDbContext>(),
             provider.GetRequiredService<IClock>()));
+
+        // Catalog owns the shared `infra` schema, so the durable idempotency table lives here (ADR-022).
+        services.AddScoped<IIdempotencyStore, EfIdempotencyStore<CatalogDbContext>>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<CatalogDbContext>("catalog-db", tags: ["ready", "db"]);

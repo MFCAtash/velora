@@ -35,9 +35,53 @@ public interface ICurrentUser
     bool IsAuthenticated { get; }
 }
 
+/// <summary>Result of attempting to reserve an idempotency key (ADR-022).</summary>
+public enum IdempotencyOutcome
+{
+    /// <summary>The key was free (or its previous reservation expired); the caller owns it and must execute.</summary>
+    Started,
+
+    /// <summary>The key already completed with an identical request; replay the stored response.</summary>
+    Replay,
+
+    /// <summary>An identical request holds the key and has not finished yet; the caller must not execute.</summary>
+    InProgress,
+
+    /// <summary>The key was used with a different request body; the caller must not reuse it.</summary>
+    Conflict,
+}
+
+/// <summary>
+/// The verdict for a reserved key. <see cref="Body"/>/<see cref="StatusCode"/>/<see cref="ContentType"/>
+/// carry the stored response for an <see cref="IdempotencyOutcome.Replay"/> so a retry is answered
+/// without re-running the command.
+/// </summary>
+public sealed record IdempotencyReservation(
+    IdempotencyOutcome Outcome,
+    int? StatusCode = null,
+    string? Body = null,
+    string? ContentType = null);
+
+/// <summary>
+/// Durable idempotency for mutating endpoints and commands (ADR-022). A key is reserved once, the
+/// operation runs at most once, and a same-key retry replays the stored response instead of
+/// repeating a side effect. Callers must complete a <see cref="IdempotencyOutcome.Started"/>
+/// reservation, or release it when the operation failed and may be retried.
+/// </summary>
 public interface IIdempotencyStore
 {
-    Task<bool> TryReserveAsync(string key, string requestHash, TimeSpan ttl, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Atomically reserves <paramref name="key"/>. An identical in-flight request yields
+    /// <see cref="IdempotencyOutcome.InProgress"/>, a completed one <see cref="IdempotencyOutcome.Replay"/>,
+    /// a different body <see cref="IdempotencyOutcome.Conflict"/>.
+    /// </summary>
+    Task<IdempotencyReservation> TryReserveAsync(string key, string requestHash, TimeSpan ttl, CancellationToken cancellationToken = default);
+
+    /// <summary>Marks a started reservation as completed and stores the response for replay.</summary>
+    Task CompleteAsync(string key, int statusCode, string? body, string? contentType, CancellationToken cancellationToken = default);
+
+    /// <summary>Drops a started reservation whose operation failed, so the caller may retry the key.</summary>
+    Task ReleaseAsync(string key, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

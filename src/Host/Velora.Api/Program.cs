@@ -141,6 +141,8 @@ app.UseAntiforgery();
 // ASP.NET Core minimal APIs only reject invalid antiforgery automatically for form posts;
 // this enforces the same protection for JSON and all unsafe verbs on marked endpoints.
 app.UseVeloraAntiforgeryValidation();
+// Idempotency runs after authorization/CSRF so a rejected request never reserves a key (ADR-022).
+app.UseVeloraIdempotency();
 
 // OpenAPI available in all environments (offline export possible without a DB).
 app.MapOpenApi();

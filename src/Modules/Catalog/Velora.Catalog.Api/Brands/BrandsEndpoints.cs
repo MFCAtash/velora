@@ -58,6 +58,7 @@ public static class BrandsEndpoints
             })
             .AddEndpointFilter<ValidationFilter<CreateBrandCommand>>()
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("CreateBrand")
             .Produces<Guid>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
@@ -77,6 +78,7 @@ public static class BrandsEndpoints
             })
             .AddEndpointFilter<ValidationFilter<UpdateBrandCommand>>()
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("UpdateBrand")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesValidationProblem()
@@ -95,6 +97,7 @@ public static class BrandsEndpoints
                 return result.ToHttpResult();
             })
             .RequireAuthorization()
+            .RequireIdempotencyKey()
             .WithName("PublishBrand")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status403Forbidden)
