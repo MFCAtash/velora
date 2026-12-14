@@ -240,6 +240,7 @@ const FavoritesPage = lazy(() => import('./components/FavoritesPage').then((m) =
 const GaragePage = lazy(() => import('./components/GaragePage').then((m) => ({ default: m.GaragePage })));
 const AlertsPage = lazy(() => import('./components/AlertsPage').then((m) => ({ default: m.AlertsPage })));
 const AdminConsolePage = lazy(() => import('./components/AdminConsolePage').then((m) => ({ default: m.AdminConsolePage })));
+const CrmPipelinePage = lazy(() => import('./components/CrmPipelinePage').then((m) => ({ default: m.CrmPipelinePage })));
 const OrderTrackingPage = lazy(() => import('./components/OrderTrackingPage').then((m) => ({ default: m.OrderTrackingPage })));
 const SalesPage = lazy(() => import('./components/SalesPage').then((m) => ({ default: m.SalesPage })));
 const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ default: m.NotFound })));
@@ -274,6 +275,7 @@ export default function App() {
                   <Route path="/alerts" element={<AlertsPage />} />
                   <Route path="/orders" element={<OrderTrackingPage />} />
                   <Route path="/admin" element={<AdminConsolePage />} />
+                  <Route path="/crm" element={<CrmPipelinePage />} />
                   <Route path="/sales" element={<SalesPage />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>

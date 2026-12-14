@@ -4659,6 +4659,239 @@ img {
   font-size: 13px;
 }
 
+/* ---------- CRM pipeline ---------- */
+.crm-page {
+  padding-top: 40px;
+  padding-bottom: 56px;
+}
+
+.crm-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.crm-error {
+  margin: 0 0 6px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 138, 128, 0.32);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 138, 128, 0.08);
+  color: #ff8a80;
+  font-size: 12.5px;
+}
+
+.crm-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(240px, 1fr);
+  align-items: start;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.crm-column {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 180px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+.crm-column.is-droppable {
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--gold) 45%, var(--line));
+}
+
+.crm-column-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.crm-column-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.crm-column-head b {
+  min-width: 22px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 12px;
+  text-align: center;
+}
+
+.crm-column-empty {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.crm-cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.crm-card {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  cursor: grab;
+}
+
+.crm-card.is-dragging {
+  opacity: 0.5;
+}
+
+.crm-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.crm-card-top strong {
+  font-size: 13px;
+}
+
+.crm-card-vehicle {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.crm-card-contact {
+  color: var(--muted);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.crm-card-meta {
+  display: grid;
+  gap: 2px;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.crm-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+}
+
+.crm-card-actions .link-button {
+  font-size: 11.5px;
+}
+
+.crm-card-actions .link-button:disabled {
+  opacity: 0.5;
+  cursor: progress;
+}
+
+.crm-tag {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.crm-tag.is-accepted {
+  color: var(--cta-ink);
+  border-color: transparent;
+  background: var(--cta-bg);
+}
+
+.crm-tag.is-closed {
+  color: var(--ink-soft);
+}
+
+.crm-tag.is-lost {
+  color: #ff8a80;
+  border-color: rgba(255, 138, 128, 0.3);
+  background: rgba(255, 138, 128, 0.08);
+}
+
+.crm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, #000 55%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+.crm-modal-card {
+  width: min(520px, 100%);
+  display: grid;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.crm-modal-card h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.crm-modal-for {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.crm-quote-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.crm-quote-grid label,
+.crm-quote-notes {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.crm-quote-grid input,
+.crm-quote-notes textarea {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--paper) 60%, transparent);
+  color: var(--ink);
+  font: inherit;
+}
+
+.crm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
 @media (max-width: 980px) {
   .listing-ad {
     grid-template-columns: 1fr;

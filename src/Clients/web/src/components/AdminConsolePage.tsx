@@ -35,12 +35,12 @@ const STATUS_LABELS: Record<string, MessageKey> = {
   Reference: 'admin.status.reference',
 };
 
-const SIDE_ITEMS: { key: MessageKey }[] = [
-  { key: 'admin.side.dashboard' },
-  { key: 'admin.side.listings' },
+const SIDE_ITEMS: { key: MessageKey; href?: string }[] = [
+  { key: 'admin.side.dashboard', href: '#admin-overview' },
+  { key: 'admin.side.listings', href: '#admin-listings' },
+  { key: 'admin.side.leads', href: '/crm' },
   { key: 'admin.side.media' },
   { key: 'admin.side.brands' },
-  { key: 'admin.side.leads' },
   { key: 'admin.side.prices' },
   { key: 'admin.side.settings' },
 ];
@@ -216,17 +216,19 @@ export function AdminConsolePage() {
         <div className="admin-brand">{t('admin.brand')}</div>
         <nav className="admin-nav" aria-label={t('admin.title')}>
           {SIDE_ITEMS.map((item, index) => {
-            const implemented = index < 2;
-            const target = index === 0 ? '#admin-overview' : '#admin-listings';
-            return implemented ? (
-              <a key={item.key} className={index === 0 ? 'is-active' : undefined} href={target}>
-                {t(item.key)}
-              </a>
+            if (!item.href) {
+              return (
+                <span key={item.key} className="is-soon" aria-disabled="true">
+                  {t(item.key)}
+                  <em>{t('admin.soon')}</em>
+                </span>
+              );
+            }
+            const className = index === 0 ? 'is-active' : undefined;
+            return item.href.startsWith('/') ? (
+              <Link key={item.key} className={className} to={item.href}>{t(item.key)}</Link>
             ) : (
-              <span key={item.key} className="is-soon" aria-disabled="true">
-                {t(item.key)}
-                <em>{t('admin.soon')}</em>
-              </span>
+              <a key={item.key} className={className} href={item.href}>{t(item.key)}</a>
             );
           })}
         </nav>
