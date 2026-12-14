@@ -80,9 +80,28 @@ public sealed class BrandsApiTests : IAsyncDisposable
             new { name = "", slug = "invalid slug!", logoUrl = (string?)null });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+
+        // The shared validation problem carries field-level `errors` plus request context (ADR-021).
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemShape>();
+        Assert.NotNull(problem);
+        Assert.Equal(400, problem!.Status);
+        // Standard RFC 9457 validation title (not the bare reason phrase); errors carry the fields.
+        Assert.Equal("One or more validation errors occurred.", problem.Title);
+        Assert.NotNull(problem.Errors);
+        Assert.NotEmpty(problem.Errors!);
+        Assert.Equal("/api/v1/catalog/brands", problem.Instance);
+        Assert.False(string.IsNullOrWhiteSpace(problem.TraceId));
     }
 
     private sealed record PagedBrands(IReadOnlyList<BrandDto> Items, long TotalCount);
+
+    private sealed record ValidationProblemShape(
+        string? Title,
+        int? Status,
+        string? Instance,
+        string? TraceId,
+        Dictionary<string, string[]>? Errors);
 
     public ValueTask DisposeAsync() => _factory.DisposeAsync();
 }

@@ -113,3 +113,14 @@
 - **گیت‌ها:** build 0/0؛ unit **۲۱۲/۲۱۲** (+۱۱ تست problem)؛ architecture ۸/۸؛ integration (شامل
   `ProblemDetailsApiTests` و به‌روزرسانی `AuthWebTests`)؛ `lint:i18n`/`lint:forbidden`/`web:lint`/`web:build`
   و `openapi:check` سبز.
+
+## به‌روزرسانی — گام ۰.۵ (اعتبارسنجی + Rate Limit یکدست، ۲۰۲۶-۱۲-۱۵)
+
+- **✅ ADR-021:** `ValidationFilter<T>` تکراری (Catalog/Commerce) به `Velora.BuildingBlocks.Api`
+  منتقل شد؛ problem اعتبارسنجی استاندارد RFC با `errors` + `instance` + `traceId`.
+- **Rate limit:** `RateLimiterOptions.RejectWithVeloraProblem()` بدنه‌ی problem یکدست با
+  `code=rate_limit.exceeded` + هدر `Retry-After` تولید می‌کند (جایگزین 429 تهی framework).
+- **کلاینت وب:** `errors` به نوع `ProblemDetails` اضافه شد.
+- **گیت‌ها:** build 0/0؛ unit **۲۱۴/۲۱۴** (+۲ تست problem/rate-limit)؛ architecture ۸/۸؛
+  integration (شامل `RateLimitingTests` به‌روزشده و تقویت تست اعتبارسنجی `BrandsApiTests`)؛
+  `lint:i18n`/`lint:forbidden`/`web:lint`/`web:build` و `openapi:check` سبز.

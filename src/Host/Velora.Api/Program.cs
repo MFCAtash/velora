@@ -51,7 +51,8 @@ builder.Services.AddAntiforgery();
 // when `RateLimiting:DisabledForTests` is true the middleware is not added at all.)
 builder.Services.AddRateLimiter(o =>
 {
-    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    // Rejections return the shared RFC 9457 problem + Retry-After, not an empty 429 body (ADR-021).
+    o.RejectWithVeloraProblem();
     o.AddFixedWindowLimiter("api", w => { w.PermitLimit = 200; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
     // P4: per-route rate limits for sensitive flows.
     o.AddFixedWindowLimiter("login", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });

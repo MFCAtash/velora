@@ -25,6 +25,7 @@
 | ۰۱۸ | برش MVP-0 / MVP-1 | پذیرفته‌شده | [ADR-018](ADR-018-mvp-split.md) |
 | ۰۱۹ | Audit Log یکپارچه در Schema infra | پذیرفته‌شده | [ADR-019](ADR-019-audit-log.md) |
 | ۰۲۰ | Problem Details یکدست (RFC 9457) در BuildingBlocks | پذیرفته‌شده | [ADR-020](ADR-020-unified-problem-details.md) |
+| ۰۲۱ | اعتبارسنجی و Rate Limit یکدست (RFC 9457) | پذیرفته‌شده | [ADR-021](ADR-021-validation-and-rate-limit.md) |
 
 ## قواعد
 

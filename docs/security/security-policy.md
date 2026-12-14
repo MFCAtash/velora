@@ -22,6 +22,8 @@
 - `type`,`title`,`status`,`detail`,`instance`,`traceId`,`code`; **no-leak** در production; `Accept-Language`; no PII.
 - **پیاده‌سازی یکدست (ADR-020):** `Velora.BuildingBlocks.Api` — `title` عبارت خوانای status،
   `code` کد ماشینی، `traceId`/`instance` افزوده‌شده به همه‌ی problem‌ها؛ `detail` برای ۵xx در production عمومی.
+- **اعتبارسنجی/throttle (ADR-021):** problem اعتبارسنجی استاندارد RFC با `errors`؛ ردِ rate limit
+  با `code=rate_limit.exceeded` + `Retry-After`؛ `ValidationFilter<T>` مشترک در BuildingBlocks.
 
 ## گزارش آسیب‌پذیری
 کانال امن + مهلت + عدم disclosure؛ `SECURITY` در مخزن. → `docs/security/threat-model.md`.

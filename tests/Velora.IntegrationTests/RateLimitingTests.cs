@@ -4,22 +4,26 @@ using Velora.IntegrationTests.Infrastructure;
 
 namespace Velora.IntegrationTests;
 
-/// <summary>Production rate-limit policy remains active; tests only run it in an isolated test server.</summary>
+/// <summary>
+/// Production rate-limit policy remains active; tests only run it in an isolated test server.
+/// A rejection must be the same RFC 9457 problem every other failure uses (ADR-021), with a
+/// <c>Retry-After</c> hint — never the framework's empty 429 body.
+/// </summary>
 [DatabaseReset]
 public sealed class RateLimitingTests
 {
     [DatabaseFact]
-    public async Task Login_rate_limit_returns_too_many_requests_after_permit_limit()
+    public async Task Login_rate_limit_returns_the_unified_problem_after_permit_limit()
     {
         // Separate server with production-equivalent rate-limit policy; other tests use test-only quotas.
         using var factory = VeloraApiFactory.CreateWithProductionRateLimits(typeof(RateLimitingTests));
         using var client = factory.CreateSecureClient();
         var email = $"rate-{Guid.NewGuid():N}@example.com";
 
-        var responses = new List<HttpResponseMessage>();
+        HttpResponseMessage? throttled = null;
         try
         {
-            for (var attempt = 0; attempt < 15; attempt += 1)
+            for (var attempt = 0; attempt < 15 && throttled is null; attempt += 1)
             {
                 var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/login")
                 {
@@ -31,16 +35,42 @@ public sealed class RateLimitingTests
                         device = "rate-limit-test",
                     }),
                 };
-                responses.Add(await client.SendAsync(request));
+
+                var response = await client.SendAsync(request);
+                if (response.StatusCode == HttpStatusCode.TooManyRequests)
+                {
+                    throttled = response;
+                }
+                else
+                {
+                    response.Dispose();
+                }
             }
 
-            Assert.True(
-                responses.Any(response => response.StatusCode == HttpStatusCode.TooManyRequests),
-                string.Join(", ", responses.Select(response => (int)response.StatusCode + ":" + response.StatusCode)));
+            Assert.NotNull(throttled);
+            Assert.Equal("application/problem+json", throttled!.Content.Headers.ContentType?.MediaType);
+
+            var problem = await throttled.Content.ReadFromJsonAsync<ProblemShape>();
+            Assert.NotNull(problem);
+            Assert.Equal(429, problem!.Status);
+            Assert.Equal("Too Many Requests", problem.Title);
+            Assert.Equal("rate_limit.exceeded", problem.Code);
+            Assert.False(string.IsNullOrWhiteSpace(problem.TraceId));
+            Assert.True(throttled.Headers.TryGetValues("Retry-After", out var retryAfter));
+            Assert.False(string.IsNullOrWhiteSpace(retryAfter!.FirstOrDefault()));
         }
         finally
         {
-            foreach (var response in responses) response.Dispose();
+            throttled?.Dispose();
         }
     }
+
+    private sealed record ProblemShape(
+        string? Type,
+        string? Title,
+        int? Status,
+        string? Detail,
+        string? Instance,
+        string? Code,
+        string? TraceId);
 }

@@ -20,3 +20,6 @@ OpenAPI (dev `/openapi/v1.json`); `IEndpointFilter`; `Cursor`; `ETag`; `Idempote
 - **RFC 9457 یکدست (ADR-020):** `Velora.BuildingBlocks.Api` تنها تولیدکننده‌ی problem است؛ شکل
   `type/title/status/detail/instance/code/traceId` (title = عبارت خوانا، code = کد ماشینی). baseline
   ‏`docs/api/openapi.json` با `pnpm openapi:export` بازتولید می‌شود و با `openapi:check` بررسی drift می‌شود.
+- **اعتبارسنجی و throttle یکدست (ADR-021):** `ValidationFilter<T>` مشترک در `BuildingBlocks.Api`؛
+  problem اعتبارسنجی استاندارد RFC با `errors` + `instance` + `traceId`؛ ردِ rate limit به‌صورت
+  problem با `code=rate_limit.exceeded` و هدر `Retry-After` (نه بدنه‌ی تهی framework).

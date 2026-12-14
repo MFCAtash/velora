@@ -19,10 +19,12 @@ export interface ProblemDetails {
   status?: number;
   detail?: string;
   instance?: string;
-  /** Stable machine-readable error code, e.g. `brands.notfound` (ADR-020). */
+  /** Stable machine-readable error code, e.g. `brand.not_found` (ADR-020). */
   code?: string;
   /** Request correlation id (OpenTelemetry trace id). */
   traceId?: string;
+  /** Field-level validation errors on a 400 (`errors` per RFC 9457 validation problem). */
+  errors?: Record<string, string[]>;
   [key: string]: unknown;
 }
 

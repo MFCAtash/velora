@@ -1,9 +1,11 @@
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Domain;
 
 namespace Velora.UnitTests.Api;
 
-/// <summary>Contract tests for the unified RFC 9457 problem factory (ADR-020).</summary>
+/// <summary>Contract tests for the unified RFC 9457 problem factory (ADR-020/ADR-021).</summary>
 public sealed class VeloraProblemsTests
 {
     [Theory]
@@ -65,5 +67,32 @@ public sealed class VeloraProblemsTests
 
         Assert.Null(problem.Type);
         Assert.False(problem.Extensions.ContainsKey(ProblemDetailsKeys.Code));
+    }
+
+    [Fact]
+    public void Build_renders_a_throttled_request_as_a_problem_with_the_rate_limit_code()
+    {
+        var problem = VeloraProblems.Build(
+            429,
+            RateLimitProblemExtensions.ExceededCode,
+            "Too many requests. Retry after the indicated delay.",
+            exposeInternalDetail: false);
+
+        Assert.Equal(429, problem.Status);
+        Assert.Equal("Too Many Requests", problem.Title);
+        Assert.Equal("https://velora.example/problems/rate_limit.exceeded", problem.Type);
+        Assert.Equal("rate_limit.exceeded", problem.Extensions[ProblemDetailsKeys.Code]);
+    }
+
+    [Fact]
+    public void RejectWithVeloraProblem_wires_a_429_problem_and_retry_after()
+    {
+        var options = new RateLimiterOptions();
+
+        var returned = options.RejectWithVeloraProblem();
+
+        Assert.Same(options, returned);
+        Assert.Equal(429, options.RejectionStatusCode);
+        Assert.NotNull(options.OnRejected);
     }
 }
