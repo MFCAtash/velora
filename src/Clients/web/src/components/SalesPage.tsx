@@ -4,7 +4,6 @@ import { fetchVehicles, type VehicleCard } from '../api/catalog';
 import { api } from '../api/sdk';
 import { useAuth } from '../auth/useAuth';
 import { useI18n } from '../i18n/useI18n';
-import { Header } from './Header';
 
 export interface QuotationSnapshotDto {
   vehicleId: string;
@@ -412,22 +411,20 @@ export function SalesPage() {
   if (!user) {
     return (
       <>
-        <Header />
-        <section className="catalog shell sales-page">
+        <main className="catalog shell sales-page">
           <div className="state-box">
             <h2>{t('sales.title')}</h2>
             <p>{t('sales.loginRequired')}</p>
             <Link className="button button-primary" to="/login?returnTo=%2Fsales">{t('auth.login.submit')}</Link>
           </div>
-        </section>
+        </main>
       </>
     );
   }
 
   return (
     <>
-      <Header />
-      <section className="catalog shell sales-page" aria-labelledby="sales-title">
+      <main className="catalog shell sales-page" aria-labelledby="sales-title">
         <div className="section-heading">
           <div>
             <h2 id="sales-title">{t('sales.title')}</h2>
@@ -658,7 +655,7 @@ export function SalesPage() {
             </div>
           </section>
         ) : null}
-      </section>
+      </main>
     </>
   );
 }

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { fetchListing, type ListingCard } from '../api/listings';
-import { Header } from './Header';
 
 type State =
   | { kind: 'loading' }
@@ -32,7 +31,6 @@ export function ListingDetailPage() {
 
   return (
     <>
-      <Header />
       <main className="shell vehicle-detail">
         <p><Link to="/">← Back</Link></p>
 

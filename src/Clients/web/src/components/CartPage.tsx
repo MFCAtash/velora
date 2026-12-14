@@ -3,7 +3,6 @@ import { useCart } from '../cart/useCart';
 import { useCartVehicles } from '../cart/useCartVehicles';
 import { useI18n } from '../i18n/useI18n';
 import { useReferencePrices } from '../reference/useReferencePrice';
-import { Header } from './Header';
 
 export function CartPage() {
   const { t, formatNumber } = useI18n();
@@ -27,7 +26,6 @@ export function CartPage() {
 
   return (
     <>
-      <Header />
       <main className="shell cart-page">
         <section className="page-head">
           <p className="hero-kicker">{t('header.nav.cart')}</p>

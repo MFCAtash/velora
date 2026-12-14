@@ -101,32 +101,32 @@ export function ComparePage() {
   const failed = !loading && result.failed;
   const details = result.details;
 
-  const vehicleLabel = (detail: VehicleDetail): string =>
-    [card(detail).brandName, card(detail).modelName, card(detail).trimName].filter(Boolean).join(' ');
+  const vehicleLabel = (detail: VehicleDetail): string => {
+    const parts = [card(detail).brandName, card(detail).modelName, card(detail).trimName].filter(Boolean);
+    return parts.filter((part, index) => parts.indexOf(part) === index).join(' ');
+  };
 
-  if (compareIds.length === 0) {
-    return (
-      <section className="catalog shell compare-page" aria-labelledby="compare-title">
-        <Header />
-        <div className="state-box">
-          <p>{t('compare.empty')}</p>
-          <Link className="button" to="/#catalog">{t('hero.cta.catalog')}</Link>
-        </div>
-      </section>
-    );
-  }
+  const empty = compareIds.length === 0;
 
   return (
-    <section className="catalog shell compare-page" aria-labelledby="compare-title">
+    <main className="catalog shell compare-page" aria-labelledby="compare-title">
       <div className="section-heading">
         <div>
           <h2 id="compare-title">{t('compare.title')}</h2>
           <p>{t('compare.subtitle')}</p>
         </div>
-        <button type="button" className="button button-ghost" onClick={clearCompare}>{t('compare.clear')}</button>
+        {empty ? (
+          <Link className="button button-primary" to="/#catalog">{t('hero.cta.catalog')}</Link>
+        ) : (
+          <button type="button" className="button button-ghost" onClick={clearCompare}>{t('compare.clear')}</button>
+        )}
       </div>
 
-      {loading ? (
+      {empty ? (
+        <div className="state-box">
+          <p>{t('compare.empty')}</p>
+        </div>
+      ) : loading ? (
         <div className="state-box" role="status">{t('compare.loading')}</div>
       ) : (
         <>
@@ -174,19 +174,6 @@ export function ComparePage() {
           ) : null}
         </>
       )}
-    </section>
-  );
-}
-
-function Header() {
-  const { t } = useI18n();
-  return (
-    <div className="section-heading">
-      <div>
-        <h2 id="compare-title">{t('compare.title')}</h2>
-        <p>{t('compare.subtitle')}</p>
-      </div>
-      <Link className="button button-primary" to="/#catalog">{t('hero.cta.catalog')}</Link>
-    </div>
+    </main>
   );
 }

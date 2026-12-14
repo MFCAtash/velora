@@ -2967,8 +2967,34 @@ img {
   font-size: 12px;
 }
 
-.compare-tray-id {
-  color: var(--ink-soft);
+.compare-tray-thumb {
+  display: inline-block;
+  width: 44px;
+  height: 30px;
+  flex: none;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2, var(--surface));
+  object-fit: cover;
+}
+
+.compare-tray-name {
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.compare-tray-name:hover {
+  color: var(--gold);
+}
+
+.compare-tray-name.is-loading {
+  color: var(--muted);
+  font-weight: 500;
 }
 
 .compare-tray-actions {

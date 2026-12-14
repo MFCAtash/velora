@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { fetchVehicles, type VehicleCard } from '../api/catalog';
 import { api } from '../api/sdk';
 import { useI18n } from '../i18n/useI18n';
-import { Header } from './Header';
 
 export interface GarageVehicle {
   vehicleId: string;
@@ -150,22 +149,20 @@ export function GaragePage() {
   if (loginRequired) {
     return (
       <>
-        <Header />
-        <section className="catalog shell garage-page" aria-labelledby="garage-title">
+        <main className="catalog shell garage-page" aria-labelledby="garage-title">
           <div className="state-box">
             <h2 id="garage-title">{t('garage.title')}</h2>
             <p>{t('garage.loginRequired')}</p>
             <Link className="button button-primary" to="/login?returnTo=%2Fgarage">{t('auth.login.submit')}</Link>
           </div>
-        </section>
+        </main>
       </>
     );
   }
 
   return (
     <>
-      <Header />
-      <section className="catalog shell garage-page" aria-labelledby="garage-title">
+      <main className="catalog shell garage-page" aria-labelledby="garage-title">
       <div className="section-heading">
         <div>
           <h2 id="garage-title">{t('garage.title')}</h2>
@@ -240,7 +237,7 @@ export function GaragePage() {
           </section>
         </>
       )}
-      </section>
+      </main>
     </>
   );
 }

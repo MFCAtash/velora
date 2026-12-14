@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchBrands, fetchVehicleFacets, type Brand, type VehicleFacets } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
-import { Header } from './Header';
 
 export function CatalogPage() {
   const { t, formatNumber } = useI18n();
@@ -51,7 +50,6 @@ export function CatalogPage() {
 
   return (
     <>
-      <Header />
       <main className="shell catalog-page">
         <section className="page-head">
           <p className="hero-kicker">{t('catalogPage.kicker')}</p>

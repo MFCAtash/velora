@@ -1,11 +1,10 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Route, Routes, useSearchParams } from 'react-router-dom';
 import { fetchBrands, fetchVehicleFacets, fetchVehicles, type Brand, type VehicleCard as Vehicle } from './api/catalog';
-import { CompareTray } from './components/CompareTray';
 import { FilterBar, type SortOrder, type ViewMode } from './components/FilterBar';
-import { Header } from './components/Header';
 import { Marketplace } from './components/Marketplace';
 import { QuickView } from './components/QuickView';
+import { SiteLayout } from './components/SiteLayout';
 import { VehicleCard } from './components/VehicleCard';
 import { AuthProvider } from './auth/AuthProvider';
 import { CartProvider } from './cart/CartProvider';
@@ -134,8 +133,6 @@ function Home() {
 
   return (
     <>
-      <Header />
-
       <main>
         <section className="hero" aria-labelledby="hero-title">
           <div className="shell hero-inner">
@@ -231,13 +228,6 @@ function Home() {
         <Marketplace />
       </main>
 
-      <footer className="site-footer">
-        <div className="shell footer-inner">
-          <p>{t('footer.note')}</p>
-          <p>{t('footer.stack')}</p>
-        </div>
-      </footer>
-      <CompareTray />
       {quickView ? <QuickView vehicle={quickView} onClose={closeQuickView} /> : null}
     </>
   );
@@ -269,24 +259,26 @@ export default function App() {
           <ReferencePriceProvider>
             <Suspense fallback={<div className="state-box" role="status"><p>Loading…</p></div>}>
               <Routes>
-                <Route path="/" element={<Home />} />
-                <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
-                <Route path="/listings/:reference" element={<ListingDetailPage />} />
-                <Route path="/catalog" element={<CatalogPage />} />
-                <Route path="/about" element={<AboutPage />} />
-                <Route path="/cart" element={<CartPage />} />
-                <Route path="/compare" element={<ComparePage />} />
-                <Route path="/favorites" element={<FavoritesPage />} />
-                <Route path="/garage" element={<GaragePage />} />
-                <Route path="/alerts" element={<AlertsPage />} />
-                <Route path="/sales" element={<SalesPage />} />
+                <Route element={<SiteLayout />}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
+                  <Route path="/listings/:reference" element={<ListingDetailPage />} />
+                  <Route path="/catalog" element={<CatalogPage />} />
+                  <Route path="/about" element={<AboutPage />} />
+                  <Route path="/cart" element={<CartPage />} />
+                  <Route path="/compare" element={<ComparePage />} />
+                  <Route path="/favorites" element={<FavoritesPage />} />
+                  <Route path="/garage" element={<GaragePage />} />
+                  <Route path="/alerts" element={<AlertsPage />} />
+                  <Route path="/sales" element={<SalesPage />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
                 <Route path="/verify-email" element={<VerifyEmailPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
                 <Route path="/mfa" element={<MfaPage />} />
-                <Route path="*" element={<NotFound />} />
               </Routes>
             </Suspense>
             <CartDrawer />

@@ -6,7 +6,6 @@ import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscove
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { useReferencePrice } from '../reference/useReferencePrice';
-import { Header } from './Header';
 
 type State =
   | { kind: 'loading' }
@@ -106,7 +105,6 @@ export function VehicleDetailPage() {
 
   return (
     <>
-      <Header />
       <main className="shell vehicle-detail">
         {state.kind === 'loading' ? (
           <div className="state-box" role="status">{t('detail.loading')}</div>

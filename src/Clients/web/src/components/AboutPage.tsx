@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
 import { BrandMark } from './BrandMark';
-import { Header } from './Header';
 
 const pillars = [
   { title: 'aboutPage.pillar1.title', body: 'aboutPage.pillar1.body' },
@@ -14,7 +13,6 @@ export function AboutPage() {
 
   return (
     <>
-      <Header />
       <main className="shell about-page">
         <section className="page-head about-head">
           <span className="about-glyph" aria-hidden="true">
