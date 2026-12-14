@@ -6,6 +6,7 @@ import { MAX_COMPARE, markViewed, toggleCompare, toggleFavorite, trackEngagement
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { useReferencePrice } from '../reference/useReferencePrice';
+import { ColorStudio } from './ColorStudio';
 import { DiscoveryRails } from './DiscoveryRails';
 
 type State =
@@ -224,6 +225,8 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       <TagLists specs={specs} />
 
       <ProvenanceSection specs={specs} />
+
+      {media[0] ? <ColorStudio image={media[0].src} alt={media[0].alt || card.seo.title} /> : null}
 
       <DiscoveryRails currentVehicleId={card.id} bodyType={card.bodyType} priceAmount={amount} />
     </article>
