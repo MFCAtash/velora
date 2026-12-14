@@ -96,5 +96,6 @@
 - **خواندن:** `GET /api/v1/audit/events` با سیاست `Velora.AuditLogRead`
   (Finance/Support/Admin + MFA)؛ anonymous/customer رد می‌شوند.
 - **گیت‌های اجراشده:** build 0/0؛ unit **۲۰۱/۲۰۱**؛ architecture **۸/۸**؛
-  integration **۵۳/۵۳** (شامل ۲ تست جدید audit)؛ `check-sql` و `lint:i18n`/`lint:forbidden` سبز.
+  integration **۵۴/۵۴** (شامل ۳ تست جدید audit در `AuditLogApiTests`)؛ `check-sql`،
+  `lint:i18n`، `lint:forbidden` و `link-check` سبز.
 - **runbook:** [`docs/operations/runbooks/audit-log.md`](../operations/runbooks/audit-log.md).
