@@ -668,6 +668,14 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("provenance");
 
+                    b.Property<string>("PublicationStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Draft")
+                        .HasColumnName("publication_status");
+
                     b.Property<string>("SpecsJson")
                         .IsRequired()
                         .HasColumnType("jsonb")

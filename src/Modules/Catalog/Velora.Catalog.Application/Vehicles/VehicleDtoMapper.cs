@@ -44,7 +44,8 @@ public static class VehicleDtoMapper
             image,
             new SeoDto(title, description, v.Slug),
             v.VerificationStatus,
-            v.IsConcept);
+            v.IsConcept,
+            v.PublicationStatus.ToString());
     }
 
     public static VehicleDetailDto ToDetail(Vehicle v)

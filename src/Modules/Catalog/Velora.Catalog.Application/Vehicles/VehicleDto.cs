@@ -23,7 +23,8 @@ public sealed record VehicleCardDto(
     VehicleImageDto? Image,
     SeoDto Seo,
     string VerificationStatus,
-    bool IsConcept);
+    bool IsConcept,
+    string PublicationStatus);
 
 /// <summary>Honest reference-only price placeholder. Catalog owns no price (ADR-006).</summary>
 public sealed record ReferencePriceDto(

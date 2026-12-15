@@ -38,6 +38,12 @@ public sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(x => x.SpecsJson).HasColumnName("specs").HasColumnType("jsonb").IsRequired();
         builder.Property(x => x.ProvenanceJson).HasColumnName("provenance").HasColumnType("jsonb").IsRequired();
         builder.Property(x => x.VerificationStatus).HasColumnName("verification_status").HasMaxLength(64).IsRequired();
+        builder.Property(x => x.PublicationStatus)
+            .HasColumnName("publication_status")
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .HasDefaultValue(PublicationStatus.Draft)
+            .IsRequired();
         builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
         builder.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz").IsRequired();
 

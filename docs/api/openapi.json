@@ -621,6 +621,299 @@
         }
       }
     },
+    "/api/v1/catalog/vehicles/{id}/publication-checklist": {
+      "get": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Computed publication checklist with blockers and warnings (B-05).",
+        "operationId": "GetVehiclePublicationChecklist",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehiclePublicationChecklistDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/vehicles/{id}/submit-review": {
+      "post": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Moves a vehicle Draft/Rejected into review (B-05).",
+        "operationId": "SubmitVehicleForReview",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/vehicles/{id}/publish": {
+      "post": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Publishes a vehicle from review when checklist blockers pass (B-05).",
+        "operationId": "PublishVehicle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/vehicles/{id}/reject": {
+      "post": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Rejects a vehicle from review back to the editor (B-05).",
+        "operationId": "RejectVehicle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/vehicles/{id}/archive": {
+      "post": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Archives a vehicle (B-05).",
+        "operationId": "ArchiveVehicle",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/vehicles/search/suggestions": {
       "get": {
         "tags": [
@@ -5927,6 +6220,29 @@
           }
         }
       },
+      "PublicationChecklistItemDto": {
+        "required": [
+          "code",
+          "isBlocker",
+          "satisfied",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "isBlocker": {
+            "type": "boolean"
+          },
+          "satisfied": {
+            "type": "boolean"
+          },
+          "detail": {
+            "type": "string"
+          }
+        }
+      },
       "PurchaseRequestDto": {
         "required": [
           "id",
@@ -6879,7 +7195,8 @@
           "image",
           "seo",
           "verificationStatus",
-          "isConcept"
+          "isConcept",
+          "publicationStatus"
         ],
         "type": "object",
         "properties": {
@@ -6969,6 +7286,9 @@
           },
           "isConcept": {
             "type": "boolean"
+          },
+          "publicationStatus": {
+            "type": "string"
           }
         }
       },
@@ -7170,6 +7490,32 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "VehiclePublicationChecklistDto": {
+        "required": [
+          "vehicleId",
+          "publicationStatus",
+          "canPublish",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "string"
+          },
+          "publicationStatus": {
+            "type": "string"
+          },
+          "canPublish": {
+            "type": "boolean"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicationChecklistItemDto"
+            }
           }
         }
       },

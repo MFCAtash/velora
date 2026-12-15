@@ -86,6 +86,9 @@ public sealed class Vehicle : AggregateRoot<string>
 
     public string VerificationStatus { get; private set; } = "Unverified";
 
+    /// <summary>Editorial publication state (B-05). Import never changes it.</summary>
+    public PublicationStatus PublicationStatus { get; private set; } = PublicationStatus.Draft;
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
@@ -170,6 +173,47 @@ public sealed class Vehicle : AggregateRoot<string>
 
         TrimYearId = trimYearId;
         UpdatedAt = clock.UtcNow;
+    }
+
+    /// <summary>Draft/Rejected → InReview. Idempotent while already in review.</summary>
+    public Result SubmitForReview(IClock clock) =>
+        TransitionTo(PublicationStatus.InReview, clock, PublicationStatus.Draft, PublicationStatus.Rejected);
+
+    /// <summary>InReview → Published. Publication blockers are enforced by the application handler (B-05).</summary>
+    public Result Publish(IClock clock) =>
+        TransitionTo(PublicationStatus.Published, clock, PublicationStatus.InReview);
+
+    /// <summary>InReview → Rejected, so the editor can fix and resubmit.</summary>
+    public Result Reject(IClock clock) =>
+        TransitionTo(PublicationStatus.Rejected, clock, PublicationStatus.InReview);
+
+    /// <summary>Any non-archived state → Archived. Idempotent once archived.</summary>
+    public Result Archive(IClock clock) =>
+        TransitionTo(
+            PublicationStatus.Archived,
+            clock,
+            PublicationStatus.Draft,
+            PublicationStatus.InReview,
+            PublicationStatus.Published,
+            PublicationStatus.Rejected);
+
+    private Result TransitionTo(PublicationStatus target, IClock clock, params PublicationStatus[] allowedFrom)
+    {
+        if (PublicationStatus == target)
+        {
+            return Result.Success();
+        }
+
+        if (!allowedFrom.Contains(PublicationStatus))
+        {
+            return Result.Failure(Error.Validation(
+                "vehicle.publication.invalid_transition",
+                $"Vehicle cannot move from {PublicationStatus} to {target}."));
+        }
+
+        PublicationStatus = target;
+        UpdatedAt = clock.UtcNow;
+        return Result.Success();
     }
 
     public string Slug => Id;

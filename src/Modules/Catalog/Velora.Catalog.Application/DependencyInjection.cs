@@ -23,6 +23,11 @@ public static class DependencyInjection
         services.AddScoped<ListVehicleTrimsHandler>();
         services.AddScoped<ListVehicleSpecificationsHandler>();
         services.AddScoped<ListVehicleFeaturesHandler>();
+        services.AddScoped<GetVehiclePublicationChecklistHandler>();
+        services.AddScoped<SubmitVehicleForReviewHandler>();
+        services.AddScoped<PublishVehicleHandler>();
+        services.AddScoped<RejectVehicleHandler>();
+        services.AddScoped<ArchiveVehicleHandler>();
         services.AddScoped<ListVehicleFacetsHandler>();
         services.AddScoped<ListVehicleSuggestionsHandler>();
         services.AddScoped<RecordEngagementHandler>();

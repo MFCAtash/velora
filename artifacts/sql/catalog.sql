@@ -1537,3 +1537,21 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215132243_AddVehiclePublication') THEN
+    ALTER TABLE catalog.vehicles ADD publication_status character varying(20) NOT NULL DEFAULT 'Draft';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215132243_AddVehiclePublication') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261215132243_AddVehiclePublication', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

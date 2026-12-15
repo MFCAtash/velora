@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -97,6 +98,99 @@ public static class VehiclesEndpoints
             .WithName("ListVehicleFeatures")
             .WithSummary("Typed trim-year features (standard/option/package) with categories and provenance (B-03).")
             .Produces<IReadOnlyList<VehicleFeatureDto>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapGet("/{id}/publication-checklist", async (
+                string id,
+                GetVehiclePublicationChecklistHandler handler,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.HandleAsync(new GetVehiclePublicationChecklistQuery(id), cancellationToken);
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .WithName("GetVehiclePublicationChecklist")
+            .WithSummary("Computed publication checklist with blockers and warnings (B-05).")
+            .Produces<VehiclePublicationChecklistDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id}/submit-review", async Task<IResult> (
+                string id,
+                SubmitVehicleForReviewHandler handler,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Catalog", "update");
+                var result = await handler.HandleAsync(new SubmitVehicleForReviewCommand(id), cancellationToken);
+                return result.ToHttpResult();
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("SubmitVehicleForReview")
+            .WithSummary("Moves a vehicle Draft/Rejected into review (B-05).")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id}/publish", async Task<IResult> (
+                string id,
+                PublishVehicleHandler handler,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Catalog", "publish");
+                var result = await handler.HandleAsync(new PublishVehicleCommand(id), cancellationToken);
+                return result.ToHttpResult();
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("PublishVehicle")
+            .WithSummary("Publishes a vehicle from review when checklist blockers pass (B-05).")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id}/reject", async Task<IResult> (
+                string id,
+                RejectVehicleHandler handler,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Catalog", "update");
+                var result = await handler.HandleAsync(new RejectVehicleCommand(id), cancellationToken);
+                return result.ToHttpResult();
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("RejectVehicle")
+            .WithSummary("Rejects a vehicle from review back to the editor (B-05).")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id}/archive", async Task<IResult> (
+                string id,
+                ArchiveVehicleHandler handler,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Catalog", "publish");
+                var result = await handler.HandleAsync(new ArchiveVehicleCommand(id), cancellationToken);
+                return result.ToHttpResult();
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("ArchiveVehicle")
+            .WithSummary("Archives a vehicle (B-05).")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         app.MapGroup("/api/v1/catalog/models").WithTags(Tag)

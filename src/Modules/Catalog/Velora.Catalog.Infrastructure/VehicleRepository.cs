@@ -53,6 +53,10 @@ public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepo
         dbContext.Vehicles.AsNoTracking().Include(v => v.Media)
             .FirstOrDefaultAsync(v => v.Id == vehicleId, cancellationToken);
 
+    public Task<Vehicle?> GetByIdForUpdateAsync(string vehicleId, CancellationToken cancellationToken = default) =>
+        dbContext.Vehicles
+            .FirstOrDefaultAsync(v => v.Id == vehicleId, cancellationToken);
+
     public Task<Vehicle?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default) =>
         dbContext.Vehicles.AsNoTracking().Include(v => v.Media)
             .FirstOrDefaultAsync(v => v.Id == slug, cancellationToken);
