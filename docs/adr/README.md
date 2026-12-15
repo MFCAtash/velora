@@ -30,6 +30,7 @@
 | ۰۲۳ | تاکسونومی نرمال‌شدهٔ خودرو (Model/Generation/Trim/TrimYear) | پذیرفته‌شده | [ADR-023](ADR-023-vehicle-taxonomy.md) |
 | ۰۲۴ | مشخصات تایپ‌شدهٔ خودرو روی TrimYear (EAV با provenance ردیفی) | پذیرفته‌شده | [ADR-024](ADR-024-vehicle-specifications.md) |
 | ۰۲۵ | Featureهای تایپ‌شدهٔ TrimYear با دسته‌بندی چندتگی | پذیرفته‌شده | [ADR-025](ADR-025-vehicle-features.md) |
+| ۰۲۶ | ترجمه و slug محلی تاکسونومی (مدل/نسل/تیپ) | پذیرفته‌شده | [ADR-026](ADR-026-taxonomy-translations.md) |
 
 ## قواعد
 

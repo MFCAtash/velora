@@ -15,6 +15,8 @@ public sealed class VehicleModel : AggregateRoot<Guid>
 {
     public const int NameMaxLength = 160;
 
+    private readonly List<VehicleModelTranslation> _translations = [];
+
     private VehicleModel()
     {
     }
@@ -38,6 +40,8 @@ public sealed class VehicleModel : AggregateRoot<Guid>
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    public IReadOnlyCollection<VehicleModelTranslation> Translations => _translations.AsReadOnly();
 
     public Brand? Brand { get; private set; }
 
@@ -65,6 +69,29 @@ public sealed class VehicleModel : AggregateRoot<Guid>
         return Result.Success(new VehicleModel(
             Guid.CreateVersion7(), brandId, name!.Trim(), slugResult.Value, now));
     }
+
+    public Result UpsertTranslation(string? languageCode, string? name, string? slug, IClock clock)
+    {
+        var validated = TaxonomyTranslationGuard.Validate(languageCode, name, slug, "vehicle_model.translation");
+        if (validated.Error is not null)
+        {
+            return Result.Failure(validated.Error);
+        }
+
+        var existing = _translations.SingleOrDefault(t => t.LanguageCode == validated.LanguageCode);
+        if (existing is null)
+        {
+            _translations.Add(VehicleModelTranslation.Create(
+                validated.LanguageCode!, validated.Name!, validated.Slug!));
+        }
+        else
+        {
+            existing.Update(validated.Name!, validated.Slug!);
+        }
+
+        UpdatedAt = clock.UtcNow;
+        return Result.Success();
+    }
 }
 
 /// <summary>Design generation of a model (e.g. <c>G90</c>, <c>992</c>).</summary>
@@ -73,6 +100,8 @@ public sealed class VehicleGeneration : AggregateRoot<Guid>
     public const int NameMaxLength = 160;
     public const int MinYear = 1900;
     public const int MaxYear = 2100;
+
+    private readonly List<VehicleGenerationTranslation> _translations = [];
 
     private VehicleGeneration()
     {
@@ -110,6 +139,8 @@ public sealed class VehicleGeneration : AggregateRoot<Guid>
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    public IReadOnlyCollection<VehicleGenerationTranslation> Translations => _translations.AsReadOnly();
 
     public VehicleModel? Model { get; private set; }
 
@@ -149,12 +180,37 @@ public sealed class VehicleGeneration : AggregateRoot<Guid>
         return Result.Success(new VehicleGeneration(
             Guid.CreateVersion7(), modelId, name!.Trim(), slugResult.Value, yearFrom, yearTo, now));
     }
+
+    public Result UpsertTranslation(string? languageCode, string? name, string? slug, IClock clock)
+    {
+        var validated = TaxonomyTranslationGuard.Validate(languageCode, name, slug, "vehicle_generation.translation");
+        if (validated.Error is not null)
+        {
+            return Result.Failure(validated.Error);
+        }
+
+        var existing = _translations.SingleOrDefault(t => t.LanguageCode == validated.LanguageCode);
+        if (existing is null)
+        {
+            _translations.Add(VehicleGenerationTranslation.Create(
+                validated.LanguageCode!, validated.Name!, validated.Slug!));
+        }
+        else
+        {
+            existing.Update(validated.Name!, validated.Slug!);
+        }
+
+        UpdatedAt = clock.UtcNow;
+        return Result.Success();
+    }
 }
 
 /// <summary>Trim level of a generation (e.g. <c>competition</c>, <c>gt3-rs</c>).</summary>
 public sealed class VehicleTrim : AggregateRoot<Guid>
 {
     public const int NameMaxLength = 160;
+
+    private readonly List<VehicleTrimTranslation> _translations = [];
 
     private VehicleTrim()
     {
@@ -180,6 +236,8 @@ public sealed class VehicleTrim : AggregateRoot<Guid>
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    public IReadOnlyCollection<VehicleTrimTranslation> Translations => _translations.AsReadOnly();
+
     public VehicleGeneration? Generation { get; private set; }
 
     public static Result<VehicleTrim> Create(Guid generationId, string? name, string? slug, IClock clock)
@@ -204,6 +262,29 @@ public sealed class VehicleTrim : AggregateRoot<Guid>
 
         return Result.Success(new VehicleTrim(
             Guid.CreateVersion7(), generationId, name!.Trim(), slugResult.Value, clock.UtcNow));
+    }
+
+    public Result UpsertTranslation(string? languageCode, string? name, string? slug, IClock clock)
+    {
+        var validated = TaxonomyTranslationGuard.Validate(languageCode, name, slug, "vehicle_trim.translation");
+        if (validated.Error is not null)
+        {
+            return Result.Failure(validated.Error);
+        }
+
+        var existing = _translations.SingleOrDefault(t => t.LanguageCode == validated.LanguageCode);
+        if (existing is null)
+        {
+            _translations.Add(VehicleTrimTranslation.Create(
+                validated.LanguageCode!, validated.Name!, validated.Slug!));
+        }
+        else
+        {
+            existing.Update(validated.Name!, validated.Slug!);
+        }
+
+        UpdatedAt = clock.UtcNow;
+        return Result.Success();
     }
 }
 

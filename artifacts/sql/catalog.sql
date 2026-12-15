@@ -1440,3 +1440,100 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215125247_AddTaxonomyTranslations') THEN
+    CREATE TABLE catalog.vehicle_generation_translations (
+        id uuid NOT NULL,
+        language_code character varying(10) NOT NULL,
+        name character varying(160) NOT NULL,
+        slug character varying(200) NOT NULL,
+        generation_id uuid NOT NULL,
+        CONSTRAINT "PK_vehicle_generation_translations" PRIMARY KEY (id),
+        CONSTRAINT "FK_vehicle_generation_translations_vehicle_generations_generat~" FOREIGN KEY (generation_id) REFERENCES catalog.vehicle_generations (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215125247_AddTaxonomyTranslations') THEN
+    CREATE TABLE catalog.vehicle_model_translations (
+        id uuid NOT NULL,
+        language_code character varying(10) NOT NULL,
+        name character varying(160) NOT NULL,
+        slug character varying(200) NOT NULL,
+        model_id uuid NOT NULL,
+        CONSTRAINT "PK_vehicle_model_translations" PRIMARY KEY (id),
+        CONSTRAINT "FK_vehicle_model_translations_vehicle_models_model_id" FOREIGN KEY (model_id) REFERENCES catalog.vehicle_models (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215125247_AddTaxonomyTranslations') THEN
+    CREATE TABLE catalog.vehicle_trim_translations (
+        id uuid NOT NULL,
+        language_code character varying(10) NOT NULL,
+        name character varying(160) NOT NULL,
+        slug character varying(200) NOT NULL,
+        trim_id uuid NOT NULL,
+        CONSTRAINT "PK_vehicle_trim_translations" PRIMARY KEY (id),
+        CONSTRAINT "FK_vehicle_trim_translations_vehicle_trims_trim_id" FOREIGN KEY (trim_id) REFERENCES catalog.vehicle_trims (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215125247_AddTaxonomyTranslations') THEN
+    CREATE UNIQUE INDEX ux_vehicle_generation_translations_generation_language ON catalog.vehicle_generation_translations (generation_id, language_code);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215125247_AddTaxonomyTranslations') THEN
+    CREATE UNIQUE INDEX ux_vehicle_model_translations_model_language ON catalog.vehicle_model_translations (model_id, language_code);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215125247_AddTaxonomyTranslations') THEN
+    CREATE UNIQUE INDEX ux_vehicle_trim_translations_trim_language ON catalog.vehicle_trim_translations (trim_id, language_code);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215125247_AddTaxonomyTranslations') THEN
+    INSERT INTO catalog.vehicle_model_translations (id, model_id, language_code, name, slug)
+    SELECT gen_random_uuid(), id, 'en', name, slug
+    FROM catalog.vehicle_models
+    ON CONFLICT (model_id, language_code) DO NOTHING;
+
+    INSERT INTO catalog.vehicle_generation_translations (id, generation_id, language_code, name, slug)
+    SELECT gen_random_uuid(), id, 'en', name, slug
+    FROM catalog.vehicle_generations
+    ON CONFLICT (generation_id, language_code) DO NOTHING;
+
+    INSERT INTO catalog.vehicle_trim_translations (id, trim_id, language_code, name, slug)
+    SELECT gen_random_uuid(), id, 'en', name, slug
+    FROM catalog.vehicle_trims
+    ON CONFLICT (trim_id, language_code) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215125247_AddTaxonomyTranslations') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261215125247_AddTaxonomyTranslations', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

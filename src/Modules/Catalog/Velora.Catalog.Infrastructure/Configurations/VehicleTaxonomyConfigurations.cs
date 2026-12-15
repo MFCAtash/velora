@@ -31,6 +31,14 @@ public sealed class VehicleModelConfiguration : IEntityTypeConfiguration<Vehicle
             .WithMany()
             .HasForeignKey(x => x.BrandId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.Translations)
+            .WithOne()
+            .HasForeignKey("model_id")
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.Translations)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
 
@@ -62,6 +70,14 @@ public sealed class VehicleGenerationConfiguration : IEntityTypeConfiguration<Ve
             .WithMany()
             .HasForeignKey(x => x.ModelId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.Translations)
+            .WithOne()
+            .HasForeignKey("generation_id")
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.Translations)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
 
@@ -91,6 +107,14 @@ public sealed class VehicleTrimConfiguration : IEntityTypeConfiguration<VehicleT
             .WithMany()
             .HasForeignKey(x => x.GenerationId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasMany(x => x.Translations)
+            .WithOne()
+            .HasForeignKey("trim_id")
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.Navigation(x => x.Translations)
+            .UsePropertyAccessMode(PropertyAccessMode.Field);
     }
 }
 
@@ -114,5 +138,62 @@ public sealed class VehicleTrimYearConfiguration : IEntityTypeConfiguration<Vehi
             .WithMany()
             .HasForeignKey(x => x.TrimId)
             .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class VehicleModelTranslationConfiguration : IEntityTypeConfiguration<VehicleModelTranslation>
+{
+    public void Configure(EntityTypeBuilder<VehicleModelTranslation> builder)
+    {
+        builder.ToTable("vehicle_model_translations", "catalog");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property<Guid>("model_id").HasColumnName("model_id").IsRequired();
+        builder.Property(x => x.LanguageCode).HasColumnName("language_code").HasMaxLength(10).IsRequired();
+        builder.Property(x => x.Name).HasColumnName("name").HasMaxLength(VehicleModel.NameMaxLength).IsRequired();
+        builder.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(LocalizedSlug.MaxLength).IsRequired();
+
+        builder.HasIndex("model_id", nameof(VehicleModelTranslation.LanguageCode))
+            .IsUnique()
+            .HasDatabaseName("ux_vehicle_model_translations_model_language");
+    }
+}
+
+public sealed class VehicleGenerationTranslationConfiguration : IEntityTypeConfiguration<VehicleGenerationTranslation>
+{
+    public void Configure(EntityTypeBuilder<VehicleGenerationTranslation> builder)
+    {
+        builder.ToTable("vehicle_generation_translations", "catalog");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property<Guid>("generation_id").HasColumnName("generation_id").IsRequired();
+        builder.Property(x => x.LanguageCode).HasColumnName("language_code").HasMaxLength(10).IsRequired();
+        builder.Property(x => x.Name).HasColumnName("name").HasMaxLength(VehicleGeneration.NameMaxLength).IsRequired();
+        builder.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(LocalizedSlug.MaxLength).IsRequired();
+
+        builder.HasIndex("generation_id", nameof(VehicleGenerationTranslation.LanguageCode))
+            .IsUnique()
+            .HasDatabaseName("ux_vehicle_generation_translations_generation_language");
+    }
+}
+
+public sealed class VehicleTrimTranslationConfiguration : IEntityTypeConfiguration<VehicleTrimTranslation>
+{
+    public void Configure(EntityTypeBuilder<VehicleTrimTranslation> builder)
+    {
+        builder.ToTable("vehicle_trim_translations", "catalog");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property<Guid>("trim_id").HasColumnName("trim_id").IsRequired();
+        builder.Property(x => x.LanguageCode).HasColumnName("language_code").HasMaxLength(10).IsRequired();
+        builder.Property(x => x.Name).HasColumnName("name").HasMaxLength(VehicleTrim.NameMaxLength).IsRequired();
+        builder.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(LocalizedSlug.MaxLength).IsRequired();
+
+        builder.HasIndex("trim_id", nameof(VehicleTrimTranslation.LanguageCode))
+            .IsUnique()
+            .HasDatabaseName("ux_vehicle_trim_translations_trim_language");
     }
 }

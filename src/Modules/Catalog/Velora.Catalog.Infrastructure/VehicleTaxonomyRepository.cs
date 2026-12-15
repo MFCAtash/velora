@@ -9,6 +9,7 @@ public sealed class VehicleTaxonomyRepository(CatalogDbContext dbContext) : IVeh
 {
     public async Task<IReadOnlyList<VehicleModelDto>> ListModelsAsync(
         string? brandSlug,
+        string? lang,
         CancellationToken cancellationToken = default)
     {
         BrandSlug? brandFilter = null;
@@ -58,7 +59,7 @@ public sealed class VehicleTaxonomyRepository(CatalogDbContext dbContext) : IVeh
             .ThenBy(x => x.Name)
             .ToListAsync(cancellationToken);
 
-        return rows
+        var models = rows
             .Select(x => new VehicleModelDto(
                 x.Id,
                 x.BrandSlug.Value,
@@ -67,12 +68,15 @@ public sealed class VehicleTaxonomyRepository(CatalogDbContext dbContext) : IVeh
                 x.Name,
                 x.Count))
             .ToList();
+
+        return await WithModelTranslationsAsync(models, lang, cancellationToken);
     }
 
     public async Task<IReadOnlyList<VehicleTrimDto>> ListTrimsAsync(
         string? brandSlug,
         string? modelSlug,
         int? year,
+        string? lang,
         CancellationToken cancellationToken = default)
     {
         BrandSlug? brandFilter = null;
@@ -137,7 +141,7 @@ public sealed class VehicleTaxonomyRepository(CatalogDbContext dbContext) : IVeh
             .ThenBy(x => x.Year)
             .ToListAsync(cancellationToken);
 
-        return rows
+        var trims = rows
             .Select(x => new VehicleTrimDto(
                 x.TrimId,
                 x.BrandSlug.Value,
@@ -146,5 +150,74 @@ public sealed class VehicleTaxonomyRepository(CatalogDbContext dbContext) : IVeh
                 x.Name,
                 x.Year))
             .ToList();
+
+        return await WithTrimTranslationsAsync(trims, lang, cancellationToken);
+    }
+
+    private async Task<IReadOnlyList<VehicleModelDto>> WithModelTranslationsAsync(
+        List<VehicleModelDto> models,
+        string? lang,
+        CancellationToken cancellationToken)
+    {
+        var language = NormalizeLang(lang);
+        if (language is null || models.Count == 0)
+        {
+            return models;
+        }
+
+        var modelIds = models.Select(model => model.Id).ToArray();
+        var modelsWithTranslations = await dbContext.VehicleModels
+            .AsNoTracking()
+            .Include(model => model.Translations)
+            .Where(model => modelIds.Contains(model.Id))
+            .ToListAsync(cancellationToken);
+        var byModelId = modelsWithTranslations.ToDictionary(
+            model => model.Id,
+            model => model.Translations.FirstOrDefault(t => t.LanguageCode == language));
+
+        return models
+            .Select(model => byModelId.TryGetValue(model.Id, out var translation) && translation is not null
+                ? model with { LocalizedName = translation.Name, LocalizedSlug = translation.Slug }
+                : model)
+            .ToList();
+    }
+
+    private async Task<IReadOnlyList<VehicleTrimDto>> WithTrimTranslationsAsync(
+        List<VehicleTrimDto> trims,
+        string? lang,
+        CancellationToken cancellationToken)
+    {
+        var language = NormalizeLang(lang);
+        if (language is null || trims.Count == 0)
+        {
+            return trims;
+        }
+
+        var trimIds = trims.Select(trim => trim.Id).Distinct().ToArray();
+        var trimsWithTranslations = await dbContext.VehicleTrims
+            .AsNoTracking()
+            .Include(trim => trim.Translations)
+            .Where(trim => trimIds.Contains(trim.Id))
+            .ToListAsync(cancellationToken);
+        var byTrimId = trimsWithTranslations.ToDictionary(
+            trim => trim.Id,
+            trim => trim.Translations.FirstOrDefault(t => t.LanguageCode == language));
+
+        return trims
+            .Select(trim => byTrimId.TryGetValue(trim.Id, out var translation) && translation is not null
+                ? trim with { LocalizedName = translation.Name, LocalizedSlug = translation.Slug }
+                : trim)
+            .ToList();
+    }
+
+    private static string? NormalizeLang(string? lang)
+    {
+        if (string.IsNullOrWhiteSpace(lang))
+        {
+            return null;
+        }
+
+        var normalized = lang.Trim().ToLowerInvariant();
+        return normalized.Length is >= 2 and <= 10 ? normalized : null;
     }
 }

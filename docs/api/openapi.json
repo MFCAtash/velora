@@ -673,11 +673,18 @@
         "tags": [
           "Catalog · Vehicles"
         ],
-        "summary": "Lists normalized models; optional brand filter. Taxonomy source of truth (B-01).",
+        "summary": "Lists normalized models; optional brand filter and localized lang names/slugs (B-01/B-04).",
         "operationId": "ListVehicleModels",
         "parameters": [
           {
             "name": "brand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
             "in": "query",
             "schema": {
               "type": "string"
@@ -716,6 +723,13 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -750,7 +764,7 @@
         "tags": [
           "Catalog · Vehicles"
         ],
-        "summary": "Lists trim-year rows; optional brand/model/year filters.",
+        "summary": "Lists trim-year rows; optional brand/model/year filters and localized lang names/slugs.",
         "operationId": "ListVehicleTrims",
         "parameters": [
           {
@@ -777,6 +791,13 @@
                 "string"
               ],
               "format": "int32"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7137,6 +7158,18 @@
               "string"
             ],
             "format": "int32"
+          },
+          "localizedName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "localizedSlug": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -7288,6 +7321,18 @@
               "string"
             ],
             "format": "int32"
+          },
+          "localizedName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "localizedSlug": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       }

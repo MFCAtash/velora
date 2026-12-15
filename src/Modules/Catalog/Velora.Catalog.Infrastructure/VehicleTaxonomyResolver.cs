@@ -43,17 +43,23 @@ internal sealed class VehicleTaxonomyResolver
             resolver._brandIds[brand.Slug.Value] = brand.Id;
         }
 
-        foreach (var model in await dbContext.VehicleModels.ToListAsync(cancellationToken))
+        foreach (var model in await dbContext.VehicleModels
+            .Include(x => x.Translations)
+            .ToListAsync(cancellationToken))
         {
             resolver._models[(model.BrandId, model.Slug.Value)] = model;
         }
 
-        foreach (var generation in await dbContext.VehicleGenerations.ToListAsync(cancellationToken))
+        foreach (var generation in await dbContext.VehicleGenerations
+            .Include(x => x.Translations)
+            .ToListAsync(cancellationToken))
         {
             resolver._generations[(generation.ModelId, generation.Slug.Value)] = generation;
         }
 
-        foreach (var trim in await dbContext.VehicleTrims.ToListAsync(cancellationToken))
+        foreach (var trim in await dbContext.VehicleTrims
+            .Include(x => x.Translations)
+            .ToListAsync(cancellationToken))
         {
             resolver._trims[(trim.GenerationId, trim.Slug.Value)] = trim;
         }
@@ -123,6 +129,7 @@ internal sealed class VehicleTaxonomyResolver
     {
         if (_models.TryGetValue((brandId, slug.Value), out var existing))
         {
+            existing.UpsertTranslation("en", existing.Name, existing.Slug.Value, _clock);
             return existing;
         }
 
@@ -134,6 +141,7 @@ internal sealed class VehicleTaxonomyResolver
         }
 
         var model = created.Value;
+        model.UpsertTranslation("en", model.Name, model.Slug.Value, _clock);
         _models[(brandId, slug.Value)] = model;
         _db.VehicleModels.Add(model);
         return model;
@@ -147,6 +155,7 @@ internal sealed class VehicleTaxonomyResolver
     {
         if (_generations.TryGetValue((modelId, slug.Value), out var existing))
         {
+            existing.UpsertTranslation("en", existing.Name, existing.Slug.Value, _clock);
             return existing;
         }
 
@@ -158,6 +167,7 @@ internal sealed class VehicleTaxonomyResolver
         }
 
         var generation = created.Value;
+        generation.UpsertTranslation("en", generation.Name, generation.Slug.Value, _clock);
         _generations[(modelId, slug.Value)] = generation;
         _db.VehicleGenerations.Add(generation);
         return generation;
@@ -167,6 +177,7 @@ internal sealed class VehicleTaxonomyResolver
     {
         if (_trims.TryGetValue((generationId, slug.Value), out var existing))
         {
+            existing.UpsertTranslation("en", existing.Name, existing.Slug.Value, _clock);
             return existing;
         }
 
@@ -178,6 +189,7 @@ internal sealed class VehicleTaxonomyResolver
         }
 
         var trim = created.Value;
+        trim.UpsertTranslation("en", trim.Name, trim.Slug.Value, _clock);
         _trims[(generationId, slug.Value)] = trim;
         _db.VehicleTrims.Add(trim);
         return trim;

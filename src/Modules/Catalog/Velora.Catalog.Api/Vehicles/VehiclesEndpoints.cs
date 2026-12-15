@@ -103,20 +103,22 @@ public static class VehiclesEndpoints
             .MapGet("/", async (
                     ListVehicleModelsHandler handler,
                     string? brand = null,
+                    string? lang = null,
                     CancellationToken cancellationToken = default) =>
                 TypedResults.Ok(await handler.HandleAsync(
-                    new ListVehicleModelsQuery(brand), cancellationToken)))
+                    new ListVehicleModelsQuery(brand, lang), cancellationToken)))
             .WithName("ListVehicleModels")
-            .WithSummary("Lists normalized models; optional brand filter. Taxonomy source of truth (B-01).")
+            .WithSummary("Lists normalized models; optional brand filter and localized lang names/slugs (B-01/B-04).")
             .Produces<IReadOnlyList<VehicleModelDto>>();
 
         app.MapGroup("/api/v1/catalog/brands/{brandSlug}/models").WithTags(Tag)
             .MapGet("/", async (
                     string brandSlug,
                     ListBrandModelsHandler handler,
-                    CancellationToken cancellationToken) =>
+                    string? lang = null,
+                    CancellationToken cancellationToken = default) =>
                 {
-                    var result = await handler.HandleAsync(new ListBrandModelsQuery(brandSlug), cancellationToken);
+                    var result = await handler.HandleAsync(new ListBrandModelsQuery(brandSlug, lang), cancellationToken);
                     return result.ToHttpResult(TypedResults.Ok);
                 })
             .WithName("ListBrandModels")
@@ -130,11 +132,12 @@ public static class VehiclesEndpoints
                     string? brand = null,
                     string? model = null,
                     int? year = null,
+                    string? lang = null,
                     CancellationToken cancellationToken = default) =>
                 TypedResults.Ok(await handler.HandleAsync(
-                    new ListVehicleTrimsQuery(brand, model, year), cancellationToken)))
+                    new ListVehicleTrimsQuery(brand, model, year, lang), cancellationToken)))
             .WithName("ListVehicleTrims")
-            .WithSummary("Lists trim-year rows; optional brand/model/year filters.")
+            .WithSummary("Lists trim-year rows; optional brand/model/year filters and localized lang names/slugs.")
             .Produces<IReadOnlyList<VehicleTrimDto>>();
 
         app.MapGroup("/api/v1/catalog/facets").WithTags(Tag)

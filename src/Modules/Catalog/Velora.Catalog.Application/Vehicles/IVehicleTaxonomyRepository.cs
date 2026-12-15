@@ -8,11 +8,13 @@ public interface IVehicleTaxonomyRepository
 {
     Task<IReadOnlyList<VehicleModelDto>> ListModelsAsync(
         string? brandSlug,
+        string? lang,
         CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<VehicleTrimDto>> ListTrimsAsync(
         string? brandSlug,
         string? modelSlug,
         int? year,
+        string? lang,
         CancellationToken cancellationToken = default);
 }

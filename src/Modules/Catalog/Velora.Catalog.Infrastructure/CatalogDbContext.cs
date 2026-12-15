@@ -40,6 +40,12 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<TrimYearFeature> TrimYearFeatures => Set<TrimYearFeature>();
 
+    public DbSet<VehicleModelTranslation> VehicleModelTranslations => Set<VehicleModelTranslation>();
+
+    public DbSet<VehicleGenerationTranslation> VehicleGenerationTranslations => Set<VehicleGenerationTranslation>();
+
+    public DbSet<VehicleTrimTranslation> VehicleTrimTranslations => Set<VehicleTrimTranslation>();
+
     public DbSet<EngagementEventEntity> EngagementEvents => Set<EngagementEventEntity>();
 
     public DbSet<UserCollectionEntity> UserCollections => Set<UserCollectionEntity>();

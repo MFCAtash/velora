@@ -849,6 +849,44 @@ namespace Velora.Catalog.Infrastructure.Migrations
                     b.ToTable("vehicle_generations", "catalog");
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleGenerationTranslation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("slug");
+
+                    b.Property<Guid>("generation_id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("generation_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("generation_id", "LanguageCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vehicle_generation_translations_generation_language");
+
+                    b.ToTable("vehicle_generation_translations", "catalog");
+                });
+
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleMedia", b =>
                 {
                     b.Property<long>("Id")
@@ -957,6 +995,44 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasDatabaseName("ux_vehicle_models_brand_slug");
 
                     b.ToTable("vehicle_models", "catalog");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleModelTranslation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("slug");
+
+                    b.Property<Guid>("model_id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("model_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("model_id", "LanguageCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vehicle_model_translations_model_language");
+
+                    b.ToTable("vehicle_model_translations", "catalog");
                 });
 
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleSpecification", b =>
@@ -1092,6 +1168,44 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasDatabaseName("ux_vehicle_trims_generation_slug");
 
                     b.ToTable("vehicle_trims", "catalog");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrimTranslation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("LanguageCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("language_code");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("slug");
+
+                    b.Property<Guid>("trim_id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trim_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("trim_id", "LanguageCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vehicle_trim_translations_trim_language");
+
+                    b.ToTable("vehicle_trim_translations", "catalog");
                 });
 
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrimYear", b =>
@@ -1443,6 +1557,15 @@ namespace Velora.Catalog.Infrastructure.Migrations
                     b.Navigation("Model");
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleGenerationTranslation", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.VehicleGeneration", null)
+                        .WithMany("Translations")
+                        .HasForeignKey("generation_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleMedia", b =>
                 {
                     b.HasOne("Velora.Catalog.Domain.Vehicles.Vehicle", null)
@@ -1461,6 +1584,15 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Brand");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleModelTranslation", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.VehicleModel", null)
+                        .WithMany("Translations")
+                        .HasForeignKey("model_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleSpecification", b =>
@@ -1493,6 +1625,15 @@ namespace Velora.Catalog.Infrastructure.Migrations
                     b.Navigation("Generation");
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrimTranslation", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.VehicleTrim", null)
+                        .WithMany("Translations")
+                        .HasForeignKey("trim_id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrimYear", b =>
                 {
                     b.HasOne("Velora.Catalog.Domain.Vehicles.VehicleTrim", "Trim")
@@ -1512,6 +1653,21 @@ namespace Velora.Catalog.Infrastructure.Migrations
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.Vehicle", b =>
                 {
                     b.Navigation("Media");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleGeneration", b =>
+                {
+                    b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleModel", b =>
+                {
+                    b.Navigation("Translations");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrim", b =>
+                {
+                    b.Navigation("Translations");
                 });
 #pragma warning restore 612, 618
         }

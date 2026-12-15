@@ -50,7 +50,9 @@ public sealed record VehicleModelDto(
     string BrandName,
     string ModelSlug,
     string ModelName,
-    int VehicleCount);
+    int VehicleCount,
+    string? LocalizedName = null,
+    string? LocalizedSlug = null);
 
 public sealed record VehicleTrimDto(
     Guid Id,
@@ -58,7 +60,9 @@ public sealed record VehicleTrimDto(
     string ModelSlug,
     string TrimSlug,
     string TrimName,
-    int ModelYear);
+    int ModelYear,
+    string? LocalizedName = null,
+    string? LocalizedSlug = null);
 
 public sealed record VehicleFacetsDto(
     IReadOnlyList<FacetValueDto> Brands,
