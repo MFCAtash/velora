@@ -29,6 +29,7 @@
 | ۰۲۲ | Idempotency دوام‌آور در Schema infra | پذیرفته‌شده | [ADR-022](ADR-022-idempotency.md) |
 | ۰۲۳ | تاکسونومی نرمال‌شدهٔ خودرو (Model/Generation/Trim/TrimYear) | پذیرفته‌شده | [ADR-023](ADR-023-vehicle-taxonomy.md) |
 | ۰۲۴ | مشخصات تایپ‌شدهٔ خودرو روی TrimYear (EAV با provenance ردیفی) | پذیرفته‌شده | [ADR-024](ADR-024-vehicle-specifications.md) |
+| ۰۲۵ | Featureهای تایپ‌شدهٔ TrimYear با دسته‌بندی چندتگی | پذیرفته‌شده | [ADR-025](ADR-025-vehicle-features.md) |
 
 ## قواعد
 

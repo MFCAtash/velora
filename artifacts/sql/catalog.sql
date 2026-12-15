@@ -1120,3 +1120,323 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE TABLE catalog.feature_categories (
+        id uuid NOT NULL,
+        code character varying(160) NOT NULL,
+        name character varying(120) NOT NULL,
+        sort_order integer NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_feature_categories" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE TABLE catalog.feature_definitions (
+        id uuid NOT NULL,
+        code character varying(160) NOT NULL,
+        name character varying(240) NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_feature_definitions" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE TABLE catalog.feature_definition_categories (
+        id uuid NOT NULL,
+        feature_definition_id uuid NOT NULL,
+        category_id uuid NOT NULL,
+        created_at timestamptz NOT NULL,
+        CONSTRAINT "PK_feature_definition_categories" PRIMARY KEY (id),
+        CONSTRAINT "FK_feature_definition_categories_feature_categories_category_id" FOREIGN KEY (category_id) REFERENCES catalog.feature_categories (id) ON DELETE RESTRICT,
+        CONSTRAINT "FK_feature_definition_categories_feature_definitions_feature_d~" FOREIGN KEY (feature_definition_id) REFERENCES catalog.feature_definitions (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE TABLE catalog.trim_year_features (
+        id uuid NOT NULL,
+        trim_year_id uuid NOT NULL,
+        feature_definition_id uuid NOT NULL,
+        kind character varying(20) NOT NULL,
+        source_name character varying(256),
+        source_url character varying(1024),
+        verification_status character varying(20) NOT NULL,
+        verified_at timestamptz,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_trim_year_features" PRIMARY KEY (id),
+        CONSTRAINT ck_trim_year_features_verification CHECK (("verification_status" IN ('Unverified', 'Verified', 'Rejected')) AND (("verification_status" = 'Unverified' AND "verified_at" IS NULL) OR ("verification_status" IN ('Verified', 'Rejected') AND "verified_at" IS NOT NULL AND "source_name" IS NOT NULL AND btrim("source_name") <> ''))),
+        CONSTRAINT "FK_trim_year_features_feature_definitions_feature_definition_id" FOREIGN KEY (feature_definition_id) REFERENCES catalog.feature_definitions (id) ON DELETE RESTRICT,
+        CONSTRAINT "FK_trim_year_features_vehicle_trim_years_trim_year_id" FOREIGN KEY (trim_year_id) REFERENCES catalog.vehicle_trim_years (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE UNIQUE INDEX ux_feature_categories_code ON catalog.feature_categories (code);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE INDEX ix_feature_definition_categories_category_id ON catalog.feature_definition_categories (category_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE UNIQUE INDEX ux_feature_definition_categories_pair ON catalog.feature_definition_categories (feature_definition_id, category_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE INDEX ix_feature_definitions_name ON catalog.feature_definitions (name);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE UNIQUE INDEX ux_feature_definitions_code ON catalog.feature_definitions (code);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE INDEX ix_trim_year_features_feature_definition_id ON catalog.trim_year_features (feature_definition_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    CREATE UNIQUE INDEX ux_trim_year_features_trim_feature_kind ON catalog.trim_year_features (trim_year_id, feature_definition_id, kind);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    INSERT INTO catalog.feature_categories (id, code, name, sort_order, created_at, updated_at)
+    VALUES
+        (gen_random_uuid(), 'powertrain', 'Powertrain', 0, now(), now()),
+        (gen_random_uuid(), 'chassis', 'Chassis & suspension', 1, now(), now()),
+        (gen_random_uuid(), 'brakes', 'Brakes', 2, now(), now()),
+        (gen_random_uuid(), 'dynamics', 'Driving dynamics', 3, now(), now()),
+        (gen_random_uuid(), 'safety', 'Safety', 4, now(), now()),
+        (gen_random_uuid(), 'assistance', 'Driver assistance', 5, now(), now()),
+        (gen_random_uuid(), 'infotainment', 'Infotainment', 6, now(), now()),
+        (gen_random_uuid(), 'connectivity', 'Connectivity', 7, now(), now()),
+        (gen_random_uuid(), 'comfort', 'Comfort & climate', 8, now(), now()),
+        (gen_random_uuid(), 'seats', 'Seats', 9, now(), now()),
+        (gen_random_uuid(), 'interior', 'Interior', 10, now(), now()),
+        (gen_random_uuid(), 'exterior', 'Exterior', 11, now(), now()),
+        (gen_random_uuid(), 'lighting', 'Lighting', 12, now(), now()),
+        (gen_random_uuid(), 'wheels', 'Wheels & tires', 13, now(), now()),
+        (gen_random_uuid(), 'charging', 'Charging & battery', 14, now(), now()),
+        (gen_random_uuid(), 'performance', 'Performance', 15, now(), now()),
+        (gen_random_uuid(), 'general', 'General', 16, now(), now())
+    ON CONFLICT (code) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    INSERT INTO catalog.feature_definitions (id, code, name, created_at, updated_at)
+    WITH entries AS (
+        SELECT
+            v.vehicle_id,
+            btrim(entry) AS txt,
+            btrim(regexp_replace(lower(btrim(entry)), '[^a-z0-9]+', '-', 'g'), '-') AS code
+        FROM catalog.vehicles AS v
+        CROSS JOIN (
+            VALUES ('features'), ('options'), ('packages')
+        ) AS sections(section)
+        CROSS JOIN LATERAL jsonb_array_elements_text(
+            CASE WHEN jsonb_typeof(v.specs -> sections.section) = 'array'
+                 THEN v.specs -> sections.section ELSE '[]'::jsonb END) AS entry
+        WHERE btrim(entry) <> ''
+    ),
+    first_seen AS (
+        SELECT DISTINCT ON (code) code, txt
+        FROM entries
+        WHERE code <> ''
+        ORDER BY code, vehicle_id
+    )
+    SELECT gen_random_uuid(), code, left(txt, 240), now(), now()
+    FROM first_seen
+    ON CONFLICT (code) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    INSERT INTO catalog.trim_year_features
+        (id, trim_year_id, feature_definition_id, kind,
+         source_name, source_url, verification_status, verified_at,
+         created_at, updated_at)
+    WITH entries AS (
+        SELECT
+            v.vehicle_id,
+            k.kind,
+            btrim(entry) AS txt,
+            btrim(regexp_replace(lower(btrim(entry)), '[^a-z0-9]+', '-', 'g'), '-') AS code
+        FROM catalog.vehicles AS v
+        CROSS JOIN (
+            VALUES ('Standard', 'features'), ('Option', 'options'), ('Package', 'packages')
+        ) AS k(kind, section)
+        CROSS JOIN LATERAL jsonb_array_elements_text(
+            CASE WHEN jsonb_typeof(v.specs -> k.section) = 'array'
+                 THEN v.specs -> k.section ELSE '[]'::jsonb END) AS entry
+        WHERE btrim(entry) <> ''
+    ),
+    sources AS (
+        SELECT
+            vehicle_id,
+            NULLIF(btrim(provenance #>> '{source_name}'), '') AS source_name,
+            NULLIF(btrim(provenance #>> '{source_url}'), '') AS source_url,
+            NULLIF(btrim(provenance #>> '{verified_at}'), '')::timestamptz AS verified_at_raw,
+            COALESCE(NULLIF(btrim(provenance #>> '{verification_status}'), ''), 'Unverified') AS status_raw
+        FROM catalog.vehicles
+    )
+    SELECT DISTINCT ON (v.trim_year_id, d.id, e.kind)
+        gen_random_uuid(),
+        v.trim_year_id,
+        d.id,
+        e.kind,
+        src.source_name,
+        src.source_url,
+        CASE
+            WHEN src.status_raw IN ('Verified', 'Rejected')
+                 AND src.verified_at_raw IS NOT NULL
+                 AND src.source_name IS NOT NULL
+            THEN src.status_raw
+            ELSE 'Unverified'
+        END,
+        CASE
+            WHEN src.status_raw IN ('Verified', 'Rejected')
+                 AND src.verified_at_raw IS NOT NULL
+                 AND src.source_name IS NOT NULL
+            THEN src.verified_at_raw
+        END,
+        now(),
+        now()
+    FROM entries AS e
+    JOIN catalog.vehicles AS v ON v.vehicle_id = e.vehicle_id
+    JOIN catalog.feature_definitions AS d ON d.code = e.code
+    JOIN sources AS src ON src.vehicle_id = e.vehicle_id
+    WHERE e.code <> ''
+      AND v.trim_year_id IS NOT NULL
+    ORDER BY v.trim_year_id, d.id, e.kind, e.vehicle_id
+    ON CONFLICT (trim_year_id, feature_definition_id, kind) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    INSERT INTO catalog.feature_definition_categories
+        (id, feature_definition_id, category_id, created_at)
+    SELECT gen_random_uuid(), f.id, c.id, now()
+    FROM catalog.feature_definitions AS f
+    JOIN (
+        VALUES
+            ('powertrain', 'engine'), ('powertrain', 'motor'), ('powertrain', 'electric'),
+            ('powertrain', 'hybrid'), ('powertrain', 'turbo'), ('powertrain', 'steptronic'),
+            ('powertrain', 'transmission'), ('powertrain', 'gearbox'), ('powertrain', 'xdrive'),
+            ('powertrain', 'quattro'), ('powertrain', '4matic'), ('powertrain', 'plug-in'),
+            ('powertrain', 'cylinder'), ('powertrain', 'diesel'),
+            ('chassis', 'suspension'), ('chassis', 'differential'), ('chassis', 'servotronic'),
+            ('chassis', 'steering'), ('chassis', 'damping'), ('chassis', 'chassis'),
+            ('chassis', 'anti-roll'), ('chassis', 'ride control'), ('chassis', 'active roll'),
+            ('brakes', 'brake'),
+            ('dynamics', 'dynamic mode'), ('dynamics', 'launch control'), ('dynamics', 'track mode'),
+            ('dynamics', 'traction control'), ('dynamics', 'stability'), ('dynamics', 'dsc'),
+            ('dynamics', 'drive mode'), ('dynamics', 'sport mode'),
+            ('safety', 'collision'), ('safety', 'emergency braking'), ('safety', 'airbag'),
+            ('safety', 'traction control'), ('safety', 'stability'), ('safety', 'dsc'),
+            ('safety', 'pre-collision'),
+            ('assistance', 'cruise control'), ('assistance', 'lane'), ('assistance', 'blind spot'),
+            ('assistance', 'blind-spot'), ('assistance', 'parking'), ('assistance', 'camera'),
+            ('assistance', 'head-up'), ('assistance', 'head up'), ('assistance', 'driver assistance'),
+            ('assistance', 'driving assistant'), ('assistance', 'sensor'), ('assistance', 'automatic emergency'),
+            ('infotainment', 'display'), ('infotainment', 'idrive'), ('infotainment', 'carplay'),
+            ('infotainment', 'android auto'), ('infotainment', 'audio'), ('infotainment', 'screen'),
+            ('infotainment', 'navigation'), ('infotainment', 'hud'), ('infotainment', 'instrument'),
+            ('infotainment', 'voice'), ('infotainment', 'speaker'),
+            ('connectivity', 'wireless'), ('connectivity', 'bluetooth'), ('connectivity', 'wi-fi'),
+            ('connectivity', 'wifi'), ('connectivity', 'connected'), ('connectivity', 'ota'),
+            ('connectivity', 'smartphone'),
+            ('comfort', 'climate'), ('comfort', 'heated'), ('comfort', 'ventilated'),
+            ('comfort', 'massage'), ('comfort', 'acoustic'), ('comfort', 'sunshade'),
+            ('comfort', 'air conditioning'), ('comfort', 'fragrance'),
+            ('seats', 'seat'),
+            ('interior', 'trim'), ('interior', 'leather'), ('interior', 'steering wheel'),
+            ('interior', 'dashboard'), ('interior', 'alcantara'),
+            ('exterior', 'aerodynamic'), ('exterior', 'aero'), ('exterior', 'spoiler'),
+            ('exterior', 'roof'), ('exterior', 'diffuser'), ('exterior', 'grille'), ('exterior', 'mirror'),
+            ('lighting', 'lighting'), ('lighting', 'laserlight'), ('lighting', 'headlight'),
+            ('lighting', 'led'), ('lighting', 'ambient light'),
+            ('wheels', 'wheels'), ('wheels', 'alloy wheel'), ('wheels', 'rim'),
+            ('wheels', 'tire'), ('wheels', 'tyre'),
+            ('charging', 'charging'), ('charging', 'charger'), ('charging', 'wallbox'),
+            ('charging', 'vehicle-to-load'), ('charging', 'vehicle-to-home'),
+            ('performance', 'performance'), ('performance', 'sport'), ('performance', 'track'),
+            ('performance', 'launch')
+    ) AS kw(category_code, keyword) ON TRUE
+    JOIN catalog.feature_categories AS c ON c.code = kw.category_code
+    WHERE lower(f.name) LIKE '%' || kw.keyword || '%'
+    ON CONFLICT (feature_definition_id, category_id) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    INSERT INTO catalog.feature_definition_categories
+        (id, feature_definition_id, category_id, created_at)
+    SELECT gen_random_uuid(), f.id, c.id, now()
+    FROM catalog.feature_definitions AS f
+    JOIN catalog.feature_categories AS c ON c.code = 'general'
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM catalog.feature_definition_categories AS link
+        WHERE link.feature_definition_id = f.id)
+    ON CONFLICT (feature_definition_id, category_id) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215122301_AddVehicleFeatures') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261215122301_AddVehicleFeatures', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

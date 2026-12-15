@@ -577,6 +577,50 @@
         }
       }
     },
+    "/api/v1/catalog/vehicles/{id}/features": {
+      "get": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Typed trim-year features (standard/option/package) with categories and provenance (B-03).",
+        "operationId": "ListVehicleFeatures",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VehicleFeatureDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/vehicles/search/suggestions": {
       "get": {
         "tags": [
@@ -6985,6 +7029,58 @@
             "items": {
               "$ref": "#/components/schemas/FacetValueDto"
             }
+          }
+        }
+      },
+      "VehicleFeatureDto": {
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "categories",
+          "sourceName",
+          "sourceUrl",
+          "verificationStatus",
+          "verifiedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "verificationStatus": {
+            "type": "string"
+          },
+          "verifiedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },

@@ -86,6 +86,19 @@ public static class VehiclesEndpoints
             .Produces<IReadOnlyList<VehicleSpecificationDto>>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapGet("/{id}/features", async (
+                string id,
+                ListVehicleFeaturesHandler handler,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.HandleAsync(new ListVehicleFeaturesQuery(id), cancellationToken);
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .WithName("ListVehicleFeatures")
+            .WithSummary("Typed trim-year features (standard/option/package) with categories and provenance (B-03).")
+            .Produces<IReadOnlyList<VehicleFeatureDto>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         app.MapGroup("/api/v1/catalog/models").WithTags(Tag)
             .MapGet("/", async (
                     ListVehicleModelsHandler handler,

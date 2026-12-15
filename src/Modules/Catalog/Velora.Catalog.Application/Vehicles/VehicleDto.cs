@@ -80,4 +80,14 @@ public sealed record VehicleSpecificationDto(
     string VerificationStatus,
     DateTimeOffset? VerifiedAt);
 
+public sealed record VehicleFeatureDto(
+    string Code,
+    string Name,
+    string Kind,
+    IReadOnlyList<string> Categories,
+    string? SourceName,
+    string? SourceUrl,
+    string VerificationStatus,
+    DateTimeOffset? VerifiedAt);
+
 public sealed record FacetValueDto(string Value, int Count);

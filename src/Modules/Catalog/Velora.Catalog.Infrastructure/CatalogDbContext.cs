@@ -32,6 +32,14 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<VehicleSpecification> VehicleSpecifications => Set<VehicleSpecification>();
 
+    public DbSet<VehicleFeatureDefinition> FeatureDefinitions => Set<VehicleFeatureDefinition>();
+
+    public DbSet<FeatureCategory> FeatureCategories => Set<FeatureCategory>();
+
+    public DbSet<VehicleFeatureCategory> FeatureCategoryAssignments => Set<VehicleFeatureCategory>();
+
+    public DbSet<TrimYearFeature> TrimYearFeatures => Set<TrimYearFeature>();
+
     public DbSet<EngagementEventEntity> EngagementEvents => Set<EngagementEventEntity>();
 
     public DbSet<UserCollectionEntity> UserCollections => Set<UserCollectionEntity>();

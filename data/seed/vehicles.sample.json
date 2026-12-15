@@ -56,9 +56,52 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
-      "packages": [],
+      "features": [
+        "Plug-in Hybrid",
+        "V8 Twin-Turbo + electric",
+        "M Steptronic 8-speed",
+        "M xDrive",
+        "Active M Differential",
+        "M Adaptive Suspension",
+        "M Compound Brakes",
+        "M Servotronic",
+        "DSC",
+        "BMW Curved Display",
+        "iDrive",
+        "Apple CarPlay",
+        "Android Auto (supported markets)",
+        "M seats",
+        "Heated seats",
+        "M steering wheel",
+        "Ambient lighting",
+        "Multi-zone climate",
+        "Premium audio",
+        "Head-Up Display (package)",
+        "Active Driving Assistant",
+        "Forward Collision Warning",
+        "Automatic Emergency Braking",
+        "Lane Departure Warning",
+        "Blind Spot Monitoring",
+        "Adaptive Cruise Control (equipped)",
+        "Rear camera",
+        "360 camera (package)",
+        "Parking sensors",
+        "Traction control"
+      ],
+      "options": [
+        "M Driver's Package",
+        "Carbon-ceramic brakes",
+        "Carbon trim",
+        "Head-Up Display",
+        "360 camera",
+        "Panoramic/alternative roof",
+        "Premium audio"
+      ],
+      "packages": [
+        "M Driver's Package",
+        "M Sport",
+        "M Carbon"
+      ],
       "media": [
         {
           "type": "image",
@@ -265,9 +308,47 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
-      "packages": [],
+      "features": [
+        "3.0L TwinPower Turbo inline-6",
+        "RWD or M xDrive",
+        "M Steptronic 8-speed",
+        "Active M Differential",
+        "Adaptive M Suspension",
+        "M Compound brakes",
+        "Carbon-ceramic brakes (custom)",
+        "M Dynamic Mode",
+        "Comfort/Sport/Sport Plus/M",
+        "BMW Curved Display",
+        "iDrive",
+        "M Sport seats",
+        "M steering wheel",
+        "Heated seats (equipped)",
+        "Electric seats",
+        "Premium audio",
+        "Apple CarPlay",
+        "Android Auto (supported markets)",
+        "Head-Up Display (package)",
+        "Automatic climate",
+        "Ambient lighting",
+        "Forward collision warning",
+        "Automatic emergency braking",
+        "Lane departure warning",
+        "Blind-spot monitoring",
+        "Rear camera",
+        "Parking sensors",
+        "Traction control",
+        "BMW driver assistance"
+      ],
+      "options": [
+        "M xDrive",
+        "Carbon-ceramic brakes",
+        "Head-Up Display",
+        "Driving package (+290 km/h)"
+      ],
+      "packages": [
+        "M Sport",
+        "Driving package"
+      ],
       "media": [
         {
           "type": "image",
@@ -459,8 +540,36 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "3.0L TwinPower Turbo inline-6",
+        "RWD or xDrive",
+        "M Steptronic 8-speed",
+        "Adaptive M Suspension",
+        "Active M Differential",
+        "M Compound brakes",
+        "M stability control",
+        "M Servotronic",
+        "Adjustable driving modes",
+        "Driver digital display",
+        "Central BMW display",
+        "iDrive",
+        "M Sport seats",
+        "M steering wheel",
+        "Automatic climate",
+        "Premium audio",
+        "Smart phone connectivity",
+        "Rear camera",
+        "Parking sensors",
+        "Driver assistance",
+        "Heated seats (package)",
+        "Electric seat adjustment (package)"
+      ],
+      "options": [
+        "xDrive",
+        "Heated seats",
+        "Electric seat adjustment",
+        "Driving package (+290 km/h)"
+      ],
       "packages": [],
       "media": [
         {
@@ -578,8 +687,37 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.4L V8 TwinPower Turbo",
+        "M xDrive",
+        "Active M Differential",
+        "M Steptronic 8-speed",
+        "Adaptive M Suspension",
+        "M brakes",
+        "M steering",
+        "M stability control",
+        "M driving modes",
+        "Smart AWD",
+        "BMW Curved Display",
+        "iDrive",
+        "M Sport seats",
+        "Heated seats (equipped)",
+        "Multi-zone climate",
+        "Panoramic roof (package)",
+        "Premium audio (market)",
+        "Harman Kardon / Bowers & Wilkins (market)",
+        "360 camera",
+        "Auto-park",
+        "Driver assistance",
+        "Electric rear trunk",
+        "Ambient lighting"
+      ],
+      "options": [
+        "Panoramic roof",
+        "Harman Kardon",
+        "Bowers & Wilkins",
+        "Driving package (+285 km/h)"
+      ],
       "packages": [],
       "media": [
         {
@@ -697,8 +835,30 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "Plug-in Hybrid",
+        "4.4L V8 Twin-Turbo + electric",
+        "Integrated electric motor",
+        "M Steptronic 8-speed",
+        "M xDrive",
+        "External charge",
+        "AC charging",
+        "Limited urban EV range",
+        "XM-specific cabin",
+        "Curved Display",
+        "iDrive",
+        "Luxury seats",
+        "Premium audio",
+        "3D roof interior",
+        "M suspension",
+        "Performance brakes",
+        "360 camera",
+        "Driver assistance",
+        "Hybrid/electric driving settings"
+      ],
+      "options": [
+        "Driving package (+290 km/h)"
+      ],
       "packages": [],
       "media": [
         {
@@ -845,8 +1005,29 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "3-row luxury SUV",
+        "xDrive AWD",
+        "8-speed automatic",
+        "Digital + central display",
+        "iDrive",
+        "Electric seats",
+        "Heated/ventilated seats (equipped)",
+        "Panoramic roof",
+        "Multi-zone climate",
+        "Premium audio",
+        "360 camera",
+        "Auto-park",
+        "Driver assistance",
+        "Air suspension (equipped)",
+        "Electric rear trunk"
+      ],
+      "options": [
+        "7-seat",
+        "Air suspension",
+        "Panoramic roof",
+        "Ventilated seats"
+      ],
       "packages": [],
       "media": [
         {
@@ -1024,8 +1205,35 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L V8 Twin-Turbo + 48V",
+        "9-speed AMG SPEEDSHIFT",
+        "AMG Performance 4MATIC",
+        "Three diff locks",
+        "AWD",
+        "Off-road control",
+        "Low-range",
+        "Hill descent",
+        "Traction control",
+        "Independent front suspension",
+        "Rigid rear axle",
+        "AMG cabin",
+        "Digital displays",
+        "MBUX",
+        "Electric seats",
+        "Heated seats",
+        "Burmester (package)",
+        "360 camera",
+        "Driver assistance",
+        "Ambient lighting",
+        "Multi-zone climate",
+        "AMG steering",
+        "Driving modes"
+      ],
+      "options": [
+        "Burmester",
+        "Custom/private packages"
+      ],
       "packages": [],
       "media": [
         {
@@ -1158,8 +1366,33 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L V8 Twin-Turbo",
+        "9-speed AMG SPEEDSHIFT MCT",
+        "AMG Performance 4MATIC+",
+        "AMG RIDE CONTROL",
+        "Performance suspension",
+        "AMG brakes",
+        "Electronic diff",
+        "AWD",
+        "Active aero (package)",
+        "Digital display",
+        "MBUX",
+        "AMG seats",
+        "AMG steering",
+        "Premium audio",
+        "Automatic climate",
+        "Rear camera + parking sensors",
+        "Driver assistance",
+        "Smart phone connectivity",
+        "Ambient lighting",
+        "NOT 4-door"
+      ],
+      "options": [
+        "Active aero",
+        "Special editions",
+        "Performance packages"
+      ],
       "packages": [],
       "media": [
         {
@@ -1261,8 +1494,38 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "S 500 / S 580",
+        "9G-TRONIC",
+        "4MATIC",
+        "48V mild hybrid",
+        "MBUX",
+        "OLED central",
+        "Driver digital",
+        "Head-Up Display",
+        "Electric seats",
+        "Massage (equipped)",
+        "Heated + ventilated seats",
+        "Multi-zone climate",
+        "Ambient lighting",
+        "Burmester",
+        "Panoramic roof (package)",
+        "Rear-occupant features",
+        "Active Distance Assist DISTRONIC",
+        "Active Steering Assist",
+        "Active Brake Assist",
+        "Blind Spot Assist",
+        "Lane Keeping Assist",
+        "360 camera",
+        "Auto-park",
+        "Advanced hazard detection"
+      ],
+      "options": [
+        "Panoramic roof",
+        "Massage",
+        "Separate AMG",
+        "Separate Maybach"
+      ],
       "packages": [],
       "media": [
         {
@@ -1440,8 +1703,36 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L V8 Twin-Turbo + 48V",
+        "9G-TRONIC",
+        "4MATIC",
+        "Executive seats",
+        "Electric rear adjustment",
+        "Heated + ventilated seats",
+        "Massage (equipped)",
+        "Folding tables (selected)",
+        "Custom fridge (some orders)",
+        "Burmester",
+        "Rear displays",
+        "Custom leather",
+        "Wood/metal trim",
+        "Multi-zone climate",
+        "Air suspension",
+        "E-ACTIVE BODY CONTROL (package)",
+        "360 camera",
+        "Driver assistance",
+        "Emergency braking",
+        "Adaptive cruise",
+        "Stability control",
+        "4 or 5 seats"
+      ],
+      "options": [
+        "5-seat",
+        "E-ACTIVE BODY CONTROL",
+        "Custom/fridge",
+        "Massage"
+      ],
       "packages": [],
       "media": [
         {
@@ -1544,8 +1835,27 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "6.75L V12 Twin-Turbo",
+        "8-speed automatic",
+        "AWD",
+        "Handbuilt cabin",
+        "Custom natural leather",
+        "Wood + metal trim",
+        "Air suspension",
+        "Coach doors",
+        "Luxury rear seats",
+        "Folding tables",
+        "Premium audio",
+        "Digital display",
+        "Bespoke",
+        "360 camera",
+        "Driver assistance"
+      ],
+      "options": [
+        "Bespoke",
+        "Custom"
+      ],
       "packages": [],
       "media": [
         {
@@ -1722,8 +2032,25 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "Dual electric motors",
+        "AWD",
+        "Handbuilt cabin",
+        "Starlight roof",
+        "Digital display",
+        "Premium audio",
+        "Electric seats",
+        "Smart suspension",
+        "Silent cabin",
+        "Bespoke",
+        "Multi-zone climate",
+        "Driver assistance",
+        "Smart connectivity",
+        "AC + DC charging"
+      ],
+      "options": [
+        "Bespoke"
+      ],
       "packages": [],
       "media": [
         {
@@ -1856,8 +2183,28 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "6.75L V12 Twin-Turbo",
+        "8-speed automatic",
+        "AWD",
+        "Handbuilt cabin",
+        "Natural leather",
+        "Wood + metal",
+        "Planar suspension",
+        "Premium audio",
+        "Starlight (order)",
+        "Luxury rear",
+        "Multi-zone climate",
+        "Bespoke",
+        "Driver assistance",
+        "Camera + parking sensors"
+      ],
+      "options": [
+        "Starlight roof",
+        "Black Badge",
+        "Bespoke",
+        "Special orders"
+      ],
       "packages": [],
       "media": [
         {
@@ -2077,7 +2424,23 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
+      "features": [
+        "Dual motors",
+        "AWD",
+        "Single-speed",
+        "Li-ion",
+        "EPA ~309 mi",
+        "AC + DC ~250kW (supported)",
+        "15.4\" central (reference)",
+        "Rear display (equipped)",
+        "Sport seats",
+        "Performance suspension",
+        "Enhanced brakes",
+        "OTA",
+        "360 cameras",
+        "Audio",
+        "Glass roof"
+      ],
       "options": [],
       "packages": [],
       "media": [
@@ -2210,8 +2573,30 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "Single or dual motor",
+        "RWD or AWD",
+        "Single-speed",
+        "Li-ion",
+        "AC + DC + Supercharger (supported markets)",
+        "Central display",
+        "Rear display (equipped)",
+        "Electric seats",
+        "Glass roof",
+        "Software + OTA",
+        "Navigation",
+        "360 cameras",
+        "Driver assistance",
+        "Front + rear cargo",
+        "Automatic climate"
+      ],
+      "options": [
+        "Base",
+        "Premium",
+        "Performance",
+        "RWD",
+        "AWD"
+      ],
       "packages": [],
       "media": [
         {
@@ -2359,8 +2744,30 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L flat-6 NA",
+        "7-speed PDK",
+        "RWD",
+        "Active aero",
+        "Large rear wing",
+        "DRS",
+        "Track suspension",
+        "Performance brakes",
+        "Locking rear diff",
+        "Lightweight wheels",
+        "Performance tires",
+        "Bucket seats",
+        "Driver-centric cabin",
+        "Performance display",
+        "Sport steering",
+        "Porsche Stability Management",
+        "Driving modes",
+        "Carbon-fiber/Clubsport (market)"
+      ],
+      "options": [
+        "Carbon-fiber",
+        "Clubsport"
+      ],
       "packages": [],
       "media": [
         {
@@ -2537,8 +2944,23 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "flat-6 turbo",
+        "8-speed PDK",
+        "AWD",
+        "Porsche Communication Management",
+        "Digital display",
+        "Sport seats",
+        "Active suspension",
+        "PCCB (package)",
+        "Active aero",
+        "PSM",
+        "Audio",
+        "Driver assistance"
+      ],
+      "options": [
+        "PCCB"
+      ],
       "packages": [],
       "media": [
         {
@@ -2656,8 +3078,27 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "4.0L V8 Twin-Turbo",
+        "8-speed Tiptronic S",
+        "AWD",
+        "Porsche Active Suspension Management",
+        "Stability control",
+        "Performance brakes",
+        "Rear steering (version/sport chassis)",
+        "Sport luxury cabin",
+        "Sport seats",
+        "PCM",
+        "Audio",
+        "Camera + parking sensors",
+        "Driver assistance",
+        "Heated seats",
+        "Race-Tex/leather (package)"
+      ],
+      "options": [
+        "Race-Tex",
+        "Leather"
+      ],
       "packages": [],
       "media": [
         {
@@ -2805,8 +3246,26 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "3.0L V6 Nettuno Twin-Turbo",
+        "8-speed dual-clutch",
+        "RWD",
+        "Carbon monocoque",
+        "Electrochromic glass roof",
+        "Performance suspension",
+        "Sport brakes",
+        "Driving modes",
+        "Stability control",
+        "Central + driver displays",
+        "Maserati Intelligent Assistant",
+        "Sonus Faber (package)",
+        "Sport seats",
+        "Smart connectivity",
+        "Camera + electric roof"
+      ],
+      "options": [
+        "Sonus Faber"
+      ],
       "packages": [],
       "media": [
         {
@@ -2939,7 +3398,20 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
+      "features": [
+        "3.0L V6 Nettuno Twin-Turbo",
+        "8-speed ZF automatic",
+        "Q4 AWD",
+        "Leather cabin",
+        "Central + driver displays",
+        "Maserati Intelligent Assistant",
+        "Sonus Faber",
+        "Electronic suspension",
+        "Electronic LSD",
+        "GT/Sport/Corsa modes",
+        "Heated seats",
+        "Driver assistance"
+      ],
       "options": [],
       "packages": [],
       "media": [
@@ -3103,8 +3575,29 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "5.0L V8 supercharged",
+        "8-speed automatic",
+        "AWD",
+        "Adaptive Dynamics",
+        "Performance suspension",
+        "Stability control",
+        "Enhanced brakes",
+        "Dynamic mode",
+        "Performance seats",
+        "Windsor leather",
+        "Digital display",
+        "Pivi Pro",
+        "Meridian",
+        "SVR steering",
+        "Heated + ventilated seats (equipped)",
+        "Panoramic roof",
+        "360 camera",
+        "Driver assistance"
+      ],
+      "options": [
+        "575 Edition"
+      ],
       "packages": [],
       "media": [
         {
@@ -3251,7 +3744,33 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
+      "features": [
+        "Dual permanent-magnet synchronous",
+        "HTRAC AWD",
+        "601 hp + N Grin Boost ~641",
+        "740 + ~770 Nm",
+        "Single-speed",
+        "84 kWh",
+        "800V",
+        "AC ~10.9kW",
+        "DC high-power",
+        "10-80 ~18min ideal",
+        "N Grin Boost",
+        "N e-Shift",
+        "N Active Sound+",
+        "Battery thermal",
+        "Performance brakes",
+        "N stability",
+        "Track mode",
+        "Digital + central",
+        "N seats",
+        "Navigation",
+        "Apple CarPlay",
+        "Android Auto",
+        "Hyundai SmartSense",
+        "Climate",
+        "Camera + parking sensors"
+      ],
       "options": [],
       "packages": [],
       "media": [
@@ -3384,8 +3903,34 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
-      "options": [],
+      "features": [
+        "Petrol V6 3.5 + ~287hp",
+        "Hybrid 2.5L turbo-4 + electric ~329",
+        "8-speed automatic",
+        "FWD or HTRAC AWD",
+        "3-row",
+        "12.3\" display",
+        "Navigation",
+        "Apple CarPlay",
+        "Android Auto",
+        "Heated + ventilated (equipped)",
+        "Multi-zone climate",
+        "Electric trunk",
+        "Rear + 360 camera",
+        "Panoramic (selected)",
+        "SmartSense",
+        "Collision prevention",
+        "Blind-Spot",
+        "Lane Keeping/Following",
+        "Smart Cruise Control",
+        "Rear traffic warning"
+      ],
+      "options": [
+        "Hybrid",
+        "AWD",
+        "8-seat",
+        "Panoramic roof"
+      ],
       "packages": [],
       "media": [
         {
@@ -3785,7 +4330,22 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
+      "features": [
+        "Triple motors",
+        "AWD",
+        "~1527 hp",
+        "Xiaomi HyperOS",
+        "Central display",
+        "Digital cabin",
+        "Xiaomi ecosystem",
+        "Driver assistance",
+        "Env sensors + LiDAR (equipped)",
+        "Active aero",
+        "Performance brakes",
+        "Sport seats",
+        "OTA",
+        "Fast charging + thermal"
+      ],
       "options": [],
       "packages": [],
       "media": [
@@ -3948,7 +4508,24 @@
         "charging_time_min": null
       },
       "colors": [],
-      "features": [],
+      "features": [
+        "4 independent motors",
+        "AWD",
+        "Independent torque",
+        "Single-speed",
+        "Li-ion",
+        "AC + DC",
+        "Battery thermal",
+        "Performance suspension",
+        "Enhanced brakes",
+        "Stability control",
+        "Digital cabin",
+        "Central display",
+        "Sport seats",
+        "Driver assistance",
+        "Cameras + perimeter sensors",
+        "Navigation + audio"
+      ],
       "options": [],
       "packages": [],
       "media": [

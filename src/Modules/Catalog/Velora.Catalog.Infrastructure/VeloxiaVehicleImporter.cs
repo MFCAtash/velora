@@ -90,6 +90,7 @@ public static class VeloxiaVehicleImporter
         }
 
         await VehicleSpecificationSync.SyncAsync(dbContext, specificationItems, clock, cancellationToken);
+        await VehicleFeatureSync.SyncAsync(dbContext, specificationItems, clock, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
         return imported;
     }
