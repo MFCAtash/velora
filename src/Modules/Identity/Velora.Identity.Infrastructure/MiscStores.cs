@@ -59,6 +59,7 @@ public sealed class AuthorizationService : IAuthorizationService
         {
             ["Inventory"] = ["*"],
             ["Reservation"] = ["*"],
+            ["Inspection"] = ["*"],
             ["Vehicle"] = ["*"],
             ["Catalog"] = ["read"],
             ["Listing"] = ["read"],

@@ -6,6 +6,7 @@ using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.Inventory.Application;
+using Velora.Inventory.Application.Inspections;
 using Velora.Inventory.Application.OutboxHandlers;
 
 namespace Velora.Inventory.Infrastructure;
@@ -15,6 +16,8 @@ public static class DependencyInjection
     public static IServiceCollection AddInventoryApplication(this IServiceCollection services)
     {
         services.AddScoped<ReserveStockHandler>();
+        services.AddScoped<GetVehicleInspectionHandler>();
+        services.AddScoped<RecordVehicleInspectionHandler>();
         services.AddScoped<OrderConfirmedInventoryHandler>();
         services.AddScoped<IOutboxHandler>(sp => sp.GetRequiredService<OrderConfirmedInventoryHandler>());
         services.AddScoped<OrderCancelledInventoryHandler>();
@@ -36,6 +39,7 @@ public static class DependencyInjection
 
         services.AddScoped<IInventoryRepository, InventoryRepository>();
         services.AddScoped<IVehicleReservationRepository, VehicleReservationRepository>();
+        services.AddScoped<IVehicleInspectionRepository, VehicleInspectionRepository>();
         services.AddScoped<IInventoryUnitOfWork, InventoryUnitOfWork>();
         services.AddHostedService<VehicleReservationExpiryHostedService>();
 

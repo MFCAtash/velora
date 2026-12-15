@@ -4505,6 +4505,115 @@
         }
       }
     },
+    "/api/v1/inventory/vehicles/{vehicleId}/inspection": {
+      "get": {
+        "tags": [
+          "Inventory · Inspections"
+        ],
+        "summary": "Current condition report for a vehicle; 404 when no inspection is recorded (unit 4).",
+        "operationId": "GetVehicleInspection",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleInspectionDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Inventory · Inspections"
+        ],
+        "summary": "Records or replaces the current condition report for a vehicle (unit 4).",
+        "operationId": "RecordVehicleInspection",
+        "parameters": [
+          {
+            "name": "vehicleId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Client-generated key for an idempotent retry; a same-key retry replays the original response (ADR-022).",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecordVehicleInspectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleInspectionDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/me": {
       "get": {
         "tags": [
@@ -5611,6 +5720,28 @@
       "IFormFile": {
         "type": "string",
         "format": "binary"
+      },
+      "InspectionItemDto": {
+        "required": [
+          "code",
+          "status",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
       },
       "JsonElement": {},
       "ListingDto": {
@@ -7123,6 +7254,82 @@
           }
         }
       },
+      "RecordInspectionItemRequest": {
+        "required": [
+          "code",
+          "status",
+          "detail"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "status": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "RecordVehicleInspectionRequest": {
+        "required": [
+          "score",
+          "inspectorName",
+          "inspectedOn",
+          "note",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "inspectorName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "inspectedOn": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "items": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/RecordInspectionItemRequest"
+            }
+          }
+        }
+      },
       "ReferencePriceDto": {
         "required": [
           "amount",
@@ -8111,6 +8318,55 @@
           }
         }
       },
+      "VehicleInspectionDto": {
+        "required": [
+          "vehicleId",
+          "score",
+          "inspectorName",
+          "inspectedOn",
+          "recordedAt",
+          "note",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "string"
+          },
+          "score": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "inspectorName": {
+            "type": "string"
+          },
+          "inspectedOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InspectionItemDto"
+            }
+          }
+        }
+      },
       "VehicleMediaUploadDto": {
         "required": [
           "id",
@@ -8485,6 +8741,9 @@
     },
     {
       "name": "Inventory"
+    },
+    {
+      "name": "Inventory · Inspections"
     },
     {
       "name": "Identity"

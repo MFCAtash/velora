@@ -172,3 +172,65 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261215205142_PhaseCInspectionReport') THEN
+    CREATE TABLE inventory.vehicle_inspections (
+        id uuid NOT NULL,
+        vehicle_id character varying(120) NOT NULL,
+        score integer,
+        inspector_name character varying(160) NOT NULL,
+        inspected_on date NOT NULL,
+        note character varying(2000),
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_vehicle_inspections" PRIMARY KEY (id),
+        CONSTRAINT ck_vehicle_inspections_inspector CHECK (btrim("inspector_name") <> ''),
+        CONSTRAINT ck_vehicle_inspections_score CHECK ("score" IS NULL OR ("score" >= 0 AND "score" <= 100))
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261215205142_PhaseCInspectionReport') THEN
+    CREATE TABLE inventory.vehicle_inspection_items (
+        id uuid NOT NULL,
+        inspection_id uuid NOT NULL,
+        code character varying(64) NOT NULL,
+        status character varying(32) NOT NULL,
+        detail character varying(200),
+        created_at timestamptz NOT NULL,
+        CONSTRAINT "PK_vehicle_inspection_items" PRIMARY KEY (id),
+        CONSTRAINT ck_vehicle_inspection_items_code CHECK ("code" IN ('body_paint','tires','glass_mirrors','documents','battery_electrics','interior')),
+        CONSTRAINT ck_vehicle_inspection_items_status CHECK ("status" IN ('Ok','Watch','Attention')),
+        CONSTRAINT "FK_vehicle_inspection_items_vehicle_inspections_inspection_id" FOREIGN KEY (inspection_id) REFERENCES inventory.vehicle_inspections (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261215205142_PhaseCInspectionReport') THEN
+    CREATE INDEX ix_vehicle_inspection_items_inspection_id ON inventory.vehicle_inspection_items (inspection_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261215205142_PhaseCInspectionReport') THEN
+    CREATE UNIQUE INDEX ux_vehicle_inspections_vehicle_id ON inventory.vehicle_inspections (vehicle_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261215205142_PhaseCInspectionReport') THEN
+    INSERT INTO inventory.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261215205142_PhaseCInspectionReport', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

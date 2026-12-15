@@ -20,6 +20,7 @@ RBAC + **Object-level** + **Policy-Based**. نقش‌ها (§۳۴.۴): `Customer
 | Payment confirm/reconcile | — | — | — | — | — | ✅ | — | ✅ |
 | Refund/Dispute | request | read | ✅ | — | — | ✅ | ✅ | ✅ |
 | Reservation/Hold | own | assigned | ✅ | ✅ | — | read | read | ✅ |
+| Inspection (record) | — | — | read | ✅ | — | — | — | ✅ |
 | CRM Lead/Pipeline | own | assigned | ✅ | — | — | read | ✅ | ✅ |
 | Customer/User | own | limited | limited | — | — | — | read | ✅ |
 | KYC | own | read | read | — | — | read | read | ✅ + audit |

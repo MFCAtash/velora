@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
+using Velora.Inventory.Api.Inspections;
 using Velora.Inventory.Application;
 using Velora.Inventory.Domain;
 
@@ -44,6 +45,8 @@ public static class DependencyInjection
             .Produces<ReservationDto>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status409Conflict);
+
+        app.MapVehicleInspectionEndpoints();
 
         return app;
     }

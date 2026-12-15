@@ -22,6 +22,9 @@ public sealed class ResourceAuthorizationTests
     [InlineData(Roles.Finance, "Price", "approve", true)]
     [InlineData(Roles.SalesAgent, "Price", "approve", false)]
     [InlineData(Roles.InventoryManager, "Reservation", "create", true)]
+    [InlineData(Roles.InventoryManager, "Inspection", "record", true)]
+    [InlineData(Roles.SalesManager, "Inspection", "record", false)]
+    [InlineData(Roles.Customer, "Inspection", "record", false)]
     [InlineData(Roles.ContentEditor, "Catalog", "create", true)]
     [InlineData(Roles.Customer, "Catalog", "create", false)]
     public void Role_grants_match_the_permission_matrix(

@@ -5,7 +5,7 @@
  * synthesised on the client: a vehicle without a recorded inspection resolves to `null`
  * and the page says so instead of showing a plausible-looking score.
  *
- * `GET /api/v1/catalog/vehicles/{id}/inspection`
+ * `GET /api/v1/inventory/vehicles/{id}/inspection`
  *   200 → report
  *   404 → no report recorded for this vehicle
  */
@@ -48,7 +48,7 @@ export interface InspectionReportInput {
   items: InspectionItemInput[];
 }
 
-const basePath = '/api/v1/catalog/vehicles';
+const basePath = '/api/v1/inventory/vehicles';
 
 /**
  * Reads the inspection report for a vehicle. A 404 means "no report recorded" and is a

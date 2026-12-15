@@ -42,7 +42,13 @@ export const MODULES = [
   {
     module: 'Inventory',
     schema: 'inventory',
-    required: ['stock_items', 'stock_movements', 'reservations'],
+    required: [
+      'stock_items',
+      'stock_movements',
+      'reservations',
+      'vehicle_inspections',
+      'vehicle_inspection_items',
+    ],
   },
   {
     module: 'Identity',

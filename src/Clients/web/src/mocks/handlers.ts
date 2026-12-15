@@ -92,7 +92,7 @@ export const handlers = [
   // Dev-only inspection fixture (unit 4). It is deliberately attached to a single vehicle:
   // every other vehicle keeps the honest "no report recorded" state, and the note says this
   // record belongs to local development rather than to a real inspection.
-  http.get('/api/v1/catalog/vehicles/:id/inspection', async ({ params }) => {
+  http.get('/api/v1/inventory/vehicles/:id/inspection', async ({ params }) => {
     await delay(180);
     const vehicle = vehicles.find((item) => item.id === params.id);
     if (!vehicle) {

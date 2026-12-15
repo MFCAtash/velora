@@ -99,3 +99,67 @@ public sealed class VehicleReservationConfiguration : IEntityTypeConfiguration<V
         builder.HasIndex(x => x.ExpiresAt).HasDatabaseName("ix_vehicle_reservations_expires_at");
     }
 }
+
+public sealed class VehicleInspectionConfiguration : IEntityTypeConfiguration<VehicleInspection>
+{
+    public void Configure(EntityTypeBuilder<VehicleInspection> builder)
+    {
+        builder.ToTable("vehicle_inspections", "inventory", table =>
+        {
+            table.HasCheckConstraint(
+                "ck_vehicle_inspections_score",
+                "\"score\" IS NULL OR (\"score\" >= 0 AND \"score\" <= 100)");
+            table.HasCheckConstraint(
+                "ck_vehicle_inspections_inspector",
+                "btrim(\"inspector_name\") <> ''");
+        });
+
+        builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.VehicleId).HasColumnName("vehicle_id")
+            .HasMaxLength(VehicleInspection.MaxVehicleIdLength).IsRequired();
+        // Nullable by design: an unscored inspection stays null, never a guessed number.
+        builder.Property(x => x.Score).HasColumnName("score");
+        builder.Property(x => x.InspectorName).HasColumnName("inspector_name")
+            .HasMaxLength(VehicleInspection.MaxInspectorNameLength).IsRequired();
+        builder.Property(x => x.InspectedOn).HasColumnName("inspected_on").HasColumnType("date").IsRequired();
+        builder.Property(x => x.Note).HasColumnName("note").HasMaxLength(VehicleInspection.MaxNoteLength);
+        builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
+        builder.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz").IsRequired();
+
+        // One current report per physical vehicle (unit 4).
+        builder.HasIndex(x => x.VehicleId).IsUnique().HasDatabaseName("ux_vehicle_inspections_vehicle_id");
+
+        builder.HasMany(x => x.Items).WithOne().HasForeignKey(i => i.InspectionId).OnDelete(DeleteBehavior.Cascade);
+        builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+    }
+}
+
+public sealed class VehicleInspectionItemConfiguration : IEntityTypeConfiguration<VehicleInspectionItem>
+{
+    public void Configure(EntityTypeBuilder<VehicleInspectionItem> builder)
+    {
+        builder.ToTable("vehicle_inspection_items", "inventory", table =>
+        {
+            table.HasCheckConstraint(
+                "ck_vehicle_inspection_items_status",
+                "\"status\" IN ('Ok','Watch','Attention')");
+            table.HasCheckConstraint(
+                "ck_vehicle_inspection_items_code",
+                "\"code\" IN ('body_paint','tires','glass_mirrors','documents','battery_electrics','interior')");
+        });
+
+        builder.HasKey(x => x.Id);
+        // Generated on insert so a replaced item discovered through the aggregate collection is
+        // tracked as Added (a client-assigned Guid would be mistaken for an existing row).
+        builder.Property(x => x.Id).HasColumnName("id").ValueGeneratedOnAdd();
+        builder.Property(x => x.InspectionId).HasColumnName("inspection_id").IsRequired();
+        builder.Property(x => x.Code).HasColumnName("code")
+            .HasMaxLength(VehicleInspection.MaxCodeLength).IsRequired();
+        builder.Property(x => x.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(32).IsRequired();
+        builder.Property(x => x.Detail).HasColumnName("detail").HasMaxLength(VehicleInspection.MaxDetailLength);
+        builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
+
+        builder.HasIndex(x => x.InspectionId).HasDatabaseName("ix_vehicle_inspection_items_inspection_id");
+    }
+}
