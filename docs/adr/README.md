@@ -34,6 +34,7 @@
 | ۰۲۷ | گردش انتشار خودرو با چک‌لیست محاسباتی | پذیرفته‌شده | [ADR-027](ADR-027-vehicle-publication.md) |
 | ۰۲۸ | Media pipeline امن با quarantine و اسکن ClamAV | پذیرفته‌شده | [ADR-028](ADR-028-media-pipeline.md) |
 | ۰۲۹ | ابزار Import دو‌مرحله‌ای CSV با diff و rollback دسته‌ای | پذیرفته‌شده | [ADR-029](ADR-029-vehicle-import.md) |
+| ۰۳۰ | SEO کاتالوگ: sitemap و JSON-LD بدون قیمت/VIN | پذیرفته‌شده | [ADR-030](ADR-030-catalog-seo.md) |
 
 ## قواعد
 

@@ -34,6 +34,8 @@ public static class DependencyInjection
         services.AddScoped<ApplyVehicleImportHandler>();
         services.AddScoped<RollbackVehicleImportHandler>();
         services.AddScoped<GetVehicleImportHandler>();
+        services.AddScoped<GetVehicleSeoHandler>();
+        services.AddScoped<GetCatalogSitemapHandler>();
         services.AddScoped<ListVehicleFacetsHandler>();
         services.AddScoped<ListVehicleSuggestionsHandler>();
         services.AddScoped<RecordEngagementHandler>();

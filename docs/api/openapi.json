@@ -1629,6 +1629,54 @@
         }
       }
     },
+    "/api/v1/catalog/vehicles/{id}/seo": {
+      "get": {
+        "tags": [
+          "Catalog · SEO"
+        ],
+        "summary": "Vehicle JSON-LD, breadcrumbs and hreflang alternates; no price or VIN (B-08).",
+        "operationId": "GetVehicleSeo",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lang",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VehicleSeoDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/engagement": {
       "post": {
         "tags": [
@@ -7218,6 +7266,21 @@
           }
         }
       },
+      "SeoAlternateDto": {
+        "required": [
+          "lang",
+          "url"
+        ],
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        }
+      },
       "SeoDto": {
         "required": [
           "title",
@@ -8188,6 +8251,36 @@
           }
         }
       },
+      "VehicleSeoDto": {
+        "required": [
+          "vehicleId",
+          "canonicalUrl",
+          "jsonLd",
+          "breadcrumbJsonLd",
+          "alternates"
+        ],
+        "type": "object",
+        "properties": {
+          "vehicleId": {
+            "type": "string"
+          },
+          "canonicalUrl": {
+            "type": "string"
+          },
+          "jsonLd": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "breadcrumbJsonLd": {
+            "$ref": "#/components/schemas/JsonElement"
+          },
+          "alternates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SeoAlternateDto"
+            }
+          }
+        }
+      },
       "VehicleSpecificationDto": {
         "required": [
           "definitionCode",
@@ -8365,6 +8458,9 @@
     },
     {
       "name": "Catalog · Vehicle Imports"
+    },
+    {
+      "name": "Catalog · SEO"
     },
     {
       "name": "Catalog · Engagement"
