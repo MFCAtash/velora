@@ -11,7 +11,18 @@ export const MODULES = [
   {
     module: 'Catalog',
     schema: 'catalog',
-    required: ['vehicles', 'vehicle_media', 'infra.outbox_messages', 'infra.inbox_messages', 'infra.audit_events', 'infra.idempotency_keys'],
+    required: [
+      'vehicles',
+      'vehicle_media',
+      'vehicle_models',
+      'vehicle_generations',
+      'vehicle_trims',
+      'vehicle_trim_years',
+      'infra.outbox_messages',
+      'infra.inbox_messages',
+      'infra.audit_events',
+      'infra.idempotency_keys',
+    ],
   },
   {
     module: 'Commerce',

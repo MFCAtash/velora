@@ -44,9 +44,21 @@ public sealed record VehicleDetailDto(
     JsonElement Provenance,
     IReadOnlyList<VehicleImageDto> Media);
 
-public sealed record VehicleModelDto(string BrandSlug, string BrandName, string ModelSlug, string ModelName, int VehicleCount);
+public sealed record VehicleModelDto(
+    Guid Id,
+    string BrandSlug,
+    string BrandName,
+    string ModelSlug,
+    string ModelName,
+    int VehicleCount);
 
-public sealed record VehicleTrimDto(string BrandSlug, string ModelSlug, string TrimSlug, string TrimName, int ModelYear);
+public sealed record VehicleTrimDto(
+    Guid Id,
+    string BrandSlug,
+    string ModelSlug,
+    string TrimSlug,
+    string TrimName,
+    int ModelYear);
 
 public sealed record VehicleFacetsDto(
     IReadOnlyList<FacetValueDto> Brands,

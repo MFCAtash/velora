@@ -621,3 +621,244 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    ALTER TABLE catalog.vehicles ADD trim_year_id uuid;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    CREATE TABLE catalog.vehicle_models (
+        id uuid NOT NULL,
+        brand_id uuid NOT NULL,
+        name character varying(160) NOT NULL,
+        slug character varying(160) NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_vehicle_models" PRIMARY KEY (id),
+        CONSTRAINT "FK_vehicle_models_brands_brand_id" FOREIGN KEY (brand_id) REFERENCES catalog.brands (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    CREATE TABLE catalog.vehicle_generations (
+        id uuid NOT NULL,
+        model_id uuid NOT NULL,
+        name character varying(160) NOT NULL,
+        slug character varying(160) NOT NULL,
+        year_from integer,
+        year_to integer,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_vehicle_generations" PRIMARY KEY (id),
+        CONSTRAINT "FK_vehicle_generations_vehicle_models_model_id" FOREIGN KEY (model_id) REFERENCES catalog.vehicle_models (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    CREATE TABLE catalog.vehicle_trims (
+        id uuid NOT NULL,
+        generation_id uuid NOT NULL,
+        name character varying(160) NOT NULL,
+        slug character varying(160) NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_vehicle_trims" PRIMARY KEY (id),
+        CONSTRAINT "FK_vehicle_trims_vehicle_generations_generation_id" FOREIGN KEY (generation_id) REFERENCES catalog.vehicle_generations (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    CREATE TABLE catalog.vehicle_trim_years (
+        id uuid NOT NULL,
+        trim_id uuid NOT NULL,
+        year integer NOT NULL,
+        created_at timestamptz NOT NULL,
+        CONSTRAINT "PK_vehicle_trim_years" PRIMARY KEY (id),
+        CONSTRAINT "FK_vehicle_trim_years_vehicle_trims_trim_id" FOREIGN KEY (trim_id) REFERENCES catalog.vehicle_trims (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    CREATE INDEX ix_vehicles_trim_year_id ON catalog.vehicles (trim_year_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    CREATE UNIQUE INDEX ux_vehicle_generations_model_slug ON catalog.vehicle_generations (model_id, slug);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    CREATE UNIQUE INDEX ux_vehicle_models_brand_slug ON catalog.vehicle_models (brand_id, slug);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    CREATE UNIQUE INDEX ux_vehicle_trim_years_trim_year ON catalog.vehicle_trim_years (trim_id, year);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    CREATE UNIQUE INDEX ux_vehicle_trims_generation_slug ON catalog.vehicle_trims (generation_id, slug);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    ALTER TABLE catalog.vehicles ADD CONSTRAINT "FK_vehicles_vehicle_trim_years_trim_year_id" FOREIGN KEY (trim_year_id) REFERENCES catalog.vehicle_trim_years (id) ON DELETE RESTRICT;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    INSERT INTO catalog.vehicle_models (id, brand_id, name, slug, created_at, updated_at)
+    SELECT gen_random_uuid(), b.id, src.model_name, src.model_slug, now(), now()
+    FROM (
+        SELECT DISTINCT ON (brand_slug, model_slug) brand_slug, model_slug, model_name
+        FROM catalog.vehicles
+        ORDER BY brand_slug, model_slug, vehicle_id
+    ) AS src
+    JOIN catalog.brands AS b ON b.slug = src.brand_slug AND b.deleted_at IS NULL
+    ON CONFLICT (brand_id, slug) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    INSERT INTO catalog.vehicle_generations
+        (id, model_id, name, slug, year_from, year_to, created_at, updated_at)
+    SELECT gen_random_uuid(),
+           m.id,
+           btrim(src.generation),
+           btrim(regexp_replace(lower(btrim(src.generation)), '[^a-z0-9]+', '-', 'g'), '-'),
+           src.generation_year_from,
+           NULL,
+           now(),
+           now()
+    FROM (
+        SELECT DISTINCT ON (brand_slug, model_slug, generation)
+            brand_slug, model_slug, generation, generation_year_from
+        FROM catalog.vehicles
+        WHERE generation IS NOT NULL AND btrim(generation) <> ''
+        ORDER BY brand_slug, model_slug, generation, vehicle_id
+    ) AS src
+    JOIN catalog.brands AS b ON b.slug = src.brand_slug AND b.deleted_at IS NULL
+    JOIN catalog.vehicle_models AS m ON m.brand_id = b.id AND m.slug = src.model_slug
+    ON CONFLICT (model_id, slug) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    INSERT INTO catalog.vehicle_trims (id, generation_id, name, slug, created_at, updated_at)
+    SELECT gen_random_uuid(),
+           g.id,
+           COALESCE(NULLIF(btrim(src.trim_name), ''), src.trim_slug),
+           src.trim_slug,
+           now(),
+           now()
+    FROM (
+        SELECT DISTINCT ON (brand_slug, model_slug, generation, trim_slug)
+            brand_slug, model_slug, generation, trim_slug, trim_name
+        FROM catalog.vehicles
+        WHERE generation IS NOT NULL AND btrim(generation) <> ''
+          AND trim_slug IS NOT NULL AND btrim(trim_slug) <> ''
+        ORDER BY brand_slug, model_slug, generation, trim_slug, vehicle_id
+    ) AS src
+    JOIN catalog.brands AS b ON b.slug = src.brand_slug AND b.deleted_at IS NULL
+    JOIN catalog.vehicle_models AS m ON m.brand_id = b.id AND m.slug = src.model_slug
+    JOIN catalog.vehicle_generations AS g
+        ON g.model_id = m.id
+       AND g.slug = btrim(regexp_replace(lower(btrim(src.generation)), '[^a-z0-9]+', '-', 'g'), '-')
+    ON CONFLICT (generation_id, slug) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    INSERT INTO catalog.vehicle_trim_years (id, trim_id, year, created_at)
+    SELECT gen_random_uuid(), t.id, src.model_year, now()
+    FROM (
+        SELECT DISTINCT ON (brand_slug, model_slug, generation, trim_slug, model_year)
+            brand_slug, model_slug, generation, trim_slug, model_year
+        FROM catalog.vehicles
+        WHERE generation IS NOT NULL AND btrim(generation) <> ''
+          AND trim_slug IS NOT NULL AND btrim(trim_slug) <> ''
+        ORDER BY brand_slug, model_slug, generation, trim_slug, model_year, vehicle_id
+    ) AS src
+    JOIN catalog.brands AS b ON b.slug = src.brand_slug AND b.deleted_at IS NULL
+    JOIN catalog.vehicle_models AS m ON m.brand_id = b.id AND m.slug = src.model_slug
+    JOIN catalog.vehicle_generations AS g
+        ON g.model_id = m.id
+       AND g.slug = btrim(regexp_replace(lower(btrim(src.generation)), '[^a-z0-9]+', '-', 'g'), '-')
+    JOIN catalog.vehicle_trims AS t
+        ON t.generation_id = g.id
+       AND t.slug = src.trim_slug
+    ON CONFLICT (trim_id, year) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    UPDATE catalog.vehicles AS v
+    SET trim_year_id = ty.id
+    FROM catalog.brands AS b,
+         catalog.vehicle_models AS m,
+         catalog.vehicle_generations AS g,
+         catalog.vehicle_trims AS t,
+         catalog.vehicle_trim_years AS ty
+    WHERE b.deleted_at IS NULL
+      AND b.slug = v.brand_slug
+      AND m.brand_id = b.id
+      AND m.slug = v.model_slug
+      AND g.model_id = m.id
+      AND g.slug = btrim(regexp_replace(lower(btrim(v.generation)), '[^a-z0-9]+', '-', 'g'), '-')
+      AND t.generation_id = g.id
+      AND t.slug = v.trim_slug
+      AND ty.trim_id = t.id
+      AND ty.year = v.model_year
+      AND v.trim_year_id IS DISTINCT FROM ty.id;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215092033_AddVehicleTaxonomy') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261215092033_AddVehicleTaxonomy', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

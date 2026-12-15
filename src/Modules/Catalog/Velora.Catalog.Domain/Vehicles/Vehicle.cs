@@ -44,6 +44,12 @@ public sealed class Vehicle : AggregateRoot<string>
 
     public string? TrimName { get; private set; }
 
+    /// <summary>
+    /// Normalized taxonomy link (B-01). Nullable until B-05 enforces NOT NULL; the flat
+    /// brand/model/generation/trim/year columns remain as a denormalized projection.
+    /// </summary>
+    public Guid? TrimYearId { get; private set; }
+
     public int ModelYear { get; private set; }
 
     public string BodyType { get; private set; } = string.Empty;
@@ -147,6 +153,22 @@ public sealed class Vehicle : AggregateRoot<string>
 
         _media.Clear();
         _media.AddRange(snapshot.Media);
+        UpdatedAt = clock.UtcNow;
+    }
+
+    /// <summary>
+    /// Links the vehicle to its normalized (trim, model year) row. Used by the importer after
+    /// resolving Brand → Model → Generation → Trim → TrimYear. Does not touch flat projection
+    /// columns or media.
+    /// </summary>
+    public void AssignTaxonomy(Guid? trimYearId, IClock clock)
+    {
+        if (TrimYearId == trimYearId)
+        {
+            return;
+        }
+
+        TrimYearId = trimYearId;
         UpdatedAt = clock.UtcNow;
     }
 

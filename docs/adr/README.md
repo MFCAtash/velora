@@ -27,6 +27,7 @@
 | ۰۲۰ | Problem Details یکدست (RFC 9457) در BuildingBlocks | پذیرفته‌شده | [ADR-020](ADR-020-unified-problem-details.md) |
 | ۰۲۱ | اعتبارسنجی و Rate Limit یکدست (RFC 9457) | پذیرفته‌شده | [ADR-021](ADR-021-validation-and-rate-limit.md) |
 | ۰۲۲ | Idempotency دوام‌آور در Schema infra | پذیرفته‌شده | [ADR-022](ADR-022-idempotency.md) |
+| ۰۲۳ | تاکسونومی نرمال‌شدهٔ خودرو (Model/Generation/Trim/TrimYear) | پذیرفته‌شده | [ADR-023](ADR-023-vehicle-taxonomy.md) |
 
 ## قواعد
 

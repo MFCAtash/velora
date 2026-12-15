@@ -21,6 +21,7 @@ public sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(x => x.GenerationYearFrom).HasColumnName("generation_year_from");
         builder.Property(x => x.TrimSlug).HasColumnName("trim_slug").HasMaxLength(160);
         builder.Property(x => x.TrimName).HasColumnName("trim_name").HasMaxLength(160);
+        builder.Property(x => x.TrimYearId).HasColumnName("trim_year_id");
         builder.Property(x => x.ModelYear).HasColumnName("model_year").IsRequired();
         builder.Property(x => x.BodyType).HasColumnName("body_type").HasMaxLength(120).IsRequired();
         builder.Property(x => x.FuelType).HasColumnName("fuel_type").HasMaxLength(120).IsRequired();
@@ -44,6 +45,12 @@ public sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.HasIndex(x => x.ModelSlug).HasDatabaseName("ix_vehicles_model_slug");
         builder.HasIndex(x => x.BodyType).HasDatabaseName("ix_vehicles_body_type");
         builder.HasIndex(x => x.FuelType).HasDatabaseName("ix_vehicles_fuel_type");
+        builder.HasIndex(x => x.TrimYearId).HasDatabaseName("ix_vehicles_trim_year_id");
+
+        builder.HasOne<VehicleTrimYear>()
+            .WithMany()
+            .HasForeignKey(x => x.TrimYearId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(x => x.Media)
             .WithOne()

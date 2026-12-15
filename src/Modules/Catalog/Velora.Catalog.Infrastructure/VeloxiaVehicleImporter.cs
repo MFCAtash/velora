@@ -37,6 +37,8 @@ public static class VeloxiaVehicleImporter
             return 0;
         }
 
+        var taxonomy = await VehicleTaxonomyResolver.CreateAsync(dbContext, clock, cancellationToken);
+
         var imported = 0;
         foreach (var element in document.RootElement.EnumerateArray())
         {
@@ -46,6 +48,8 @@ public static class VeloxiaVehicleImporter
             {
                 continue;
             }
+
+            var trimYearId = taxonomy.Resolve(snapshot);
 
             var existing = await dbContext.Vehicles
                 .Include(v => v.Media)
@@ -59,12 +63,17 @@ public static class VeloxiaVehicleImporter
                     continue;
                 }
 
+                created.Value.AssignTaxonomy(trimYearId, clock);
                 dbContext.Vehicles.Add(created.Value);
             }
             else
             {
                 // Media already loaded via Include; Apply clears + re-adds transactionally.
                 existing.Apply(snapshot, clock);
+                if (trimYearId is not null)
+                {
+                    existing.AssignTaxonomy(trimYearId, clock);
+                }
             }
 
             imported++;

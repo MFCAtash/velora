@@ -1,44 +1,54 @@
 using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Domain;
+using Velora.Catalog.Application.Brands;
 
 namespace Velora.Catalog.Application.Vehicles;
 
-public sealed record ListVehicleModelsQuery : IQuery<IReadOnlyList<VehicleModelDto>>;
+public sealed record ListVehicleModelsQuery(string? BrandSlug = null) : IQuery<IReadOnlyList<VehicleModelDto>>;
 
-public sealed class ListVehicleModelsHandler(IVehicleRepository repository)
+public sealed class ListVehicleModelsHandler(IVehicleTaxonomyRepository repository)
     : IQueryHandler<ListVehicleModelsQuery, IReadOnlyList<VehicleModelDto>>
 {
-    public async Task<IReadOnlyList<VehicleModelDto>> HandleAsync(
+    public Task<IReadOnlyList<VehicleModelDto>> HandleAsync(
         ListVehicleModelsQuery query,
+        CancellationToken cancellationToken = default) =>
+        repository.ListModelsAsync(query.BrandSlug, cancellationToken);
+}
+
+/// <summary>Models of one brand; 404 when the brand slug does not exist (B-01).</summary>
+public sealed record ListBrandModelsQuery(string BrandSlug) : IQuery<Result<IReadOnlyList<VehicleModelDto>>>;
+
+public sealed class ListBrandModelsHandler(
+    IBrandRepository brands,
+    IVehicleTaxonomyRepository taxonomy)
+    : IQueryHandler<ListBrandModelsQuery, Result<IReadOnlyList<VehicleModelDto>>>
+{
+    public async Task<Result<IReadOnlyList<VehicleModelDto>>> HandleAsync(
+        ListBrandModelsQuery query,
         CancellationToken cancellationToken = default)
     {
-        var all = await repository.ListAllAsync(cancellationToken);
-        return all
-            .GroupBy(v => (v.BrandSlug, v.BrandName, v.ModelSlug, v.ModelName))
-            .Select(g => new VehicleModelDto(g.Key.BrandSlug, g.Key.BrandName, g.Key.ModelSlug, g.Key.ModelName, g.Count()))
-            .OrderBy(m => m.BrandSlug, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(m => m.ModelSlug, StringComparer.OrdinalIgnoreCase)
-            .ToList();
+        if (!await brands.SlugExistsAsync(query.BrandSlug, cancellationToken: cancellationToken))
+        {
+            return Result.Failure<IReadOnlyList<VehicleModelDto>>(
+                Error.NotFound("brand.not_found", "Brand was not found."));
+        }
+
+        return Result.Success(await taxonomy.ListModelsAsync(query.BrandSlug, cancellationToken));
     }
 }
 
-public sealed record ListVehicleTrimsQuery : IQuery<IReadOnlyList<VehicleTrimDto>>;
+public sealed record ListVehicleTrimsQuery(
+    string? BrandSlug = null,
+    string? ModelSlug = null,
+    int? Year = null) : IQuery<IReadOnlyList<VehicleTrimDto>>;
 
-public sealed class ListVehicleTrimsHandler(IVehicleRepository repository)
+public sealed class ListVehicleTrimsHandler(IVehicleTaxonomyRepository repository)
     : IQueryHandler<ListVehicleTrimsQuery, IReadOnlyList<VehicleTrimDto>>
 {
-    public async Task<IReadOnlyList<VehicleTrimDto>> HandleAsync(
+    public Task<IReadOnlyList<VehicleTrimDto>> HandleAsync(
         ListVehicleTrimsQuery query,
-        CancellationToken cancellationToken = default)
-    {
-        var all = await repository.ListAllAsync(cancellationToken);
-        return all
-            .Where(v => !string.IsNullOrWhiteSpace(v.TrimSlug))
-            .Select(v => new VehicleTrimDto(v.BrandSlug, v.ModelSlug, v.TrimSlug!, v.TrimName ?? v.TrimSlug!, v.ModelYear))
-            .Distinct()
-            .OrderBy(t => t.BrandSlug, StringComparer.OrdinalIgnoreCase)
-            .ThenBy(t => t.ModelSlug, StringComparer.OrdinalIgnoreCase)
-            .ToList();
-    }
+        CancellationToken cancellationToken = default) =>
+        repository.ListTrimsAsync(query.BrandSlug, query.ModelSlug, query.Year, cancellationToken);
 }
 
 public sealed record ListVehicleFacetsQuery : IQuery<VehicleFacetsDto>;

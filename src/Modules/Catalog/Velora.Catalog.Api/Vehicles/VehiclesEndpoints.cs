@@ -74,15 +74,41 @@ public static class VehiclesEndpoints
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         app.MapGroup("/api/v1/catalog/models").WithTags(Tag)
-            .MapGet("/", async (ListVehicleModelsHandler handler, CancellationToken cancellationToken) =>
-                TypedResults.Ok(await handler.HandleAsync(new ListVehicleModelsQuery(), cancellationToken)))
+            .MapGet("/", async (
+                    ListVehicleModelsHandler handler,
+                    string? brand = null,
+                    CancellationToken cancellationToken = default) =>
+                TypedResults.Ok(await handler.HandleAsync(
+                    new ListVehicleModelsQuery(brand), cancellationToken)))
             .WithName("ListVehicleModels")
+            .WithSummary("Lists normalized models; optional brand filter. Taxonomy source of truth (B-01).")
             .Produces<IReadOnlyList<VehicleModelDto>>();
 
+        app.MapGroup("/api/v1/catalog/brands/{brandSlug}/models").WithTags(Tag)
+            .MapGet("/", async (
+                    string brandSlug,
+                    ListBrandModelsHandler handler,
+                    CancellationToken cancellationToken) =>
+                {
+                    var result = await handler.HandleAsync(new ListBrandModelsQuery(brandSlug), cancellationToken);
+                    return result.ToHttpResult(TypedResults.Ok);
+                })
+            .WithName("ListBrandModels")
+            .WithSummary("Lists models of one brand; 404 when the brand does not exist.")
+            .Produces<IReadOnlyList<VehicleModelDto>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         app.MapGroup("/api/v1/catalog/trims").WithTags(Tag)
-            .MapGet("/", async (ListVehicleTrimsHandler handler, CancellationToken cancellationToken) =>
-                TypedResults.Ok(await handler.HandleAsync(new ListVehicleTrimsQuery(), cancellationToken)))
+            .MapGet("/", async (
+                    ListVehicleTrimsHandler handler,
+                    string? brand = null,
+                    string? model = null,
+                    int? year = null,
+                    CancellationToken cancellationToken = default) =>
+                TypedResults.Ok(await handler.HandleAsync(
+                    new ListVehicleTrimsQuery(brand, model, year), cancellationToken)))
             .WithName("ListVehicleTrims")
+            .WithSummary("Lists trim-year rows; optional brand/model/year filters.")
             .Produces<IReadOnlyList<VehicleTrimDto>>();
 
         app.MapGroup("/api/v1/catalog/facets").WithTags(Tag)

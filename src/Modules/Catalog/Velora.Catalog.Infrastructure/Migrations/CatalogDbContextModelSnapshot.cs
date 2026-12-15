@@ -539,6 +539,10 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasColumnType("character varying(160)")
                         .HasColumnName("trim_slug");
 
+                    b.Property<Guid?>("TrimYearId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trim_year_id");
+
                     b.Property<DateTimeOffset>("UpdatedAt")
                         .HasColumnType("timestamptz")
                         .HasColumnName("updated_at");
@@ -563,7 +567,58 @@ namespace Velora.Catalog.Infrastructure.Migrations
                     b.HasIndex("ModelSlug")
                         .HasDatabaseName("ix_vehicles_model_slug");
 
+                    b.HasIndex("TrimYearId")
+                        .HasDatabaseName("ix_vehicles_trim_year_id");
+
                     b.ToTable("vehicles", "catalog");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleGeneration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("ModelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("model_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("slug");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<int?>("YearFrom")
+                        .HasColumnType("integer")
+                        .HasColumnName("year_from");
+
+                    b.Property<int?>("YearTo")
+                        .HasColumnType("integer")
+                        .HasColumnName("year_to");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ModelId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vehicle_generations_model_slug");
+
+                    b.ToTable("vehicle_generations", "catalog");
                 });
 
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleMedia", b =>
@@ -634,6 +689,114 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasDatabaseName("ix_vehicle_media_vehicle_id");
 
                     b.ToTable("vehicle_media", "catalog");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BrandId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("brand_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("slug");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BrandId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vehicle_models_brand_slug");
+
+                    b.ToTable("vehicle_models", "catalog");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrim", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("GenerationId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("generation_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("slug");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GenerationId", "Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vehicle_trims_generation_slug");
+
+                    b.ToTable("vehicle_trims", "catalog");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrimYear", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("TrimId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trim_id");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrimId", "Year")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vehicle_trim_years_trim_year");
+
+                    b.ToTable("vehicle_trim_years", "catalog");
                 });
 
             modelBuilder.Entity("Velora.Catalog.Infrastructure.EngagementEventEntity", b =>
@@ -900,6 +1063,25 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.Vehicle", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.VehicleTrimYear", null)
+                        .WithMany()
+                        .HasForeignKey("TrimYearId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleGeneration", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.VehicleModel", "Model")
+                        .WithMany()
+                        .HasForeignKey("ModelId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Model");
+                });
+
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleMedia", b =>
                 {
                     b.HasOne("Velora.Catalog.Domain.Vehicles.Vehicle", null)
@@ -907,6 +1089,39 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasForeignKey("VehicleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleModel", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Brands.Brand", "Brand")
+                        .WithMany()
+                        .HasForeignKey("BrandId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Brand");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrim", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.VehicleGeneration", "Generation")
+                        .WithMany()
+                        .HasForeignKey("GenerationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Generation");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrimYear", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.VehicleTrim", "Trim")
+                        .WithMany()
+                        .HasForeignKey("TrimId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Trim");
                 });
 
             modelBuilder.Entity("Velora.Catalog.Domain.Brands.Brand", b =>

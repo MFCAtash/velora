@@ -585,7 +585,17 @@
         "tags": [
           "Catalog · Vehicles"
         ],
+        "summary": "Lists normalized models; optional brand filter. Taxonomy source of truth (B-01).",
         "operationId": "ListVehicleModels",
+        "parameters": [
+          {
+            "name": "brand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -603,12 +613,85 @@
         }
       }
     },
+    "/api/v1/catalog/brands/{brandSlug}/models": {
+      "get": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Lists models of one brand; 404 when the brand does not exist.",
+        "operationId": "ListBrandModels",
+        "parameters": [
+          {
+            "name": "brandSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VehicleModelDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/trims": {
       "get": {
         "tags": [
           "Catalog · Vehicles"
         ],
+        "summary": "Lists trim-year rows; optional brand/model/year filters.",
         "operationId": "ListVehicleTrims",
+        "parameters": [
+          {
+            "name": "brand",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "model",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -6882,6 +6965,7 @@
       },
       "VehicleModelDto": {
         "required": [
+          "id",
           "brandSlug",
           "brandName",
           "modelSlug",
@@ -6890,6 +6974,10 @@
         ],
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
           "brandSlug": {
             "type": "string"
           },
@@ -6948,6 +7036,7 @@
       },
       "VehicleTrimDto": {
         "required": [
+          "id",
           "brandSlug",
           "modelSlug",
           "trimSlug",
@@ -6956,6 +7045,10 @@
         ],
         "type": "object",
         "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
           "brandSlug": {
             "type": "string"
           },

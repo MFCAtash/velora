@@ -20,6 +20,14 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<VehicleMedia> VehicleMedia => Set<VehicleMedia>();
 
+    public DbSet<VehicleModel> VehicleModels => Set<VehicleModel>();
+
+    public DbSet<VehicleGeneration> VehicleGenerations => Set<VehicleGeneration>();
+
+    public DbSet<VehicleTrim> VehicleTrims => Set<VehicleTrim>();
+
+    public DbSet<VehicleTrimYear> VehicleTrimYears => Set<VehicleTrimYear>();
+
     public DbSet<EngagementEventEntity> EngagementEvents => Set<EngagementEventEntity>();
 
     public DbSet<UserCollectionEntity> UserCollections => Set<UserCollectionEntity>();
