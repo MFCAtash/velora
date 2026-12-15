@@ -66,4 +66,18 @@ public sealed record VehicleFacetsDto(
     IReadOnlyList<FacetValueDto> FuelTypes,
     IReadOnlyList<FacetValueDto> Drivetrains);
 
+public sealed record VehicleSpecificationDto(
+    string DefinitionCode,
+    string Group,
+    string ValueType,
+    string? UnitCode,
+    decimal? NumericValue,
+    string? TextValue,
+    bool? BooleanValue,
+    string MarketCode,
+    string? SourceName,
+    string? SourceUrl,
+    string VerificationStatus,
+    DateTimeOffset? VerifiedAt);
+
 public sealed record FacetValueDto(string Value, int Count);

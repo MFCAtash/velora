@@ -533,6 +533,50 @@
         }
       }
     },
+    "/api/v1/catalog/vehicles/{id}/specifications": {
+      "get": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Typed trim-year specifications with unit, source and verification state (B-02).",
+        "operationId": "ListVehicleSpecifications",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VehicleSpecificationDto"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/vehicles/search/suggestions": {
       "get": {
         "tags": [
@@ -6997,6 +7041,86 @@
               "string"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "VehicleSpecificationDto": {
+        "required": [
+          "definitionCode",
+          "group",
+          "valueType",
+          "unitCode",
+          "numericValue",
+          "textValue",
+          "booleanValue",
+          "marketCode",
+          "sourceName",
+          "sourceUrl",
+          "verificationStatus",
+          "verifiedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "definitionCode": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "valueType": {
+            "type": "string"
+          },
+          "unitCode": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "numericValue": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "textValue": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "booleanValue": {
+            "type": [
+              "null",
+              "boolean"
+            ]
+          },
+          "marketCode": {
+            "type": "string"
+          },
+          "sourceName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "sourceUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "verificationStatus": {
+            "type": "string"
+          },
+          "verifiedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
           }
         }
       },

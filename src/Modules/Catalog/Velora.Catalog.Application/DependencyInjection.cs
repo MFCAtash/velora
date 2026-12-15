@@ -21,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<ListVehicleModelsHandler>();
         services.AddScoped<ListBrandModelsHandler>();
         services.AddScoped<ListVehicleTrimsHandler>();
+        services.AddScoped<ListVehicleSpecificationsHandler>();
         services.AddScoped<ListVehicleFacetsHandler>();
         services.AddScoped<ListVehicleSuggestionsHandler>();
         services.AddScoped<RecordEngagementHandler>();

@@ -73,6 +73,19 @@ public static class VehiclesEndpoints
             .Produces<VehicleDetailDto>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapGet("/{id}/specifications", async (
+                string id,
+                ListVehicleSpecificationsHandler handler,
+                CancellationToken cancellationToken) =>
+            {
+                var result = await handler.HandleAsync(new ListVehicleSpecificationsQuery(id), cancellationToken);
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .WithName("ListVehicleSpecifications")
+            .WithSummary("Typed trim-year specifications with unit, source and verification state (B-02).")
+            .Produces<IReadOnlyList<VehicleSpecificationDto>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         app.MapGroup("/api/v1/catalog/models").WithTags(Tag)
             .MapGet("/", async (
                     ListVehicleModelsHandler handler,

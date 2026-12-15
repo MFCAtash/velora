@@ -18,6 +18,8 @@ export const MODULES = [
       'vehicle_generations',
       'vehicle_trims',
       'vehicle_trim_years',
+      'specification_definitions',
+      'vehicle_specifications',
       'infra.outbox_messages',
       'infra.inbox_messages',
       'infra.audit_events',

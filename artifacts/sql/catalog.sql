@@ -862,3 +862,261 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    CREATE TABLE catalog.specification_definitions (
+        id uuid NOT NULL,
+        code character varying(200) NOT NULL,
+        "group" character varying(80) NOT NULL,
+        value_type character varying(20) NOT NULL,
+        unit_code character varying(32),
+        sort_order integer NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_specification_definitions" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    CREATE TABLE catalog.vehicle_specifications (
+        id uuid NOT NULL,
+        trim_year_id uuid NOT NULL,
+        definition_id uuid NOT NULL,
+        value_type character varying(20) NOT NULL,
+        market_code character varying(20) NOT NULL DEFAULT 'GLOBAL',
+        numeric_value numeric(18,4),
+        text_value character varying(1024),
+        boolean_value boolean,
+        unit_code character varying(32),
+        source_name character varying(256),
+        source_url character varying(1024),
+        verification_status character varying(20) NOT NULL,
+        verified_at timestamptz,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_vehicle_specifications" PRIMARY KEY (id),
+        CONSTRAINT ck_vehicle_specifications_value_type CHECK (("value_type" = 'Numeric' AND "numeric_value" IS NOT NULL AND "text_value" IS NULL AND "boolean_value" IS NULL) OR ("value_type" = 'Text' AND "numeric_value" IS NULL AND "text_value" IS NOT NULL AND "boolean_value" IS NULL) OR ("value_type" = 'Boolean' AND "numeric_value" IS NULL AND "text_value" IS NULL AND "boolean_value" IS NOT NULL)),
+        CONSTRAINT ck_vehicle_specifications_verification CHECK (("verification_status" IN ('Unverified', 'Verified', 'Rejected')) AND (("verification_status" = 'Unverified' AND "verified_at" IS NULL) OR ("verification_status" IN ('Verified', 'Rejected') AND "verified_at" IS NOT NULL AND "source_name" IS NOT NULL AND btrim("source_name") <> ''))),
+        CONSTRAINT "FK_vehicle_specifications_specification_definitions_definition~" FOREIGN KEY (definition_id) REFERENCES catalog.specification_definitions (id) ON DELETE RESTRICT,
+        CONSTRAINT "FK_vehicle_specifications_vehicle_trim_years_trim_year_id" FOREIGN KEY (trim_year_id) REFERENCES catalog.vehicle_trim_years (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    CREATE INDEX ix_specification_definitions_group ON catalog.specification_definitions ("group");
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    CREATE UNIQUE INDEX ux_specification_definitions_code ON catalog.specification_definitions (code);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    CREATE INDEX ix_vehicle_specifications_definition_id ON catalog.vehicle_specifications (definition_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    CREATE INDEX ix_vehicle_specifications_verification_status ON catalog.vehicle_specifications (verification_status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    CREATE UNIQUE INDEX ux_vehicle_specifications_trim_definition_market ON catalog.vehicle_specifications (trim_year_id, definition_id, market_code);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    INSERT INTO catalog.specification_definitions
+        (id, code, "group", value_type, unit_code, sort_order, created_at, updated_at)
+    WITH RECURSIVE flat(vehicle_id, code, val) AS (
+        SELECT v.vehicle_id, section.key, section.value
+        FROM catalog.vehicles AS v
+        CROSS JOIN LATERAL jsonb_each(v.specs) AS section
+        WHERE jsonb_typeof(section.value) = 'object'
+          AND section.key NOT IN (
+              'vehicle_id', 'brand', 'model', 'generation', 'trim', 'model_year',
+              'body_type', 'fuel_type', 'transmission', 'drivetrain',
+              'media', 'availability', 'provenance')
+        UNION ALL
+        SELECT parent.vehicle_id, parent.code || '.' || child.key, child.value
+        FROM flat AS parent
+        CROSS JOIN LATERAL jsonb_each(
+            CASE WHEN jsonb_typeof(parent.val) = 'object'
+                 THEN parent.val ELSE '{}'::jsonb END) AS child
+    ),
+    leaves AS (
+        SELECT lower(code) AS code, jsonb_typeof(val) AS kind
+        FROM flat
+        WHERE jsonb_typeof(val) <> 'object'
+          AND jsonb_typeof(val) <> 'array'
+    ),
+    agg AS (
+        SELECT
+            code,
+            bool_or(kind = 'number') AS has_number,
+            bool_or(kind = 'string') AS has_string,
+            bool_or(kind = 'boolean') AS has_bool
+        FROM leaves
+        GROUP BY code
+    ),
+    with_unit AS (
+        SELECT
+            code,
+            split_part(code, '.', 1) AS grp,
+            CASE
+                WHEN code ~ '_l_100km$' THEN 'l/100km'
+                WHEN code ~ '_kwh_100km$' THEN 'kwh/100km'
+                WHEN code ~ '_g_km$' THEN 'g/km'
+                WHEN code ~ '_kwh$' THEN 'kwh'
+                WHEN code ~ '_cc$' THEN 'cc'
+                WHEN code ~ '_hp$' THEN 'hp'
+                WHEN code ~ '_kw$' THEN 'kw'
+                WHEN code ~ '_nm$' THEN 'nm'
+                WHEN code ~ '_kph$' THEN 'kph'
+                WHEN code ~ '_mm$' THEN 'mm'
+                WHEN code ~ '_kg$' THEN 'kg'
+                WHEN code ~ '_min$' THEN 'min'
+                WHEN code ~ '_km$' THEN 'km'
+                WHEN code ~ '_l$' THEN 'l'
+                WHEN code ~ '_s$' THEN 's'
+                ELSE NULL
+            END AS unit_code,
+            has_number,
+            has_string,
+            has_bool
+        FROM agg
+    )
+    SELECT
+        gen_random_uuid(),
+        code,
+        grp,
+        CASE
+            WHEN has_number AND NOT has_string AND NOT has_bool THEN 'Numeric'
+            WHEN has_bool AND NOT has_number AND NOT has_string THEN 'Boolean'
+            WHEN NOT has_number AND NOT has_string AND NOT has_bool AND unit_code IS NOT NULL THEN 'Numeric'
+            ELSE 'Text'
+        END,
+        unit_code,
+        CASE grp
+            WHEN 'engine' THEN 0
+            WHEN 'performance' THEN 1
+            WHEN 'dimensions' THEN 2
+            WHEN 'capacity' THEN 3
+            WHEN 'efficiency' THEN 4
+            ELSE 100
+        END,
+        now(),
+        now()
+    FROM with_unit
+    ON CONFLICT (code) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    INSERT INTO catalog.vehicle_specifications
+        (id, trim_year_id, definition_id, value_type, market_code,
+         numeric_value, text_value, boolean_value, unit_code,
+         source_name, source_url, verification_status, verified_at,
+         created_at, updated_at)
+    WITH RECURSIVE flat(vehicle_id, code, val) AS (
+        SELECT v.vehicle_id, section.key, section.value
+        FROM catalog.vehicles AS v
+        CROSS JOIN LATERAL jsonb_each(v.specs) AS section
+        WHERE jsonb_typeof(section.value) = 'object'
+          AND section.key NOT IN (
+              'vehicle_id', 'brand', 'model', 'generation', 'trim', 'model_year',
+              'body_type', 'fuel_type', 'transmission', 'drivetrain',
+              'media', 'availability', 'provenance')
+        UNION ALL
+        SELECT parent.vehicle_id, parent.code || '.' || child.key, child.value
+        FROM flat AS parent
+        CROSS JOIN LATERAL jsonb_each(
+            CASE WHEN jsonb_typeof(parent.val) = 'object'
+                 THEN parent.val ELSE '{}'::jsonb END) AS child
+    ),
+    leaves AS (
+        SELECT
+            vehicle_id,
+            lower(code) AS code,
+            val #>> '{}' AS txt
+        FROM flat
+        WHERE jsonb_typeof(val) NOT IN ('object', 'array', 'null')
+    ),
+    sources AS (
+        SELECT
+            vehicle_id,
+            NULLIF(btrim(provenance #>> '{source_name}'), '') AS source_name,
+            NULLIF(btrim(provenance #>> '{source_url}'), '') AS source_url,
+            NULLIF(btrim(provenance #>> '{verified_at}'), '')::timestamptz AS verified_at_raw,
+            COALESCE(NULLIF(btrim(provenance #>> '{verification_status}'), ''), 'Unverified') AS status_raw
+        FROM catalog.vehicles
+    )
+    SELECT
+        gen_random_uuid(),
+        v.trim_year_id,
+        d.id,
+        d.value_type,
+        'GLOBAL',
+        CASE WHEN d.value_type = 'Numeric' THEN leaf.txt::numeric END,
+        CASE WHEN d.value_type = 'Text' THEN leaf.txt END,
+        CASE WHEN d.value_type = 'Boolean' THEN leaf.txt::boolean END,
+        d.unit_code,
+        src.source_name,
+        src.source_url,
+        CASE
+            WHEN src.status_raw IN ('Verified', 'Rejected')
+                 AND src.verified_at_raw IS NOT NULL
+                 AND src.source_name IS NOT NULL
+            THEN src.status_raw
+            ELSE 'Unverified'
+        END,
+        CASE
+            WHEN src.status_raw IN ('Verified', 'Rejected')
+                 AND src.verified_at_raw IS NOT NULL
+                 AND src.source_name IS NOT NULL
+            THEN src.verified_at_raw
+        END,
+        now(),
+        now()
+    FROM leaves AS leaf
+    JOIN catalog.vehicles AS v ON v.vehicle_id = leaf.vehicle_id
+    JOIN catalog.specification_definitions AS d ON d.code = leaf.code
+    JOIN sources AS src ON src.vehicle_id = leaf.vehicle_id
+    WHERE v.trim_year_id IS NOT NULL
+      AND NOT (d.value_type = 'Text' AND length(leaf.txt) > 1024)
+    ON CONFLICT (trim_year_id, definition_id, market_code) DO NOTHING;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215112727_AddVehicleSpecifications') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261215112727_AddVehicleSpecifications', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

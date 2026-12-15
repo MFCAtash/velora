@@ -28,6 +28,7 @@
 | ۰۲۱ | اعتبارسنجی و Rate Limit یکدست (RFC 9457) | پذیرفته‌شده | [ADR-021](ADR-021-validation-and-rate-limit.md) |
 | ۰۲۲ | Idempotency دوام‌آور در Schema infra | پذیرفته‌شده | [ADR-022](ADR-022-idempotency.md) |
 | ۰۲۳ | تاکسونومی نرمال‌شدهٔ خودرو (Model/Generation/Trim/TrimYear) | پذیرفته‌شده | [ADR-023](ADR-023-vehicle-taxonomy.md) |
+| ۰۲۴ | مشخصات تایپ‌شدهٔ خودرو روی TrimYear (EAV با provenance ردیفی) | پذیرفته‌شده | [ADR-024](ADR-024-vehicle-specifications.md) |
 
 ## قواعد
 

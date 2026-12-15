@@ -411,6 +411,60 @@ namespace Velora.Catalog.Infrastructure.Migrations
                     b.ToTable("brand_translations", "catalog");
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.SpecificationDefinition", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("group");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("UnitCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("unit_code");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("ValueType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("value_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ux_specification_definitions_code");
+
+                    b.HasIndex("Group")
+                        .HasDatabaseName("ix_specification_definitions_group");
+
+                    b.ToTable("specification_definitions", "catalog");
+                });
+
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.Vehicle", b =>
                 {
                     b.Property<string>("Id")
@@ -729,6 +783,101 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasDatabaseName("ux_vehicle_models_brand_slug");
 
                     b.ToTable("vehicle_models", "catalog");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleSpecification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool?>("BooleanValue")
+                        .HasColumnType("boolean")
+                        .HasColumnName("boolean_value");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("DefinitionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("definition_id");
+
+                    b.Property<string>("MarketCode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("GLOBAL")
+                        .HasColumnName("market_code");
+
+                    b.Property<decimal?>("NumericValue")
+                        .HasColumnType("numeric(18,4)")
+                        .HasColumnName("numeric_value");
+
+                    b.Property<string>("SourceName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("source_name");
+
+                    b.Property<string>("SourceUrl")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("source_url");
+
+                    b.Property<string>("TextValue")
+                        .HasMaxLength(1024)
+                        .HasColumnType("character varying(1024)")
+                        .HasColumnName("text_value");
+
+                    b.Property<Guid>("TrimYearId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trim_year_id");
+
+                    b.Property<string>("UnitCode")
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("unit_code");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("ValueType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("value_type");
+
+                    b.Property<string>("VerificationStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("verification_status");
+
+                    b.Property<DateTimeOffset?>("VerifiedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("verified_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DefinitionId")
+                        .HasDatabaseName("ix_vehicle_specifications_definition_id");
+
+                    b.HasIndex("VerificationStatus")
+                        .HasDatabaseName("ix_vehicle_specifications_verification_status");
+
+                    b.HasIndex("TrimYearId", "DefinitionId", "MarketCode")
+                        .IsUnique()
+                        .HasDatabaseName("ux_vehicle_specifications_trim_definition_market");
+
+                    b.ToTable("vehicle_specifications", "catalog", t =>
+                        {
+                            t.HasCheckConstraint("ck_vehicle_specifications_value_type", "(\"value_type\" = 'Numeric' AND \"numeric_value\" IS NOT NULL AND \"text_value\" IS NULL AND \"boolean_value\" IS NULL) OR (\"value_type\" = 'Text' AND \"numeric_value\" IS NULL AND \"text_value\" IS NOT NULL AND \"boolean_value\" IS NULL) OR (\"value_type\" = 'Boolean' AND \"numeric_value\" IS NULL AND \"text_value\" IS NULL AND \"boolean_value\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_vehicle_specifications_verification", "(\"verification_status\" IN ('Unverified', 'Verified', 'Rejected')) AND ((\"verification_status\" = 'Unverified' AND \"verified_at\" IS NULL) OR (\"verification_status\" IN ('Verified', 'Rejected') AND \"verified_at\" IS NOT NULL AND \"source_name\" IS NOT NULL AND btrim(\"source_name\") <> ''))");
+                        });
                 });
 
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrim", b =>
@@ -1100,6 +1249,25 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Brand");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleSpecification", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.SpecificationDefinition", "Definition")
+                        .WithMany()
+                        .HasForeignKey("DefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.VehicleTrimYear", "TrimYear")
+                        .WithMany()
+                        .HasForeignKey("TrimYearId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Definition");
+
+                    b.Navigation("TrimYear");
                 });
 
             modelBuilder.Entity("Velora.Catalog.Domain.Vehicles.VehicleTrim", b =>

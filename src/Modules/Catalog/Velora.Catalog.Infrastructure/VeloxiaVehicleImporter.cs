@@ -37,18 +37,23 @@ public static class VeloxiaVehicleImporter
             return 0;
         }
 
-        var taxonomy = await VehicleTaxonomyResolver.CreateAsync(dbContext, clock, cancellationToken);
-
-        var imported = 0;
+        var snapshots = new List<VehicleSnapshot>();
         foreach (var element in document.RootElement.EnumerateArray())
         {
             var vehicleElement = element.TryGetProperty("vehicle", out var inner) ? inner : element;
             var snapshot = Map(vehicleElement);
-            if (snapshot is null)
+            if (snapshot is not null)
             {
-                continue;
+                snapshots.Add(snapshot);
             }
+        }
 
+        var taxonomy = await VehicleTaxonomyResolver.CreateAsync(dbContext, clock, cancellationToken);
+        var specificationItems = new List<VehicleSpecImportItem>();
+
+        var imported = 0;
+        foreach (var snapshot in snapshots)
+        {
             var trimYearId = taxonomy.Resolve(snapshot);
 
             var existing = await dbContext.Vehicles
@@ -76,9 +81,15 @@ public static class VeloxiaVehicleImporter
                 }
             }
 
+            if (trimYearId is not null)
+            {
+                specificationItems.Add(new VehicleSpecImportItem(snapshot, trimYearId.Value));
+            }
+
             imported++;
         }
 
+        await VehicleSpecificationSync.SyncAsync(dbContext, specificationItems, clock, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
         return imported;
     }
