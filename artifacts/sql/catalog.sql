@@ -1555,3 +1555,70 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215135844_AddMediaPipelineColumns') THEN
+    ALTER TABLE catalog.vehicle_media ADD checksum_sha256 character varying(64);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215135844_AddMediaPipelineColumns') THEN
+    ALTER TABLE catalog.vehicle_media ADD content_type character varying(64);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215135844_AddMediaPipelineColumns') THEN
+    ALTER TABLE catalog.vehicle_media ADD height integer;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215135844_AddMediaPipelineColumns') THEN
+    ALTER TABLE catalog.vehicle_media ADD license_expires_at timestamptz;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215135844_AddMediaPipelineColumns') THEN
+    ALTER TABLE catalog.vehicle_media ADD original_file_name character varying(255);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215135844_AddMediaPipelineColumns') THEN
+    ALTER TABLE catalog.vehicle_media ADD size_bytes bigint;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215135844_AddMediaPipelineColumns') THEN
+    ALTER TABLE catalog.vehicle_media ADD status character varying(20) NOT NULL DEFAULT 'Referenced';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215135844_AddMediaPipelineColumns') THEN
+    ALTER TABLE catalog.vehicle_media ADD width integer;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215135844_AddMediaPipelineColumns') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261215135844_AddMediaPipelineColumns', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

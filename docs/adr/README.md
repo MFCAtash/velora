@@ -32,6 +32,7 @@
 | ۰۲۵ | Featureهای تایپ‌شدهٔ TrimYear با دسته‌بندی چندتگی | پذیرفته‌شده | [ADR-025](ADR-025-vehicle-features.md) |
 | ۰۲۶ | ترجمه و slug محلی تاکسونومی (مدل/نسل/تیپ) | پذیرفته‌شده | [ADR-026](ADR-026-taxonomy-translations.md) |
 | ۰۲۷ | گردش انتشار خودرو با چک‌لیست محاسباتی | پذیرفته‌شده | [ADR-027](ADR-027-vehicle-publication.md) |
+| ۰۲۸ | Media pipeline امن با quarantine و اسکن ClamAV | پذیرفته‌شده | [ADR-028](ADR-028-media-pipeline.md) |
 
 ## قواعد
 

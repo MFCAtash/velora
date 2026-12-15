@@ -85,6 +85,19 @@ public sealed class VehicleMediaConfiguration : IEntityTypeConfiguration<Vehicle
         builder.Property(x => x.SourceUrl).HasColumnName("source_url").HasMaxLength(1024);
         builder.Property(x => x.Verified).HasColumnName("verified").IsRequired();
         builder.Property(x => x.VerifiedBy).HasColumnName("verified_by").HasMaxLength(256);
+        builder.Property(x => x.Status)
+            .HasColumnName("status")
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .HasDefaultValue(MediaStatus.Referenced)
+            .IsRequired();
+        builder.Property(x => x.ContentType).HasColumnName("content_type").HasMaxLength(64);
+        builder.Property(x => x.SizeBytes).HasColumnName("size_bytes");
+        builder.Property(x => x.Width).HasColumnName("width");
+        builder.Property(x => x.Height).HasColumnName("height");
+        builder.Property(x => x.OriginalFileName).HasColumnName("original_file_name").HasMaxLength(255);
+        builder.Property(x => x.ChecksumSha256).HasColumnName("checksum_sha256").HasMaxLength(64);
+        builder.Property(x => x.LicenseExpiresAt).HasColumnName("license_expires_at").HasColumnType("timestamptz");
 
         builder.HasIndex(x => x.VehicleId).HasDatabaseName("ix_vehicle_media_vehicle_id");
     }

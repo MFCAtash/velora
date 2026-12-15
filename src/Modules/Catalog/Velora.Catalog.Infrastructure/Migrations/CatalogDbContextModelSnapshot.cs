@@ -915,6 +915,16 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("angle");
 
+                    b.Property<string>("ChecksumSha256")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("checksum_sha256");
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("content_type");
+
                     b.Property<string>("Credit")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
@@ -926,15 +936,40 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasColumnType("character varying(1024)")
                         .HasColumnName("file");
 
+                    b.Property<int?>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
                     b.Property<string>("License")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
                         .HasColumnName("license");
 
+                    b.Property<DateTimeOffset?>("LicenseExpiresAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("license_expires_at");
+
+                    b.Property<string>("OriginalFileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("original_file_name");
+
+                    b.Property<long?>("SizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size_bytes");
+
                     b.Property<string>("SourceUrl")
                         .HasMaxLength(1024)
                         .HasColumnType("character varying(1024)")
                         .HasColumnName("source_url");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Referenced")
+                        .HasColumnName("status");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -956,6 +991,10 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)")
                         .HasColumnName("verified_by");
+
+                    b.Property<int?>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
 
                     b.HasKey("Id");
 

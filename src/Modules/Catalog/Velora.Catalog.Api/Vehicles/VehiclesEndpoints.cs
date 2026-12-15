@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Routing;
 using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
@@ -189,6 +190,79 @@ public static class VehiclesEndpoints
             .WithName("ArchiveVehicle")
             .WithSummary("Archives a vehicle (B-05).")
             .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id}/media", async Task<IResult> (
+                string id,
+                IFormFile file,
+                [FromForm] string? alt,
+                [FromForm] string? angle,
+                [FromForm] string? credit,
+                [FromForm] string? license,
+                [FromForm] string? sourceUrl,
+                [FromForm] string? licenseExpiresAt,
+                UploadVehicleMediaHandler handler,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Media", "update");
+
+                byte[] bytes;
+                await using (var stream = file.OpenReadStream())
+                {
+                    using var memory = new MemoryStream();
+                    var buffer = new byte[81920];
+                    var limit = UploadVehicleMediaHandler.MaxUploadBytes + 1;
+                    int read;
+                    while ((read = await stream.ReadAsync(buffer, cancellationToken)) > 0)
+                    {
+                        if (memory.Length + read > limit)
+                        {
+                            break;
+                        }
+
+                        await memory.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+                    }
+
+                    bytes = memory.ToArray();
+                }
+
+                var result = await handler.HandleAsync(
+                    new UploadVehicleMediaCommand(
+                        id, file.FileName, bytes, alt, angle, credit, license, sourceUrl, licenseExpiresAt),
+                    cancellationToken);
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("UploadVehicleMedia")
+            .WithSummary("Uploads a vehicle image into quarantine after magic/size/decode validation (B-06).")
+            .Accepts<IFormFile>("multipart/form-data")
+            .Produces<VehicleMediaUploadDto>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id}/media/{mediaId}/process", async Task<IResult> (
+                string id,
+                long mediaId,
+                ProcessVehicleMediaHandler handler,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Media", "update");
+                var result = await handler.HandleAsync(new ProcessVehicleMediaCommand(id, mediaId), cancellationToken);
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("ProcessVehicleMedia")
+            .WithSummary("Scans a quarantined upload and derives the served WebP only when clean (B-06).")
+            .Produces<VehicleMediaUploadDto>(StatusCodes.Status200OK)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);

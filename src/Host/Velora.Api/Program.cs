@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.FileProviders;
 using Serilog;
 using Serilog.Events;
 using Velora.Api.Infrastructure;
@@ -143,6 +144,15 @@ app.UseAntiforgery();
 app.UseVeloraAntiforgeryValidation();
 // Idempotency runs after authorization/CSRF so a rejected request never reserves a key (ADR-022).
 app.UseVeloraIdempotency();
+
+// Only processed derivatives are served; quarantine stays private (B-06).
+var processedMediaPath = MediaStorePath.ProcessedPath(builder.Configuration);
+Directory.CreateDirectory(processedMediaPath);
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(processedMediaPath),
+    RequestPath = "/media/processed",
+});
 
 // OpenAPI available in all environments (offline export possible without a DB).
 app.MapOpenApi();

@@ -1,9 +1,19 @@
 namespace Velora.Catalog.Domain.Vehicles;
 
+/// <summary>Lifecycle of a media record (B-06). Imported references stay <see cref="Referenced"/>.</summary>
+public enum MediaStatus
+{
+    Referenced = 0,
+    Quarantined = 1,
+    Processed = 2,
+    Rejected = 3,
+}
+
 /// <summary>
 /// Media reference. The generator cannot inspect pixels, so <see cref="Verified"/>
-/// is honest (<c>false</c> until a human reviews it). No re-hosting; <see cref="File"/>
-/// points at <c>/media/...</c> or an external URL.
+/// is honest (<c>false</c> until a human reviews it). No re-hosting for imported rows;
+/// <see cref="File"/> points at <c>/media/...</c> or an external URL. Uploaded files start
+/// <see cref="MediaStatus.Quarantined"/> and only become visible after scanning/processing (B-06).
 /// </summary>
 public sealed class VehicleMedia
 {
@@ -57,4 +67,63 @@ public sealed class VehicleMedia
     public bool Verified { get; private set; }
 
     public string? VerifiedBy { get; private set; }
+
+    public MediaStatus Status { get; private set; } = MediaStatus.Referenced;
+
+    public string? ContentType { get; private set; }
+
+    public long? SizeBytes { get; private set; }
+
+    public int? Width { get; private set; }
+
+    public int? Height { get; private set; }
+
+    public string? OriginalFileName { get; private set; }
+
+    public string? ChecksumSha256 { get; private set; }
+
+    public DateTimeOffset? LicenseExpiresAt { get; private set; }
+
+    /// <summary>Creates an uploaded media record in quarantine (B-06). Never verified by upload alone.</summary>
+    public static VehicleMedia ForUpload(
+        string vehicleId,
+        string file,
+        string alt,
+        string? angle,
+        string? credit,
+        string? license,
+        string? sourceUrl,
+        DateTimeOffset? licenseExpiresAt,
+        string contentType,
+        long sizeBytes,
+        int width,
+        int height,
+        string originalFileName,
+        string checksumSha256)
+    {
+        return new VehicleMedia(
+            vehicleId, "image", angle, file, alt, credit, license, sourceUrl, verified: false, verifiedBy: null)
+        {
+            Status = MediaStatus.Quarantined,
+            ContentType = contentType,
+            SizeBytes = sizeBytes,
+            Width = width,
+            Height = height,
+            OriginalFileName = originalFileName,
+            ChecksumSha256 = checksumSha256,
+            LicenseExpiresAt = licenseExpiresAt,
+        };
+    }
+
+    /// <summary>Marks a quarantined upload as scanned-clean and processed; the file now points at the served derivative.</summary>
+    public void MarkProcessed(string processedFile, int width, int height)
+    {
+        File = processedFile;
+        Width = width;
+        Height = height;
+        Status = MediaStatus.Processed;
+    }
+
+    /// <summary>Marks a quarantined upload as rejected (e.g. scanner found malware). It is never served.</summary>
+    public void MarkRejected() => Status = MediaStatus.Rejected;
 }

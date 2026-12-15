@@ -8,7 +8,7 @@ public static class VehicleDtoMapper
     public static VehicleCardDto ToCard(Vehicle v)
     {
         var image = v.Media
-            .Where(m => string.Equals(m.Type, "image", StringComparison.OrdinalIgnoreCase))
+            .Where(m => string.Equals(m.Type, "image", StringComparison.OrdinalIgnoreCase) && IsPubliclyVisible(m))
             .Select(m => new VehicleImageDto(m.File, m.Alt, m.Verified))
             .FirstOrDefault();
 
@@ -51,7 +51,7 @@ public static class VehicleDtoMapper
     public static VehicleDetailDto ToDetail(Vehicle v)
     {
         var media = v.Media
-            .Where(m => string.Equals(m.Type, "image", StringComparison.OrdinalIgnoreCase))
+            .Where(m => string.Equals(m.Type, "image", StringComparison.OrdinalIgnoreCase) && IsPubliclyVisible(m))
             .Select(m => new VehicleImageDto(m.File, m.Alt, m.Verified))
             .ToList();
 
@@ -61,6 +61,9 @@ public static class VehicleDtoMapper
             ParseJson(v.ProvenanceJson),
             media);
     }
+
+    private static bool IsPubliclyVisible(VehicleMedia media) =>
+        media.Status is MediaStatus.Referenced or MediaStatus.Processed;
 
     private static JsonElement ParseJson(string json)
     {

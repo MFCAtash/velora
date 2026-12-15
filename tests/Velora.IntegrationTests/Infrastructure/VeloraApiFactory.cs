@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Velora.Catalog.Application.Vehicles;
 using Velora.Identity.Application;
 using Velora.Identity.Infrastructure;
 
@@ -22,23 +23,29 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
     private readonly bool _disableRateLimitingForTests;
     private readonly Type _testClassType;
     private readonly string _connectionString;
+    private readonly string _mediaScanMode;
 
-    public VeloraApiFactory() : this(disableRateLimitingForTests: true, testClassType: typeof(VeloraApiFactory))
+    public VeloraApiFactory() : this(disableRateLimitingForTests: true, testClassType: typeof(VeloraApiFactory), mediaScanMode: "unavailable")
     {
     }
 
-    private VeloraApiFactory(bool disableRateLimitingForTests, Type testClassType)
+    private VeloraApiFactory(bool disableRateLimitingForTests, Type testClassType, string mediaScanMode)
     {
         _disableRateLimitingForTests = disableRateLimitingForTests;
         _testClassType = testClassType;
         _connectionString = ConnectionStringFor(testClassType);
+        _mediaScanMode = mediaScanMode;
     }
 
     public static VeloraApiFactory CreateForTestClass(Type testClassType) =>
-        new(disableRateLimitingForTests: true, testClassType);
+        new(disableRateLimitingForTests: true, testClassType, mediaScanMode: "unavailable");
+
+    /// <summary>B-06 media tests choose a deterministic scanner outcome (clean/infected/unavailable).</summary>
+    public static VeloraApiFactory CreateForTestClass(Type testClassType, string mediaScanMode) =>
+        new(disableRateLimitingForTests: true, testClassType, mediaScanMode);
 
     public static VeloraApiFactory CreateWithProductionRateLimits(Type testClassType) =>
-        new(disableRateLimitingForTests: false, testClassType);
+        new(disableRateLimitingForTests: false, testClassType, mediaScanMode: "unavailable");
 
     public static string BaseConnectionString =>
         Environment.GetEnvironmentVariable(ConnectionStringVariable)
@@ -120,14 +127,20 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 // Development-only token delivery routes for end-to-end verification tests.
                 ["Identity:ExposeDevTokens"] = "true",
                 // Isolated test class servers; RateLimitingTests opts out + verifies production 429.
-                ["RateLimiting:DisabledForTests"] = _disableRateLimitingForTests.ToString()
+                ["RateLimiting:DisabledForTests"] = _disableRateLimitingForTests.ToString(),
+                // B-06 uploads land in a per-class temp store, never the repo media-store.
+                ["Media:StorePath"] = Path.Combine(
+                    Path.GetTempPath(), "velora-media-tests", Sanitize(_testClassType.Name))
             });
         });
 
         // Keep the suite deterministic: registration must not depend on the public HIBP endpoint.
         // Everything else (cookies, CSRF, MFA, RBAC) still runs through the production pipeline.
         builder.ConfigureTestServices(services =>
-            services.AddSingleton<IBreachChecker, NoOpBreachChecker>());
+        {
+            services.AddSingleton<IBreachChecker, NoOpBreachChecker>();
+            services.AddSingleton<IMediaScanner>(new TestMediaScanner(_mediaScanMode));
+        });
     }
 
     private static string Sanitize(string value)
