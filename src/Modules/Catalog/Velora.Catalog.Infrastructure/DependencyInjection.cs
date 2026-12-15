@@ -44,6 +44,7 @@ public static class DependencyInjection
         services.AddScoped<IVehicleFeatureRepository, VehicleFeatureRepository>();
         services.AddScoped<IVehiclePublicationRepository, VehiclePublicationRepository>();
         services.AddScoped<IVehicleMediaRepository, VehicleMediaRepository>();
+        services.AddScoped<IVehicleImportService, VehicleImportService>();
         services.AddSingleton<IMediaFileStore, LocalMediaFileStore>();
         services.AddSingleton<IMediaImageProcessor, SkiaSharpMediaProcessor>();
         services.AddSingleton<IMediaScanner, ClamAvMediaScanner>();

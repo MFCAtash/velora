@@ -124,6 +124,7 @@ export async function collectReport(connectionString, options = {}) {
     'catalog.vehicle_model_translations',
     'catalog.vehicle_generation_translations',
     'catalog.vehicle_trim_translations',
+    'catalog.vehicle_import_batches',
     'commerce.listings',
     'commerce.listing_images',
     'commerce.listing_prices',

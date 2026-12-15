@@ -30,6 +30,10 @@ public static class DependencyInjection
         services.AddScoped<ArchiveVehicleHandler>();
         services.AddScoped<UploadVehicleMediaHandler>();
         services.AddScoped<ProcessVehicleMediaHandler>();
+        services.AddScoped<PreviewVehicleImportHandler>();
+        services.AddScoped<ApplyVehicleImportHandler>();
+        services.AddScoped<RollbackVehicleImportHandler>();
+        services.AddScoped<GetVehicleImportHandler>();
         services.AddScoped<ListVehicleFacetsHandler>();
         services.AddScoped<ListVehicleSuggestionsHandler>();
         services.AddScoped<RecordEngagementHandler>();

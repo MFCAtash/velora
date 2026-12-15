@@ -175,6 +175,15 @@ public sealed class Vehicle : AggregateRoot<string>
         UpdatedAt = clock.UtcNow;
     }
 
+    /// <summary>Restores pre-import state for batch rollback (B-07). Only used by the import service.</summary>
+    public void RestoreFromRollback(VehicleSnapshot snapshot, Guid? trimYearId, PublicationStatus publicationStatus, IClock clock)
+    {
+        Apply(snapshot, clock);
+        TrimYearId = trimYearId;
+        PublicationStatus = publicationStatus;
+        UpdatedAt = clock.UtcNow;
+    }
+
     /// <summary>Draft/Rejected → InReview. Idempotent while already in review.</summary>
     public Result SubmitForReview(IClock clock) =>
         TransitionTo(PublicationStatus.InReview, clock, PublicationStatus.Draft, PublicationStatus.Rejected);

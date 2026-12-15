@@ -46,6 +46,8 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<VehicleTrimTranslation> VehicleTrimTranslations => Set<VehicleTrimTranslation>();
 
+    public DbSet<VehicleImportBatch> VehicleImportBatches => Set<VehicleImportBatch>();
+
     public DbSet<EngagementEventEntity> EngagementEvents => Set<EngagementEventEntity>();
 
     public DbSet<UserCollectionEntity> UserCollections => Set<UserCollectionEntity>();

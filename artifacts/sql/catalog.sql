@@ -1622,3 +1622,45 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215142906_AddVehicleImportBatches') THEN
+    CREATE TABLE catalog.vehicle_import_batches (
+        id uuid NOT NULL,
+        file_name character varying(255) NOT NULL,
+        status character varying(20) NOT NULL,
+        total_rows integer NOT NULL,
+        insert_count integer NOT NULL,
+        update_count integer NOT NULL,
+        unchanged_count integer NOT NULL,
+        error_count integer NOT NULL,
+        report jsonb NOT NULL,
+        payload jsonb NOT NULL,
+        prior_state jsonb NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        applied_at timestamptz,
+        rolled_back_at timestamptz,
+        CONSTRAINT "PK_vehicle_import_batches" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215142906_AddVehicleImportBatches') THEN
+    CREATE INDEX ix_vehicle_import_batches_status ON catalog.vehicle_import_batches (status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261215142906_AddVehicleImportBatches') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261215142906_AddVehicleImportBatches', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
