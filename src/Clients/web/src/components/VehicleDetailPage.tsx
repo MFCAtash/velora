@@ -12,6 +12,7 @@ import { useReferencePrice } from '../reference/useReferencePrice';
 import { BrochureSection } from './BrochureSection';
 import { ColorStudio } from './ColorStudio';
 import { DiscoveryRails } from './DiscoveryRails';
+import { InspectionReport } from './InspectionReport';
 import { Viewer360 } from './Viewer360';
 
 type State =
@@ -247,6 +248,8 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       <TagLists specs={specs} />
 
       <ProvenanceSection specs={specs} />
+
+      <InspectionReport key={card.id} vehicleId={card.id} />
 
       {hasRotationSet(card.id) && media.length >= 4 ? (
         <Viewer360 frames={media.slice(0, 8).map((item) => ({ src: item.src, alt: item.alt || card.seo.title }))} />

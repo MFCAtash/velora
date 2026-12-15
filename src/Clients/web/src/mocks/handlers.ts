@@ -89,6 +89,37 @@ export const handlers = [
       : HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
   }),
 
+  // Dev-only inspection fixture (unit 4). It is deliberately attached to a single vehicle:
+  // every other vehicle keeps the honest "no report recorded" state, and the note says this
+  // record belongs to local development rather than to a real inspection.
+  http.get('/api/v1/catalog/vehicles/:id/inspection', async ({ params }) => {
+    await delay(180);
+    const vehicle = vehicles.find((item) => item.id === params.id);
+    if (!vehicle) {
+      return HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
+    }
+    if (vehicle.id !== 'bmw-m5-g90-2026') {
+      return HttpResponse.json({ title: 'inspection.not_found' }, { status: 404 });
+    }
+
+    return HttpResponse.json({
+      vehicleId: vehicle.id,
+      score: 92,
+      inspectorName: 'VELORA technical unit (local fixture)',
+      inspectedOn: '2026-11-23',
+      recordedAt: '2026-11-23T09:12:00Z',
+      note: 'Local development fixture, not a real inspection. One light transit mark on the rear bumper is recorded as an observation.',
+      items: [
+        { code: 'body_paint', status: 'Ok', detail: null },
+        { code: 'tires', status: 'Ok', detail: '80%' },
+        { code: 'glass_mirrors', status: 'Ok', detail: null },
+        { code: 'documents', status: 'Ok', detail: null },
+        { code: 'battery_electrics', status: 'Ok', detail: null },
+        { code: 'interior', status: 'Watch', detail: 'Light surface mark' }
+      ]
+    });
+  }),
+
   http.get('/api/v1/commerce/listings', async ({ request }) => {
     await delay(220);
     const url = new URL(request.url);

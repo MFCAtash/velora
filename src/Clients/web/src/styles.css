@@ -5324,3 +5324,347 @@ img {
 .sales-admin > .button {
   width: fit-content;
 }
+
+/* ---------------------------------------------------------------------------
+   Inspection report (unit 4) — condition only from recorded inspections.
+   --------------------------------------------------------------------------- */
+.inspection-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inspection-eyebrow {
+  margin: 0 0 6px;
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.inspection-subtitle {
+  max-width: 68ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.inspection-grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 18px;
+}
+
+.inspection-score,
+.inspection-items {
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: linear-gradient(165deg, var(--surface), color-mix(in srgb, var(--paper) 90%, var(--surface-2)));
+}
+
+.inspection-score {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 14px;
+}
+
+.inspection-gauge {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  margin: 2px auto 0;
+  color: var(--gold);
+}
+
+.inspection-gauge svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.inspection-gauge-track {
+  fill: none;
+  stroke: color-mix(in srgb, var(--line) 90%, transparent);
+  stroke-width: 10;
+}
+
+.inspection-gauge-value {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 10;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 900ms ease;
+}
+
+.inspection-gauge.is-excellent { color: var(--success-text); }
+.inspection-gauge.is-fair { color: var(--warning-text); }
+.inspection-gauge.is-attention { color: var(--danger); }
+
+.inspection-gauge-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.inspection-gauge-text b {
+  font-size: 34px;
+  line-height: 1.05;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.inspection-gauge-text small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.inspection-gauge-text em {
+  margin-top: 4px;
+  color: currentColor;
+  font-size: 12px;
+  font-style: normal;
+}
+
+.inspection-score-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.inspection-score-caption b {
+  color: var(--ink);
+}
+
+.inspection-score-missing {
+  margin: 0;
+  padding: 18px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.inspection-meta {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+}
+
+.inspection-meta div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.inspection-meta dt {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.inspection-meta dd {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  text-align: end;
+}
+
+.inspection-download {
+  width: 100%;
+  justify-content: center;
+}
+
+.inspection-print-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.inspection-items-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.inspection-items-head h3 {
+  margin: 0;
+}
+
+.inspection-items-head span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.inspection-list {
+  display: flex;
+  flex-direction: column;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.inspection-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px dashed color-mix(in srgb, var(--line) 70%, transparent);
+}
+
+.inspection-row:last-child {
+  border-bottom: 0;
+}
+
+.inspection-row-label {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+
+.inspection-row-detail {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: end;
+}
+
+.inspection-chip {
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.inspection-chip.is-ok {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.inspection-chip.is-watch {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.inspection-chip.is-attention {
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
+  color: var(--danger);
+}
+
+.inspection-chip.is-none {
+  border-color: var(--line);
+  color: var(--muted);
+}
+
+.inspection-chip.is-unknown {
+  border-color: var(--line);
+  color: var(--ink-soft);
+}
+
+.inspection-row.is-not-checked .inspection-row-label {
+  color: var(--muted);
+}
+
+.inspection-note {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+}
+
+.inspection-note span {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.inspection-note p {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.inspection-empty {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 26px;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface) 92%, var(--surface-2));
+}
+
+.inspection-empty h3 {
+  margin: 0;
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: 0;
+}
+
+.inspection-empty p {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.inspection-checklist {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0;
+  padding-inline-start: 18px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.inspection-loading {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 760px) {
+  .inspection-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inspection-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .inspection-row-detail {
+    grid-column: 1 / -1;
+    text-align: start;
+  }
+}
+
+@media print {
+  .inspection-download,
+  .inspection-print-hint {
+    display: none;
+  }
+
+  .inspection-gauge-value {
+    transition: none;
+  }
+}

@@ -1,0 +1,17 @@
+import { expect, test } from '@playwright/test';
+
+test('inspection section never invents a condition when no report is recorded', async ({ page }) => {
+  await page.goto('/vehicles/bmw-m5-g90-2026');
+
+  const section = page.locator('section.inspection');
+  await expect(section).toBeVisible();
+  await expect(section.locator('h2')).not.toHaveText('');
+
+  // With no recorded inspection the honest empty state is shown: no gauge, no score.
+  await expect(section.locator('.inspection-empty h3')).not.toHaveText('');
+  await expect(section.locator('.inspection-gauge')).toHaveCount(0);
+  await expect(section.locator('.inspection-score-caption')).toHaveCount(0);
+
+  // The section still explains exactly what an inspection covers.
+  await expect(section.locator('.inspection-checklist li')).toHaveCount(6);
+});
