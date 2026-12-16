@@ -38,3 +38,11 @@ PostgreSQL در فاز ۰ از قبل موجود است و هزینه‌ی عم�
 - در فاز ۰ هیچ وابستگی عملیاتی جدید اضافه نمی‌شود.
 - کیفیت جستجوی فارسی به کیفیت نرمال‌ساز و دیکشنری مترادف‌ها وابسته است؛ باید تست
   رگرسیون کوئری داشته باشیم.
+
+## وابستگی‌ها
+
+- **پیاده‌سازی MVP:** مدل خواندن جست‌وجوی کاتالوگ (PostgreSQL FTS + `pg_trgm`، پشت
+  `ISearchService`/`ISearchIndexer`) در [ADR-032](ADR-032-catalog-search-read-model.md)
+  پذیرفته و پیاده‌سازی شد. این ADR (ADR-005) تا تکمیل سنجش عددی PoC
+  ([`docs/poc/results/search-poc-report.md`](../poc/results/search-poc-report.md))
+  همچنان «پیشنهادی» می‌ماند.

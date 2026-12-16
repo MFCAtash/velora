@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.BuildingBlocks.Infrastructure.Idempotency;
@@ -6,6 +7,7 @@ using Velora.BuildingBlocks.Infrastructure.Inbox;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Catalog.Domain.Brands;
 using Velora.Catalog.Domain.Vehicles;
+using Velora.Catalog.Infrastructure.Search;
 
 namespace Velora.Catalog.Infrastructure;
 
@@ -48,6 +50,8 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<VehicleImportBatch> VehicleImportBatches => Set<VehicleImportBatch>();
 
+    public DbSet<VehicleSearchDocument> VehicleSearchDocuments => Set<VehicleSearchDocument>();
+
     public DbSet<EngagementEventEntity> EngagementEvents => Set<EngagementEventEntity>();
 
     public DbSet<UserCollectionEntity> UserCollections => Set<UserCollectionEntity>();
@@ -67,6 +71,60 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
     public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) =>
+        SaveChangesWithSearchIndexAsync(acceptAllChangesOnSuccess: true, cancellationToken);
+
+    public override Task<int> SaveChangesAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken = default) =>
+        SaveChangesWithSearchIndexAsync(acceptAllChangesOnSuccess, cancellationToken);
+
+    /// <summary>
+    /// Keeps the catalog search read model in the same transaction as the vehicle write
+    /// (ADR-032). Only the PostgreSQL provider has the read-model table; unit tests on the
+    /// in-memory provider keep the pre-read-model behaviour.
+    /// </summary>
+    private async Task<int> SaveChangesWithSearchIndexAsync(
+        bool acceptAllChangesOnSuccess,
+        CancellationToken cancellationToken)
+    {
+        var changedVehicles = ChangeTracker.Entries<Vehicle>()
+            .Where(entry => entry.State is EntityState.Added or EntityState.Modified)
+            .Select(entry => entry.Entity)
+            .ToList();
+
+        if (changedVehicles.Count == 0 || !VehicleSearchSql.IsAvailable(this))
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+
+        IDbContextTransaction? transaction = null;
+        if (Database.CurrentTransaction is null)
+        {
+            transaction = await Database.BeginTransactionAsync(cancellationToken);
+        }
+
+        try
+        {
+            var affected = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            await VehicleSearchIndexWriter.SyncAsync(this, changedVehicles, cancellationToken);
+
+            if (transaction is not null)
+            {
+                await transaction.CommitAsync(cancellationToken);
+            }
+
+            return affected;
+        }
+        finally
+        {
+            if (transaction is not null)
+            {
+                await transaction.DisposeAsync();
+            }
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

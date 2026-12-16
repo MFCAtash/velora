@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Velora.Catalog.Application.Vehicles;
 using Velora.Catalog.Domain.Vehicles;
+using Velora.Catalog.Infrastructure.Search;
 
 namespace Velora.Catalog.Infrastructure;
 
@@ -28,9 +29,15 @@ public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepo
             return (pageItems, totalNoSearch);
         }
 
-        // Search path: honest relevance scoring + typo + Persian/Latin + alias handling.
-        // Catalog datasets are reference-sized; filters run in SQL, ranking in memory,
-        // preserving totals + paging correctness without inventing a second index.
+        // PostgreSQL: the search read model owns relevance/typo/alias handling and paging
+        // (ADR-032). In-memory providers (unit tests, design-time) keep the small-catalog
+        // scorer path below so behaviour remains deterministic without PostgreSQL.
+        if (VehicleSearchSql.IsAvailable(dbContext))
+        {
+            return await SearchViaReadModelAsync(query, cancellationToken);
+        }
+
+        // Fallback search path: honest relevance scoring + typo + Persian/Latin + alias handling.
         var candidates = await filtered.ToListAsync(cancellationToken);
         var search = query.Search!.Trim();
 
@@ -47,6 +54,28 @@ public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepo
             .ToList();
 
         return (pageSlice, total);
+    }
+
+    private async Task<(IReadOnlyList<Vehicle> Items, long Total)> SearchViaReadModelAsync(
+        VehicleQuery query,
+        CancellationToken cancellationToken)
+    {
+        var (ids, total) = await VehicleSearchSql.SearchIdsAsync(dbContext, query, cancellationToken);
+        if (ids.Count == 0) return ([], total);
+
+        var vehicles = await dbContext.Vehicles
+            .AsNoTracking()
+            .Include(v => v.Media)
+            .Where(v => ids.Contains(v.Id))
+            .ToListAsync(cancellationToken);
+
+        var byId = vehicles.ToDictionary(v => v.Id, StringComparer.Ordinal);
+        var ordered = ids
+            .Where(byId.ContainsKey)
+            .Select(id => byId[id])
+            .ToList();
+
+        return (ordered, total);
     }
 
     public Task<Vehicle?> GetByIdAsync(string vehicleId, CancellationToken cancellationToken = default) =>

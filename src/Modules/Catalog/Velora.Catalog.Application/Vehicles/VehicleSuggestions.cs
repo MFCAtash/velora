@@ -21,6 +21,7 @@ public sealed class ListVehicleSuggestionsHandler(IVehicleRepository repository)
     : IQueryHandler<ListVehicleSuggestionsQuery, IReadOnlyList<VehicleSuggestionDto>>
 {
     private const int MaxLimit = 20;
+    private const int CandidateLimit = 100;
 
     public async Task<IReadOnlyList<VehicleSuggestionDto>> HandleAsync(
         ListVehicleSuggestionsQuery query,
@@ -30,7 +31,15 @@ public sealed class ListVehicleSuggestionsHandler(IVehicleRepository repository)
         if (trimmed.Length == 0) return [];
 
         var limit = Math.Clamp(query.Limit, 1, MaxLimit);
-        var vehicles = await repository.ListAllAsync(cancellationToken);
+
+        // Suggestions are derived from the same ranked read model as search, bounded to one page
+        // so autocomplete stays O(page) instead of loading the whole catalog (ADR-032).
+        var candidates = await repository.ListAsync(
+            new VehicleQuery(Page: 1, PageSize: CandidateLimit, Brand: null, Search: trimmed, BodyType: null, FuelType: null),
+            cancellationToken);
+        var vehicles = candidates.Items;
+        if (vehicles.Count == 0) return [];
+
         var scored = new List<(VehicleSuggestionDto Suggestion, int Score, string SortKey)>();
 
         // Brand suggestions

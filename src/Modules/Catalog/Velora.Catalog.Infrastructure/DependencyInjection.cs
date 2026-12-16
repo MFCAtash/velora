@@ -9,6 +9,7 @@ using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.BuildingBlocks.Infrastructure.Idempotency;
 using Velora.Catalog.Application.Brands;
 using Velora.Catalog.Application.Vehicles;
+using Velora.Catalog.Infrastructure.Search;
 
 namespace Velora.Catalog.Infrastructure;
 
@@ -45,6 +46,7 @@ public static class DependencyInjection
         services.AddScoped<IVehiclePublicationRepository, VehiclePublicationRepository>();
         services.AddScoped<IVehicleMediaRepository, VehicleMediaRepository>();
         services.AddScoped<IVehicleImportService, VehicleImportService>();
+        services.AddScoped<IVehicleSearchIndexer, VehicleSearchIndexer>();
         services.AddSingleton<IMediaFileStore, LocalMediaFileStore>();
         services.AddSingleton<IMediaImageProcessor, SkiaSharpMediaProcessor>();
         services.AddSingleton<IMediaScanner, ClamAvMediaScanner>();

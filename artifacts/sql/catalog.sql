@@ -1664,3 +1664,52 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261216064843_AddVehicleSearchReadModel') THEN
+    CREATE TABLE catalog.vehicle_search_documents (
+        vehicle_id character varying(120) NOT NULL,
+        search_text text NOT NULL,
+        updated_at timestamptz NOT NULL,
+        CONSTRAINT "PK_vehicle_search_documents" PRIMARY KEY (vehicle_id),
+        CONSTRAINT "FK_vehicle_search_documents_vehicles_vehicle_id" FOREIGN KEY (vehicle_id) REFERENCES catalog.vehicles (vehicle_id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261216064843_AddVehicleSearchReadModel') THEN
+    CREATE EXTENSION IF NOT EXISTS pg_trgm;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261216064843_AddVehicleSearchReadModel') THEN
+    CREATE INDEX IF NOT EXISTS ix_vehicle_search_documents_text_trgm
+    ON catalog.vehicle_search_documents
+    USING GIN (search_text gin_trgm_ops);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261216064843_AddVehicleSearchReadModel') THEN
+    CREATE INDEX IF NOT EXISTS ix_vehicle_search_documents_text_fts
+    ON catalog.vehicle_search_documents
+    USING GIN (to_tsvector('simple', search_text));
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261216064843_AddVehicleSearchReadModel') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261216064843_AddVehicleSearchReadModel', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

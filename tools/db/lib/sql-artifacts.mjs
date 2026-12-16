@@ -28,6 +28,7 @@ export const MODULES = [
       'vehicle_generation_translations',
       'vehicle_trim_translations',
       'vehicle_import_batches',
+      'vehicle_search_documents',
       'infra.outbox_messages',
       'infra.inbox_messages',
       'infra.audit_events',

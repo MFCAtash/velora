@@ -36,6 +36,7 @@
 | ۰۲۹ | ابزار Import دو‌مرحله‌ای CSV با diff و rollback دسته‌ای | پذیرفته‌شده | [ADR-029](ADR-029-vehicle-import.md) |
 | ۰۳۰ | SEO کاتالوگ: sitemap و JSON-LD بدون قیمت/VIN | پذیرفته‌شده | [ADR-030](ADR-030-catalog-seo.md) |
 | ۰۳۱ | گزارش بازرسی خودرو در Inventory (PDI/ورود؛ مکمل ADR-014 C1) | پذیرفته‌شده | [ADR-031](ADR-031-vehicle-inspection.md) |
+| ۰۳۲ | مدل خواندن جست‌وجوی کاتالوگ (PostgreSQL FTS + pg_trgm) | پذیرفته‌شده | [ADR-032](ADR-032-catalog-search-read-model.md) |
 
 ## قواعد
 

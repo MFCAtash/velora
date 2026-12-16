@@ -8,62 +8,6 @@ namespace Velora.Catalog.Application.Vehicles;
 /// </summary>
 public static class VehicleSearchScorer
 {
-    /// <summary>
-    /// Small synonym dictionary for brand/model matching (not a general synonym engine).
-    /// Keys are normalized Persian/English aliases; values are canonical catalog terms.
-    /// </summary>
-    private static readonly (string Alias, string Canonical)[] Aliases =
-    [
-        ("بی ام و", "bmw"),
-        ("بی‌ام‌و", "bmw"),
-        ("ب ام و", "bmw"),
-        ("بي‌ام‌و", "bmw"),
-        ("بی ام وی", "bmw"),
-        ("بی‌ام‌وی", "bmw"),
-        ("bmw", "bmw"),
-        ("bavarian motor works", "bmw"),
-
-        ("بنز", "mercedes-benz"),
-        ("مرسدس", "mercedes-benz"),
-        ("مرسیدس", "mercedes-benz"),
-        ("مرسدس بنز", "mercedes-benz"),
-        ("مرسدس‌بنز", "mercedes-benz"),
-        ("mercedes", "mercedes-benz"),
-        ("mercedes benz", "mercedes-benz"),
-        ("mercedes-benz", "mercedes-benz"),
-
-        ("پورشه", "porsche"),
-        ("پورش", "porsche"),
-        ("porsche", "porsche"),
-
-        ("جگوار", "jaguar"),
-        ("جاگوار", "jaguar"),
-        ("jaguar", "jaguar"),
-
-        ("مازراتی", "maserati"),
-        ("maserati", "maserati"),
-
-        ("رولز رویس", "rolls-royce"),
-        ("رولز‌رویس", "rolls-royce"),
-        ("رولز رویس", "rolls-royce"),
-        ("رویس", "rolls-royce"),
-        ("rolls royce", "rolls-royce"),
-        ("rolls-royce", "rolls-royce"),
-
-        ("تسلا", "tesla"),
-        ("tesla", "tesla"),
-
-        ("هیوندای", "hyundai"),
-        ("هیوندا", "hyundai"),
-        ("هوندا", "hyundai"),
-        ("hyundai", "hyundai"),
-
-        ("تویوتا", "toyota"),
-        ("toyota", "toyota"),
-    ];
-
-    private static readonly Dictionary<string, string> AliasMap = BuildAliasMap();
-
     public static int Score(Vehicle vehicle, string? query)
     {
         var trimmed = SearchTextNormalizer.Normalize(query);
@@ -164,51 +108,11 @@ public static class VehicleSearchScorer
         return best;
     }
 
-    private static IEnumerable<string> ExpandToken(string token)
-    {
-        yield return token;
+    private static IEnumerable<string> ExpandToken(string token) =>
+        VehicleSearchVocabulary.ExpandToken(token);
 
-        if (AliasMap.TryGetValue(token, out var canonical) && canonical != token)
-        {
-            yield return canonical;
-            foreach (var part in canonical.Split(' ', '-', StringSplitOptions.RemoveEmptyEntries))
-            {
-                yield return part;
-            }
-        }
-    }
-
-    private static string ExpandAliases(string normalizedQuery)
-    {
-        if (AliasMap.TryGetValue(normalizedQuery.Trim(), out var canonical)) return canonical;
-
-        var expanded = normalizedQuery;
-        // Replace known multi-word aliases inside a longer query ("بی ام و m5 2026").
-        foreach (var (alias, canonicalAlias) in Aliases.OrderByDescending(a => a.Alias.Length))
-        {
-            var normalizedAlias = SearchTextNormalizer.Normalize(alias);
-            if (normalizedAlias.Length == 0) continue;
-            if (expanded.Contains(normalizedAlias, StringComparison.Ordinal))
-            {
-                expanded = expanded.Replace(normalizedAlias, canonicalAlias, StringComparison.Ordinal);
-            }
-        }
-
-        return expanded;
-    }
-
-    private static Dictionary<string, string> BuildAliasMap()
-    {
-        var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (alias, canonical) in Aliases)
-        {
-            var key = SearchTextNormalizer.Normalize(alias);
-            if (key.Length == 0) continue;
-            map.TryAdd(key, canonical);
-        }
-
-        return map;
-    }
+    private static string ExpandAliases(string normalizedQuery) =>
+        VehicleSearchVocabulary.ExpandAliases(normalizedQuery);
 
     private static IEnumerable<(string Value, int Weight)> Fields(Vehicle v)
     {

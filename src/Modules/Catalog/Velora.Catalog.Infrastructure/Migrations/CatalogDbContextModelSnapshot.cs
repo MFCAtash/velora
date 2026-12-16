@@ -1401,6 +1401,27 @@ namespace Velora.Catalog.Infrastructure.Migrations
                     b.ToTable("engagement_events", "catalog");
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Infrastructure.Search.VehicleSearchDocument", b =>
+                {
+                    b.Property<string>("VehicleId")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("vehicle_id");
+
+                    b.Property<string>("SearchText")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("search_text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("VehicleId");
+
+                    b.ToTable("vehicle_search_documents", "catalog");
+                });
+
             modelBuilder.Entity("Velora.Catalog.Infrastructure.UserAlertRuleEntity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1768,6 +1789,15 @@ namespace Velora.Catalog.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Trim");
+                });
+
+            modelBuilder.Entity("Velora.Catalog.Infrastructure.Search.VehicleSearchDocument", b =>
+                {
+                    b.HasOne("Velora.Catalog.Domain.Vehicles.Vehicle", null)
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Velora.Catalog.Domain.Brands.Brand", b =>
