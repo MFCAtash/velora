@@ -1,0 +1,376 @@
+/* ==========================================================================
+   VELORA — Visual Identity Lab
+   Logo directions, brand tokens and halo/reflection theme directions.
+   Layered on top of preview.css (which supplies the lab chrome). Pure
+   prototype: nothing here ships to the production bundle.
+   ========================================================================== */
+
+:root {
+  --id-gold: #d3ad5f;
+  --id-gold-2: #f2dea7;
+  --id-ink: #f1f5fa;
+  --id-muted: #8b98ab;
+  --id-line: rgba(255, 255, 255, 0.1);
+  --glow-strength: 1;
+  --reflect-strength: 1;
+  --spot-x: 50%;
+  --spot-y: 0%;
+}
+
+/* ---------------------------------------------------------------- sections */
+
+.id-section { padding-block: 44px; scroll-margin-top: 84px; }
+
+.sec-head h2 { margin: 0 0 6px; font-size: clamp(20px, 2.6vw, 30px); }
+.sec-head p { margin: 0; color: var(--id-muted); max-width: 74ch; }
+.sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+
+.sec-count {
+  flex: none;
+  font-size: 11px;
+  color: var(--id-muted);
+  border: 1px solid var(--id-line);
+  border-radius: 999px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.sec-count b { color: var(--id-gold); }
+
+/* ------------------------------------------------------------------ cards  */
+
+.id-grid { display: grid; gap: 20px; }
+.id-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.id-grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.id-grid.four { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); }
+
+.card {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid var(--id-line);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
+    rgba(10, 14, 21, 0.72);
+  overflow: hidden;
+}
+
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 15px 18px; border-bottom: 1px solid var(--id-line); }
+.card-head h3 { margin: 0; font-size: 14.5px; letter-spacing: 0.01em; }
+.card-head .tag { font-size: 10.5px; color: var(--id-muted); border: 1px solid var(--id-line); border-radius: 999px; padding: 4px 10px; white-space: nowrap; }
+.card-head .tag.rec { color: #171104; background: linear-gradient(135deg, var(--id-gold-2), var(--id-gold)); border-color: transparent; font-weight: 700; }
+.card-body { padding: 18px; }
+.card-note { margin: 14px 0 0; font-size: 12.5px; color: var(--id-muted); }
+
+/* ================================================================ LOGO LAB  */
+
+.logo-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 220px;
+  border-radius: 18px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 130% at var(--spot-x) var(--spot-y), rgba(255, 255, 255, 0.09), transparent 46%),
+    linear-gradient(160deg, #0a0e15, #04060a 70%);
+  border: 1px solid var(--id-line);
+}
+.logo-stage.is-light {
+  background:
+    radial-gradient(120% 130% at var(--spot-x) var(--spot-y), rgba(0, 0, 0, 0.05), transparent 46%),
+    linear-gradient(160deg, #f7f5ee, #e7e1d4 72%);
+  border-color: rgba(20, 25, 35, 0.12);
+}
+
+.logo-stage::after {
+  /* specular sweep, follows the pointer via --spot-* */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.14) 50%, transparent 62%);
+  background-size: 260% 260%;
+  background-position: calc(var(--spot-x)) calc(var(--spot-y));
+  opacity: calc(0.5 * var(--reflect-strength));
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.logo-stage.is-light::after { mix-blend-mode: normal; background: linear-gradient(115deg, transparent 40%, rgba(0, 0, 0, 0.06) 50%, transparent 60%); }
+
+.logo-mark { position: relative; width: 116px; height: 116px; z-index: 2; }
+.logo-mark.sm { width: 66px; height: 66px; }
+.logo-mark svg { width: 100%; height: 100%; display: block; }
+
+.logo-meta { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 16px 0; }
+.logo-meta strong { font-size: 14px; }
+.logo-meta span { font-size: 11.5px; color: var(--id-muted); }
+
+.logo-badges { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 16px 0; }
+.lbadge { font-size: 10px; border: 1px solid var(--id-line); border-radius: 999px; padding: 4px 9px; color: var(--id-muted); }
+.lbadge.good { color: #8ff0c9; border-color: rgba(111, 217, 188, 0.34); }
+.lbadge.warn { color: #ffce7a; border-color: rgba(255, 206, 122, 0.3); }
+
+/* small lockup row: mark + wordmark, used inside logo cards */
+.lockup { display: inline-flex; align-items: center; gap: 12px; }
+.lockup .wordmark { font-size: 22px; letter-spacing: 0.34em; font-weight: 600; padding-inline-start: 0.1em; }
+
+/* --- concept A: Aurelia V (halo) --- */
+.velo-halo { animation: velo-breathe 5.6s ease-in-out infinite; transform-origin: 50% 55%; }
+.velo-halo-glow { animation: velo-pulse 5.6s ease-in-out infinite; opacity: calc(0.9 * var(--glow-strength)); }
+.velo-beam { animation: velo-sweep 4.6s ease-in-out infinite; }
+
+/* --- concept B: Velocity wings --- */
+.velo-wing { animation: velo-glide 4.2s ease-out infinite; }
+.velo-wing.w2 { animation-delay: 0.16s; }
+.velo-trail { animation: velo-trail 4.2s ease-out infinite; transform-origin: 50% 50%; }
+
+/* --- concept C: Prism emblem --- */
+.velo-prism-ring { animation: velo-spin 16s linear infinite; transform-origin: 50% 50%; }
+.velo-prism-mono { animation: velo-breathe 6.4s ease-in-out infinite; transform-origin: 50% 55%; }
+
+/* --- concept D: Lumen ribbon --- */
+.velo-ribbon { stroke-dasharray: 260; stroke-dashoffset: 0; animation: velo-trace 6s ease-in-out infinite; }
+.velo-node { animation: velo-pulse 4.4s ease-in-out infinite; opacity: calc(0.95 * var(--glow-strength)); }
+
+@keyframes velo-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }
+@keyframes velo-pulse { 0%, 100% { opacity: calc(0.5 * var(--glow-strength)); } 50% { opacity: calc(0.95 * var(--glow-strength)); } }
+@keyframes velo-sweep { 0%, 62%, 100% { transform: translateX(0); opacity: 0.85; } 30% { transform: translateX(26px); opacity: 1; } 46% { opacity: 0; } }
+@keyframes velo-glide { 0%, 100% { transform: translateY(0); } 20% { transform: translateY(-5px); } }
+@keyframes velo-trail { 0%, 100% { transform: scaleX(1); opacity: 0.5; } 24% { transform: scaleX(1.3); opacity: 0.1; } }
+@keyframes velo-spin { to { transform: rotate(360deg); } }
+@keyframes velo-trace { 0% { stroke-dashoffset: 260; } 34% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -260; } }
+
+/* pointer spotlight targets */
+[data-spotlight] { cursor: crosshair; }
+
+/* ============================================================ MARK SYSTEM  */
+
+.system-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.sys-tile {
+  border-radius: 16px;
+  border: 1px solid var(--id-line);
+  display: grid;
+  place-items: center;
+  min-height: 128px;
+  padding: 16px;
+  background: rgba(10, 14, 21, 0.6);
+}
+.sys-tile.light { background: linear-gradient(160deg, #f7f5ee, #e7e1d4); border-color: rgba(20, 25, 35, 0.12); }
+.sys-tile .caption { font-size: 10.5px; color: var(--id-muted); margin-top: 10px; }
+.sys-tile.light .caption { color: #6b7380; }
+.sys-tile svg { width: 60px; height: 60px; }
+.sys-tile .wordmark { font-size: 15px; letter-spacing: 0.34em; }
+.sys-tile .stack { display: grid; gap: 8px; place-items: center; }
+
+/* ================================================================ TOKENS   */
+
+.token-block { margin-bottom: 22px; }
+.token-block h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--id-muted); }
+
+.swatch-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.swatch { width: 128px; border-radius: 14px; overflow: hidden; border: 1px solid var(--id-line); }
+.swatch .chip { height: 62px; }
+.swatch .info { padding: 8px 10px; background: rgba(10, 14, 21, 0.7); }
+.swatch .info b { display: block; font-size: 11.5px; }
+.swatch .info span { font-size: 10px; color: var(--id-muted); font-variant-numeric: tabular-nums; }
+
+.type-scale { display: grid; gap: 12px; }
+.type-row { display: flex; align-items: baseline; gap: 14px; border-bottom: 1px dashed var(--id-line); padding-bottom: 10px; }
+.type-row .t-lab { flex: none; width: 120px; font-size: 10.5px; color: var(--id-muted); font-variant-numeric: tabular-nums; }
+.type-row .t-demo { color: var(--id-ink); }
+
+.radius-row, .elev-row { display: flex; flex-wrap: wrap; gap: 16px; }
+.radius-demo { width: 96px; height: 66px; border: 1px solid var(--id-line); background: linear-gradient(160deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02)); display: grid; place-items: center; font-size: 11px; color: var(--id-muted); }
+.elev-demo { width: 128px; height: 82px; border-radius: 16px; background: linear-gradient(160deg, #10151e, #0a0e15); border: 1px solid var(--id-line); display: grid; place-items: center; font-size: 11px; color: var(--id-muted); }
+
+/* ============================================================ HALO THEMES  */
+
+.controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 22px;
+  padding: 14px 18px; margin-bottom: 18px;
+  border: 1px solid var(--id-line); border-radius: 16px;
+  background: rgba(10, 14, 21, 0.6);
+}
+.controls label { display: grid; gap: 4px; font-size: 11px; color: var(--id-muted); }
+.controls input[type="range"] { width: 160px; accent-color: var(--id-gold); }
+.controls .switches { display: flex; gap: 8px; }
+.controls .switches button {
+  border: 1px solid var(--id-line); background: transparent; color: var(--id-muted);
+  border-radius: 999px; padding: 6px 12px; font-size: 11.5px; cursor: pointer;
+}
+.controls .switches button.is-active { color: #171104; background: linear-gradient(135deg, var(--id-gold-2), var(--id-gold)); border-color: transparent; font-weight: 700; }
+
+.halo-gallery { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+
+.halo-card {
+  position: relative;
+  border-radius: 22px;
+  padding: 18px;
+  border: 1px solid var(--h-line, var(--id-line));
+  background:
+    radial-gradient(120% 100% at var(--spot-x) var(--spot-y), var(--h-fill, transparent), transparent 55%),
+    var(--h-surface, rgba(10, 14, 21, 0.7));
+  color: var(--h-ink, var(--id-ink));
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* the halo: soft multi-stop bloom behind the whole card */
+.halo-card::before {
+  content: "";
+  position: absolute;
+  inset: -40% -20% 40% -20%;
+  background: radial-gradient(50% 50% at 50% 50%, var(--h-halo, transparent), transparent 70%);
+  filter: blur(30px);
+  opacity: calc(0.9 * var(--glow-strength));
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* specular reflection ribbon */
+.halo-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, 0.16) 50%, transparent 58%);
+  background-size: 240% 240%;
+  background-position: var(--spot-x) var(--spot-y);
+  opacity: calc(0.45 * var(--reflect-strength));
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+.halo-card[data-onlight="true"]::after { mix-blend-mode: normal; background: linear-gradient(115deg, transparent 44%, rgba(0,0,0,0.06) 50%, transparent 56%); }
+
+.halo-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; }
+.halo-card-head strong { font-size: 13.5px; letter-spacing: 0.01em; }
+.halo-card-head small { font-size: 10.5px; color: color-mix(in srgb, var(--h-ink, #fff) 62%, transparent); }
+
+.halo-swatch-dots { display: flex; gap: 6px; }
+.halo-swatch-dots i { width: 15px; height: 15px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.34); }
+
+.halo-demo { display: grid; gap: 12px; }
+.halo-demo .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* demo components that live inside a halo card */
+.pill-cta {
+  border: 0; cursor: pointer; font-weight: 700; font-size: 13px;
+  padding: 11px 20px; border-radius: 999px;
+  color: var(--h-cta-ink, #171104);
+  background: linear-gradient(135deg, var(--h-cta-a, var(--id-gold-2)), var(--h-cta-b, var(--id-gold)));
+  box-shadow: 0 12px 30px -12px var(--h-accent, var(--id-gold)), inset 0 1px 0 rgba(255,255,255,0.4);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.pill-cta:hover { transform: translateY(-1px); box-shadow: 0 18px 40px -14px var(--h-accent, var(--id-gold)), inset 0 1px 0 rgba(255,255,255,0.5); }
+
+.ghost-cta {
+  border: 1px solid color-mix(in srgb, var(--h-ink, #fff) 30%, transparent);
+  background: color-mix(in srgb, var(--h-ink, #fff) 6%, transparent);
+  color: var(--h-ink, #fff); border-radius: 999px; padding: 10px 18px; font-size: 12.5px; cursor: pointer;
+}
+
+.chip-glow {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11.5px; padding: 6px 12px; border-radius: 999px;
+  color: var(--h-ink, #fff);
+  border: 1px solid color-mix(in srgb, var(--h-accent, #fff) 46%, transparent);
+  background: color-mix(in srgb, var(--h-accent, #fff) 14%, transparent);
+  box-shadow: 0 0 18px -6px var(--h-accent, transparent);
+}
+.chip-glow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--h-accent, #fff); box-shadow: 0 0 10px 2px var(--h-accent, #fff); }
+
+.mini-card {
+  display: flex; gap: 12px; align-items: center;
+  padding: 11px; border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--h-ink, #fff) 14%, transparent);
+  background: color-mix(in srgb, var(--h-ink, #fff) 5%, transparent);
+}
+.mini-card .thumb { width: 62px; height: 46px; border-radius: 10px; flex: none; background: linear-gradient(150deg, var(--h-thumb-a, #2a3242), var(--h-thumb-b, #0c1118)); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.12); }
+.mini-card h5 { margin: 0; font-size: 12.5px; }
+.mini-card p { margin: 2px 0 0; font-size: 10.5px; color: color-mix(in srgb, var(--h-ink, #fff) 60%, transparent); }
+.mini-card .p { margin-inline-start: auto; font-size: 12px; font-weight: 700; color: var(--h-accent, var(--id-gold)); white-space: nowrap; }
+
+/* ============================================================= COMPONENTS  */
+
+.comp-grid { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+
+/* glass panel */
+.glass {
+  position: relative; border-radius: 22px; padding: 20px;
+  border: 1px solid rgba(255,255,255,0.14);
+  background: linear-gradient(160deg, rgba(255,255,255,0.09), rgba(255,255,255,0.02));
+  backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22);
+}
+.glass h4 { margin: 0 0 4px; font-size: 14px; }
+.glass p { margin: 0; font-size: 12px; color: var(--id-muted); }
+
+/* spotlight button */
+.btn-spot {
+  position: relative; border: 1px solid rgba(211,173,95,0.5); cursor: pointer; overflow: hidden;
+  border-radius: 14px; padding: 13px 22px; font-weight: 700; font-size: 13.5px; color: #171104;
+  background: linear-gradient(135deg, var(--id-gold-2), var(--id-gold));
+  box-shadow: 0 14px 34px -16px rgba(211,173,95,0.9);
+}
+.btn-spot::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(120px 90px at var(--spot-x) var(--spot-y), rgba(255,255,255,0.65), transparent 70%);
+  opacity: calc(0.8 * var(--reflect-strength)); pointer-events: none;
+}
+.btn-outline {
+  border: 1px solid rgba(211,173,95,0.55); background: rgba(211,173,95,0.08); color: var(--id-gold-2);
+  border-radius: 14px; padding: 12px 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+
+/* nav pill */
+.nav-pill { display: inline-flex; gap: 4px; padding: 5px; border-radius: 999px; border: 1px solid var(--id-line); background: rgba(255,255,255,0.035); }
+.nav-pill a { font-size: 12.5px; padding: 8px 14px; border-radius: 999px; color: var(--id-muted); }
+.nav-pill a.on { color: #171104; background: linear-gradient(135deg, var(--id-gold-2), var(--id-gold)); font-weight: 700; box-shadow: 0 8px 20px -12px rgba(211,173,95,0.9); }
+
+/* glowing input */
+.field-glow { display: flex; align-items: center; gap: 10px; border: 1px solid var(--id-line); border-radius: 14px; padding: 11px 14px; background: rgba(6,9,14,0.6); box-shadow: 0 0 0 3px rgba(211,173,95,0.0); transition: box-shadow 0.25s ease, border-color 0.25s ease; }
+.field-glow:focus-within { border-color: rgba(211,173,95,0.6); box-shadow: 0 0 0 4px rgba(211,173,95,0.14), 0 0 26px -6px rgba(211,173,95,0.7); }
+.field-glow input { flex: 1; background: transparent; border: 0; outline: 0; color: var(--id-ink); font-family: inherit; font-size: 13px; }
+.field-glow .icon { color: var(--id-gold); }
+
+/* badge halo */
+.badge-glow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--id-gold-2); border: 1px solid rgba(211,173,95,0.45); background: rgba(211,173,95,0.1); box-shadow: 0 0 24px -8px rgba(211,173,95,0.9); }
+.badge-glow::before { content: "✦"; color: var(--id-gold); }
+
+.comp-label { font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--id-muted); margin-bottom: 10px; }
+.comp-cell { display: grid; align-content: start; gap: 10px; }
+
+/* ============================================================== decisions  */
+
+.decisions { display: grid; gap: 12px; }
+.decision {
+  display: flex; gap: 14px; align-items: flex-start;
+  border: 1px solid var(--id-line); border-radius: 16px; padding: 15px 17px;
+  background: rgba(10, 14, 21, 0.6);
+}
+.decision b { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; color: #171104; background: linear-gradient(135deg, var(--id-gold-2), var(--id-gold)); }
+.decision p { margin: 2px 0 0; font-size: 12.5px; color: var(--id-muted); }
+.decision strong { display: block; font-size: 13.5px; }
+
+.id-foot { padding: 40px 0 70px; color: var(--id-muted); font-size: 12px; text-align: center; }
+
+/* ------------------------------------------------------ halo theme recipes */
+/* Six "signature halo" directions. Each is a full token set an operator could
+   switch to; the halo/reflection sliders act on top of all of them. */
+
+[data-halo="aurora"] { --h-surface: #070b12; --h-ink: #eef4ff; --h-line: rgba(120,230,210,0.22); --h-accent: #5fe0c8; --h-halo: rgba(95,224,200,0.42); --h-fill: rgba(95,224,200,0.10); --h-cta-a: #f3e3b8; --h-cta-b: #cfae63; --h-cta-ink: #0a1410; --h-thumb-a: #12303a; --h-thumb-b: #06121a; }
+[data-halo="nebula"] { --h-surface: #0c0a16; --h-ink: #f3ecff; --h-line: rgba(200,160,255,0.24); --h-accent: #b98cff; --h-halo: rgba(185,140,255,0.42); --h-fill: rgba(185,140,255,0.10); --h-cta-a: #e9d6ff; --h-cta-b: #b98cff; --h-cta-ink: #160a26; --h-thumb-a: #2a1c46; --h-thumb-b: #0f0820; }
+[data-halo="chrome"] { --h-surface: #eef1f5; --h-ink: #131922; --h-line: rgba(20,40,70,0.14); --h-accent: #3f6fae; --h-halo: rgba(140,180,255,0.55); --h-fill: rgba(90,140,230,0.10); --h-cta-a: #6fa6dd; --h-cta-b: #2b5c94; --h-cta-ink: #f7fbff; --h-thumb-a: #c9d7e6; --h-thumb-b: #93a8bd; }
+[data-halo="rosegold"] { --h-surface: #faf2ec; --h-ink: #2a1a16; --h-line: rgba(120,70,50,0.16); --h-accent: #c98a6a; --h-halo: rgba(255,180,140,0.6); --h-fill: rgba(230,150,110,0.12); --h-cta-a: #f0c39a; --h-cta-b: #cf8f66; --h-cta-ink: #2a1410; --h-thumb-a: #e2c4b4; --h-thumb-b: #b98f79; }
+[data-halo="voltage"] { --h-surface: #060f14; --h-ink: #eafcff; --h-line: rgba(90,225,255,0.22); --h-accent: #43e0ff; --h-halo: rgba(67,224,255,0.42); --h-fill: rgba(67,224,255,0.10); --h-cta-a: #9df0ff; --h-cta-b: #2fb8e0; --h-cta-ink: #04141c; --h-thumb-a: #0c3746; --h-thumb-b: #04141c; }
+[data-halo="ember"] { --h-surface: #150808; --h-ink: #fff0ec; --h-line: rgba(255,120,90,0.24); --h-accent: #ff6b52; --h-halo: rgba(255,107,82,0.42); --h-fill: rgba(255,107,82,0.10); --h-cta-a: #ffb27a; --h-cta-b: #ff6b52; --h-cta-ink: #1c0806; --h-thumb-a: #3a1410; --h-thumb-b: #160605; }
+
+/* ------------------------------------------------------------ responsive  */
+
+@media (max-width: 900px) {
+  .id-grid.two, .id-grid.three { grid-template-columns: 1fr; }
+  .sec-head { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .velo-halo, .velo-halo-glow, .velo-beam, .velo-wing, .velo-trail,
+  .velo-prism-ring, .velo-prism-mono, .velo-ribbon, .velo-node { animation: none !important; }
+}
