@@ -77,9 +77,14 @@ public sealed class CatalogVehiclePublicationApiTests : IAsyncDisposable
             "/api/v1/catalog/vehicles/bmw-m5-g90-2026/archive", new { });
         Assert.Equal(HttpStatusCode.NoContent, archive.StatusCode);
 
-        var archived = await auth.Client.GetFromJsonAsync<VehicleDetailDto>(
+        var archived = await auth.Client.GetAsync(
             "/api/v1/catalog/vehicles/bmw-m5-g90-2026");
-        Assert.Equal("Archived", archived!.Card.PublicationStatus);
+        Assert.Equal(HttpStatusCode.NotFound, archived.StatusCode);
+
+        // Staff still see the terminal state through the unfiltered checklist read.
+        var archivedChecklist = await auth.Client.GetFromJsonAsync<VehiclePublicationChecklistDto>(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026/publication-checklist");
+        Assert.Equal("Archived", archivedChecklist!.PublicationStatus);
 
         var resubmit = await auth.PostJsonAsync(
             "/api/v1/catalog/vehicles/bmw-m5-g90-2026/submit-review", new { });

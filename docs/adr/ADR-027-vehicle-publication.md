@@ -67,6 +67,9 @@ import کل دسته fail شود.
   از `GetByIdAsync`/`GetByIdForUpdateAsync` بدون فیلتر استفاده می‌کنند.
 - **جست‌وجوی SQL:** شرط دید به `VehicleSearchSql` اضافه شد تا ranking/pagination در SQL
   هم فقط ردیف‌های مجاز را بشمارد (نه اینکه بعد از صفحه‌بندی فیلتر شود).
+- **بایگانی = ۴۰۴ عمومی:** جزئیات یک خودروی `Archived` برای ناشناس ۴۰۴ می‌دهد (نه صفحهٔ
+  بازنشسته)؛ کارکنان وضعیت پایانی را از `publication-checklist` و مسیرهای گذار می‌بینند.
+  تست `CatalogVehiclePublicationApiTests` همین رفتار را روی چرخهٔ واقعی می‌سنجد.
 - **شاهد:** `CatalogPublicationVisibilityApiTests` روی PostgreSQL (۲/۲): Seed همه Draft →
   خواندن عمومی خالی/۴۰۴؛ انتشار یک خودرو → فقط همان در فهرست/جزئیات، Draft دیگر ۴۰۴.
 
