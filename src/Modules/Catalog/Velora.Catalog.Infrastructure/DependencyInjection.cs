@@ -38,6 +38,14 @@ public static class DependencyInjection
                     npgsql.MigrationsHistoryTable("__ef_migrations_history", "catalog"))
                 .AddVeloraAuditInterceptor(provider));
 
+        // Public visibility gate (ADR-027). Safe production default; Development overrides it.
+        services.AddOptions<CatalogVisibilityOptions>();
+        if (configuration is not null)
+        {
+            services.Configure<CatalogVisibilityOptions>(
+                configuration.GetSection(CatalogVisibilityOptions.SectionName));
+        }
+
         services.AddScoped<IBrandRepository, BrandRepository>();
         services.AddScoped<IVehicleRepository, VehicleRepository>();
         services.AddScoped<IVehicleTaxonomyRepository, VehicleTaxonomyRepository>();

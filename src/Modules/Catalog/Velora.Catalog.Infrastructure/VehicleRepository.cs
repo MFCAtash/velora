@@ -1,17 +1,22 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Velora.Catalog.Application.Vehicles;
 using Velora.Catalog.Domain.Vehicles;
 using Velora.Catalog.Infrastructure.Search;
 
 namespace Velora.Catalog.Infrastructure;
 
-public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepository
+public sealed class VehicleRepository(
+    CatalogDbContext dbContext,
+    IOptions<CatalogVisibilityOptions> visibility) : IVehicleRepository
 {
+    private bool RequirePublished => visibility.Value.RequirePublishedForPublicReads;
+
     public async Task<(IReadOnlyList<Vehicle> Items, long Total)> ListAsync(
         VehicleQuery query,
         CancellationToken cancellationToken = default)
     {
-        var filtered = ApplyFacetFilters(dbContext.Vehicles.AsNoTracking().Include(v => v.Media), query);
+        var filtered = ApplyFacetFilters(PublicVisible(dbContext.Vehicles.AsNoTracking().Include(v => v.Media)), query);
 
         var page = Math.Max(1, query.Page);
         var pageSize = Math.Max(1, query.PageSize);
@@ -60,7 +65,8 @@ public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepo
         VehicleQuery query,
         CancellationToken cancellationToken)
     {
-        var (ids, total) = await VehicleSearchSql.SearchIdsAsync(dbContext, query, cancellationToken);
+        var (ids, total) = await VehicleSearchSql.SearchIdsAsync(
+            dbContext, query, RequirePublished, cancellationToken);
         if (ids.Count == 0) return ([], total);
 
         var vehicles = await dbContext.Vehicles
@@ -86,18 +92,22 @@ public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepo
         dbContext.Vehicles
             .FirstOrDefaultAsync(v => v.Id == vehicleId, cancellationToken);
 
-    public Task<Vehicle?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default) =>
-        dbContext.Vehicles.AsNoTracking().Include(v => v.Media)
+    public Task<Vehicle?> GetPublicByIdAsync(string vehicleId, CancellationToken cancellationToken = default) =>
+        PublicVisible(dbContext.Vehicles.AsNoTracking().Include(v => v.Media))
+            .FirstOrDefaultAsync(v => v.Id == vehicleId, cancellationToken);
+
+    public Task<Vehicle?> GetPublicBySlugAsync(string slug, CancellationToken cancellationToken = default) =>
+        PublicVisible(dbContext.Vehicles.AsNoTracking().Include(v => v.Media))
             .FirstOrDefaultAsync(v => v.Id == slug, cancellationToken);
 
     public async Task<IReadOnlyList<Vehicle>> ListAllAsync(CancellationToken cancellationToken = default) =>
-        await dbContext.Vehicles.AsNoTracking().Include(v => v.Media)
+        await PublicVisible(dbContext.Vehicles.AsNoTracking().Include(v => v.Media))
             .OrderBy(v => v.BrandSlug).ThenBy(v => v.ModelSlug).ThenBy(v => v.Id)
             .ToListAsync(cancellationToken);
 
     public async Task<VehicleFacetsDto> GetFacetsAsync(CancellationToken cancellationToken = default)
     {
-        var vehicles = dbContext.Vehicles.AsNoTracking();
+        var vehicles = PublicVisible(dbContext.Vehicles.AsNoTracking());
 
         var brands = await GroupCounts(vehicles.Select(v => v.BrandSlug), cancellationToken);
         var bodyTypes = await GroupCounts(vehicles.Select(v => v.BodyType), cancellationToken);
@@ -105,6 +115,18 @@ public sealed class VehicleRepository(CatalogDbContext dbContext) : IVehicleRepo
         var drivetrains = await GroupCounts(vehicles.Select(v => v.Drivetrain), cancellationToken);
 
         return new VehicleFacetsDto(brands, bodyTypes, fuelTypes, drivetrains);
+    }
+
+    private IQueryable<Vehicle> PublicVisible(IQueryable<Vehicle> source)
+    {
+        // Archived is never public, regardless of environment (ADR-027).
+        source = source.Where(v => v.PublicationStatus != PublicationStatus.Archived);
+
+        // Production requires a real publication decision; Development keeps the sample seed
+        // browsable until approved data exists.
+        return RequirePublished
+            ? source.Where(v => v.PublicationStatus == PublicationStatus.Published)
+            : source;
     }
 
     private static IQueryable<Vehicle> ApplyFacetFilters(IQueryable<Vehicle> source, VehicleQuery query)

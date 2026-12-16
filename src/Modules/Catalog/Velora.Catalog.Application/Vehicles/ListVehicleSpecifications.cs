@@ -15,7 +15,7 @@ public sealed class ListVehicleSpecificationsHandler(
         ListVehicleSpecificationsQuery query,
         CancellationToken cancellationToken = default)
     {
-        var vehicle = await vehicles.GetByIdAsync(query.VehicleId, cancellationToken);
+        var vehicle = await vehicles.GetPublicByIdAsync(query.VehicleId, cancellationToken);
         if (vehicle is null)
         {
             return Result.Failure<IReadOnlyList<VehicleSpecificationDto>>(

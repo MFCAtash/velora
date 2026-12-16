@@ -24,17 +24,23 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
     private readonly Type _testClassType;
     private readonly string _connectionString;
     private readonly string _mediaScanMode;
+    private readonly bool _requirePublishedForPublicReads;
 
     public VeloraApiFactory() : this(disableRateLimitingForTests: true, testClassType: typeof(VeloraApiFactory), mediaScanMode: "unavailable")
     {
     }
 
-    private VeloraApiFactory(bool disableRateLimitingForTests, Type testClassType, string mediaScanMode)
+    private VeloraApiFactory(
+        bool disableRateLimitingForTests,
+        Type testClassType,
+        string mediaScanMode,
+        bool requirePublishedForPublicReads = false)
     {
         _disableRateLimitingForTests = disableRateLimitingForTests;
         _testClassType = testClassType;
         _connectionString = ConnectionStringFor(testClassType);
         _mediaScanMode = mediaScanMode;
+        _requirePublishedForPublicReads = requirePublishedForPublicReads;
     }
 
     public static VeloraApiFactory CreateForTestClass(Type testClassType) =>
@@ -46,6 +52,11 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
 
     public static VeloraApiFactory CreateWithProductionRateLimits(Type testClassType) =>
         new(disableRateLimitingForTests: false, testClassType, mediaScanMode: "unavailable");
+
+    /// <summary>Production-like visibility: public reads only expose Published vehicles (ADR-027).</summary>
+    public static VeloraApiFactory CreateWithPublicationFilter(Type testClassType) =>
+        new(disableRateLimitingForTests: true, testClassType, mediaScanMode: "unavailable",
+            requirePublishedForPublicReads: true);
 
     public static string BaseConnectionString =>
         Environment.GetEnvironmentVariable(ConnectionStringVariable)
@@ -128,6 +139,8 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 ["Identity:ExposeDevTokens"] = "true",
                 // Isolated test class servers; RateLimitingTests opts out + verifies production 429.
                 ["RateLimiting:DisabledForTests"] = _disableRateLimitingForTests.ToString(),
+                // ADR-027: opt into production publication visibility for the dedicated test class.
+                ["Catalog:Visibility:RequirePublishedForPublicReads"] = _requirePublishedForPublicReads.ToString(),
                 // B-06 uploads land in a per-class temp store, never the repo media-store.
                 ["Media:StorePath"] = Path.Combine(
                     Path.GetTempPath(), "velora-media-tests", Sanitize(_testClassType.Name))

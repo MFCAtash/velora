@@ -29,7 +29,7 @@ public sealed class GetVehicleSeoHandler(IVehicleRepository vehicles)
         GetVehicleSeoQuery query,
         CancellationToken cancellationToken = default)
     {
-        var vehicle = await vehicles.GetByIdAsync(query.VehicleId, cancellationToken);
+        var vehicle = await vehicles.GetPublicByIdAsync(query.VehicleId, cancellationToken);
         if (vehicle is null)
         {
             return Result.Failure<VehicleSeoDto>(Error.NotFound("vehicle.not_found", "Vehicle was not found."));

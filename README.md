@@ -110,6 +110,15 @@ pnpm openapi:export
 - پیکربندی production در startup اعتبارسنجی می‌شود (`StartupConfigurationGuard`)؛ جزئیات:
   [`docs/security/secrets-management.md`](docs/security/secrets-management.md).
 
+## دیدِ عمومی کاتالوگ (ADR-027)
+
+مسیرهای خواندن ناشناس کاتالوگ (فهرست، جست‌وجو، پیشنهادها، جزئیات، مشخصات/ویژگی‌ها،
+facets و sitemap) همیشه `Archived` را پنهان می‌کنند و با
+`Catalog:Visibility:RequirePublishedForPublicReads=true` فقط خودروی `Published` را نشان
+می‌دهند. پیش‌فرضِ کد `true` (امن برای Production) است؛ `appsettings.Development.json`
+آن را `false` می‌کند تا Seed نمونه تا پیش از دادهٔ تأییدشده قابل مرور بماند. مسیرهای
+کارکنان (آپلود مدیا، چک‌لیست/گذار انتشار، import) از این فیلتر مستثنا هستند.
+
 ## ساختار مخزن
 
 ```

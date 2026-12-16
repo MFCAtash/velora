@@ -72,7 +72,7 @@ public sealed class RecordEngagementHandler(IEngagementEventStore store, IVehicl
         var vehicleId = command.VehicleId?.Trim();
         if (!string.IsNullOrEmpty(vehicleId))
         {
-            var vehicle = await repository.GetByIdAsync(vehicleId, cancellationToken);
+            var vehicle = await repository.GetPublicByIdAsync(vehicleId, cancellationToken);
             if (vehicle is null) return false;   // no events for invented / unknown vehicles
         }
 

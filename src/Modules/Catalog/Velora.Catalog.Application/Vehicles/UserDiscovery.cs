@@ -260,7 +260,7 @@ public sealed class AddUserCollectionVehicleHandler(IUserDiscoveryStore store, I
         var note = UserDiscoveryValidator.SanitizeNote(command.Note);
 
         // Object-level checks happen in the store query scoped by userId; vehicle must exist in verified Catalog.
-        var vehicle = await vehicles.GetByIdAsync(vehicleId, cancellationToken);
+        var vehicle = await vehicles.GetPublicByIdAsync(vehicleId, cancellationToken);
         if (vehicle is null) return false;
 
         return await store.AddVehicleAsync(userId, command.CollectionId, vehicleId, note, clock.UtcNow, cancellationToken);

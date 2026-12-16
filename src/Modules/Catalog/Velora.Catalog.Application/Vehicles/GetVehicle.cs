@@ -12,7 +12,7 @@ public sealed class GetVehicleHandler(IVehicleRepository repository)
         GetVehicleQuery query,
         CancellationToken cancellationToken = default)
     {
-        var vehicle = await repository.GetByIdAsync(query.Id, cancellationToken);
+        var vehicle = await repository.GetPublicByIdAsync(query.Id, cancellationToken);
         return vehicle is null
             ? Result.Failure<VehicleDetailDto>(Error.NotFound("vehicle.not_found", $"Vehicle '{query.Id}' was not found."))
             : Result.Success(VehicleDtoMapper.ToDetail(vehicle));
@@ -28,7 +28,7 @@ public sealed class GetVehicleBySlugHandler(IVehicleRepository repository)
         GetVehicleBySlugQuery query,
         CancellationToken cancellationToken = default)
     {
-        var vehicle = await repository.GetBySlugAsync(query.Slug, cancellationToken);
+        var vehicle = await repository.GetPublicBySlugAsync(query.Slug, cancellationToken);
         return vehicle is null
             ? Result.Failure<VehicleDetailDto>(Error.NotFound("vehicle.not_found", $"Vehicle '{query.Slug}' was not found."))
             : Result.Success(VehicleDtoMapper.ToDetail(vehicle));

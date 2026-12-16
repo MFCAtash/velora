@@ -24,6 +24,7 @@ internal static class VehicleSearchSql
     public static async Task<(IReadOnlyList<string> Ids, long Total)> SearchIdsAsync(
         CatalogDbContext dbContext,
         VehicleQuery query,
+        bool requirePublished,
         CancellationToken cancellationToken)
     {
         var normalized = SearchTextNormalizer.Normalize(query.Search);
@@ -34,7 +35,7 @@ internal static class VehicleSearchSql
         if (tsQuery is null) return ([], 0);
 
         var singleToken = tokens.Count == 1;
-        var where = BuildWhere(query, tsQuery, normalized, singleToken, out var whereParameters);
+        var where = BuildWhere(query, tsQuery, normalized, singleToken, requirePublished, out var whereParameters);
         var order = BuildOrder(query.Sort);
 
         var page = Math.Max(1, query.Page);
@@ -90,6 +91,7 @@ internal static class VehicleSearchSql
         string tsQuery,
         string normalized,
         bool singleToken,
+        bool requirePublished,
         out List<QueryParameter> parameters)
     {
         parameters =
@@ -112,6 +114,11 @@ internal static class VehicleSearchSql
         }
 
         sql.Append(')');
+
+        // ADR-027 public visibility: Archived is never public; production requires Published.
+        sql.Append(requirePublished
+            ? " AND v.publication_status = 'Published'"
+            : " AND v.publication_status <> 'Archived'");
 
         if (!string.IsNullOrWhiteSpace(query.Brand))
         {
