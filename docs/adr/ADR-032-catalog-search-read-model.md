@@ -87,3 +87,6 @@ ADR-016 مالکیت جست‌وجو را روشن کرده است: جست‌و�
 [docs/poc/results/search-poc-report.md](../poc/results/search-poc-report.md)
 ثبت شد. پس از اصلاح سقف کاندیدا/رتبه‌بندی، p95 از ۹٬۸۱۴ms به ≈۱۷۱–۲۲۸ms رسید (پاس تا ~۵۰k سند)؛
 گزینه A با پوشش مقیاس مشخص در ADR-005 پذیرفته شد (بخش «نتیجهٔ اجرای PoC»).
+مسیر production (`VehicleSearchSql`) اکنون دو مرحله‌ای است: predicate ارزان را می‌سنجد و اگر از
+سقف `Catalog:Search:CandidateCap` بیشتر بود، مجموعهٔ کاندیدای کران‌دار را رتبه‌بندی می‌کند و
+`TotalCapped` را در `PagedResult` برمی‌گرداند؛ مدل خواندن و مهاجرت بدون تغییر ماندند (JOIN حفظ شد).

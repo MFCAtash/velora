@@ -11,9 +11,16 @@ public sealed record VehicleQuery(
     string? FuelType,
     string? Sort = null);
 
+/// <summary>
+/// Catalog list result. <see cref="TotalCapped"/> is true when the free-text search ranked a
+/// bounded candidate set (ADR-005 scale envelope) and <see cref="Total"/> is the cap rather than an
+/// exact count, so callers can present the total honestly instead of a misleading exact number.
+/// </summary>
+public sealed record VehicleListResult(IReadOnlyList<Vehicle> Items, long Total, bool TotalCapped = false);
+
 public interface IVehicleRepository
 {
-    Task<(IReadOnlyList<Vehicle> Items, long Total)> ListAsync(VehicleQuery query, CancellationToken cancellationToken = default);
+    Task<VehicleListResult> ListAsync(VehicleQuery query, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Unfiltered read used by staff flows that must see unpublished vehicles

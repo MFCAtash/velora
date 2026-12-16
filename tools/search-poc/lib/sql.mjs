@@ -1,12 +1,11 @@
 #!/usr/bin/env node
 // Builds the candidate-cap search SQL the PoC measures, against the PoC schema.
 //
-// It models the *proposed* production shape (ADR-005 follow-up, S-03): a bounded candidate set
-// chosen by the cheap FTS + substring predicate, ranked afterwards — instead of sorting every
-// matching row. It also drops the read-model JOIN and carries the filter columns on the document,
-// because the join forced a plan the planner could not use. Production (VehicleSearchSql) still
-// runs the unbounded joined form until ADR-005 accepts this shape; the WHERE/ORDER semantics
-// (branches, ranking keys, visibility, facets) are kept identical so the measured plan transfers.
+// It models the bounded production shape accepted in ADR-005: a capped candidate set chosen by
+// the cheap FTS + substring predicate, ranked afterwards instead of sorting every matching row,
+// plus the two-phase count. The PoC also drops the read-model JOIN and carries filter columns on
+// the document, but a parity probe found the JOIN costs the same once the cap is in place, so the
+// production port keeps the JOIN and needs no migration.
 
 function from(table) {
   return `poc_search.${table}_documents d`;

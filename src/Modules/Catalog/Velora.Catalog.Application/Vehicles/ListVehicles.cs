@@ -24,14 +24,15 @@ public sealed class ListVehiclesHandler(IVehicleRepository repository)
         var page = Math.Max(1, query.Page);
         var pageSize = Math.Clamp(query.PageSize, 1, MaxPageSize);
 
-        var (items, total) = await repository.ListAsync(
+        var result = await repository.ListAsync(
             new VehicleQuery(page, pageSize, query.Brand, query.Search, query.BodyType, query.FuelType, query.Sort),
             cancellationToken);
 
         return new PagedResult<VehicleCardDto>(
-            items.Select(VehicleDtoMapper.ToCard).ToList(),
+            result.Items.Select(VehicleDtoMapper.ToCard).ToList(),
             page,
             pageSize,
-            total);
+            result.Total,
+            result.TotalCapped);
     }
 }

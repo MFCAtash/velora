@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -25,6 +26,7 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
     private readonly string _connectionString;
     private readonly string _mediaScanMode;
     private readonly bool _requirePublishedForPublicReads;
+    private readonly int? _candidateCap;
 
     public VeloraApiFactory() : this(disableRateLimitingForTests: true, testClassType: typeof(VeloraApiFactory), mediaScanMode: "unavailable")
     {
@@ -34,13 +36,15 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         bool disableRateLimitingForTests,
         Type testClassType,
         string mediaScanMode,
-        bool requirePublishedForPublicReads = false)
+        bool requirePublishedForPublicReads = false,
+        int? candidateCap = null)
     {
         _disableRateLimitingForTests = disableRateLimitingForTests;
         _testClassType = testClassType;
         _connectionString = ConnectionStringFor(testClassType);
         _mediaScanMode = mediaScanMode;
         _requirePublishedForPublicReads = requirePublishedForPublicReads;
+        _candidateCap = candidateCap;
     }
 
     public static VeloraApiFactory CreateForTestClass(Type testClassType) =>
@@ -57,6 +61,11 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
     public static VeloraApiFactory CreateWithPublicationFilter(Type testClassType) =>
         new(disableRateLimitingForTests: true, testClassType, mediaScanMode: "unavailable",
             requirePublishedForPublicReads: true);
+
+    /// <summary>ADR-005: lower the broad-search candidate cap so the capped-total path is testable.</summary>
+    public static VeloraApiFactory CreateWithCandidateCap(Type testClassType, int candidateCap) =>
+        new(disableRateLimitingForTests: true, testClassType, mediaScanMode: "unavailable",
+            candidateCap: candidateCap);
 
     public static string BaseConnectionString =>
         Environment.GetEnvironmentVariable(ConnectionStringVariable)
@@ -141,6 +150,8 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 ["RateLimiting:DisabledForTests"] = _disableRateLimitingForTests.ToString(),
                 // ADR-027: opt into production publication visibility for the dedicated test class.
                 ["Catalog:Visibility:RequirePublishedForPublicReads"] = _requirePublishedForPublicReads.ToString(),
+                // ADR-005: tests may lower the broad-search candidate cap to exercise the capped total.
+                ["Catalog:Search:CandidateCap"] = _candidateCap?.ToString(CultureInfo.InvariantCulture),
                 // B-06 uploads land in a per-class temp store, never the repo media-store.
                 ["Media:StorePath"] = Path.Combine(
                     Path.GetTempPath(), "velora-media-tests", Sanitize(_testClassType.Name))

@@ -11,6 +11,13 @@ namespace Velora.Catalog.Infrastructure.Search;
 /// a bounded single-token trigram fallback and a substring escape hatch for partial words. Ranking
 /// and pagination happen in SQL; the repository only loads the page entities afterwards.
 ///
+/// The endpoint cost (ADR-005, accepted with a scale envelope) is bounded by ranking a capped
+/// candidate set instead of sorting every matching row, and by probing the cheap predicate first:
+/// a selective query (at most <see cref="CatalogSearchOptions.DefaultCandidateCap"/> broad matches)
+/// keeps an exact count and full trigram typo recovery, while a broad query ranks a bounded
+/// candidate slice and reports the
+/// cap honestly (<c>TotalCapped</c>).
+///
 /// The query never selects price/listing/VIN: the read model has none of those columns.
 /// </summary>
 internal static class VehicleSearchSql
@@ -18,39 +25,43 @@ internal static class VehicleSearchSql
     private const string NpgsqlProvider = "Npgsql.EntityFrameworkCore.PostgreSQL";
     private const double TrigramThreshold = 0.42;
 
+    private static readonly string TrigramThresholdSql = TrigramThreshold.ToString(CultureInfo.InvariantCulture);
+
+    private const string CandidateColumns =
+        "d.vehicle_id, d.search_text, v.model_year, v.brand_name, v.brand_slug, v.model_name, v.model_slug, v.power_hp";
+
     public static bool IsAvailable(CatalogDbContext dbContext) =>
         string.Equals(dbContext.Database.ProviderName, NpgsqlProvider, StringComparison.Ordinal);
 
-    public static async Task<(IReadOnlyList<string> Ids, long Total)> SearchIdsAsync(
+    public static async Task<(IReadOnlyList<string> Ids, long Total, bool TotalCapped)> SearchIdsAsync(
         CatalogDbContext dbContext,
         VehicleQuery query,
         bool requirePublished,
+        int candidateCap,
         CancellationToken cancellationToken)
     {
         var normalized = VehicleSearchQuery.Normalize(query.Search);
         var tokens = VehicleSearchQuery.Tokens(query.Search);
-        if (tokens.Count == 0) return ([], 0);
+        if (tokens.Count == 0) return ([], 0, false);
 
         var tsQuery = VehicleSearchQuery.BuildTsQuery(tokens);
-        if (tsQuery is null) return ([], 0);
+        if (tsQuery is null) return ([], 0, false);
+
+        var cap = Math.Max(1, candidateCap);
+        var capSql = cap.ToString(CultureInfo.InvariantCulture);
+        var probeCapSql = (cap + 1).ToString(CultureInfo.InvariantCulture);
 
         var singleToken = tokens.Count == 1;
-        var where = BuildWhere(query, tsQuery, normalized, singleToken, requirePublished, out var whereParameters);
-        var order = BuildOrder(query.Sort);
+        var broadWhere = BuildWhere(
+            query, tsQuery, normalized, singleToken, includeTrigram: false, requirePublished, out var broadParameters);
 
         var page = Math.Max(1, query.Page);
         var pageSize = Math.Max(1, query.PageSize);
-        var pageParameters = new List<QueryParameter>(whereParameters)
+        var paging = new List<QueryParameter>
         {
             new("@take", pageSize),
             new("@skip", (page - 1) * pageSize),
         };
-
-        // The relevance ORDER BY references @normalized even when the WHERE clause does not.
-        if (pageParameters.All(parameter => parameter.Name != "@normalized"))
-        {
-            pageParameters.Add(new("@normalized", normalized));
-        }
 
         await dbContext.Database.OpenConnectionAsync(cancellationToken);
         try
@@ -59,23 +70,55 @@ internal static class VehicleSearchSql
 
             await ExecuteNonQueryAsync(
                 connection,
-                $"SET pg_trgm.word_similarity_threshold = {TrigramThreshold.ToString(CultureInfo.InvariantCulture)}",
+                $"SET pg_trgm.word_similarity_threshold = {TrigramThresholdSql}",
                 [],
                 cancellationToken);
 
-            var countSql = $"SELECT count(*) FROM {FromClause} WHERE {where}";
-            var total = await ExecuteScalarLongAsync(connection, countSql, whereParameters, cancellationToken);
-            if (total == 0) return ([], 0);
+            // Phase 1: how many rows does the cheap predicate match? At or below the cap this is a
+            // selective query and we keep the exact/relevance path; above it we bound the work.
+            var probeSql =
+                $"SELECT count(*) FROM (SELECT 1 FROM {FromClause} WHERE {broadWhere} LIMIT {probeCapSql}) t";
+            var broadMatches = await ExecuteScalarLongAsync(connection, probeSql, broadParameters, cancellationToken);
+
+            if (broadMatches > cap)
+            {
+                // Broad query: rank a bounded candidate slice (all matches share the query token, so
+                // the slice is representative) and report the cap instead of counting every row.
+                var broadPageSql = $"""
+                    WITH candidates AS (
+                        SELECT {CandidateColumns}
+                        FROM {FromClause}
+                        WHERE {broadWhere}
+                        LIMIT {capSql}
+                    )
+                    SELECT vehicle_id FROM candidates
+                    ORDER BY {BuildCandidateOrder(query.Sort)}
+                    LIMIT @take OFFSET @skip
+                    """;
+                var broadIds = await ExecuteIdsAsync(
+                    connection, broadPageSql, PageParameters(broadParameters, paging, normalized), cancellationToken);
+                return (broadIds, cap, true);
+            }
+
+            // Phase 2 (selective): exact count and the full predicate including the single-token
+            // trigram branch, so typo recovery still applies and the total is exact.
+            var fullWhere = BuildWhere(
+                query, tsQuery, normalized, singleToken, includeTrigram: true, requirePublished, out var fullParameters);
+
+            var total = await ExecuteScalarLongAsync(
+                connection, $"SELECT count(*) FROM {FromClause} WHERE {fullWhere}", fullParameters, cancellationToken);
+            if (total == 0) return ([], 0, false);
 
             var pageSql = $"""
                 SELECT d.vehicle_id
                 FROM {FromClause}
-                WHERE {where}
-                ORDER BY {order}
+                WHERE {fullWhere}
+                ORDER BY {BuildOrder(query.Sort)}
                 LIMIT @take OFFSET @skip
                 """;
-            var ids = await ExecuteIdsAsync(connection, pageSql, pageParameters, cancellationToken);
-            return (ids, total);
+            var ids = await ExecuteIdsAsync(
+                connection, pageSql, PageParameters(fullParameters, paging, normalized), cancellationToken);
+            return (ids, total, false);
         }
         finally
         {
@@ -86,11 +129,30 @@ internal static class VehicleSearchSql
     private const string FromClause =
         "catalog.vehicle_search_documents d JOIN catalog.vehicles v ON v.vehicle_id = d.vehicle_id";
 
+    private static List<QueryParameter> PageParameters(
+        IReadOnlyList<QueryParameter> whereParameters,
+        IReadOnlyList<QueryParameter> paging,
+        string normalized)
+    {
+        var parameters = new List<QueryParameter>(whereParameters.Count + paging.Count + 1);
+        parameters.AddRange(whereParameters);
+        parameters.AddRange(paging);
+
+        // The relevance ORDER BY references @normalized even when the WHERE clause does not.
+        if (parameters.All(parameter => parameter.Name != "@normalized"))
+        {
+            parameters.Add(new("@normalized", normalized));
+        }
+
+        return parameters;
+    }
+
     private static string BuildWhere(
         VehicleQuery query,
         string tsQuery,
         string normalized,
         bool singleToken,
+        bool includeTrigram,
         bool requirePublished,
         out List<QueryParameter> parameters)
     {
@@ -104,11 +166,13 @@ internal static class VehicleSearchSql
         sql.Append("(to_tsvector('simple', d.search_text) @@ to_tsquery('simple', @tsquery)");
         sql.Append(" OR d.search_text LIKE @like ESCAPE '\\'");
 
-        if (singleToken)
+        if (singleToken && includeTrigram)
         {
             // Typo recovery for short single-token queries ("M55", "پورش"). Multi-token queries
             // deliberately skip this: word_similarity would otherwise match every brand sibling
-            // of a query like "BMW M4" because the brand token is an exact substring.
+            // of a query like "BMW M4" because the brand token is an exact substring. The broad
+            // phase also skips it: `<%` is GiST-indexable only and the read model indexes trigrams
+            // with GIN, so the OR forces a scan that a capped/broad query does not need.
             sql.Append(" OR @normalized <% d.search_text");
             parameters.Add(new("@normalized", normalized));
         }
@@ -141,6 +205,7 @@ internal static class VehicleSearchSql
         return sql.ToString();
     }
 
+    /// <summary>Relevance/explicit order over the joined read model (selective, uncapped path).</summary>
     private static string BuildOrder(string? sort) =>
         (sort?.Trim().ToLowerInvariant()) switch
         {
@@ -155,6 +220,24 @@ internal static class VehicleSearchSql
                 word_similarity(@normalized, d.search_text) DESC,
                 v.model_year DESC,
                 v.vehicle_id ASC
+                """,
+        };
+
+    /// <summary>Same ordering, but over the projected candidate columns of the broad CTE.</summary>
+    private static string BuildCandidateOrder(string? sort) =>
+        (sort?.Trim().ToLowerInvariant()) switch
+        {
+            "brand" => "brand_name ASC, model_name ASC, model_year DESC, vehicle_id ASC",
+            "model" => "model_name ASC, brand_name ASC, model_year DESC, vehicle_id ASC",
+            "year" => "model_year DESC, brand_slug ASC, model_slug ASC, vehicle_id ASC",
+            "power" => "power_hp DESC NULLS LAST, brand_slug ASC, model_slug ASC, vehicle_id ASC",
+            _ =>
+                """
+                CASE WHEN to_tsvector('simple', search_text) @@ to_tsquery('simple', @tsquery) THEN 1 ELSE 0 END DESC,
+                ts_rank_cd(to_tsvector('simple', search_text), to_tsquery('simple', @tsquery)) DESC,
+                word_similarity(@normalized, search_text) DESC,
+                model_year DESC,
+                vehicle_id ASC
                 """,
         };
 

@@ -6428,6 +6428,10 @@
             ],
             "format": "int64"
           },
+          "totalCapped": {
+            "type": "boolean",
+            "default": false
+          },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -6482,6 +6486,10 @@
               "string"
             ],
             "format": "int64"
+          },
+          "totalCapped": {
+            "type": "boolean",
+            "default": false
           },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -6538,6 +6546,10 @@
             ],
             "format": "int64"
           },
+          "totalCapped": {
+            "type": "boolean",
+            "default": false
+          },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",
             "type": [
@@ -6592,6 +6604,10 @@
               "string"
             ],
             "format": "int64"
+          },
+          "totalCapped": {
+            "type": "boolean",
+            "default": false
           },
           "totalPages": {
             "pattern": "^-?(?:0|[1-9]\\d*)$",

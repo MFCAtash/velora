@@ -1,12 +1,14 @@
 -- VELORA search PoC — schema (ADR-005).
--- Mirrors the production read model exactly:
+-- Keeps the production read model tables and the same trigram/FTS expression indexes the
+-- migration creates:
 --   catalog.vehicles                  → poc_search.<set>_vehicles
 --   catalog.vehicle_search_documents  → poc_search.<set>_documents
---   + the same trigram and FTS expression indexes the migration creates.
 --
 -- Two isolated sets are kept so quality (curated, 29 real rows) is never diluted by the synthetic
 -- scale set: `curated_*` holds the real read model, `scale_*` holds N synthetic rows.
--- A single-table approximation is deliberately avoided so the measured plan matches production.
+-- The follow-up measurement duplicated the filter columns onto the document (single-table) to
+-- drop the join; a parity probe then showed production's join + candidate cap performs the same,
+-- so the production port keeps the join and needs no migration.
 
 DROP SCHEMA IF EXISTS poc_search CASCADE;
 CREATE SCHEMA poc_search;

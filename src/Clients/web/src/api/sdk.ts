@@ -60,6 +60,7 @@ export interface Paged<T> {
   totalPages?: number;
   hasPrevious?: boolean;
   hasNext?: boolean;
+  totalCapped?: boolean;
 }
 
 export type PagedResultOfBrandDto = Paged<BrandDto>;

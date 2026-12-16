@@ -32,7 +32,8 @@ function paginate<T>(items: T[], url: URL) {
     totalCount: items.length,
     totalPages,
     hasPrevious: page > 1,
-    hasNext: page < totalPages
+    hasNext: page < totalPages,
+    totalCapped: false
   };
 }
 

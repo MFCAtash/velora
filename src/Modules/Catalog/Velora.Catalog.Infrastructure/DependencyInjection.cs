@@ -46,6 +46,14 @@ public static class DependencyInjection
                 configuration.GetSection(CatalogVisibilityOptions.SectionName));
         }
 
+        // Search candidate cap (ADR-005 scale envelope). Default 500; tests can lower it.
+        services.AddOptions<CatalogSearchOptions>();
+        if (configuration is not null)
+        {
+            services.Configure<CatalogSearchOptions>(
+                configuration.GetSection(CatalogSearchOptions.SectionName));
+        }
+
         services.AddScoped<IBrandRepository, BrandRepository>();
         services.AddScoped<IVehicleRepository, VehicleRepository>();
         services.AddScoped<IVehicleTaxonomyRepository, VehicleTaxonomyRepository>();

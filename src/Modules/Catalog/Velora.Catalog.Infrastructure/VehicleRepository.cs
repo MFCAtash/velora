@@ -8,11 +8,14 @@ namespace Velora.Catalog.Infrastructure;
 
 public sealed class VehicleRepository(
     CatalogDbContext dbContext,
-    IOptions<CatalogVisibilityOptions> visibility) : IVehicleRepository
+    IOptions<CatalogVisibilityOptions> visibility,
+    IOptions<CatalogSearchOptions> searchOptions) : IVehicleRepository
 {
     private bool RequirePublished => visibility.Value.RequirePublishedForPublicReads;
 
-    public async Task<(IReadOnlyList<Vehicle> Items, long Total)> ListAsync(
+    private int CandidateCap => Math.Max(1, searchOptions.Value.CandidateCap);
+
+    public async Task<VehicleListResult> ListAsync(
         VehicleQuery query,
         CancellationToken cancellationToken = default)
     {
@@ -31,7 +34,7 @@ public sealed class VehicleRepository(
                 .Take(pageSize)
                 .ToListAsync(cancellationToken);
 
-            return (pageItems, totalNoSearch);
+            return new VehicleListResult(pageItems, totalNoSearch);
         }
 
         // PostgreSQL: the search read model owns relevance/typo/alias handling and paging
@@ -58,16 +61,16 @@ public sealed class VehicleRepository(
             .Select(row => row.Vehicle)
             .ToList();
 
-        return (pageSlice, total);
+        return new VehicleListResult(pageSlice, total);
     }
 
-    private async Task<(IReadOnlyList<Vehicle> Items, long Total)> SearchViaReadModelAsync(
+    private async Task<VehicleListResult> SearchViaReadModelAsync(
         VehicleQuery query,
         CancellationToken cancellationToken)
     {
-        var (ids, total) = await VehicleSearchSql.SearchIdsAsync(
-            dbContext, query, RequirePublished, cancellationToken);
-        if (ids.Count == 0) return ([], total);
+        var (ids, total, totalCapped) = await VehicleSearchSql.SearchIdsAsync(
+            dbContext, query, RequirePublished, CandidateCap, cancellationToken);
+        if (ids.Count == 0) return new VehicleListResult([], total, totalCapped);
 
         var vehicles = await dbContext.Vehicles
             .AsNoTracking()
@@ -81,7 +84,7 @@ public sealed class VehicleRepository(
             .Select(id => byId[id])
             .ToList();
 
-        return (ordered, total);
+        return new VehicleListResult(ordered, total, totalCapped);
     }
 
     public Task<Vehicle?> GetByIdAsync(string vehicleId, CancellationToken cancellationToken = default) =>
