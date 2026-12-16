@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
-import { BrandMark } from './BrandMark';
+import { BrandEmblem } from './BrandMark';
 
 const pillars = [
   { title: 'aboutPage.pillar1.title', body: 'aboutPage.pillar1.body' },
@@ -16,7 +16,7 @@ export function AboutPage() {
       <main className="shell about-page">
         <section className="page-head about-head">
           <span className="about-glyph" aria-hidden="true">
-            <BrandMark className="about-glyph-svg" />
+            <BrandEmblem className="about-glyph-svg" />
           </span>
           <p className="hero-kicker">{t('aboutPage.kicker')}</p>
           <h1>{t('aboutPage.title')}</h1>

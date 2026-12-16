@@ -746,6 +746,34 @@ img {
   height: 30px;
 }
 
+/* Brand mark motion: a soft halo breathing and a light beam sweeping across the
+   V. Decorative only, and fully disabled when the user prefers reduced motion. */
+.brand-halo {
+  animation: brand-breathe 5.6s ease-in-out infinite;
+}
+
+.brand-beam {
+  animation: brand-sweep 4.6s ease-in-out infinite;
+}
+
+@keyframes brand-breathe {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+@keyframes brand-sweep {
+  0%, 62%, 100% { transform: translateX(0); opacity: 0.85; }
+  30% { transform: translateX(2.4px); opacity: 1; }
+  46% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-halo,
+  .brand-beam {
+    animation: none;
+  }
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;
