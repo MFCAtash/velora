@@ -252,6 +252,7 @@ const ResetPasswordPage = lazy(() => import('./components/auth/ResetPasswordPage
 const MfaPage = lazy(() => import('./components/auth/MfaPage').then((m) => ({ default: m.MfaPage })));
 const CatalogPage = lazy(() => import('./components/CatalogPage').then((m) => ({ default: m.CatalogPage })));
 const AboutPage = lazy(() => import('./components/AboutPage').then((m) => ({ default: m.AboutPage })));
+const StyleGuidePage = lazy(() => import('./components/StyleGuidePage').then((m) => ({ default: m.StyleGuidePage })));
 const CartPage = lazy(() => import('./components/CartPage').then((m) => ({ default: m.CartPage })));
 
 export default function App() {
@@ -268,6 +269,7 @@ export default function App() {
                   <Route path="/listings/:reference" element={<ListingDetailPage />} />
                   <Route path="/catalog" element={<CatalogPage />} />
                   <Route path="/about" element={<AboutPage />} />
+                  <Route path="/styleguide" element={<StyleGuidePage />} />
                   <Route path="/cart" element={<CartPage />} />
                   <Route path="/compare" element={<ComparePage />} />
                   <Route path="/favorites" element={<FavoritesPage />} />

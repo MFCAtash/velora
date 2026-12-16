@@ -55,6 +55,10 @@
   --halo-sm: 0 10px 28px -16px color-mix(in srgb, var(--gold) 75%, transparent);
   --halo-md: 0 18px 40px -26px color-mix(in srgb, var(--gold) 70%, transparent);
   --halo-lg: 0 0 34px -6px color-mix(in srgb, var(--gold) 75%, transparent);
+
+  /* Effect strength for the luminous components (0..1). */
+  --reflect-strength: 1;
+  --glow-strength: 1;
 }
 
 html {
@@ -1010,6 +1014,213 @@ img {
   .brand-beam {
     animation: none;
   }
+}
+
+/* Luminous component set (src/components/ui). Every value derives from theme
+   tokens or the --brand-* core palette, so each primitive re-tints with the
+   active theme and reads correctly on both dark and light palettes. */
+.ui-glass {
+  position: relative;
+  overflow: hidden;
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--line) 62%, var(--gold) 14%);
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--surface-2) 70%, transparent),
+    color-mix(in srgb, var(--surface) 46%, transparent)
+  );
+  backdrop-filter: blur(16px) saturate(150%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent),
+    var(--elev-1);
+}
+
+.ui-glass::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    220px 160px at var(--spot-x, 50%) var(--spot-y, 0%),
+    color-mix(in srgb, var(--gold) 22%, transparent),
+    transparent 70%
+  );
+  opacity: calc(0.7 * var(--reflect-strength));
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.ui-btn-glow {
+  position: relative;
+  overflow: hidden;
+  padding: 13px 22px;
+  border: 1px solid color-mix(in srgb, var(--gold) 50%, transparent);
+  border-radius: var(--radius-md);
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 14px 34px -16px color-mix(in srgb, var(--gold) 90%, transparent);
+  transition: transform 0.18s var(--ease-out), box-shadow 0.22s var(--ease-out);
+}
+
+.ui-btn-glow:hover {
+  background: var(--cta-bg-hover, var(--cta-bg));
+  transform: translateY(-1px);
+}
+
+.ui-btn-glow:active {
+  transform: translateY(0);
+}
+
+.ui-btn-glow::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    140px 100px at var(--spot-x, 50%) var(--spot-y, 0%),
+    color-mix(in srgb, var(--ink) 45%, transparent),
+    transparent 72%
+  );
+  opacity: calc(0.55 * var(--reflect-strength));
+}
+
+.ui-btn-ghost {
+  padding: 12px 20px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
+  color: var(--gold);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+}
+
+.ui-btn-ghost:hover {
+  background: color-mix(in srgb, var(--gold) 18%, transparent);
+}
+
+.ui-btn-glow:focus-visible,
+.ui-btn-ghost:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.ui-badge-glow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 7px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 45%, transparent);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  color: var(--gold);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: 0 0 calc(24px * var(--glow-strength)) -8px color-mix(in srgb, var(--gold) 90%, transparent);
+}
+
+.ui-badge-glyph {
+  color: var(--gold);
+  font-size: 11px;
+  line-height: 1;
+}
+
+.ui-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--paper) 60%, var(--surface));
+  transition: border-color 0.25s var(--ease-out), box-shadow 0.25s var(--ease-out);
+}
+
+.ui-field:focus-within {
+  border-color: color-mix(in srgb, var(--gold) 60%, var(--line));
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--gold) 14%, transparent),
+    0 0 calc(26px * var(--glow-strength)) -6px color-mix(in srgb, var(--gold) 70%, transparent);
+}
+
+.ui-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  outline: none;
+}
+
+.ui-field-leading {
+  display: inline-flex;
+  color: var(--gold);
+}
+
+.ui-prism {
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(
+    120deg,
+    var(--brand-prism-blue),
+    var(--brand-prism-violet) 34%,
+    var(--brand-gold-300) 66%,
+    var(--brand-prism-jade)
+  );
+  color: var(--brand-obsidian);
+  box-shadow: var(--elev-2);
+}
+
+/* Design-system gallery (/styleguide). Internal review surface, not in the menu. */
+.ui-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-5);
+  margin: 8px 0 var(--space-5);
+}
+
+.ui-cell {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.ui-cell-label {
+  color: var(--muted);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.ui-cell-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.ui-cell-body {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.ui-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.ui-note {
+  margin: 0 0 var(--space-7);
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .brand-text {
