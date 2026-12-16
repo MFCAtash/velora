@@ -64,7 +64,7 @@
 | 22 | PITR / WAL archiving | ⛔ | نیازمند object storage + pgBackRest؛ طراحی در runbook |
 | 23 | DAST (ZAP) روی staging | ⛔ | staging وجود ندارد |
 | 24 | Redis/MinIO/Mailpit/Hangfire runtime | ⛔ | compose config موجود؛ runtime تأیید نشده |
-| 25 | PoCهای P0 نهایی + ADR-003/005 | ◑ | PoC جستجو انجام شد؛ ADR-003/005 نهایی‌سازی باز |
+| 25 | PoCهای P0 نهایی + ADR-003/005 | ◑ | PoC جستجو انجام و تکمیل شد (اصلاح سقف کاندیدا/رتبه‌بندی + منحنی مقیاس ۱۰k–۱M در `docs/poc/results/search-scale-curve.json`)؛ تصمیم پوشش مقیاس ADR-005 باز |
 
 ## معیار خروج G1
 1. CI سبز روی GitHub (شامل integration با PG non-C). ✅ (run ‏`48981884915` روی ‏`c5f12d2`، ۲۰۲۶-۱۲-۱۲)

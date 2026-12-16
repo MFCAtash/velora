@@ -24,13 +24,13 @@ test('predicate mirrors production: FTS OR LIKE, trigram only for single tokens'
 });
 
 test('visibility clause switches on requirePublished', () => {
-  assert.match(countSql(bmwM5, { table: 'scale' }), /AND v\.publication_status <> 'Archived'/);
-  assert.match(countSql(bmwM5, { table: 'scale', requirePublished: true }), /AND v\.publication_status = 'Published'/);
+  assert.match(countSql(bmwM5, { table: 'scale' }), /AND d\.publication_status <> 'Archived'/);
+  assert.match(countSql(bmwM5, { table: 'scale', requirePublished: true }), /AND d\.publication_status = 'Published'/);
 });
 
 test('facet filters are appended (bodyType)', () => {
   const sql = pageSql({ ...bmwM5, filters: { bodyType: 'SUV' } }, { table: 'scale' });
-  assert.match(sql, /AND v\.body_type = \$vlr\$SUV\$vlr\$/);
+  assert.match(sql, /AND d\.body_type = \$vlr\$SUV\$vlr\$/);
 });
 
 test('extractJsonBlocks handles nested arrays and brackets inside strings', () => {

@@ -1,0 +1,78 @@
+{
+  "generatedFor": "ADR-005 S-03 follow-up (candidate cap + broad-path count)",
+  "thresholdsMs": 150,
+  "points": [
+    {
+      "scale": 10000,
+      "caps": {
+        "candidateCap": 500,
+        "countCap": 1000
+      },
+      "runs": 5,
+      "overall": {
+        "count": 150,
+        "min": 4.101,
+        "p50": 47.817,
+        "p95": 109.312,
+        "p99": 158.22,
+        "max": 190.971,
+        "mean": 47.192
+      },
+      "gate": null
+    },
+    {
+      "scale": 50000,
+      "caps": {
+        "candidateCap": 500,
+        "countCap": 1000
+      },
+      "runs": 5,
+      "overall": {
+        "count": 150,
+        "min": 6.041,
+        "p50": 88.59,
+        "p95": 146.892,
+        "p99": 184.309,
+        "max": 201.43,
+        "mean": 77.832
+      },
+      "gate": null
+    },
+    {
+      "scale": 100000,
+      "caps": {
+        "candidateCap": 500,
+        "countCap": 1000
+      },
+      "runs": 5,
+      "overall": {
+        "count": 150,
+        "min": 6.793,
+        "p50": 88.646,
+        "p95": 171.188,
+        "p99": 229.164,
+        "max": 231.972,
+        "mean": 84.607
+      },
+      "gate": null
+    },
+    {
+      "scale": 1000000,
+      "caps": {
+        "candidateCap": 500,
+        "countCap": 1000
+      },
+      "runs": 5,
+      "overall": {
+        "count": 150,
+        "min": 2.166,
+        "p50": 94.912,
+        "p95": 171.26,
+        "p99": 223.105,
+        "max": 261.879,
+        "mean": 96.17
+      },
+      "gate": null
+    }
+  ]
+}

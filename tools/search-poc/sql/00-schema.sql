@@ -29,9 +29,18 @@ CREATE TABLE poc_search.curated_vehicles
 
 CREATE TABLE poc_search.curated_documents
 (
-    vehicle_id  varchar(120) PRIMARY KEY REFERENCES poc_search.curated_vehicles (vehicle_id) ON DELETE CASCADE,
-    search_text text        NOT NULL,
-    updated_at  timestamptz NOT NULL
+    vehicle_id         varchar(120) PRIMARY KEY REFERENCES poc_search.curated_vehicles (vehicle_id) ON DELETE CASCADE,
+    search_text        text        NOT NULL,
+    updated_at         timestamptz NOT NULL,
+    brand_slug         text        NOT NULL,
+    brand_name         text        NOT NULL,
+    model_slug         text        NOT NULL,
+    model_name         text        NOT NULL,
+    body_type          text        NOT NULL,
+    fuel_type          text        NOT NULL,
+    model_year         integer     NOT NULL,
+    power_hp           integer     NULL,
+    publication_status text        NOT NULL
 );
 
 CREATE TABLE poc_search.scale_vehicles (LIKE poc_search.curated_vehicles INCLUDING ALL);
@@ -54,3 +63,13 @@ CREATE INDEX ix_poc_scale_brand ON poc_search.scale_vehicles (brand_slug);
 CREATE INDEX ix_poc_scale_body ON poc_search.scale_vehicles (body_type);
 CREATE INDEX ix_poc_scale_fuel ON poc_search.scale_vehicles (fuel_type);
 CREATE INDEX ix_poc_scale_status ON poc_search.scale_vehicles (publication_status);
+
+-- Filter columns live on the document so search is single-table (no planner-hostile join).
+CREATE INDEX ix_poc_curated_doc_brand ON poc_search.curated_documents (brand_slug);
+CREATE INDEX ix_poc_curated_doc_body ON poc_search.curated_documents (body_type);
+CREATE INDEX ix_poc_curated_doc_fuel ON poc_search.curated_documents (fuel_type);
+CREATE INDEX ix_poc_curated_doc_status ON poc_search.curated_documents (publication_status);
+CREATE INDEX ix_poc_scale_doc_brand ON poc_search.scale_documents (brand_slug);
+CREATE INDEX ix_poc_scale_doc_body ON poc_search.scale_documents (body_type);
+CREATE INDEX ix_poc_scale_doc_fuel ON poc_search.scale_documents (fuel_type);
+CREATE INDEX ix_poc_scale_doc_status ON poc_search.scale_documents (publication_status);

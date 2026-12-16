@@ -9,9 +9,11 @@ SELECT vehicle_id, brand_slug, brand_name, model_slug, model_name, body_type, fu
 FROM catalog.vehicles
 ON CONFLICT (vehicle_id) DO NOTHING;
 
-INSERT INTO poc_search.curated_documents (vehicle_id, search_text, updated_at)
-SELECT vehicle_id, search_text, updated_at
-FROM catalog.vehicle_search_documents
+INSERT INTO poc_search.curated_documents
+(vehicle_id, search_text, updated_at, brand_slug, brand_name, model_slug, model_name, body_type, fuel_type, model_year, power_hp, publication_status)
+SELECT d.vehicle_id, d.search_text, d.updated_at, v.brand_slug, v.brand_name, v.model_slug, v.model_name, v.body_type, v.fuel_type, v.model_year, v.power_hp, v.publication_status
+FROM catalog.vehicle_search_documents d
+JOIN catalog.vehicles v ON v.vehicle_id = d.vehicle_id
 ON CONFLICT (vehicle_id) DO NOTHING;
 
 ANALYZE poc_search.curated_vehicles;

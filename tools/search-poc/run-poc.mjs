@@ -13,6 +13,10 @@
  *   node tools/search-poc/run-poc.mjs [--scale 1000000] [--runs 10] [--sync-runs 10]
  *                                     [--take 24] [--only q01,q02] [--gate]
  *                                     [--skip-seed] [--require-published]
+ *                                     [--candidate-cap 500|none] [--count-cap 1000|none]
+ *
+ * The candidate/count caps model the proposed production bounds (defaults 500 / 1000). Pass
+ * `none` to measure the pre-cap unbounded form.
  *
  * Env: VELORA_POC_DB (libpq-style), VELORA_POC_PSQL (psql path).
  */
@@ -20,7 +24,7 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { resolveConnection, runFile, runToFile, cleanup } from './lib/psql.mjs';
-import { countSql, pageSql, qualitySql, explain, parseExplainTimes } from './lib/sql.mjs';
+import { countSql, pageSql, qualitySql, explain, parseExplainTimes, DEFAULT_CANDIDATE_CAP, DEFAULT_COUNT_CAP } from './lib/sql.mjs';
 import { summarize } from './lib/percentile.mjs';
 import { evaluate } from './evaluate.mjs';
 import { acceptance } from './lib/acceptance.mjs';
@@ -40,6 +44,8 @@ function parseArgs(argv) {
     gate: false,
     skipSeed: false,
     requirePublished: false,
+    candidateCap: undefined,
+    countCap: undefined,
   };
 
   for (let i = 2; i < argv.length; i += 1) {
@@ -55,6 +61,8 @@ function parseArgs(argv) {
       case '--gate': args.gate = true; break;
       case '--skip-seed': args.skipSeed = true; break;
       case '--require-published': args.requirePublished = true; break;
+      case '--candidate-cap': { const value = next(); args.candidateCap = value === 'none' ? null : Number(value); break; }
+      case '--count-cap': { const value = next(); args.countCap = value === 'none' ? null : Number(value); break; }
       default: break;
     }
   }
@@ -163,8 +171,8 @@ function main() {
   for (const entry of entries) {
     const script = ['SET pg_trgm.word_similarity_threshold = 0.42;'];
     for (let run = 0; run < args.runs; run += 1) {
-      script.push(explain(countSql(entry, { table: 'scale', requirePublished: args.requirePublished })));
-      script.push(explain(pageSql(entry, { table: 'scale', requirePublished: args.requirePublished, take: args.take })));
+      script.push(explain(countSql(entry, { table: 'scale', requirePublished: args.requirePublished, countCap: args.countCap })));
+      script.push(explain(pageSql(entry, { table: 'scale', requirePublished: args.requirePublished, take: args.take, candidateCap: args.candidateCap })));
     }
     const raw = runToFile(connection, script.join('\n'), `${entry.id}-bench.sql`);
     const times = parseExplainTimes(raw);
@@ -207,8 +215,9 @@ function main() {
       explain(`INSERT INTO poc_search.scale_vehicles
                (vehicle_id, brand_slug, brand_name, model_slug, model_name, body_type, fuel_type, model_year, power_hp, publication_status)
                VALUES ($vlr$${vehicleId}$vlr$, 'bmw', 'BMW', 'm5', 'M5', 'Sedan', 'Petrol', 2026, 717, 'Published')`),
-      explain(`INSERT INTO poc_search.scale_documents (vehicle_id, search_text, updated_at)
-               VALUES ($vlr$${vehicleId}$vlr$, $vlr$bmw m5 2026 ${token}$vlr$, now())`),
+      explain(`INSERT INTO poc_search.scale_documents
+               (vehicle_id, search_text, updated_at, brand_slug, brand_name, model_slug, model_name, body_type, fuel_type, model_year, power_hp, publication_status)
+               VALUES ($vlr$${vehicleId}$vlr$, $vlr$bmw m5 2026 ${token}$vlr$, now(), 'bmw', 'BMW', 'm5', 'M5', 'Sedan', 'Petrol', 2026, 717, 'Published')`),
     ].join('\n');
     const insertTimes = parseExplainTimes(runToFile(connection, insert, `${vehicleId}-insert.sql`));
     if (insertTimes.length !== 2) throw new Error(`Sync insert ${index}: expected 2 timings, got ${insertTimes.length}.`);
@@ -240,6 +249,10 @@ function main() {
     curated: curatedCount,
     runs: args.runs,
     take: args.take,
+    caps: {
+      candidateCap: args.candidateCap === undefined ? DEFAULT_CANDIDATE_CAP : args.candidateCap,
+      countCap: args.countCap === undefined ? DEFAULT_COUNT_CAP : args.countCap,
+    },
     requirePublished: args.requirePublished,
     thresholds,
     quality: quality.summary,
