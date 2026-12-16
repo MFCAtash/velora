@@ -14,6 +14,18 @@ test.describe('Phase 4 discovery', () => {
     await expect(page.locator('.suggestion-list')).toBeVisible();
     await expect(page.locator('.suggestion-list button').first()).toBeVisible();
 
+    // Keyboard: arrow keys move the active option; Escape dismisses without applying.
+    await search.press('ArrowDown');
+    await expect(page.locator('.suggestion-list li[aria-selected="true"]')).toHaveCount(1);
+    await search.press('Escape');
+    await expect(page.locator('.suggestion-list')).toHaveCount(0);
+
+    // The result summary states the count for the query and offers a search-only clear.
+    const summary = page.locator('.search-summary');
+    await expect(summary).toContainText('BMW M5');
+    await page.locator('.search-summary-clear').click();
+    await expect(search).toHaveValue('');
+
     await page.locator('.view-toggle button').nth(1).click();
     await expect(page.locator('.vehicle-grid.is-list')).toBeVisible();
     await page.locator('.view-toggle button').nth(0).click();

@@ -21,6 +21,7 @@ function Home() {
 
   const [brands, setBrands] = useState<Brand[]>([]);
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
   const [bodyTypeOptions, setBodyTypeOptions] = useState<string[]>([]);
   const [fuelTypeOptions, setFuelTypeOptions] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -106,6 +107,7 @@ function Home() {
         .then((page) => {
           if (controller.signal.aborted) return;
           setVehicles(page.items);
+          setTotalCount(page.totalCount);
           setFailed(false);
 
           if (trimmedSearch.length >= 2 || activeBrand || bodyType || fuelType) {
@@ -219,9 +221,30 @@ function Home() {
               <button type="button" className="button" onClick={clearFilters}>{t('catalog.clearFilters')}</button>
             </div>
           ) : (
-            <div className={viewMode === 'list' ? 'vehicle-grid is-list' : 'vehicle-grid'}>
-              {vehicles.map((vehicle) => <VehicleCard key={vehicle.id} vehicle={vehicle} onQuickView={setQuickView} />)}
-            </div>
+            <>
+              <p className="search-summary" role="status">
+                <span className="search-summary-count">
+                  {t('catalog.results.count', { count: formatNumber(totalCount) })}
+                </span>
+                {search.trim() ? (
+                  <>
+                    <span className="search-summary-query">
+                      {t('catalog.results.for', { query: search.trim() })}
+                    </span>
+                    <button
+                      type="button"
+                      className="link-button search-summary-clear"
+                      onClick={() => updateParams({ search: null })}
+                    >
+                      {t('catalog.results.clearSearch')}
+                    </button>
+                  </>
+                ) : null}
+              </p>
+              <div className={viewMode === 'list' ? 'vehicle-grid is-list' : 'vehicle-grid'}>
+                {vehicles.map((vehicle) => <VehicleCard key={vehicle.id} vehicle={vehicle} onQuickView={setQuickView} />)}
+              </div>
+            </>
           )}
         </section>
 

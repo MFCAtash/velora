@@ -3299,6 +3299,11 @@ img {
   outline: 2px solid var(--gold);
 }
 
+.suggestion-list li.is-active button {
+  background: color-mix(in srgb, var(--gold) 12%, transparent);
+  outline: 2px solid var(--gold);
+}
+
 .suggestion-kind {
   font-size: 11px;
   color: var(--gold);
@@ -3306,6 +3311,29 @@ img {
 
 .suggestion-list small {
   color: var(--muted);
+}
+
+.search-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.search-summary-count {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.search-summary-query {
+  color: var(--ink);
+}
+
+.search-summary-clear {
+  font-size: 13px;
 }
 
 .chip-row {

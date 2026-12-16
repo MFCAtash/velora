@@ -3,7 +3,7 @@ import brandsFixture from './fixtures/brands.json';
 import vehiclesFixture from './fixtures/vehicles.json';
 import facetsFixture from './fixtures/facets.json';
 import listingsFixture from './fixtures/listings.json';
-import type { Brand, VehicleCard } from '../api/catalog';
+import type { Brand, VehicleCard, VehicleSuggestion } from '../api/catalog';
 import type { ListingCard } from '../api/listings';
 
 const brands = brandsFixture as Brand[];
@@ -71,6 +71,47 @@ export const handlers = [
   http.get('/api/v1/catalog/facets', async () => {
     await delay(120);
     return HttpResponse.json(facetsFixture);
+  }),
+
+  // Dev-only autocomplete, mirroring the real endpoint's brand + vehicle shape. The real API
+  // also matches brand aliases and typo-corrected tokens; the mock stays a simple substring
+  // match so local fixtures never pretend to know more than they do.
+  http.get('/api/v1/catalog/vehicles/search/suggestions', async ({ request }) => {
+    await delay(120);
+    const url = new URL(request.url);
+    const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
+    const limit = Math.min(12, Math.max(1, Number(url.searchParams.get('limit') ?? 8)));
+    if (q.length < 2) {
+      return HttpResponse.json([]);
+    }
+
+    const results: VehicleSuggestion[] = [];
+    for (const brand of brands) {
+      if (brand.name.toLowerCase().includes(q) || brand.slug.includes(q)) {
+        results.push({
+          kind: 'brand',
+          label: brand.name,
+          subtitle: '',
+          value: brand.slug,
+          brandSlug: brand.slug,
+          modelSlug: null
+        });
+      }
+    }
+    for (const vehicle of vehicles) {
+      const haystack = `${vehicle.brandName} ${vehicle.modelName} ${vehicle.trimName ?? ''} ${vehicle.modelYear}`.toLowerCase();
+      if (!haystack.includes(q)) continue;
+      results.push({
+        kind: 'vehicle',
+        label: `${vehicle.brandName} ${vehicle.modelName}`,
+        subtitle: `${vehicle.modelYear}${vehicle.trimName ? ` · ${vehicle.trimName}` : ''}`,
+        value: vehicle.id,
+        brandSlug: vehicle.brandSlug,
+        modelSlug: vehicle.modelSlug
+      });
+    }
+
+    return HttpResponse.json(results.slice(0, limit));
   }),
 
   http.get('/api/v1/catalog/vehicles/by-slug/:slug', async ({ params }) => {

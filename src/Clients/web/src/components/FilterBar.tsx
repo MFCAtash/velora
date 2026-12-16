@@ -68,10 +68,20 @@ export function FilterBar({
   const discovery = useDiscovery();
   const [saveName, setSaveName] = useState('');
   const [suggestions, setSuggestions] = useState<VehicleSuggestion[]>([]);
+  const [suggestionsQuery, setSuggestionsQuery] = useState('');
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
+  const [activeSuggestion, setActiveSuggestion] = useState(-1);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const trimmedSearch = search.trim();
+
+  // Suggestions are only valid for the query they were fetched for. Deriving the visible list
+  // (rather than clearing state inside the effect) keeps it honest while typing and avoids a
+  // synchronous set-state-in-effect.
+  const suggestionItems =
+    trimmedSearch.length >= 2 && suggestionsQuery === trimmedSearch ? suggestions : [];
+  const activeIndex =
+    activeSuggestion >= 0 && activeSuggestion < suggestionItems.length ? activeSuggestion : -1;
 
   useEffect(() => {
     if (trimmedSearch.length < 2) {
@@ -84,11 +94,17 @@ export function FilterBar({
         .then((items) => {
           if (!controller.signal.aborted) {
             setSuggestions(items);
+            setSuggestionsQuery(trimmedSearch);
+            setActiveSuggestion(-1);
             setSuggestionsOpen(searchInputRef.current === document.activeElement);
           }
         })
         .catch(() => {
-          if (!controller.signal.aborted) setSuggestions([]);
+          if (!controller.signal.aborted) {
+            setSuggestions([]);
+            setSuggestionsQuery(trimmedSearch);
+            setActiveSuggestion(-1);
+          }
         });
     }, 180);
 
@@ -109,6 +125,7 @@ export function FilterBar({
 
   function applySuggestion(suggestion: VehicleSuggestion): void {
     setSuggestionsOpen(false);
+    setActiveSuggestion(-1);
     trackEngagement('Suggestion', suggestion.kind === 'vehicle' ? suggestion.value : undefined);
 
     if (suggestion.kind === 'brand') {
@@ -119,6 +136,15 @@ export function FilterBar({
 
     onSearchChange(suggestion.label);
     rememberSearch(suggestion.label);
+  }
+
+  function moveActiveSuggestion(direction: 1 | -1): void {
+    if (suggestionItems.length === 0) return;
+    setSuggestionsOpen(true);
+    setActiveSuggestion((current) => {
+      if (direction === 1) return current < 0 ? 0 : (current + 1) % suggestionItems.length;
+      return current <= 0 ? suggestionItems.length - 1 : current - 1;
+    });
   }
 
   function handleSaveSearch(): void {
@@ -168,26 +194,61 @@ export function FilterBar({
               value={search}
               placeholder={t('filter.search.placeholder')}
               onChange={(event) => onSearchChange(event.target.value)}
-              onFocus={() => suggestions.length > 0 && setSuggestionsOpen(true)}
+              onFocus={() => suggestionItems.length > 0 && setSuggestionsOpen(true)}
               onBlur={() => {
                 rememberSearch(trimmedSearch);
               }}
               onKeyDown={(event) => {
-                if (event.key === 'Escape') setSuggestionsOpen(false);
+                if (event.key === 'Escape') {
+                  if (suggestionsOpen) {
+                    // Dismiss the list without letting the browser clear the search field.
+                    event.preventDefault();
+                  }
+                  setSuggestionsOpen(false);
+                  setActiveSuggestion(-1);
+                  return;
+                }
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  if (suggestionItems.length === 0) return;
+                  event.preventDefault();
+                  moveActiveSuggestion(event.key === 'ArrowDown' ? 1 : -1);
+                  return;
+                }
+                if (event.key === 'Enter' && suggestionsOpen && activeIndex >= 0) {
+                  const suggestion = suggestionItems[activeIndex];
+                  if (suggestion) {
+                    event.preventDefault();
+                    applySuggestion(suggestion);
+                  }
+                }
               }}
               aria-label={t('filter.search.label')}
               aria-expanded={suggestionsOpen}
               aria-controls="vehicle-search-suggestions"
+              aria-activedescendant={
+                suggestionsOpen && activeIndex >= 0 ? `vehicle-search-suggestion-${activeIndex}` : undefined
+              }
               role="combobox"
               autoComplete="off"
             />
           </label>
 
-          {suggestionsOpen && trimmedSearch.length >= 2 && suggestions.length > 0 ? (
+          {suggestionsOpen && suggestionItems.length > 0 ? (
             <ul className="suggestion-list" id="vehicle-search-suggestions" role="listbox" aria-label={t('filter.autocomplete.aria')}>
-              {suggestions.map((suggestion, index) => (
-                <li key={`${suggestion.kind}-${suggestion.value}-${index}`} role="option" aria-selected={false}>
-                  <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => applySuggestion(suggestion)}>
+              {suggestionItems.map((suggestion, index) => (
+                <li
+                  key={`${suggestion.kind}-${suggestion.value}-${index}`}
+                  id={`vehicle-search-suggestion-${index}`}
+                  role="option"
+                  aria-selected={index === activeIndex}
+                  className={index === activeIndex ? 'is-active' : undefined}
+                >
+                  <button
+                    type="button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onMouseMove={() => setActiveSuggestion(index)}
+                    onClick={() => applySuggestion(suggestion)}
+                  >
                     <span className="suggestion-kind">{suggestionKindLabel(suggestion.kind)}</span>
                     <strong>{suggestion.label}</strong>
                     {suggestion.subtitle ? <small>{suggestion.subtitle}</small> : null}
