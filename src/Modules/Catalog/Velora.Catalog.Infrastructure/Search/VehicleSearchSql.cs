@@ -27,11 +27,11 @@ internal static class VehicleSearchSql
         bool requirePublished,
         CancellationToken cancellationToken)
     {
-        var normalized = SearchTextNormalizer.Normalize(query.Search);
-        var tokens = Tokenize(normalized);
+        var normalized = VehicleSearchQuery.Normalize(query.Search);
+        var tokens = VehicleSearchQuery.Tokens(query.Search);
         if (tokens.Count == 0) return ([], 0);
 
-        var tsQuery = BuildTsQuery(tokens);
+        var tsQuery = VehicleSearchQuery.BuildTsQuery(tokens);
         if (tsQuery is null) return ([], 0);
 
         var singleToken = tokens.Count == 1;
@@ -157,40 +157,6 @@ internal static class VehicleSearchSql
                 v.vehicle_id ASC
                 """,
         };
-
-    private static List<string> Tokenize(string normalized)
-    {
-        var tokens = new List<string>();
-        foreach (var raw in normalized.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var cleaned = new string(raw.Where(ch => char.IsLetterOrDigit(ch) || ch == '-').ToArray()).Trim('-');
-            if (cleaned.Length > 0) tokens.Add(cleaned);
-        }
-
-        return tokens;
-    }
-
-    private static string? BuildTsQuery(List<string> tokens)
-    {
-        var groups = new List<string>(tokens.Count);
-        foreach (var token in tokens)
-        {
-            var alternatives = VehicleSearchVocabulary.TokenAlternatives(token);
-            if (alternatives.Count == 0) continue;
-
-            var lexemes = alternatives
-                .Select(alternative => $"'{EscapeTsQuery(alternative)}':*")
-                .ToList();
-            groups.Add(lexemes.Count == 1
-                ? lexemes[0]
-                : $"({string.Join(" | ", lexemes)})");
-        }
-
-        return groups.Count == 0 ? null : string.Join(" & ", groups);
-    }
-
-    private static string EscapeTsQuery(string value) =>
-        value.Replace("\\", "\\\\", StringComparison.Ordinal).Replace("'", "''", StringComparison.Ordinal);
 
     private static string EscapeLike(string value) =>
         value

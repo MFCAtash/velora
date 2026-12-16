@@ -1,0 +1,48 @@
+{
+  "generatedAt": "2026-12-16T14:05:40.892Z",
+  "source": "search-quality-raw.json",
+  "aliasIdentical": {
+    "pass": true,
+    "queries": [
+      {
+        "id": "q02",
+        "query": "BMW",
+        "results": 6
+      },
+      {
+        "id": "q03",
+        "query": "بی ام و",
+        "results": 6
+      },
+      {
+        "id": "q04",
+        "query": "ب ام و",
+        "results": 6
+      }
+    ]
+  },
+  "typoRecovery": {
+    "pass": true,
+    "queries": [
+      {
+        "id": "q07",
+        "query": "بیع ام و",
+        "expectedCount": 6,
+        "returnedInTop5": 5,
+        "precision5": 1,
+        "allExpectedInTop5": false,
+        "pass": true
+      },
+      {
+        "id": "q08",
+        "query": "BNW M5",
+        "expectedCount": 1,
+        "returnedInTop5": 1,
+        "precision5": 1,
+        "allExpectedInTop5": true,
+        "pass": true
+      }
+    ]
+  },
+  "pass": true
+}

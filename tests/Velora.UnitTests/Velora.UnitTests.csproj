@@ -40,4 +40,9 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+
+  <!-- Search PoC query set (ADR-005); the drift-guard test recomputes tsquery from it. -->
+  <ItemGroup>
+    <None Include="..\..\tools\search-poc\queries.json" Link="SearchPoC\queries.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

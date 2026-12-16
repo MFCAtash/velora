@@ -1,0 +1,442 @@
+[
+  {
+    "id": "q01",
+    "query": "BMW M5",
+    "expected": [
+      "bmw-m5-g90-2026"
+    ],
+    "returned": [
+      "bmw-m5-g90-2026"
+    ]
+  },
+  {
+    "id": "q02",
+    "query": "BMW",
+    "expected": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ],
+    "returned": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ]
+  },
+  {
+    "id": "q03",
+    "query": "بی ام و",
+    "expected": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ],
+    "returned": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ]
+  },
+  {
+    "id": "q04",
+    "query": "ب ام و",
+    "expected": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ],
+    "returned": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ]
+  },
+  {
+    "id": "q05",
+    "query": "بی‌ام‌و",
+    "expected": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ],
+    "returned": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ]
+  },
+  {
+    "id": "q06",
+    "query": "بي ام و",
+    "expected": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ],
+    "returned": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ]
+  },
+  {
+    "id": "q07",
+    "query": "بیع ام و",
+    "expected": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ],
+    "returned": [
+      "bmw-m3-competition-2026",
+      "bmw-m4-competition-2026",
+      "bmw-m5-g90-2026",
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ]
+  },
+  {
+    "id": "q08",
+    "query": "BNW M5",
+    "expected": [
+      "bmw-m5-g90-2026"
+    ],
+    "returned": [
+      "bmw-m5-g90-2026"
+    ]
+  },
+  {
+    "id": "q09",
+    "query": "بی ام و m۵",
+    "expected": [
+      "bmw-m5-g90-2026"
+    ],
+    "returned": [
+      "bmw-m5-g90-2026"
+    ]
+  },
+  {
+    "id": "q10",
+    "query": "ب ام و M5 ۲۰۲۶",
+    "expected": [
+      "bmw-m5-g90-2026"
+    ],
+    "returned": [
+      "bmw-m5-g90-2026"
+    ]
+  },
+  {
+    "id": "q11",
+    "query": "پورشه",
+    "expected": [
+      "porsche-911-gt3-rs-2026",
+      "porsche-911-turbo-s-2026",
+      "porsche-cayenne-turbo-gt-2026"
+    ],
+    "returned": [
+      "porsche-cayenne-turbo-gt-2026",
+      "porsche-911-gt3-rs-2026",
+      "porsche-911-turbo-s-2026"
+    ]
+  },
+  {
+    "id": "q12",
+    "query": "Porsche",
+    "expected": [
+      "porsche-911-gt3-rs-2026",
+      "porsche-911-turbo-s-2026",
+      "porsche-cayenne-turbo-gt-2026"
+    ],
+    "returned": [
+      "porsche-cayenne-turbo-gt-2026",
+      "porsche-911-gt3-rs-2026",
+      "porsche-911-turbo-s-2026"
+    ]
+  },
+  {
+    "id": "q13",
+    "query": "مرسدس بنز",
+    "expected": [
+      "mercedes-amg-g-63-2026",
+      "mercedes-amg-gt-63-coupe-2026",
+      "mercedes-maybach-gls-600-2026",
+      "mercedes-s-class-2026"
+    ],
+    "returned": [
+      "mercedes-amg-g-63-2026",
+      "mercedes-amg-gt-63-coupe-2026",
+      "mercedes-maybach-gls-600-2026",
+      "mercedes-s-class-2026"
+    ]
+  },
+  {
+    "id": "q14",
+    "query": "Mercedes-Benz",
+    "expected": [
+      "mercedes-amg-g-63-2026",
+      "mercedes-amg-gt-63-coupe-2026",
+      "mercedes-maybach-gls-600-2026",
+      "mercedes-s-class-2026"
+    ],
+    "returned": [
+      "mercedes-amg-g-63-2026",
+      "mercedes-amg-gt-63-coupe-2026",
+      "mercedes-maybach-gls-600-2026",
+      "mercedes-s-class-2026"
+    ]
+  },
+  {
+    "id": "q15",
+    "query": "بنز",
+    "expected": [
+      "mercedes-amg-g-63-2026",
+      "mercedes-amg-gt-63-coupe-2026",
+      "mercedes-maybach-gls-600-2026",
+      "mercedes-s-class-2026"
+    ],
+    "returned": [
+      "mercedes-amg-g-63-2026",
+      "mercedes-amg-gt-63-coupe-2026",
+      "mercedes-maybach-gls-600-2026",
+      "mercedes-s-class-2026"
+    ]
+  },
+  {
+    "id": "q16",
+    "query": "رولز رویس",
+    "expected": [
+      "rolls-royce-cullinan-2026",
+      "rolls-royce-ghost-series-ii-2026",
+      "rolls-royce-spectre-2026"
+    ],
+    "returned": [
+      "rolls-royce-cullinan-2026",
+      "rolls-royce-ghost-series-ii-2026",
+      "rolls-royce-spectre-2026"
+    ]
+  },
+  {
+    "id": "q17",
+    "query": "Rolls-Royce",
+    "expected": [
+      "rolls-royce-cullinan-2026",
+      "rolls-royce-ghost-series-ii-2026",
+      "rolls-royce-spectre-2026"
+    ],
+    "returned": [
+      "rolls-royce-cullinan-2026",
+      "rolls-royce-ghost-series-ii-2026",
+      "rolls-royce-spectre-2026"
+    ]
+  },
+  {
+    "id": "q18",
+    "query": "تسلا",
+    "expected": [
+      "tesla-model-3-performance-2026",
+      "tesla-model-s-plaid-2026",
+      "tesla-model-y-juniper-2026"
+    ],
+    "returned": [
+      "tesla-model-3-performance-2026",
+      "tesla-model-s-plaid-2026",
+      "tesla-model-y-juniper-2026"
+    ]
+  },
+  {
+    "id": "q19",
+    "query": "Tesla",
+    "expected": [
+      "tesla-model-3-performance-2026",
+      "tesla-model-s-plaid-2026",
+      "tesla-model-y-juniper-2026"
+    ],
+    "returned": [
+      "tesla-model-3-performance-2026",
+      "tesla-model-s-plaid-2026",
+      "tesla-model-y-juniper-2026"
+    ]
+  },
+  {
+    "id": "q20",
+    "query": "هیوندای",
+    "expected": [
+      "hyundai-ioniq-5-n-2026",
+      "hyundai-palisade-2026"
+    ],
+    "returned": [
+      "hyundai-ioniq-5-n-2026",
+      "hyundai-palisade-2026"
+    ]
+  },
+  {
+    "id": "q21",
+    "query": "Hyundai",
+    "expected": [
+      "hyundai-ioniq-5-n-2026",
+      "hyundai-palisade-2026"
+    ],
+    "returned": [
+      "hyundai-ioniq-5-n-2026",
+      "hyundai-palisade-2026"
+    ]
+  },
+  {
+    "id": "q22",
+    "query": "جگوار",
+    "expected": [
+      "jaguar-f-pace-svr-2026"
+    ],
+    "returned": [
+      "jaguar-f-pace-svr-2026"
+    ]
+  },
+  {
+    "id": "q23",
+    "query": "مازراتی",
+    "expected": [
+      "maserati-granturismo-trofeo-2026",
+      "maserati-mc20-cielo-2026"
+    ],
+    "returned": [
+      "maserati-granturismo-trofeo-2026",
+      "maserati-mc20-cielo-2026"
+    ]
+  },
+  {
+    "id": "q24",
+    "query": "911",
+    "expected": [
+      "porsche-911-gt3-rs-2026",
+      "porsche-911-turbo-s-2026"
+    ],
+    "returned": [
+      "porsche-911-gt3-rs-2026",
+      "porsche-911-turbo-s-2026"
+    ]
+  },
+  {
+    "id": "q25",
+    "query": "Porsche 911",
+    "expected": [
+      "porsche-911-gt3-rs-2026",
+      "porsche-911-turbo-s-2026"
+    ],
+    "returned": [
+      "porsche-911-gt3-rs-2026",
+      "porsche-911-turbo-s-2026"
+    ]
+  },
+  {
+    "id": "q26",
+    "query": "Cayenne",
+    "expected": [
+      "porsche-cayenne-turbo-gt-2026"
+    ],
+    "returned": [
+      "porsche-cayenne-turbo-gt-2026"
+    ]
+  },
+  {
+    "id": "q27",
+    "query": "Model Y",
+    "expected": [
+      "tesla-model-y-juniper-2026"
+    ],
+    "returned": [
+      "tesla-model-y-juniper-2026"
+    ]
+  },
+  {
+    "id": "q28",
+    "query": "SU7 Ultra",
+    "expected": [
+      "xiaomi-su7-ultra-2026"
+    ],
+    "returned": [
+      "xiaomi-su7-ultra-2026"
+    ]
+  },
+  {
+    "id": "q29",
+    "query": "Electric",
+    "expected": [
+      "hyundai-ioniq-5-n-2026",
+      "nio-et9-2026",
+      "rolls-royce-spectre-2026",
+      "tesla-model-3-performance-2026",
+      "tesla-model-s-plaid-2026",
+      "tesla-model-y-juniper-2026",
+      "xiaomi-su7-ultra-2026",
+      "zeekr-001-fr-2026",
+      "bmw-m5-g90-2026",
+      "bmw-xm-label-2026",
+      "byd-yangwang-u8-2026",
+      "denza-n9-2026",
+      "hyundai-palisade-2026"
+    ],
+    "returned": [
+      "nio-et9-2026",
+      "rolls-royce-spectre-2026",
+      "tesla-model-3-performance-2026",
+      "tesla-model-s-plaid-2026",
+      "tesla-model-y-juniper-2026",
+      "xiaomi-su7-ultra-2026",
+      "zeekr-001-fr-2026",
+      "bmw-m5-g90-2026",
+      "bmw-xm-label-2026",
+      "byd-yangwang-u8-2026",
+      "denza-n9-2026",
+      "hyundai-ioniq-5-n-2026",
+      "hyundai-palisade-2026"
+    ]
+  },
+  {
+    "id": "q30",
+    "query": "BMW",
+    "expected": [
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ],
+    "returned": [
+      "bmw-x5-m-competition-2026",
+      "bmw-x7-2026",
+      "bmw-xm-label-2026"
+    ]
+  }
+]

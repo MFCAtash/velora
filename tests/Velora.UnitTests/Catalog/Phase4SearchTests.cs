@@ -51,6 +51,10 @@ public sealed class Phase4SearchTests
         Assert.Equal(SearchTextNormalizer.Normalize("كيف"), SearchTextNormalizer.Normalize("کیف"));
         Assert.Equal("بی ام و", SearchTextNormalizer.Normalize("بي‌ام‌و"));
         Assert.Equal(SearchTextNormalizer.Normalize("  bmw   m5  "), SearchTextNormalizer.Normalize("BMW M5".ToLowerInvariant()));
+
+        // Persian and Arabic-Indic digits fold to ASCII (model/year queries: «m۵», «۲۰۲۶»).
+        Assert.Equal("m5 2026", SearchTextNormalizer.Normalize("m۵ ۲۰۲۶"));
+        Assert.Equal("m5 2026", SearchTextNormalizer.Normalize("m٥ ٢٠٢٦"));
     }
 
     [Fact]

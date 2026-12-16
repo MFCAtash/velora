@@ -69,6 +69,14 @@ public static class SearchTextNormalizer
                 case '​':       // ZWSP
                     folded.Append(' ');
                     break;
+                // Persian (۰..۹) and Arabic-Indic (٠..٩) digits → ASCII, so «m۵» ≡ «m5»
+                // and «۲۰۲۶» ≡ «2026». Catalog years/models are stored in ASCII.
+                case >= '۰' and <= '۹':
+                    folded.Append((char)('0' + (ch - '۰')));
+                    break;
+                case >= '٠' and <= '٩':
+                    folded.Append((char)('0' + (ch - '٠')));
+                    break;
                 default:
                     folded.Append(ch);
                     break;

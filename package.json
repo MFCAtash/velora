@@ -37,6 +37,9 @@
     "db:check-sql": "node tools/db/check-sql.mjs",
     "db:wait": "node tools/db/wait.mjs",
     "db:test": "node --test \"tools/db/lib/*.test.mjs\"",
+    "search:poc": "node tools/search-poc/run-poc.mjs",
+    "search:poc:gate": "node tools/search-poc/run-poc.mjs --gate",
+    "search:poc:test": "node --test \"tools/search-poc/lib/*.test.mjs\"",
     "openapi:export": "node tools/openapi/export.mjs",
     "openapi:check": "node tools/openapi/export.mjs --check"
   },
