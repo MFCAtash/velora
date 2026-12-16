@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('theme switcher', () => {
-  test('defaults to Obsidian Gold and exposes 13 palette options', async ({ page }) => {
+  test('defaults to Obsidian Gold and exposes 19 palette options', async ({ page }) => {
     await page.goto('/');
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian');
@@ -12,9 +12,9 @@ test.describe('theme switcher', () => {
 
     await switcher.locator('summary').click();
     const options = switcher.locator('.theme-option');
-    await expect(options).toHaveCount(13);
+    await expect(options).toHaveCount(19);
     await expect(options.nth(0)).toHaveAttribute('aria-pressed', 'true');
-    for (let index = 1; index < 13; index += 1) {
+    for (let index = 1; index < 19; index += 1) {
       await expect(options.nth(index)).toHaveAttribute('aria-pressed', 'false');
     }
   });

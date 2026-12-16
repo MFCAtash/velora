@@ -419,6 +419,162 @@ html {
   color-scheme: dark;
 }
 
+/* Obsidian Aurora — black obsidian with an aurora teal halo and champagne gold. */
+[data-theme="aurora"] {
+  --ink: #eef4ff;
+  --ink-soft: #b9d8d2;
+  --muted: #83a696;
+  --paper: #050a0f;
+  --surface: #0a1418;
+  --surface-2: #0f2026;
+  --line: rgba(120, 230, 210, 0.14);
+  --brand-900: #04100f;
+  --brand-700: #0d2a2a;
+  --brand-500: #5fe0c8;
+  --gold: #cfae63;
+  --gold-soft: rgba(207, 174, 99, 0.16);
+  --on-brand: #07130d;
+  --success-soft: rgba(53, 201, 142, 0.16);
+  --success-text: #7fe3be;
+  --warning-soft: rgba(207, 174, 99, 0.16);
+  --warning-text: #e8ce8a;
+  --danger: #ff8a80;
+  --skeleton-a: #0d1c22;
+  --skeleton-b: #12262e;
+  --footer-text: #a7c4bd;
+  color-scheme: dark;
+}
+
+/* Nebula Violet — velvet violet with a soft purple halo. */
+[data-theme="nebula"] {
+  --ink: #f3ecff;
+  --ink-soft: #d3c2e8;
+  --muted: #a58fbf;
+  --paper: #0b0712;
+  --surface: #140d1f;
+  --surface-2: #1c1229;
+  --line: rgba(210, 170, 255, 0.14);
+  --brand-900: #080410;
+  --brand-700: #2a1c46;
+  --brand-500: #b98cff;
+  --gold: #c9a0ff;
+  --gold-soft: rgba(185, 140, 255, 0.18);
+  --on-brand: #170a26;
+  --success-soft: rgba(143, 224, 200, 0.14);
+  --success-text: #8fe0c8;
+  --warning-soft: rgba(201, 160, 255, 0.16);
+  --warning-text: #e3d2ff;
+  --danger: #ff9aa2;
+  --skeleton-a: #171025;
+  --skeleton-b: #20142f;
+  --footer-text: #c2b0d8;
+  color-scheme: dark;
+}
+
+/* Chrome Prism — light, cool chrome with an iridescent blue accent. */
+[data-theme="chrome"] {
+  --ink: #131922;
+  --ink-soft: #3c556b;
+  --muted: #6a8196;
+  --paper: #eef1f5;
+  --surface: #ffffff;
+  --surface-2: #e2e9f0;
+  --line: rgba(20, 45, 70, 0.12);
+  --brand-900: #0e1a26;
+  --brand-700: #1d4f77;
+  --brand-500: #2f6d9e;
+  --gold: #3f6fae;
+  --gold-soft: rgba(63, 111, 174, 0.14);
+  --on-brand: #f7fbff;
+  --success-soft: rgba(29, 122, 92, 0.12);
+  --success-text: #1d7a5c;
+  --warning-soft: rgba(63, 111, 174, 0.14);
+  --warning-text: #2b5c94;
+  --danger: #9d2b2b;
+  --skeleton-a: #e2e9f0;
+  --skeleton-b: #f0f4f8;
+  --footer-text: #4a6478;
+  color-scheme: light;
+}
+
+/* Rose Gold Atelier — warm daylight paper with rose-gold light. */
+[data-theme="rosegold"] {
+  --ink: #2a1a16;
+  --ink-soft: #5c463c;
+  --muted: #8a7166;
+  --paper: #faf2ec;
+  --surface: #fffaf6;
+  --surface-2: #f2e2d8;
+  --line: rgba(120, 70, 50, 0.14);
+  --brand-900: #2a1410;
+  --brand-700: #7a4331;
+  --brand-500: #c98a6a;
+  --gold: #c98a6a;
+  --gold-soft: rgba(201, 138, 106, 0.16);
+  --on-brand: #2a1410;
+  --success-soft: rgba(63, 122, 88, 0.12);
+  --success-text: #3f7a58;
+  --warning-soft: rgba(201, 138, 106, 0.16);
+  --warning-text: #8a4a2f;
+  --danger: #9d2b2b;
+  --skeleton-a: #f0e0d6;
+  --skeleton-b: #f8efe8;
+  --footer-text: #ead9cf;
+  color-scheme: light;
+}
+
+/* Voltage Cyan — electric current on deep ink. */
+[data-theme="voltage"] {
+  --ink: #eafcff;
+  --ink-soft: #b6e4ee;
+  --muted: #7fa8b4;
+  --paper: #04121a;
+  --surface: #061f2a;
+  --surface-2: #0a2b38;
+  --line: rgba(90, 225, 255, 0.14);
+  --brand-900: #04141c;
+  --brand-700: #0c3746;
+  --brand-500: #43e0ff;
+  --gold: #43e0ff;
+  --gold-soft: rgba(67, 224, 255, 0.16);
+  --on-brand: #04141c;
+  --success-soft: rgba(127, 227, 190, 0.14);
+  --success-text: #7fe3be;
+  --warning-soft: rgba(67, 224, 255, 0.16);
+  --warning-text: #bff3ff;
+  --danger: #ff8a80;
+  --skeleton-a: #0a2430;
+  --skeleton-b: #0e2f3c;
+  --footer-text: #9cc5cf;
+  color-scheme: dark;
+}
+
+/* Crimson Ember — motorsport heat with an amber core. */
+[data-theme="ember"] {
+  --ink: #fff0ec;
+  --ink-soft: #e0c2b8;
+  --muted: #b08d84;
+  --paper: #120605;
+  --surface: #1c0b08;
+  --surface-2: #27110c;
+  --line: rgba(255, 120, 90, 0.14);
+  --brand-900: #160605;
+  --brand-700: #3a1410;
+  --brand-500: #ff6b52;
+  --gold: #ffb27a;
+  --gold-soft: rgba(255, 178, 122, 0.16);
+  --on-brand: #1c0806;
+  --success-soft: rgba(120, 210, 150, 0.14);
+  --success-text: #9fe8b4;
+  --warning-soft: rgba(255, 178, 122, 0.16);
+  --warning-text: #ffd0a8;
+  --danger: #ff8a80;
+  --skeleton-a: #24100c;
+  --skeleton-b: #2f1611;
+  --footer-text: #d8b8b0;
+  color-scheme: dark;
+}
+
 /* Legacy token names kept so every existing rule reads the active theme. */
 :root,
 [data-theme] {
@@ -503,6 +659,42 @@ html {
   --cta-bg: linear-gradient(135deg, #f7e0b0, #d3a852);
   --cta-ink: #04130f;
   --cta-bg-hover: linear-gradient(135deg, #fbeac2, #dcb567);
+}
+
+[data-theme="aurora"] {
+  --cta-bg: linear-gradient(135deg, #f3e3b8, #cfae63);
+  --cta-ink: #0a1410;
+  --cta-bg-hover: linear-gradient(135deg, #f8ecc9, #dcbc74);
+}
+
+[data-theme="nebula"] {
+  --cta-bg: linear-gradient(135deg, #e9d6ff, #b98cff);
+  --cta-ink: #160a26;
+  --cta-bg-hover: linear-gradient(135deg, #f0e5ff, #c9a8ff);
+}
+
+[data-theme="chrome"] {
+  --cta-bg: linear-gradient(135deg, #6fa6dd, #2b5c94);
+  --cta-ink: #f7fbff;
+  --cta-bg-hover: linear-gradient(135deg, #84b6e8, #346aa6);
+}
+
+[data-theme="rosegold"] {
+  --cta-bg: linear-gradient(135deg, #f0c39a, #cf8f66);
+  --cta-ink: #2a1410;
+  --cta-bg-hover: linear-gradient(135deg, #f6d2ae, #dba079);
+}
+
+[data-theme="voltage"] {
+  --cta-bg: linear-gradient(135deg, #9df0ff, #2fb8e0);
+  --cta-ink: #04141c;
+  --cta-bg-hover: linear-gradient(135deg, #b8f6ff, #46c9ee);
+}
+
+[data-theme="ember"] {
+  --cta-bg: linear-gradient(135deg, #ffb27a, #ff6b52);
+  --cta-ink: #1c0806;
+  --cta-bg-hover: linear-gradient(135deg, #ffc294, #ff8a73);
 }
 
 * {
@@ -996,6 +1188,11 @@ img {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
+  /* 19 themes now; keep the popover a predictable height and scroll instead. */
+  max-height: min(58vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
 }
 
 .theme-option {
