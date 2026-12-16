@@ -9,7 +9,7 @@
 | ۰۰۲ | Mediator یا Dispatcher داخلی | پذیرفته‌شده | [ADR-002](ADR-002-dispatcher.md) |
 | ۰۰۳ | SEO/SSR فرانت | پیشنهادی (PoC) | [ADR-003](ADR-003-seo-ssr.md) |
 | ۰۰۴ | نشست و دامنه‌بندی Same-Site | پذیرفته‌شده | [ADR-004](ADR-004-session-boundaries.md) |
-| ۰۰۵ | موتور جستجو چندزبانه | پیشنهادی (PoC) | [ADR-005](ADR-005-search-engine.md) |
+| ۰۰۵ | موتور جستجو چندزبانه | پذیرفته‌شده (با پوشش مقیاس) | [ADR-005](ADR-005-search-engine.md) |
 | ۰۰۶ | مدل Vehicle/Listing/Inventory | پذیرفته‌شده | [ADR-006](ADR-006-domain-ownership.md) |
 | ۰۰۷ | پرداخت (روش‌ها، ارائه‌دهنده) | پیشنهادی (۲ گزینه الزامی؛ پیش MVP-0/MVP-1) | [ADR-007](ADR-007-payments.md) |
 | ۰۰۸ | بازار لانچ، ارزها، منبع نرخ | پذیرفته‌شده (US+EU/USD؛ Legal مشروط) | [ADR-008](ADR-008-market-currency.md) |

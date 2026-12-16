@@ -17,7 +17,7 @@
 | 11 | تأیید Search/Reporting Read Model (ADR-016) | **ADR-016** | پذیرفته؛ تأیید |
 
 ## ADRهای P0 پیش از G1
-ADR-001✅ ADR-002✅ **ADR-003⛔** ADR-004✅ **ADR-005⛔** ADR-006✅ **ADR-008⛔ ADR-009⛔ ADR-007⛔** ADR-013✅ ADR-014✅ + (ADR-012 فاز۳) + (ADR-010/011 پس MVP). **ارزیابی ۲ ارائه‌دهنده‌ی پرداخت/Escrow + لجستیک + PoC داده ۳ سناریو (Stock/Build-to-Order/Allocation) + PoC جستجو + PoC SEO + مشورت حقوقی + Data Strategy + KPI/MVP success + Roadmap Now/Next/Later + Risk.**
+ADR-001✅ ADR-002✅ **ADR-003⛔** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-008⛔ ADR-009⛔ ADR-007⛔** ADR-013✅ ADR-014✅ + (ADR-012 فاز۳) + (ADR-010/011 پس MVP). **ارزیابی ۲ ارائه‌دهنده‌ی پرداخت/Escrow + لجستیک + PoC داده ۳ سناریو (Stock/Build-to-Order/Allocation) + PoC جستجو + PoC SEO + مشورت حقوقی + Data Strategy + KPI/MVP success + Roadmap Now/Next/Later + Risk.**
 
 ---
 
