@@ -20,14 +20,7 @@ public static class DependencyInjection
         services.AddScoped<PublishListingHandler>();
         services.AddScoped<ListPriceBookHandler>();
 
-        services.AddScoped<PurchaseRequestCreatedOutboxHandler>();
-        services.AddScoped<IOutboxHandler>(sp => sp.GetRequiredService<PurchaseRequestCreatedOutboxHandler>());
-        services.AddScoped<QuotationSentOutboxHandler>();
-        services.AddScoped<IOutboxHandler>(sp => sp.GetRequiredService<QuotationSentOutboxHandler>());
-        services.AddScoped<QuotationAcceptedOutboxHandler>();
-        services.AddScoped<IOutboxHandler>(sp => sp.GetRequiredService<QuotationAcceptedOutboxHandler>());
-        services.AddScoped<QuotationRejectedOutboxHandler>();
-        services.AddScoped<IOutboxHandler>(sp => sp.GetRequiredService<QuotationRejectedOutboxHandler>());
+        // Order saga: finance confirmation starts the order, inventory events advance it.
         services.AddScoped<FinanceConfirmedOutboxHandler>();
         services.AddScoped<IOutboxHandler>(sp => sp.GetRequiredService<FinanceConfirmedOutboxHandler>());
         services.AddScoped<VehicleReservationCreatedOutboxHandler>();
@@ -36,6 +29,12 @@ public static class DependencyInjection
         services.AddScoped<IOutboxHandler>(sp => sp.GetRequiredService<VehicleReservationFailedOutboxHandler>());
         services.AddScoped<VehicleReservationExpiredOutboxHandler>();
         services.AddScoped<IOutboxHandler>(sp => sp.GetRequiredService<VehicleReservationExpiredOutboxHandler>());
+
+        // sales.purchase_request.created and sales.quotation.sent/accepted/rejected deliberately
+        // have no in-process consumer: SalesService already records their in-module effects
+        // (CrmActivity) inside the producing transaction, and the events exist for future external
+        // consumers (email, CRM webhook). The dispatcher logs and acknowledges unhandled types;
+        // see docs/operations/runbooks/outbox-relay.md ("Events without an in-process consumer").
 
         services.AddValidatorsFromAssemblyContaining<SetListingPriceValidator>(ServiceLifetime.Scoped);
         return services;

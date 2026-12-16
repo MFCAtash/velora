@@ -65,6 +65,18 @@ so delivery is **at-least-once**. Consumers must be idempotent (use `InboxConsum
 3. **Duplicate side effects** — consumer is not deduplicating. Route it through `InboxConsumer`
    or add an idempotency key on the write.
 
+## Events without an in-process consumer (by design)
+`sales.purchase_request.created`, `sales.quotation.sent`, `sales.quotation.accepted` and
+`sales.quotation.rejected` are published for future external consumers (email, CRM webhook).
+No handler is registered on purpose: their in-module effects are already written in the same
+transaction that publishes the event (`SalesService` appends the `CrmActivity` trail), so a
+handler would only duplicate work.
+
+`OutboxDispatcher` logs `No outbox handler for type …; marking processed.` at Information level
+and acknowledges the row, so these events are neither retried nor dead-lettered. When a real
+consumer appears, register a `TypedOutboxHandler<TEvent>` and run its side effects through
+`InboxConsumer` (delivery is at-least-once).
+
 ## Known limits (honest)
 - One relay instance is registered per module registration; the table is shared and claiming is
   atomic, so this is safe but not yet a single dedicated worker deployment.

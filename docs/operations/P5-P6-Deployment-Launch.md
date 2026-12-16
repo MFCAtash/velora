@@ -28,6 +28,8 @@ TLS + WAF + CSP + rate limit + cache · DNS.
 - [ ] E2E staging داده‌ی **معتبر** (قیمت/تصویر/legal) + ready>0
 - [ ] Lighthouse A11y/SEO ≥95 + RTL/LTR mobile
 - [ ] payment proof + manual finance + admin publish
+- [ ] catalog public visibility gate on (`Catalog:Visibility:RequirePublishedForPublicReads=true`) and
+      every browsable vehicle Published — archived/draft rows must not reach anonymous reads
 - [ ] legal/privacy/terms + consent
 - [ ] zero Critical/High + ASVS L2 + DAST + no secrets/PII
 - [ ] soft launch + KPI + on-call/incident + Go/No-Go
