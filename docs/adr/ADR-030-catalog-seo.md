@@ -1,6 +1,6 @@
 # ADR-030 — SEO کاتالوگ: sitemap و JSON-LD بدون قیمت/VIN (B-08)
 
-- **وضعیت:** پذیرفته‌شده و **پیاده‌سازی‌شده (B-08)**
+- **وضعیت:** پذیرفته‌شده و **پیاده‌سازی‌شده (B-08)** — **به‌روزرسانی ۲۰۲۶-۱۲-۱۷:** sitemap شامل آگهی‌های عمومی Commerce
 - **تاریخ:** ۲۰۲۶-۱۲-۱۵
 - **تصمیم‌گیرنده:** تیم معماری
 - **مشورت‌دهنده:** تیم محصول (SEO/محتوا)
@@ -17,7 +17,11 @@
 - **دو endpoint فقط‌خواندنی و cacheable** در ماژول Catalog (`Cache-Control: public, max-age=300`):
   - `GET /api/v1/catalog/seo/sitemap.xml` — sitemap استاندارد با `xhtml:link` برای
     `hreflang` (`en`, `fa`, `x-default`). فقط مسیرهایی که واقعاً در وب‌اپ وجود دارند
-    (خانه، `/catalog`، `/about` و صفحهٔ هر خودرو) و فقط خودروهای غیر `Archived`.
+    (خانه، `/catalog`، `/about`، صفحهٔ هر خودرو و **صفحهٔ هر آگهی عمومی** `/listings/lst_...`)
+    و فقط خودروهای غیر `Archived`. Catalog به Commerce وابسته نمی‌شود: اینترفیس
+    `IPublicListingSitemapSource` (پیش‌فرض خالی در ماژول) در Host با منبع فقط‌خواندنی
+    `CommerceListingSitemapSource` جایگزین می‌شود که فقط آگهی‌های `Active`/`Reference` را
+    برمی‌گرداند (Draft/Archived هرگز).
   - `GET /api/v1/catalog/vehicles/{id}/seo` — خروجی JSON با `canonicalUrl`، `jsonLd`
     (schema.org `Vehicle`)، `breadcrumbJsonLd` و `alternates`. خودروی ناشناس = 404
     Problem Details یکدست (ADR-020).
@@ -46,13 +50,16 @@
 - **مثبت:** sitemap، breadcrumb و hreflang واقعی و قابل‌تست؛ بدون ادعای قیمت یا VIN؛
   بدون migration.
 - **تکمیل با ADR-003 (پذیرفته‌شده):** خروجی JSON-LD/B-08 حالا در HTML سرورِ Prerenderشده
-  تزریق می‌شود (۳۲ مسیر، ۶۱ بلوک JSON-LD، بدون `offers`/VIN)؛ صفحه‌ی `/listings/:reference`
-  هنوز Prerender نشده و با Fallback پوستهٔ SPA سرو می‌شود.
+  تزریق می‌شود (**۶۱ مسیر، ۱۱۹ بلوک JSON-LD، بدون `offers`/VIN**). هر ۲۹ صفحهٔ
+  `/listings/:reference` هم Prerender می‌شوند (JSON-LD `Vehicle` با `sku=reference` + `BreadcrumbList`)
+  و sitemap ایستا/Build، `public/sitemap.xml` و Endpoint API هر سه ۶۱ URL یکسان با `lst_...`
+  برمی‌گردانند؛ تست `CatalogVehicleSeoApiTests` حضور آگهی‌ها و نبود URL اشتباه `/listings/<vehicleId>`
+  را تأیید می‌کند.
 - **منفی:** URL کانونیکال بر پایهٔ شناسهٔ خودرو است (slug محلی B-04 هنوز در مسیر هاب نیست)؛
   دادهٔ Prerenderشده در زمان Build ثابت است و با تغییر کاتالوگ نیاز به Build مجدد دارد.
 - **نیازمند اقدام:** `Seo:BaseUrl` در هر محیط production برابر `SITE_ORIGIN` تنظیم شود؛
-  محدودیت نرخ sitemap برای کاتالوگ بزرگ (pagination یا sitemap index) در صورت رشد؛ تصمیم
-  دربارهٔ Prerender یا حذف موقت `/listings/:reference` از sitemap ایستا.
+  محدودیت نرخ sitemap برای کاتالوگ بزرگ (pagination یا sitemap index) در صورت رشد. تصمیم
+  دربارهٔ صفحه‌های آگهی بسته شد: Prerender شدند و sitemap ایستا/API هم‌راستاست.
 
 ## معیار بازبینی
 

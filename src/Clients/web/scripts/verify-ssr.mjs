@@ -55,7 +55,23 @@ const pages = [
     path: '/vehicles/bmw-m5-g90-2026',
     expectTitle: 'BMW M5 | VELORA',
     expectH1Includes: 'M5',
-    expectCanonical: 'https://velora.example/vehicles/bmw-m5-g90-2026'
+    expectCanonical: 'https://velora.example/vehicles/bmw-m5-g90-2026',
+    expectJsonLdIds: ['vehicle-jsonld', 'vehicle-breadcrumb-jsonld']
+  },
+  {
+    name: 'listing-rtl',
+    path: '/listings/lst_bmw-m5-g90-2026',
+    expectTitle: 'BMW M5 — lst_bmw-m5-g90-2026 | VELORA',
+    expectH1Includes: 'BMW M5',
+    expectCanonical: 'https://velora.example/listings/lst_bmw-m5-g90-2026',
+    expectJsonLdIds: ['listing-jsonld', 'listing-breadcrumb-jsonld'],
+    // Prerendered data must feed the page: no client refetch of the listing/vehicle/price index.
+    forbidRequests: [
+      '/api/v1/commerce/listings/by-reference/',
+      '/api/v1/commerce/listings/?',
+      '/api/v1/catalog/vehicles/by-slug/',
+      '/api/v1/catalog/vehicles/bmw-m5-g90-2026'
+    ]
   }
 ];
 
@@ -64,10 +80,15 @@ for (const entry of pages) {
   const page = await context.newPage();
   const consoleErrors = [];
   const failedRequests = [];
+  const requests = [];
   page.on('console', (message) => {
     if (message.type() === 'error') consoleErrors.push(message.text());
   });
   page.on('pageerror', (error) => consoleErrors.push(`pageerror: ${error.message}`));
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.origin === baseUrl) requests.push(url.pathname + url.search);
+  });
   page.on('response', (res) => {
     if (res.status() >= 400) failedRequests.push({ status: res.status(), url: res.url() });
   });
@@ -91,13 +112,17 @@ for (const entry of pages) {
     fail(`${entry.name}: canonical ${state.canonical}`);
   }
   if (state.alternates.length !== 3) fail(`${entry.name}: expected 3 hreflang links, found ${state.alternates.length}`);
-  if (entry.path.startsWith('/vehicles/') && !state.jsonLdIds.includes('vehicle-jsonld')) {
-    fail(`${entry.name}: vehicle-jsonld missing after hydration`);
+  for (const id of entry.expectJsonLdIds ?? []) {
+    if (!state.jsonLdIds.includes(id)) fail(`${entry.name}: JSON-LD ${id} missing after hydration`);
+  }
+  for (const pattern of entry.forbidRequests ?? []) {
+    const hit = requests.find((url) => url.startsWith(pattern));
+    if (hit) fail(`${entry.name}: unexpected client fetch ${hit} (prerendered data was not used)`);
   }
   if (hydrationErrors.length > 0) fail(`${entry.name}: script errors: ${hydrationErrors.join(' | ')}`);
 
   await page.screenshot({ path: resolve(resultsDir, `ssr-${entry.name}.png`) });
-  summary.pages.push({ ...entry, status: response?.status(), state, consoleErrors, failedRequests });
+  summary.pages.push({ ...entry, status: response?.status(), state, consoleErrors, failedRequests, requests });
   console.log(
     `${entry.name}: title=${state.title} | h1=${state.h1} | jsonLd=${state.jsonLdCount} | scriptErrors=${hydrationErrors.length} | failedRequests=${failedRequests.map((r) => r.status).join(',') || 'none'}`,
   );

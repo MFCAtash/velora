@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { fetchListing, type ListingCard } from '../api/listings';
+import { fetchListing, mapListing, type ListingCard } from '../api/listings';
 import { fetchVehicle, type VehicleDetail } from '../api/catalog';
 import { specNumber } from '../api/specs';
 import { vehicleTitle } from '../api/vehicleTitle';
@@ -10,6 +10,9 @@ import { enumLabel } from '../i18n/enumLabels';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
 import { responsiveImage } from '../media/media';
+import { applySeoHead } from '../ssr/clientHead';
+import { buildListingSeoHead } from '../ssr/seo';
+import { useServerData } from '../ssr/serverData';
 
 type State =
   | { key: string; kind: 'loading' }
@@ -54,16 +57,39 @@ function vehicleLabel(listing: ListingCard, vehicle: VehicleDetail | null): stri
 
 export function ListingDetailPage() {
   const { reference = '' } = useParams();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const serverListing = useServerData()?.listing;
+  const servedFromHtml = Boolean(serverListing && serverListing.dto.reference === reference);
+  const initialListing = servedFromHtml && serverListing ? mapListing(serverListing.dto) : null;
+  const initialVehicle = servedFromHtml && serverListing?.vehicle ? serverListing.vehicle : null;
+  // A prerendered listing (ADR-003) already carries data, vehicle specs and the head;
+  // skip the first client fetch/head write until the route changes (SPA navigation).
+  const skipInitialListingFetch = useRef(servedFromHtml);
+  const skipInitialVehicleFetch = useRef(Boolean(initialVehicle));
+  const skipInitialHeadUpdate = useRef(servedFromHtml);
   const [reloadKey, setReloadKey] = useState(0);
-  const [state, setState] = useState<State>({ key: '', kind: 'loading' });
-  const [vehicleState, setVehicleState] = useState<{ id: string; detail: VehicleDetail } | null>(null);
+  const [state, setState] = useState<State>(() =>
+    servedFromHtml && initialListing
+      ? { key: `${reference}#0`, kind: 'ready', listing: initialListing }
+      : { key: '', kind: 'loading' },
+  );
+  const [vehicleState, setVehicleState] = useState<{ id: string; detail: VehicleDetail } | null>(() =>
+    initialListing && initialVehicle ? { id: initialListing.vehicleId, detail: initialVehicle } : null,
+  );
 
   const requestKey = `${reference}#${reloadKey}`;
   // Derive loading instead of resetting state inside the effect (avoids cascading renders).
-  const current: State = state.key === requestKey ? state : { key: requestKey, kind: 'loading' };
+  const current: State = useMemo(
+    () => (state.key === requestKey ? state : { key: requestKey, kind: 'loading' }),
+    [state, requestKey],
+  );
 
   useEffect(() => {
+    if (skipInitialListingFetch.current) {
+      skipInitialListingFetch.current = false;
+      return;
+    }
+
     const controller = new AbortController();
 
     fetchListing(reference, controller.signal)
@@ -85,6 +111,10 @@ export function ListingDetailPage() {
 
   useEffect(() => {
     if (!vehicleId) return;
+    if (skipInitialVehicleFetch.current) {
+      skipInitialVehicleFetch.current = false;
+      return;
+    }
     const controller = new AbortController();
 
     fetchVehicle(vehicleId, controller.signal)
@@ -99,11 +129,15 @@ export function ListingDetailPage() {
   }, [vehicleId]);
 
   useEffect(() => {
-    if (state.kind === 'ready') {
-      const listing = state.listing;
-      document.title = `${listing.brandName} ${listing.modelName} — ${listing.reference} | VELORA`;
+    if (current.kind !== 'ready') return;
+    if (skipInitialHeadUpdate.current) {
+      skipInitialHeadUpdate.current = false;
+      return;
     }
-  }, [state]);
+    // Client-side navigation: rebuild the same head the prerender injects for this listing.
+    const origin = window.__VELORA_DATA__?.origin ?? window.location.origin;
+    applySeoHead(buildListingSeoHead(origin, language, current.listing));
+  }, [current, language]);
 
   return (
     <main className="shell listing-detail">
@@ -244,6 +278,7 @@ const heroImage = hero ? responsiveImage(hero.src) : null;
                     key={`${image.file}-${position}`}
                     type="button"
                     className={position === index ? 'listing-thumb is-active' : 'listing-thumb'}
+                    aria-label={`${t('listing.gallery.thumbs')} ${formatNumber(position + 1)}`}
                     aria-pressed={position === index}
                     onClick={() => setActive(position)}
                   >

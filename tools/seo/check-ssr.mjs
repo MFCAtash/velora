@@ -28,6 +28,7 @@ const origin = manifest.origin;
 const routes = manifest.routes;
 const jsonLdCount = { total: 0 };
 let vehiclePages = 0;
+let listingPages = 0;
 
 function htmlPath(route) {
   return route === '/' ? resolve(dist, 'index.html') : resolve(dist, route.replace(/^\//, ''), 'index.html');
@@ -37,6 +38,7 @@ for (const required of ['/', '/catalog', '/about']) {
   if (!routes.includes(required)) fail(`manifest is missing required route ${required}`);
 }
 if (!routes.some((route) => route.startsWith('/vehicles/'))) fail('manifest has no vehicle routes');
+if (!routes.some((route) => route.startsWith('/listings/'))) fail('manifest has no listing routes');
 
 for (const route of routes) {
   const file = htmlPath(route);
@@ -46,6 +48,7 @@ for (const route of routes) {
   }
   const html = readFileSync(file, 'utf8');
   const isVehicle = route.startsWith('/vehicles/');
+  const isListing = route.startsWith('/listings/');
 
   if (/<html[^>]*lang="fa"[^>]*dir="rtl"[^>]*>/.test(html) === false) {
     fail(`${route}: <html> is not lang="fa" dir="rtl"`);
@@ -190,6 +193,40 @@ for (const route of routes) {
           }
         }
       }
+      if (isListing) {
+        const listing = payload.data?.listing;
+        if (!listing) fail(`${route}: payload has no listing data`);
+        else {
+          const requestedReference = decodeURIComponent(route.slice('/listings/'.length));
+          if (listing.dto?.reference !== requestedReference) {
+            fail(`${route}: listing payload reference ${listing.dto?.reference} !== ${requestedReference}`);
+          }
+          const label = [listing.dto?.brandName, listing.dto?.modelName].filter(Boolean).join(' ');
+          if (label && !root.includes(label)) {
+            fail(`${route}: markup does not contain the listing title "${label}"`);
+          }
+          if (!('vehicle' in listing)) fail(`${route}: listing payload has no vehicle slice`);
+          if (!parsedJsonLd.some((block) => block['@type'] === 'Vehicle')) {
+            fail(`${route}: no Vehicle JSON-LD`);
+          }
+          if (!parsedJsonLd.some((block) => block['@type'] === 'BreadcrumbList')) {
+            fail(`${route}: no BreadcrumbList JSON-LD`);
+          }
+          const listingLd = parsedJsonLd.find((block) => block['@type'] === 'Vehicle');
+          if (
+            listingLd &&
+            ('offers' in listingLd || 'price' in listingLd || 'vehicleIdentificationNumber' in listingLd)
+          ) {
+            fail(`${route}: listing JSON-LD must not contain price/offers or VIN (reference-only price)`);
+          }
+          if (listingLd && listingLd.sku !== requestedReference) {
+            fail(`${route}: listing JSON-LD sku ${listingLd.sku} !== ${requestedReference}`);
+          }
+          if (!html.includes('id="listing-jsonld"') || !html.includes('id="listing-breadcrumb-jsonld"')) {
+            fail(`${route}: listing JSON-LD script ids are missing`);
+          }
+        }
+      }
         } catch (error) {
           fail(`${route}: hydration payload is not valid JSON (${error instanceof Error ? error.message : 'parse error'})`);
         }
@@ -198,6 +235,7 @@ for (const route of routes) {
   }
 
   if (isVehicle) vehiclePages += 1;
+  if (isListing) listingPages += 1;
 }
 
 const sitemapPath = resolve(dist, 'sitemap.xml');
@@ -209,6 +247,9 @@ if (!existsSync(sitemapPath)) {
   for (const route of routes) {
     if (!locs.includes(route)) fail(`sitemap.xml is missing prerendered route ${route}`);
   }
+  for (const loc of locs) {
+    if (!routes.includes(loc)) fail(`sitemap.xml lists a route that was not prerendered: ${loc}`);
+  }
   const urlBlocks = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => match[1]);
   if (urlBlocks.length !== locs.length) fail('sitemap.xml has malformed <url> entries');
   for (const block of urlBlocks) {
@@ -218,7 +259,7 @@ if (!existsSync(sitemapPath)) {
     if (langs !== 'en,fa,x-default') fail(`sitemap.xml entry ${loc} has hreflang "${langs || 'none'}"`);
   }
   const listingCount = locs.filter((loc) => loc.startsWith('/listings/')).length;
-  console.log(`ssr-check: sitemap has ${locs.length} urls (${listingCount} listings)`);
+  console.log(`ssr-check: sitemap has ${locs.length} urls (${listingCount} listings, all prerendered)`);
 }
 
 const robotsPath = resolve(dist, 'robots.txt');
@@ -237,5 +278,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `ssr-check: OK — ${routes.length} routes (${vehiclePages} vehicles), ${jsonLdCount.total} JSON-LD blocks, hydration payload present.`,
+  `ssr-check: OK — ${routes.length} routes (${vehiclePages} vehicles, ${listingPages} listings), ${jsonLdCount.total} JSON-LD blocks, hydration payload present.`,
 );

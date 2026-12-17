@@ -1,6 +1,6 @@
 {
   "baseUrl": "http://127.0.0.1:4173",
-  "generatedAt": "2026-12-17T10:19:24.477Z",
+  "generatedAt": "2026-12-17T10:44:31.765Z",
   "pages": [
     {
       "name": "home-rtl",
@@ -43,6 +43,23 @@
           "status": 401,
           "url": "http://127.0.0.1:4173/api/v1/auth/me"
         }
+      ],
+      "requests": [
+        "/",
+        "/ssg-data/home.f331c4bfc2.js",
+        "/theme-init.js",
+        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/favicon.svg",
+        "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B2%DB%B0%DB%B4%DB%B3.webp",
+        "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B6%DB%B2%DB%B9.webp",
+        "/assets/bootstrap-DyA3ItRC.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/favicon.svg",
+        "/assets/Home-ZwLT2lz4.js",
+        "/assets/VehicleCard-rOOKuFEp.js",
+        "/api/v1/commerce/listings/?page=1&pageSize=60"
       ]
     },
     {
@@ -86,6 +103,19 @@
           "status": 401,
           "url": "http://127.0.0.1:4173/api/v1/auth/me"
         }
+      ],
+      "requests": [
+        "/catalog",
+        "/ssg-data/catalog.a6db65152c.js",
+        "/theme-init.js",
+        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/favicon.svg",
+        "/assets/bootstrap-DyA3ItRC.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/favicon.svg",
+        "/assets/CatalogPage-D_8eWMi2.js"
       ]
     },
     {
@@ -129,6 +159,19 @@
           "status": 401,
           "url": "http://127.0.0.1:4173/api/v1/auth/me"
         }
+      ],
+      "requests": [
+        "/about",
+        "/ssg-data/about.b48d6989ef.js",
+        "/theme-init.js",
+        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/favicon.svg",
+        "/assets/bootstrap-DyA3ItRC.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/favicon.svg",
+        "/assets/AboutPage-DUYKkufa.js"
       ]
     },
     {
@@ -137,6 +180,10 @@
       "expectTitle": "BMW M5 | VELORA",
       "expectH1Includes": "M5",
       "expectCanonical": "https://velora.example/vehicles/bmw-m5-g90-2026",
+      "expectJsonLdIds": [
+        "vehicle-jsonld",
+        "vehicle-breadcrumb-jsonld"
+      ],
       "status": 200,
       "state": {
         "title": "BMW M5 | VELORA",
@@ -174,6 +221,110 @@
           "status": 401,
           "url": "http://127.0.0.1:4173/api/v1/auth/me"
         }
+      ],
+      "requests": [
+        "/vehicles/bmw-m5-g90-2026",
+        "/ssg-data/vehicles-bmw-m5-g90-2026.ae02558457.js",
+        "/theme-init.js",
+        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B0%DB%B0.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B0%DB%B0.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B2%DB%B0.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B0%DB%B7.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B2%DB%B5.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B4%DB%B1.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B7%DB%B5%DB%B1.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B8%DB%B4%DB%B7.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B2%DB%B1%DB%B0%DB%B3.webp",
+        "/favicon.svg",
+        "/assets/bootstrap-DyA3ItRC.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/favicon.svg",
+        "/assets/VehicleDetailPage-DJxJxwmZ.js",
+        "/assets/enumLabels-CVYX5GnN.js",
+        "/api/v1/auth/antiforgery",
+        "/api/v1/catalog/engagement"
+      ]
+    },
+    {
+      "name": "listing-rtl",
+      "path": "/listings/lst_bmw-m5-g90-2026",
+      "expectTitle": "BMW M5 — lst_bmw-m5-g90-2026 | VELORA",
+      "expectH1Includes": "BMW M5",
+      "expectCanonical": "https://velora.example/listings/lst_bmw-m5-g90-2026",
+      "expectJsonLdIds": [
+        "listing-jsonld",
+        "listing-breadcrumb-jsonld"
+      ],
+      "forbidRequests": [
+        "/api/v1/commerce/listings/by-reference/",
+        "/api/v1/commerce/listings/?",
+        "/api/v1/catalog/vehicles/by-slug/",
+        "/api/v1/catalog/vehicles/bmw-m5-g90-2026"
+      ],
+      "status": 200,
+      "state": {
+        "title": "BMW M5 — lst_bmw-m5-g90-2026 | VELORA",
+        "lang": "fa",
+        "dir": "rtl",
+        "h1": "BMW M5 G90",
+        "canonical": "https://velora.example/listings/lst_bmw-m5-g90-2026",
+        "alternates": [
+          {
+            "lang": "fa",
+            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026?lang=fa"
+          },
+          {
+            "lang": "en",
+            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026?lang=en"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026?lang=fa"
+          }
+        ],
+        "jsonLdIds": [
+          "listing-jsonld",
+          "listing-breadcrumb-jsonld"
+        ],
+        "jsonLdCount": 2,
+        "hasPayload": true,
+        "mainText": "← بازگشت به فهرست۱ / ۸‹›بازبینی‌نشدهآگهی مرجعقیمت مرجعتأییدنشدهBMW M5 G90lst_bmw-m5-g90-2026۲٬۰۲۶فروش۱۲۳٬۳۰۰ USDقیمت مرجعاین قیمت مرجع و تأییدنشده است؛ پیش از هر پرداخت، تیم فروش آن را با منبع بازبینی"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ],
+      "requests": [
+        "/listings/lst_bmw-m5-g90-2026",
+        "/ssg-data/listings-lst-bmw-m5-g90-2026.aff62b208e.js",
+        "/theme-init.js",
+        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B2%DB%B5.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B2%DB%B5.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B0%DB%B7.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B2%DB%B0.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B2%DB%B1%DB%B0%DB%B3.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B8%DB%B4%DB%B7.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B4%DB%B1.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B7%DB%B5%DB%B1.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B0%DB%B0.webp",
+        "/favicon.svg",
+        "/assets/bootstrap-DyA3ItRC.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/assets/ListingDetailPage-CuAe1oOZ.js",
+        "/assets/specs-BzMis3Ai.js",
+        "/assets/enumLabels-CVYX5GnN.js",
+        "/favicon.svg"
       ]
     }
   ],

@@ -769,6 +769,8 @@ export const fa = {
   'seo.catalog.description': 'همهٔ برندهای کاتالوگ VELORA در یک نگاه؛ مدل‌های فعال، مشخصات مرجع و تصاویر هر خودرو.',
   'seo.about.title': 'دربارهٔ VELORA',
   'seo.about.description': 'VELORA یک نمایشگاه دیجیتال منتخب است؛ هر خودرو با مشخصات واقعی، تصویر و قیمت مرجع و منبع مشخص.',
+  'seo.listing.description': 'جزئیات، تصاویر و وضعیت قیمت مرجع {title} ({year}) — آگهی {reference} در VELORA؛ وضعیت تأیید قیمت و منبع ثبت‌شده شفاف نمایش داده می‌شود.',
+  'seo.listing.descriptionNoYear': 'جزئیات، تصاویر و وضعیت قیمت مرجع {title} — آگهی {reference} در VELORA؛ وضعیت تأیید قیمت و منبع ثبت‌شده شفاف نمایش داده می‌شود.',
   'seo.notFound.title': 'صفحه پیدا نشد | VELORA',
   'seo.notFound.description': 'صفحهٔ درخواستی در VELORA وجود ندارد.'
 } as const;
@@ -1545,6 +1547,8 @@ export const en: Record<MessageKey, string> = {
   'seo.catalog.description': 'Every VELORA brand at a glance: active models, reference specifications and vehicle imagery.',
   'seo.about.title': 'About VELORA',
   'seo.about.description': 'VELORA is a curated digital showroom: real specifications, verified imagery and reference prices with a named source.',
+  'seo.listing.description': 'Details, images and reference price status for {title} ({year}), listing {reference} on VELORA; price verification status and the recorded source are shown transparently.',
+  'seo.listing.descriptionNoYear': 'Details, images and reference price status for {title}, listing {reference} on VELORA; price verification status and the recorded source are shown transparently.',
   'seo.notFound.title': 'Page not found | VELORA',
   'seo.notFound.description': 'The requested VELORA page does not exist.'
 };

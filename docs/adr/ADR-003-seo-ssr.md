@@ -1,7 +1,7 @@
 # ADR-003 — SEO/SSR فرانت‌اند
 
-- **وضعیت:** **پذیرفته‌شده** — گزینه A: React Router + Vite SSR/Prerender ایستا (SSG)
-- **تاریخ:** ۲۰۲۶-۱۲-۰۵ — **تصمیم نهایی و پذیرش:** ۲۰۲۶-۱۲-۱۷
+- **وضعیت:** **پذیرفته‌شده و تکمیل‌شده** — گزینه A: React Router + Vite SSR/Prerender ایستا (SSG)
+- **تاریخ:** ۲۰۲۶-۱۲-۰۵ — **تصمیم نهایی و پذیرش:** ۲۰۲۶-۱۲-۱۷ — **تکمیل (Prerender آگهی‌ها + هم‌راستایی sitemap):** ۲۰۲۶-۱۲-۱۷
 - **موعد تصمیم:** هفته‌ی ۱ فاز ۰، پیش از ساخت Routing
 - **تصمیم‌گیرنده:** تیم فرانت‌اند + معماری
 - **گزارش PoC:** [`docs/poc/results/seo-ssr-poc-report.md`](../poc/results/seo-ssr-poc-report.md)
@@ -24,13 +24,21 @@ Production اجرا نمی‌شود و خروجی ایستا با nginx/CDN سر
   رندر می‌کند تا Routeهای `lazy` هم resolve شوند؛ Head (title، description، canonical،
   hreflang، OG، robots و JSON-LD) با `src/ssr/seo.ts` ساخته و تزریق می‌شود.
 - **Prerender:** `src/Clients/web/scripts/prerender.mjs` دادهٔ واقعی را از Catalog/Commerce API
-  می‌گیرد و برای `/`، `/catalog`، `/about` و هر خودرو (`/vehicles/:id`) فایل
-  `dist/<route>/index.html` می‌سازد. `Seo:BaseUrl` API باید با `SITE_ORIGIN` برابر باشد وگرنه
-  Build با خطای صریح متوقف می‌شود.
+  می‌گیرد و برای `/`، `/catalog`، `/about`، هر خودرو (`/vehicles/:id`) و هر آگهی عمومی
+  (`/listings/:reference`) فایل `dist/<route>/index.html` می‌سازد (۶۱ مسیر: ۳ ثابت + ۲۹ خودرو +
+  ۲۹ آگهی) و `dist/sitemap.xml` را از همان فهرست می‌نویسد. `Seo:BaseUrl` API باید با
+  `SITE_ORIGIN` برابر باشد وگرنه Build با خطای صریح متوقف می‌شود.
 - **دادهٔ Hydration:** payload به‌صورت فایل هش‌دار بیرونی `/ssg-data/<route>.<hash>.js` با
   `defer` تزریق می‌شود (سازگار با CSP `script-src 'self'`؛ هیچ اسکریپت Inline اجرایی وجود
-  ندارد) و اسلایس‌های `home`، `catalog`، `vehicle` و `referencePrices` را در اختیار کلاینت
-  می‌گذارد. در نبود اسلایس (ناوبری SPA/مسیرهای Priv) صفحات همان fetch کلاینت را انجام می‌دهند.
+  ندارد) و اسلایس‌های `home`، `catalog`، `vehicle`، `listing`، `referencePrices` و `origin` را
+  در اختیار کلاینت می‌گذارد. در نبود اسلایس (ناوبری SPA/مسیرهای Priv) صفحات همان fetch کلاینت را
+  انجام می‌دهند.
+- **صفحه‌های آگهی:** `ListingDetailPage` دادهٔ سرور (DTO خام + خودروی هم‌بسته) را با همان
+  `mapListing` کلاینت مصرف می‌کند و نخستین fetch آگهی/خودرو را رد می‌کند. Head آگهی با
+  `buildListingSeoHead` (عنوان «برند مدل — reference | VELORA»، canonical، `fa/en/x-default`،
+  OG/Twitter، JSON-LD `Vehicle` با `sku=reference` و **بدون** `offers`/`price`/VIN + `BreadcrumbList`)
+  ساخته می‌شود و در ناوبری SPA با `src/ssr/clientHead.ts` همگام می‌شود. سهم JSON-LD آگهی‌ها در
+  کل خروجی: ۲ بلوک برای هر آگهی (جمعاً ۱۱۹ بلوک در ۶۱ مسیر).
 - **Hydration تعویقی:** Entry کوچک `src/main.tsx` ابتدا CSS/HTML را می‌دهد و بارگذاری
   React/Router/Providers (`bootstrap`) را پس از اولین LCP Candidate، اولین تعامل کاربر یا
   Fallback ۱.۵ ثانیه‌ای آغاز می‌کند. کارهای پایین صفحه (خودروهای مشابه، گزارش بازرسی) تا
@@ -50,11 +58,11 @@ PoC روی «صفحه‌ی خودرو» با دادهٔ واقعی (۲۹ خود�
 
 | معیار | آستانه | نتیجه |
 |---|---|---|
-| Lighthouse Performance (موبایل، 4G شبیه‌سازی‌شده) | ≥ ۹۰ | **۱.۰۰** خودرو / ۰.۹۹ خانه / ۱.۰۰ کاتالوگ |
-| LCP | ≤ ۲.۵ ثانیه | **۱.۷s** خودرو / ۰.۹s خانه / ۰.۹s کاتالوگ |
+| Lighthouse Performance (موبایل، 4G شبیه‌سازی‌شده) | ≥ ۹۰ | **۱.۰۰** خودرو / ۰.۹۹ خانه / ۱.۰۰ کاتالوگ / **۱.۰۰** آگهی |
+| LCP | ≤ ۲.۵ ثانیه | **۱.۷s** خودرو / ۰.۹s خانه / ۰.۹s کاتالوگ / **۱.۷s** آگهی |
 | TTFB (کش سرد، سرور محلی) | ≤ ۸۰۰ میلی‌ثانیه | **~۲ms** (تولید نیازمند بازاندازه‌گیری روی CDN/میزبانی ADR-009) |
-| HTML اولیه شامل محتوا و JSON-LD | بله (بدون اتکا به JS) | **بله** — ۳۲ مسیر، ۶۱ بلوک JSON-LD |
-| Sitemap + hreflang | بله | **بله** — ۶۱ URL با `fa/en/x-default` |
+| HTML اولیه شامل محتوا و JSON-LD | بله (بدون اتکا به JS) | **بله** — ۶۱ مسیر، ۱۱۹ بلوک JSON-LD |
+| Sitemap + hreflang | بله و هم‌راستا | **بله** — ۶۱ URL با `fa/en/x-default`؛ `dist`، `public` و Endpoint API یکسان (با سهم فقط‌خواندنی Commerce در sitemap API) |
 | RTL/LTR بدون پرش Layout | بله (CLS < ۰.۱) | **CLS=۰**؛ `verify-ssr` تأیید کرد |
 | هزینه‌ی نگهداری و تجربه‌ی تیم | ارزیابی کیفی | خروجی ایستا بدون Runtime دوم؛ هزینهٔ ماهانه وابسته به ADR-009 (باز) |
 
@@ -65,8 +73,10 @@ PoC روی «صفحه‌ی خودرو» با دادهٔ واقعی (۲۹ خود�
 - **`?lang=en`:** فقط نسخهٔ فارسی Prerender می‌شود؛ صفحه با `?lang=en` بعد از Hydration به
   انگلیسی/LTR سوییچ می‌کند و خزندهٔ بدون JS محتوای فارسی می‌بیند. در صورت نیاز به SEO
   چندزبانه، مسیرهای مستقل `/en/...` و Prerender دو‌زبانه اضافه شود.
-- **`/listings/:reference`:** Prerender نمی‌شود و با Fallback پوستهٔ SPA سرو می‌شود (فعلاً در
-  sitemap ایستا هست). باید Prerender شود یا از sitemap ایستا تا آن زمان حذف گردد.
+- **`/listings/:reference` (رفع شد — ۲۰۲۶-۱۲-۱۷):** هر ۲۹ آگهی عمومی Prerender می‌شوند؛ Head
+  کامل، JSON-LD `Vehicle` (بدون `offers`/`price`/VIN) + `BreadcrumbList` و دادهٔ Hydration دارند و
+  `sitemap.xml` ایستا/`public`/API با URLهای `lst_...` هم‌راستا شدند. آگهی‌های Draft/Archived در
+  Prerender و sitemap نیستند؛ برای آگهی Concept همان رفتار قبلی صفحه حفظ شده است.
 - **دادهٔ ایستا:** تغییر کاتالوگ نیازمند Build مجدد است (Build زمان‌بندی‌شده/Trigger + Invalidate
   CDN). برای کاتالوگ بزرگ، Sitemap Index و Build افزایشی لازم می‌شود؛ جست‌وجو/فیلترها همچنان
   Runtime و کش‌پذیر می‌مانند.
@@ -75,5 +85,7 @@ PoC روی «صفحه‌ی خودرو» با دادهٔ واقعی (۲۹ خود�
   بارگذاری chunk از دست برود؛ در پایش INP تولید بازبینی شود.
 - **موارد خارجی تأییدنشده:** اجرای `lhci`/CI روی GitHub، `docker compose up`، هزینهٔ واقعی در
   بودجهٔ ADR-009، Rich Results Test خارجی و دادهٔ واقعی/حقوقی همچنان باز هستند.
-- یافته‌های موجود A11y (کنتراست) و Best Practices (پاسخ ۴۰۱ `/auth/me` برای مهمان) امتیاز
-  این دو دسته را ۰.۹۶ نگه می‌دارد و مستقل از SSR پیگیری می‌شود.
+- یافته‌های موجود A11y (کنتراست در خودرو/خانه/کاتالوگ) و Best Practices (پاسخ ۴۰۱
+  `/auth/me` برای مهمان) امتیاز خودرو/خانه/کاتالوگ را در A11y ۰.۹۶ و BP همهٔ صفحات را ۰.۹۶ نگه
+  می‌دارد؛ صفحهٔ آگهی با `aria-label` بندانگشتی‌های گالری A11y **۱.۰۰** دارد. این یافته‌ها مستقل از
+  SSR پیگیری می‌شوند.

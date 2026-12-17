@@ -115,6 +115,16 @@ for (const vehicle of vehicleList) {
   const { detail, seo } = await fetchVehicleRoute(vehicle.id);
   vehicleRoutes.push({ id: vehicle.id, detail, seo });
 }
+const vehicleDetailById = new Map(vehicleRoutes.map((vehicle) => [vehicle.id, vehicle.detail]));
+
+// Public Commerce listings (active/reference only) become prerendered /listings/:reference pages.
+// The payload keeps the raw ListingDto and the same client mapper (`mapListing`) is applied on
+// both server render and hydration, so there is one source of truth for the listing shape.
+const listingRoutes = (listingPage.items ?? []).map((dto) => ({
+  reference: dto.reference,
+  dto,
+  vehicle: vehicleDetailById.get(dto.vehicleId) ?? null,
+}));
 
 const routes = [
   {
@@ -135,6 +145,10 @@ const routes = [
   ...vehicleRoutes.map((vehicle) => ({
     path: `/vehicles/${vehicle.id}`,
     data: { vehicle: { detail: vehicle.detail, seo: vehicle.seo }, referencePrices },
+  })),
+  ...listingRoutes.map((listing) => ({
+    path: `/listings/${encodeURIComponent(listing.reference)}`,
+    data: { listing: { dto: listing.dto, vehicle: listing.vehicle }, referencePrices },
   })),
 ];
 
@@ -181,6 +195,28 @@ for (const route of routes) {
   console.log(`prerendered ${route.path} (${(output.length / 1024).toFixed(1)} kB, payload ${(dataPayload.length / 1024).toFixed(1)} kB)`);
 }
 
+// The sitemap is written from the exact prerendered route list so it can never point at a
+// route that was not emitted (same format as the API sitemap in B-08: fa/en/x-default).
+const sitemapUrls = routes
+  .map((route) => {
+    const loc = `${origin}${route.path}`;
+    return `  <url>
+    <loc>${loc}</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="${loc}?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="${loc}?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}?lang=fa" />
+  </url>`;
+  })
+  .join('\n');
+writeFileSync(
+  resolve(dist, 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${sitemapUrls}
+</urlset>
+`,
+);
+
 const manifest = {
   origin,
   apiOrigin,
@@ -189,4 +225,4 @@ const manifest = {
   payloads,
 };
 writeFileSync(resolve(dist, 'ssg-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`prerender complete: ${routes.length} routes`);
+console.log(`prerender complete: ${routes.length} routes (${vehicleRoutes.length} vehicles, ${listingRoutes.length} listings)`);

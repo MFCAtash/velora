@@ -73,5 +73,5 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | DB locale | `C.UTF-8` + extensions + schemaها؛ init fail-fast اگر locale نادرست باشد | search-poc-report.md |
 | Backup | logical `pg_dump` + sha256 + manifest؛ PITR در فاز hosting | runbooks/database-restore.md |
 | Front i18n | دیکشنری واحد `fa`/`en`، `lang`/`dir` runtime، lint ضد متن hardcoded | `tools/lint/no-hardcoded-text.mjs` |
-| SEO/SSR | گزینه A: React Router + Vite SSR/Prerender ایستا؛ Payload بیرونی هش‌دار، Hydration تعویقی پس از LCP، `verify-ssr` و `ssr:check` در CI | ADR-003 + `docs/poc/results/seo-ssr-poc-report.md` |
+| SEO/SSR | گزینه A: React Router + Vite SSR/Prerender ایستا؛ ۶۱ مسیر (شامل ۲۹ آگهی)، Payload بیرونی هش‌دار، Hydration تعویقی پس از LCP، sitemap هم‌راستای Build/public/API، `verify-ssr` و `ssr:check` در CI | ADR-003 + `docs/poc/results/seo-ssr-poc-report.md` |
 | وضعیت | G1 runtime (compose/CI/OTLP/IaC) تأیید نشده و در g1-readiness صادقانه علامت‌گذاری شده | docs/dod/g1-readiness.md |

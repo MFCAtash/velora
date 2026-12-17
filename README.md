@@ -141,13 +141,15 @@ facets و sitemap) همیشه `Archived` را پنهان می‌کنند و با
 ## SEO/SSR و Prerender (ADR-003)
 
 گزینهٔ پذیرفته‌شده **React Router + Vite SSR/Prerender ایستا** است: صفحات عمومی (`/`،
-`/catalog`، `/about` و هر `/vehicles/:id`) در زمان Build با دادهٔ واقعی API روی سرور رندر
-می‌شوند و خروجی، HTML کامل با title/description/canonical/hreflang/OG و JSON-LD (بدون
+`/catalog`، `/about`، هر `/vehicles/:id` و هر آگهی عمومی `/listings/:reference`) در زمان Build
+با دادهٔ واقعی API روی سرور رندر می‌شوند (۶۱ مسیر: ۳ ثابت + ۲۹ خودرو + ۲۹ آگهی، ۱۱۹ بلوک
+JSON-LD) و خروجی، HTML کامل با title/description/canonical/hreflang/OG و JSON-LD (بدون
 `offers`/VIN) است. دادهٔ Hydration در فایل هش‌دار بیرونی `/ssg-data/<route>.<hash>.js` با
 `defer` قرار می‌گیرد (سازگار با CSP `script-src 'self'`) و Entry کوچک `main.tsx` بارگذاری
-React را پس از LCP/تعامل کاربر انجام می‌دهد. `/listings/:reference` فعلاً Prerender نمی‌شود و
-با Fallback پوستهٔ SPA سرو می‌شود؛ `?lang=en` پس از Hydration به LTR/انگلیسی سوییچ می‌کند.
-Prerender فقط وقتی موفق می‌شود که `Seo:BaseUrl` API با `SITE_ORIGIN` برابر باشد.
+React را پس از LCP/تعامل کاربر انجام می‌دهد. `sitemap.xml` تولیدشده در Build، `public/sitemap.xml`
+و Endpoint API (`/api/v1/catalog/seo/sitemap.xml`) هر سه ۶۱ URL یکسان با `lst_...` دارند (آگهی‌های
+Draft/Archived در Prerender و sitemap نیستند)؛ `?lang=en` پس از Hydration به LTR/انگلیسی
+سوییچ می‌کند. Prerender فقط وقتی موفق می‌شود که `Seo:BaseUrl` API با `SITE_ORIGIN` برابر باشد.
 
 - پیش‌نمایش محلی: `node src/Clients/web/scripts/serve-ssg.mjs` (نگاشت Clean URL + gzip + پروکسی API)
 - Production: `docker/nginx/nginx.conf` (`try_files $uri $uri/index.html $uri/ /index.html`) و

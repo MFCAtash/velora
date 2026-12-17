@@ -50,6 +50,98 @@ function absoluteUrl(origin: string, path: string): string {
   return `${origin}/${path.replace(/^\/+/, '')}`;
 }
 
+/** Minimal listing shape shared by the raw Commerce DTO and the mapped client `ListingCard`. */
+export interface ListingSeoSource {
+  reference: string;
+  vehicleId: string;
+  brandName: string;
+  modelName: string;
+  modelYear: number | null;
+  images: { file: string }[];
+}
+
+function listingMediaUrl(file: string): string {
+  if (file.startsWith('/') || /^https?:\/\//i.test(file)) return file;
+  return `/media/${file}`;
+}
+
+function interpolate(template: string, variables: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (match, name) => variables[name] ?? match);
+}
+
+/**
+ * Crawler head for a public listing page (ADR-003 follow-up). Built from the listing data
+ * itself (no invented copy): prices are reference-only and unverified, so the JSON-LD uses
+ * schema.org `Vehicle` with the listing `sku` and deliberately omits `offers`/price and VIN
+ * (same honesty rule as B-08 / ADR-030).
+ */
+export function buildListingSeoHead(
+  originInput: string | undefined,
+  language: Language,
+  listing: ListingSeoSource
+): SeoHeadModel {
+  const origin = normalizeOrigin(originInput);
+  const dict = messages[language];
+  const locale = language === 'fa' ? 'fa_IR' : 'en_US';
+  const brand = listing.brandName?.trim() ?? '';
+  const model = listing.modelName?.trim() || listing.vehicleId;
+  const name = `${brand} ${model}`.trim() || listing.reference;
+  const reference = listing.reference;
+  const canonical = `${origin}/listings/${encodeURIComponent(reference)}`;
+  const title = `${name} — ${reference} | VELORA`;
+  const year = listing.modelYear != null ? String(listing.modelYear) : null;
+  const description = interpolate(
+    dict[year != null ? 'seo.listing.description' : 'seo.listing.descriptionNoYear'],
+    { title: name, reference, year: year ?? '' }
+  );
+  const images = listing.images.map((image) => absoluteUrl(origin, listingMediaUrl(image.file)));
+
+  const vehicleLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Vehicle',
+    '@id': canonical,
+    name,
+    model,
+    sku: reference,
+    ...(brand ? { brand: { '@type': 'Brand', name: brand } } : {}),
+    ...(year ? { modelDate: year } : {}),
+    ...(images.length > 0 ? { image: images } : {})
+    // Deliberately no offers/price and no VIN: the price is a reference figure only.
+  };
+
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'VELORA', item: `${origin}/` },
+      { '@type': 'ListItem', position: 2, name: dict['header.nav.catalog'], item: `${origin}/catalog` },
+      { '@type': 'ListItem', position: 3, name: `${name} — ${reference}`, item: canonical }
+    ]
+  };
+
+  return {
+    title,
+    description,
+    canonical,
+    alternates: alternatesFor(canonical),
+    robots: 'index,follow',
+    og: {
+      type: 'website',
+      siteName: 'VELORA',
+      title,
+      description,
+      url: canonical,
+      locale,
+      ...(images[0] ? { image: images[0] } : {})
+    },
+    twitterCard: images[0] ? 'summary_large_image' : 'summary',
+    jsonLd: [
+      { id: 'listing-jsonld', value: vehicleLd },
+      { id: 'listing-breadcrumb-jsonld', value: breadcrumb }
+    ]
+  };
+}
+
 function vehicleHead(origin: string, vehicle: VehicleServerData, locale: string): SeoHeadModel {
   const { detail, seo } = vehicle;
   const card = detail.card;
@@ -139,6 +231,15 @@ export function buildSeoHead(
     const requestedSlug = decodeURIComponent(vehicleMatch[1] ?? '');
     if (vehicle && vehicle.detail.card.seo.slug === requestedSlug) {
       return vehicleHead(origin, vehicle, locale);
+    }
+  }
+
+  const listingMatch = /^\/listings\/([^/]+)\/?$/.exec(pathname);
+  if (listingMatch) {
+    const listing = data?.listing;
+    const requestedReference = decodeURIComponent(listingMatch[1] ?? '');
+    if (listing && listing.dto.reference === requestedReference) {
+      return buildListingSeoHead(origin, language, listing.dto);
     }
   }
 

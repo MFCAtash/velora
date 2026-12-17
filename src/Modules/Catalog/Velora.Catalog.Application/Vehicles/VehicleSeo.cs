@@ -115,7 +115,9 @@ public sealed class GetVehicleSeoHandler(IVehicleRepository vehicles)
 /// <summary>XML sitemap over routes that actually exist in the web app (B-08).</summary>
 public sealed record GetCatalogSitemapQuery(string? Lang, string BaseUrl) : IQuery<string>;
 
-public sealed class GetCatalogSitemapHandler(IVehicleRepository vehicles)
+public sealed class GetCatalogSitemapHandler(
+    IVehicleRepository vehicles,
+    IPublicListingSitemapSource listingReferences)
     : IQueryHandler<GetCatalogSitemapQuery, string>
 {
     public async Task<string> HandleAsync(
@@ -131,6 +133,10 @@ public sealed class GetCatalogSitemapHandler(IVehicleRepository vehicles)
             .ThenBy(v => v.ModelSlug, StringComparer.OrdinalIgnoreCase)
             .ThenBy(v => v.Id, StringComparer.OrdinalIgnoreCase)
             .ToList();
+        var listings = (await listingReferences.GetReferencesAsync(cancellationToken))
+            .Where(reference => !string.IsNullOrWhiteSpace(reference))
+            .OrderBy(reference => reference, StringComparer.OrdinalIgnoreCase)
+            .ToList();
 
         var document = new XDocument(
             new XDeclaration("1.0", "UTF-8", null),
@@ -139,7 +145,8 @@ public sealed class GetCatalogSitemapHandler(IVehicleRepository vehicles)
                 Url(baseUrl + "/", baseUrl, lang),
                 Url(baseUrl + "/catalog", baseUrl, lang),
                 Url(baseUrl + "/about", baseUrl, lang),
-                visible.Select(v => Url($"{baseUrl}/vehicles/{Uri.EscapeDataString(v.Id)}", baseUrl, lang))));
+                visible.Select(v => Url($"{baseUrl}/vehicles/{Uri.EscapeDataString(v.Id)}", baseUrl, lang)),
+                listings.Select(reference => Url($"{baseUrl}/listings/{Uri.EscapeDataString(reference)}", baseUrl, lang))));
 
         return document.ToString();
     }

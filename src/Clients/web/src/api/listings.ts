@@ -127,7 +127,7 @@ function mapImage(image: ListingImageDto): ListingImage {
   };
 }
 
-function mapListing(listing: ListingDto): ListingCard {
+export function mapListing(listing: ListingDto): ListingCard {
   const images = listing.images.map(mapImage);
   const status = String(listing.status ?? 'draft').toLowerCase();
   const firstImage = images[0];

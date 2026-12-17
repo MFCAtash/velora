@@ -59,6 +59,9 @@ public sealed class CatalogVehicleSeoApiTests : IAsyncDisposable
         var xml = await response.Content.ReadAsStringAsync();
         Assert.Contains("<urlset", xml);
         Assert.Contains("/vehicles/bmw-m5-g90-2026", xml);
+        // Public Commerce listings are contributed read-only so the API sitemap matches prerendered routes.
+        Assert.Contains("/listings/lst_bmw-m5-g90-2026", xml);
+        Assert.DoesNotContain("/listings/bmw-m5-g90-2026<", xml);
         Assert.Contains("hreflang=\"fa\"", xml);
         Assert.Contains("hreflang=\"en\"", xml);
         Assert.DoesNotContain("/brands/", xml);

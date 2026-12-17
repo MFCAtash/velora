@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react';
 import type { Brand, VehicleCard, VehicleDetail, VehicleFacets, VehicleSeo } from '../api/catalog';
+import type { ListingDto } from '../api/sdk';
 import type { Language } from '../i18n/messages';
 import type { ReferencePriceMap } from '../reference/prices';
 
@@ -28,10 +29,18 @@ export interface VehicleServerData {
   seo: VehicleSeo;
 }
 
+export interface ListingServerData {
+  /** Raw Commerce listing DTO; mapped with the same `mapListing` the client fetch uses. */
+  dto: ListingDto;
+  /** Linked public Catalog vehicle for the spec strip; null when the vehicle is unavailable. */
+  vehicle: VehicleDetail | null;
+}
+
 export interface ServerData {
   home?: HomeServerData;
   catalog?: CatalogServerData;
   vehicle?: VehicleServerData;
+  listing?: ListingServerData;
   /**
    * Reference-price index fetched at build time from public Commerce listings. When present
    * the app skips its client-side listings request on first load (cards, detail and cart
@@ -44,6 +53,8 @@ export interface ServerData {
 export interface ServerDataPayload {
   initialPath: string;
   language: Language;
+  /** Site origin used for the prerendered canonical/JSON-LD; lets client navigation keep it. */
+  origin: string;
   data: ServerData;
 }
 

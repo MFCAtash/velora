@@ -36,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<GetVehicleImportHandler>();
         services.AddScoped<GetVehicleSeoHandler>();
         services.AddScoped<GetCatalogSitemapHandler>();
+        services.AddScoped<IPublicListingSitemapSource, NullPublicListingSitemapSource>();
         services.AddScoped<ListVehicleFacetsHandler>();
         services.AddScoped<ListVehicleSuggestionsHandler>();
         services.AddScoped<RecordEngagementHandler>();

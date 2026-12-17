@@ -64,7 +64,7 @@ export async function render(url: string, options: RenderOptions = {}): Promise<
   await stream.allReady;
   const html = await new Response(stream).text();
   const head = renderSeoHead(buildSeoHead(pathname, origin, language, data));
-  const payload: ServerDataPayload = { initialPath: pathname, language, data: data ?? {} };
+  const payload: ServerDataPayload = { initialPath: pathname, language, origin, data: data ?? {} };
   const dataPayload = `window.__VELORA_DATA__=${JSON.stringify(payload).replace(/</g, '\\u003c')};\n`;
 
   return { html, language, dir: language === 'fa' ? 'rtl' : 'ltr', head, dataPayload };
