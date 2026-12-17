@@ -133,8 +133,8 @@ export function fetchVehicle(id: string, signal?: AbortSignal): Promise<VehicleD
   }));
 }
 
-export function fetchVehicleSeo(id: string, signal?: AbortSignal): Promise<VehicleSeo> {
-  return api.getVehicleSeo(id, undefined, signal) as unknown as Promise<VehicleSeo>;
+export function fetchVehicleSeo(id: string, lang?: string, signal?: AbortSignal): Promise<VehicleSeo> {
+  return api.getVehicleSeo(id, lang, signal) as unknown as Promise<VehicleSeo>;
 }
 
 export function fetchVehicles(query: VehicleQuery, signal?: AbortSignal): Promise<Paged<VehicleCard>> {

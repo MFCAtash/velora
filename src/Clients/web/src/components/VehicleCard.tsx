@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/LocalizedLink';
 import type { VehicleCard as Vehicle } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';

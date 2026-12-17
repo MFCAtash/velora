@@ -2,6 +2,8 @@
 export const fa = {
   'app.name': 'VELORA',
   'app.tagline': 'ماشین، انتخاب مطمئن',
+  'app.noscript': 'برای مشاهدهٔ VELORA باید JavaScript را فعال کنید.',
+  'app.loading': 'در حال بارگذاری…',
   'header.home': 'VELORA — صفحه‌ی اصلی',
   'header.nav.aria': 'ناوبری اصلی',
   'header.nav.home': 'صفحه اصلی',
@@ -780,6 +782,8 @@ export type MessageKey = keyof typeof fa;
 export const en: Record<MessageKey, string> = {
   'app.name': 'VELORA',
   'app.tagline': 'Cars, chosen with confidence',
+  'app.noscript': 'You need to enable JavaScript to view VELORA.',
+  'app.loading': 'Loading…',
   'header.home': 'VELORA — home',
   'header.nav.aria': 'Main navigation',
   'header.nav.home': 'Home',

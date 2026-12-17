@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /** Generates sitemap.xml for VELORA static pages, vehicles and listings from the VELOXIA seed. */
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { dirname } from 'node:path';
 
 const seedPath = 'data/seed/vehicles.sample.json';
 const listingsPath = 'data/listings/veloxia-30.listings.json';
@@ -16,8 +17,9 @@ const references = listings
   .map((x) => x.listing_id ?? `lst_${x.vehicle_id}`)
   .filter(Boolean);
 
-// Default language is Persian; hreflang alternates use the same `?lang=` switch as the
-// prerendered head (ADR-003) and the Catalog sitemap endpoint (B-08).
+// Locale URL scheme (ADR-003): Persian routes live at the root and English routes under `/en`.
+// Every logical page is listed once per locale with reciprocal `fa`/`en` hreflang alternates
+// and `x-default` pointing at Persian, matching the prerendered head and the Catalog API sitemap.
 const paths = [
   '/',
   '/catalog',
@@ -29,19 +31,22 @@ const paths = [
 const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${paths
-  .map((path) => {
-    const loc = `${baseUrl}${path}`;
-    return `  <url>
+  .flatMap((path) => {
+    const faLoc = path === '/' ? `${baseUrl}/` : `${baseUrl}${path}`;
+    const enLoc = `${baseUrl}${path === '/' ? '/en' : `/en${path}`}`;
+    return [faLoc, enLoc].map(
+      (loc) => `  <url>
     <loc>${loc}</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="${loc}?lang=fa" />
-    <xhtml:link rel="alternate" hreflang="en" href="${loc}?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}?lang=fa" />
-  </url>`;
+    <xhtml:link rel="alternate" hreflang="fa" href="${faLoc}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${enLoc}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${faLoc}" />
+  </url>`,
+    );
   })
   .join('\n')}
 </urlset>
 `;
 
-await mkdir(new URL('.', new URL(`file://${process.cwd()}/${outPath}`)).pathname.replace(/^\//, ''), { recursive: true }).catch(() => {});
+await mkdir(dirname(outPath), { recursive: true });
 await writeFile(outPath, xml, 'utf8');
-console.log(`sitemap: wrote ${outPath} (${paths.length} urls, ${ids.length} vehicles, ${references.length} listings)`);
+console.log(`sitemap: wrote ${outPath} (${paths.length * 2} urls; ${paths.length} pages x fa/en, ${ids.length} vehicles, ${references.length} listings)`);

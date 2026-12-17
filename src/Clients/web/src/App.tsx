@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { SiteLayout } from './components/SiteLayout';
 import { AuthProvider } from './auth/AuthProvider';
@@ -6,6 +6,7 @@ import { CartProvider } from './cart/CartProvider';
 import { CartDrawer } from './components/CartDrawer';
 import { ReferencePriceProvider } from './reference/ReferencePriceProvider';
 import { ThemeProvider } from './theme/ThemeProvider';
+import { useI18n } from './i18n/useI18n';
 
 const Home = lazy(() => import('./components/Home').then((m) => ({ default: m.Home })));
 const VehicleDetailPage = lazy(() => import('./components/VehicleDetailPage').then((m) => ({ default: m.VehicleDetailPage })));
@@ -30,38 +31,86 @@ const AboutPage = lazy(() => import('./components/AboutPage').then((m) => ({ def
 const StyleGuidePage = lazy(() => import('./components/StyleGuidePage').then((m) => ({ default: m.StyleGuidePage })));
 const CartPage = lazy(() => import('./components/CartPage').then((m) => ({ default: m.CartPage })));
 
+interface AppRoute {
+  path: string;
+  element: ReactNode;
+}
+
+const siteRoutes: AppRoute[] = [
+  { path: '/', element: <Home /> },
+  { path: '/vehicles/:slug', element: <VehicleDetailPage /> },
+  { path: '/listings/:reference', element: <ListingDetailPage /> },
+  { path: '/catalog', element: <CatalogPage /> },
+  { path: '/about', element: <AboutPage /> },
+  { path: '/styleguide', element: <StyleGuidePage /> },
+  { path: '/cart', element: <CartPage /> },
+  { path: '/compare', element: <ComparePage /> },
+  { path: '/favorites', element: <FavoritesPage /> },
+  { path: '/garage', element: <GaragePage /> },
+  { path: '/alerts', element: <AlertsPage /> },
+  { path: '/orders', element: <OrderTrackingPage /> },
+  { path: '/admin', element: <AdminConsolePage /> },
+  { path: '/crm', element: <CrmPipelinePage /> },
+  { path: '/sales', element: <SalesPage /> },
+];
+
+const authRoutes: AppRoute[] = [
+  { path: '/login', element: <LoginPage /> },
+  { path: '/register', element: <RegisterPage /> },
+  { path: '/verify-email', element: <VerifyEmailPage /> },
+  { path: '/forgot-password', element: <ForgotPasswordPage /> },
+  { path: '/reset-password', element: <ResetPasswordPage /> },
+  { path: '/mfa', element: <MfaPage /> },
+];
+
+function localizedRoutePath(path: string, english: boolean): string {
+  if (!english) return path;
+  return path === '/' ? '/en' : `/en${path}`;
+}
+
+function localeRoutes(english: boolean) {
+  return (
+    <>
+      <Route element={<SiteLayout />}>
+        {siteRoutes.map((route) => (
+          <Route
+            key={route.path}
+            path={localizedRoutePath(route.path, english)}
+            element={route.element}
+          />
+        ))}
+        <Route path={english ? '/en/*' : '*'} element={<NotFound />} />
+      </Route>
+      {authRoutes.map((route) => (
+        <Route
+          key={route.path}
+          path={localizedRoutePath(route.path, english)}
+          element={route.element}
+        />
+      ))}
+    </>
+  );
+}
+
+function LoadingFallback() {
+  const { t } = useI18n();
+  return (
+    <div className="state-box" role="status">
+      <p>{t('app.loading')}</p>
+    </div>
+  );
+}
+
 export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
         <CartProvider>
           <ReferencePriceProvider>
-            <Suspense fallback={<div className="state-box" role="status"><p>Loading…</p></div>}>
+            <Suspense fallback={<LoadingFallback />}>
               <Routes>
-                <Route element={<SiteLayout />}>
-                  <Route path="/" element={<Home />} />
-                  <Route path="/vehicles/:slug" element={<VehicleDetailPage />} />
-                  <Route path="/listings/:reference" element={<ListingDetailPage />} />
-                  <Route path="/catalog" element={<CatalogPage />} />
-                  <Route path="/about" element={<AboutPage />} />
-                  <Route path="/styleguide" element={<StyleGuidePage />} />
-                  <Route path="/cart" element={<CartPage />} />
-                  <Route path="/compare" element={<ComparePage />} />
-                  <Route path="/favorites" element={<FavoritesPage />} />
-                  <Route path="/garage" element={<GaragePage />} />
-                  <Route path="/alerts" element={<AlertsPage />} />
-                  <Route path="/orders" element={<OrderTrackingPage />} />
-                  <Route path="/admin" element={<AdminConsolePage />} />
-                  <Route path="/crm" element={<CrmPipelinePage />} />
-                  <Route path="/sales" element={<SalesPage />} />
-                  <Route path="*" element={<NotFound />} />
-                </Route>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/verify-email" element={<VerifyEmailPage />} />
-                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-                <Route path="/reset-password" element={<ResetPasswordPage />} />
-                <Route path="/mfa" element={<MfaPage />} />
+                {localeRoutes(false)}
+                {localeRoutes(true)}
               </Routes>
             </Suspense>
             <CartDrawer />

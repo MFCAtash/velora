@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/LocalizedLink';
 import { fetchVehicle, type VehicleCard as Vehicle, type VehicleDetail } from '../api/catalog';
 import { specNumber } from '../api/specs';
 import { clearCompare, removeCompare, trackEngagement, useDiscovery } from '../discovery/discoveryStore';

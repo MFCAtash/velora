@@ -1,14 +1,15 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../../api/sdk';
 import { useAuth } from '../../auth/useAuth';
+import { Link } from '../../i18n/LocalizedLink';
 import { useI18n } from '../../i18n/useI18n';
+import { useLocalizedNavigate } from '../../i18n/useLocalizedNavigate';
 import type { MessageKey } from '../../i18n/messages';
 import { AuthLayout } from './AuthLayout';
 
 export function MfaPage() {
   const { t } = useI18n();
-  const navigate = useNavigate();
+  const navigate = useLocalizedNavigate();
   const { pendingMfa, clearPendingMfa, completeSignIn } = useAuth();
 
   const [code, setCode] = useState('');

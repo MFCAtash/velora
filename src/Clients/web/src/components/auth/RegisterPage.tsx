@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { Link } from '../../i18n/LocalizedLink';
 import { api } from '../../api/sdk';
 import { authErrorKey } from '../../auth/errors';
 import { safeReturnTo } from '../../auth/redirect';

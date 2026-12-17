@@ -1,3 +1,4 @@
+import { englishPath, localizePath, stripLocalePrefix } from '../i18n/locale';
 import { messages, type Language } from '../i18n/messages';
 import type { ServerData, VehicleServerData } from './serverData';
 
@@ -37,11 +38,18 @@ export function normalizeOrigin(origin?: string): string {
   return trimmed.length > 0 ? trimmed : defaultOrigin;
 }
 
-function alternatesFor(canonical: string): SeoAlternateModel[] {
+/**
+ * Reciprocal hreflang set for a logical (unprefixed) path: Persian lives at the root,
+ * English under `/en`, and `x-default` points at Persian (ADR-003 locale URL scheme).
+ */
+function alternatesFor(origin: string, logicalPath: string): SeoAlternateModel[] {
+  const path = logicalPath === '' ? '/' : logicalPath;
+  const faUrl = path === '/' ? `${origin}/` : `${origin}${path}`;
+  const enUrl = `${origin}${englishPath(path)}`;
   return [
-    { lang: 'fa', url: `${canonical}?lang=fa` },
-    { lang: 'en', url: `${canonical}?lang=en` },
-    { lang: 'x-default', url: `${canonical}?lang=fa` }
+    { lang: 'fa', url: faUrl },
+    { lang: 'en', url: enUrl },
+    { lang: 'x-default', url: faUrl }
   ];
 }
 
@@ -87,7 +95,8 @@ export function buildListingSeoHead(
   const model = listing.modelName?.trim() || listing.vehicleId;
   const name = `${brand} ${model}`.trim() || listing.reference;
   const reference = listing.reference;
-  const canonical = `${origin}/listings/${encodeURIComponent(reference)}`;
+  const logicalPath = `/listings/${encodeURIComponent(reference)}`;
+  const canonical = `${origin}${localizePath(logicalPath, language)}`;
   const title = `${name} — ${reference} | VELORA`;
   const year = listing.modelYear != null ? String(listing.modelYear) : null;
   const description = interpolate(
@@ -113,8 +122,13 @@ export function buildListingSeoHead(
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'VELORA', item: `${origin}/` },
-      { '@type': 'ListItem', position: 2, name: dict['header.nav.catalog'], item: `${origin}/catalog` },
+      { '@type': 'ListItem', position: 1, name: 'VELORA', item: `${origin}${localizePath('/', language)}` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: dict['header.nav.catalog'],
+        item: `${origin}${localizePath('/catalog', language)}`
+      },
       { '@type': 'ListItem', position: 3, name: `${name} — ${reference}`, item: canonical }
     ]
   };
@@ -123,7 +137,7 @@ export function buildListingSeoHead(
     title,
     description,
     canonical,
-    alternates: alternatesFor(canonical),
+    alternates: alternatesFor(origin, logicalPath),
     robots: 'index,follow',
     og: {
       type: 'website',
@@ -173,29 +187,32 @@ function vehicleHead(origin: string, vehicle: VehicleServerData, locale: string)
   };
 }
 
-function breadcrumbJsonLd(origin: string, pageName: string, pageUrl: string): unknown {
+function breadcrumbJsonLd(origin: string, language: Language, pageName: string, pageUrl: string): unknown {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'VELORA', item: `${origin}/` },
+      { '@type': 'ListItem', position: 1, name: 'VELORA', item: `${origin}${localizePath('/', language)}` },
       { '@type': 'ListItem', position: 2, name: pageName, item: pageUrl }
     ]
   };
 }
 
 function staticHead(
-  canonical: string,
+  origin: string,
+  logicalPath: string,
+  language: Language,
   title: string,
   description: string,
-  locale: string,
   jsonLd: SeoJsonLdModel[] = []
 ): SeoHeadModel {
+  const canonical = `${origin}${localizePath(logicalPath, language)}`;
+  const locale = language === 'fa' ? 'fa_IR' : 'en_US';
   return {
     title,
     description,
     canonical,
-    alternates: alternatesFor(canonical),
+    alternates: alternatesFor(origin, logicalPath),
     robots: 'index,follow',
     og: {
       type: 'website',
@@ -213,7 +230,8 @@ function staticHead(
 /**
  * Builds the crawler-facing head for a prerendered route (ADR-003). All copy comes from
  * `messages.ts`; vehicle artifacts come from the B-08 SEO endpoint so there is one source
- * of truth for JSON-LD, breadcrumbs and hreflang alternates.
+ * of truth for JSON-LD, breadcrumbs and hreflang alternates. Paths are locale-aware:
+ * `/...` is Persian and `/en/...` is English, with reciprocal canonical/hreflang URLs.
  */
 export function buildSeoHead(
   pathname: string,
@@ -224,8 +242,9 @@ export function buildSeoHead(
   const origin = normalizeOrigin(originInput);
   const dict = messages[language];
   const locale = language === 'fa' ? 'fa_IR' : 'en_US';
+  const logicalPath = stripLocalePrefix(pathname || '/');
 
-  const vehicleMatch = /^\/vehicles\/([^/]+)\/?$/.exec(pathname);
+  const vehicleMatch = /^\/vehicles\/([^/]+)\/?$/.exec(logicalPath);
   if (vehicleMatch) {
     const vehicle = data?.vehicle;
     const requestedSlug = decodeURIComponent(vehicleMatch[1] ?? '');
@@ -234,7 +253,7 @@ export function buildSeoHead(
     }
   }
 
-  const listingMatch = /^\/listings\/([^/]+)\/?$/.exec(pathname);
+  const listingMatch = /^\/listings\/([^/]+)\/?$/.exec(logicalPath);
   if (listingMatch) {
     const listing = data?.listing;
     const requestedReference = decodeURIComponent(listingMatch[1] ?? '');
@@ -243,43 +262,44 @@ export function buildSeoHead(
     }
   }
 
-  if (pathname === '/' || pathname === '') {
-    return staticHead(`${origin}/`, dict['seo.home.title'], dict['seo.home.description'], locale, [
+  if (logicalPath === '/' || logicalPath === '') {
+    const canonical = `${origin}${localizePath('/', language)}`;
+    return staticHead(origin, '/', language, dict['seo.home.title'], dict['seo.home.description'], [
       {
         id: 'website-jsonld',
         value: {
           '@context': 'https://schema.org',
           '@type': 'WebSite',
           name: 'VELORA',
-          url: `${origin}/`,
+          url: canonical,
           inLanguage: language
         }
       }
     ]);
   }
 
-  if (pathname === '/catalog' || pathname === '/catalog/') {
-    const canonical = `${origin}/catalog`;
-    return staticHead(canonical, dict['seo.catalog.title'], dict['seo.catalog.description'], locale, [
+  if (logicalPath === '/catalog' || logicalPath === '/catalog/') {
+    const canonical = `${origin}${localizePath('/catalog', language)}`;
+    return staticHead(origin, '/catalog', language, dict['seo.catalog.title'], dict['seo.catalog.description'], [
       {
         id: 'breadcrumb-jsonld',
-        value: breadcrumbJsonLd(origin, dict['header.nav.catalog'], canonical)
+        value: breadcrumbJsonLd(origin, language, dict['header.nav.catalog'], canonical)
       }
     ]);
   }
 
-  if (pathname === '/about' || pathname === '/about/') {
-    const canonical = `${origin}/about`;
-    return staticHead(canonical, dict['seo.about.title'], dict['seo.about.description'], locale, [
+  if (logicalPath === '/about' || logicalPath === '/about/') {
+    const canonical = `${origin}${localizePath('/about', language)}`;
+    return staticHead(origin, '/about', language, dict['seo.about.title'], dict['seo.about.description'], [
       {
         id: 'breadcrumb-jsonld',
-        value: breadcrumbJsonLd(origin, dict['header.nav.about'], canonical)
+        value: breadcrumbJsonLd(origin, language, dict['header.nav.about'], canonical)
       }
     ]);
   }
 
   return {
-    ...staticHead(`${origin}/`, dict['seo.notFound.title'], dict['seo.notFound.description'], locale),
+    ...staticHead(origin, '/', language, dict['seo.notFound.title'], dict['seo.notFound.description']),
     robots: 'noindex,follow'
   };
 }

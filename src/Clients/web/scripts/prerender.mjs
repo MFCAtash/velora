@@ -5,13 +5,16 @@
  * Requires `vite build` (client -> dist) + `vite build --ssr src/entry-server.tsx --outDir dist-server`,
  * and a reachable Catalog API (`API_ORIGIN`, default http://127.0.0.1:5080).
  *
- * For every public route it fetches the real data, renders the same React tree on the server
- * (`renderToReadableStream` so lazy routes resolve), injects crawler-facing head tags
- * (title, description, canonical, hreflang, OG, JSON-LD) and serializes the same data as
- * `window.__VELORA_DATA__` in a hashed same-origin `defer` script for hydration (external
- * scripts stay compatible with the document CSP `script-src 'self'`). No data is invented: a
- * route is emitted only when its API call succeeds. `Seo:BaseUrl` on the API must equal
- * `SITE_ORIGIN` so B-08 canonical URLs, JSON-LD and sitemap links share one origin.
+ * Every public route is prerendered twice: Persian at the root (`/`, `/vehicles/...`) and
+ * English under `/en` (`/en`, `/en/vehicles/...`), so crawlers receive complete HTML in either
+ * language/LTR direction without client-side switching. For every route it fetches the real
+ * data, renders the same React tree on the server (`renderToReadableStream` so lazy routes
+ * resolve), injects crawler-facing head tags (title, description, canonical, hreflang, OG,
+ * JSON-LD) and serializes the same data as `window.__VELORA_DATA__` in a hashed same-origin
+ * `defer` script for hydration (external scripts stay compatible with the document CSP
+ * `script-src 'self'`). No data is invented: a route is emitted only when its API call
+ * succeeds. `Seo:BaseUrl` on the API must equal `SITE_ORIGIN` so B-08 canonical URLs, JSON-LD
+ * and sitemap links share one origin.
  */
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -56,20 +59,23 @@ async function listAllVehicles() {
 }
 
 async function fetchVehicleRoute(id) {
-  const [detail, seo] = await Promise.all([
+  const [detail, seoFa, seoEn] = await Promise.all([
     api(`/api/v1/catalog/vehicles/by-slug/${encodeURIComponent(id)}`),
     api(`/api/v1/catalog/vehicles/${encodeURIComponent(id)}/seo?lang=fa`),
+    api(`/api/v1/catalog/vehicles/${encodeURIComponent(id)}/seo?lang=en`),
   ]);
 
-  const expectedCanonical = `${origin}/vehicles/${encodeURIComponent(id)}`;
-  if (seo.canonicalUrl !== expectedCanonical) {
+  const expectedFa = `${origin}/vehicles/${encodeURIComponent(id)}`;
+  const expectedEn = `${origin}/en/vehicles/${encodeURIComponent(id)}`;
+  if (seoFa.canonicalUrl !== expectedFa || seoEn.canonicalUrl !== expectedEn) {
     throw new Error(
-      `Seo:BaseUrl mismatch: API returned canonical ${seo.canonicalUrl} but SITE_ORIGIN expects ${expectedCanonical}. ` +
+      `Seo:BaseUrl mismatch: API returned canonicals ${seoFa.canonicalUrl} / ${seoEn.canonicalUrl} ` +
+        `but SITE_ORIGIN expects ${expectedFa} / ${expectedEn}. ` +
         `Start the API with Seo__BaseUrl=${origin}.`,
     );
   }
 
-  return { detail, seo };
+  return { detail, seo: { fa: seoFa, en: seoEn } };
 }
 
 function toNumber(value) {
@@ -126,10 +132,13 @@ const listingRoutes = (listingPage.items ?? []).map((dto) => ({
   vehicle: vehicleDetailById.get(dto.vehicleId) ?? null,
 }));
 
-const routes = [
+// Logical (Persian/root) routes. Each is rendered in both locales: fa at the same path and
+// en under `/en` (the home page becomes `/en`). Vehicle payloads carry the language-specific
+// B-08 SEO artifact; the rest of the data is locale-independent.
+const logicalRoutes = [
   {
     path: '/',
-    data: {
+    data: () => ({
       home: {
         brands: brandPage.items,
         vehicles: homeVehicles.items,
@@ -138,19 +147,31 @@ const routes = [
         facets,
       },
       referencePrices,
-    },
+    }),
   },
-  { path: '/catalog', data: { catalog: { brands: brandPage.items, facets }, referencePrices } },
-  { path: '/about', data: { referencePrices } },
+  { path: '/catalog', data: () => ({ catalog: { brands: brandPage.items, facets }, referencePrices }) },
+  { path: '/about', data: () => ({ referencePrices }) },
   ...vehicleRoutes.map((vehicle) => ({
     path: `/vehicles/${vehicle.id}`,
-    data: { vehicle: { detail: vehicle.detail, seo: vehicle.seo }, referencePrices },
+    data: (language) => ({
+      vehicle: { detail: vehicle.detail, seo: vehicle.seo[language] },
+      referencePrices,
+    }),
   })),
   ...listingRoutes.map((listing) => ({
     path: `/listings/${encodeURIComponent(listing.reference)}`,
-    data: { listing: { dto: listing.dto, vehicle: listing.vehicle }, referencePrices },
+    data: () => ({ listing: { dto: listing.dto, vehicle: listing.vehicle }, referencePrices }),
   })),
 ];
+
+const routes = logicalRoutes.flatMap((logical) => [
+  { path: logical.path, language: 'fa', data: logical.data('fa') },
+  {
+    path: logical.path === '/' ? '/en' : `/en${logical.path}`,
+    language: 'en',
+    data: logical.data('en'),
+  },
+]);
 
 function stripTemplateHead(html) {
   return html
@@ -170,8 +191,9 @@ function payloadKey(path) {
 }
 
 for (const route of routes) {
-  const { html, language, dir, head, dataPayload } = await render(route.path, {
+  const { html, language, dir, head, noscript, dataPayload } = await render(route.path, {
     origin,
+    language: route.language,
     data: route.data,
   });
 
@@ -185,6 +207,7 @@ for (const route of routes) {
   // `window.__VELORA_DATA__` is set before hydration starts (both are non-blocking).
   const output = stripTemplateHead(template)
     .replace(/<html[^>]*>/, () => `<html lang="${language}" dir="${dir}" data-theme="${initialTheme}">`)
+    .replace(/<noscript>[\s\S]*?<\/noscript>/, () => `<noscript>${noscript}</noscript>`)
     .replace('<head>', () => `<head>\n<script defer src="${payloadUrl}"></script>`)
     .replace('</head>', () => `${head}\n</head>`)
     .replace('<div id="root"></div>', () => `<div id="root">${html}</div>`);
@@ -192,20 +215,24 @@ for (const route of routes) {
   const outDir = route.path === '/' ? dist : resolve(dist, route.path.replace(/^\//, ''));
   mkdirSync(outDir, { recursive: true });
   writeFileSync(resolve(outDir, 'index.html'), output);
-  console.log(`prerendered ${route.path} (${(output.length / 1024).toFixed(1)} kB, payload ${(dataPayload.length / 1024).toFixed(1)} kB)`);
+  console.log(`prerendered ${route.path} (${language}, ${(output.length / 1024).toFixed(1)} kB, payload ${(dataPayload.length / 1024).toFixed(1)} kB)`);
 }
 
 // The sitemap is written from the exact prerendered route list so it can never point at a
-// route that was not emitted (same format as the API sitemap in B-08: fa/en/x-default).
-const sitemapUrls = routes
-  .map((route) => {
-    const loc = `${origin}${route.path}`;
-    return `  <url>
+// route that was not emitted. Each logical page is listed once per locale with reciprocal
+// `fa`/`en` alternates and `x-default` pointing at Persian (same format as the API sitemap).
+const sitemapUrls = logicalRoutes
+  .flatMap((route) => {
+    const faLoc = route.path === '/' ? `${origin}/` : `${origin}${route.path}`;
+    const enLoc = `${origin}${route.path === '/' ? '/en' : `/en${route.path}`}`;
+    return [faLoc, enLoc].map(
+      (loc) => `  <url>
     <loc>${loc}</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="${loc}?lang=fa" />
-    <xhtml:link rel="alternate" hreflang="en" href="${loc}?lang=en" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="${loc}?lang=fa" />
-  </url>`;
+    <xhtml:link rel="alternate" hreflang="fa" href="${faLoc}" />
+    <xhtml:link rel="alternate" hreflang="en" href="${enLoc}" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="${faLoc}" />
+  </url>`,
+    );
   })
   .join('\n');
 writeFileSync(
@@ -225,4 +252,6 @@ const manifest = {
   payloads,
 };
 writeFileSync(resolve(dist, 'ssg-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
-console.log(`prerender complete: ${routes.length} routes (${vehicleRoutes.length} vehicles, ${listingRoutes.length} listings)`);
+console.log(
+  `prerender complete: ${routes.length} routes (${logicalRoutes.length} pages x fa/en; ${vehicleRoutes.length} vehicles, ${listingRoutes.length} listings)`,
+);

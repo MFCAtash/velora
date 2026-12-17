@@ -1,4 +1,4 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
 import { NotificationBell } from './NotificationBell';
 import { ThemeSwitcher } from './ThemeSwitcher';
@@ -7,7 +7,10 @@ import { useAuth } from '../auth/useAuth';
 import { useCart } from '../cart/useCart';
 import { useDiscovery } from '../discovery/discoveryStore';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
+import { Link } from '../i18n/LocalizedLink';
+import { stripLocalePrefix } from '../i18n/locale';
 import { useI18n } from '../i18n/useI18n';
+import { useLocalizedNavigate } from '../i18n/useLocalizedNavigate';
 import type { MessageKey } from '../i18n/messages';
 
 interface NavItem {
@@ -23,7 +26,7 @@ export function Header() {
   const { count: cartCount, openDrawer } = useCart();
   const { user, loading, signOut } = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
+  const navigate = useLocalizedNavigate();
 
   async function handleSignOut(): Promise<void> {
     await signOut();
@@ -41,14 +44,16 @@ export function Header() {
     { to: '/#brands', label: 'header.nav.brands', hash: '#brands' }
   ];
 
+  const pathname = stripLocalePrefix(location.pathname);
+
   function isActive(item: NavItem): boolean {
     if (item.hash) {
-      return location.pathname === '/' && location.hash === item.hash;
+      return pathname === '/' && location.hash === item.hash;
     }
     if (item.to === '/') {
-      return location.pathname === '/' && location.hash === '';
+      return pathname === '/' && location.hash === '';
     }
-    return location.pathname === item.to || location.pathname.startsWith(`${item.to}/`);
+    return pathname === item.to || pathname.startsWith(`${item.to}/`);
   }
 
   return (

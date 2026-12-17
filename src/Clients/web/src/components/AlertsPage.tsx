@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/LocalizedLink';
 import { api } from '../api/sdk';
 import { useI18n } from '../i18n/useI18n';
 

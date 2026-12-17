@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/LocalizedLink';
 import { ApiError, type ListingDto, type PagedResultOfListingDto } from '../api/sdk';
 import { vehicleTitle } from '../api/vehicleTitle';
 import { useAuth } from '../auth/useAuth';

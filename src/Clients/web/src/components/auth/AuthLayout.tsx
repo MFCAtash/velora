@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../../i18n/LocalizedLink';
 import { Header } from '../Header';
 import { useI18n } from '../../i18n/useI18n';
 

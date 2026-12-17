@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/LocalizedLink';
 import { fetchVehicle, type VehicleCard as Vehicle, type VehicleDetail } from '../api/catalog';
 import { clearFavorites, useDiscovery } from '../discovery/discoveryStore';
 import { useI18n } from '../i18n/useI18n';

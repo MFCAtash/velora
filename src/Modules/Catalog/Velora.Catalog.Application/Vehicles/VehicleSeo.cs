@@ -37,8 +37,10 @@ public sealed class GetVehicleSeoHandler(IVehicleRepository vehicles)
 
         var baseUrl = NormalizeBaseUrl(query.BaseUrl);
         var vehiclePath = $"/vehicles/{Uri.EscapeDataString(vehicle.Id)}";
-        var canonicalUrl = baseUrl + vehiclePath;
         var lang = NormalizeLang(query.Lang);
+        // Locale URL scheme (ADR-003): Persian at the root, English under `/en`.
+        var languagePrefix = lang == "en" ? "/en" : string.Empty;
+        var canonicalUrl = baseUrl + languagePrefix + vehiclePath;
         var title = VehicleTitle.Build(vehicle.BrandName, vehicle.ModelName, vehicle.TrimName);
 
         var images = vehicle.Media
@@ -70,8 +72,8 @@ public sealed class GetVehicleSeoHandler(IVehicleRepository vehicles)
             ["@type"] = "BreadcrumbList",
             ["itemListElement"] = new object[]
             {
-                BreadcrumbItem(1, "Home", baseUrl + "/"),
-                BreadcrumbItem(2, "Catalog", baseUrl + "/catalog"),
+                BreadcrumbItem(1, "Home", baseUrl + (lang == "en" ? "/en" : "/")),
+                BreadcrumbItem(2, "Catalog", baseUrl + (lang == "en" ? "/en/catalog" : "/catalog")),
                 BreadcrumbItem(3, title, canonicalUrl),
             },
         };
@@ -82,9 +84,9 @@ public sealed class GetVehicleSeoHandler(IVehicleRepository vehicles)
             JsonSerializer.SerializeToElement(jsonLd),
             JsonSerializer.SerializeToElement(breadcrumb),
             [
-                new SeoAlternateDto("en", $"{canonicalUrl}?lang=en"),
-                new SeoAlternateDto("fa", $"{canonicalUrl}?lang=fa"),
-                new SeoAlternateDto("x-default", $"{canonicalUrl}?lang={lang}"),
+                new SeoAlternateDto("en", baseUrl + "/en" + vehiclePath),
+                new SeoAlternateDto("fa", baseUrl + vehiclePath),
+                new SeoAlternateDto("x-default", baseUrl + vehiclePath),
             ]));
     }
 
@@ -103,7 +105,7 @@ public sealed class GetVehicleSeoHandler(IVehicleRepository vehicles)
     }
 
     internal static string NormalizeLang(string? lang) =>
-        string.Equals(lang?.Trim(), "fa", StringComparison.OrdinalIgnoreCase) ? "fa" : "en";
+        string.Equals(lang?.Trim(), "en", StringComparison.OrdinalIgnoreCase) ? "en" : "fa";
 
     private static string AbsoluteUrl(string baseUrl, string file) =>
         file.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
@@ -125,7 +127,6 @@ public sealed class GetCatalogSitemapHandler(
         CancellationToken cancellationToken = default)
     {
         var baseUrl = GetVehicleSeoHandler.NormalizeBaseUrl(query.BaseUrl);
-        var lang = GetVehicleSeoHandler.NormalizeLang(query.Lang);
         var all = await vehicles.ListAllAsync(cancellationToken);
         var visible = all
             .Where(v => v.PublicationStatus != PublicationStatus.Archived)
@@ -138,32 +139,40 @@ public sealed class GetCatalogSitemapHandler(
             .OrderBy(reference => reference, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
+        var paths = new List<string> { "/", "/catalog", "/about" };
+        paths.AddRange(visible.Select(v => $"/vehicles/{Uri.EscapeDataString(v.Id)}"));
+        paths.AddRange(listings.Select(reference => $"/listings/{Uri.EscapeDataString(reference)}"));
+
         var document = new XDocument(
             new XDeclaration("1.0", "UTF-8", null),
             new XElement("urlset",
                 new XAttribute(XNamespace.Xmlns + "xhtml", "http://www.w3.org/1999/xhtml"),
-                Url(baseUrl + "/", baseUrl, lang),
-                Url(baseUrl + "/catalog", baseUrl, lang),
-                Url(baseUrl + "/about", baseUrl, lang),
-                visible.Select(v => Url($"{baseUrl}/vehicles/{Uri.EscapeDataString(v.Id)}", baseUrl, lang)),
-                listings.Select(reference => Url($"{baseUrl}/listings/{Uri.EscapeDataString(reference)}", baseUrl, lang))));
+                paths.SelectMany(path => Urls(baseUrl, path))));
 
         return document.ToString();
     }
 
-    private static XElement Url(string loc, string baseUrl, string lang) => new(
+    private static IEnumerable<XElement> Urls(string baseUrl, string path)
+    {
+        var faUrl = path == "/" ? baseUrl + "/" : baseUrl + path;
+        var enUrl = baseUrl + (path == "/" ? "/en" : "/en" + path);
+        yield return Url(faUrl, faUrl, enUrl);
+        yield return Url(enUrl, faUrl, enUrl);
+    }
+
+    private static XElement Url(string loc, string faUrl, string enUrl) => new(
         "url",
         new XElement("loc", loc),
         new XElement(XName.Get("link", "http://www.w3.org/1999/xhtml"),
             new XAttribute("rel", "alternate"),
             new XAttribute("hreflang", "en"),
-            new XAttribute("href", $"{loc}?lang=en")),
+            new XAttribute("href", enUrl)),
         new XElement(XName.Get("link", "http://www.w3.org/1999/xhtml"),
             new XAttribute("rel", "alternate"),
             new XAttribute("hreflang", "fa"),
-            new XAttribute("href", $"{loc}?lang=fa")),
+            new XAttribute("href", faUrl)),
         new XElement(XName.Get("link", "http://www.w3.org/1999/xhtml"),
             new XAttribute("rel", "alternate"),
             new XAttribute("hreflang", "x-default"),
-            new XAttribute("href", $"{loc}?lang={lang}")));
+            new XAttribute("href", faUrl)));
 }

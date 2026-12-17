@@ -9,8 +9,10 @@ import { mocksEnabled } from '../config/env';
 import { addRecentSearch, trackEngagement } from '../discovery/discoveryStore';
 import { useI18n } from '../i18n/useI18n';
 import { useServerData } from '../ssr/serverData';
+import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
 export function Home() {
   const { t, formatNumber } = useI18n();
+  useStaticSeoHead();
   const [params, setParams] = useSearchParams();
 
   const serverHome = useServerData()?.home;

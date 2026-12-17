@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/LocalizedLink';
 import { vehicleTitle } from '../api/vehicleTitle';
 import { useAuth } from '../auth/useAuth';
 import type { MessageKey } from '../i18n/messages';

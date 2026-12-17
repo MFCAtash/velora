@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/LocalizedLink';
 import { useI18n } from '../i18n/useI18n';
+import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
 import { BrandEmblem } from './BrandMark';
 
 const pillars = [
@@ -10,6 +11,7 @@ const pillars = [
 
 export function AboutPage() {
   const { t } = useI18n();
+  useStaticSeoHead();
 
   return (
     <>

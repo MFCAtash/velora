@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { fetchVehicleBySlug, fetchVehicleSeo, type SeoAlternate, type VehicleDetail } from '../api/catalog';
 import { vehicleTitle } from '../api/vehicleTitle';
 import { useCart } from '../cart/useCart';
 import { MAX_COMPARE, markViewed, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { hasRotationSet } from '../discovery/rotationSets';
 import { enumLabel } from '../i18n/enumLabels';
+import { Link } from '../i18n/LocalizedLink';
+import { localizePath } from '../i18n/locale';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
@@ -85,7 +87,7 @@ const availabilityKeys: Record<string, MessageKey> = {
 
 export function VehicleDetailPage() {
   const { slug = '' } = useParams();
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const serverVehicle = useServerData()?.vehicle;
   const servedFromHtml = Boolean(serverVehicle && serverVehicle.detail.card.seo.slug === slug);
   const skipInitialFetch = useRef(servedFromHtml);
@@ -125,20 +127,27 @@ export function VehicleDetailPage() {
     markViewed(card.id);
     trackEngagement('View', card.id);
 
+    const origin = window.__VELORA_DATA__?.origin ?? window.location.origin;
+    const canonicalUrl = `${origin}${localizePath(`/vehicles/${card.seo.slug}`, language)}`;
     if (serverHeadPending.current) {
       serverHeadPending.current = false;
-      return;
+      const currentCanonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? null;
+      if (document.documentElement.lang === language && currentCanonical === canonicalUrl) {
+        return;
+      }
     }
 
     document.title = `${card.seo.title} | VELORA`;
     setMeta('description', card.seo.description);
-    setCanonical(`/vehicles/${card.seo.slug}`);
+    setCanonicalUrl(canonicalUrl);
     setOg('title', `${card.seo.title} | VELORA`);
     setOg('description', card.seo.description);
+    setOg('url', canonicalUrl);
+    setOg('locale', language === 'fa' ? 'fa_IR' : 'en_US');
 
     // Client-side navigation: fetch the same B-08 artifacts the prerender injects.
     let cancelled = false;
-    fetchVehicleSeo(card.id)
+    fetchVehicleSeo(card.id, language)
       .then((seo) => {
         if (cancelled) return;
         applyAlternates(seo.alternates);
@@ -156,7 +165,7 @@ export function VehicleDetailPage() {
     return () => {
       cancelled = true;
     };
-  }, [state]);
+  }, [state, language]);
 
   return (
     <>
@@ -182,7 +191,7 @@ export function VehicleDetailPage() {
 }
 
 function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
-  const { t, formatNumber } = useI18n();
+  const { t, formatNumber, language } = useI18n();
   const { card } = detail;
   const specs = detail.specs as unknown as DetailSpecs;
 
@@ -204,10 +213,11 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
 
   const brochureTitle = `${vehicleTitle([card.brandName, card.modelName, card.trimName])} ${formatNumber(card.modelYear)}`.trim();
   const brochureImage = media[0]?.src ?? card.image?.src ?? null;
+  const sharePath = localizePath(`/vehicles/${card.seo.slug}`, language);
   const shareUrl =
     typeof window === 'undefined'
-      ? `/vehicles/${card.seo.slug}`
-      : `${window.location.origin}/vehicles/${card.seo.slug}`;
+      ? sharePath
+      : `${window.location.origin}${sharePath}`;
   const brochureSpecs = [
     { label: 'vehicle.spec.power' as const, value: card.powerHp ? `${formatNumber(card.powerHp)} ${t('vehicle.powerUnit')}` : null },
     {
@@ -657,16 +667,6 @@ function setMeta(name: string, content: string) {
     document.head.appendChild(el);
   }
   el.setAttribute('content', content);
-}
-
-function setCanonical(path: string) {
-  let el = document.querySelector('link[rel="canonical"]');
-  if (!el) {
-    el = document.createElement('link');
-    el.setAttribute('rel', 'canonical');
-    document.head.appendChild(el);
-  }
-  el.setAttribute('href', `${window.location.origin}${path}`);
 }
 
 function setCanonicalUrl(url: string) {

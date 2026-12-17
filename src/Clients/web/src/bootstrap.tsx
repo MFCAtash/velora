@@ -32,15 +32,15 @@ export async function bootstrap(container: HTMLElement): Promise<void> {
 
   const tree: ReactNode = (
     <StrictMode>
-      <I18nProvider initialLanguage={serverPayload?.language}>
-        <ErrorBoundary>
-          <BrowserRouter>
+      <BrowserRouter>
+        <I18nProvider>
+          <ErrorBoundary>
             <ServerDataProvider data={serverPayload?.data ?? null}>
               <App />
             </ServerDataProvider>
-          </BrowserRouter>
-        </ErrorBoundary>
-      </I18nProvider>
+          </ErrorBoundary>
+        </I18nProvider>
+      </BrowserRouter>
     </StrictMode>
   );
 

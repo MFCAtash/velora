@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { fetchBrands, fetchVehicleFacets, type Brand, type VehicleFacets } from '../api/catalog';
+import { Link } from '../i18n/LocalizedLink';
 import { useI18n } from '../i18n/useI18n';
 import { useServerData } from '../ssr/serverData';
+import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
 
 export function CatalogPage() {
   const { t, formatNumber } = useI18n();
+  useStaticSeoHead();
   const serverCatalog = useServerData()?.catalog;
   const skipInitialFetch = useRef(Boolean(serverCatalog));
   const [brands, setBrands] = useState<Brand[]>(serverCatalog?.brands ?? []);
@@ -98,9 +100,7 @@ export function CatalogPage() {
                 <span className="brand-tile-monogram" aria-hidden="true">{brand.name.slice(0, 2).toUpperCase()}</span>
                 <div className="brand-tile-body">
                   <h2>{brand.name}</h2>
-                  <p>
-                    {formatNumber(counts[brand.slug] ?? 0)} {t('catalogPage.models')}
-                  </p>
+                  <p>{`${formatNumber(counts[brand.slug] ?? 0)} ${t('catalogPage.models')}`}</p>
                 </div>
                 <Link className="brand-tile-link" to={`/?brand=${encodeURIComponent(brand.slug)}#catalog`}>
                   {t('catalogPage.viewBrand')}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
+import { Link } from '../../i18n/LocalizedLink';
 import { api } from '../../api/sdk';
 import { useI18n } from '../../i18n/useI18n';
 import { AuthLayout } from './AuthLayout';

@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/LocalizedLink';
 import { MAX_COMPARE, clearCompare, removeCompare, useDiscovery } from '../discovery/discoveryStore';
 import { useVehicleSummaries } from '../discovery/useVehicleSummaries';
 import { useI18n } from '../i18n/useI18n';

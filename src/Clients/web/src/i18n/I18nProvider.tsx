@@ -1,13 +1,8 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { I18nContext, type I18nValue, type Variables } from './I18nContext';
+import { languageFromPath, switchLanguageLocation } from './locale';
 import { messages, type Language } from './messages';
-
-function readInitialLanguage(): Language {
-  // SSR/SSG-safe: no `window` on the server. `lang` query is read client-side after hydration.
-  if (typeof window === 'undefined') return 'fa';
-  const requested = new URLSearchParams(window.location.search).get('lang');
-  return requested === 'en' ? 'en' : 'fa';
-}
 
 function interpolate(template: string, variables?: Variables): string {
   if (!variables) {
@@ -18,27 +13,38 @@ function interpolate(template: string, variables?: Variables): string {
   );
 }
 
-export function I18nProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage?: Language }) {
-  const [language, setLanguage] = useState<Language>(initialLanguage ?? readInitialLanguage);
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  useEffect(() => {
-    // Hydration starts in the server-rendered language; honour `?lang=` right afterwards
-    // so the first client render still matches the prerendered markup.
-    if (!initialLanguage || typeof window === 'undefined') return;
-    const requested = new URLSearchParams(window.location.search).get('lang');
-    const next: Language = requested === 'en' ? 'en' : 'fa';
-    if (next === initialLanguage) return;
-    const timer = window.setTimeout(() => setLanguage(next), 0);
-    return () => window.clearTimeout(timer);
-  }, [initialLanguage]);
+  // The URL is the single source of truth: `/en/...` is English/LTR, everything else is
+  // Persian/RTL. This keeps the prerendered language and the hydrated language identical.
+  const language = languageFromPath(location.pathname);
+  const dir: 'rtl' | 'ltr' = language === 'fa' ? 'rtl' : 'ltr';
 
   useEffect(() => {
     document.documentElement.lang = language;
-    document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr';
-    const url = new URL(window.location.href);
-    url.searchParams.set('lang', language);
-    window.history.replaceState(null, '', url);
-  }, [language]);
+    document.documentElement.dir = dir;
+  }, [language, dir]);
+
+  // Legacy `?lang=` links and redundant `?lang=fa` normalize to the canonical path prefix.
+  useEffect(() => {
+    const requested = new URLSearchParams(location.search).get('lang');
+    if (requested === null) return;
+    const next: Language = requested.toLowerCase() === 'en' ? 'en' : 'fa';
+    navigate(switchLanguageLocation(location, next), { replace: true });
+  }, [location, navigate]);
+
+  const setLanguage = useCallback(
+    (next: Language) => {
+      const target = switchLanguageLocation(location, next);
+      const targetUrl = new URL(target, 'http://locale.local');
+      const currentUrl = new URL(`${location.pathname}${location.search}${location.hash}`, 'http://locale.local');
+      if (targetUrl.pathname === currentUrl.pathname && targetUrl.search === currentUrl.search) return;
+      navigate(target);
+    },
+    [location, navigate]
+  );
 
   const t = useCallback(
     (key: keyof typeof messages.fa, variables?: Variables) =>
@@ -54,12 +60,12 @@ export function I18nProvider({ children, initialLanguage }: { children: ReactNod
   const value = useMemo<I18nValue>(
     () => ({
       language,
-      dir: language === 'fa' ? 'rtl' : 'ltr',
+      dir,
       t,
       formatNumber,
       setLanguage
     }),
-    [language, t, formatNumber]
+    [language, dir, t, formatNumber, setLanguage]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

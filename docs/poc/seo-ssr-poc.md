@@ -75,7 +75,7 @@ PoC روی خود اپلیکیشن اصلی (مسیر `src/Clients/web`) و با
 
 ```powershell
 # API باید با Seo__BaseUrl = SITE_ORIGIN (پیش‌فرض https://velora.example) در حال اجرا باشد
-pnpm --dir src/Clients/web run build:ssg     # ۶۱ مسیر Prerender (خانه، کاتالوگ، درباره، ۲۹ خودرو، ۲۹ آگهی)
+pnpm --dir src/Clients/web run build:ssg     # ۱۲۲ مسیر Prerender (۶۱ صفحه × fa/en: خانه، کاتالوگ، درباره، ۲۹ خودرو، ۲۹ آگهی)
 pnpm ssr:check                               # HTML/Crawler، JSON-LD، payload، sitemap، robots
 pnpm --dir src/Clients/web run preview:ssg   # سرور ایستا با نگاشت Clean URL + پروکسی API
 node src/Clients/web/scripts/verify-ssr.mjs  # Hydration، ناوبری SPA، RTL/LTR، اسکرین‌شات
@@ -84,8 +84,8 @@ node src/Clients/web/scripts/verify-ssr.mjs  # Hydration، ناوبری SPA، RT
 
 نتیجه‌ی میانه‌ی ۳ اجرای موبایل: Performance خودرو **۱.۰۰**، LCP **۱.۷s**، TBT **۲۲ms**،
 CLS **۰**؛ خانه Performance **۰.۹۹** و LCP **۰.۹s**؛ کاتالوگ **۱.۰۰** و **۰.۹s**.
-TTFB سرور پیش‌نمایش محلی ~۲ms؛ `ssr:check` با **۶۱ مسیر، ۱۱۹ بلوک JSON-LD و sitemap ۶۱ URL
+TTFB سرور پیش‌نمایش محلی ~۲ms؛ `ssr:check` با **۱۲۲ مسیر (۶۱ صفحه × fa/en)، ۲۳۸ بلوک JSON-LD و sitemap ۱۲۲ URL
 هم‌راستا** پاس شد (تکمیل ۲۰۲۶-۱۲-۱۷: Prerender ۲۹ آگهی؛ Lighthouse آگهی Performance ۱.۰۰، LCP
-۱.۷s، CLS ۰)؛ `verify-ssr` بدون خطای اسکریپت پاس شد. جزئیات کامل، محدودیت‌ها و داده‌ی خام:
+۱.۷s، CLS ۰؛ و Prerender دوزبانهٔ کامل زیر `/en`)؛ `verify-ssr` بدون خطای اسکریپت پاس شد. جزئیات کامل، محدودیت‌ها و داده‌ی خام:
 [`results/seo-ssr-poc-report.md`](results/seo-ssr-poc-report.md) و
 [`ADR-003`](../adr/ADR-003-seo-ssr.md).

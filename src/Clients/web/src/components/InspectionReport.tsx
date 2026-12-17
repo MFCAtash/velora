@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '../i18n/LocalizedLink';
 import { fetchInspection, type InspectionItem, type InspectionReport } from '../inspection/inspectionApi';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';

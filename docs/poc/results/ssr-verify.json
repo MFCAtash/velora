@@ -1,14 +1,19 @@
 {
   "baseUrl": "http://127.0.0.1:4173",
-  "generatedAt": "2026-12-17T10:44:31.765Z",
+  "generatedAt": "2026-12-17T14:38:28.132Z",
   "pages": [
     {
       "name": "home-rtl",
       "path": "/",
+      "lang": "fa",
+      "dir": "rtl",
       "expectTitle": "VELORA — خودروی ممتاز، انتخاب مطمئن",
       "expectH1Includes": "خودروی بعدی",
+      "expectCanonical": "https://velora.example/",
       "status": 200,
       "state": {
+        "pathname": "/",
+        "search": "",
         "title": "VELORA — خودروی ممتاز، انتخاب مطمئن",
         "lang": "fa",
         "dir": "rtl",
@@ -17,15 +22,15 @@
         "alternates": [
           {
             "lang": "fa",
-            "href": "https://velora.example/?lang=fa"
+            "href": "https://velora.example/"
           },
           {
             "lang": "en",
-            "href": "https://velora.example/?lang=en"
+            "href": "https://velora.example/en"
           },
           {
             "lang": "x-default",
-            "href": "https://velora.example/?lang=fa"
+            "href": "https://velora.example/"
           }
         ],
         "jsonLdIds": [
@@ -48,27 +53,33 @@
         "/",
         "/ssg-data/home.f331c4bfc2.js",
         "/theme-init.js",
-        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-exH3W2S6.js",
         "/assets/index-7aSAFBrQ.css",
         "/favicon.svg",
         "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B2%DB%B0%DB%B4%DB%B3.webp",
         "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B6%DB%B2%DB%B9.webp",
-        "/assets/bootstrap-DyA3ItRC.js",
+        "/assets/bootstrap-D0Oc9P3K.js",
         "/api/v1/commerce/cart",
         "/api/v1/auth/me",
-        "/favicon.svg",
-        "/assets/Home-ZwLT2lz4.js",
-        "/assets/VehicleCard-rOOKuFEp.js",
+        "/assets/Home-MdwuwRq8.js",
+        "/assets/VehicleCard-DH_2Nk7X.js",
+        "/assets/useStaticSeoHead-DhBTrBjl.js",
+        "/assets/seo-BgYPER66.js",
         "/api/v1/commerce/listings/?page=1&pageSize=60"
       ]
     },
     {
       "name": "catalog-rtl",
       "path": "/catalog",
+      "lang": "fa",
+      "dir": "rtl",
       "expectTitle": "کاتالوگ برندها | VELORA",
       "expectH1Includes": "برندها",
+      "expectCanonical": "https://velora.example/catalog",
       "status": 200,
       "state": {
+        "pathname": "/catalog",
+        "search": "",
         "title": "کاتالوگ برندها | VELORA",
         "lang": "fa",
         "dir": "rtl",
@@ -77,15 +88,15 @@
         "alternates": [
           {
             "lang": "fa",
-            "href": "https://velora.example/catalog?lang=fa"
+            "href": "https://velora.example/catalog"
           },
           {
             "lang": "en",
-            "href": "https://velora.example/catalog?lang=en"
+            "href": "https://velora.example/en/catalog"
           },
           {
             "lang": "x-default",
-            "href": "https://velora.example/catalog?lang=fa"
+            "href": "https://velora.example/catalog"
           }
         ],
         "jsonLdIds": [
@@ -108,23 +119,29 @@
         "/catalog",
         "/ssg-data/catalog.a6db65152c.js",
         "/theme-init.js",
-        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-exH3W2S6.js",
         "/assets/index-7aSAFBrQ.css",
         "/favicon.svg",
-        "/assets/bootstrap-DyA3ItRC.js",
+        "/assets/bootstrap-D0Oc9P3K.js",
         "/api/v1/commerce/cart",
         "/api/v1/auth/me",
-        "/favicon.svg",
-        "/assets/CatalogPage-D_8eWMi2.js"
+        "/assets/CatalogPage-DMg77xyF.js",
+        "/assets/useStaticSeoHead-DhBTrBjl.js",
+        "/assets/seo-BgYPER66.js"
       ]
     },
     {
       "name": "about-rtl",
       "path": "/about",
+      "lang": "fa",
+      "dir": "rtl",
       "expectTitle": "دربارهٔ VELORA",
       "expectH1Includes": "خودرو",
+      "expectCanonical": "https://velora.example/about",
       "status": 200,
       "state": {
+        "pathname": "/about",
+        "search": "",
         "title": "دربارهٔ VELORA",
         "lang": "fa",
         "dir": "rtl",
@@ -133,15 +150,15 @@
         "alternates": [
           {
             "lang": "fa",
-            "href": "https://velora.example/about?lang=fa"
+            "href": "https://velora.example/about"
           },
           {
             "lang": "en",
-            "href": "https://velora.example/about?lang=en"
+            "href": "https://velora.example/en/about"
           },
           {
             "lang": "x-default",
-            "href": "https://velora.example/about?lang=fa"
+            "href": "https://velora.example/about"
           }
         ],
         "jsonLdIds": [
@@ -164,19 +181,22 @@
         "/about",
         "/ssg-data/about.b48d6989ef.js",
         "/theme-init.js",
-        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-exH3W2S6.js",
         "/assets/index-7aSAFBrQ.css",
         "/favicon.svg",
-        "/assets/bootstrap-DyA3ItRC.js",
+        "/assets/bootstrap-D0Oc9P3K.js",
         "/api/v1/commerce/cart",
         "/api/v1/auth/me",
-        "/favicon.svg",
-        "/assets/AboutPage-DUYKkufa.js"
+        "/assets/AboutPage-yRH0lavN.js",
+        "/assets/useStaticSeoHead-DhBTrBjl.js",
+        "/assets/seo-BgYPER66.js"
       ]
     },
     {
       "name": "vehicle-rtl",
       "path": "/vehicles/bmw-m5-g90-2026",
+      "lang": "fa",
+      "dir": "rtl",
       "expectTitle": "BMW M5 | VELORA",
       "expectH1Includes": "M5",
       "expectCanonical": "https://velora.example/vehicles/bmw-m5-g90-2026",
@@ -184,8 +204,14 @@
         "vehicle-jsonld",
         "vehicle-breadcrumb-jsonld"
       ],
+      "forbidRequests": [
+        "/api/v1/catalog/vehicles/by-slug/",
+        "/api/v1/catalog/vehicles/bmw-m5-g90-2026"
+      ],
       "status": 200,
       "state": {
+        "pathname": "/vehicles/bmw-m5-g90-2026",
+        "search": "",
         "title": "BMW M5 | VELORA",
         "lang": "fa",
         "dir": "rtl",
@@ -194,15 +220,15 @@
         "alternates": [
           {
             "lang": "en",
-            "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=en"
+            "href": "https://velora.example/en/vehicles/bmw-m5-g90-2026"
           },
           {
             "lang": "fa",
-            "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=fa"
+            "href": "https://velora.example/vehicles/bmw-m5-g90-2026"
           },
           {
             "lang": "x-default",
-            "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=fa"
+            "href": "https://velora.example/vehicles/bmw-m5-g90-2026"
           }
         ],
         "jsonLdIds": [
@@ -224,9 +250,9 @@
       ],
       "requests": [
         "/vehicles/bmw-m5-g90-2026",
-        "/ssg-data/vehicles-bmw-m5-g90-2026.ae02558457.js",
+        "/ssg-data/vehicles-bmw-m5-g90-2026.abda20cd76.js",
         "/theme-init.js",
-        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-exH3W2S6.js",
         "/assets/index-7aSAFBrQ.css",
         "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B0%DB%B0.webp",
         "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B0%DB%B0.webp",
@@ -238,11 +264,10 @@
         "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B8%DB%B4%DB%B7.webp",
         "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B2%DB%B1%DB%B0%DB%B3.webp",
         "/favicon.svg",
-        "/assets/bootstrap-DyA3ItRC.js",
+        "/assets/bootstrap-D0Oc9P3K.js",
         "/api/v1/commerce/cart",
         "/api/v1/auth/me",
-        "/favicon.svg",
-        "/assets/VehicleDetailPage-DJxJxwmZ.js",
+        "/assets/VehicleDetailPage-Di_xJQws.js",
         "/assets/enumLabels-CVYX5GnN.js",
         "/api/v1/auth/antiforgery",
         "/api/v1/catalog/engagement"
@@ -251,6 +276,8 @@
     {
       "name": "listing-rtl",
       "path": "/listings/lst_bmw-m5-g90-2026",
+      "lang": "fa",
+      "dir": "rtl",
       "expectTitle": "BMW M5 — lst_bmw-m5-g90-2026 | VELORA",
       "expectH1Includes": "BMW M5",
       "expectCanonical": "https://velora.example/listings/lst_bmw-m5-g90-2026",
@@ -266,6 +293,8 @@
       ],
       "status": 200,
       "state": {
+        "pathname": "/listings/lst_bmw-m5-g90-2026",
+        "search": "",
         "title": "BMW M5 — lst_bmw-m5-g90-2026 | VELORA",
         "lang": "fa",
         "dir": "rtl",
@@ -274,15 +303,15 @@
         "alternates": [
           {
             "lang": "fa",
-            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026?lang=fa"
+            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026"
           },
           {
             "lang": "en",
-            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026?lang=en"
+            "href": "https://velora.example/en/listings/lst_bmw-m5-g90-2026"
           },
           {
             "lang": "x-default",
-            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026?lang=fa"
+            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026"
           }
         ],
         "jsonLdIds": [
@@ -306,7 +335,7 @@
         "/listings/lst_bmw-m5-g90-2026",
         "/ssg-data/listings-lst-bmw-m5-g90-2026.aff62b208e.js",
         "/theme-init.js",
-        "/assets/index-ZuAYOhkz.js",
+        "/assets/index-exH3W2S6.js",
         "/assets/index-7aSAFBrQ.css",
         "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B2%DB%B5.webp",
         "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B2%DB%B5.webp",
@@ -318,17 +347,373 @@
         "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B7%DB%B5%DB%B1.webp",
         "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B0%DB%B0.webp",
         "/favicon.svg",
-        "/assets/bootstrap-DyA3ItRC.js",
+        "/assets/bootstrap-D0Oc9P3K.js",
         "/api/v1/commerce/cart",
         "/api/v1/auth/me",
-        "/assets/ListingDetailPage-CuAe1oOZ.js",
+        "/assets/ListingDetailPage-DyHY3af2.js",
         "/assets/specs-BzMis3Ai.js",
         "/assets/enumLabels-CVYX5GnN.js",
-        "/favicon.svg"
+        "/assets/seo-BgYPER66.js"
+      ]
+    },
+    {
+      "name": "home-ltr",
+      "path": "/en",
+      "lang": "en",
+      "dir": "ltr",
+      "expectTitle": "VELORA — luxury cars, chosen with confidence",
+      "expectH1Includes": "Choose your next car",
+      "expectCanonical": "https://velora.example/en",
+      "status": 200,
+      "state": {
+        "pathname": "/en",
+        "search": "",
+        "title": "VELORA — luxury cars, chosen with confidence",
+        "lang": "en",
+        "dir": "ltr",
+        "h1": "Choose your next car with confidence.",
+        "canonical": "https://velora.example/en",
+        "alternates": [
+          {
+            "lang": "fa",
+            "href": "https://velora.example/"
+          },
+          {
+            "lang": "en",
+            "href": "https://velora.example/en"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/"
+          }
+        ],
+        "jsonLdIds": [
+          "website-jsonld"
+        ],
+        "jsonLdCount": 1,
+        "hasPayload": true,
+        "mainText": "Verified catalog · Gulf marketChoose your next car with confidence.Specs, price and availability in one place, each backed by a source. No vague promises, no unverified data.Browse catalogBrands13acti"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ],
+      "requests": [
+        "/en",
+        "/ssg-data/en.64d2e440ba.js",
+        "/theme-init.js",
+        "/assets/index-exH3W2S6.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B2%DB%B0%DB%B4%DB%B3.webp",
+        "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B6%DB%B2%DB%B9.webp",
+        "/favicon.svg",
+        "/assets/bootstrap-D0Oc9P3K.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/assets/Home-MdwuwRq8.js",
+        "/assets/VehicleCard-DH_2Nk7X.js",
+        "/assets/useStaticSeoHead-DhBTrBjl.js",
+        "/assets/seo-BgYPER66.js",
+        "/api/v1/commerce/listings/?page=1&pageSize=60"
+      ]
+    },
+    {
+      "name": "catalog-ltr",
+      "path": "/en/catalog",
+      "lang": "en",
+      "dir": "ltr",
+      "expectTitle": "Brand catalog | VELORA",
+      "expectH1Includes": "Every brand",
+      "expectCanonical": "https://velora.example/en/catalog",
+      "status": 200,
+      "state": {
+        "pathname": "/en/catalog",
+        "search": "",
+        "title": "Brand catalog | VELORA",
+        "lang": "en",
+        "dir": "ltr",
+        "h1": "Every brand at a glance",
+        "canonical": "https://velora.example/en/catalog",
+        "alternates": [
+          {
+            "lang": "fa",
+            "href": "https://velora.example/catalog"
+          },
+          {
+            "lang": "en",
+            "href": "https://velora.example/en/catalog"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/catalog"
+          }
+        ],
+        "jsonLdIds": [
+          "breadcrumb-jsonld"
+        ],
+        "jsonLdCount": 1,
+        "hasPayload": true,
+        "mainText": "Brand catalogEvery brand at a glancePick a marque to browse its active models with reference specifications and imagery.13Brands29Active modelsBMBMW6 modelsView products←MEMercedes-Benz4 modelsView pr"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ],
+      "requests": [
+        "/en/catalog",
+        "/ssg-data/en-catalog.b6d2747d66.js",
+        "/theme-init.js",
+        "/assets/index-exH3W2S6.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/favicon.svg",
+        "/assets/bootstrap-D0Oc9P3K.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/assets/CatalogPage-DMg77xyF.js",
+        "/assets/useStaticSeoHead-DhBTrBjl.js",
+        "/assets/seo-BgYPER66.js"
+      ]
+    },
+    {
+      "name": "about-ltr",
+      "path": "/en/about",
+      "lang": "en",
+      "dir": "ltr",
+      "expectTitle": "About VELORA",
+      "expectH1Includes": "Cars",
+      "expectCanonical": "https://velora.example/en/about",
+      "status": 200,
+      "state": {
+        "pathname": "/en/about",
+        "search": "",
+        "title": "About VELORA",
+        "lang": "en",
+        "dir": "ltr",
+        "h1": "Cars, backed by evidence you can act on",
+        "canonical": "https://velora.example/en/about",
+        "alternates": [
+          {
+            "lang": "fa",
+            "href": "https://velora.example/about"
+          },
+          {
+            "lang": "en",
+            "href": "https://velora.example/en/about"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/about"
+          }
+        ],
+        "jsonLdIds": [
+          "breadcrumb-jsonld"
+        ],
+        "jsonLdCount": 1,
+        "hasPayload": true,
+        "mainText": "About VELORACars, backed by evidence you can act onVELORA is a curated digital showroom: every vehicle arrives with real specifications, a cover image and a reference price, and every order is reviewe"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ],
+      "requests": [
+        "/en/about",
+        "/ssg-data/en-about.3225f0955a.js",
+        "/theme-init.js",
+        "/assets/index-exH3W2S6.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/favicon.svg",
+        "/assets/bootstrap-D0Oc9P3K.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/assets/AboutPage-yRH0lavN.js",
+        "/assets/useStaticSeoHead-DhBTrBjl.js",
+        "/assets/seo-BgYPER66.js"
+      ]
+    },
+    {
+      "name": "vehicle-ltr",
+      "path": "/en/vehicles/bmw-m5-g90-2026",
+      "lang": "en",
+      "dir": "ltr",
+      "expectTitle": "BMW M5 | VELORA",
+      "expectH1Includes": "M5",
+      "expectCanonical": "https://velora.example/en/vehicles/bmw-m5-g90-2026",
+      "expectJsonLdIds": [
+        "vehicle-jsonld",
+        "vehicle-breadcrumb-jsonld"
+      ],
+      "forbidRequests": [
+        "/api/v1/catalog/vehicles/by-slug/",
+        "/api/v1/catalog/vehicles/bmw-m5-g90-2026"
+      ],
+      "status": 200,
+      "state": {
+        "pathname": "/en/vehicles/bmw-m5-g90-2026",
+        "search": "",
+        "title": "BMW M5 | VELORA",
+        "lang": "en",
+        "dir": "ltr",
+        "h1": "M5",
+        "canonical": "https://velora.example/en/vehicles/bmw-m5-g90-2026",
+        "alternates": [
+          {
+            "lang": "en",
+            "href": "https://velora.example/en/vehicles/bmw-m5-g90-2026"
+          },
+          {
+            "lang": "fa",
+            "href": "https://velora.example/vehicles/bmw-m5-g90-2026"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/vehicles/bmw-m5-g90-2026"
+          }
+        ],
+        "jsonLdIds": [
+          "vehicle-jsonld",
+          "vehicle-breadcrumb-jsonld"
+        ],
+        "jsonLdCount": 2,
+        "hasPayload": true,
+        "mainText": "→Back to catalog‹›1 of 8BMW·SedanM52,026 · G90 · AWD · 8-speed M SteptronicReference priceNot verified123,300 USDPower717 hpTorque1,000 Nm0–100 km/h3.5 sFuelPlug-in hybridIn stockNot verified+Add to c"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ],
+      "requests": [
+        "/en/vehicles/bmw-m5-g90-2026",
+        "/ssg-data/en-vehicles-bmw-m5-g90-2026.775930afba.js",
+        "/theme-init.js",
+        "/assets/index-exH3W2S6.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B0%DB%B0.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B0%DB%B0.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B2%DB%B0.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B0%DB%B7.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B2%DB%B5.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B4%DB%B1.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B7%DB%B5%DB%B1.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B8%DB%B4%DB%B7.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B2%DB%B1%DB%B0%DB%B3.webp",
+        "/favicon.svg",
+        "/assets/bootstrap-D0Oc9P3K.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/assets/VehicleDetailPage-Di_xJQws.js",
+        "/assets/enumLabels-CVYX5GnN.js",
+        "/api/v1/auth/antiforgery",
+        "/api/v1/catalog/engagement"
+      ]
+    },
+    {
+      "name": "listing-ltr",
+      "path": "/en/listings/lst_bmw-m5-g90-2026",
+      "lang": "en",
+      "dir": "ltr",
+      "expectTitle": "BMW M5 — lst_bmw-m5-g90-2026 | VELORA",
+      "expectH1Includes": "BMW M5",
+      "expectCanonical": "https://velora.example/en/listings/lst_bmw-m5-g90-2026",
+      "expectJsonLdIds": [
+        "listing-jsonld",
+        "listing-breadcrumb-jsonld"
+      ],
+      "forbidRequests": [
+        "/api/v1/commerce/listings/by-reference/",
+        "/api/v1/commerce/listings/?",
+        "/api/v1/catalog/vehicles/by-slug/",
+        "/api/v1/catalog/vehicles/bmw-m5-g90-2026"
+      ],
+      "status": 200,
+      "state": {
+        "pathname": "/en/listings/lst_bmw-m5-g90-2026",
+        "search": "",
+        "title": "BMW M5 — lst_bmw-m5-g90-2026 | VELORA",
+        "lang": "en",
+        "dir": "ltr",
+        "h1": "BMW M5 G90",
+        "canonical": "https://velora.example/en/listings/lst_bmw-m5-g90-2026",
+        "alternates": [
+          {
+            "lang": "fa",
+            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026"
+          },
+          {
+            "lang": "en",
+            "href": "https://velora.example/en/listings/lst_bmw-m5-g90-2026"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/listings/lst_bmw-m5-g90-2026"
+          }
+        ],
+        "jsonLdIds": [
+          "listing-jsonld",
+          "listing-breadcrumb-jsonld"
+        ],
+        "jsonLdCount": 2,
+        "hasPayload": true,
+        "mainText": "← Back to catalog1 / 8‹›Not reviewedReference listingReference priceNot verifiedBMW M5 G90lst_bmw-m5-g90-20262,026Sale123,300 USDReference priceThis price is a reference and not verified; the sales te"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ],
+      "requests": [
+        "/en/listings/lst_bmw-m5-g90-2026",
+        "/ssg-data/en-listings-lst-bmw-m5-g90-2026.6d62200832.js",
+        "/theme-init.js",
+        "/assets/index-exH3W2S6.js",
+        "/assets/index-7aSAFBrQ.css",
+        "/media/optimized/640/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B2%DB%B5.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B2%DB%B5.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B0%DB%B7.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B2%DB%B0.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B2%DB%B1%DB%B0%DB%B3.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B8%DB%B4%DB%B7.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B5%DB%B4%DB%B1.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B7%DB%B5%DB%B1.webp",
+        "/media/optimized/320/raw/IMG_%DB%B2%DB%B0%DB%B2%DB%B6%DB%B1%DB%B2%DB%B0%DB%B4_%DB%B1%DB%B8%DB%B1%DB%B4%DB%B0%DB%B0.webp",
+        "/favicon.svg",
+        "/assets/bootstrap-D0Oc9P3K.js",
+        "/api/v1/commerce/cart",
+        "/api/v1/auth/me",
+        "/assets/ListingDetailPage-DyHY3af2.js",
+        "/assets/specs-BzMis3Ai.js",
+        "/assets/enumLabels-CVYX5GnN.js",
+        "/assets/seo-BgYPER66.js"
       ]
     }
   ],
   "navigation": {
+    "pathname": "/vehicles/bmw-m5-g90-2026",
+    "search": "",
     "title": "BMW M5 | VELORA",
     "lang": "fa",
     "dir": "rtl",
@@ -337,15 +722,15 @@
     "alternates": [
       {
         "lang": "en",
-        "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=en"
+        "href": "https://velora.example/en/vehicles/bmw-m5-g90-2026"
       },
       {
         "lang": "fa",
-        "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=fa"
+        "href": "https://velora.example/vehicles/bmw-m5-g90-2026"
       },
       {
         "lang": "x-default",
-        "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=en"
+        "href": "https://velora.example/vehicles/bmw-m5-g90-2026"
       }
     ],
     "jsonLdIds": [
@@ -366,24 +751,129 @@
       }
     ]
   },
-  "ltr": {
-    "title": "VELORA — خودروی ممتاز، انتخاب مطمئن",
+  "navigationLtr": {
+    "pathname": "/en/vehicles/bmw-m5-g90-2026",
+    "search": "",
+    "title": "BMW M5 | VELORA",
     "lang": "en",
     "dir": "ltr",
-    "h1": "Choose your next car with confidence.",
-    "canonical": "https://velora.example/",
+    "h1": "M5",
+    "canonical": "https://velora.example/en/vehicles/bmw-m5-g90-2026",
     "alternates": [
       {
-        "lang": "fa",
-        "href": "https://velora.example/?lang=fa"
+        "lang": "en",
+        "href": "https://velora.example/en/vehicles/bmw-m5-g90-2026"
       },
       {
-        "lang": "en",
-        "href": "https://velora.example/?lang=en"
+        "lang": "fa",
+        "href": "https://velora.example/vehicles/bmw-m5-g90-2026"
       },
       {
         "lang": "x-default",
-        "href": "https://velora.example/?lang=fa"
+        "href": "https://velora.example/vehicles/bmw-m5-g90-2026"
+      }
+    ],
+    "jsonLdIds": [
+      "website-jsonld",
+      "vehicle-jsonld",
+      "vehicle-breadcrumb-jsonld"
+    ],
+    "jsonLdCount": 3,
+    "hasPayload": true,
+    "mainText": "→Back to catalog‹›1 of 8BMW·SedanM52,026 · G90 · AWD · 8-speed M SteptronicReference priceNot verified123,300 USDPower717 hpTorque1,000 Nm0–100 km/h3.5 sFuelPlug-in hybridIn stockNot verified+Add to c",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:4173/api/v1/auth/me"
+      }
+    ]
+  },
+  "languageSwitch": {
+    "en": {
+      "pathname": "/en/about",
+      "search": "",
+      "title": "About VELORA",
+      "lang": "en",
+      "dir": "ltr",
+      "h1": "Cars, backed by evidence you can act on",
+      "canonical": "https://velora.example/en/about",
+      "alternates": [
+        {
+          "lang": "fa",
+          "href": "https://velora.example/about"
+        },
+        {
+          "lang": "en",
+          "href": "https://velora.example/en/about"
+        },
+        {
+          "lang": "x-default",
+          "href": "https://velora.example/about"
+        }
+      ],
+      "jsonLdIds": [
+        "breadcrumb-jsonld"
+      ],
+      "jsonLdCount": 1,
+      "hasPayload": true,
+      "mainText": "About VELORACars, backed by evidence you can act onVELORA is a curated digital showroom: every vehicle arrives with real specifications, a cover image and a reference price, and every order is reviewe"
+    },
+    "fa": {
+      "pathname": "/about",
+      "search": "",
+      "title": "دربارهٔ VELORA",
+      "lang": "fa",
+      "dir": "rtl",
+      "h1": "خودرو، با اطلاعاتی که می‌توان به آن تکیه کرد",
+      "canonical": "https://velora.example/about",
+      "alternates": [
+        {
+          "lang": "fa",
+          "href": "https://velora.example/about"
+        },
+        {
+          "lang": "en",
+          "href": "https://velora.example/en/about"
+        },
+        {
+          "lang": "x-default",
+          "href": "https://velora.example/about"
+        }
+      ],
+      "jsonLdIds": [
+        "breadcrumb-jsonld"
+      ],
+      "jsonLdCount": 1,
+      "hasPayload": true,
+      "mainText": "دربارهٔ VELORAخودرو، با اطلاعاتی که می‌توان به آن تکیه کردVELORA یک نمایشگاه دیجیتال منتخب است: هر خودرو با مشخصات واقعی، تصویر پوشش و قیمت مرجع ارائه می‌شود و پیش از هر خرید، جزئیات با تیم ما بازبینی"
+    },
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  "legacyLang": {
+    "pathname": "/en",
+    "search": "",
+    "title": "VELORA — luxury cars, chosen with confidence",
+    "lang": "en",
+    "dir": "ltr",
+    "h1": "Choose your next car with confidence.",
+    "canonical": "https://velora.example/en",
+    "alternates": [
+      {
+        "lang": "fa",
+        "href": "https://velora.example/"
+      },
+      {
+        "lang": "en",
+        "href": "https://velora.example/en"
+      },
+      {
+        "lang": "x-default",
+        "href": "https://velora.example/"
       }
     ],
     "jsonLdIds": [

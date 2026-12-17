@@ -50,9 +50,9 @@
 - **مثبت:** sitemap، breadcrumb و hreflang واقعی و قابل‌تست؛ بدون ادعای قیمت یا VIN؛
   بدون migration.
 - **تکمیل با ADR-003 (پذیرفته‌شده):** خروجی JSON-LD/B-08 حالا در HTML سرورِ Prerenderشده
-  تزریق می‌شود (**۶۱ مسیر، ۱۱۹ بلوک JSON-LD، بدون `offers`/VIN**). هر ۲۹ صفحهٔ
+  تزریق می‌شود (**۱۲۲ مسیر دوزبانه = ۶۱ صفحه × fa/en، ۲۳۸ بلوک JSON-LD، بدون `offers`/VIN**). هر ۲۹ صفحهٔ
   `/listings/:reference` هم Prerender می‌شوند (JSON-LD `Vehicle` با `sku=reference` + `BreadcrumbList`)
-  و sitemap ایستا/Build، `public/sitemap.xml` و Endpoint API هر سه ۶۱ URL یکسان با `lst_...`
+  و sitemap ایستا/Build، `public/sitemap.xml` و Endpoint API هر سه ۱۲۲ URL یکسان با `lst_...`
   برمی‌گردانند؛ تست `CatalogVehicleSeoApiTests` حضور آگهی‌ها و نبود URL اشتباه `/listings/<vehicleId>`
   را تأیید می‌کند.
 - **منفی:** URL کانونیکال بر پایهٔ شناسهٔ خودرو است (slug محلی B-04 هنوز در مسیر هاب نیست)؛

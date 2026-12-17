@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import { fetchListing, mapListing, type ListingCard } from '../api/listings';
 import { fetchVehicle, type VehicleDetail } from '../api/catalog';
 import { specNumber } from '../api/specs';
@@ -7,7 +7,9 @@ import { vehicleTitle } from '../api/vehicleTitle';
 import { useCart } from '../cart/useCart';
 import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { enumLabel } from '../i18n/enumLabels';
+import { Link } from '../i18n/LocalizedLink';
 import { useI18n } from '../i18n/useI18n';
+import { useLocalizedNavigate } from '../i18n/useLocalizedNavigate';
 import type { MessageKey } from '../i18n/messages';
 import { responsiveImage } from '../media/media';
 import { applySeoHead } from '../ssr/clientHead';
@@ -62,11 +64,10 @@ export function ListingDetailPage() {
   const servedFromHtml = Boolean(serverListing && serverListing.dto.reference === reference);
   const initialListing = servedFromHtml && serverListing ? mapListing(serverListing.dto) : null;
   const initialVehicle = servedFromHtml && serverListing?.vehicle ? serverListing.vehicle : null;
-  // A prerendered listing (ADR-003) already carries data, vehicle specs and the head;
-  // skip the first client fetch/head write until the route changes (SPA navigation).
+  // A prerendered listing (ADR-003) already carries data and vehicle specs; skip the
+  // first client fetch until the route changes (SPA navigation).
   const skipInitialListingFetch = useRef(servedFromHtml);
   const skipInitialVehicleFetch = useRef(Boolean(initialVehicle));
-  const skipInitialHeadUpdate = useRef(servedFromHtml);
   const [reloadKey, setReloadKey] = useState(0);
   const [state, setState] = useState<State>(() =>
     servedFromHtml && initialListing
@@ -130,13 +131,13 @@ export function ListingDetailPage() {
 
   useEffect(() => {
     if (current.kind !== 'ready') return;
-    if (skipInitialHeadUpdate.current) {
-      skipInitialHeadUpdate.current = false;
-      return;
-    }
-    // Client-side navigation: rebuild the same head the prerender injects for this listing.
+    // Client-side navigation/language switch: rebuild the same head the prerender injects
+    // for this listing. The prerendered document already carries it, so hydration is a no-op.
     const origin = window.__VELORA_DATA__?.origin ?? window.location.origin;
-    applySeoHead(buildListingSeoHead(origin, language, current.listing));
+    const head = buildListingSeoHead(origin, language, current.listing);
+    const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? null;
+    if (document.documentElement.lang === language && canonical === head.canonical) return;
+    applySeoHead(head);
   }, [current, language]);
 
   return (
@@ -167,7 +168,7 @@ export function ListingDetailPage() {
 
 function ListingView({ listing, vehicle }: { listing: ListingCard; vehicle: VehicleDetail | null }) {
   const { t, formatNumber } = useI18n();
-  const navigate = useNavigate();
+  const navigate = useLocalizedNavigate();
   const { add, has, pendingId } = useCart();
   const discovery = useDiscovery();
   const [active, setActive] = useState(0);

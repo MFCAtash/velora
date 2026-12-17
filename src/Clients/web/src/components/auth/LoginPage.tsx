@@ -1,16 +1,18 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../../api/sdk';
 import { useAuth } from '../../auth/useAuth';
 import { authErrorKey } from '../../auth/errors';
 import { safeReturnTo } from '../../auth/redirect';
+import { Link } from '../../i18n/LocalizedLink';
 import { useI18n } from '../../i18n/useI18n';
+import { useLocalizedNavigate } from '../../i18n/useLocalizedNavigate';
 import type { MessageKey } from '../../i18n/messages';
 import { AuthLayout } from './AuthLayout';
 
 export function LoginPage() {
   const { t } = useI18n();
-  const navigate = useNavigate();
+  const navigate = useLocalizedNavigate();
   const [params] = useSearchParams();
   const { beginMfa, completeSignIn } = useAuth();
 

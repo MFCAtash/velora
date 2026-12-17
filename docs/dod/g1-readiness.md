@@ -145,36 +145,35 @@
 
 - **✅ تصمیم:** ADR-003 گزینه A (React Router + Vite SSR/Prerender ایستا) پذیرفته شد؛ گزارش کامل:
   `docs/poc/results/seo-ssr-poc-report.md`.
-- **✅ پیاده‌سازی:** Prerender ۳۲ مسیر (خانه/کاتالوگ/درباره/۲۹ خودرو) با Head کامل و JSON-LD، payload
+- **✅ پیاده‌سازی:** Prerender ۱۲۲ مسیر دوزبانه (۶۱ صفحه × fa/en: خانه/کاتالوگ/درباره/۲۹ خودرو/۲۹ آگهی) با Head کامل و JSON-LD، payload
   بیرونی هش‌دار، Hydration تعویقی پس از LCP، دادهٔ سرور برای قیمت مرجع/صفحات، تصاویر WebP واکنش‌گرا،
   CSP بدون اسکریپت Inline.
-- **✅ گیت‌های محلی:** `build:ssg`، `ssr:check` (۶۱ JSON-LD، sitemap ۶۱ URL)، `verify-ssr` (Hydration،
+- **✅ گیت‌های محلی:** `build:ssg`، `ssr:check` (۲۳۸ JSON-LD، sitemap ۱۲۲ URL)، `verify-ssr` (Hydration،
   ناوبری SPA، RTL/LTR، بدون خطای اسکریپت)، Lighthouse موبایل ۳ اجرا/صفحه (خودرو Performance ۱.۰۰ و
-  LCP ۱.۷s؛ خانه ۰.۹۹ و ۰.۹s؛ کاتالوگ ۱.۰۰ و ۰.۹s؛ CLS=۰)، `web:size`، e2e تغییر‌یافته (۳/۳).
+  LCP ۱.۷s؛ خانه ۰.۹۹ و ۰.۹s؛ کاتالوگ ۱.۰۰ و ۰.۹s؛ CLS=۰)، `web:size`، e2e کامل ۴۱/۴۱.
 - **✅ CI/Docker:** job ‏`web` فقط Build ساده + بودجهٔ حجم؛ job ‏`lighthouse` با PG + API، `build:ssg`،
   `ssr:check`، `verify-ssr`، Lighthouse خانه+خودرو و Build ایمیج وب؛ `docker/web.Dockerfile` بستهٔ
   Prerenderشده را با اعتبارسنجی `ssg-manifest.json` می‌سازد؛ nginx نگاشت Clean URL دارد.
 - **◑ تأییدنشده/باز:** اجرای Workflow‏های CI/CD روی GitHub پس از push، `docker compose up`، هزینهٔ
   واقعی در بودجهٔ ADR-009، اعتبارسنجی خارجی Rich Results، دادهٔ واقعی/حقوقی و موارد خارجی قبلی.
-  محدودیت‌های محتوایی شناخته‌شده: `?lang=en` پس از Hydration سوییچ می‌کند؛ `/listings/:reference`
-  Prerender نمی‌شود؛ دادهٔ Prerenderشده در زمان Build ثابت است (نیازمند Build مجدد/Trigger).
+  محدودیت‌های محتوایی شناخته‌شده: دادهٔ Prerenderشده در زمان Build ثابت است (نیازمند Build
+  مجدد/Trigger). (موارد `?lang=en` و Prerender آگهی‌ها در به‌روزرسانی‌های بعدی بسته شدند.)
 
 ### به‌روزرسانی تکمیلی ADR-003 — Prerender صفحه‌های آگهی (۲۰۲۶-۱۲-۱۷)
 
-- **✅ پیاده‌سازی:** ۲۹ صفحهٔ `/listings/:reference` هم Prerender می‌شوند (جمعاً **۶۱ مسیر**، ۱۱۹
-  بلوک JSON-LD: ۳ صفحهٔ ثابت + ۲×۲۹ خودرو + ۲×۲۹ آگهی). Head آگهی با `buildListingSeoHead`
+- **✅ پیاده‌سازی:** ۲۹ صفحهٔ `/listings/:reference` هم Prerender می‌شوند (جمعاً **۶۱ صفحه / ۱۲۲ مسیر دوزبانه**، ۲۳۸
+  بلوک JSON-LD: ۳ صفحهٔ ثابت + ۲×۲۹ خودرو + ۲×۲۹ آگهی، در دو زبان). Head آگهی با `buildListingSeoHead`
   (title/description/canonical/hreflang/OG/Twitter + JSON-LD `Vehicle` با `sku=reference` و
   بدون `offers`/`price`/VIN + `BreadcrumbList`)، دادهٔ سرور با `mapListing` مشترک و همگام‌سازی head
   در ناوبری SPA (`clientHead.ts`).
 - **✅ Sitemap هم‌راستا:** `dist/sitemap.xml` از فهرست دقیق مسیرهای Prerender، `public/sitemap.xml`
   با `listing_id` واقعی (`lst_...`؛ باگ URL `/listings/<vehicleId>` رفع شد) و Endpoint API با منبع
-  فقط‌خواندنی Commerce (`IPublicListingSitemapSource` → `CommerceListingSitemapSource`) همگی ۶۱ URL
+  فقط‌خواندنی Commerce (`IPublicListingSitemapSource` → `CommerceListingSitemapSource`) همگی ۱۲۲ URL
   یکسان دارند؛ `CatalogVehicleSeoApiTests` به‌روزرسانی و سبز شد.
-- **✅ گیت‌های محلی:** `typecheck`، `web:lint`، build ‏0/0، `build:ssg`، `ssr:check` (۶۱ مسیر، ۱۱۹
-  JSON-LD، sitemap هم‌راستا)، `verify-ssr` (۵ صفحهٔ RTL شامل آگهی + ناوبری SPA + LTR؛ آگهی بدون
+- **✅ گیت‌های محلی:** `typecheck`، `web:lint`، build ‏0/0، `build:ssg`، `ssr:check` (۱۲۲ مسیر، ۲۳۸
+  JSON-LD، sitemap هم‌راستا)، `verify-ssr` (صفحات RTL/LTR دوزبانه + ناوبری SPA + سوییچ زبان؛ آگهی بدون
   fetch مجدد)، Lighthouse موبایل آگهی ۳ اجرا (Performance ۱.۰۰، A11y ۱.۰۰، SEO ۱.۰۰، LCP ۱.۷s،
-  CLS ۰، ۲۶۲KB/۲۱ req)، `web:size`، e2e کامل ۳۹/۳۹، unit ۳۷۷/۳۷۷، architecture ۸/۸، integration
+  CLS ۰، ۲۶۲KB/۲۱ req)، `web:size`، e2e کامل، unit ۳۷۷/۳۷۷، architecture ۸/۸، integration
   ‏SEO ۳/۳، `lint:i18n`/`lint:forbidden`/`link-check`/`openapi:check`/`check-sql`/`check-migrations`.
 - **◑ باقی‌مانده:** همان موارد خارجی قبلی (CI/CD روی GitHub، Docker/compose، هزینه/میزبانی
-  ADR-009، Rich Results خارجی، دادهٔ واقعی/حقوقی)؛ محدودیت‌های شناخته‌شده: `?lang=en` پس از
-  Hydration سوییچ می‌کند و دادهٔ Prerenderشده در زمان Build ثابت است.
+  ADR-009، Rich Results خارجی، دادهٔ واقعی/حقوقی)؛ محدودیت شناخته‌شده: دادهٔ Prerenderشده در زمان Build ثابت است.

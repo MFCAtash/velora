@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Xml.Linq;
 using Velora.Catalog.Application.Vehicles;
 using Velora.IntegrationTests.Infrastructure;
 
@@ -28,10 +29,26 @@ public sealed class CatalogVehicleSeoApiTests : IAsyncDisposable
         Assert.True(images.GetArrayLength() >= 1);
 
         Assert.Equal("BreadcrumbList", seo.BreadcrumbJsonLd.GetProperty("@type").GetString());
-        Assert.Contains(seo.Alternates, a => a.Lang == "en" && a.Url.Contains("lang=en"));
-        Assert.Contains(seo.Alternates, a => a.Lang == "fa" && a.Url.Contains("lang=fa"));
-        Assert.Contains(seo.Alternates, a => a.Lang == "x-default" && a.Url.Contains("lang=fa"));
+        Assert.Contains(seo.Alternates, a => a.Lang == "en" && a.Url.EndsWith("/en/vehicles/bmw-m5-g90-2026"));
+        Assert.Contains(seo.Alternates, a => a.Lang == "fa" && a.Url.EndsWith("/vehicles/bmw-m5-g90-2026") && !a.Url.Contains("/en/"));
+        Assert.Contains(seo.Alternates, a => a.Lang == "x-default" && a.Url.EndsWith("/vehicles/bmw-m5-g90-2026"));
         Assert.EndsWith("/vehicles/bmw-m5-g90-2026", seo.CanonicalUrl);
+        Assert.DoesNotContain("lang=", seo.CanonicalUrl);
+        Assert.All(seo.Alternates, a => Assert.DoesNotContain("lang=", a.Url));
+
+        // English uses independent `/en` URLs (ADR-003): canonical, @id, breadcrumb and alternates.
+        var englishSeo = await client.GetFromJsonAsync<VehicleSeoDto>(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026/seo?lang=en");
+
+        Assert.NotNull(englishSeo);
+        Assert.EndsWith("/en/vehicles/bmw-m5-g90-2026", englishSeo!.CanonicalUrl);
+        Assert.Equal(englishSeo.CanonicalUrl, englishSeo.JsonLd.GetProperty("@id").GetString());
+        Assert.Equal(
+            englishSeo.CanonicalUrl,
+            englishSeo.BreadcrumbJsonLd.GetProperty("itemListElement")[2].GetProperty("item").GetString());
+        Assert.Contains(englishSeo.Alternates, a => a.Lang == "en" && a.Url == englishSeo.CanonicalUrl);
+        Assert.Contains(englishSeo.Alternates, a => a.Lang == "fa" && a.Url.EndsWith("/vehicles/bmw-m5-g90-2026") && !a.Url.Contains("/en/"));
+        Assert.Contains(englishSeo.Alternates, a => a.Lang == "x-default" && a.Url.EndsWith("/vehicles/bmw-m5-g90-2026"));
     }
 
     [DatabaseFact]
@@ -64,8 +81,30 @@ public sealed class CatalogVehicleSeoApiTests : IAsyncDisposable
         Assert.DoesNotContain("/listings/bmw-m5-g90-2026<", xml);
         Assert.Contains("hreflang=\"fa\"", xml);
         Assert.Contains("hreflang=\"en\"", xml);
+        Assert.Contains("hreflang=\"x-default\"", xml);
+        Assert.DoesNotContain("?lang=", xml);
         Assert.DoesNotContain("/brands/", xml);
         Assert.DoesNotContain("/admin", xml);
+
+        // Each logical route is listed once per locale (fa root + en `/en`) with reciprocal hreflang.
+        var document = XDocument.Parse(xml);
+        var urls = document.Root!.Elements().Where(e => e.Name.LocalName == "url").ToList();
+        var locs = urls.Select(u => u.Elements().First(e => e.Name.LocalName == "loc").Value).ToList();
+        Assert.Equal(locs.Count, locs.Distinct().Count());
+        Assert.Equal(0, locs.Count(loc => loc.Contains("?lang=")));
+        Assert.Contains(locs, loc => loc.EndsWith("/en/vehicles/bmw-m5-g90-2026"));
+        Assert.Contains(locs, loc => loc.EndsWith("/en/listings/lst_bmw-m5-g90-2026"));
+        Assert.Contains(locs, loc => loc.EndsWith("/vehicles/bmw-m5-g90-2026") && !loc.Contains("/en/"));
+        Assert.Contains(locs, loc => loc.EndsWith("/en") && !loc.EndsWith("/en/vehicles/bmw-m5-g90-2026"));
+        var vehicleUrl = urls.First(u => u.Elements().First(e => e.Name.LocalName == "loc").Value.EndsWith("/en/vehicles/bmw-m5-g90-2026"));
+        var alternates = vehicleUrl.Elements().Where(e => e.Name.LocalName == "link")
+            .ToDictionary(
+                e => e.Attribute("hreflang")!.Value,
+                e => e.Attribute("href")!.Value);
+        Assert.EndsWith("/en/vehicles/bmw-m5-g90-2026", alternates["en"]);
+        Assert.EndsWith("/vehicles/bmw-m5-g90-2026", alternates["fa"]);
+        Assert.DoesNotContain("/en/", alternates["fa"]);
+        Assert.Equal(alternates["fa"], alternates["x-default"]);
     }
 
     public ValueTask DisposeAsync() => _factory.DisposeAsync();
