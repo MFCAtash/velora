@@ -1,5 +1,6 @@
 import { useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { useI18n } from '../i18n/useI18n';
+import { responsiveImage } from '../media/media';
 
 interface Frame {
   src: string;
@@ -24,6 +25,7 @@ export function Viewer360({ frames }: { frames: Frame[] }) {
 
   const safeIndex = Math.min(index, count - 1);
   const active = frames[safeIndex] as Frame;
+  const frame = responsiveImage(active.src);
   const degrees = Math.round((safeIndex * 360) / count);
 
   function go(step: number): void {
@@ -71,7 +73,17 @@ export function Viewer360({ frames }: { frames: Frame[] }) {
           }
         }}
       >
-        <img src={active.src} alt={active.alt} width={1280} height={800} draggable={false} />
+        <img
+          src={frame.src}
+          srcSet={frame.srcSet}
+          sizes="(max-width: 720px) calc(100vw - 32px), 1180px"
+          alt={active.alt}
+          width={1280}
+          height={800}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+        />
         <span className="viewer-360-ring" aria-hidden="true">
           ⟳ {formatNumber(degrees)}°
         </span>

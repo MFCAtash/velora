@@ -12,8 +12,7 @@ public static class VehicleDtoMapper
             .Select(m => new VehicleImageDto(m.File, m.Alt, m.Verified))
             .FirstOrDefault();
 
-        var title = string.Join(' ', new[] { v.BrandName, v.ModelName, v.TrimName }
-            .Where(s => !string.IsNullOrWhiteSpace(s)));
+        var title = VehicleTitle.Build(v.BrandName, v.ModelName, v.TrimName);
         var description =
             $"{v.BrandName} {v.ModelName} {v.ModelYear}, {v.BodyType}, {v.FuelType}, {v.Drivetrain}. " +
             $"Reference data; verification status: {v.VerificationStatus}.";

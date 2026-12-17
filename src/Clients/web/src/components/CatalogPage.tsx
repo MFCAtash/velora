@@ -1,17 +1,25 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchBrands, fetchVehicleFacets, type Brand, type VehicleFacets } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
+import { useServerData } from '../ssr/serverData';
 
 export function CatalogPage() {
   const { t, formatNumber } = useI18n();
-  const [brands, setBrands] = useState<Brand[]>([]);
-  const [facets, setFacets] = useState<VehicleFacets | null>(null);
-  const [loading, setLoading] = useState(true);
+  const serverCatalog = useServerData()?.catalog;
+  const skipInitialFetch = useRef(Boolean(serverCatalog));
+  const [brands, setBrands] = useState<Brand[]>(serverCatalog?.brands ?? []);
+  const [facets, setFacets] = useState<VehicleFacets | null>(serverCatalog?.facets ?? null);
+  const [loading, setLoading] = useState(!serverCatalog);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
+
     const controller = new AbortController();
     Promise.all([fetchBrands(controller.signal), fetchVehicleFacets(controller.signal)])
       .then(([brandPage, vehicleFacets]) => {

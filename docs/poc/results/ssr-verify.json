@@ -1,0 +1,249 @@
+{
+  "baseUrl": "http://127.0.0.1:4173",
+  "generatedAt": "2026-12-17T10:19:24.477Z",
+  "pages": [
+    {
+      "name": "home-rtl",
+      "path": "/",
+      "expectTitle": "VELORA — خودروی ممتاز، انتخاب مطمئن",
+      "expectH1Includes": "خودروی بعدی",
+      "status": 200,
+      "state": {
+        "title": "VELORA — خودروی ممتاز، انتخاب مطمئن",
+        "lang": "fa",
+        "dir": "rtl",
+        "h1": "خودروی بعدی‌ات را با اطمینان انتخاب کن.",
+        "canonical": "https://velora.example/",
+        "alternates": [
+          {
+            "lang": "fa",
+            "href": "https://velora.example/?lang=fa"
+          },
+          {
+            "lang": "en",
+            "href": "https://velora.example/?lang=en"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/?lang=fa"
+          }
+        ],
+        "jsonLdIds": [
+          "website-jsonld"
+        ],
+        "jsonLdCount": 1,
+        "hasPayload": true,
+        "mainText": "کاتالوگ تأییدشده · بازار خلیج فارسخودروی بعدی‌ات را با اطمینان انتخاب کن.مشخصات فنی، قیمت و موجودی — همه در یک‌جا و با منبع مشخص. بدون وعده‌ی مبهم، بدون داده‌ی تأییدنشده.دیدن کاتالوگبرندها۱۳برند فعال۲"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ]
+    },
+    {
+      "name": "catalog-rtl",
+      "path": "/catalog",
+      "expectTitle": "کاتالوگ برندها | VELORA",
+      "expectH1Includes": "برندها",
+      "status": 200,
+      "state": {
+        "title": "کاتالوگ برندها | VELORA",
+        "lang": "fa",
+        "dir": "rtl",
+        "h1": "همهٔ برندها در یک نگاه",
+        "canonical": "https://velora.example/catalog",
+        "alternates": [
+          {
+            "lang": "fa",
+            "href": "https://velora.example/catalog?lang=fa"
+          },
+          {
+            "lang": "en",
+            "href": "https://velora.example/catalog?lang=en"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/catalog?lang=fa"
+          }
+        ],
+        "jsonLdIds": [
+          "breadcrumb-jsonld"
+        ],
+        "jsonLdCount": 1,
+        "hasPayload": true,
+        "mainText": "کاتالوگ برندهاهمهٔ برندها در یک نگاهبرند را انتخاب کنید تا مدل‌های فعال، مشخصات مرجع و تصاویر هر خودرو را ببینید.۱۳برند۲۹مدل فعالBMBMW۶ مدلمشاهدهٔ محصولات←MEMercedes-Benz۴ مدلمشاهدهٔ محصولات←POPorsche"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ]
+    },
+    {
+      "name": "about-rtl",
+      "path": "/about",
+      "expectTitle": "دربارهٔ VELORA",
+      "expectH1Includes": "خودرو",
+      "status": 200,
+      "state": {
+        "title": "دربارهٔ VELORA",
+        "lang": "fa",
+        "dir": "rtl",
+        "h1": "خودرو، با اطلاعاتی که می‌توان به آن تکیه کرد",
+        "canonical": "https://velora.example/about",
+        "alternates": [
+          {
+            "lang": "fa",
+            "href": "https://velora.example/about?lang=fa"
+          },
+          {
+            "lang": "en",
+            "href": "https://velora.example/about?lang=en"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/about?lang=fa"
+          }
+        ],
+        "jsonLdIds": [
+          "breadcrumb-jsonld"
+        ],
+        "jsonLdCount": 1,
+        "hasPayload": true,
+        "mainText": "دربارهٔ VELORAخودرو، با اطلاعاتی که می‌توان به آن تکیه کردVELORA یک نمایشگاه دیجیتال منتخب است: هر خودرو با مشخصات واقعی، تصویر پوشش و قیمت مرجع ارائه می‌شود و پیش از هر خرید، جزئیات با تیم ما بازبینی"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ]
+    },
+    {
+      "name": "vehicle-rtl",
+      "path": "/vehicles/bmw-m5-g90-2026",
+      "expectTitle": "BMW M5 | VELORA",
+      "expectH1Includes": "M5",
+      "expectCanonical": "https://velora.example/vehicles/bmw-m5-g90-2026",
+      "status": 200,
+      "state": {
+        "title": "BMW M5 | VELORA",
+        "lang": "fa",
+        "dir": "rtl",
+        "h1": "M5",
+        "canonical": "https://velora.example/vehicles/bmw-m5-g90-2026",
+        "alternates": [
+          {
+            "lang": "en",
+            "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=en"
+          },
+          {
+            "lang": "fa",
+            "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=fa"
+          },
+          {
+            "lang": "x-default",
+            "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=fa"
+          }
+        ],
+        "jsonLdIds": [
+          "vehicle-jsonld",
+          "vehicle-breadcrumb-jsonld"
+        ],
+        "jsonLdCount": 2,
+        "hasPayload": true,
+        "mainText": "→بازگشت به فهرست‹›۱ از ۸BMW·SedanM5۲٬۰۲۶ · G90 · AWD · 8-speed M Steptronicقیمت مرجعتأییدنشده۱۲۳٬۳۰۰ USDقدرت۷۱۷ اسب بخارگشتاور۱٬۰۰۰ نیوتون‌مترشتاب ۰ تا ۱۰۰۳٫۵ ثانیهسوختهیبرید پلاگینموجود در نمایشگاهبا"
+      },
+      "consoleErrors": [
+        "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+      ],
+      "failedRequests": [
+        {
+          "status": 401,
+          "url": "http://127.0.0.1:4173/api/v1/auth/me"
+        }
+      ]
+    }
+  ],
+  "navigation": {
+    "title": "BMW M5 | VELORA",
+    "lang": "fa",
+    "dir": "rtl",
+    "h1": "M5",
+    "canonical": "https://velora.example/vehicles/bmw-m5-g90-2026",
+    "alternates": [
+      {
+        "lang": "en",
+        "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=en"
+      },
+      {
+        "lang": "fa",
+        "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=fa"
+      },
+      {
+        "lang": "x-default",
+        "href": "https://velora.example/vehicles/bmw-m5-g90-2026?lang=en"
+      }
+    ],
+    "jsonLdIds": [
+      "website-jsonld",
+      "vehicle-jsonld",
+      "vehicle-breadcrumb-jsonld"
+    ],
+    "jsonLdCount": 3,
+    "hasPayload": true,
+    "mainText": "→بازگشت به فهرست‹›۱ از ۸BMW·SedanM5۲٬۰۲۶ · G90 · AWD · 8-speed M Steptronicقیمت مرجعتأییدنشده۱۲۳٬۳۰۰ USDقدرت۷۱۷ اسب بخارگشتاور۱٬۰۰۰ نیوتون‌مترشتاب ۰ تا ۱۰۰۳٫۵ ثانیهسوختهیبرید پلاگینموجود در نمایشگاهبا",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ],
+    "failedRequests": [
+      {
+        "status": 401,
+        "url": "http://127.0.0.1:4173/api/v1/auth/me"
+      }
+    ]
+  },
+  "ltr": {
+    "title": "VELORA — خودروی ممتاز، انتخاب مطمئن",
+    "lang": "en",
+    "dir": "ltr",
+    "h1": "Choose your next car with confidence.",
+    "canonical": "https://velora.example/",
+    "alternates": [
+      {
+        "lang": "fa",
+        "href": "https://velora.example/?lang=fa"
+      },
+      {
+        "lang": "en",
+        "href": "https://velora.example/?lang=en"
+      },
+      {
+        "lang": "x-default",
+        "href": "https://velora.example/?lang=fa"
+      }
+    ],
+    "jsonLdIds": [
+      "website-jsonld"
+    ],
+    "jsonLdCount": 1,
+    "hasPayload": true,
+    "mainText": "Verified catalog · Gulf marketChoose your next car with confidence.Specs, price and availability in one place, each backed by a source. No vague promises, no unverified data.Browse catalogBrands13acti",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    ]
+  },
+  "failures": []
+}

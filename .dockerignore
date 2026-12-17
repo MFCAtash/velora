@@ -6,6 +6,9 @@
 **/.vscode/
 **/node_modules/
 **/dist/
+# The web edge image packages the prerendered dist (docker/web.Dockerfile, ADR-003).
+!src/Clients/web/dist/
+!src/Clients/web/dist/**
 **/.turbo/
 **/.next/
 **/coverage/

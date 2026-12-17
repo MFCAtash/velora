@@ -4,6 +4,8 @@ test('inspection section never invents a condition when no report is recorded', 
   await page.goto('/vehicles/bmw-m5-g90-2026');
 
   const section = page.locator('section.inspection');
+  // The report is requested once the below-the-fold section approaches the viewport.
+  await section.scrollIntoViewIfNeeded();
   await expect(section).toBeVisible();
   await expect(section.locator('h2')).not.toHaveText('');
 

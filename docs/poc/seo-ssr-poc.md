@@ -67,3 +67,24 @@ npx lighthouse http://localhost:4173/fa/cars/bmw-m5-2026 --form-factor=mobile --
 - اگر هیچ‌کدام پاس نشد: بازگشت به تحلیل علت و تمدید PoC حداکثر ۵ روز.
 
 نتیجه در ADR-003 ثبت و سپس Routing فاز ۰ ساخته می‌شود.
+
+## ۷) نتیجه‌ی اجرا (۲۰۲۶-۱۲-۱۷) — گزینه A پذیرفته شد
+
+PoC روی خود اپلیکیشن اصلی (مسیر `src/Clients/web`) و با داده‌ی واقعی API محلی اجرا شد.
+دستورهای واقعی:
+
+```powershell
+# API باید با Seo__BaseUrl = SITE_ORIGIN (پیش‌فرض https://velora.example) در حال اجرا باشد
+pnpm --dir src/Clients/web run build:ssg     # ۳۲ مسیر Prerender (خانه، کاتالوگ، درباره، ۲۹ خودرو)
+pnpm ssr:check                               # HTML/Crawler، JSON-LD، payload، sitemap، robots
+pnpm --dir src/Clients/web run preview:ssg   # سرور ایستا با نگاشت Clean URL + پروکسی API
+node src/Clients/web/scripts/verify-ssr.mjs  # Hydration، ناوبری SPA، RTL/LTR، اسکرین‌شات
+# Lighthouse موبایل ۳ بار برای هر صفحه (خودرو/خانه/کاتالوگ) و محاسبه‌ی میانه
+```
+
+نتیجه‌ی میانه‌ی ۳ اجرای موبایل: Performance خودرو **۱.۰۰**، LCP **۱.۷s**، TBT **۲۲ms**،
+CLS **۰**؛ خانه Performance **۰.۹۹** و LCP **۰.۹s**؛ کاتالوگ **۱.۰۰** و **۰.۹s**.
+TTFB سرور پیش‌نمایش محلی ~۲ms؛ `ssr:check` با ۶۱ بلوک JSON-LD و sitemap ۶۱ URL پاس شد؛
+`verify-ssr` بدون خطای اسکریپت پاس شد. جزئیات کامل، محدودیت‌ها و داده‌ی خام:
+[`results/seo-ssr-poc-report.md`](results/seo-ssr-poc-report.md) و
+[`ADR-003`](../adr/ADR-003-seo-ssr.md).

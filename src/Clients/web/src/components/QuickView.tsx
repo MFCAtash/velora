@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import type { VehicleCard as Vehicle } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
+import { responsiveImage } from '../media/media';
 import { toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { MAX_COMPARE } from '../discovery/discoveryStore';
 
@@ -10,6 +11,7 @@ export function QuickView({ vehicle, onClose }: { vehicle: Vehicle; onClose: () 
   const discovery = useDiscovery();
   const closeRef = useRef<HTMLButtonElement>(null);
   const title = `${vehicle.brandName} ${vehicle.modelName}`.trim();
+  const image = vehicle.image ? responsiveImage(vehicle.image.src) : null;
 
   const favoriteActive = discovery.favoriteIds.includes(vehicle.id);
   const compareActive = discovery.compareIds.includes(vehicle.id);
@@ -55,8 +57,17 @@ export function QuickView({ vehicle, onClose }: { vehicle: Vehicle; onClose: () 
           </button>
         </div>
 
-        {vehicle.image ? (
-          <img className="quickview-image" src={vehicle.image.src} alt={vehicle.image.alt} width={640} height={420} />
+        {image ? (
+          <img
+            className="quickview-image"
+            src={image.src}
+            srcSet={image.srcSet}
+            sizes="(max-width: 720px) 92vw, 640px"
+            alt={vehicle.image?.alt ?? ''}
+            width={640}
+            height={420}
+            decoding="async"
+          />
         ) : (
           <div className="vehicle-media-fallback quickview-fallback" aria-hidden="true">
             <span>{vehicle.brandName}</span>

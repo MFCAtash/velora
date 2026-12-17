@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { fetchInspection, type InspectionItem, type InspectionReport } from '../inspection/inspectionApi';
 import type { MessageKey } from '../i18n/messages';
@@ -47,7 +47,29 @@ export function InspectionReport({ vehicleId }: InspectionReportProps) {
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
 
+  // The condition report is below the fold on the product page. Only request it
+  // once the section approaches the viewport, so initial load stays light.
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const [visible, setVisible] = useState(false);
   useEffect(() => {
+    if (visible) return;
+    const node = sectionRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) setVisible(true);
+      },
+      { rootMargin: '400px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  useEffect(() => {
+    if (!visible) return;
     const controller = new AbortController();
 
     fetchInspection(vehicleId, controller.signal)
@@ -61,7 +83,7 @@ export function InspectionReport({ vehicleId }: InspectionReportProps) {
       });
 
     return () => controller.abort();
-  }, [vehicleId, attempt]);
+  }, [vehicleId, attempt, visible]);
 
   const dateFormat = useMemo(
     () =>
@@ -74,7 +96,7 @@ export function InspectionReport({ vehicleId }: InspectionReportProps) {
   );
 
   return (
-    <section className="detail-section inspection" aria-labelledby="inspection-title">
+    <section ref={sectionRef} className="detail-section inspection" aria-labelledby="inspection-title">
       <div className="inspection-head">
         <div>
           <p className="inspection-eyebrow">{t('inspection.eyebrow')}</p>

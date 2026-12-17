@@ -18,42 +18,7 @@
     />
     <meta name="twitter:card" content="summary_large_image" />
     <title>VELORA — خودروی ممتاز، انتخاب مطمئن</title>
-    <script>
-      // Apply the stored theme before first paint to avoid a flash of the wrong palette.
-      (function () {
-        try {
-          var match = document.cookie.match(/(?:^|;\s*)velora_theme=([^;]+)/);
-          var theme = match ? decodeURIComponent(match[1]) : '';
-          if (
-            [
-              'obsidian',
-              'ivory',
-              'sapphire',
-              'rosso',
-              'emerald',
-              'bronze',
-              'arctic',
-              'amethyst',
-              'monaco',
-              'sage',
-              'carbon',
-              'bordeaux',
-              'teal',
-              'aurora',
-              'nebula',
-              'chrome',
-              'rosegold',
-              'voltage',
-              'ember'
-            ].indexOf(theme) !== -1
-          ) {
-            document.documentElement.setAttribute('data-theme', theme);
-          }
-        } catch (error) {
-          /* A blocked cookie must never break rendering. */
-        }
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

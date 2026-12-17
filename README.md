@@ -50,7 +50,10 @@ docker compose up -d db cache
 # ۲) بک‌اند (مهاجرت و Seed در Development خودکار اجرا می‌شود)
 dotnet run --project src/Host/Velora.Api
 
-# یا کل استک در کانتینر (API + SPA پشت nginx روی http://localhost:8080)
+# یا کل استک در کانتینر (API + وب پشت nginx روی http://localhost:8080)
+# ایمیج وب خروجی Prerender‌شده را سرو می‌کند؛ ابتدا با API در حال اجرا:
+#   $env:Seo__BaseUrl = 'https://velora.example'
+#   pnpm --dir src/Clients/web run build:ssg
 docker compose --profile app up --build
 ```
 
@@ -93,6 +96,12 @@ pnpm lint:forbidden
 pnpm web:build
 pnpm web:size          # بودجه‌ی gzip هر asset
 
+# SEO/SSR: نیازمند API در حال اجرا با Seo__BaseUrl = SITE_ORIGIN (پیش‌فرض https://velora.example)
+pnpm --dir src/Clients/web run build:ssg     # Prerender ۳۲ مسیر از داده‌ی واقعی API
+pnpm ssr:check                               # بازرسی HTML/Crawler، JSON-LD، payload، sitemap
+pnpm --dir src/Clients/web run preview:ssg   # پیش‌نمایش خروجی SSG روی http://127.0.0.1:4173
+node src/Clients/web/scripts/verify-ssr.mjs  # Hydration، ناوبری SPA، RTL/LTR (نیازمند preview:ssg)
+
 # دیتابیس: بکاپ/بازیابی/صحت‌سنجی (نیازمند pg_dump/pg_restore/psql)
 $env:VELORA_DB_URL = 'Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev'
 pnpm db:backup
@@ -128,6 +137,25 @@ facets و sitemap) همیشه `Archived` را پنهان می‌کنند و با
 مجموعهٔ کاندیدای کران‌دار رتبه‌بندی می‌شود و پاسخ `totalCount = cap` را همراه پرچم
 `totalCapped = true` برمی‌گرداند (UI: «{count}+ نتیجه»). پوشش مقیاس پذیرفته‌شده: p95 ≤ 150ms
 تا ~۵۰٬۰۰۰ سند؛ شرط بازبینی = عبور کاتالوگ از ~۵۰k سند.
+
+## SEO/SSR و Prerender (ADR-003)
+
+گزینهٔ پذیرفته‌شده **React Router + Vite SSR/Prerender ایستا** است: صفحات عمومی (`/`،
+`/catalog`، `/about` و هر `/vehicles/:id`) در زمان Build با دادهٔ واقعی API روی سرور رندر
+می‌شوند و خروجی، HTML کامل با title/description/canonical/hreflang/OG و JSON-LD (بدون
+`offers`/VIN) است. دادهٔ Hydration در فایل هش‌دار بیرونی `/ssg-data/<route>.<hash>.js` با
+`defer` قرار می‌گیرد (سازگار با CSP `script-src 'self'`) و Entry کوچک `main.tsx` بارگذاری
+React را پس از LCP/تعامل کاربر انجام می‌دهد. `/listings/:reference` فعلاً Prerender نمی‌شود و
+با Fallback پوستهٔ SPA سرو می‌شود؛ `?lang=en` پس از Hydration به LTR/انگلیسی سوییچ می‌کند.
+Prerender فقط وقتی موفق می‌شود که `Seo:BaseUrl` API با `SITE_ORIGIN` برابر باشد.
+
+- پیش‌نمایش محلی: `node src/Clients/web/scripts/serve-ssg.mjs` (نگاشت Clean URL + gzip + پروکسی API)
+- Production: `docker/nginx/nginx.conf` (`try_files $uri $uri/index.html $uri/ /index.html`) و
+  `docker/web.Dockerfile` که فقط `dist` پیش‌رندر‌شده را می‌پذیرد (ابتدا `build:ssg` اجرا شود).
+- CI: job ‏`lighthouse` با PostgreSQL + API، `build:ssg`، `ssr:check`، `verify-ssr` و
+  Lighthouse موبایل روی خانه و صفحهٔ خودرو؛ job ‏`web` فقط Build ساده + بودجهٔ حجم را اجرا می‌کند.
+- نتیجه و محدودیت‌ها: [`docs/poc/results/seo-ssr-poc-report.md`](docs/poc/results/seo-ssr-poc-report.md)
+  و [`ADR-003`](docs/adr/ADR-003-seo-ssr.md).
 
 ## ساختار مخزن
 
@@ -188,6 +216,7 @@ velora/
 - [Risk Register](docs/risk-register.md)
 - [PoC جستجو](docs/poc/search-poc.md)
 - [PoC SEO/SSR](docs/poc/seo-ssr-poc.md)
+- [گزارش نتیجهٔ PoC SEO/SSR](docs/poc/results/seo-ssr-poc-report.md)
 
 ## مجوز
 

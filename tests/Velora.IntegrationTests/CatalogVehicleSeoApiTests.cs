@@ -21,7 +21,7 @@ public sealed class CatalogVehicleSeoApiTests : IAsyncDisposable
 
         Assert.NotNull(seo);
         Assert.Equal("Vehicle", seo!.JsonLd.GetProperty("@type").GetString());
-        Assert.Contains("BMW", seo.JsonLd.GetProperty("name").GetString()!);
+        Assert.Equal("BMW M5", seo.JsonLd.GetProperty("name").GetString());
         Assert.False(seo.JsonLd.TryGetProperty("offers", out _));
         Assert.False(seo.JsonLd.TryGetProperty("vehicleIdentificationNumber", out _));
         Assert.True(seo.JsonLd.TryGetProperty("image", out var images));

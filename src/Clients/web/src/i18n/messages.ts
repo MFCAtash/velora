@@ -762,7 +762,15 @@ export const fa = {
   'marketplace.images': 'تصویر',
   'marketplace.priceSource': 'منبع قیمت',
   'marketplace.verifiedBy': 'تأییدکننده',
-  'marketplace.markets': 'بازارها'
+  'marketplace.markets': 'بازارها',
+  'seo.home.title': 'VELORA — خودروی ممتاز، انتخاب مطمئن',
+  'seo.home.description': 'VELORA؛ بازار خودروهای ممتاز با مشخصات فنی، قیمت مرجع و منبع مشخص. کاتالوگ تأییدشده برای بازار خلیج فارس.',
+  'seo.catalog.title': 'کاتالوگ برندها | VELORA',
+  'seo.catalog.description': 'همهٔ برندهای کاتالوگ VELORA در یک نگاه؛ مدل‌های فعال، مشخصات مرجع و تصاویر هر خودرو.',
+  'seo.about.title': 'دربارهٔ VELORA',
+  'seo.about.description': 'VELORA یک نمایشگاه دیجیتال منتخب است؛ هر خودرو با مشخصات واقعی، تصویر و قیمت مرجع و منبع مشخص.',
+  'seo.notFound.title': 'صفحه پیدا نشد | VELORA',
+  'seo.notFound.description': 'صفحهٔ درخواستی در VELORA وجود ندارد.'
 } as const;
 
 export type MessageKey = keyof typeof fa;
@@ -1530,7 +1538,15 @@ export const en: Record<MessageKey, string> = {
   'marketplace.images': 'images',
   'marketplace.priceSource': 'Price source',
   'marketplace.verifiedBy': 'Verified by',
-  'marketplace.markets': 'Markets'
+  'marketplace.markets': 'Markets',
+  'seo.home.title': 'VELORA — luxury cars, chosen with confidence',
+  'seo.home.description': 'VELORA is a curated luxury-car catalog with real specifications, reference prices and a named source for every listing.',
+  'seo.catalog.title': 'Brand catalog | VELORA',
+  'seo.catalog.description': 'Every VELORA brand at a glance: active models, reference specifications and vehicle imagery.',
+  'seo.about.title': 'About VELORA',
+  'seo.about.description': 'VELORA is a curated digital showroom: real specifications, verified imagery and reference prices with a named source.',
+  'seo.notFound.title': 'Page not found | VELORA',
+  'seo.notFound.description': 'The requested VELORA page does not exist.'
 };
 
 export const messages = { fa, en } as const;

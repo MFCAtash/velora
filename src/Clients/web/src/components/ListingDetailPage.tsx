@@ -9,6 +9,7 @@ import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscove
 import { enumLabel } from '../i18n/enumLabels';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
+import { responsiveImage } from '../media/media';
 
 type State =
   | { key: string; kind: 'loading' }
@@ -140,6 +141,7 @@ function ListingView({ listing, vehicle }: { listing: ListingCard; vehicle: Vehi
   const images = listing.images.map((image) => ({ ...image, src: mediaUrl(image.file) }));
   const index = images.length === 0 ? 0 : Math.min(active, images.length - 1);
   const hero = images[index];
+const heroImage = hero ? responsiveImage(hero.src) : null;
 
   const title = vehicleLabel(listing, vehicle);
   const priceText = listing.price.amount == null
@@ -189,8 +191,17 @@ function ListingView({ listing, vehicle }: { listing: ListingCard; vehicle: Vehi
       <article className="listing-ad">
         <section className="listing-media" aria-label={t('listing.gallery.label')}>
           <div className="listing-hero">
-            {hero ? (
-              <img src={hero.src} alt={hero.originalName || title} width={960} height={600} />
+            {hero && heroImage ? (
+              <img
+                src={heroImage.src}
+                srcSet={heroImage.srcSet}
+                sizes="(max-width: 900px) 100vw, 720px"
+                alt={hero.originalName || title}
+                width={960}
+                height={600}
+                fetchPriority="high"
+                decoding="async"
+              />
             ) : (
               <div className="listing-hero-empty">{t('listing.noImage')}</div>
             )}
@@ -226,17 +237,20 @@ function ListingView({ listing, vehicle }: { listing: ListingCard; vehicle: Vehi
 
           {images.length > 1 ? (
             <div className="listing-thumbs" role="group" aria-label={t('listing.gallery.thumbs')}>
-              {images.map((image, position) => (
-                <button
-                  key={`${image.file}-${position}`}
-                  type="button"
-                  className={position === index ? 'listing-thumb is-active' : 'listing-thumb'}
-                  aria-pressed={position === index}
-                  onClick={() => setActive(position)}
-                >
-                  <img src={image.src} alt="" width={120} height={80} loading="lazy" />
-                </button>
-              ))}
+              {images.map((image, position) => {
+                const thumb = responsiveImage(image.src, [320]);
+                return (
+                  <button
+                    key={`${image.file}-${position}`}
+                    type="button"
+                    className={position === index ? 'listing-thumb is-active' : 'listing-thumb'}
+                    aria-pressed={position === index}
+                    onClick={() => setActive(position)}
+                  >
+                    <img src={thumb.src} alt="" width={120} height={80} loading="lazy" decoding="async" />
+                  </button>
+                );
+              })}
             </div>
           ) : null}
         </section>

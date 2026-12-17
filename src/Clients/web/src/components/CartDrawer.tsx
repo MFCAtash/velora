@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../cart/useCart';
 import { useCartVehicles } from '../cart/useCartVehicles';
 import { useI18n } from '../i18n/useI18n';
+import { responsiveImage } from '../media/media';
 import { useReferencePrices } from '../reference/useReferencePrice';
 
 export function CartDrawer() {
@@ -78,7 +79,16 @@ export function CartDrawer() {
                 return (
                   <li key={line.vehicleId} className="cart-line">
                     <div className="cart-line-media">
-                      {vehicle?.image ? <img src={vehicle.image.src} alt={vehicle.image.alt} width={96} height={64} loading="lazy" /> : null}
+                      {vehicle?.image ? (
+                        <img
+                          src={responsiveImage(vehicle.image.src, [320]).src}
+                          alt={vehicle.image.alt}
+                          width={96}
+                          height={64}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : null}
                     </div>
                     <div className="cart-line-text">
                       <p className="cart-line-brand">{vehicle?.brandName ?? '—'}</p>

@@ -1,25 +1,21 @@
 # syntax=docker/dockerfile:1
-# Builds the React SPA and serves it with the same nginx config used for the edge
-# (static assets + reverse proxy to the API). Keep this in sync with docker/nginx/nginx.conf.
+# Web edge image: nginx serving the prerendered SSG build (ADR-003, option A).
+#
+# Prerendering fetches real catalog data from the Catalog API at build time, so `dist`
+# must be produced first against a reachable API:
+#   pnpm --dir src/Clients/web run build:ssg        # API_ORIGIN + SITE_ORIGIN must match Seo:BaseUrl
+#   docker build -f docker/web.Dockerfile -t velora-web .
+# CI runs this in the `lighthouse` job (PostgreSQL + API + build:ssg + SSR checks).
+# Keep nginx.conf clean-URL resolution in sync with scripts/serve-ssg.mjs.
 
-FROM node:22-alpine AS build
-WORKDIR /src
-ENV CI=true
-RUN corepack enable
-
-# Copy the workspace manifests first so dependency installs stay cacheable.
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY src/Clients/web/package.json src/Clients/web/
-COPY tools/link-check/package.json tools/link-check/
-COPY tools/vehicle-data/package.json tools/vehicle-data/
-RUN pnpm install --frozen-lockfile --filter @velora/web...
-
-COPY src/Clients/web src/Clients/web
-# Vehicle images + manifests served at /media and copied into dist/media by the Vite media plugin.
-COPY data/media data/media
-RUN pnpm --dir src/Clients/web run build
+FROM nginx:1.27-alpine AS validate
+COPY src/Clients/web/dist /usr/share/nginx/html
+RUN test -f /usr/share/nginx/html/index.html \
+    && test -f /usr/share/nginx/html/ssg-manifest.json \
+    && test -f /usr/share/nginx/html/vehicles/bmw-m5-g90-2026/index.html \
+    || (echo "dist is not prerendered: run 'pnpm --dir src/Clients/web run build:ssg' with a reachable Catalog API first" >&2 && exit 1)
 
 FROM nginx:1.27-alpine AS runtime
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
-COPY --from=build /src/src/Clients/web/dist /usr/share/nginx/html
+COPY --from=validate /usr/share/nginx/html /usr/share/nginx/html
 EXPOSE 80

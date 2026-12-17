@@ -2090,6 +2090,8 @@ img {
 /* Footer */
 
 .site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
   border-top: 1px solid var(--line);
   background: var(--brand-900);
   color: var(--footer-text);
@@ -2639,12 +2641,11 @@ img {
   height: 44px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 50%;
-  background: rgba(8, 10, 14, 0.55);
+  background: rgba(8, 10, 14, 0.68);
   color: #ffffff;
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
-  backdrop-filter: blur(8px);
   transform: translateY(-50%);
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
@@ -2670,10 +2671,9 @@ img {
   inset-inline-end: 14px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(8, 10, 14, 0.62);
+  background: rgba(8, 10, 14, 0.74);
   color: #ffffff;
   font-size: 11.5px;
-  backdrop-filter: blur(6px);
 }
 
 .gallery-thumbs {
@@ -2863,6 +2863,10 @@ img {
 }
 
 .detail-section {
+  /* Offscreen detail sections skip style, layout and paint until scrolled near the viewport.
+     This keeps the initial main-thread layout small (ADR-003 performance budget). */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 700px;
   margin-top: 48px;
 }
 
@@ -2978,8 +2982,20 @@ img {
     width: calc(100% - 32px);
   }
 
+  /* Mobile header: keep it lightweight — no sticky blurred compositing layer, and no
+     duplicate login button (the fixed account link already sits in the menu row). */
+  .site-header {
+    position: static;
+    backdrop-filter: none;
+  }
+
   .header-inner {
-    gap: 10px;
+    gap: 8px 10px;
+    padding-block: 8px;
+  }
+
+  .account-login {
+    display: none;
   }
 
   .brand-text small {
@@ -3004,6 +3020,13 @@ img {
 
   .theme-panel {
     width: min(286px, calc(100vw - 32px));
+  }
+
+  /* The brand mark's halo/beam animations repaint the SVG every frame; on small screens
+     they are skipped so the first paint and scrolling stay cheap. Static mark stays. */
+  .brand-halo,
+  .brand-beam {
+    animation: none;
   }
 
   .hero {
@@ -4120,6 +4143,8 @@ img {
 
 /* ---------- Discovery rails: recently viewed + similar ---------- */
 .discovery-rails {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 300px;
   margin-top: 44px;
   padding-top: 26px;
   border-top: 1px solid var(--line);

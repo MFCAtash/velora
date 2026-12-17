@@ -2,356 +2,368 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://velora.example/</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/?lang=fa" />
+  </url>
+  <url>
+    <loc>https://velora.example/catalog</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/catalog?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/catalog?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/catalog?lang=fa" />
+  </url>
+  <url>
+    <loc>https://velora.example/about</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/about?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/about?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/about?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/bmw-m5-g90-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-m5-g90-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-m5-g90-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-m5-g90-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-m5-g90-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-m5-g90-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-m5-g90-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/bmw-m5-g90-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-m5-g90-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-m5-g90-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-m5-g90-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-m5-g90-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-m5-g90-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-m5-g90-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/bmw-m4-competition-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-m4-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-m4-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-m4-competition-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-m4-competition-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-m4-competition-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-m4-competition-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/bmw-m4-competition-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-m4-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-m4-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-m4-competition-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-m4-competition-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-m4-competition-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-m4-competition-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/bmw-m3-competition-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-m3-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-m3-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-m3-competition-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-m3-competition-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-m3-competition-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-m3-competition-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/bmw-m3-competition-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-m3-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-m3-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-m3-competition-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-m3-competition-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-m3-competition-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-m3-competition-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/bmw-x5-m-competition-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-x5-m-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-x5-m-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-x5-m-competition-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-x5-m-competition-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-x5-m-competition-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-x5-m-competition-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/bmw-x5-m-competition-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-x5-m-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-x5-m-competition-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-x5-m-competition-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-x5-m-competition-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-x5-m-competition-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-x5-m-competition-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/bmw-xm-label-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-xm-label-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-xm-label-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-xm-label-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-xm-label-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-xm-label-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-xm-label-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/bmw-xm-label-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-xm-label-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-xm-label-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-xm-label-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-xm-label-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-xm-label-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-xm-label-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/bmw-x7-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-x7-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-x7-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-x7-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-x7-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/bmw-x7-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/bmw-x7-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/bmw-x7-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-x7-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-x7-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-x7-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/bmw-x7-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/bmw-x7-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/bmw-x7-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/mercedes-amg-g-63-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/mercedes-amg-g-63-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/mercedes-amg-g-63-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/mercedes-amg-g-63-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/mercedes-amg-g-63-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/mercedes-amg-g-63-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/mercedes-amg-g-63-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/mercedes-amg-g-63-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/mercedes-amg-g-63-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/mercedes-amg-g-63-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/mercedes-amg-g-63-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/mercedes-amg-g-63-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/mercedes-amg-g-63-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/mercedes-amg-g-63-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/mercedes-amg-gt-63-coupe-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/mercedes-amg-gt-63-coupe-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/mercedes-amg-gt-63-coupe-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/mercedes-amg-gt-63-coupe-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/mercedes-amg-gt-63-coupe-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/mercedes-amg-gt-63-coupe-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/mercedes-amg-gt-63-coupe-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/mercedes-amg-gt-63-coupe-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/mercedes-amg-gt-63-coupe-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/mercedes-amg-gt-63-coupe-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/mercedes-amg-gt-63-coupe-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/mercedes-amg-gt-63-coupe-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/mercedes-amg-gt-63-coupe-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/mercedes-amg-gt-63-coupe-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/mercedes-s-class-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/mercedes-s-class-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/mercedes-s-class-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/mercedes-s-class-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/mercedes-s-class-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/mercedes-s-class-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/mercedes-s-class-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/mercedes-s-class-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/mercedes-s-class-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/mercedes-s-class-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/mercedes-s-class-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/mercedes-s-class-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/mercedes-s-class-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/mercedes-s-class-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/mercedes-maybach-gls-600-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/mercedes-maybach-gls-600-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/mercedes-maybach-gls-600-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/mercedes-maybach-gls-600-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/mercedes-maybach-gls-600-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/mercedes-maybach-gls-600-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/mercedes-maybach-gls-600-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/mercedes-maybach-gls-600-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/mercedes-maybach-gls-600-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/mercedes-maybach-gls-600-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/mercedes-maybach-gls-600-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/mercedes-maybach-gls-600-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/mercedes-maybach-gls-600-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/mercedes-maybach-gls-600-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/rolls-royce-cullinan-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/rolls-royce-cullinan-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/rolls-royce-cullinan-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/rolls-royce-cullinan-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/rolls-royce-cullinan-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/rolls-royce-cullinan-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/rolls-royce-cullinan-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/rolls-royce-cullinan-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/rolls-royce-cullinan-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/rolls-royce-cullinan-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/rolls-royce-cullinan-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/rolls-royce-cullinan-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/rolls-royce-cullinan-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/rolls-royce-cullinan-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/rolls-royce-spectre-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/rolls-royce-spectre-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/rolls-royce-spectre-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/rolls-royce-spectre-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/rolls-royce-spectre-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/rolls-royce-spectre-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/rolls-royce-spectre-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/rolls-royce-spectre-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/rolls-royce-spectre-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/rolls-royce-spectre-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/rolls-royce-spectre-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/rolls-royce-spectre-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/rolls-royce-spectre-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/rolls-royce-spectre-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/rolls-royce-ghost-series-ii-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/rolls-royce-ghost-series-ii-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/rolls-royce-ghost-series-ii-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/rolls-royce-ghost-series-ii-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/rolls-royce-ghost-series-ii-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/rolls-royce-ghost-series-ii-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/rolls-royce-ghost-series-ii-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/rolls-royce-ghost-series-ii-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/rolls-royce-ghost-series-ii-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/rolls-royce-ghost-series-ii-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/rolls-royce-ghost-series-ii-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/rolls-royce-ghost-series-ii-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/rolls-royce-ghost-series-ii-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/rolls-royce-ghost-series-ii-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/tesla-model-s-plaid-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/tesla-model-s-plaid-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/tesla-model-s-plaid-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/tesla-model-s-plaid-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/tesla-model-s-plaid-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/tesla-model-s-plaid-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/tesla-model-s-plaid-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/tesla-model-s-plaid-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/tesla-model-s-plaid-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/tesla-model-s-plaid-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/tesla-model-s-plaid-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/tesla-model-s-plaid-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/tesla-model-s-plaid-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/tesla-model-s-plaid-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/tesla-model-3-performance-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/tesla-model-3-performance-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/tesla-model-3-performance-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/tesla-model-3-performance-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/tesla-model-3-performance-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/tesla-model-3-performance-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/tesla-model-3-performance-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/tesla-model-3-performance-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/tesla-model-3-performance-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/tesla-model-3-performance-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/tesla-model-3-performance-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/tesla-model-3-performance-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/tesla-model-3-performance-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/tesla-model-3-performance-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/tesla-model-y-juniper-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/tesla-model-y-juniper-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/tesla-model-y-juniper-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/tesla-model-y-juniper-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/tesla-model-y-juniper-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/tesla-model-y-juniper-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/tesla-model-y-juniper-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/tesla-model-y-juniper-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/tesla-model-y-juniper-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/tesla-model-y-juniper-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/tesla-model-y-juniper-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/tesla-model-y-juniper-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/tesla-model-y-juniper-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/tesla-model-y-juniper-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/porsche-911-gt3-rs-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/porsche-911-gt3-rs-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/porsche-911-gt3-rs-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/porsche-911-gt3-rs-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/porsche-911-gt3-rs-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/porsche-911-gt3-rs-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/porsche-911-gt3-rs-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/porsche-911-gt3-rs-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/porsche-911-gt3-rs-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/porsche-911-gt3-rs-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/porsche-911-gt3-rs-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/porsche-911-gt3-rs-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/porsche-911-gt3-rs-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/porsche-911-gt3-rs-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/porsche-911-turbo-s-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/porsche-911-turbo-s-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/porsche-911-turbo-s-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/porsche-911-turbo-s-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/porsche-911-turbo-s-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/porsche-911-turbo-s-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/porsche-911-turbo-s-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/porsche-911-turbo-s-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/porsche-911-turbo-s-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/porsche-911-turbo-s-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/porsche-911-turbo-s-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/porsche-911-turbo-s-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/porsche-911-turbo-s-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/porsche-911-turbo-s-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/porsche-cayenne-turbo-gt-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/porsche-cayenne-turbo-gt-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/porsche-cayenne-turbo-gt-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/porsche-cayenne-turbo-gt-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/porsche-cayenne-turbo-gt-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/porsche-cayenne-turbo-gt-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/porsche-cayenne-turbo-gt-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/porsche-cayenne-turbo-gt-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/porsche-cayenne-turbo-gt-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/porsche-cayenne-turbo-gt-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/porsche-cayenne-turbo-gt-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/porsche-cayenne-turbo-gt-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/porsche-cayenne-turbo-gt-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/porsche-cayenne-turbo-gt-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/maserati-mc20-cielo-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/maserati-mc20-cielo-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/maserati-mc20-cielo-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/maserati-mc20-cielo-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/maserati-mc20-cielo-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/maserati-mc20-cielo-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/maserati-mc20-cielo-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/maserati-mc20-cielo-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/maserati-mc20-cielo-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/maserati-mc20-cielo-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/maserati-mc20-cielo-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/maserati-mc20-cielo-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/maserati-mc20-cielo-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/maserati-mc20-cielo-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/maserati-granturismo-trofeo-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/maserati-granturismo-trofeo-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/maserati-granturismo-trofeo-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/maserati-granturismo-trofeo-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/maserati-granturismo-trofeo-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/maserati-granturismo-trofeo-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/maserati-granturismo-trofeo-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/maserati-granturismo-trofeo-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/maserati-granturismo-trofeo-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/maserati-granturismo-trofeo-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/maserati-granturismo-trofeo-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/maserati-granturismo-trofeo-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/maserati-granturismo-trofeo-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/maserati-granturismo-trofeo-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/jaguar-f-pace-svr-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/jaguar-f-pace-svr-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/jaguar-f-pace-svr-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/jaguar-f-pace-svr-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/jaguar-f-pace-svr-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/jaguar-f-pace-svr-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/jaguar-f-pace-svr-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/jaguar-f-pace-svr-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/jaguar-f-pace-svr-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/jaguar-f-pace-svr-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/jaguar-f-pace-svr-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/jaguar-f-pace-svr-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/jaguar-f-pace-svr-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/jaguar-f-pace-svr-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/hyundai-ioniq-5-n-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/hyundai-ioniq-5-n-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/hyundai-ioniq-5-n-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/hyundai-ioniq-5-n-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/hyundai-ioniq-5-n-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/hyundai-ioniq-5-n-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/hyundai-ioniq-5-n-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/hyundai-ioniq-5-n-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/hyundai-ioniq-5-n-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/hyundai-ioniq-5-n-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/hyundai-ioniq-5-n-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/hyundai-ioniq-5-n-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/hyundai-ioniq-5-n-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/hyundai-ioniq-5-n-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/hyundai-palisade-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/hyundai-palisade-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/hyundai-palisade-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/hyundai-palisade-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/hyundai-palisade-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/hyundai-palisade-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/hyundai-palisade-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/hyundai-palisade-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/hyundai-palisade-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/hyundai-palisade-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/hyundai-palisade-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/hyundai-palisade-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/hyundai-palisade-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/hyundai-palisade-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/byd-yangwang-u8-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/byd-yangwang-u8-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/byd-yangwang-u8-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/byd-yangwang-u8-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/byd-yangwang-u8-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/byd-yangwang-u8-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/byd-yangwang-u8-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/byd-yangwang-u8-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/byd-yangwang-u8-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/byd-yangwang-u8-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/byd-yangwang-u8-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/byd-yangwang-u8-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/byd-yangwang-u8-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/byd-yangwang-u8-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/denza-n9-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/denza-n9-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/denza-n9-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/denza-n9-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/denza-n9-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/denza-n9-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/denza-n9-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/denza-n9-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/denza-n9-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/denza-n9-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/denza-n9-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/denza-n9-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/denza-n9-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/denza-n9-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/xiaomi-su7-ultra-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/xiaomi-su7-ultra-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/xiaomi-su7-ultra-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/xiaomi-su7-ultra-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/xiaomi-su7-ultra-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/xiaomi-su7-ultra-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/xiaomi-su7-ultra-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/xiaomi-su7-ultra-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/xiaomi-su7-ultra-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/xiaomi-su7-ultra-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/xiaomi-su7-ultra-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/xiaomi-su7-ultra-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/xiaomi-su7-ultra-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/xiaomi-su7-ultra-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/zeekr-001-fr-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/zeekr-001-fr-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/zeekr-001-fr-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/zeekr-001-fr-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/zeekr-001-fr-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/zeekr-001-fr-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/zeekr-001-fr-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/zeekr-001-fr-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/zeekr-001-fr-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/zeekr-001-fr-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/zeekr-001-fr-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/zeekr-001-fr-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/zeekr-001-fr-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/zeekr-001-fr-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/vehicles/nio-et9-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/nio-et9-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/nio-et9-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/nio-et9-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/nio-et9-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/vehicles/nio-et9-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/vehicles/nio-et9-2026?lang=fa" />
   </url>
   <url>
     <loc>https://velora.example/listings/nio-et9-2026</loc>
-    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/nio-et9-2026" />
-    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/nio-et9-2026" />
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/nio-et9-2026" />
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/nio-et9-2026?lang=fa" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/listings/nio-et9-2026?lang=en" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/nio-et9-2026?lang=fa" />
   </url>
 </urlset>

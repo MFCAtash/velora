@@ -51,6 +51,20 @@ export interface VehicleDetail {
   media: { src: string; alt: string; verified: boolean }[];
 }
 
+export interface SeoAlternate {
+  lang: string;
+  url: string;
+}
+
+/** B-08 SEO payload: canonical, schema.org JSON-LD, breadcrumbs and hreflang alternates. */
+export interface VehicleSeo {
+  vehicleId: string;
+  canonicalUrl: string;
+  jsonLd: unknown;
+  breadcrumbJsonLd: unknown;
+  alternates: SeoAlternate[];
+}
+
 export interface VehicleQuery {
   brand?: string;
   search?: string;
@@ -117,6 +131,10 @@ export function fetchVehicle(id: string, signal?: AbortSignal): Promise<VehicleD
     ...(detail as unknown as VehicleDetail),
     card: normalizeCard((detail as { card: unknown }).card),
   }));
+}
+
+export function fetchVehicleSeo(id: string, signal?: AbortSignal): Promise<VehicleSeo> {
+  return api.getVehicleSeo(id, undefined, signal) as unknown as Promise<VehicleSeo>;
 }
 
 export function fetchVehicles(query: VehicleQuery, signal?: AbortSignal): Promise<Paged<VehicleCard>> {

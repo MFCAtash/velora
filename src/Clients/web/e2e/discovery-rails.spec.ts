@@ -4,6 +4,9 @@ test('similar rail suggests same-class vehicles with reference prices', async ({
   await page.goto('/vehicles/bmw-m5-g90-2026');
   await expect(page.locator('.detail-title')).toContainText('M5');
 
+  // The rail sits at the foot of the page and loads once it approaches the viewport.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+
   // First visit in a fresh context: no history yet, so only the similar rail exists.
   await expect(page.locator('.discovery-rail')).toHaveCount(1);
 
@@ -19,6 +22,9 @@ test('recently viewed rail follows the visitor across the catalogue', async ({ p
 
   await page.goto('/vehicles/bmw-m5-g90-2026');
   await expect(page.locator('.detail-title')).toContainText('M5');
+
+  // Recently viewed renders immediately; the similar rail loads when scrolled near.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
 
   const rails = page.locator('.discovery-rail');
   await expect(rails).toHaveCount(2);

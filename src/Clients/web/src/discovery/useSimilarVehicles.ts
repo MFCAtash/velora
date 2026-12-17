@@ -10,6 +10,8 @@ export interface SimilarQuery {
   /** Reference price used to keep suggestions inside a comparable range. */
   priceAmount: number | null;
   limit?: number;
+  /** Fetch only once the rail is near the viewport (default true). */
+  enabled?: boolean;
 }
 
 /** How far (relative) a suggestion's price may drift from the current vehicle. */
@@ -55,12 +57,18 @@ function rank(
  * type and ranked by reference-price proximity. Returns an empty list while loading or when the
  * catalog has no other vehicle in the same class — the rail simply hides.
  */
-export function useSimilarVehicles({ excludeId, bodyType, priceAmount, limit = 6 }: SimilarQuery): VehicleCard[] {
+export function useSimilarVehicles({
+  excludeId,
+  bodyType,
+  priceAmount,
+  limit = 6,
+  enabled = true,
+}: SimilarQuery): VehicleCard[] {
   const { prices } = useReferencePrices();
   const [state, setState] = useState<{ key: string; items: VehicleCard[] }>({ key: '', items: [] });
 
   useEffect(() => {
-    if (!bodyType) return;
+    if (!bodyType || !enabled) return;
 
     const controller = new AbortController();
     fetchVehicles({ bodyType, pageSize: 24, sort: 'relevance' }, controller.signal)
@@ -72,7 +80,7 @@ export function useSimilarVehicles({ excludeId, bodyType, priceAmount, limit = 6
       });
 
     return () => controller.abort();
-  }, [bodyType]);
+  }, [bodyType, enabled]);
 
   return useMemo(() => {
     const pool = state.key === bodyType ? state.items : [];

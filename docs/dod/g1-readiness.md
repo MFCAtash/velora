@@ -58,13 +58,13 @@
 | 16 | CI: integration با PG17 + locale غیر-C | ✅ | job ‏`backend` روی GitHub با سرویس PostgreSQL 17 ‏(‏`C.UTF-8`) سبز: کل suite ‏integration (48 تست) روی Linux runner پاس شد (run ‏`48981884915`) |
 | 17 | OpenAPI artifact | ✅ | baseline روی ‏78 paths/71 schemas (پس از Phase B، ‏`1dd072b`)؛ `openapi:check` محلی و job ‏`openapi` روی GitHub هر دو بدون drift سبزند (run ‏`48981884915`) |
 | 18 | Web build + lint + size budget | ✅ (build/lint/size) | `tools/perf/size-budget.mjs` → OK |
-| 19 | k6 smoke + Lighthouse config | ◑ | `tools/perf/*`؛ ابزار نصب/اجرا نشده |
+| 19 | k6 smoke + Lighthouse config | ◑ | Lighthouse موبایل محلی (۳ اجرا/صفحه) پاس شد و job ‏`lighthouse` CI با `preview:ssg` به‌روز شد؛ اجرای `lhci` روی GitHub پس از push تأیید می‌شود؛ k6 هنوز اجرا نشده |
 | 20 | `docker compose up` کل | ⛔ | config معتبر و build هر دو ایمیج روی GitHub سبز است (job ‏`docker`)، ولی اجرای محلی `compose up` هنوز مسدود است: Docker daemon ‏500 برمی‌گرداند (حتی با API version پایین‌تر)؛ WSL نصب نیست |
 | 21 | Secret Manager + IaC apply | ⛔ | تصمیم cloud/region و بودجه باز است |
 | 22 | PITR / WAL archiving | ⛔ | نیازمند object storage + pgBackRest؛ طراحی در runbook |
 | 23 | DAST (ZAP) روی staging | ⛔ | staging وجود ندارد |
 | 24 | Redis/MinIO/Mailpit/Hangfire runtime | ⛔ | compose config موجود؛ runtime تأیید نشده |
-| 25 | PoCهای P0 نهایی + ADR-003/005 | ◑ | PoC جستجو انجام و تکمیل شد (اصلاح سقف کاندیدا/رتبه‌بندی + منحنی مقیاس ۱۰k–۱M در `docs/poc/results/search-scale-curve.json`)؛ ADR-005 **پذیرفته‌شده با پوشش مقیاس** (≤۱۵۰ms تا ~۵۰k سند). ADR-003 باز |
+| 25 | PoCهای P0 نهایی + ADR-003/005 | ✅ | PoC جستجو انجام و تکمیل شد (اصلاح سقف کاندیدا/رتبه‌بندی + منحنی مقیاس ۱۰k–۱M در `docs/poc/results/search-scale-curve.json`)؛ ADR-005 **پذیرفته‌شده با پوشش مقیاس**. ADR-003 **پذیرفته‌شده (گزینه A: Prerender ایستا)** با گزارش `docs/poc/results/seo-ssr-poc-report.md`؛ محدودیت‌های شناخته‌شده (زبان `?lang=en`، صفحهٔ آگهی، دادهٔ ایستا) ثبت شده |
 
 ## معیار خروج G1
 1. CI سبز روی GitHub (شامل integration با PG non-C). ✅ (run ‏`48981884915` روی ‏`c5f12d2`، ۲۰۲۶-۱۲-۱۲)
@@ -75,7 +75,7 @@
 
 ## به‌روزرسانی — ۲۰۲۶-۱۲-۰۵ (G1 پیشرفت‌های لحظه‌ای)
 - **✅** پوشش unit تکمیل شد: `OutboxHealthCheck` (thresholds + dead-letter + empty backlog) با EF InMemory.
-- **✅** `docker/web.Dockerfile` (SPA + nginx) و compose service `web` (profile `app`) جایگزین `nginx` خام شد.
+- **✅** `docker/web.Dockerfile` (اکنون بسته‌بندی `dist` پیش‌رندر‌شده + nginx؛ ADR-003) و compose service `web` (profile `app`) جایگزین `nginx` خام شد.
 - **✅** CI: job `docker` (compose config + nginx -t) و lint gates وب (`lint:i18n` + `lint:forbidden` + build).
 - **✅** `tools/lint/no-forbidden-patterns.mjs` (web-storage / eval / innerHTML).
 
@@ -140,3 +140,21 @@
 - **گیت‌ها:** build 0/0؛ unit **۲۱۷/۲۱۷** (+۳ تست store)؛ architecture ۸/۸؛
   integration (شامل `IdempotencyApiTests`: required/replay/conflict/optional)؛
   `check-sql`/`check-migrations`/`lint:i18n`/`lint:forbidden`/`web:build` و `openapi:check` سبز.
+
+## به‌روزرسانی — بستن ADR-003 (SSR/SEO، ۲۰۲۶-۱۲-۱۷)
+
+- **✅ تصمیم:** ADR-003 گزینه A (React Router + Vite SSR/Prerender ایستا) پذیرفته شد؛ گزارش کامل:
+  `docs/poc/results/seo-ssr-poc-report.md`.
+- **✅ پیاده‌سازی:** Prerender ۳۲ مسیر (خانه/کاتالوگ/درباره/۲۹ خودرو) با Head کامل و JSON-LD، payload
+  بیرونی هش‌دار، Hydration تعویقی پس از LCP، دادهٔ سرور برای قیمت مرجع/صفحات، تصاویر WebP واکنش‌گرا،
+  CSP بدون اسکریپت Inline.
+- **✅ گیت‌های محلی:** `build:ssg`، `ssr:check` (۶۱ JSON-LD، sitemap ۶۱ URL)، `verify-ssr` (Hydration،
+  ناوبری SPA، RTL/LTR، بدون خطای اسکریپت)، Lighthouse موبایل ۳ اجرا/صفحه (خودرو Performance ۱.۰۰ و
+  LCP ۱.۷s؛ خانه ۰.۹۹ و ۰.۹s؛ کاتالوگ ۱.۰۰ و ۰.۹s؛ CLS=۰)، `web:size`، e2e تغییر‌یافته (۳/۳).
+- **✅ CI/Docker:** job ‏`web` فقط Build ساده + بودجهٔ حجم؛ job ‏`lighthouse` با PG + API، `build:ssg`،
+  `ssr:check`، `verify-ssr`، Lighthouse خانه+خودرو و Build ایمیج وب؛ `docker/web.Dockerfile` بستهٔ
+  Prerenderشده را با اعتبارسنجی `ssg-manifest.json` می‌سازد؛ nginx نگاشت Clean URL دارد.
+- **◑ تأییدنشده/باز:** اجرای Workflow‏های CI/CD روی GitHub پس از push، `docker compose up`، هزینهٔ
+  واقعی در بودجهٔ ADR-009، اعتبارسنجی خارجی Rich Results، دادهٔ واقعی/حقوقی و موارد خارجی قبلی.
+  محدودیت‌های محتوایی شناخته‌شده: `?lang=en` پس از Hydration سوییچ می‌کند؛ `/listings/:reference`
+  Prerender نمی‌شود؛ دادهٔ Prerenderشده در زمان Build ثابت است (نیازمند Build مجدد/Trigger).

@@ -1,7 +1,10 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://localhost:4173/"],
+      "url": [
+        "http://127.0.0.1:4173/",
+        "http://127.0.0.1:4173/vehicles/bmw-m5-g90-2026"
+      ],
       "numberOfRuns": 3,
       "settings": {
         "chromeFlags": "--no-sandbox --headless"

@@ -4,6 +4,7 @@ import { fetchVehicle, type VehicleCard as Vehicle, type VehicleDetail } from '.
 import { specNumber } from '../api/specs';
 import { clearCompare, removeCompare, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { useI18n } from '../i18n/useI18n';
+import { responsiveImage } from '../media/media';
 import { enumLabel } from '../i18n/enumLabels';
 import type { MessageKey } from '../i18n/messages';
 
@@ -179,7 +180,14 @@ export function ComparePage() {
                           <th scope="col" key={card(detail).id}>
                             <div className="compare-vehicle-header">
                               {card(detail).image ? (
-                                <img src={card(detail).image?.src} alt="" width={160} height={110} />
+                                <img
+                                  src={responsiveImage(card(detail).image?.src ?? '', [320]).src}
+                                  alt=""
+                                  width={160}
+                                  height={110}
+                                  loading="lazy"
+                                  decoding="async"
+                                />
                               ) : null}
                               <strong>{vehicleLabel(detail)}</strong>
                               <span className="compare-vehicle-meta">

@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { fetchVehicleBySlug, type VehicleDetail } from '../api/catalog';
+import { fetchVehicleBySlug, fetchVehicleSeo, type SeoAlternate, type VehicleDetail } from '../api/catalog';
 import { vehicleTitle } from '../api/vehicleTitle';
 import { useCart } from '../cart/useCart';
 import { MAX_COMPARE, markViewed, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
@@ -8,7 +8,9 @@ import { hasRotationSet } from '../discovery/rotationSets';
 import { enumLabel } from '../i18n/enumLabels';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
+import { responsiveImage } from '../media/media';
 import { useReferencePrice } from '../reference/useReferencePrice';
+import { useServerData } from '../ssr/serverData';
 import { BrochureSection } from './BrochureSection';
 import { ColorStudio } from './ColorStudio';
 import { DiscoveryRails } from './DiscoveryRails';
@@ -84,9 +86,21 @@ const availabilityKeys: Record<string, MessageKey> = {
 export function VehicleDetailPage() {
   const { slug = '' } = useParams();
   const { t } = useI18n();
-  const [state, setState] = useState<State>({ kind: 'loading' });
+  const serverVehicle = useServerData()?.vehicle;
+  const servedFromHtml = Boolean(serverVehicle && serverVehicle.detail.card.seo.slug === slug);
+  const skipInitialFetch = useRef(servedFromHtml);
+  // The prerendered page already carries canonical, hreflang and JSON-LD in <head>.
+  const serverHeadPending = useRef(servedFromHtml);
+  const [state, setState] = useState<State>(
+    servedFromHtml && serverVehicle ? { kind: 'ready', detail: serverVehicle.detail } : { kind: 'loading' },
+  );
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
+
     const controller = new AbortController();
 
     fetchVehicleBySlug(slug, controller.signal)
@@ -105,13 +119,43 @@ export function VehicleDetailPage() {
 
   useEffect(() => {
     if (state.kind !== 'ready') return;
-    const { card } = state.detail;
-    document.title = `${card.seo.title} | VELORA`;
-    setMeta('description', card.seo.description);
-    setCanonical(`/vehicles/${card.seo.slug}`);
+    const detail = state.detail;
+    const { card } = detail;
     // Remember the visit locally (public id only) and record an anonymous view event.
     markViewed(card.id);
     trackEngagement('View', card.id);
+
+    if (serverHeadPending.current) {
+      serverHeadPending.current = false;
+      return;
+    }
+
+    document.title = `${card.seo.title} | VELORA`;
+    setMeta('description', card.seo.description);
+    setCanonical(`/vehicles/${card.seo.slug}`);
+    setOg('title', `${card.seo.title} | VELORA`);
+    setOg('description', card.seo.description);
+
+    // Client-side navigation: fetch the same B-08 artifacts the prerender injects.
+    let cancelled = false;
+    fetchVehicleSeo(card.id)
+      .then((seo) => {
+        if (cancelled) return;
+        applyAlternates(seo.alternates);
+        setJsonLdScript('vehicle-jsonld', seo.jsonLd);
+        setJsonLdScript('vehicle-breadcrumb-jsonld', seo.breadcrumbJsonLd);
+        setCanonicalUrl(seo.canonicalUrl);
+        setOg('url', seo.canonicalUrl);
+        const image = detail.media[0]?.src ?? card.image?.src ?? null;
+        if (image) setOg('image', absoluteUrl(image));
+      })
+      .catch((cause: unknown) => {
+        console.warn('Vehicle SEO data could not be loaded', cause);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [state]);
 
   return (
@@ -175,22 +219,8 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
     { label: 'vehicle.spec.fuel' as const, value: enumLabel(card.fuelType, t) },
   ];
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'Vehicle',
-    name: card.seo.title,
-    brand: { '@type': 'Brand', name: card.brandName },
-    model: card.modelName,
-    vehicleModelDate: String(card.modelYear),
-    bodyType: card.bodyType,
-    fuelType: card.fuelType,
-    image: media.map((item) => item.src)
-  };
-
   return (
     <article className="detail-article">
-      <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-
       <nav className="detail-crumbs" aria-label={t('detail.back')}>
         <Link to="/#catalog">
           <span aria-hidden="true">→</span>
@@ -295,11 +325,21 @@ function Gallery({ media }: { media: DetailMedia[] }) {
   }
 
   const active = media[Math.min(index, count - 1)] as DetailMedia;
+  const stage = responsiveImage(active.src);
 
   return (
     <section className="detail-gallery" aria-label={t('detail.gallery.label')}>
       <div className="gallery-stage">
-        <img src={active.src} alt={active.alt} width={1280} height={800} fetchPriority="high" />
+        <img
+          src={stage.src}
+          srcSet={stage.srcSet}
+          sizes="(max-width: 720px) calc(100vw - 32px), 701px"
+          alt={active.alt}
+          width={1280}
+          height={800}
+          fetchPriority="high"
+          decoding="async"
+        />
         {count > 1 ? (
           <>
             <button type="button" className="gallery-arrow gallery-arrow-prev" onClick={() => go(-1)} aria-label={t('detail.gallery.prev')}>
@@ -317,19 +357,30 @@ function Gallery({ media }: { media: DetailMedia[] }) {
 
       {count > 1 ? (
         <ol className="gallery-thumbs">
-          {media.map((item, position) => (
-            <li key={`${item.src}-${position}`}>
-              <button
-                type="button"
-                className={position === index ? 'gallery-thumb is-active' : 'gallery-thumb'}
-                onClick={() => setIndex(position)}
-                aria-label={`${t('detail.gallery.label')} ${formatNumber(position + 1)}`}
-                aria-current={position === index}
-              >
-                <img src={item.src} alt="" width={160} height={100} loading="lazy" />
-              </button>
-            </li>
-          ))}
+          {media.map((item, position) => {
+            const thumb = responsiveImage(item.src, [320]);
+            return (
+              <li key={`${item.src}-${position}`}>
+                <button
+                  type="button"
+                  className={position === index ? 'gallery-thumb is-active' : 'gallery-thumb'}
+                  onClick={() => setIndex(position)}
+                  aria-label={`${t('detail.gallery.label')} ${formatNumber(position + 1)}`}
+                  aria-current={position === index}
+                >
+                  <img
+                    src={thumb.src}
+                    alt=""
+                    width={160}
+                    height={100}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                  />
+                </button>
+              </li>
+            );
+          })}
         </ol>
       ) : null}
     </section>
@@ -616,4 +667,52 @@ function setCanonical(path: string) {
     document.head.appendChild(el);
   }
   el.setAttribute('href', `${window.location.origin}${path}`);
+}
+
+function setCanonicalUrl(url: string) {
+  let el = document.querySelector('link[rel="canonical"]');
+  if (!el) {
+    el = document.createElement('link');
+    el.setAttribute('rel', 'canonical');
+    document.head.appendChild(el);
+  }
+  el.setAttribute('href', url);
+}
+
+function setOg(property: string, content: string) {
+  const selector = `meta[property="og:${property}"]`;
+  let el = document.querySelector(selector);
+  if (!el) {
+    el = document.createElement('meta');
+    el.setAttribute('property', `og:${property}`);
+    document.head.appendChild(el);
+  }
+  el.setAttribute('content', content);
+}
+
+function applyAlternates(alternates: SeoAlternate[]) {
+  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((node) => node.remove());
+  for (const alternate of alternates) {
+    const link = document.createElement('link');
+    link.setAttribute('rel', 'alternate');
+    link.setAttribute('hreflang', alternate.lang);
+    link.setAttribute('href', alternate.url);
+    document.head.appendChild(link);
+  }
+}
+
+function setJsonLdScript(id: string, value: unknown) {
+  let el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement('script');
+    el.setAttribute('type', 'application/ld+json');
+    el.setAttribute('id', id);
+    document.head.appendChild(el);
+  }
+  el.textContent = JSON.stringify(value);
+}
+
+function absoluteUrl(path: string): string {
+  if (path.startsWith('http://') || path.startsWith('https://')) return path;
+  return `${window.location.origin}/${path.replace(/^\/+/, '')}`;
 }

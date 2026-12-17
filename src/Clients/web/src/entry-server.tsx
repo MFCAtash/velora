@@ -1,45 +1,76 @@
-import { renderToString } from 'react-dom/server';
+import { renderToReadableStream } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 import App from './App';
 import { I18nProvider } from './i18n/I18nProvider';
 import type { Language } from './i18n/messages';
+import { buildSeoHead, normalizeOrigin, renderSeoHead } from './ssr/seo';
+import { ServerDataProvider } from './ssr/ServerDataProvider';
+import type { ServerData, ServerDataPayload } from './ssr/serverData';
 
 export interface RenderOptions {
   /** Absolute origin for canonical/OG/JSON-LD (e.g. https://velora.example). */
   origin?: string;
   language?: Language;
+  /** Data fetched for this route before rendering; serialized for hydration. */
+  data?: ServerData | null;
 }
 
 export interface RenderResult {
   html: string;
   language: Language;
   dir: 'rtl' | 'ltr';
+  /** Complete crawler-facing head contents (title, meta, canonical, hreflang, OG, JSON-LD). */
+  head: string;
+  /**
+   * Script body that hands the same data to the browser entry. The prerender writes it to a
+   * hashed same-origin file and loads it with `defer` (external scripts stay allowed by the
+   * document CSP `script-src 'self'`; inline executable scripts would be blocked).
+   */
+  dataPayload: string;
+}
+
+function languageFromUrl(url: string): Language {
+  const requested = new URL(url, 'http://ssr.local').searchParams.get('lang');
+  return requested === 'en' ? 'en' : 'fa';
 }
 
 /**
- * SSR/SSG render entry. Renders the same `App` on the server with `StaticRouter`.
- * `useEffect` does not run on the server, so data fetching is client-hydrated afterwards;
- * SEO that must be in HTML for crawlers belongs in markup, not only in effects.
- *
- * Build a server bundle with `vite build --ssr src/entry-server.tsx --outDir dist-server`,
- * then call `render(url, { origin })`. Data-driven SSG of `/vehicles/:slug` requires a live
- * backend (P0) to inject `VehicleDetailDto` before rendering.
+ * SSR/SSG render entry (ADR-003). Renders the same `App` on the server with `StaticRouter`
+ * and a Web Streams renderer so lazy routes resolve before the HTML is captured. Returns the
+ * markup plus the head and hydration payload; `scripts/prerender.mjs` injects all three into
+ * the built `index.html`. Data is fetched by the prerender script, never by effects.
  */
-export function render(url: string, options: RenderOptions = {}): RenderResult {
-  const language = options.language ?? 'fa';
-  const html = renderToString(
+export async function render(url: string, options: RenderOptions = {}): Promise<RenderResult> {
+  const language = options.language ?? languageFromUrl(url);
+  const origin = normalizeOrigin(options.origin);
+  const data = options.data ?? null;
+  const pathname = new URL(url, origin).pathname;
+
+  const stream = await renderToReadableStream(
     <I18nProvider initialLanguage={language}>
-      <StaticRouter location={url}>
-        <App />
-      </StaticRouter>
+      <ServerDataProvider data={data}>
+        <StaticRouter location={url}>
+          <App />
+        </StaticRouter>
+      </ServerDataProvider>
     </I18nProvider>,
+    {
+      onError(error: unknown) {
+        console.error('[ssr] render error', error);
+      }
+    }
   );
 
-  return { html, language, dir: language === 'fa' ? 'rtl' : 'ltr' };
+  await stream.allReady;
+  const html = await new Response(stream).text();
+  const head = renderSeoHead(buildSeoHead(pathname, origin, language, data));
+  const payload: ServerDataPayload = { initialPath: pathname, language, data: data ?? {} };
+  const dataPayload = `window.__VELORA_DATA__=${JSON.stringify(payload).replace(/</g, '\\u003c')};\n`;
+
+  return { html, language, dir: language === 'fa' ? 'rtl' : 'ltr', head, dataPayload };
 }
 
-/** `origin` is accepted for callers that need canonical URLs; kept for API symmetry. */
-export function renderWithOrigin(url: string, origin: string, language?: Language): RenderResult {
-  void origin;
+/** Convenience wrapper kept for callers that only need markup plus origin. */
+export function renderWithOrigin(url: string, origin: string, language?: Language): Promise<RenderResult> {
   return render(url, { origin, language });
 }

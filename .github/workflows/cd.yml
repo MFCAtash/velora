@@ -61,6 +61,18 @@ jobs:
         run: |
           docker build -f docker/Dockerfile -t $REGISTRY/${{ github.repository_owner }}/velora-api:${{ github.sha }} .
           docker push $REGISTRY/${{ github.repository_owner }}/velora-api:${{ github.sha }}
+      # The web image packages the prerendered SSG build (ADR-003); produce dist against the
+      # staging Catalog API first. Prerequisite: the API exposes Seo:BaseUrl = SITE_ORIGIN.
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.12.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
+      - name: Prerender web against staging API
+        run: |
+          pnpm install --frozen-lockfile --filter @velora/web...
+          API_ORIGIN="${{ vars.STAGING_API_ORIGIN }}" SITE_ORIGIN="${{ vars.SITE_ORIGIN }}" \
+            pnpm --dir src/Clients/web run build:ssg
+          node tools/seo/check-ssr.mjs
       - name: Build web + push
         run: |
           docker build -f docker/web.Dockerfile -t $REGISTRY/${{ github.repository_owner }}/velora-web:${{ github.sha }} .

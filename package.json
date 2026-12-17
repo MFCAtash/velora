@@ -22,6 +22,7 @@
     "lint:i18n": "node tools/lint/no-hardcoded-text.mjs",
     "lint:forbidden": "node tools/lint/no-forbidden-patterns.mjs",
     "web:size": "node tools/perf/size-budget.mjs",
+    "ssr:check": "node tools/seo/check-ssr.mjs",
     "web:lighthouse": "lhci autorun --config tools/perf/lighthouse/lighthouserc.json",
     "perf:smoke": "k6 run tools/perf/k6/smoke.js",
     "db:pg:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/db/setup-native-pg.ps1",

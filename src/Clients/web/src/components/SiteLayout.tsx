@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { CompareTray } from './CompareTray';
 import { Header } from './Header';
@@ -9,6 +10,12 @@ import { useI18n } from '../i18n/useI18n';
  */
 export function SiteLayout() {
   const { t } = useI18n();
+
+  // Marks the document once the prerendered tree has hydrated (browser verification and
+  // diagnostics wait on it; hydration itself is scheduled after LCP by `main.tsx`).
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = 'true';
+  }, []);
 
   return (
     <>

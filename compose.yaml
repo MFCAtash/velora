@@ -107,6 +107,9 @@ services:
 
   web:
     profiles: ["app"]
+    # The image serves the prerendered build (ADR-003). Produce `src/Clients/web/dist`
+    # first with `pnpm --dir src/Clients/web run build:ssg` while the API is reachable and
+    # API's Seo__BaseUrl matches SITE_ORIGIN; see README (SSR/SEO section).
     build:
       context: .
       dockerfile: docker/web.Dockerfile

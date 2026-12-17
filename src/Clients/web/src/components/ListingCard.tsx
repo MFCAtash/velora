@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { ListingCard as Listing } from '../api/listings';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
+import { responsiveImage } from '../media/media';
 
 const statusKeys: Record<string, MessageKey> = {
   draft: 'marketplace.status.draft',
@@ -17,6 +18,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   const [showReasons, setShowReasons] = useState(false);
 
   const image = listing.image && !imageFailed ? listing.image : null;
+  const imageSource = image ? responsiveImage(image.src) : null;
   const statusKey = listing.concept ? 'marketplace.status.concept' : statusKeys[listing.status];
   const ready = listing.activation.canActivate;
   const reasons = listing.activation.reasons;
@@ -31,9 +33,11 @@ export function ListingCard({ listing }: { listing: Listing }) {
   return (
     <article className="listing-card">
       <div className="vehicle-media">
-        {image ? (
+        {image && imageSource ? (
           <img
-            src={image.src}
+            src={imageSource.src}
+            srcSet={imageSource.srcSet}
+            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 360px"
             alt={image.alt}
             loading="lazy"
             decoding="async"

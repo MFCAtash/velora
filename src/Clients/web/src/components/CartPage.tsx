@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useCart } from '../cart/useCart';
 import { useCartVehicles } from '../cart/useCartVehicles';
 import { useI18n } from '../i18n/useI18n';
+import { responsiveImage } from '../media/media';
 import { useReferencePrices } from '../reference/useReferencePrice';
 
 export function CartPage() {
@@ -53,7 +54,18 @@ export function CartPage() {
                 return (
                   <li key={line.vehicleId} className="cart-page-line">
                     <Link className="cart-page-media" to={`/vehicles/${vehicle?.seo.slug ?? line.vehicleId}`}>
-                      {vehicle?.image ? <img src={vehicle.image.src} alt={vehicle.image.alt} width={240} height={150} loading="lazy" /> : null}
+                      {vehicle?.image ? (
+                        <img
+                          src={responsiveImage(vehicle.image.src, [320, 640]).src}
+                          srcSet={responsiveImage(vehicle.image.src, [320, 640]).srcSet}
+                          sizes="240px"
+                          alt={vehicle.image.alt}
+                          width={240}
+                          height={150}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : null}
                     </Link>
                     <div className="cart-page-info">
                       <p className="cart-line-brand">{vehicle?.brandName ?? '—'}</p>

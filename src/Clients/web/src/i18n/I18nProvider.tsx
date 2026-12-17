@@ -22,6 +22,17 @@ export function I18nProvider({ children, initialLanguage }: { children: ReactNod
   const [language, setLanguage] = useState<Language>(initialLanguage ?? readInitialLanguage);
 
   useEffect(() => {
+    // Hydration starts in the server-rendered language; honour `?lang=` right afterwards
+    // so the first client render still matches the prerendered markup.
+    if (!initialLanguage || typeof window === 'undefined') return;
+    const requested = new URLSearchParams(window.location.search).get('lang');
+    const next: Language = requested === 'en' ? 'en' : 'fa';
+    if (next === initialLanguage) return;
+    const timer = window.setTimeout(() => setLanguage(next), 0);
+    return () => window.clearTimeout(timer);
+  }, [initialLanguage]);
+
+  useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === 'fa' ? 'rtl' : 'ltr';
     const url = new URL(window.location.href);

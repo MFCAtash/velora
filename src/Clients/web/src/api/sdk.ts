@@ -352,6 +352,10 @@ export function createApiClient(options: ApiClientOptions = {}) {
     getVehicleBySlug(slug: string, signal?: AbortSignal): Promise<VehicleDetailDto> {
       return get(`/api/v1/catalog/vehicles/by-slug/${encodeURIComponent(slug)}`, signal);
     },
+    getVehicleSeo(id: string, lang?: string, signal?: AbortSignal): Promise<unknown> {
+      const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
+      return get(`/api/v1/catalog/vehicles/${encodeURIComponent(id)}/seo${query}`, signal);
+    },
 
     // Commerce (public reads; drafts require staff; publish is gated server-side, 409 otherwise).
     listListings(

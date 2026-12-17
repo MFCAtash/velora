@@ -1,0 +1,143 @@
+#!/usr/bin/env node
+/**
+ * Minimal static server for the prerendered build (ADR-003 PoC + local preview).
+ *
+ * `vite preview` always falls back to the root `index.html`; this server resolves clean
+ * URLs to the per-route `index.html` emitted by `scripts/prerender.mjs`, falls back to the
+ * SPA shell for non-prerendered routes, proxies `/api` to the Catalog API, and gzips text
+ * responses. Production hosting (ADR-009) must provide the same clean-URL mapping.
+ */
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { createServer, request as httpRequest } from 'node:http';
+import { dirname, extname, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
+
+const here = dirname(fileURLToPath(import.meta.url));
+const web = resolve(here, '..');
+const dist = resolve(web, 'dist');
+const port = Number(process.env.PORT ?? 4173);
+const host = process.env.HOST ?? '127.0.0.1';
+const apiOrigin = new URL(process.env.API_ORIGIN ?? 'http://127.0.0.1:5080');
+
+const mimeTypes = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.svg': 'image/svg+xml',
+  '.xml': 'application/xml; charset=utf-8',
+  '.txt': 'text/plain; charset=utf-8',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.ico': 'image/x-icon',
+  '.map': 'application/json; charset=utf-8',
+  '.woff2': 'font/woff2'
+};
+
+const compressible = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.xml', '.txt', '.map']);
+const cache = new Map();
+
+function loadFile(file) {
+  const cached = cache.get(file);
+  if (cached) return cached;
+
+  const extension = extname(file).toLowerCase();
+  const raw = readFileSync(file);
+  const body = compressible.has(extension) && raw.length > 1024 ? gzipSync(raw) : null;
+  const entry = {
+    raw,
+    gzipped: body,
+    type: mimeTypes[extension] ?? 'application/octet-stream',
+    compressible: compressible.has(extension)
+  };
+  cache.set(file, entry);
+  return entry;
+}
+
+function resolveStatic(pathname) {
+  let relative;
+  try {
+    relative = decodeURIComponent(pathname).replace(/^\/+/, '');
+  } catch {
+    return null;
+  }
+
+  const candidate = resolve(dist, relative);
+  if (candidate !== dist && !candidate.startsWith(dist + sep)) return null;
+
+  if (existsSync(candidate) && statSync(candidate).isFile()) return candidate;
+  const indexFile = resolve(candidate, 'index.html');
+  if (existsSync(indexFile) && statSync(indexFile).isFile()) return indexFile;
+  return null;
+}
+
+function sendStatic(request, response, file) {
+  const entry = loadFile(file);
+  const useGzip = entry.gzipped !== null && /\bgzip\b/.test(request.headers['accept-encoding'] ?? '');
+  const body = useGzip ? entry.gzipped : entry.raw;
+  const extension = extname(file).toLowerCase();
+
+  response.writeHead(200, {
+    'content-type': entry.type,
+    'content-length': body.length,
+    'cache-control':
+      extension === '.html'
+        ? 'no-cache'
+        : file.includes(`${sep}assets${sep}`) || file.includes(`${sep}ssg-data${sep}`)
+          ? 'public, max-age=31536000, immutable'
+          : 'public, max-age=3600',
+    'x-content-type-options': 'nosniff',
+    ...(entry.compressible ? { vary: 'Accept-Encoding' } : {}),
+    ...(useGzip ? { 'content-encoding': 'gzip' } : {})
+  });
+  response.end(body);
+}
+
+function proxyApi(request, response) {
+  const target = new URL(request.url ?? '/', apiOrigin);
+  const upstream = httpRequest(
+    {
+      hostname: target.hostname,
+      port: target.port || 80,
+      path: target.pathname + target.search,
+      method: request.method,
+      headers: { ...request.headers, host: target.host }
+    },
+    (upstreamResponse) => {
+      response.writeHead(upstreamResponse.statusCode ?? 502, upstreamResponse.headers);
+      upstreamResponse.pipe(response);
+    }
+  );
+
+  upstream.on('error', () => {
+    response.writeHead(502, { 'content-type': 'application/json; charset=utf-8' });
+    response.end('{"error":"api_unreachable"}');
+  });
+  request.pipe(upstream);
+}
+
+const server = createServer((request, response) => {
+  const url = new URL(request.url ?? '/', `http://${request.headers.host ?? `${host}:${port}`}`);
+  if (url.pathname.startsWith('/api/')) {
+    proxyApi(request, response);
+    return;
+  }
+
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    response.writeHead(405, { allow: 'GET, HEAD' });
+    response.end();
+    return;
+  }
+
+  const file = resolveStatic(url.pathname) ?? resolve(dist, 'index.html');
+  sendStatic(request, response, file);
+});
+
+server.listen(port, host, () => {
+  console.log(`SSG preview: http://${host}:${port} (dist ${dist}; API ${apiOrigin.origin})`);
+});

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
+import { responsiveImage } from '../media/media';
 
 interface BodyColor {
   id: string;
@@ -46,6 +47,7 @@ export function ColorStudio({ image, alt }: { image: string; alt: string }) {
 
   const color = BODY_COLORS.find((entry) => entry.id === colorId) ?? null;
   const badge = color ? `${t(color.label)} · ${color.hex}` : t('studio.original');
+  const preview = responsiveImage(image);
 
   return (
     <section className="detail-section studio" aria-labelledby="studio-title">
@@ -55,10 +57,14 @@ export function ColorStudio({ image, alt }: { image: string; alt: string }) {
       <div className="studio-grid">
         <div className="studio-stage">
           <img
-            src={image}
+            src={preview.src}
+            srcSet={preview.srcSet}
+            sizes="(max-width: 720px) calc(100vw - 32px), 701px"
             alt={alt}
             width={1280}
             height={800}
+            loading="lazy"
+            decoding="async"
             style={color ? { filter: color.filter } : undefined}
           />
           <span className="studio-badge">{badge}</span>

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import type { VehicleCard as Vehicle } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
+import { responsiveImage } from '../media/media';
 import { useReferencePrice } from '../reference/useReferencePrice';
 import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 
@@ -20,6 +21,7 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
   const discovery = useDiscovery();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = vehicle.image !== null && !imageFailed;
+  const image = vehicle.image ? responsiveImage(vehicle.image.src) : null;
   const trimName = vehicle.trimName?.trim();
   const showTrim = Boolean(trimName) && trimName?.toLowerCase() !== vehicle.modelName.toLowerCase();
   const availabilityKey = availabilityKeys[vehicle.availability];
@@ -39,9 +41,11 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
   return (
     <article className="vehicle-card">
       <div className="vehicle-media">
-        {showImage ? (
+        {showImage && image ? (
           <img
-            src={vehicle.image?.src}
+            src={image.src}
+            srcSet={image.srcSet}
+            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 360px"
             alt={vehicle.image?.alt ?? ''}
             loading="lazy"
             decoding="async"

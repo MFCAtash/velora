@@ -12,12 +12,12 @@
 | 6 | هدف Soft Launch + بودجه‌ی ماهانه | ADR-009 (باز) | ⛔ |
 | 7 | تأیید معماری سه‌ردیفه + حذف/تعویق ۳D/AI | ADR-013 + MoSCoW Won't | پیشنهاد؛ تأیید |
 | 8 | تأیید MVP-0/MVP-1 + معیار خروج | **ADR-018** | پیشنهاد؛ تأیید |
-| 9 | انتخاب SEO/SSR (ADR-003) تا هفته‌ی ۱ فاز ۰ | **ADR-003 + PoC** | ⛔ PoC |
+| 9 | انتخاب SEO/SSR (ADR-003) تا هفته‌ی ۱ فاز ۰ | **ADR-003 + PoC** | ✅ پذیرفته: گزینه A (React Router + Prerender ایستا) |
 | 10 | تأیید BFF ادمین (ADR-004) یا token | **ADR-004** | پذیرفته؛ تأیید |
 | 11 | تأیید Search/Reporting Read Model (ADR-016) | **ADR-016** | پذیرفته؛ تأیید |
 
 ## ADRهای P0 پیش از G1
-ADR-001✅ ADR-002✅ **ADR-003⛔** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-008⛔ ADR-009⛔ ADR-007⛔** ADR-013✅ ADR-014✅ + (ADR-012 فاز۳) + (ADR-010/011 پس MVP). **ارزیابی ۲ ارائه‌دهنده‌ی پرداخت/Escrow + لجستیک + PoC داده ۳ سناریو (Stock/Build-to-Order/Allocation) + PoC جستجو + PoC SEO + مشورت حقوقی + Data Strategy + KPI/MVP success + Roadmap Now/Next/Later + Risk.**
+ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-008⛔ ADR-009⛔ ADR-007⛔** ADR-013✅ ADR-014✅ + (ADR-012 فاز۳) + (ADR-010/011 پس MVP). **ارزیابی ۲ ارائه‌دهنده‌ی پرداخت/Escrow + لجستیک + PoC داده ۳ سناریو (Stock/Build-to-Order/Allocation) + PoC جستجو✅ + PoC SEO✅ + مشورت حقوقی + Data Strategy + KPI/MVP success + Roadmap Now/Next/Later + Risk.**
 
 ---
 
@@ -34,11 +34,11 @@ ADR-001✅ ADR-002✅ **ADR-003⛔** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | 6 | Soft Launch + بودجه | **هنوز تصمیم نگرفتم** (ADR-009 باز) |
 | 7 | سه‌ردیفه + 3D/AI | **تأیید سه‌ردیفه** (+ تعویق 3D/AI پیشنهاد؛ نهایی ثبت نشد) |
 | 8 | MVP-0/1 | **تأیید + معیار خروج (ADR-018)** |
-| 9 | SEO/SSR | **اجرای PoC جستجو + SEO + بستن ADR-003/005** |
+| 9 | SEO/SSR | **اجرای PoC جستجو + SEO + بستن ADR-003/005** → ADR-003 گزینه A (Prerender ایستا) و ADR-005 پذیرفته شدند |
 | 9b | موتور جستجو | **PostgreSQL FTS + pg_trgm + CTYPE غیر-C + fallback (ADR-005)** |
 | 10 | BFF ادمین | **BFF admin.* + Host-only + MFA (ADR-004)** |
 | 11 | Read Model | **Search + Reporting مستقل (ADR-016)** |
-| ADR P0 | بستن پیش G1 | **ADR-003/005/008/009/007/006-PoC** |
+| ADR P0 | بستن پیش G1 | **ADR-003✅/005✅/008/009/007/006-PoC** |
 | PoCها | §۳ همه ۶ | **همه انتخاب** (جستجو/SEO/بازار/۲ پرداخت/لجستیک/PoC داده ۳ سناریو) |
 | پرداخت | ADR-007 | **MVP-0 حواله+اثبات+تأیید دستی / MVP-1 Hosted Checkout+بیعانه / C1 Escrow + حواله بانکی دستی + کدام PSP؟ ۲ گزینه بررسی** (ADR-007) |
 | حواله/Escrow | مدل | **حواله بانکی دستی** baseline + PSP + Escrow |
@@ -73,4 +73,5 @@ ADR-001✅ ADR-002✅ **ADR-003⛔** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | DB locale | `C.UTF-8` + extensions + schemaها؛ init fail-fast اگر locale نادرست باشد | search-poc-report.md |
 | Backup | logical `pg_dump` + sha256 + manifest؛ PITR در فاز hosting | runbooks/database-restore.md |
 | Front i18n | دیکشنری واحد `fa`/`en`، `lang`/`dir` runtime، lint ضد متن hardcoded | `tools/lint/no-hardcoded-text.mjs` |
+| SEO/SSR | گزینه A: React Router + Vite SSR/Prerender ایستا؛ Payload بیرونی هش‌دار، Hydration تعویقی پس از LCP، `verify-ssr` و `ssr:check` در CI | ADR-003 + `docs/poc/results/seo-ssr-poc-report.md` |
 | وضعیت | G1 runtime (compose/CI/OTLP/IaC) تأیید نشده و در g1-readiness صادقانه علامت‌گذاری شده | docs/dod/g1-readiness.md |

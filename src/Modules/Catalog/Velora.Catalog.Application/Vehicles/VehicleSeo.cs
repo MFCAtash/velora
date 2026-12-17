@@ -39,8 +39,7 @@ public sealed class GetVehicleSeoHandler(IVehicleRepository vehicles)
         var vehiclePath = $"/vehicles/{Uri.EscapeDataString(vehicle.Id)}";
         var canonicalUrl = baseUrl + vehiclePath;
         var lang = NormalizeLang(query.Lang);
-        var title = string.Join(' ', new[] { vehicle.BrandName, vehicle.ModelName, vehicle.TrimName }
-            .Where(s => !string.IsNullOrWhiteSpace(s)));
+        var title = VehicleTitle.Build(vehicle.BrandName, vehicle.ModelName, vehicle.TrimName);
 
         var images = vehicle.Media
             .Where(m => string.Equals(m.Type, "image", StringComparison.OrdinalIgnoreCase)

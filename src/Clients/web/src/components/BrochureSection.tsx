@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
+import { responsiveImage } from '../media/media';
 
 interface BrochureSpec {
   label: MessageKey;
@@ -28,6 +29,7 @@ export function BrochureSection({ title, image, specs, priceText, priceIsReferen
 
   const rows = specs.filter((spec) => spec.value != null);
   const shareMessage = `${title} — ${t('brochure.shareMessage')} ${shareUrl}`;
+  const cover = image ? responsiveImage(image) : null;
 
   async function copyLink(): Promise<void> {
     try {
@@ -57,7 +59,19 @@ export function BrochureSection({ title, image, specs, priceText, priceIsReferen
         <article className="brochure-paper" aria-hidden="true">
           <span className="brochure-kicker">{t('brochure.kicker')}</span>
           <h3 className="brochure-paper-title">{title}</h3>
-          {image ? <img className="brochure-paper-image" src={image} alt="" width={1000} height={625} /> : null}
+          {cover ? (
+            <img
+              className="brochure-paper-image"
+              src={cover.src}
+              srcSet={cover.srcSet}
+              sizes="(max-width: 720px) calc(100vw - 32px), 520px"
+              alt=""
+              width={1000}
+              height={625}
+              loading="lazy"
+              decoding="async"
+            />
+          ) : null}
           <dl className="brochure-paper-specs">
             {rows.map((spec) => (
               <div key={spec.label}>

@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { MAX_COMPARE, clearCompare, removeCompare, useDiscovery } from '../discovery/discoveryStore';
 import { useVehicleSummaries } from '../discovery/useVehicleSummaries';
 import { useI18n } from '../i18n/useI18n';
+import { responsiveImage } from '../media/media';
 
 /** Sticky compare bar: real covers and names instead of raw catalog ids. Hidden when empty. */
 export function CompareTray() {
@@ -25,11 +26,12 @@ export function CompareTray() {
           {compareIds.map((id) => {
             const summary = summaries[id];
             const name = summary?.label ?? t('discovery.compareTrayLoading');
+            const image = summary?.image ? responsiveImage(summary.image, [320]) : null;
 
             return (
               <li key={id}>
-                {summary?.image ? (
-                  <img className="compare-tray-thumb" src={summary.image} alt="" width={44} height={30} loading="lazy" />
+                {image ? (
+                  <img className="compare-tray-thumb" src={image.src} alt="" width={44} height={30} loading="lazy" decoding="async" />
                 ) : (
                   <span className="compare-tray-thumb" aria-hidden="true" />
                 )}

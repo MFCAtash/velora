@@ -37,7 +37,7 @@
 | گزینه | مزیت | هزینه/ریسک | نتیجه |
 |---|---|---|---|
 | endpointهای JSON/XML در Catalog + رندر metadata در کلاینت | سریع، بدون وابستگی به SSR، cacheable | crawlerهایی که JS اجرا نمی‌کنند فقط sitemap را می‌بینند | **پذیرش** |
-| prerender کامل در build (موجود) | HTML کامل برای crawler | با هر تغییر داده rebuild لازم است؛ برای کاتالوگ پویا مقیاس‌ناپذیر | رد (در ADR-003 می‌ماند) |
+| prerender در build | HTML کامل برای crawler | با هر تغییر داده rebuild لازم است؛ برای کاتالوگ پویا مقیاس‌ناپذیر | در ADR-003 به‌عنوان گزینه A پذیرفته شد؛ sitemap پویا همچنان همین Endpoint است |
 | افزودن `offers` با قیمت مرجع | نتیجهٔ غنی‌تر در Google | نقض ADR-006/صداقت قیمت؛ offer یعنی قابل خرید با آن قیمت | رد |
 | sitemap ایستا در build | ساده | با دادهٔ زنده کهنه می‌شود | رد |
 
@@ -45,11 +45,14 @@
 
 - **مثبت:** sitemap، breadcrumb و hreflang واقعی و قابل‌تست؛ بدون ادعای قیمت یا VIN؛
   بدون migration.
-- **منفی:** تا بسته‌شدن ADR-003، متادیتای غنی‌تر از JSON-LD به crawlerهای بدون JS نمی‌رسد؛
-  URL کانونیکال بر پایهٔ شناسهٔ خودرو است (slug محلی B-04 هنوز در مسیر هاب نیست).
-- **نیازمند اقدام:** در ADR-003 تصمیم نهایی SSR/prerender و در صورت پذیرش، تزریق همین
-  JSON-LD در HTML سرور؛ `Seo:BaseUrl` در هر محیط production تنظیم شود؛ محدودیت نرخ
-  sitemap برای کاتالوگ بزرگ (pagination یا sitemap index) در صورت رشد.
+- **تکمیل با ADR-003 (پذیرفته‌شده):** خروجی JSON-LD/B-08 حالا در HTML سرورِ Prerenderشده
+  تزریق می‌شود (۳۲ مسیر، ۶۱ بلوک JSON-LD، بدون `offers`/VIN)؛ صفحه‌ی `/listings/:reference`
+  هنوز Prerender نشده و با Fallback پوستهٔ SPA سرو می‌شود.
+- **منفی:** URL کانونیکال بر پایهٔ شناسهٔ خودرو است (slug محلی B-04 هنوز در مسیر هاب نیست)؛
+  دادهٔ Prerenderشده در زمان Build ثابت است و با تغییر کاتالوگ نیاز به Build مجدد دارد.
+- **نیازمند اقدام:** `Seo:BaseUrl` در هر محیط production برابر `SITE_ORIGIN` تنظیم شود؛
+  محدودیت نرخ sitemap برای کاتالوگ بزرگ (pagination یا sitemap index) در صورت رشد؛ تصمیم
+  دربارهٔ Prerender یا حذف موقت `/listings/:reference` از sitemap ایستا.
 
 ## معیار بازبینی
 

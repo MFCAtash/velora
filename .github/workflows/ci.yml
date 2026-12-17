@@ -110,8 +110,10 @@ jobs:
       - run: pnpm run lint:i18n
       - run: pnpm run lint:forbidden
       - run: pnpm --dir src/Clients/web run typecheck
-      - name: Build + prerender (SSG)
-        run: pnpm --dir src/Clients/web run build:ssg
+      # Plain SPA build + size budget need no API. The prerendered (SSG) build and its
+      # browser/SEO verification run in the `lighthouse` job, which has PostgreSQL + API.
+      - name: Build (web)
+        run: pnpm --dir src/Clients/web run build
       - name: Route budget (gzip size of built assets)
         run: pnpm run web:size
 
@@ -287,9 +289,8 @@ jobs:
 
       - name: Build API image
         run: docker build -f docker/Dockerfile -t velora-api:ci .
-
-      - name: Build web image
-        run: docker build -f docker/web.Dockerfile -t velora-web:ci .
+      # The web image packages the prerendered dist (ADR-003), so it is built in the
+      # lighthouse job where build:ssg can run against PostgreSQL + API.
 
   openapi:
     name: OpenAPI contract artifact
@@ -381,10 +382,12 @@ jobs:
       - run: dotnet tool restore && dotnet restore Velora.slnx
       - run: dotnet build src/Host/Velora.Api --no-restore --configuration Release
 
-      - name: Build web + prerender
-        run: pnpm --dir src/Clients/web run build:ssg
+      - name: Install Playwright Chromium (verify-ssr)
+        run: pnpm --dir src/Clients/web exec playwright install --with-deps chromium
 
-      - name: Boot API + preview + Lighthouse
+      # One step with a single shell: the API process started here stays reachable for the
+      # prerender fetch, the SSG preview server and Lighthouse.
+      - name: Boot API, prerender, verify SSR + Lighthouse
         env:
           ASPNETCORE_ENVIRONMENT: Development
           ConnectionStrings__Catalog: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
@@ -392,18 +395,33 @@ jobs:
           ConnectionStrings__Inventory: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
           ConnectionStrings__Identity: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
           Outbox__Enabled: "false"
+          # B-08 canonical URLs and the prerender origin must match (ADR-003).
+          Seo__BaseUrl: "https://velora.example"
+          SITE_ORIGIN: "https://velora.example"
         run: |
           dotnet run --project src/Host/Velora.Api --no-build --configuration Release --urls http://localhost:5080 &
-          pnpm --dir src/Clients/web preview &
-          for i in $(seq 1 60); do
+          for i in $(seq 1 90); do
             if curl -fsS http://localhost:5080/health/live >/dev/null; then break; fi
             sleep 2
           done
+          curl -fsS http://localhost:5080/health/live >/dev/null
+
+          # Prerender all public routes with real catalog data (API migrates + seeds on boot).
+          pnpm --dir src/Clients/web run build:ssg
+          node tools/seo/check-ssr.mjs
+
+          pnpm --dir src/Clients/web preview:ssg &
           for i in $(seq 1 60); do
-            if curl -fsS http://localhost:4173/ >/dev/null; then break; fi
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
             sleep 2
           done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+
+          node src/Clients/web/scripts/verify-ssr.mjs
           npx lhci autorun --config tools/perf/lighthouse/lighthouserc.preview.json
+
+      - name: Build web image (prerendered dist)
+        run: docker build -f docker/web.Dockerfile -t velora-web:ci .
 
       - name: Upload Lighthouse artifacts
         if: always()
