@@ -1,0 +1,30 @@
+# Copy to dev.tfvars (never commit real values). Prefer local compose for day-to-day dev;
+# this environment is for an isolated throwaway AWS sandbox only.
+project     = "velora"
+environment = "dev"
+aws_region  = "eu-central-1"
+
+app_domain          = "dev.velora.example"
+acm_certificate_arn = "" # HTTP-only throwaway; login cookies stay Secure, so only smoke-test anonymously
+route53_zone_id     = ""
+
+api_image = "000000000000.dkr.ecr.eu-central-1.amazonaws.com/velora-dev/api:REPLACE_SHA"
+web_image = "000000000000.dkr.ecr.eu-central-1.amazonaws.com/velora-dev/web:REPLACE_SHA"
+
+api_desired_count = 1
+web_desired_count = 1
+
+db_instance_class          = "db.t4g.micro"
+db_allocated_storage       = 20
+db_backup_retention_days   = 1
+db_multi_az                = false
+db_deletion_protection     = false
+db_skip_final_snapshot     = true
+redis_num_cache_clusters   = 1
+single_nat_gateway         = true
+secret_recovery_window_days = 0
+log_retention_days         = 7
+
+otel_endpoint                        = ""
+require_published_for_public_reads   = true
+database_applied                     = false

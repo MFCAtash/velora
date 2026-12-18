@@ -457,6 +457,28 @@ jobs:
           path: .lighthouseci
           if-no-files-found: warn
 
+  infra:
+    name: Infra (terraform fmt + validate)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+      - name: Format check (root + bootstrap)
+        run: terraform fmt -check -recursive infra/terraform
+      - name: Validate root module (no backend, no credentials)
+        working-directory: infra/terraform
+        run: |
+          terraform init -backend=false -input=false -no-color
+          terraform validate -no-color
+      - name: Validate bootstrap module (no backend, no credentials)
+        working-directory: infra/terraform/bootstrap
+        run: |
+          terraform init -backend=false -input=false -no-color
+          terraform validate -no-color
+
   perf-smoke:
     name: Perf smoke (k6, manual)
     if: github.event_name == 'workflow_dispatch'

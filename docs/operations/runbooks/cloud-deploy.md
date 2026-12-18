@@ -1,0 +1,108 @@
+# Runbook — استقرار Cloud (AWS + ECS Fargate + Terraform)
+
+**وضعیت:** آماده‌سازی/پیش‌نویس. **هیچ‌چیز تا امروز روی حساب AWS اعمال نشده است**
+(`terraform validate` محلی سبز است، اما `plan/apply` واقعی نیازمند حساب، credential و تأیید
+بودجه/Soft Launch است). این سند مراحل را طوری می‌نویسد که هنگام تأیید قابل اجرا باشد.
+
+## ۰. پیش‌نیازها (بیرون از repo)
+
+- [ ] تأیید کاربر برای cloud/region (`eu-central-1`) و سقف بودجه (ADR-009)
+- [ ] حساب AWS + IAM principal با حداقل دسترسی برای bootstrap/apply (نه root)
+- [ ] دامنه + گواهی ACM در `eu-central-1` (اگر `acm_certificate_arn` خالی باشد فقط HTTP)
+- [ ] Remote state bucket + lock table (bootstrap)
+- [ ] Review و تأیید `tfplan` توسط مالک زیرساخت/مالی
+
+## ۱. Bootstrap remote state
+
+طبق [`infra/README.md`](../../../infra/README.md): اجرای `bootstrap/main.tf` و نگهداری امن
+state محلی آن (شامل bucket/lock table). remote state باید versioning + encryption + block
+public access داشته باشد (در bootstrap تنظیم شده).
+
+## ۲. ساخت زیرساخت پایه
+
+```powershell
+cd infra/terraform
+terraform init -backend-config="bucket=..." -backend-config="key=velora/staging/terraform.tfstate" `
+  -backend-config="region=eu-central-1" -backend-config="dynamodb_table=velora-terraform-locks" -backend-config="encrypt=true"
+terraform plan -var-file=envs/staging.tfvars
+terraform apply <plan-file>
+```
+
+خروجی‌های مهم: `api_ecr_repository_url`, `web_ecr_repository_url`, `db_endpoint`,
+`db_master_secret_arn`, `db_url_secret_arn`, `alb_dns_name`, `media_bucket_name`,
+`media_cdn_domain`.
+
+## ۳. ساخت رشته‌ی اتصال (خارج از Terraform state)
+
+RDS هیچ رمزی در state ذخیره نمی‌کند (`manage_master_user_password=true`)؛ رمز در secret
+مدیریت‌شده‌ی RDS است. connection string ADO.NET را فقط در Secrets Manager بنویسید:
+
+```powershell
+aws secretsmanager get-secret-value --secret-id <db_master_secret_arn> --query SecretString --output text
+# Host=<db_endpoint>;Port=5432;Database=velora;Username=velora;Password=<password>;SSL Mode=Require;Trust Server Certificate=false
+aws secretsmanager put-secret-value --secret-id <db_url_secret_arn> --secret-string "<connection-string>"
+```
+
+- هرگز connection string را در tfvars، لاگ CI یا issue ننویسید.
+- چرخش رمز RDS باید secret اپلیکیشن را هم به‌روزرسانی کند (مرحله‌ی چرخش مستند شود).
+- **اولین apply:** برای جلوگیری از بالا آمدن API قبل از وجود مقدار secret، `api_desired_count = 0`
+  (و در صورت نیاز `web_desired_count = 0`) بگذارید؛ پس از نوشتن secret و اجرای migration job،
+  تعداد desired را به ۱/۲ برگردانید و دوباره apply کنید. Terraform به‌تنهایی مقدار secret را
+  نمی‌سازد و این ترتیب عمدی است.
+
+## ۴. مهاجرت پایگاه‌داده (جدا از startup اپ)
+
+1. اجرای job مهاجرت با ایمیج API (طبق `docs/operations/runbooks/migration-job.md`) روی
+   سابنت private با دسترسی به RDS؛ ترتیب Catalog → Commerce → Inventory → Identity.
+2. تأیید locale/افزونه‌ها (`UTF-8`، `LC_CTYPE` غیر-C، `pg_trgm`، `unaccent`) و سپس Seed
+   داده‌ی معتبر (یا داده‌ی واقعی با مجوز).
+3. پس از موفقیت و `verify`، متغیر `database_applied=true` (و `Commerce__DatabaseApplied=true`)
+   را در tfvars اعمال کنید؛ تا آن زمان API باید بدون auto-migrate و با `DatabaseApplied=false`
+   بالا بیاید.
+
+## ۵. ایمیج‌ها و سرویس‌ها
+
+1. build/push ایمیج‌های GitHub Actions (`.github/workflows/cd.yml`) به ECR با تگ `git-sha`.
+2. `api_image` و `web_image` را در tfvars به همان تگ‌های immutable ست کنید و `apply` کنید.
+3. سرویس‌های ECS با deployment circuit breaker (rollback) و ALB target groups ساخته می‌شوند.
+4. **نکته‌ی health check / AllowedHosts:** ALB هدر `Host` را IP خصوصی target می‌فرستد و
+   `HostFilteringMiddleware` پاسخ 400 می‌دهد. target group API موقتاً `matcher = "200-499"`
+   است تا معافیت `/health/*` در کد اضافه شود (بدهی فنی). پس از سالم‌شدن targetها،
+   `/health/live` و `/health/ready` را از بیرون با دامنه تست کنید. تا اتصال DNS/ACM،
+   نام DNS خود ALB هم در `AllowedHosts` قرار دارد تا smoke test با همان URL ممکن باشد؛
+   health check خود ALB (با Host برابر IP) همچنان با matcher موقت عبور می‌کند.
+5. **nginx و DNS:** `docker/nginx/nginx.conf` دیگر upstream را در زمان startup resolve
+   نمی‌کند (متغیر در `proxy_pass` + resolver) تا کانتینر web روی Fargate بدون رکورد DNS
+   `api` هم بالا بیاید. هیچ Cloud Map/Service Discovery پیکربندی نشده؛ مسیر `/api` و
+   `/health` در ALB مستقیماً به API می‌رود و درخواستی به nginx نمی‌رسد. اگر روزی
+   service discovery اضافه شد، resolver باید با DNS VPC هم‌راستا بماند.
+
+## ۶. اعتبارسنجی پس از استقرار
+
+- [ ] `GET https://<app_domain>/health/live` → 200 و `GET /health/ready` → 200 (DB + outbox)
+- [ ] `GET /` صفحات SSG، `GET /api/...` پاسخ صحیح، هدرهای امنیتی (CSP/HSTS/…)
+- [ ] `Catalog__Visibility__RequirePublishedForPublicReads=true` و فقط Published در خواندن عمومی
+- [ ] CloudWatch Logs API/Web دریافت می‌شود؛ اگر OTel فعال است، Collector/بک‌اند واقعی است
+- [ ] بکاپ/PITR RDS فعال؛ یک restore drill روی نمونه‌ی جدا انجام شد
+- [ ] smoke/k6 و تست rollback (deployment circuit breaker) مستند شد
+- [ ] Media: تا پیاده‌سازی adapter S3، ذخیره‌ی محلی Fargate **ephemeral** است — آپلودهای
+      واقعی را روی این معماری مبنای ماندگاری نگذارید (شکاف ثبت‌شده).
+- [ ] Redis: تا مهاجرت سبد به Redis، سبد خرید in-process است (با چند task ناسازگار).
+
+## ۷. محدودیت‌ها و بدهی‌های شناخته‌شده
+
+1. `terraform apply` واقعی هنوز اجرا نشده؛ خطاهای provider/سیاست AWS در اولین اجرا باید
+   رفع شوند (به‌ویژه IAM، ALB، ElastiCache، CloudFront).
+2. ALB health check با `AllowedHosts` سازگار نیست (matcher موقت 200-499).
+3. `IMediaFileStore` محلی است؛ adapter S3 پیاده نشده.
+4. `CartSessionStore` in-process است؛ adapter Redis پیاده نشده.
+5. OTel collector/backend در Terraform نیست؛ `otel_endpoint` خالی = صادرات خاموش.
+6. admin BFF/allowlist/step-up/impersonation در کد نیست (در MVP-0 مدیریت از طریق CLI/DB
+   با کنترل عملیاتی انجام می‌شود و باید محدود بماند).
+7. هیچ WAF/rate-limit لبه‌ای، image signing، cost alarm یا policy-as-code اضافه نشده است.
+8. locale/افزونه‌های PG 17 در ایجاد دیتابیس واقعی باید تأیید شوند.
+
+## ۸. تکمیل/به‌روزرسانی
+
+پس از اولین `apply` موفق staging: خروجی‌ها/زمان/نسخه‌ی Terraform را اینجا ثبت کنید و
+موارد Checklist را تیک بزنید. تا آن زمان این runbook «آماده‌نشده برای Production» است.

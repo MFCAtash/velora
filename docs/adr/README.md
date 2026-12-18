@@ -11,12 +11,12 @@
 | ۰۰۴ | نشست و دامنه‌بندی Same-Site | پذیرفته‌شده | [ADR-004](ADR-004-session-boundaries.md) |
 | ۰۰۵ | موتور جستجو چندزبانه | پذیرفته‌شده (با پوشش مقیاس) | [ADR-005](ADR-005-search-engine.md) |
 | ۰۰۶ | مدل Vehicle/Listing/Inventory | پذیرفته‌شده | [ADR-006](ADR-006-domain-ownership.md) |
-| ۰۰۷ | پرداخت (روش‌ها، ارائه‌دهنده) | پیشنهادی (۲ گزینه الزامی؛ پیش MVP-0/MVP-1) | [ADR-007](ADR-007-payments.md) |
+| ۰۰۷ | پرداخت (روش‌ها، ارائه‌دهنده) | پیشنهادی (ماتریس ارزیابی + دو گزینه‌ی بررسی؛ PSP نهایی باز) | [ADR-007](ADR-007-payments.md) |
 | ۰۰۸ | بازار لانچ، ارزها، منبع نرخ | پذیرفته‌شده (US+EU/USD؛ Legal مشروط) | [ADR-008](ADR-008-market-currency.md) |
-| ۰۰۹ | میزبانی Production و بودجه | پیشنهادی (بودجه/region عددی باز) | [ADR-009](ADR-009-hosting-budget.md) |
-| ۰۱۰ | ارائه‌دهنده‌ی LLM و حریم خصوصی | پیشنهادی | [ADR-010](ADR-010-llm-provider.md) |
-| ۰۱۱ | مجوز رسانه و تولید ۳D | پیشنهادی | [ADR-011](ADR-011-media-licensing.md) |
-| ۰۱۲ | ابزار ورود/ویرایش داده | پیشنهادی | [ADR-012](ADR-012-data-tooling.md) |
+| ۰۰۹ | میزبانی Production و بودجه | پیشنهادی (AWS eu-central-1 + Terraform؛ بودجه/Soft Launch پیشنهادی) | [ADR-009](ADR-009-hosting-budget.md) |
+| ۰۱۰ | ارائه‌دهنده‌ی LLM و حریم خصوصی | پیشنهادی (تعویق تا پس از MVP) | [ADR-010](ADR-010-llm-provider.md) |
+| ۰۱۱ | مجوز رسانه و تولید ۳D | پیشنهادی (رجیستر مجوز + تعویق 3D تا پس از MVP) | [ADR-011](ADR-011-media-licensing.md) |
+| ۰۱۲ | ابزار ورود/ویرایش داده | پیشنهادی (pipeline CSV/JSON + Import دو‌مرحله‌ای) | [ADR-012](ADR-012-data-tooling.md) |
 | ۰۱۳ | سبک پیاده‌سازی ماژول‌ها | پذیرفته‌شده | [ADR-013](ADR-013-modular-monolith.md) |
 | ۰۱۴ | نو/کارکرده | پذیرفته‌شده | [ADR-014](ADR-014-new-vs-used.md) |
 | ۰۱۵ | سیاست رزرو و Saga سفارش | پذیرفته‌شده | [ADR-015](ADR-015-reservation-saga.md) |

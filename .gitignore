@@ -50,6 +50,21 @@ artifacts/db-apply.json
 artifacts/db-verify.json
 artifacts/backups/
 
+## Terraform (state, plans and real tfvars must never be committed)
+**/.terraform/*
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+infra/terraform/envs/*.tfvars
+!infra/terraform/envs/*.tfvars.example
+
 ## OS noise
 .DS_Store
 Thumbs.db

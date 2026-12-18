@@ -18,4 +18,7 @@ RUN test -f /usr/share/nginx/html/index.html \
 FROM nginx:1.27-alpine AS runtime
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY --from=validate /usr/share/nginx/html /usr/share/nginx/html
+# Fail the image build on a broken config. Proxy targets are resolved at request time,
+# so this does not require the API hostname to exist at build/startup.
+RUN nginx -t
 EXPOSE 80

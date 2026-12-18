@@ -7,7 +7,8 @@
 **۳–۵ برند × ۸–۱۰ مدل (≈۵۰–۱۰۰ Trim) کیفیت، نه ۲۰۰ کم‌کیفیت.** چک‌لیست انتشار: مشخصات اجباری + **حداقل ۸ تصویر** + **Verified** + منبع/مجوز. **دومرحله‌ای ویراستار←بازبین.** نقش‌ها Content Editor/Data Reviewer/Content Manager. **G2 (≥۵۰ Trim).**
 
 ## SLA
-قیمت هفتگی/ماهانه؛ مشخصات سالانه/نسل. **تأیید تغییر.**
+قیمت هفتگی/ماهانه؛ مشخصات سالانه/نسل. **تأیید تغییر.** جزئیات پیشنهادی SLA و رجیستر مجوز:
+[`media-licensing.md`](media-licensing.md).
 
 ## ابزار ورود
 **pipeline `tools/vehicle-data` (validate/normalize/build) + JSON Schema + CSV** + accurate image-manifest. **Import CSV + Validation + پیش‌نمایش Diff + گزارش خطا + Rollback دسته‌ای (ADR-012)** (پیاده‌سازی backend فاز ۳). 

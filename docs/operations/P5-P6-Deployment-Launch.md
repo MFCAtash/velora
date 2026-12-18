@@ -6,10 +6,10 @@
 local (compose) · CI (ephemeral PG 17) · staging (شبیه prod) · production.
 
 ## IaC
-`infra/terraform/` scaffold. واقعی: remote state + Secret Manager + least privilege. **هیچ secret در repo/tfvars.**
+`infra/terraform/` شامل VPC/ALB/ECS Fargate/RDS PostgreSQL 17 (`manage_master_user_password=true`)/ElastiCache/S3+CloudFront/ECR/Secrets Manager/CloudWatch. remote state از `bootstrap/` (S3 + DynamoDB lock). **هیچ secret در repo/tfvars/state**. `fmt`/`validate` سبز؛ **apply نشده** (نیازمند حساب/بودجه/تأیید). جزئیات: [`infra/README.md`](../../infra/README.md) + [`runbooks/cloud-deploy.md`](runbooks/cloud-deploy.md).
 
 ## CI/CD
-`.github/workflows/cd.yml`: build+test+scan+SBOM+sign → push → **migration job جدا از app startup** → staging → smoke/k6 → rollback. migration order: Catalog → Commerce → Inventory → Identity. **production startup بدون auto-migrate.**
+`.github/workflows/cd.yml`: build+test+scan+SBOM+sign → push → **migration job جدا از app startup** → staging → smoke/k6 → rollback. migration order: Catalog → Commerce → Inventory → Identity. **production startup بدون auto-migrate.** `ci.yml` یک job مستقل `infra` برای `terraform fmt -check -recursive` + `init -backend=false` + `validate` (root و bootstrap) دارد؛ `plan/apply` عمداً فقط پس از تأمین credential/حساب و در محیط محافظت‌شده اجرا می‌شود.
 
 ## Data
 managed Postgres 17 + PITR + backup روزانه + **restore drill** (`docs/operations/runbooks/database-restore.md`) · PgBouncer · Redis · object storage/CDN media · `artifacts/db-apply.json`.
@@ -34,10 +34,14 @@ TLS + WAF + CSP + rate limit + cache · DNS.
 - [ ] zero Critical/High + ASVS L2 + DAST + no secrets/PII
 - [ ] soft launch + KPI + on-call/incident + Go/No-Go
 
-## سوالات لازم (P5/P6)
-1. cloud/region؟ managed provider؟ 
-2. secret manager؟ 
-3. CDN/object storage؟ 
-4. registry؟ signing؟ 
-5. staging domain؟ 
-6. DBA/restore SLA؟
+## سوالات لازم (P5/P6) — با پیشنهاد، بدون تأیید
+1. cloud/region؟ **پیشنهاد: AWS `eu-central-1` + CloudFront PriceClass_100.**
+2. secret manager؟ **پیشنهاد: AWS Secrets Manager؛ RDS-managed master secret + `VELORA_DB_URL` جدا.**
+3. CDN/object storage؟ **پیشنهاد: S3 خصوصی + CloudFront با OAC.**
+4. registry؟ signing؟ **پیشنهاد: ECR IMMUTABLE + scan-on-push؛ امضای ایمیج/attestation هنوز اضافه نشده.**
+5. staging domain؟ **نیازمند تصمیم دامنه/گواهی ACM (خارج از repo).**
+6. DBA/restore SLA؟ **پیشنهاد: RPO ≤۱۵ دقیقه، RTO ≤۶۰ دقیقه، drill فصلی (runbooks/database-restore.md)؛ نیازمند تأیید.**
+
+> **شکاف‌های صادقانه تا Go/No-Go:** adapter S3 رسانه و Redis سبد پیاده نشده؛ OTel
+> collector/backend مستقر نیست؛ ALB health check با `AllowedHosts` سازگار نیست (matcher
+> موقت 200-499)؛ Legal/PSP/داده‌ی واقعی هنوز بسته نشده‌اند.

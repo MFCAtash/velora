@@ -14,6 +14,10 @@
 | [هویت بصری و لوگو](brand/logo.md) | کانسپت‌ها، نشان تعاملی VELORA و قواعد برند |
 | [تم‌های رنگ](brand/themes.md) | کاتالوگ ۲۸ تم (پایه، هاله، نورانی) |
 | [گیت‌های کیفیت](security/quality-gates.md) | گیت پوشش تست، هدرهای امنیتی و DAST-lite |
+| [بسته‌ی تصمیم‌های G0](discovery/g0-decision-pack.md) | گزینه‌ها، پیشنهاد عددی و وابستگی‌های تصمیم‌های باز G0 |
+| [بریف Legal Gate](compliance/legal-gate-brief.md) | پرسش‌های آماده برای مشاور حقوقی US/EU (مشاوره انجام نشده) |
+| [رجیستر مجوز رسانه](data/media-licensing.md) | قالب ثبت مجوز تصاویر/ویدئو و SLA داده |
+| [IaC (Terraform)](../infra/README.md) | زیرساخت AWS پیشنهادی، اجرای validate و محدودیت‌ها |
 
 ## قواعد مستندسازی
 

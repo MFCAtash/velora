@@ -1,0 +1,29 @@
+# Copy to staging.tfvars (never commit real values).
+project     = "velora"
+environment = "staging"
+aws_region  = "eu-central-1"
+
+app_domain          = "staging.velora.example"
+acm_certificate_arn = "arn:aws:acm:eu-central-1:000000000000:certificate/REPLACE"
+route53_zone_id     = "ZREPLACE"
+
+api_image = "000000000000.dkr.ecr.eu-central-1.amazonaws.com/velora-staging/api:REPLACE_SHA"
+web_image = "000000000000.dkr.ecr.eu-central-1.amazonaws.com/velora-staging/web:REPLACE_SHA"
+
+api_desired_count = 1
+web_desired_count = 1
+
+db_instance_class          = "db.t4g.micro"
+db_allocated_storage       = 20
+db_backup_retention_days   = 7
+db_multi_az                = false
+db_deletion_protection     = true
+db_skip_final_snapshot     = false
+redis_num_cache_clusters   = 1
+single_nat_gateway         = true
+secret_recovery_window_days = 7
+log_retention_days         = 30
+
+otel_endpoint                        = "" # enable once a collector endpoint exists
+require_published_for_public_reads   = true
+database_applied                     = false

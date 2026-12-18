@@ -1,0 +1,187 @@
+variable "project" {
+  type        = string
+  description = "Short project slug used in resource names."
+  default     = "velora"
+}
+
+variable "environment" {
+  type        = string
+  description = "Deployment environment: dev, staging or prod."
+  validation {
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "environment must be one of: dev, staging, prod."
+  }
+}
+
+variable "aws_region" {
+  type        = string
+  description = "Primary AWS region. eu-central-1 keeps EU production data in the EU."
+  default     = "eu-central-1"
+}
+
+variable "vpc_cidr" {
+  type        = string
+  description = "VPC CIDR; subnets are carved as /24s from it."
+  default     = "10.20.0.0/16"
+}
+
+variable "az_count" {
+  type        = number
+  description = "Number of Availability Zones used by the VPC and services."
+  default     = 2
+  validation {
+    condition     = var.az_count >= 2 && var.az_count <= 3
+    error_message = "az_count must be 2 or 3 (RDS and ALB require at least two AZs)."
+  }
+}
+
+variable "app_domain" {
+  type        = string
+  description = "Single public hostname served by the ALB (web pages and /api on the same origin), for example www.velora.example."
+}
+
+variable "acm_certificate_arn" {
+  type        = string
+  description = "ACM certificate ARN for app_domain in the same region. Empty keeps the ALB HTTP-only for a throwaway dev environment."
+  default     = ""
+}
+
+variable "route53_zone_id" {
+  type        = string
+  description = "Optional Route 53 public hosted zone ID. When set, an alias record for app_domain is created."
+  default     = ""
+}
+
+variable "api_image" {
+  type        = string
+  description = "Immutable API image reference, for example <account>.dkr.ecr.eu-central-1.amazonaws.com/velora-api:<git-sha>."
+}
+
+variable "web_image" {
+  type        = string
+  description = "Immutable web image reference containing the prerendered SSG build (ADR-003)."
+}
+
+variable "api_cpu" {
+  type        = number
+  description = "Fargate CPU units for the API task (512 = 0.5 vCPU)."
+  default     = 512
+}
+
+variable "api_memory" {
+  type        = number
+  description = "Fargate memory (MiB) for the API task."
+  default     = 1024
+}
+
+variable "web_cpu" {
+  type        = number
+  description = "Fargate CPU units for the web task."
+  default     = 256
+}
+
+variable "web_memory" {
+  type        = number
+  description = "Fargate memory (MiB) for the web task."
+  default     = 512
+}
+
+variable "api_desired_count" {
+  type        = number
+  description = "Desired API task count. Use at least 2 in production for AZ redundancy."
+  default     = 1
+}
+
+variable "web_desired_count" {
+  type        = number
+  description = "Desired web task count. Use at least 2 in production for AZ redundancy."
+  default     = 1
+}
+
+variable "db_instance_class" {
+  type        = string
+  description = "RDS PostgreSQL instance class."
+  default     = "db.t4g.small"
+}
+
+variable "db_allocated_storage" {
+  type        = number
+  description = "RDS allocated storage in GiB (gp3)."
+  default     = 20
+}
+
+variable "db_backup_retention_days" {
+  type        = number
+  description = "Automated backup retention. PITR is available within this window."
+  default     = 14
+}
+
+variable "db_multi_az" {
+  type        = bool
+  description = "Enable RDS Multi-AZ. Recommended for production."
+  default     = false
+}
+
+variable "db_deletion_protection" {
+  type        = bool
+  description = "Keep RDS deletion protection enabled outside throwaway environments."
+  default     = true
+}
+
+variable "db_skip_final_snapshot" {
+  type        = bool
+  description = "Skip the final RDS snapshot on destroy (dev only)."
+  default     = false
+}
+
+variable "redis_node_type" {
+  type        = string
+  description = "ElastiCache node type. Redis is reserved for cache/session use and is not authoritative."
+  default     = "cache.t4g.micro"
+}
+
+variable "redis_num_cache_clusters" {
+  type        = number
+  description = "ElastiCache replicas count. Use 2 in production for automatic failover."
+  default     = 1
+}
+
+variable "log_retention_days" {
+  type        = number
+  description = "CloudWatch Logs retention for ECS services."
+  default     = 30
+}
+
+variable "otel_endpoint" {
+  type        = string
+  description = "OTLP gRPC endpoint reachable from the API task. Empty disables OTel export (honest, not a pretend collector)."
+  default     = ""
+}
+
+variable "require_published_for_public_reads" {
+  type        = bool
+  description = "Production publication gate: only Published vehicles/listings reach anonymous reads."
+  default     = true
+}
+
+variable "database_applied" {
+  type        = bool
+  description = "Set true only after the migration + seed job succeeded (Commerce publish gate)."
+  default     = false
+}
+
+variable "secret_recovery_window_days" {
+  type        = number
+  description = "Secrets Manager recovery window; use 30 for production."
+  default     = 7
+  validation {
+    condition     = var.secret_recovery_window_days == 0 || (var.secret_recovery_window_days >= 7 && var.secret_recovery_window_days <= 30)
+    error_message = "secret_recovery_window_days must be 0 (immediate delete) or between 7 and 30."
+  }
+}
+
+variable "single_nat_gateway" {
+  type        = bool
+  description = "Use one NAT gateway to reduce cost. Set false for one NAT per AZ in production."
+  default     = true
+}
