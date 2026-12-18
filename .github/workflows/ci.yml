@@ -46,6 +46,10 @@ jobs:
         with:
           global-json-file: global.json
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Restore tools and packages
         run: |
           dotnet tool restore
@@ -56,8 +60,12 @@ jobs:
 
       - name: Unit and architecture tests
         run: |
-          dotnet test tests/Velora.UnitTests --no-build --configuration Release --logger "trx;LogFileName=unit.trx"
-          dotnet test tests/Velora.Architecture.Tests --no-build --configuration Release --logger "trx;LogFileName=architecture.trx"
+          dotnet test tests/Velora.UnitTests --no-build --configuration Release \
+            --logger "trx;LogFileName=unit.trx" \
+            --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/unit
+          dotnet test tests/Velora.Architecture.Tests --no-build --configuration Release \
+            --logger "trx;LogFileName=architecture.trx" \
+            --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/architecture
 
       - name: Verify locale + extensions
         run: |
@@ -78,14 +86,26 @@ jobs:
             --no-build \
             --configuration Release \
             --logger "trx;LogFileName=integration.trx" \
-            --results-directory artifacts/test-results
+            --results-directory artifacts/test-results \
+            --collect:"XPlat Code Coverage"
+
+      - name: Coverage gate (merged unit + architecture + integration)
+        run: |
+          node tools/quality/coverage-gate.mjs \
+            --root artifacts/coverage \
+            --root artifacts/test-results \
+            --json artifacts/coverage/summary.json
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: "**/TestResults/*.trx"
+          path: |
+            **/TestResults/*.trx
+            artifacts/test-results/**/coverage.cobertura.xml
+            artifacts/coverage/**/coverage.cobertura.xml
+            artifacts/coverage/summary.json
           if-no-files-found: ignore
 
   web:
@@ -109,6 +129,7 @@ jobs:
       - run: pnpm --dir src/Clients/web run lint
       - run: pnpm run lint:i18n
       - run: pnpm run lint:forbidden
+      - run: pnpm run quality:test
       - run: pnpm --dir src/Clients/web run typecheck
       # Plain SPA build + size budget need no API. The prerendered (SSG) build and its
       # browser/SEO verification run in the `lighthouse` job, which has PostgreSQL + API.
@@ -416,6 +437,11 @@ jobs:
             sleep 2
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
+
+          # Phase 0 hardening: headers on the live API + preview, then safe unauthenticated
+          # probes (authz, traversal, reflection, CORS, error leakage).
+          node tools/security/check-headers.mjs --api http://127.0.0.1:5080 --web http://127.0.0.1:4173 --api-env development
+          node tools/security/dast-lite.mjs --api http://127.0.0.1:5080 --web http://127.0.0.1:4173
 
           node src/Clients/web/scripts/verify-ssr.mjs
           npx lhci autorun --config tools/perf/lighthouse/lighthouserc.preview.json

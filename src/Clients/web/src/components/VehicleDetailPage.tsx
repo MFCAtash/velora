@@ -192,6 +192,7 @@ export function VehicleDetailPage() {
 
 function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
   const { t, formatNumber, language } = useI18n();
+  const serverVehicle = useServerData()?.vehicle;
   const { card } = detail;
   const specs = detail.specs as unknown as DetailSpecs;
 
@@ -214,10 +215,14 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
   const brochureTitle = `${vehicleTitle([card.brandName, card.modelName, card.trimName])} ${formatNumber(card.modelYear)}`.trim();
   const brochureImage = media[0]?.src ?? card.image?.src ?? null;
   const sharePath = localizePath(`/vehicles/${card.seo.slug}`, language);
+  // During prerender/hydration use the same canonical URL the server emitted so the first
+  // client render matches the server markup; SPA navigations fall back to the live origin.
   const shareUrl =
-    typeof window === 'undefined'
-      ? sharePath
-      : `${window.location.origin}${sharePath}`;
+    serverVehicle && serverVehicle.detail.card.seo.slug === card.seo.slug
+      ? serverVehicle.seo.canonicalUrl
+      : typeof window === 'undefined'
+        ? sharePath
+        : `${window.location.origin}${sharePath}`;
   const brochureSpecs = [
     { label: 'vehicle.spec.power' as const, value: card.powerHp ? `${formatNumber(card.powerHp)} ${t('vehicle.powerUnit')}` : null },
     {

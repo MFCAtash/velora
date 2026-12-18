@@ -62,9 +62,11 @@
 | 20 | `docker compose up` کل | ⛔ | config معتبر و build هر دو ایمیج روی GitHub سبز است (job ‏`docker`)، ولی اجرای محلی `compose up` هنوز مسدود است: Docker daemon ‏500 برمی‌گرداند (حتی با API version پایین‌تر)؛ WSL نصب نیست |
 | 21 | Secret Manager + IaC apply | ⛔ | تصمیم cloud/region و بودجه باز است |
 | 22 | PITR / WAL archiving | ⛔ | نیازمند object storage + pgBackRest؛ طراحی در runbook |
-| 23 | DAST (ZAP) روی staging | ⛔ | staging وجود ندارد |
+| 23 | DAST (ZAP) روی staging | ⛔ (DAST-lite ✅) | staging وجود ندارد؛ در عوض `tools/security/dast-lite.mjs` + `check-headers.mjs` در CI روی API و preview اجرا می‌شوند (`docs/security/quality-gates.md`) — جایگزین کامل ZAP نیست |
 | 24 | Redis/MinIO/Mailpit/Hangfire runtime | ⛔ | compose config موجود؛ runtime تأیید نشده |
 | 25 | PoCهای P0 نهایی + ADR-003/005 | ✅ | PoC جستجو انجام و تکمیل شد (اصلاح سقف کاندیدا/رتبه‌بندی + منحنی مقیاس ۱۰k–۱M در `docs/poc/results/search-scale-curve.json`)؛ ADR-005 **پذیرفته‌شده با پوشش مقیاس**. ADR-003 **پذیرفته‌شده (گزینه A: Prerender ایستا)** با گزارش `docs/poc/results/seo-ssr-poc-report.md`؛ محدودیت‌های شناخته‌شده (زبان `?lang=en`، صفحهٔ آگهی، دادهٔ ایستا) ثبت شده |
+| 26 | گیت پوشش تست (Phase 0 hardening) | ✅ | ادغام Unit + Architecture + Integration و آستانهٔ خط/شاخه در job `backend`؛ `tools/quality/coverage-gate.mjs` + تست‌های `quality:test` (`docs/security/quality-gates.md`) |
+| 27 | گیت هدرهای امنیتی + DAST-lite | ✅ (محلی) | `tools/security/check-headers.mjs` و `dast-lite.mjs` روی API و preview؛ اتصال CI در job `lighthouse`؛ اجرای GitHub پس از push تأیید می‌شود |
 
 ## معیار خروج G1
 1. CI سبز روی GitHub (شامل integration با PG non-C). ✅ (run ‏`48981884915` روی ‏`c5f12d2`، ۲۰۲۶-۱۲-۱۲)

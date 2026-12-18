@@ -25,6 +25,10 @@ using Velora.Inventory.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Kestrel appends `Server: Kestrel` at write time, after middleware header removal, so the
+// header must be disabled at the server level (security-headers gate asserts its absence).
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 // A single operator variable (VELORA_DB_URL, then the legacy VELORA_DB) can point every module
 // at the same database — the same variable the tools/db scripts already honour. An explicit
 // ConnectionStrings__<Module> environment variable always wins. This runs before module
@@ -112,6 +116,10 @@ app.UseExceptionHandler(handler => handler.Run(async context =>
             exposeInternalDetail: isDevelopment))
         .ExecuteAsync(context);
 }));
+
+// Empty 404/405 responses (unknown routes, wrong verb) still honour the RFC 9457 contract
+// via the registered ProblemDetails service instead of returning a bodyless status line.
+app.UseStatusCodePages();
 
 app.UseVeloraCorrelationId();
 app.UseVeloraSecurityHeaders();

@@ -24,7 +24,7 @@ export function Header() {
   const { t } = useI18n();
   const discovery = useDiscovery();
   const { count: cartCount, openDrawer } = useCart();
-  const { user, loading, signOut } = useAuth();
+  const { user, signOut } = useAuth();
   const location = useLocation();
   const navigate = useLocalizedNavigate();
 
@@ -95,14 +95,17 @@ export function Header() {
                 {t('auth.logout')}
               </button>
             </div>
-          ) : !loading ? (
+          ) : (
+            // Render the anonymous action even while the session probe is in flight: the
+            // prerendered HTML and the first hydrated pass must match, otherwise the auth
+            // response can race the lazy route chunk and trigger a hydration mismatch (#418).
             <Link
               className="button button-ghost account-login"
               to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
             >
               {t('auth.login.submit')}
             </Link>
-          ) : null}
+          )}
           {user ? <NotificationBell /> : null}
           <button
             type="button"

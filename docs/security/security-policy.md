@@ -6,6 +6,7 @@
 
 ## Security Headers (پیاده‌سازی `SecurityHeadersMiddleware`)
 - `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `COOP`, `CORP`, `CSP`, `HSTS` (non-dev), حذف `Server`/`X-Powered-By`. **CSP سخت‌گیرانه روی SPA جدا.**
+- **گیت خودکار هدرها:** `tools/security/check-headers.mjs` روی API و preview (آینهٔ nginx در `serve-ssg.mjs`)؛ قواعد و اجرای CI در [quality-gates.md](quality-gates.md).
 - کوکی‌ها `HttpOnly + Secure + SameSite`, Host-only (admin), **Antiforgery** برای cookie + mutation. **XSS: no unsafe innerHTML; no raw HEX از ورودی; no localStorage برای داده‌ی حساس.**
 
 ## Idempotency + Correlation + Retry

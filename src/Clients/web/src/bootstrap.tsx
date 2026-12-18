@@ -5,6 +5,7 @@ import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { mocksEnabled } from './config/env';
 import { I18nProvider } from './i18n/I18nProvider';
+import { stripLocalePrefix } from './i18n/locale';
 import { ServerDataProvider } from './ssr/ServerDataProvider';
 
 /**
@@ -19,6 +20,22 @@ async function enableMocking(): Promise<void> {
 
   const { worker } = await import('./mocks/browser');
   await worker.start({ onUnhandledRequest: 'bypass' });
+}
+
+/**
+ * Loads the lazy chunk for the current route before hydration starts. If hydration had to
+ * suspend on a cold lazy import, provider effects (auth probe, legacy `?lang=` redirect) could
+ * commit state while the boundary is still hydrating and trigger a hydration mismatch.
+ */
+async function preloadRoute(): Promise<void> {
+  const logical = stripLocalePrefix(window.location.pathname);
+  if (logical === '/') await import('./components/Home');
+  else if (logical.startsWith('/vehicles/')) await import('./components/VehicleDetailPage');
+  else if (logical.startsWith('/listings/')) await import('./components/ListingDetailPage');
+  else if (logical === '/catalog') await import('./components/CatalogPage');
+  else if (logical === '/about') await import('./components/AboutPage');
+  else if (logical === '/styleguide') await import('./components/StyleGuidePage');
+  else if (logical === '/cart') await import('./components/CartPage');
 }
 
 /**
@@ -50,6 +67,12 @@ export async function bootstrap(container: HTMLElement): Promise<void> {
 
   // SSG/SSR: hydrate server-rendered markup when present; otherwise create a fresh root.
   if (container.hasChildNodes()) {
+    try {
+      await preloadRoute();
+    } catch (error) {
+      // Let Suspense handle a failed chunk; hydration itself should still proceed.
+      console.error('Failed to preload the route chunk.', error);
+    }
     hydrateRoot(container, tree);
   } else {
     createRoot(container).render(tree);

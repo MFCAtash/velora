@@ -42,6 +42,24 @@ const mimeTypes = {
 const compressible = new Set(['.html', '.js', '.mjs', '.css', '.json', '.svg', '.xml', '.txt', '.map']);
 const cache = new Map();
 
+// Mirrors docker/nginx/nginx.conf so the preview and CI exercise the headers production
+// serves. scripts/../../tools/security/check-headers.mjs asserts this policy.
+const securityHeaders = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+  'strict-transport-security': 'max-age=63072000; includeSubDomains; preload',
+  'permissions-policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-resource-policy': 'same-site',
+  'content-security-policy':
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+};
+
+function withSecurityHeaders(headers) {
+  return { ...securityHeaders, ...headers };
+}
+
 function loadFile(file) {
   const cached = cache.get(file);
   if (cached) return cached;
@@ -82,7 +100,7 @@ function sendStatic(request, response, file) {
   const body = useGzip ? entry.gzipped : entry.raw;
   const extension = extname(file).toLowerCase();
 
-  response.writeHead(200, {
+  response.writeHead(200, withSecurityHeaders({
     'content-type': entry.type,
     'content-length': body.length,
     'cache-control':
@@ -91,10 +109,9 @@ function sendStatic(request, response, file) {
         : file.includes(`${sep}assets${sep}`) || file.includes(`${sep}ssg-data${sep}`)
           ? 'public, max-age=31536000, immutable'
           : 'public, max-age=3600',
-    'x-content-type-options': 'nosniff',
     ...(entry.compressible ? { vary: 'Accept-Encoding' } : {}),
     ...(useGzip ? { 'content-encoding': 'gzip' } : {})
-  });
+  }));
   response.end(body);
 }
 
@@ -115,7 +132,7 @@ function proxyApi(request, response) {
   );
 
   upstream.on('error', () => {
-    response.writeHead(502, { 'content-type': 'application/json; charset=utf-8' });
+    response.writeHead(502, withSecurityHeaders({ 'content-type': 'application/json; charset=utf-8' }));
     response.end('{"error":"api_unreachable"}');
   });
   request.pipe(upstream);
@@ -129,7 +146,7 @@ const server = createServer((request, response) => {
   }
 
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.writeHead(405, { allow: 'GET, HEAD' });
+    response.writeHead(405, withSecurityHeaders({ allow: 'GET, HEAD' }));
     response.end();
     return;
   }
