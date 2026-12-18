@@ -1,11 +1,13 @@
 # VELORA
 
 پلتفرم کاتالوگ و تجارت خودرو با معماری **Modular Monolith** روی .NET 10 و React.
-این مخزن، اسکلت **فاز ۰** است: یک Vertical Slice کامل (Catalog / Brands) از دامنه تا API و
-Mock فرانت، به‌همراه زیرساخت محلی، CI و مستندات مهندسی.
 
-> وضعیت: اسکافولد فاز ۰ — داده‌ی خودروها فعلاً **نمونه** است و باید با داده‌ی تأییدشده
-> جایگزین شود. تصمیم‌های معماری در [`docs/adr`](docs/adr/README.md) ثبت شده‌اند.
+> وضعیت: **G1 (زیرساخت + CI + Observable + Backup) و بیشتر MVP-0 پیاده‌سازی شده‌اند**؛
+> کاتالوگ، جست‌وجو، مقایسه، علاقه‌مندی/گاراژ، درخواست خرید/سفارش، CRM/ادمین، Auth/MFA،
+> SEO/SSG دوزبانه (۱۲۲ مسیر) و Audit/Idempotency آماده‌اند. داده‌ی خودروها فعلاً **نمونه**
+> (۲۹ خودرو/۱۳ برند) است و باید با داده‌ی تأییدشده جایگزین شود؛ پرداخت PSP/Escrow (MVP-1)
+> و زیرساخت ابری/PITR/IaC در فازهای بعدی هستند. تصمیم‌های معماری در
+> [`docs/adr`](docs/adr/README.md) و وضعیت صادقانه در [`docs/dod/g1-readiness.md`](docs/dod/g1-readiness.md) ثبت شده‌اند.
 
 ## پیش‌نیازها
 
@@ -97,7 +99,7 @@ pnpm web:build
 pnpm web:size          # بودجه‌ی gzip هر asset
 
 # SEO/SSR: نیازمند API در حال اجرا با Seo__BaseUrl = SITE_ORIGIN (پیش‌فرض https://velora.example)
-pnpm --dir src/Clients/web run build:ssg     # Prerender ۳۲ مسیر از داده‌ی واقعی API
+pnpm --dir src/Clients/web run build:ssg     # Prerender ۱۲۲ مسیر دوزبانه (۶۱ صفحه × fa/en) از داده‌ی واقعی API
 pnpm ssr:check                               # بازرسی HTML/Crawler، JSON-LD، payload، sitemap
 pnpm --dir src/Clients/web run preview:ssg   # پیش‌نمایش خروجی SSG روی http://127.0.0.1:4173
 node src/Clients/web/scripts/verify-ssr.mjs  # Hydration، ناوبری SPA، RTL/LTR (نیازمند preview:ssg)
