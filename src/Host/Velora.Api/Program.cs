@@ -41,6 +41,13 @@ foreach (var (key, value) in SharedConnectionString.ResolveOverrides(Environment
 // Fail fast in non-development environments rather than silently running with dev defaults.
 StartupConfigurationGuard.ThrowIfInvalid(builder.Configuration, builder.Environment.IsDevelopment());
 
+// The built-in host filter has no path exemption and ALB health checks arrive with the
+// target's private IP as Host. HostAllowlistMiddleware enforces the allowlist and exempts
+// /health/*. The built-in filter stays inert because AllowedHosts is "*" (it must not be
+// set per environment); the deployable setting is HostAllowlist:AllowedHosts.
+var hostAllowlist = HostAllowlistOptions.Parse(builder.Configuration["HostAllowlist:AllowedHosts"]);
+builder.Services.AddSingleton(hostAllowlist);
+
 builder.Services.AddSerilog((_, logger) => logger
     .MinimumLevel.Information()
     .Enrich.FromLogContext()
@@ -123,6 +130,7 @@ app.UseStatusCodePages();
 
 app.UseVeloraCorrelationId();
 app.UseVeloraSecurityHeaders();
+app.UseVeloraHostAllowlist();
 app.UseRouting();
 if (!(builder.Configuration.GetValue<bool>("RateLimiting:DisabledForTests") && app.Environment.IsDevelopment()))
 {

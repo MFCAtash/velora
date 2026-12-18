@@ -40,7 +40,7 @@ infra/
   `/media/*` → API (پورت 8080)؛ پیش‌فرض → Web (nginx، پورت 80). HTTPS با ACM
   (`acm_certificate_arn`)؛ بدون آن فقط dev/آزمایشی HTTP.
 - **API:** ایمیج `docker/Dockerfile` (پورت 8080، `curl` برای healthcheck). محیط:
-  `ASPNETCORE_ENVIRONMENT=Production`, `AllowedHosts`, `Cors__AllowedOrigins__0`,
+  `ASPNETCORE_ENVIRONMENT=Production`, `HostAllowlist__AllowedHosts`, `Cors__AllowedOrigins__0`,
   `Seo__BaseUrl`, `Catalog__Visibility__RequirePublishedForPublicReads`,
   `Commerce__DatabaseApplied`, `Outbox__Enabled`, `Otel__*`. رمز اتصال از Secrets Manager
   با نام `VELORA_DB_URL` تزریق می‌شود (Program.cs آن را به `ConnectionStrings__*` همه‌ی
@@ -101,9 +101,9 @@ scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین ح
 
 1. **apply نشده:** هیچ منبع واقعی ساخته نشده؛ صحت نهایی (به‌ویژه IAM/ALB/ElastiCache/CloudFront)
    باید در اولین `plan/apply` staging تأیید شود.
-2. **ALB health check و `AllowedHosts`:** ALB هنگام health check هدر `Host` را IP خصوصی
-   target می‌فرستد و `HostFilteringMiddleware` پاسخ 400 می‌دهد. تا افزودن معافیت `/health/*`
-   در کد، target group API موقتاً `200-499` را موفق می‌شمارد. این یک بدهی فنی ثبت‌شده است
+2. **ALB health check و `HostAllowlist:AllowedHosts`:** معافیت `/health/*` در
+   `HostAllowlistMiddleware` پیاده شده (تست واحد دارد) و target group API فقط `200` را
+   موفق می‌شمارد؛ اما این رفتار روی ALB واقعی آزموده نشده است، چون `apply` انجام نشده
    (`docs/operations/runbooks/cloud-deploy.md`).
 3. **Media adapter:** کد فعلی `IMediaFileStore` محلی/ephemeral است؛ adapter S3 در کد
    پیاده نشده. bucket/CDN ساخته می‌شوند اما API تا آن زمان از ذخیره‌ی محلی استفاده می‌کند.

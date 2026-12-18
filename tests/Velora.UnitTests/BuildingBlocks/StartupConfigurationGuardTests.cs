@@ -13,7 +13,7 @@ public sealed class StartupConfigurationGuardTests
     private static IConfiguration ValidProduction() => Build(
         ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
         ("Cors:AllowedOrigins:0", "https://velora.example"),
-        ("AllowedHosts", "velora.example"),
+        ("HostAllowlist:AllowedHosts", "velora.example"),
         ("Otel:Enabled", "true"),
         ("Otel:Endpoint", "http://otel-collector:4317"));
 
@@ -45,7 +45,7 @@ public sealed class StartupConfigurationGuardTests
         var config = Build(
             ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=velora_dev"),
             ("Cors:AllowedOrigins:0", "https://velora.example"),
-            ("AllowedHosts", "velora.example"),
+            ("HostAllowlist:AllowedHosts", "velora.example"),
             ("Otel:Enabled", "false"));
 
         var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
@@ -59,7 +59,7 @@ public sealed class StartupConfigurationGuardTests
         var config = Build(
             ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
             ("Cors:AllowedOrigins:0", "http://localhost:5173"),
-            ("AllowedHosts", "velora.example"),
+            ("HostAllowlist:AllowedHosts", "velora.example"),
             ("Otel:Enabled", "false"));
 
         var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
@@ -74,7 +74,22 @@ public sealed class StartupConfigurationGuardTests
         var config = Build(
             ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
             ("Cors:AllowedOrigins:0", "https://velora.example"),
-            ("AllowedHosts", "*"),
+            ("HostAllowlist:AllowedHosts", "*"),
+            ("Otel:Enabled", "false"));
+
+        var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
+
+        Assert.Contains(problems, p => p.Contains("HostAllowlist:AllowedHosts", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Restricted_builtin_allowed_hosts_is_rejected_in_production()
+    {
+        var config = Build(
+            ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
+            ("Cors:AllowedOrigins:0", "https://velora.example"),
+            ("HostAllowlist:AllowedHosts", "velora.example"),
+            ("AllowedHosts", "velora.example"),
             ("Otel:Enabled", "false"));
 
         var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
@@ -88,7 +103,7 @@ public sealed class StartupConfigurationGuardTests
         var config = Build(
             ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
             ("Cors:AllowedOrigins:0", "https://velora.example"),
-            ("AllowedHosts", "velora.example"),
+            ("HostAllowlist:AllowedHosts", "velora.example"),
             ("Otel:Enabled", "true"));
 
         var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);

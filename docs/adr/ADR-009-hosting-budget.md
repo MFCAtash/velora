@@ -33,9 +33,9 @@
   MVP-0 با تیم ۴ نفره). گزینه‌های B (۱۲ هفته) و C (۲۴ هفته) در
   [`docs/discovery/g0-decision-pack.md`](../discovery/g0-decision-pack.md) آمده‌اند.
 - **محدودیت‌های صادقانه:** Terraform فقط `fmt`/`validate` شده و **apply نشده**؛ adapter
-  S3 برای رسانه و Redis برای سبد هنوز در کد نیستند؛ ALB health check موقتاً `200-499`
-  را می‌پذیرد تا معافیت `/health/*` از `AllowedHosts` پیاده شود؛ OTel collector/بک‌اند
-  پایش در Terraform نیست؛ locale/افزونه‌های PG در ایجاد دیتابیس عملیاتی باید تأیید شوند.
+  S3 برای رسانه و Redis برای سبد هنوز در کد نیستند؛ معافیت `/health/*` از `HostAllowlist:AllowedHosts`
+  پیاده شده اما روی ALB واقعی آزموده نشده؛ OTel collector/بک‌اند پایش در Terraform نیست؛
+  locale/افزونه‌های PG در ایجاد دیتابیس عملیاتی باید تأیید شوند.
 
 ## جایگزین‌های بررسی‌شده
 self-managed VM; K8s اولیه; serverless; multi-cloud. (K8s C8 با نیاز.)

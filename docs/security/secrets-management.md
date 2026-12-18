@@ -17,7 +17,7 @@
 |---|---|---|---|
 | `ConnectionStrings__Catalog` | همه | بله | PostgreSQL؛ در production بدون `velora_dev`. |
 | `Cors__AllowedOrigins__0..n` | همه | خیر | در production فقط `https` و بدون localhost. |
-| `AllowedHosts` | همه | خیر | در production نباید `*` باشد. |
+| `HostAllowlist__AllowedHosts` | همه | خیر | allowlist سفارشی (با معافیت `/health/*`)؛ در production نباید `*` باشد. `AllowedHosts` پیش‌فرض ASP.NET روی `*` می‌ماند و استفاده نمی‌شود. |
 | `Otel__Enabled` / `Otel__Endpoint` | prod | خیر | اگر enabled باشد، endpoint الزامی است. |
 | `Otel__SamplingRatio` | prod | خیر | بین 0 و 1. |
 | `Outbox__*` | همه | خیر | Batch/lease/retry؛ جزئیات در runbook. |
@@ -33,7 +33,7 @@
 - نبودن `ConnectionStrings:Catalog`
 - باقی‌ماندن رمز توسعه (`velora_dev`)
 - خالی بودن یا غیر `https`/localhost بودن `Cors:AllowedOrigins`
-- `AllowedHosts=*`
+- `HostAllowlist:AllowedHosts=*`
 - فعال بودن OTel بدون `Otel:Endpoint`
 
 خطاها **aggregate** می‌شوند تا یک deploy همه‌ی مشکلات را نشان دهد (تست: `StartupConfigurationGuardTests`).
@@ -51,7 +51,7 @@
 
 ## چک‌لیست deploy
 - [ ] secretها در Secret Manager ثبت و به workload متصل شده‌اند.
-- [ ] `ASPNETCORE_ENVIRONMENT=Production` و `AllowedHosts` دامنه‌ی واقعی است.
+- [ ] `ASPNETCORE_ENVIRONMENT=Production` و `HostAllowlist__AllowedHosts` دامنه‌ی واقعی است.
 - [ ] `Otel__Endpoint` به collector/backend واقعی اشاره می‌کند.
 - [ ] بکاپ و restore drill طبق `runbooks/database-restore.md` انجام شده است.
 - [ ] `dotnet list package --vulnerable` و gitleaks در CI سبز است.

@@ -87,7 +87,7 @@ locals {
     { name = "ASPNETCORE_ENVIRONMENT", value = "Production" },
     { name = "ASPNETCORE_URLS", value = "http://+:8080" },
     # Keep the ALB DNS name allowed so the stack is testable before Route 53/ACM is wired.
-    { name = "AllowedHosts", value = "${var.app_domain};localhost;${aws_lb.this.dns_name}" },
+    { name = "HostAllowlist__AllowedHosts", value = "${var.app_domain};localhost;${aws_lb.this.dns_name}" },
     { name = "Cors__AllowedOrigins__0", value = local.app_url },
     { name = "Seo__BaseUrl", value = local.app_url },
     { name = "Catalog__Visibility__RequirePublishedForPublicReads", value = tostring(var.require_published_for_public_reads) },
@@ -231,7 +231,7 @@ resource "aws_lb_target_group" "api" {
     enabled             = true
     path                = "/health/live"
     protocol            = "HTTP"
-    matcher             = local.api_health_check_success_codes
+    matcher             = "200"
     interval            = 30
     timeout             = 5
     healthy_threshold   = 2

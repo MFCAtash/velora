@@ -55,10 +55,18 @@ public static class StartupConfigurationGuard
             }
         }
 
-        var allowedHosts = configuration["AllowedHosts"];
+        var allowedHosts = configuration["HostAllowlist:AllowedHosts"];
         if (string.IsNullOrWhiteSpace(allowedHosts) || allowedHosts == "*")
         {
-            problems.Add("AllowedHosts must be restricted to the deployed host names.");
+            problems.Add("HostAllowlist:AllowedHosts must be restricted to the deployed host names.");
+        }
+
+        // A restricted AllowedHosts would activate the built-in filter, which has no /health
+        // exemption and would reject ALB probes before HostAllowlistMiddleware can run.
+        var builtInAllowedHosts = configuration["AllowedHosts"];
+        if (!string.IsNullOrWhiteSpace(builtInAllowedHosts) && builtInAllowedHosts.Trim() != "*")
+        {
+            problems.Add("AllowedHosts must remain '*' (built-in filter disabled); use HostAllowlist:AllowedHosts instead.");
         }
 
         var otelEnabled = !bool.TryParse(configuration["Otel:Enabled"], out var enabled) || enabled;

@@ -65,12 +65,12 @@ aws secretsmanager put-secret-value --secret-id <db_url_secret_arn> --secret-str
 1. build/push ایمیج‌های GitHub Actions (`.github/workflows/cd.yml`) به ECR با تگ `git-sha`.
 2. `api_image` و `web_image` را در tfvars به همان تگ‌های immutable ست کنید و `apply` کنید.
 3. سرویس‌های ECS با deployment circuit breaker (rollback) و ALB target groups ساخته می‌شوند.
-4. **نکته‌ی health check / AllowedHosts:** ALB هدر `Host` را IP خصوصی target می‌فرستد و
-   `HostFilteringMiddleware` پاسخ 400 می‌دهد. target group API موقتاً `matcher = "200-499"`
-   است تا معافیت `/health/*` در کد اضافه شود (بدهی فنی). پس از سالم‌شدن targetها،
-   `/health/live` و `/health/ready` را از بیرون با دامنه تست کنید. تا اتصال DNS/ACM،
-   نام DNS خود ALB هم در `AllowedHosts` قرار دارد تا smoke test با همان URL ممکن باشد؛
-   health check خود ALB (با Host برابر IP) همچنان با matcher موقت عبور می‌کند.
+4. **نکته‌ی health check / HostAllowlist:** ALB هدر `Host` را IP خصوصی target می‌فرستد.
+   فیلتر پیش‌فرض ASP.NET معافیت مسیر ندارد؛ به‌همین‌دلیل `HostAllowlistMiddleware` همان
+   allowlist را از `HostAllowlist:AllowedHosts` اعمال می‌کند و `/health/*` را مستثنی
+   می‌کند. بنابراین target group API `matcher = "200"` است. نام DNS خود ALB هم در
+   `HostAllowlist:AllowedHosts` قرار دارد تا smoke test با همان URL ممکن باشد. پس از
+   اتصال DNS/ACM، `/health/live` و `/health/ready` را از بیرون با دامنه تست کنید.
 5. **nginx و DNS:** `docker/nginx/nginx.conf` دیگر upstream را در زمان startup resolve
    نمی‌کند (متغیر در `proxy_pass` + resolver) تا کانتینر web روی Fargate بدون رکورد DNS
    `api` هم بالا بیاید. هیچ Cloud Map/Service Discovery پیکربندی نشده؛ مسیر `/api` و
@@ -93,7 +93,8 @@ aws secretsmanager put-secret-value --secret-id <db_url_secret_arn> --secret-str
 
 1. `terraform apply` واقعی هنوز اجرا نشده؛ خطاهای provider/سیاست AWS در اولین اجرا باید
    رفع شوند (به‌ویژه IAM، ALB، ElastiCache، CloudFront).
-2. ALB health check با `AllowedHosts` سازگار نیست (matcher موقت 200-499).
+2. معافیت `/health/*` در کد پیاده و با تست واحد پوشش داده شده، اما روی ALB واقعی آزموده
+   نشده است (apply هنوز انجام نشده).
 3. `IMediaFileStore` محلی است؛ adapter S3 پیاده نشده.
 4. `CartSessionStore` in-process است؛ adapter Redis پیاده نشده.
 5. OTel collector/backend در Terraform نیست؛ `otel_endpoint` خالی = صادرات خاموش.

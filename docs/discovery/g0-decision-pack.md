@@ -127,8 +127,9 @@ LCP ≤۲.۵s.
 - **IaC:** Terraform در [`infra/terraform/`](../../infra/terraform/) — `terraform fmt` و
   `terraform validate` محلی؛ در CI هم گیت می‌شود. **apply نشده** (نیازمند حساب ابری + بودجه +
   تأیید شما).
-- **محدودیت‌های صادقانه:** (۱) ALB health check برای API در حال حاضر با `AllowedHosts` سخت‌گیر
-  سازگار نیست و موقتاً `200-499` را می‌پذیرد؛ رفع دائمی در بدهی فنی ثبت شده است. (۲) adapter
+- **محدودیت‌های صادقانه:** (۱) معافیت `/health/*` از `HostAllowlist:AllowedHosts` در کد پیاده و با تست
+  واحد پوشش داده شده تا ALB health check با `matcher = "200"` کار کند، اما روی ALB واقعی
+  آزموده نشده است (apply انجام نشده). (۲) adapter
   ذخیره‌سازی S3 برای رسانه و Redis برای سبد هنوز در کد نیستند؛ bucket و Redis provision
   می‌شوند اما اتصال آن‌ها کار کد بعدی است. (۳) کلاستر/locale دیتابیس و افزونه‌های PG باید در
   ایجاد دیتابیس عملیاتی تأیید شوند (ICU/en-US یا معادل غیر-C). (۴) OTel collector در Terraform
