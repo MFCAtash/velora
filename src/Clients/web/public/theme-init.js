@@ -25,7 +25,16 @@
         'chrome',
         'rosegold',
         'voltage',
-        'ember'
+        'ember',
+        'pearl',
+        'glacier',
+        'lagoon',
+        'jade',
+        'solar',
+        'magenta',
+        'indigo',
+        'copper',
+        'holo'
       ].indexOf(theme) !== -1
     ) {
       document.documentElement.setAttribute('data-theme', theme);

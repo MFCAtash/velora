@@ -21,7 +21,16 @@ export const themeIds = [
   'chrome',
   'rosegold',
   'voltage',
-  'ember'
+  'ember',
+  'pearl',
+  'glacier',
+  'lagoon',
+  'jade',
+  'solar',
+  'magenta',
+  'indigo',
+  'copper',
+  'holo'
 ] as const;
 
 export type ThemeId = (typeof themeIds)[number];
@@ -50,7 +59,16 @@ export const themeSwatches: Record<ThemeId, { core: string; edge: string; accent
   chrome: { core: '#EEF1F5', edge: '#DCE6EE', accent: '#3F6FAE' },
   rosegold: { core: '#FAF2EC', edge: '#F2E2D8', accent: '#C98A6A' },
   voltage: { core: '#04121A', edge: '#0A2B38', accent: '#43E0FF' },
-  ember: { core: '#120605', edge: '#27110C', accent: '#FF6B52' }
+  ember: { core: '#120605', edge: '#27110C', accent: '#FF6B52' },
+  pearl: { core: '#F7F3EE', edge: '#EFE7DD', accent: '#8F7BB8' },
+  glacier: { core: '#EEF3F7', edge: '#E0E9F1', accent: '#2C7A9E' },
+  lagoon: { core: '#EEF6F3', edge: '#DCECE7', accent: '#1F8F7C' },
+  jade: { core: '#F1F7F1', edge: '#E0EFE2', accent: '#2F9A5E' },
+  solar: { core: '#120C04', edge: '#241809', accent: '#FFB43C' },
+  magenta: { core: '#100612', edge: '#230E29', accent: '#FF4FC3' },
+  indigo: { core: '#07081A', edge: '#12163A', accent: '#6F7DFF' },
+  copper: { core: '#100B08', edge: '#251811', accent: '#E0804A' },
+  holo: { core: '#06080F', edge: '#111A2C', accent: '#7FE7FF' }
 };
 
 /** Browser chrome colour per theme (`<meta name="theme-color">`). */
@@ -73,7 +91,16 @@ export const themeMetaColor: Record<ThemeId, string> = {
   chrome: '#EEF1F5',
   rosegold: '#FAF2EC',
   voltage: '#04121A',
-  ember: '#120605'
+  ember: '#120605',
+  pearl: '#F7F3EE',
+  glacier: '#EEF3F7',
+  lagoon: '#EEF6F3',
+  jade: '#F1F7F1',
+  solar: '#120C04',
+  magenta: '#100612',
+  indigo: '#07081A',
+  copper: '#100B08',
+  holo: '#06080F'
 };
 
 export function isThemeId(value: string | null | undefined): value is ThemeId {

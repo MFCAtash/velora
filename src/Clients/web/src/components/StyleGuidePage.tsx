@@ -1,4 +1,5 @@
 import { useI18n } from '../i18n/useI18n';
+import { BrandEmblem, BrandMark } from './BrandMark';
 import { FocusField } from './ui/FocusField';
 import { GlassPanel } from './ui/GlassPanel';
 import { GlowButton } from './ui/GlowButton';
@@ -8,7 +9,7 @@ import { PrismSheen } from './ui/PrismSheen';
 /**
  * Internal design-system gallery for the luminous component set. It is not part
  * of the public menu; it exists so the primitives can be reviewed against every
- * one of the 19 themes and verified end to end.
+ * one of the 28 themes and verified end to end.
  */
 export function StyleGuidePage() {
   const { t } = useI18n();
@@ -22,6 +23,41 @@ export function StyleGuidePage() {
       </section>
 
       <div className="ui-gallery">
+        <div className="ui-cell ui-cell-wide">
+          <span className="ui-cell-label">{t('styleGuide.logo.label')}</span>
+          <GlassPanel>
+            <h3 className="ui-cell-title">{t('styleGuide.logo.title')}</h3>
+            <p className="ui-cell-body">{t('styleGuide.logo.body')}</p>
+            <div className="brand-logo-row">
+              <div className="brand-logo-item">
+                <span className="brand-logo-tile">
+                  <BrandMark />
+                </span>
+                <span className="brand-logo-caption">
+                  <strong>{t('styleGuide.logo.title')}</strong>
+                  <span>{t('styleGuide.logo.hint')}</span>
+                </span>
+              </div>
+              <div className="brand-logo-item">
+                <span className="brand-logo-tile">
+                  <BrandMark mono className="brand-logo-mono" />
+                </span>
+                <span className="brand-logo-caption">
+                  <strong>{t('styleGuide.logo.mono')}</strong>
+                </span>
+              </div>
+              <div className="brand-logo-item">
+                <span className="brand-logo-tile">
+                  <BrandEmblem />
+                </span>
+                <span className="brand-logo-caption">
+                  <strong>{t('styleGuide.logo.emblem')}</strong>
+                </span>
+              </div>
+            </div>
+          </GlassPanel>
+        </div>
+
         <div className="ui-cell">
           <span className="ui-cell-label">{t('styleGuide.glass.label')}</span>
           <GlassPanel>

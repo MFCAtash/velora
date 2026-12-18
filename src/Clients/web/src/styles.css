@@ -579,6 +579,240 @@ html {
   color-scheme: dark;
 }
 
+/* Pearl Ivory — warm daylight pearl with an opal-violet glint. */
+[data-theme="pearl"] {
+  --ink: #1c1a1f;
+  --ink-soft: #4e4a55;
+  --muted: #77727f;
+  --paper: #f7f3ee;
+  --surface: #fffdfa;
+  --surface-2: #efe7dd;
+  --line: rgba(40, 30, 50, 0.12);
+  --brand-900: #1b1824;
+  --brand-700: #3a3348;
+  --brand-500: #8f7bb8;
+  --gold: #6f5c99;
+  --gold-soft: rgba(111, 92, 153, 0.13);
+  --on-brand: #fffdfa;
+  --success-soft: rgba(29, 92, 70, 0.12);
+  --success-text: #1d5c46;
+  --warning-soft: rgba(111, 92, 153, 0.13);
+  --warning-text: #5f4c88;
+  --danger: #9d2b3b;
+  --skeleton-a: #ece4da;
+  --skeleton-b: #f5efe8;
+  --footer-text: #e6ddd2;
+  color-scheme: light;
+}
+
+/* Glacier Silver — icy daylight silver with a steel-cyan glint. */
+[data-theme="glacier"] {
+  --ink: #0f1c28;
+  --ink-soft: #395065;
+  --muted: #647a8e;
+  --paper: #eef3f7;
+  --surface: #ffffff;
+  --surface-2: #e0e9f1;
+  --line: rgba(20, 45, 70, 0.12);
+  --brand-900: #0e2233;
+  --brand-700: #1b3d59;
+  --brand-500: #2c7a9e;
+  --gold: #1f6f92;
+  --gold-soft: rgba(31, 111, 146, 0.12);
+  --on-brand: #f7fcff;
+  --success-soft: rgba(29, 122, 92, 0.12);
+  --success-text: #1d7a5c;
+  --warning-soft: rgba(31, 111, 146, 0.12);
+  --warning-text: #1b4f6b;
+  --danger: #a03030;
+  --skeleton-a: #dce7f0;
+  --skeleton-b: #edf4f9;
+  --footer-text: #d6e3ec;
+  color-scheme: light;
+}
+
+/* Lagoon Aqua — light aqua-sand with a deep lagoon glow. */
+[data-theme="lagoon"] {
+  --ink: #10201d;
+  --ink-soft: #3d5751;
+  --muted: #66807a;
+  --paper: #eef6f3;
+  --surface: #ffffff;
+  --surface-2: #dcece7;
+  --line: rgba(20, 70, 60, 0.12);
+  --brand-900: #0d2e28;
+  --brand-700: #145147;
+  --brand-500: #1f8f7c;
+  --gold: #147a6a;
+  --gold-soft: rgba(20, 122, 106, 0.12);
+  --on-brand: #f6fffc;
+  --success-soft: rgba(20, 122, 106, 0.12);
+  --success-text: #146a5c;
+  --warning-soft: rgba(20, 122, 106, 0.12);
+  --warning-text: #0f5c50;
+  --danger: #a03030;
+  --skeleton-a: #d9ebe5;
+  --skeleton-b: #ebf5f1;
+  --footer-text: #d3e7e1;
+  color-scheme: light;
+}
+
+/* Jade Glow — pale mint daylight with a deep jade accent. */
+[data-theme="jade"] {
+  --ink: #142118;
+  --ink-soft: #3f5a48;
+  --muted: #6b8572;
+  --paper: #f1f7f1;
+  --surface: #ffffff;
+  --surface-2: #e0efe2;
+  --line: rgba(30, 80, 50, 0.12);
+  --brand-900: #0f2b19;
+  --brand-700: #1d5232;
+  --brand-500: #2f9a5e;
+  --gold: #1f7d4a;
+  --gold-soft: rgba(31, 125, 74, 0.12);
+  --on-brand: #f7fff9;
+  --success-soft: rgba(31, 125, 74, 0.12);
+  --success-text: #1b6b41;
+  --warning-soft: rgba(31, 125, 74, 0.12);
+  --warning-text: #1b5e3a;
+  --danger: #963232;
+  --skeleton-a: #dceee1;
+  --skeleton-b: #edf7ef;
+  --footer-text: #d6e9db;
+  color-scheme: light;
+}
+
+/* Solar Amber — deep umber night with a golden solar glow. */
+[data-theme="solar"] {
+  --ink: #fff6e6;
+  --ink-soft: #e0c9a4;
+  --muted: #b0946a;
+  --paper: #120c04;
+  --surface: #1a1106;
+  --surface-2: #241809;
+  --line: rgba(255, 190, 90, 0.14);
+  --brand-900: #1a0f03;
+  --brand-700: #40280a;
+  --brand-500: #ffb43c;
+  --gold: #ffbe55;
+  --gold-soft: rgba(255, 180, 70, 0.16);
+  --on-brand: #1a1003;
+  --success-soft: rgba(120, 210, 150, 0.14);
+  --success-text: #9fe8b4;
+  --warning-soft: rgba(255, 190, 90, 0.16);
+  --warning-text: #ffe0a8;
+  --danger: #ff9a80;
+  --skeleton-a: #221607;
+  --skeleton-b: #2e1e0b;
+  --footer-text: #d9c19a;
+  color-scheme: dark;
+}
+
+/* Neon Magenta — plum night with a hot magenta glow. */
+[data-theme="magenta"] {
+  --ink: #fff0fc;
+  --ink-soft: #e3c0dc;
+  --muted: #b48ca9;
+  --paper: #100612;
+  --surface: #180a1c;
+  --surface-2: #230e29;
+  --line: rgba(255, 120, 220, 0.14);
+  --brand-900: #1a0620;
+  --brand-700: #45114f;
+  --brand-500: #ff4fc3;
+  --gold: #ff7ad5;
+  --gold-soft: rgba(255, 79, 195, 0.16);
+  --on-brand: #1c0519;
+  --success-soft: rgba(127, 227, 190, 0.14);
+  --success-text: #8fe8d0;
+  --warning-soft: rgba(255, 122, 213, 0.16);
+  --warning-text: #ffd0f0;
+  --danger: #ff9aa2;
+  --skeleton-a: #200c24;
+  --skeleton-b: #2c1132;
+  --footer-text: #d3afc9;
+  color-scheme: dark;
+}
+
+/* Electric Indigo — midnight indigo with a violet-blue pulse. */
+[data-theme="indigo"] {
+  --ink: #eef0ff;
+  --ink-soft: #bcc2e8;
+  --muted: #8a91bd;
+  --paper: #07081a;
+  --surface: #0c0e26;
+  --surface-2: #12163a;
+  --line: rgba(140, 150, 255, 0.15);
+  --brand-900: #05061a;
+  --brand-700: #1b2060;
+  --brand-500: #6f7dff;
+  --gold: #8f9bff;
+  --gold-soft: rgba(111, 125, 255, 0.18);
+  --on-brand: #070a24;
+  --success-soft: rgba(127, 227, 190, 0.14);
+  --success-text: #8fe8d0;
+  --warning-soft: rgba(143, 155, 255, 0.16);
+  --warning-text: #d6dbff;
+  --danger: #ff9aa2;
+  --skeleton-a: #0e1230;
+  --skeleton-b: #151a42;
+  --footer-text: #aab1d8;
+  color-scheme: dark;
+}
+
+/* Copper Sunset — charcoal copper with a warm ember glow. */
+[data-theme="copper"] {
+  --ink: #fff3e8;
+  --ink-soft: #e0c4ae;
+  --muted: #b08f76;
+  --paper: #100b08;
+  --surface: #1a110c;
+  --surface-2: #251811;
+  --line: rgba(255, 170, 110, 0.14);
+  --brand-900: #170c06;
+  --brand-700: #452310;
+  --brand-500: #e0804a;
+  --gold: #f0a06a;
+  --gold-soft: rgba(224, 128, 74, 0.17);
+  --on-brand: #1a0d05;
+  --success-soft: rgba(127, 227, 190, 0.14);
+  --success-text: #8fe8b4;
+  --warning-soft: rgba(240, 160, 106, 0.16);
+  --warning-text: #ffd2b0;
+  --danger: #ff9d9d;
+  --skeleton-a: #23160f;
+  --skeleton-b: #2f1d14;
+  --footer-text: #d4b7a2;
+  color-scheme: dark;
+}
+
+/* Holo Prism — obsidian night with an iridescent holographic sheen. */
+[data-theme="holo"] {
+  --ink: #f2f7ff;
+  --ink-soft: #c0d2e8;
+  --muted: #8fa3bf;
+  --paper: #06080f;
+  --surface: #0b101c;
+  --surface-2: #111a2c;
+  --line: rgba(150, 220, 255, 0.15);
+  --brand-900: #050812;
+  --brand-700: #172a4a;
+  --brand-500: #7fe7ff;
+  --gold: #9fe7ff;
+  --gold-soft: rgba(159, 231, 255, 0.16);
+  --on-brand: #041018;
+  --success-soft: rgba(127, 227, 190, 0.14);
+  --success-text: #8fe8d0;
+  --warning-soft: rgba(159, 231, 255, 0.16);
+  --warning-text: #ffe2a7;
+  --danger: #ff9aa2;
+  --skeleton-a: #0d1524;
+  --skeleton-b: #141f33;
+  --footer-text: #a9c1d9;
+  color-scheme: dark;
+}
+
 /* Legacy token names kept so every existing rule reads the active theme. */
 :root,
 [data-theme] {
@@ -699,6 +933,60 @@ html {
   --cta-bg: linear-gradient(135deg, #ffb27a, #ff6b52);
   --cta-ink: #1c0806;
   --cta-bg-hover: linear-gradient(135deg, #ffc294, #ff8a73);
+}
+
+[data-theme="pearl"] {
+  --cta-bg: linear-gradient(135deg, #cbbce8, #9d8ac4);
+  --cta-ink: #1c1630;
+  --cta-bg-hover: linear-gradient(135deg, #d6c9ef, #ab99cf);
+}
+
+[data-theme="glacier"] {
+  --cta-bg: linear-gradient(135deg, #267292, #164f6b);
+  --cta-ink: #f7fcff;
+  --cta-bg-hover: linear-gradient(135deg, #2c7d9e, #1a5876);
+}
+
+[data-theme="lagoon"] {
+  --cta-bg: linear-gradient(135deg, #147a6a, #0d5a4e);
+  --cta-ink: #f6fffc;
+  --cta-bg-hover: linear-gradient(135deg, #157f6e, #0e5c50);
+}
+
+[data-theme="jade"] {
+  --cta-bg: linear-gradient(135deg, #1f7d4a, #145233);
+  --cta-ink: #f7fff9;
+  --cta-bg-hover: linear-gradient(135deg, #228650, #155835);
+}
+
+[data-theme="solar"] {
+  --cta-bg: linear-gradient(135deg, #ffd27a, #f09a24);
+  --cta-ink: #1a1003;
+  --cta-bg-hover: linear-gradient(135deg, #ffe0a0, #f7ad3f);
+}
+
+[data-theme="magenta"] {
+  --cta-bg: linear-gradient(135deg, #ffa0e2, #e53fb0);
+  --cta-ink: #1c0519;
+  --cta-bg-hover: linear-gradient(135deg, #ffb8ea, #f257c0);
+}
+
+[data-theme="indigo"] {
+  --cta-bg: linear-gradient(135deg, #c7cdff, #7b88ff);
+  --cta-ink: #070a24;
+  --cta-bg-hover: linear-gradient(135deg, #d6dbff, #8b96ff);
+}
+
+[data-theme="copper"] {
+  --cta-bg: linear-gradient(135deg, #ffc094, #e07a42);
+  --cta-ink: #1a0d05;
+  --cta-bg-hover: linear-gradient(135deg, #ffd0aa, #ec8b54);
+}
+
+[data-theme="holo"] {
+  --cta-bg: linear-gradient(135deg, #a8ecff, #c9a0ff 48%, #6fd9bc 78%, #f1dea8);
+  --cta-ink: #07131f;
+  --cta-bg-hover: linear-gradient(135deg, #c0f3ff, #d8b8ff 48%, #86e6cb 78%, #f7e8be);
 }
 
 * {
@@ -988,14 +1276,86 @@ img {
   height: 30px;
 }
 
-/* Brand mark motion: a soft halo breathing and a light beam sweeping across the
-   V. Decorative only, and fully disabled when the user prefers reduced motion. */
+/* Brand mark: pointer-driven tilt and specular light (BrandMark.tsx writes
+   --logo-tilt-x/y and data-lit), plus ambient halo, orbit, glint and beam
+   motion. Decorative only and disabled when the user prefers reduced motion. */
+.brand-mark-svg {
+  transform: perspective(240px) rotateX(var(--logo-tilt-x, 0deg)) rotateY(var(--logo-tilt-y, 0deg));
+  transform-origin: center;
+  transition: transform 0.35s var(--ease-out), filter 0.35s ease;
+}
+
+.brand-mark-svg[data-lit='true'] {
+  filter: drop-shadow(0 0 7px color-mix(in srgb, var(--brand-gold-500) 55%, transparent));
+}
+
+.brand-glyph {
+  transition: transform 0.3s var(--ease-out), border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.brand-mark:hover .brand-glyph {
+  border-color: color-mix(in srgb, var(--gold) 60%, transparent);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    var(--halo-lg);
+}
+
+.brand-mark:active .brand-glyph {
+  transform: scale(0.95);
+}
+
+.brand-mark:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 4px;
+  border-radius: var(--radius-md);
+}
+
 .brand-halo {
   animation: brand-breathe 5.6s ease-in-out infinite;
 }
 
 .brand-beam {
   animation: brand-sweep 4.6s ease-in-out infinite;
+}
+
+.brand-orbit,
+.brand-emblem-orbit {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand-orbit {
+  animation: brand-orbit 18s linear infinite;
+}
+
+.brand-emblem-orbit {
+  animation: brand-orbit 24s linear infinite reverse;
+}
+
+.brand-glint {
+  opacity: 0.75;
+  animation: brand-glint 4.8s ease-in-out infinite;
+}
+
+.brand-spec {
+  opacity: 0;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.brand-mark-svg[data-lit='true'] .brand-spec {
+  opacity: 0.8;
+}
+
+.brand-mark-svg[data-lit='true'] .brand-orbit {
+  opacity: 1;
+}
+
+.brand-spark {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brand-spark 3.6s ease-in-out infinite;
 }
 
 @keyframes brand-breathe {
@@ -1009,10 +1369,33 @@ img {
   46% { opacity: 0; }
 }
 
+@keyframes brand-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes brand-glint {
+  0%, 100% { stroke-dashoffset: 0; }
+  50% { stroke-dashoffset: -54; }
+}
+
+@keyframes brand-spark {
+  0%, 100% { opacity: 0.55; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .brand-halo,
-  .brand-beam {
+  .brand-beam,
+  .brand-orbit,
+  .brand-emblem-orbit,
+  .brand-glint,
+  .brand-spark {
     animation: none;
+  }
+
+  .brand-mark-svg {
+    transform: none;
+    transition: none;
   }
 }
 
@@ -1223,6 +1606,63 @@ img {
   font-size: 12px;
 }
 
+.ui-cell-wide {
+  grid-column: 1 / -1;
+}
+
+.brand-logo-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-5);
+  margin-top: var(--space-4);
+}
+
+.brand-logo-item {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  max-width: 170px;
+  text-align: center;
+}
+
+.brand-logo-tile {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border-radius: var(--radius-lg);
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, transparent);
+  background:
+    linear-gradient(145deg, color-mix(in srgb, var(--surface-2) 88%, var(--gold) 12%), var(--surface));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    var(--halo-md);
+}
+
+.brand-logo-tile .brand-mark-svg {
+  width: 68px;
+  height: 68px;
+}
+
+.brand-logo-mono {
+  width: 44px;
+  height: 44px;
+  color: var(--gold);
+}
+
+.brand-logo-caption {
+  display: grid;
+  gap: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+}
+
+.brand-logo-caption strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
 .brand-text {
   display: flex;
   flex-direction: column;
@@ -1399,7 +1839,7 @@ img {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  /* 19 themes now; keep the popover a predictable height and scroll instead. */
+  /* 28 themes now; keep the popover a predictable height and scroll instead. */
   max-height: min(58vh, 420px);
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -3022,10 +3462,14 @@ img {
     width: min(286px, calc(100vw - 32px));
   }
 
-  /* The brand mark's halo/beam animations repaint the SVG every frame; on small screens
-     they are skipped so the first paint and scrolling stay cheap. Static mark stays. */
+  /* The brand mark's halo/beam/orbit animations repaint the SVG every frame; on small
+     screens they are skipped so the first paint and scrolling stay cheap. Static mark stays. */
   .brand-halo,
-  .brand-beam {
+  .brand-beam,
+  .brand-orbit,
+  .brand-emblem-orbit,
+  .brand-glint,
+  .brand-spark {
     animation: none;
   }
 

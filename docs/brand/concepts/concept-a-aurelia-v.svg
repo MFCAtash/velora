@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" role="img" aria-label="VELORA concept A: Aurelia V">
+  <defs>
+    <radialGradient id="bg-glow" cx="0.5" cy="0.52" r="0.55">
+      <stop offset="0" stop-color="#C8A24A" stop-opacity="0.2"/>
+      <stop offset="0.55" stop-color="#C8A24A" stop-opacity="0.05"/>
+      <stop offset="1" stop-color="#C8A24A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#F2DEA7" stop-opacity="0.55"/>
+      <stop offset="0.7" stop-color="#C8A24A" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#C8A24A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F6E7BB"/>
+      <stop offset="0.55" stop-color="#C8A24A"/>
+      <stop offset="1" stop-color="#8E6B22"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6FC3FF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#BEE7FF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#6FC3FF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="1200" fill="#0B0E14"/>
+  <rect width="1200" height="1200" fill="url(#bg-glow)"/>
+  <circle cx="600" cy="590" r="430" fill="url(#halo)"/>
+  <path d="M290 300 L600 800 L910 300" fill="none" stroke="url(#gold)" stroke-width="94" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M430 300 L600 585" fill="none" stroke="url(#beam)" stroke-width="34" stroke-linecap="round" opacity="0.9"/>
+  <path d="M290 300 L600 800" fill="none" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" opacity="0.22"/>
+  <circle cx="600" cy="800" r="16" fill="#F6E7BB" opacity="0.9"/>
+  <text x="600" y="1030" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="98" font-weight="300" letter-spacing="44" fill="#F4EAD4">VELORA</text>
+  <text x="600" y="1100" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="20" letter-spacing="9" fill="#8D9AAE">AURELIA V — CONCEPT A</text>
+</svg>

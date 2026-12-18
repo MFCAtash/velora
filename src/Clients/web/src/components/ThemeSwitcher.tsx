@@ -23,7 +23,16 @@ const labelKeys: Record<ThemeId, MessageKey> = {
   chrome: 'theme.chrome',
   rosegold: 'theme.rosegold',
   voltage: 'theme.voltage',
-  ember: 'theme.ember'
+  ember: 'theme.ember',
+  pearl: 'theme.pearl',
+  glacier: 'theme.glacier',
+  lagoon: 'theme.lagoon',
+  jade: 'theme.jade',
+  solar: 'theme.solar',
+  magenta: 'theme.magenta',
+  indigo: 'theme.indigo',
+  copper: 'theme.copper',
+  holo: 'theme.holo'
 };
 
 function swatchStyle(id: ThemeId): CSSProperties {
