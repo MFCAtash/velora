@@ -185,3 +185,39 @@ variable "single_nat_gateway" {
   description = "Use one NAT gateway to reduce cost. Set false for one NAT per AZ in production."
   default     = true
 }
+
+variable "email_from_address" {
+  type        = string
+  description = "Envelope sender for transactional email (e.g. no-reply@velora.example). Empty keeps production email unconfigured; the API startup guard fails fast in that case."
+  default     = ""
+}
+
+variable "smtp_host" {
+  type        = string
+  description = "SMTP relay host for transactional email (registration verification + password reset). Empty keeps production email unconfigured; the API startup guard fails fast in that case."
+  default     = ""
+}
+
+variable "smtp_port" {
+  type        = string
+  description = "SMTP relay port (587 with STARTTLS in production; 1025 for plaintext dev sinks such as Mailpit)."
+  default     = "587"
+}
+
+variable "smtp_use_start_tls" {
+  type        = bool
+  description = "Require STARTTLS on the SMTP relay. Defaults to true; set false only for a plaintext local sink."
+  default     = true
+}
+
+variable "smtp_username" {
+  type        = string
+  description = "SMTP username. Non-empty also wires the smtp_password Secrets Manager secret into the task; empty means an anonymous relay."
+  default     = ""
+}
+
+variable "email_public_base_url" {
+  type        = string
+  description = "Public SPA origin used to build verification/reset links. Production must be an absolute https origin."
+  default     = ""
+}

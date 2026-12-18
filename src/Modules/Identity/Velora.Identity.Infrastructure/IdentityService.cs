@@ -34,6 +34,7 @@ public sealed class IdentityService(
     Velora.BuildingBlocks.Domain.IIdGenerator idGenerator,
     IAuditRecorder auditRecorder,
     IAuditContext auditContext,
+    IIdentityEmailNotifier emailNotifier,
     IdentityOptions options) : IIdentityService
 {
     private const string InvalidCredentials = "invalidCredentials";
@@ -70,6 +71,30 @@ public sealed class IdentityService(
         var token = oneTimeToken.Create();
         await tokens.StoreAsync(EmailPurpose, oneTimeToken.Hash(token), userId, clock.UtcNow + options.TokenLifetime, cancellationToken).ConfigureAwait(false);
         return Result.Success<string>(token); // delivered out-of-band; never logged
+    }
+
+    public async Task<Result> SendEmailVerificationAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        var user = await users.GetByIdAsync(userId, cancellationToken).ConfigureAwait(false);
+        if (user is null) return Result.Failure(Error.NotFound("user.notFound", "User not found."));
+        if (user.EmailVerified || user.Status == UserStatus.Deleted) return Result.Success();
+
+        var token = await CreateEmailVerificationTokenAsync(userId, cancellationToken).ConfigureAwait(false);
+        if (token.IsFailure) return Result.Failure(token.Error);
+
+        return await emailNotifier
+            .SendEmailVerificationAsync(user.Email.Value, token.Value, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task<Result> ResendVerificationEmailAsync(string email, CancellationToken cancellationToken = default)
+    {
+        // Uniform: an unknown or already-verified address is indistinguishable from a queued resend.
+        var user = await users.GetByEmailAsync(email ?? string.Empty, cancellationToken).ConfigureAwait(false);
+        if (user is null || user.EmailVerified || user.Status == UserStatus.Deleted) return Result.Success();
+
+        await SendEmailVerificationAsync(user.Id, cancellationToken).ConfigureAwait(false);
+        return Result.Success();
     }
 
     public async Task<Result> VerifyEmailAsync(string token, CancellationToken cancellationToken = default)
@@ -202,6 +227,18 @@ public sealed class IdentityService(
         }
 
         return Result.Success<string?>(token);
+    }
+
+    public async Task<Result> RequestPasswordResetAsync(string email, CancellationToken cancellationToken = default)
+    {
+        // Uniform: only an existing, non-deleted account gets an email; the caller sees success either way.
+        var user = await users.GetByEmailAsync(email ?? string.Empty, cancellationToken).ConfigureAwait(false);
+        if (user is null || user.Status == UserStatus.Deleted) return Result.Success();
+
+        var token = oneTimeToken.Create();
+        await tokens.StoreAsync(ResetPurpose, oneTimeToken.Hash(token), user.Id, clock.UtcNow + options.TokenLifetime, cancellationToken).ConfigureAwait(false);
+        await emailNotifier.SendPasswordResetAsync(user.Email.Value, token, cancellationToken).ConfigureAwait(false);
+        return Result.Success();
     }
 
     public async Task<Result> ResetPasswordAsync(string token, string newPassword, CancellationToken cancellationToken = default)

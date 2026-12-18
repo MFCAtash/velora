@@ -179,3 +179,33 @@
   ‏SEO ۳/۳، `lint:i18n`/`lint:forbidden`/`link-check`/`openapi:check`/`check-sql`/`check-migrations`.
 - **◑ باقی‌مانده:** همان موارد خارجی قبلی (CI/CD روی GitHub، Docker/compose، هزینه/میزبانی
   ADR-009، Rich Results خارجی، دادهٔ واقعی/حقوقی)؛ محدودیت شناخته‌شده: دادهٔ Prerenderشده در زمان Build ثابت است.
+
+## به‌روزرسانی — تحویل ایمیل تراکنشی Identity (۲۰۲۶-۱۲-۱۸)
+
+- **✅ پیاده‌سازی:** `IEmailOutbox` دوام‌آور روی `identity.email_outbox` (migration ‏`AddEmailOutbox`؛
+  بدنه با Data Protection محافظت و پس از ارسال/Dead-letter پاک می‌شود)، پردازشگر
+  `EmailOutboxProcessor` با `FOR UPDATE SKIP LOCKED` + lease + backoff نمایی + dead-letter،
+  `SmtpEmailSender` ‏(`System.Net.Mail` بدون بسته‌ی اضافه؛ Host خالی = `NotConfigured` بدون
+  مصرف تلاش)، hosted service و health check آمادگی `identity-email`.
+- **✅ جریان‌ها:** ثبت‌نام پاسخ `{ id, verificationEmailQueued }` می‌دهد (queued ≠ delivered)؛
+  ‏`POST /api/v1/auth/email/resend` یکنواخت و rate-limited؛ forgot-password ایمیل بازیابی را در
+  صف می‌گذارد؛ مسیر ناامن `POST /api/v1/auth/email/verify-token?userId=` حذف شد؛ مسیرهای
+  توکن فقط Development پشت `Identity:ExposeDevTokens` باقی ماندند.
+- **✅ UI:** `RegisterPage` صادقانه سه وضعیت (تأییدشده/در صف/صف‌نشده) را نشان می‌دهد و در حالت
+  صف‌نشده «ارسال دوباره» با پیام موفقیت/خطای واقعی دارد؛ کلیدها در بلوک‌های fa/en `messages.ts`.
+- **✅ پیکربندی/استقرار:** `StartupConfigurationGuard` در production نبود رله/فرستنده‌ی
+  غیر `.local`/مبدأ https عمومی/پورت/جفت اعتبارنامه/اعتبارنامه بدون STARTTLS را رد می‌کند؛
+  Terraform متغیرهای غیرحساس را تزریق می‌کند و رمز SMTP فقط از secret container
+  `.../api/smtp-password` (خارج از state/tfvars) و در صورت تنظیم `smtp_username` خوانده می‌شود.
+  `docs/operations/email-delivery.md` و به‌روزرسانی‌های `secrets-management`/`cloud-deploy` ثبت شد.
+- **✅ گیت‌های اجراشده در این محیط:** `dotnet build Velora.slnx` 0 هشدار/0 خطا؛ unit
+  **۴۰۴/۴۰۴** (شامل قواعد ایمیل/backoff/NotConfigured و guard)؛ architecture **۸/۸**؛
+  integration ‏`TransactionalEmailApiTests` **۳/۳** و `AuthWebTests` **۲/۲** روی PostgreSQL پرتابل محلی
+  (`127.0.0.1:55432`, دیتابیس `velora_test`)؛ `typecheck`/`web:lint`/`web:build`/`web:size`؛
+  `lint:i18n`/`lint:forbidden`؛ `openapi:check` (baseline بازتولیدشده: ۹۸ path)؛
+  ‏`terraform fmt -check -recursive` و `validate` ریشه و bootstrap (Terraform 1.17.3)؛
+  `dotnet format` روی فایل‌های تغییریافته (کل solution به‌دلیل BOM قدیمی migrationهای قبلی
+  همچنان خطا می‌دهد).
+- **◑ تأییدنشده/باز:** اجرای runtime واقعی SMTP و Mailpit (Docker در این محیط در دسترس نبود)،
+  key ring مشترک Data Protection برای چند instance در ECS (شکاف ثبت‌شده)، SPF/DKIM/DMARC و
+  مدیریت bounce (خارجی)، تأیید اجرای CI پس از push، apply نشدن Terraform.

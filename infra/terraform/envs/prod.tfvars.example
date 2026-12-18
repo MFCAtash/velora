@@ -27,3 +27,13 @@ log_retention_days         = 90
 otel_endpoint                        = "http://REPLACE-OTEL-COLLECTOR:4317"
 require_published_for_public_reads   = true
 database_applied                     = false # flip true only after migration + seed verification
+
+# Transactional email (not verified against a real relay yet). The password is never a
+# tfvars value: when smtp_username is non-empty the task reads it from the
+# "<project>-<environment>/api/smtp-password" Secrets Manager secret, populated out-of-band.
+email_from_address    = "no-reply@velora.example"
+smtp_host             = "smtp.example.com"
+smtp_port             = "587"
+smtp_use_start_tls    = true
+smtp_username         = "velora"
+email_public_base_url = "https://www.velora.example"

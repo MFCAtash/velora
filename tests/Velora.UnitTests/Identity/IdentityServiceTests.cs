@@ -11,14 +11,25 @@ public sealed class IdentityServiceTests
 {
     private static readonly IdentityOptions Options = new() { MaxFailedLogins = 3, LockoutDuration = TimeSpan.FromMinutes(15) };
 
-    private static IdentityService NewService(InMemoryUserRepository users, InMemorySessionStore sessions, InMemoryOneTimeTokenStore tokens, FakeClock clock)
+    private static IdentityService NewService(InMemoryUserRepository users, InMemorySessionStore sessions, InMemoryOneTimeTokenStore tokens, FakeClock clock, InMemoryEmailOutbox? emailOutbox = null)
     {
         var protector = new Base64SecretProtector();
+        var outbox = emailOutbox ?? new InMemoryEmailOutbox();
+        var emailOptions = Microsoft.Extensions.Options.Options.Create(new EmailOptions
+        {
+            FromAddress = "no-reply@velora.test",
+            PublicBaseUrl = "https://velora.test",
+        });
+        var notifier = new IdentityEmailNotifier(
+            outbox,
+            emailOptions,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<IdentityEmailNotifier>.Instance);
         return new IdentityService(
             users, sessions, tokens,
             new Argon2idPasswordHasher(), new PasswordPolicy(), new NoOpBreachChecker(),
             new TotpService(protector), protector, new OneTimeTokenService(),
-            clock, new GuidIdGenerator(), new NullAuditRecorder(), new NullAuditContext(), Options);
+            clock, new GuidIdGenerator(), new NullAuditRecorder(), new NullAuditContext(),
+            notifier, Options);
     }
 
     [Fact]
@@ -142,5 +153,58 @@ public sealed class IdentityServiceTests
         Assert.True((await svc.LoginAsync("a@b.com", "NewPass!Word99", null, null)).IsSuccess);
         // reset token single-use
         Assert.True((await svc.ResetPasswordAsync(forgot.Value!, "Another!Pass99")).IsFailure);
+    }
+
+    [Fact]
+    public async Task SendEmailVerificationAsync_queues_email()
+    {
+        var clock = new FakeClock();
+        var outbox = new InMemoryEmailOutbox();
+        var svc = NewService(new InMemoryUserRepository(), new InMemorySessionStore(), new InMemoryOneTimeTokenStore(), clock, outbox);
+        var reg = await svc.RegisterAsync(new RegisterUser("a@b.com", "Correct!Horse9Battery"));
+        var result = await svc.SendEmailVerificationAsync(reg.Value);
+        Assert.True(result.IsSuccess);
+        var message = Assert.Single(outbox.Messages);
+        Assert.Equal("a@b.com", message.To);
+        Assert.Contains("https://velora.test/verify-email?", message.TextBody);
+    }
+
+    [Fact]
+    public async Task ResendVerificationEmailAsync_is_uniform_and_queues_once()
+    {
+        var clock = new FakeClock();
+        var outbox = new InMemoryEmailOutbox();
+        var svc = NewService(new InMemoryUserRepository(), new InMemorySessionStore(), new InMemoryOneTimeTokenStore(), clock, outbox);
+        var reg = await svc.RegisterAsync(new RegisterUser("a@b.com", "Correct!Horse9Battery"));
+        var userId = reg.Value;
+
+        // Unknown address is indistinguishable from a queued resend.
+        Assert.True((await svc.ResendVerificationEmailAsync("nobody@x.com")).IsSuccess);
+        // Unverified account: one queued verification email.
+        Assert.True((await svc.ResendVerificationEmailAsync("a@b.com")).IsSuccess);
+        Assert.Single(outbox.Messages);
+        // Already verified account: nothing new queued.
+        await svc.VerifyEmailAsync((await svc.CreateEmailVerificationTokenAsync(userId)).Value);
+        Assert.True((await svc.ResendVerificationEmailAsync("a@b.com")).IsSuccess);
+        Assert.Single(outbox.Messages);
+    }
+
+    [Fact]
+    public async Task RequestPasswordResetAsync_queues_reset_email()
+    {
+        var clock = new FakeClock();
+        var outbox = new InMemoryEmailOutbox();
+        var svc = NewService(new InMemoryUserRepository(), new InMemorySessionStore(), new InMemoryOneTimeTokenStore(), clock, outbox);
+        var reg = await svc.RegisterAsync(new RegisterUser("a@b.com", "Correct!Horse9Battery"));
+        var id = reg.Value;
+        await svc.VerifyEmailAsync((await svc.CreateEmailVerificationTokenAsync(id)).Value);
+
+        // Uniform: unknown email also succeeds.
+        Assert.True((await svc.RequestPasswordResetAsync("nobody@x.com")).IsSuccess);
+        // Known account: the reset email is queued with the reset link.
+        Assert.True((await svc.RequestPasswordResetAsync("a@b.com")).IsSuccess);
+        var message = Assert.Single(outbox.Messages);
+        Assert.Equal("a@b.com", message.To);
+        Assert.Contains("https://velora.test/reset-password?", message.TextBody);
     }
 }

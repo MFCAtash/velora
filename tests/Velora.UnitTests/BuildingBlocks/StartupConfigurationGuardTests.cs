@@ -10,12 +10,31 @@ public sealed class StartupConfigurationGuardTests
             .AddInMemoryCollection(values.Select(v => new KeyValuePair<string, string?>(v.Key, v.Value)))
             .Build();
 
-    private static IConfiguration ValidProduction() => Build(
+    private static (string Key, string? Value)[] ProductionValues() =>
+    [
         ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
         ("Cors:AllowedOrigins:0", "https://velora.example"),
         ("HostAllowlist:AllowedHosts", "velora.example"),
         ("Otel:Enabled", "true"),
-        ("Otel:Endpoint", "http://otel-collector:4317"));
+        ("Otel:Endpoint", "http://otel-collector:4317"),
+        ("Email:Smtp:Host", "smtp.example.com"),
+        ("Email:Smtp:Port", "587"),
+        ("Email:Smtp:UseStartTls", "true"),
+        ("Email:Smtp:UserName", "velora"),
+        ("Email:Smtp:Password", "secret"),
+        ("Email:FromAddress", "no-reply@velora.example"),
+        ("Email:PublicBaseUrl", "https://velora.example"),
+    ];
+
+    private static IConfiguration ValidProduction() => Build(ProductionValues());
+
+    private static IConfiguration ProductionWith(params (string Key, string? Value)[] overrides)
+    {
+        var map = overrides.ToDictionary(o => o.Key, o => o.Value);
+        return Build(ProductionValues()
+            .Select(v => map.TryGetValue(v.Key, out var overridden) ? (v.Key, overridden) : v)
+            .ToArray());
+    }
 
     [Fact]
     public void Development_is_allowed_with_only_a_connection_string()
@@ -109,6 +128,35 @@ public sealed class StartupConfigurationGuardTests
         var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
 
         Assert.Contains(problems, p => p.Contains("Otel:Endpoint", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Local_sender_and_credentials_without_starttls_are_rejected_in_production()
+    {
+        var problems = StartupConfigurationGuard.Validate(
+            ProductionWith(
+                ("Email:FromAddress", "no-reply@velora.local"),
+                ("Email:Smtp:UseStartTls", "false")),
+            isDevelopment: false);
+
+        Assert.Contains(problems, p => p.Contains("Email:FromAddress", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("Email:Smtp:UseStartTls", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Missing_email_configuration_is_rejected_in_production()
+    {
+        var config = Build(
+            ("ConnectionStrings:Catalog", "Host=db;Database=velora;Username=velora;Password=Strong!Pass"),
+            ("Cors:AllowedOrigins:0", "https://velora.example"),
+            ("HostAllowlist:AllowedHosts", "velora.example"),
+            ("Otel:Enabled", "false"));
+
+        var problems = StartupConfigurationGuard.Validate(config, isDevelopment: false);
+
+        Assert.Contains(problems, p => p.Contains("Email:Smtp:Host", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("Email:PublicBaseUrl", StringComparison.Ordinal));
+        Assert.Contains(problems, p => p.Contains("Email:Smtp:Port", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -61,6 +61,9 @@ services:
       Otel__Endpoint: "http://otel-collector:4317"
       Otel__ServiceName: "velora-api"
       Outbox__PollInterval: "00:00:05"
+      # Development: Mailpit accepts plaintext SMTP on 1025; web runs on 5173.
+      Email__Smtp__Host: "mailpit"
+      Email__PublicBaseUrl: "http://localhost:5173"
     ports:
       - "5080:8080"
     healthcheck:

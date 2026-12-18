@@ -75,6 +75,49 @@ public static class StartupConfigurationGuard
             problems.Add("Otel:Endpoint is required when Otel:Enabled is true.");
         }
 
+        // Transactional email is part of registration/password reset; a production host must not
+        // start with an unconfigured relay and silently drop verification links.
+        if (string.IsNullOrWhiteSpace(configuration["Email:Smtp:Host"]))
+        {
+            problems.Add("Email:Smtp:Host is required (inject it from configuration/secrets).");
+        }
+
+        var emailFrom = configuration["Email:FromAddress"];
+        if (string.IsNullOrWhiteSpace(emailFrom)
+            || !emailFrom.Contains('@')
+            || emailFrom.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
+            || emailFrom.Contains("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            problems.Add("Email:FromAddress must be a valid non-local sender address.");
+        }
+
+        var emailBaseUrl = configuration["Email:PublicBaseUrl"];
+        if (!Uri.TryCreate(emailBaseUrl, UriKind.Absolute, out var emailUri)
+            || emailUri.Scheme != Uri.UriSchemeHttps
+            || emailUri.Host is "localhost" or "127.0.0.1"
+            || emailUri.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase))
+        {
+            problems.Add("Email:PublicBaseUrl must be an absolute public https origin for verification/reset links.");
+        }
+
+        if (!int.TryParse(configuration["Email:Smtp:Port"], out var smtpPort) || smtpPort is < 1 or > 65535)
+        {
+            problems.Add("Email:Smtp:Port must be between 1 and 65535.");
+        }
+
+        var smtpUser = configuration["Email:Smtp:UserName"];
+        var smtpPassword = configuration["Email:Smtp:Password"];
+        if (string.IsNullOrWhiteSpace(smtpUser) != string.IsNullOrWhiteSpace(smtpPassword))
+        {
+            problems.Add("Email:Smtp:UserName and Email:Smtp:Password must be provided together.");
+        }
+
+        var smtpStartTls = bool.TryParse(configuration["Email:Smtp:UseStartTls"], out var useStartTls) && useStartTls;
+        if (!string.IsNullOrWhiteSpace(smtpUser) && !smtpStartTls)
+        {
+            problems.Add("Email:Smtp:UseStartTls must be true when SMTP credentials are configured.");
+        }
+
         return problems;
     }
 

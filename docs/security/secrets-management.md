@@ -26,6 +26,10 @@
 | `Catalog__Visibility__RequirePublishedForPublicReads` | prod | خیر | گیت انتشار عمومی؛ در production باید `true` باشد. |
 | `Commerce__DatabaseApplied` | prod | خیر | فقط پس از موفقیت migration job و verify؛ تا آن زمان `false`. |
 | `Seo__BaseUrl` | prod | خیر | دامنه‌ی عمومی برای sitemap/JSON-LD؛ در production باید `https` باشد. |
+| `Email__FromAddress` / `Email__Smtp__Host` / `Email__Smtp__Port` / `Email__Smtp__UseStartTls` | prod | خیر | فرستنده و رله‌ی ایمیل تراکنشی؛ در production همه الزامی‌اند و STARTTLS برای رله‌ی دارای اعتبارنامه اجباری است. |
+| `Email__PublicBaseUrl` | prod | خیر | مبدأ عمومی SPA برای ساخت لینک تأیید/بازیابی؛ باید `https` عمومی باشد (نه localhost/`.local`). |
+| `Email__Smtp__UserName` | prod | خیر | نام کاربری رله (در صورت نیاز)؛ اگر خالی باشد secret رمز به task تزریق نمی‌شود. |
+| `Email__Smtp__Password` | prod | بله | فقط از Secrets Manager (`.../api/smtp-password`) و تنها وقتی `smtp_username` تنظیم شده باشد تزریق می‌شود؛ هرگز در tfvars/state/`environment` ساده نیست. |
 
 ## Fail-fast در startup
 `StartupConfigurationGuard.ThrowIfInvalid(configuration, isDevelopment)` پیش از ساخت Host اجرا
@@ -35,6 +39,7 @@
 - خالی بودن یا غیر `https`/localhost بودن `Cors:AllowedOrigins`
 - `HostAllowlist:AllowedHosts=*`
 - فعال بودن OTel بدون `Otel:Endpoint`
+- نبودن/نامعتبر بودن پیکربندی ایمیل تراکنشی: `Email:Smtp:Host`، `Email:FromAddress` معتبر و غیر `.local`/localhost، `Email:PublicBaseUrl` از نوع `https` عمومی، `Email:Smtp:Port` معتبر، جفت‌بودن نام کاربری/رمز و اجباری‌بودن `Email:Smtp:UseStartTls` هنگام وجود اعتبارنامه
 
 خطاها **aggregate** می‌شوند تا یک deploy همه‌ی مشکلات را نشان دهد (تست: `StartupConfigurationGuardTests`).
 
@@ -44,8 +49,13 @@
 - `aws_secretsmanager_secret.db_url` فقط «ظرف» است؛ مقدار ADO.NET connection string با
   `put-secret-value` توسط اپراتور/CD نوشته می‌شود و به‌صورت secret با نام `VELORA_DB_URL`
   به کانتینر API تزریق می‌شود (runbook: `docs/operations/runbooks/cloud-deploy.md`).
-- IAM execution role فقط `secretsmanager:GetSecretValue` روی همان secret را دارد؛
-  task role فعلاً خالی است (API به AWS API نیاز ندارد؛ adapter S3 آینده policy مجزا می‌گیرد).
+- `aws_secretsmanager_secret.smtp_password` فقط «ظرف» رمز رله است؛ مقدارش با
+  `put-secret-value` خارج از Terraform نوشته می‌شود و تنها وقتی `smtp_username` غیرخالی باشد
+  به‌صورت secret با نام `Email__Smtp__Password` به کانتینر API تزریق می‌شود. متغیر
+  `smtp_password` در Terraform وجود ندارد تا رمز هرگز وارد state یا tfvars نشود.
+- IAM execution role فقط `secretsmanager:GetSecretValue` روی دو secret (`db-url` و
+  `smtp-password`) را دارد؛ task role فعلاً خالی است (API به AWS API نیاز ندارد؛ adapter S3
+  آینده policy مجزا می‌گیرد).
 - رشته‌ی اتصال باید TLS را الزام کند (`SSL Mode=Require`) و `rds.force_ssl=1` در پارامتر
   group تنظیم شده است.
 

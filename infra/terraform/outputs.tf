@@ -42,6 +42,11 @@ output "db_url_secret_arn" {
   value       = aws_secretsmanager_secret.db_url.arn
 }
 
+output "smtp_password_secret_arn" {
+  description = "Secret container for the SMTP relay password (referenced only when smtp_username is set); populate out-of-band before enabling an authenticated relay."
+  value       = aws_secretsmanager_secret.smtp_password.arn
+}
+
 output "redis_primary_endpoint" {
   value = aws_elasticache_replication_group.this.primary_endpoint_address
 }

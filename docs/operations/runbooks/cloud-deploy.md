@@ -29,7 +29,7 @@ terraform apply <plan-file>
 ```
 
 خروجی‌های مهم: `api_ecr_repository_url`, `web_ecr_repository_url`, `db_endpoint`,
-`db_master_secret_arn`, `db_url_secret_arn`, `alb_dns_name`, `media_bucket_name`,
+`db_master_secret_arn`, `db_url_secret_arn`, `smtp_password_secret_arn`, `alb_dns_name`, `media_bucket_name`,
 `media_cdn_domain`.
 
 ## ۳. ساخت رشته‌ی اتصال (خارج از Terraform state)
@@ -45,6 +45,24 @@ aws secretsmanager put-secret-value --secret-id <db_url_secret_arn> --secret-str
 
 - هرگز connection string را در tfvars، لاگ CI یا issue ننویسید.
 - چرخش رمز RDS باید secret اپلیکیشن را هم به‌روزرسانی کند (مرحله‌ی چرخش مستند شود).
+
+### ۳.۱. پیکربندی ایمیل تراکنشی (الزام startup در production)
+
+`StartupConfigurationGuard` در production تا وقتی رله‌ی ایمیل تنظیم نشده باشد اجازه‌ی بالا آمدن
+API را نمی‌دهد. متغیرهای غیرحساس را در tfvars بگذارید (`email_from_address`، `smtp_host`،
+`smtp_port`، `smtp_use_start_tls`، `smtp_username`، `email_public_base_url`). رمز رله **متغیر
+Terraform نیست**؛ اگر `smtp_username` خالی نباشد، task به secret ‏`smtp_password_secret_arn`
+ارجاع می‌دهد و باید مقدارش را خارج از Terraform بنویسید:
+
+```powershell
+aws secretsmanager put-secret-value --secret-id <smtp_password_secret_arn> --secret-string "<relay-password>"
+```
+
+- secret بدون مقدار باعث می‌شود task شروع نشود؛ پس قبل از فعال‌کردن رله‌ی دارای اعتبارنامه آن را پر کنید.
+- برای رله‌ی بدون احراز هویت `smtp_username` را خالی بگذارید تا به secret ارجاع داده نشود.
+- اعتبارنامه بدون `smtp_use_start_tls=true` توسط startup guard رد می‌شود.
+- این مسیر هنوز روی ارائه‌دهنده‌ی واقعی SMTP اجرا/تأیید نشده است؛ جزئیات در
+  `docs/operations/email-delivery.md`.
 - **اولین apply:** برای جلوگیری از بالا آمدن API قبل از وجود مقدار secret، `api_desired_count = 0`
   (و در صورت نیاز `web_desired_count = 0`) بگذارید؛ پس از نوشتن secret و اجرای migration job،
   تعداد desired را به ۱/۲ برگردانید و دوباره apply کنید. Terraform به‌تنهایی مقدار secret را

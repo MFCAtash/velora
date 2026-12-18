@@ -144,6 +144,8 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 ["ConnectionStrings:Identity"] = _connectionString,
                 // The integration host claims manually; a background relay would race the assertions.
                 ["Outbox:Enabled"] = "false",
+                // Deterministic email tests: the outbox is drained manually; no background SMTP.
+                ["Email:Delivery:Enabled"] = "false",
                 // Development-only token delivery routes for end-to-end verification tests.
                 ["Identity:ExposeDevTokens"] = "true",
                 // Isolated test class servers; RateLimitingTests opts out + verifies production 429.
@@ -164,6 +166,10 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         {
             services.AddSingleton<IBreachChecker, NoOpBreachChecker>();
             services.AddSingleton<IMediaScanner>(new TestMediaScanner(_mediaScanMode));
+            // Email delivery is disabled, but registration/reset flows must still record what was
+            // queued: a recording sender captures the queued messages without a real SMTP server.
+            services.AddSingleton<RecordingEmailSender>();
+            services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<RecordingEmailSender>());
         });
     }
 

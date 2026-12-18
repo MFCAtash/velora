@@ -8,7 +8,7 @@ import { useI18n } from '../../i18n/useI18n';
 import type { MessageKey } from '../../i18n/messages';
 import { AuthLayout } from './AuthLayout';
 
-type RegistrationStage = 'form' | 'verified' | 'emailSent';
+type RegistrationStage = 'form' | 'verified' | 'emailQueued' | 'emailNotQueued';
 
 export function RegisterPage() {
   const { t } = useI18n();
@@ -21,6 +21,8 @@ export function RegisterPage() {
   const [busy, setBusy] = useState(false);
   const [stage, setStage] = useState<RegistrationStage>('form');
   const [error, setError] = useState<MessageKey | null>(null);
+  const [resent, setResent] = useState(false);
+  const [resendFailed, setResendFailed] = useState(false);
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -35,7 +37,6 @@ export function RegisterPage() {
     setError(null);
     try {
       const created = await api.register(email.trim(), password);
-      await api.requestEmailVerification(created.id);
 
       // Development convenience: the API can hand the token back when the mail provider is absent.
       let verified = false;
@@ -46,10 +47,11 @@ export function RegisterPage() {
           verified = true;
         }
       } catch {
-        // Production: no dev endpoint, the link arrives by email.
+        // Production: no dev endpoint, the verification email carries the link.
       }
 
-      setStage(verified ? 'verified' : 'emailSent');
+      // Honest reporting: the account exists, but the email may only be queued (queued != sent).
+      setStage(verified ? 'verified' : created.verificationEmailQueued ? 'emailQueued' : 'emailNotQueued');
     } catch (cause) {
       setError(authErrorKey(cause));
     } finally {
@@ -57,12 +59,46 @@ export function RegisterPage() {
     }
   }
 
+  async function resend(): Promise<void> {
+    setBusy(true);
+    setResent(false);
+    setResendFailed(false);
+    try {
+      await api.resendVerificationEmail(email.trim());
+      setResent(true);
+    } catch {
+      // The endpoint is uniform; a network/server failure is reported without claiming success.
+      setResendFailed(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   if (stage !== 'form') {
+    const messageKey =
+      stage === 'verified'
+        ? 'auth.register.successVerified'
+        : stage === 'emailQueued'
+          ? 'auth.register.successEmail'
+          : 'auth.register.emailNotQueued';
     return (
       <AuthLayout title={t('auth.register.title')}>
         <p className="auth-success" role="status">
-          {t(stage === 'verified' ? 'auth.register.successVerified' : 'auth.register.successEmail')}
+          {t(messageKey)}
         </p>
+        {stage === 'emailNotQueued' ? (
+          <div>
+            <button className="button" type="button" disabled={busy || !email.trim()} onClick={() => void resend()}>
+              {t('auth.register.resendVerification')}
+            </button>
+            {resent ? <p className="auth-hint">{t('auth.register.resendSent')}</p> : null}
+            {resendFailed ? (
+              <p className="auth-error" role="alert">
+                {t('auth.register.resendFailed')}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
         <Link className="button button-primary" to={`/login?returnTo=${encodeURIComponent(returnTo)}`}>
           {t('auth.login.submit')}
         </Link>

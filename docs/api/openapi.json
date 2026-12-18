@@ -4669,22 +4669,21 @@
         }
       }
     },
-    "/api/v1/auth/email/verify-token": {
+    "/api/v1/auth/email/resend": {
       "post": {
         "tags": [
           "Identity"
         ],
-        "parameters": [
-          {
-            "name": "userId",
-            "in": "query",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailRequest"
+              }
             }
-          }
-        ],
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "description": "OK"

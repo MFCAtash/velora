@@ -395,11 +395,11 @@ export function createApiClient(options: ApiClientOptions = {}) {
       const path = sessionId ? `/api/v1/auth/logout?sessionId=${encodeURIComponent(sessionId)}` : '/api/v1/auth/logout';
       await send<void>('POST', path, undefined, signal);
     },
-    register(email: string, password: string, signal?: AbortSignal): Promise<{ id: string }> {
-      return send<{ id: string }>('POST', '/api/v1/auth/register', { email, password }, signal);
+    register(email: string, password: string, signal?: AbortSignal): Promise<{ id: string; verificationEmailQueued: boolean }> {
+      return send<{ id: string; verificationEmailQueued: boolean }>('POST', '/api/v1/auth/register', { email, password }, signal);
     },
-    requestEmailVerification(userId: string, signal?: AbortSignal): Promise<{ delivered: boolean }> {
-      return send<{ delivered: boolean }>('POST', `/api/v1/auth/email/verify-token?userId=${encodeURIComponent(userId)}`, undefined, signal);
+    resendVerificationEmail(email: string, signal?: AbortSignal): Promise<{ status: string }> {
+      return send<{ status: string }>('POST', '/api/v1/auth/email/resend', { email }, signal);
     },
     verifyEmail(token: string, signal?: AbortSignal): Promise<void> {
       return send('POST', '/api/v1/auth/email/verify', { token }, signal);

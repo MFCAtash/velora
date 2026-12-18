@@ -120,6 +120,9 @@ pnpm openapi:export
   به‌صورت JSON برمی‌گرداند (در production بدون جزئیات حساس).
 - پیکربندی production در startup اعتبارسنجی می‌شود (`StartupConfigurationGuard`)؛ جزئیات:
   [`docs/security/secrets-management.md`](docs/security/secrets-management.md).
+- ایمیل تراکنشی (تأیید ثبت‌نام و بازیابی رمز): صف دوام‌آور `identity.email_outbox`، ارسال SMTP،
+  retry/dead-letter و health check ‏`identity-email`؛ وضعیت تأییدشده/تأییدنشده و پیکربندی:
+  [`docs/operations/email-delivery.md`](docs/operations/email-delivery.md).
 
 ## دیدِ عمومی کاتالوگ (ADR-027)
 

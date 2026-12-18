@@ -37,9 +37,12 @@ resource "aws_iam_role_policy_attachment" "execution_managed" {
 
 data "aws_iam_policy_document" "execution_secrets" {
   statement {
-    sid       = "ReadOnlyDatabaseUrlSecret"
-    actions   = ["secretsmanager:GetSecretValue"]
-    resources = [aws_secretsmanager_secret.db_url.arn]
+    sid     = "ReadOnlyRuntimeSecrets"
+    actions = ["secretsmanager:GetSecretValue"]
+    resources = [
+      aws_secretsmanager_secret.db_url.arn,
+      aws_secretsmanager_secret.smtp_password.arn,
+    ]
   }
 }
 
@@ -95,6 +98,16 @@ locals {
     { name = "Otel__Enabled", value = var.otel_endpoint == "" ? "false" : "true" },
     { name = "Otel__ServiceName", value = "velora-api" },
     { name = "Outbox__Enabled", value = "true" },
+    # Transactional email (registration verification + password reset). Non-secret relay
+    # settings come from tfvars; the password is a Secrets Manager reference below and is
+    # never a Terraform variable. The production startup guard fails fast until a real relay,
+    # sender and public https origin are set.
+    { name = "Email__FromAddress", value = var.email_from_address },
+    { name = "Email__Smtp__Host", value = var.smtp_host },
+    { name = "Email__Smtp__Port", value = var.smtp_port },
+    { name = "Email__Smtp__UseStartTls", value = tostring(var.smtp_use_start_tls) },
+    { name = "Email__Smtp__UserName", value = var.smtp_username },
+    { name = "Email__PublicBaseUrl", value = var.email_public_base_url },
   ]
 
   api_environment_with_otel = concat(
@@ -114,10 +127,17 @@ locals {
     }]
 
     environment = local.api_environment_with_otel
-    secrets = [{
-      name      = "VELORA_DB_URL"
-      valueFrom = aws_secretsmanager_secret.db_url.arn
-    }]
+    secrets = concat(
+      [{
+        name      = "VELORA_DB_URL"
+        valueFrom = aws_secretsmanager_secret.db_url.arn
+      }],
+      # Authenticated relays need the password secret; plaintext local sinks do not.
+      var.smtp_username == "" ? [] : [{
+        name      = "Email__Smtp__Password"
+        valueFrom = aws_secretsmanager_secret.smtp_password.arn
+      }],
+    )
 
     healthCheck = {
       command     = ["CMD-SHELL", "curl -fsS http://localhost:8080/health/live || exit 1"]

@@ -58,14 +58,23 @@ public static class IdentityEndpoints
         group.MapPost("/register", async (RegisterUserRequest req, IIdentityService svc, CancellationToken ct) =>
         {
             var result = await svc.RegisterAsync(new RegisterUser(req.Email, req.Password), ct);
-            return result.IsSuccess ? Results.Created($"/api/v1/users/{result.Value}", new { id = result.Value }) : Problem(result.Error);
+            if (result.IsFailure) return Problem(result.Error);
+
+            // The account exists even if the queue write fails; report the outcome honestly instead
+            // of claiming an email was sent. The client can retry through /email/resend.
+            var email = await svc.SendEmailVerificationAsync(result.Value, ct);
+            return Results.Created(
+                $"/api/v1/users/{result.Value}",
+                new { id = result.Value, verificationEmailQueued = email.IsSuccess });
         });
 
-        group.MapPost("/email/verify-token", async (Guid userId, IIdentityService svc, CancellationToken ct) =>
+        // Uniform resend (rate-limited); never reveals whether the address exists or is verified.
+        group.MapPost("/email/resend", async (EmailRequest req, IIdentityService svc, CancellationToken ct) =>
         {
-            var r = await svc.CreateEmailVerificationTokenAsync(userId, ct);
-            return r.IsSuccess ? Results.Ok(new { delivered = true }) : Problem(r.Error); // token delivered out-of-band, not returned
-        });
+            await svc.ResendVerificationEmailAsync(req.Email, ct);
+            return Results.Ok(new { status = "ok" });
+        })
+        .RequireRateLimiting("password");
 
         group.MapPost("/email/verify", async (TokenRequest req, IIdentityService svc, CancellationToken ct) =>
             ResultsFrom(await svc.VerifyEmailAsync(req.Token, ct)));
@@ -151,7 +160,7 @@ public static class IdentityEndpoints
 
         group.MapPost("/forgot-password", async (EmailRequest req, IIdentityService svc, CancellationToken ct) =>
         {
-            await svc.ForgotPasswordAsync(req.Email, ct); // uniform
+            await svc.RequestPasswordResetAsync(req.Email, ct); // uniform; queues email when the account exists
             return Results.Ok(new { status = "ok" });
         })
         .RequireRateLimiting("password");

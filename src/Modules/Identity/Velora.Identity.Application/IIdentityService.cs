@@ -34,6 +34,15 @@ public interface IIdentityService
 
     Task<Result<string>> CreateEmailVerificationTokenAsync(Guid userId, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Issues a verification token and queues the email. Returns failure when the token could not
+    /// be persisted or queued (the caller may surface "email not queued" honestly).
+    /// </summary>
+    Task<Result> SendEmailVerificationAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Uniform resend: always succeeds, sends only when the account exists and is unverified.</summary>
+    Task<Result> ResendVerificationEmailAsync(string email, CancellationToken cancellationToken = default);
+
     Task<Result> VerifyEmailAsync(string token, CancellationToken cancellationToken = default);
 
     Task<Result<AuthResult>> LoginAsync(string email, string password, string? mfaCode, string? device, CancellationToken cancellationToken = default);
@@ -46,6 +55,12 @@ public interface IIdentityService
 
     /// <summary>Always succeeds uniformly (no email enumeration); returns reset token for out-of-band delivery.</summary>
     Task<Result<string?>> ForgotPasswordAsync(string email, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Uniform password-reset request that queues the email when the account exists. Always
+    /// succeeds so unknown addresses cannot be distinguished.
+    /// </summary>
+    Task<Result> RequestPasswordResetAsync(string email, CancellationToken cancellationToken = default);
 
     Task<Result> ResetPasswordAsync(string token, string newPassword, CancellationToken cancellationToken = default);
 

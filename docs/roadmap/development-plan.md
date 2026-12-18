@@ -66,3 +66,16 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
 - **فرانت:** i18n fa/en با RTL/LTR، `lang` switch، و lint ضد متن hardcoded.
 - **وضعیت صادقانه‌ی کامل:** [`docs/dod/g1-readiness.md`](../dod/g1-readiness.md). موارد مسدود:
   Docker daemon/WSL (compose up)، GitHub CI اجرا، Secret Manager/IaC apply، PITR، DAST، داده‌ی واقعی.
+
+### پیشرفت G1 — تحویل ایمیل تراکنشی Identity (۲۰۲۶-۱۲-۱۸)
+- **صف دوام‌آور:** `identity.email_outbox` (migration ‏`AddEmailOutbox`) با body محافظت‌شده،
+  `FOR UPDATE SKIP LOCKED` + lease + backoff + dead-letter، `SmtpEmailSender` با `NotConfigured`
+  صادقانه، hosted service و health check آماده‌باش `identity-email`.
+- **جریان‌ها:** ثبت‌نام `verificationEmailQueued` برمی‌گرداند؛ `auth/email/resend` یکنواخت؛
+  forgot-password صف ایمیل؛ حذف مسیر ناامن `email/verify-token` (توکن dev فقط Development).
+- **UI/مستندات/استقرار:** RegisterPage با وضعیت صادقانه‌ی صف و ارسال دوباره؛
+  `docs/operations/email-delivery.md`؛ guard سخت‌گیرانه‌ی production؛ Terraform رمز SMTP را
+  فقط از Secrets Manager تزریق می‌کند (نه در state/tfvars).
+- **وضعیت صادقانه:** کد + unit tests + integration ‏`TransactionalEmailApiTests` (۳/۳) و
+  `AuthWebTests` (۲/۲) روی PG محلی سبز؛ SMTP/‏Mailpit واقعی، key ring مشترک چند instance و
+  CI پس از push هنوز تأیید نشده.
