@@ -40,11 +40,6 @@ const THEMES = [
     tokens: { paper: '#100d09', surface: '#191510', surface2: '#221c15', line: 'rgba(255,205,160,.13)', ink: '#fbf5ec', inkSoft: '#d9c9b6', muted: '#a3907a', accent: '#e0a564', brand: '#d98a4d', ctaFrom: '#f0b777', ctaTo: '#c97f3f', ctaInk: '#1a0f05', onAccent: '#1a0f05', success: '#8fe0b0', successBg: 'rgba(143,224,176,.14)' }
   },
   {
-    id: 'arctic', fa: 'کروم قطبی', en: 'Arctic Chrome', mood: 'روشن، یخی، فولاد آبی', badge: 'تازه',
-    a: '#eef2f6', b: '#dce6ee', glow: 'rgba(255,255,255,.9)', ink: '#0f1d2b', accentInk: '#f7fbff',
-    tokens: { paper: '#eef2f6', surface: '#ffffff', surface2: '#e2e9f0', line: 'rgba(20,45,70,.12)', ink: '#0f1d2b', inkSoft: '#3c556b', muted: '#6a8196', accent: '#2f6d9e', brand: '#2f6d9e', ctaFrom: '#3d7fae', ctaTo: '#1d4f77', ctaInk: '#f7fbff', onAccent: '#f7fbff', success: '#1d7a5c', successBg: 'rgba(29,122,92,.12)' }
-  },
-  {
     id: 'amethyst', fa: 'آمیتیست شب', en: 'Amethyst Night', mood: 'بنفش مخملی با روکش رزگلد', badge: 'تازه',
     a: '#1c1229', b: '#0b0712', glow: 'rgba(207,160,255,.32)', ink: '#f7f1ff', accentInk: '#170a26',
     tokens: { paper: '#0b0712', surface: '#140d1f', surface2: '#1c1229', line: 'rgba(210,170,255,.14)', ink: '#f7f1ff', inkSoft: '#d3c2e8', muted: '#a58fbf', accent: '#c9a0ff', brand: '#b183ff', ctaFrom: '#e9d6ff', ctaTo: '#b183ff', ctaInk: '#170a26', onAccent: '#170a26', success: '#8fe0c8', successBg: 'rgba(143,224,200,.14)' }
@@ -53,11 +48,6 @@ const THEMES = [
     id: 'monaco', fa: 'موناکو', en: 'Monaco Navy', mood: 'سرمهٔ مسابقه با طلای روشن', badge: 'تازه',
     a: '#0c1a2e', b: '#050c18', glow: 'rgba(77,124,255,.3)', ink: '#eef5ff', accentInk: '#061024',
     tokens: { paper: '#050c18', surface: '#0a1526', surface2: '#101d33', line: 'rgba(150,190,255,.14)', ink: '#eef5ff', inkSoft: '#b9cbe6', muted: '#8297b5', accent: '#f0c97a', brand: '#4d7cff', ctaFrom: '#ffe6ad', ctaTo: '#d8ac54', ctaInk: '#081326', onAccent: '#061024', success: '#7fe3be', successBg: 'rgba(127,227,190,.14)' }
-  },
-  {
-    id: 'sage', fa: 'مریم‌گلی', en: 'Sage Atelier', mood: 'روشن و گیاهی؛ زیتونی با کاغذ گرم', badge: 'تازه',
-    a: '#eef0e4', b: '#dde2cf', glow: 'rgba(255,255,255,.85)', ink: '#1d2218', accentInk: '#fbfaf3',
-    tokens: { paper: '#f2f1e9', surface: '#fbfaf5', surface2: '#e6e4d6', line: 'rgba(60,70,40,.14)', ink: '#1d2218', inkSoft: '#4d5541', muted: '#78806b', accent: '#8a7a3f', brand: '#5f7040', ctaFrom: '#7a8a57', ctaTo: '#4e5c34', ctaInk: '#fbfaf3', onAccent: '#fbfaf3', success: '#3f7a58', successBg: 'rgba(63,122,88,.12)' }
   },
   {
     id: 'carbon', fa: 'کربن لایم', en: 'Carbon Lime', mood: 'مشکی مطلق با لیمویی برقی؛ جسورانه', badge: 'تازه',
@@ -121,7 +111,7 @@ function applyTheme(theme, { silent = false } = {}) {
 
 function renderThemes() {
   themeGrid.innerHTML = THEMES.map((theme) => {
-    const isLight = theme.ink === '#161a1f' || theme.ink === '#0f1d2b' || theme.ink === '#1d2218';
+    const isLight = theme.ink === '#161a1f';
     return `
       <button type="button" class="theme-card${theme.recommended ? ' is-recommended' : ''}" role="listitem"
         data-theme-id="${theme.id}" aria-pressed="false"

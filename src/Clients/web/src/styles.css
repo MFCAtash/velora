@@ -241,32 +241,6 @@ html {
   color-scheme: dark;
 }
 
-/* Arctic Chrome — daylight ice, steel blue. */
-[data-theme="arctic"] {
-  --ink: #0f1d2b;
-  --ink-soft: #3c556b;
-  --muted: #6a8196;
-  --paper: #eef2f6;
-  --surface: #ffffff;
-  --surface-2: #e2e9f0;
-  --line: rgba(20, 45, 70, 0.12);
-  --brand-900: #123650;
-  --brand-700: #1d4f77;
-  --brand-500: #2f6d9e;
-  --gold: #2f6d9e;
-  --gold-soft: rgba(47, 109, 158, 0.12);
-  --on-brand: #f7fbff;
-  --success-soft: rgba(29, 122, 92, 0.12);
-  --success-text: #1d7a5c;
-  --warning-soft: rgba(47, 109, 158, 0.12);
-  --warning-text: #1d4f77;
-  --danger: #a03030;
-  --skeleton-a: #dfe8f0;
-  --skeleton-b: #edf3f8;
-  --footer-text: #d6e2ea;
-  color-scheme: light;
-}
-
 /* Amethyst Night — velvet violet with rose-gold finishing. */
 [data-theme="amethyst"] {
   --ink: #f7f1ff;
@@ -317,32 +291,6 @@ html {
   --skeleton-b: #12233d;
   --footer-text: #a9b8d6;
   color-scheme: dark;
-}
-
-/* Sage Atelier — daylight herbarium, olive on warm paper. */
-[data-theme="sage"] {
-  --ink: #1d2218;
-  --ink-soft: #4d5541;
-  --muted: #78806b;
-  --paper: #f2f1e9;
-  --surface: #fbfaf5;
-  --surface-2: #e6e4d6;
-  --line: rgba(60, 70, 40, 0.14);
-  --brand-900: #2a3319;
-  --brand-700: #3f4c28;
-  --brand-500: #5f7040;
-  --gold: #8a7a3f;
-  --gold-soft: rgba(138, 122, 63, 0.14);
-  --on-brand: #fbfaf3;
-  --success-soft: rgba(63, 122, 88, 0.12);
-  --success-text: #3f7a58;
-  --warning-soft: rgba(138, 122, 63, 0.14);
-  --warning-text: #6d602f;
-  --danger: #963232;
-  --skeleton-a: #e5e3d5;
-  --skeleton-b: #f0eee4;
-  --footer-text: #d9ddcb;
-  color-scheme: light;
 }
 
 /* Carbon Lime — absolute black with electric lime. */
@@ -579,110 +527,6 @@ html {
   color-scheme: dark;
 }
 
-/* Pearl Ivory — warm daylight pearl with an opal-violet glint. */
-[data-theme="pearl"] {
-  --ink: #1c1a1f;
-  --ink-soft: #4e4a55;
-  --muted: #77727f;
-  --paper: #f7f3ee;
-  --surface: #fffdfa;
-  --surface-2: #efe7dd;
-  --line: rgba(40, 30, 50, 0.12);
-  --brand-900: #1b1824;
-  --brand-700: #3a3348;
-  --brand-500: #8f7bb8;
-  --gold: #6f5c99;
-  --gold-soft: rgba(111, 92, 153, 0.13);
-  --on-brand: #fffdfa;
-  --success-soft: rgba(29, 92, 70, 0.12);
-  --success-text: #1d5c46;
-  --warning-soft: rgba(111, 92, 153, 0.13);
-  --warning-text: #5f4c88;
-  --danger: #9d2b3b;
-  --skeleton-a: #ece4da;
-  --skeleton-b: #f5efe8;
-  --footer-text: #e6ddd2;
-  color-scheme: light;
-}
-
-/* Glacier Silver — icy daylight silver with a steel-cyan glint. */
-[data-theme="glacier"] {
-  --ink: #0f1c28;
-  --ink-soft: #395065;
-  --muted: #647a8e;
-  --paper: #eef3f7;
-  --surface: #ffffff;
-  --surface-2: #e0e9f1;
-  --line: rgba(20, 45, 70, 0.12);
-  --brand-900: #0e2233;
-  --brand-700: #1b3d59;
-  --brand-500: #2c7a9e;
-  --gold: #1f6f92;
-  --gold-soft: rgba(31, 111, 146, 0.12);
-  --on-brand: #f7fcff;
-  --success-soft: rgba(29, 122, 92, 0.12);
-  --success-text: #1d7a5c;
-  --warning-soft: rgba(31, 111, 146, 0.12);
-  --warning-text: #1b4f6b;
-  --danger: #a03030;
-  --skeleton-a: #dce7f0;
-  --skeleton-b: #edf4f9;
-  --footer-text: #d6e3ec;
-  color-scheme: light;
-}
-
-/* Lagoon Aqua — light aqua-sand with a deep lagoon glow. */
-[data-theme="lagoon"] {
-  --ink: #10201d;
-  --ink-soft: #3d5751;
-  --muted: #66807a;
-  --paper: #eef6f3;
-  --surface: #ffffff;
-  --surface-2: #dcece7;
-  --line: rgba(20, 70, 60, 0.12);
-  --brand-900: #0d2e28;
-  --brand-700: #145147;
-  --brand-500: #1f8f7c;
-  --gold: #147a6a;
-  --gold-soft: rgba(20, 122, 106, 0.12);
-  --on-brand: #f6fffc;
-  --success-soft: rgba(20, 122, 106, 0.12);
-  --success-text: #146a5c;
-  --warning-soft: rgba(20, 122, 106, 0.12);
-  --warning-text: #0f5c50;
-  --danger: #a03030;
-  --skeleton-a: #d9ebe5;
-  --skeleton-b: #ebf5f1;
-  --footer-text: #d3e7e1;
-  color-scheme: light;
-}
-
-/* Jade Glow — pale mint daylight with a deep jade accent. */
-[data-theme="jade"] {
-  --ink: #142118;
-  --ink-soft: #3f5a48;
-  --muted: #6b8572;
-  --paper: #f1f7f1;
-  --surface: #ffffff;
-  --surface-2: #e0efe2;
-  --line: rgba(30, 80, 50, 0.12);
-  --brand-900: #0f2b19;
-  --brand-700: #1d5232;
-  --brand-500: #2f9a5e;
-  --gold: #1f7d4a;
-  --gold-soft: rgba(31, 125, 74, 0.12);
-  --on-brand: #f7fff9;
-  --success-soft: rgba(31, 125, 74, 0.12);
-  --success-text: #1b6b41;
-  --warning-soft: rgba(31, 125, 74, 0.12);
-  --warning-text: #1b5e3a;
-  --danger: #963232;
-  --skeleton-a: #dceee1;
-  --skeleton-b: #edf7ef;
-  --footer-text: #d6e9db;
-  color-scheme: light;
-}
-
 /* Solar Amber — deep umber night with a golden solar glow. */
 [data-theme="solar"] {
   --ink: #fff6e6;
@@ -857,12 +701,6 @@ html {
   --cta-bg-hover: linear-gradient(135deg, #f8c88d, #d8904f);
 }
 
-[data-theme="arctic"] {
-  --cta-bg: linear-gradient(135deg, #3d7fae, #1d4f77);
-  --cta-ink: #f7fbff;
-  --cta-bg-hover: linear-gradient(135deg, #4a8fbf, #245e8b);
-}
-
 [data-theme="amethyst"] {
   --cta-bg: linear-gradient(135deg, #e9d6ff, #b183ff);
   --cta-ink: #170a26;
@@ -873,12 +711,6 @@ html {
   --cta-bg: linear-gradient(135deg, #ffe6ad, #d8ac54);
   --cta-ink: #081326;
   --cta-bg-hover: linear-gradient(135deg, #fff0c9, #e2bc6c);
-}
-
-[data-theme="sage"] {
-  --cta-bg: linear-gradient(135deg, #7a8a57, #4e5c34);
-  --cta-ink: #fbfaf3;
-  --cta-bg-hover: linear-gradient(135deg, #879764, #58673c);
 }
 
 [data-theme="carbon"] {
@@ -933,30 +765,6 @@ html {
   --cta-bg: linear-gradient(135deg, #ffb27a, #ff6b52);
   --cta-ink: #1c0806;
   --cta-bg-hover: linear-gradient(135deg, #ffc294, #ff8a73);
-}
-
-[data-theme="pearl"] {
-  --cta-bg: linear-gradient(135deg, #cbbce8, #9d8ac4);
-  --cta-ink: #1c1630;
-  --cta-bg-hover: linear-gradient(135deg, #d6c9ef, #ab99cf);
-}
-
-[data-theme="glacier"] {
-  --cta-bg: linear-gradient(135deg, #267292, #164f6b);
-  --cta-ink: #f7fcff;
-  --cta-bg-hover: linear-gradient(135deg, #2c7d9e, #1a5876);
-}
-
-[data-theme="lagoon"] {
-  --cta-bg: linear-gradient(135deg, #147a6a, #0d5a4e);
-  --cta-ink: #f6fffc;
-  --cta-bg-hover: linear-gradient(135deg, #157f6e, #0e5c50);
-}
-
-[data-theme="jade"] {
-  --cta-bg: linear-gradient(135deg, #1f7d4a, #145233);
-  --cta-ink: #f7fff9;
-  --cta-bg-hover: linear-gradient(135deg, #228650, #155835);
 }
 
 [data-theme="solar"] {
@@ -1839,7 +1647,7 @@ img {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  /* 28 themes now; keep the popover a predictable height and scroll instead. */
+  /* 22 themes now; keep the popover a predictable height and scroll instead. */
   max-height: min(58vh, 420px);
   overflow-y: auto;
   overscroll-behavior: contain;
