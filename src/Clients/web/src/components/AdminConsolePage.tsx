@@ -19,6 +19,7 @@ import {
 } from '../admin/adminApi';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
+import { mediaUrl } from '../media/media';
 import type { OrderDto } from '../orders/ordersApi';
 
 /** Mirrors Commerce `Listing.MinimumImagesForActivation`; the activation gate asks for eight. */
@@ -79,10 +80,6 @@ function KpiCard({ label, value, sub, muted }: { label: string; value: string; s
       {sub ? <i>{sub}</i> : null}
     </div>
   );
-}
-
-function mediaUrl(file: string): string {
-  return /^https?:\/\//.test(file) ? file : `/media/${file}`;
 }
 
 /**

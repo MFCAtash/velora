@@ -37,6 +37,13 @@ public sealed class ListingRepository(CommerceDbContext dbContext) : IListingRep
                 listing.Status == ListingStatus.Active || listing.Status == ListingStatus.Reference);
         }
 
+        if (publicOnly)
+        {
+            // A storefront card without a cover image is not a valid public offering; listings
+            // whose images were never attached (or were removed) stay out of public responses.
+            query = query.Where(listing => listing.Images.Any(image => image.File.Trim() != ""));
+        }
+
         if (!string.IsNullOrWhiteSpace(vehicleId))
         {
             query = query.Where(listing => listing.VehicleId == vehicleId);

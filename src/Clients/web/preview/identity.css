@@ -353,13 +353,11 @@
 .id-foot { padding: 40px 0 70px; color: var(--id-muted); font-size: 12px; text-align: center; }
 
 /* ------------------------------------------------------ halo theme recipes */
-/* Six "signature halo" directions. Each is a full token set an operator could
+/* Nine "signature halo and luminous" directions. Each is a full token set an operator could
    switch to; the halo/reflection sliders act on top of all of them. */
 
 [data-halo="aurora"] { --h-surface: #070b12; --h-ink: #eef4ff; --h-line: rgba(120,230,210,0.22); --h-accent: #5fe0c8; --h-halo: rgba(95,224,200,0.42); --h-fill: rgba(95,224,200,0.10); --h-cta-a: #f3e3b8; --h-cta-b: #cfae63; --h-cta-ink: #0a1410; --h-thumb-a: #12303a; --h-thumb-b: #06121a; }
 [data-halo="nebula"] { --h-surface: #0c0a16; --h-ink: #f3ecff; --h-line: rgba(200,160,255,0.24); --h-accent: #b98cff; --h-halo: rgba(185,140,255,0.42); --h-fill: rgba(185,140,255,0.10); --h-cta-a: #e9d6ff; --h-cta-b: #b98cff; --h-cta-ink: #160a26; --h-thumb-a: #2a1c46; --h-thumb-b: #0f0820; }
-[data-halo="chrome"] { --h-surface: #eef1f5; --h-ink: #131922; --h-line: rgba(20,40,70,0.14); --h-accent: #3f6fae; --h-halo: rgba(140,180,255,0.55); --h-fill: rgba(90,140,230,0.10); --h-cta-a: #6fa6dd; --h-cta-b: #2b5c94; --h-cta-ink: #f7fbff; --h-thumb-a: #c9d7e6; --h-thumb-b: #93a8bd; }
-[data-halo="rosegold"] { --h-surface: #faf2ec; --h-ink: #2a1a16; --h-line: rgba(120,70,50,0.16); --h-accent: #c98a6a; --h-halo: rgba(255,180,140,0.6); --h-fill: rgba(230,150,110,0.12); --h-cta-a: #f0c39a; --h-cta-b: #cf8f66; --h-cta-ink: #2a1410; --h-thumb-a: #e2c4b4; --h-thumb-b: #b98f79; }
 [data-halo="voltage"] { --h-surface: #060f14; --h-ink: #eafcff; --h-line: rgba(90,225,255,0.22); --h-accent: #43e0ff; --h-halo: rgba(67,224,255,0.42); --h-fill: rgba(67,224,255,0.10); --h-cta-a: #9df0ff; --h-cta-b: #2fb8e0; --h-cta-ink: #04141c; --h-thumb-a: #0c3746; --h-thumb-b: #04141c; }
 [data-halo="ember"] { --h-surface: #150808; --h-ink: #fff0ec; --h-line: rgba(255,120,90,0.24); --h-accent: #ff6b52; --h-halo: rgba(255,107,82,0.42); --h-fill: rgba(255,107,82,0.10); --h-cta-a: #ffb27a; --h-cta-b: #ff6b52; --h-cta-ink: #1c0806; --h-thumb-a: #3a1410; --h-thumb-b: #160605; }
 [data-halo="solar"] { --h-surface: #1a1106; --h-ink: #fff6e6; --h-line: rgba(255,190,90,0.24); --h-accent: #ffbe55; --h-halo: rgba(255,180,70,0.42); --h-fill: rgba(255,180,70,0.10); --h-cta-a: #ffd27a; --h-cta-b: #f09a24; --h-cta-ink: #1a1003; --h-thumb-a: #40280a; --h-thumb-b: #1a0f03; }

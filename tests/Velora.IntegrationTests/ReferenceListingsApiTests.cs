@@ -6,6 +6,7 @@ using Velora.BuildingBlocks.Application;
 using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Domain.Listings;
 using Velora.Commerce.Infrastructure;
+using Velora.Identity.Domain;
 using Velora.IntegrationTests.Infrastructure;
 
 namespace Velora.IntegrationTests;
@@ -58,6 +59,58 @@ public sealed class ReferenceListingsApiTests : IAsyncDisposable
         Assert.Equal(
             HttpStatusCode.OK,
             (await client.GetAsync($"/api/v1/commerce/listings/by-vehicle/{sample.VehicleId}")).StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Public_list_detail_and_sitemap_hide_listings_without_an_image()
+    {
+        Guid listingId;
+        string reference;
+        string vehicleId;
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<CommerceDbContext>();
+            var listing = await db.Listings
+                .Include(entry => entry.Images)
+                .Where(entry => entry.Status == ListingStatus.Reference)
+                .OrderBy(entry => entry.Reference)
+                .FirstAsync();
+            listingId = listing.Id;
+            reference = listing.Reference;
+            vehicleId = listing.VehicleId;
+            db.ListingImages.RemoveRange(listing.Images);
+            await db.SaveChangesAsync();
+        }
+
+        using var anonymous = _factory.CreateSecureClient();
+
+        var page = await anonymous.GetFromJsonAsync<PagedResult<ListingDto>>(
+            "/api/v1/commerce/listings?page=1&pageSize=100");
+        Assert.NotNull(page);
+        Assert.Equal(28, page!.TotalCount);
+        Assert.DoesNotContain(page.Items, item => item.Reference == reference);
+
+        Assert.Equal(
+            HttpStatusCode.NotFound,
+            (await anonymous.GetAsync($"/api/v1/commerce/listings/{listingId}")).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.NotFound,
+            (await anonymous.GetAsync($"/api/v1/commerce/listings/by-reference/{reference}")).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.NotFound,
+            (await anonymous.GetAsync($"/api/v1/commerce/listings/by-vehicle/{vehicleId}")).StatusCode);
+
+        var sitemap = await anonymous.GetStringAsync("/api/v1/catalog/seo/sitemap.xml?lang=fa");
+        Assert.DoesNotContain($"/listings/{reference}", sitemap, StringComparison.Ordinal);
+
+        // Staff keep visibility into the incomplete listing so media can be attached.
+        await using var staff = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
+        var staffPage = await staff.Client.GetFromJsonAsync<PagedResult<ListingDto>>(
+            "/api/v1/commerce/listings?page=1&pageSize=100");
+        Assert.NotNull(staffPage);
+        Assert.Equal(29, staffPage!.TotalCount);
+        Assert.Contains(staffPage.Items, item => item.Reference == reference);
     }
 
     [DatabaseFact]

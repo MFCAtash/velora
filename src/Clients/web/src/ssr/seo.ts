@@ -1,5 +1,6 @@
 import { englishPath, localizePath, stripLocalePrefix } from '../i18n/locale';
 import { messages, type Language } from '../i18n/messages';
+import { mediaUrl } from '../media/media';
 import type { ServerData, VehicleServerData } from './serverData';
 
 export interface SeoAlternateModel {
@@ -68,11 +69,6 @@ export interface ListingSeoSource {
   images: { file: string }[];
 }
 
-function listingMediaUrl(file: string): string {
-  if (file.startsWith('/') || /^https?:\/\//i.test(file)) return file;
-  return `/media/${file}`;
-}
-
 function interpolate(template: string, variables: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (match, name) => variables[name] ?? match);
 }
@@ -103,7 +99,10 @@ export function buildListingSeoHead(
     dict[year != null ? 'seo.listing.description' : 'seo.listing.descriptionNoYear'],
     { title: name, reference, year: year ?? '' }
   );
-  const images = listing.images.map((image) => absoluteUrl(origin, listingMediaUrl(image.file)));
+  const images = listing.images
+    .map((image) => mediaUrl(image.file))
+    .filter((file) => file.length > 0)
+    .map((file) => absoluteUrl(origin, file));
 
   const vehicleLd: Record<string, unknown> = {
     '@context': 'https://schema.org',

@@ -1,3 +1,4 @@
+import { mediaUrl } from '../media/media';
 import { api } from './sdk';
 
 export interface Brand {
@@ -106,8 +107,10 @@ export interface VehicleFacets {
 function normalizeCard(card: unknown): VehicleCard {
   const vehicle = card as VehicleCard;
   const amount = vehicle?.price?.amount;
+  const imageSrc = mediaUrl(vehicle?.image?.src);
   return {
     ...vehicle,
+    image: imageSrc ? { src: imageSrc, alt: vehicle?.image?.alt ?? '' } : null,
     price: {
       amount: typeof amount === 'number' ? amount : amount == null ? null : Number(amount) || null,
       currency: vehicle?.price?.currency ?? 'USD',
@@ -151,7 +154,7 @@ export function fetchVehicles(query: VehicleQuery, signal?: AbortSignal): Promis
     signal,
   ).then((page) => ({
     ...page,
-    items: page.items.map((card) => normalizeCard(card)),
+    items: page.items.map((card) => normalizeCard(card)).filter((card) => card.image !== null),
   }) as unknown as Paged<VehicleCard>);
 }
 

@@ -11,7 +11,7 @@ import { Link } from '../i18n/LocalizedLink';
 import { useI18n } from '../i18n/useI18n';
 import { useLocalizedNavigate } from '../i18n/useLocalizedNavigate';
 import type { MessageKey } from '../i18n/messages';
-import { responsiveImage } from '../media/media';
+import { mediaUrl, responsiveImage } from '../media/media';
 import { applySeoHead } from '../ssr/clientHead';
 import { buildListingSeoHead } from '../ssr/seo';
 import { useServerData } from '../ssr/serverData';
@@ -46,12 +46,6 @@ const angleKeys: Record<string, MessageKey> = {
   'front-rear-collage': 'listing.angle.frontRearCollage',
   unreviewed: 'listing.angle.unreviewed',
 };
-
-/** Listing image files are stored relative to the media root; catalog URLs are already absolute. */
-function mediaUrl(file: string): string {
-  if (file.startsWith('/') || /^https?:\/\//i.test(file)) return file;
-  return `/media/${file}`;
-}
 
 function vehicleLabel(listing: ListingCard, vehicle: VehicleDetail | null): string {
   return vehicleTitle([listing.brandName, listing.modelName, vehicle?.card.trimName, vehicle?.card.generation]);

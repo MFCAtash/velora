@@ -111,32 +111,6 @@ html {
   color-scheme: dark;
 }
 
-/* Ivory Atelier â€” daylight, warm paper, deep green ink. */
-[data-theme="ivory"] {
-  --ink: #161a1f;
-  --ink-soft: #4a5361;
-  --muted: #6b7380;
-  --paper: #f6f3ec;
-  --surface: #ffffff;
-  --surface-2: #ede7da;
-  --line: rgba(20, 25, 35, 0.12);
-  --brand-900: #0e2a22;
-  --brand-700: #174739;
-  --brand-500: #1d6b52;
-  --gold: #8a6a2f;
-  --gold-soft: #f0e4c8;
-  --on-brand: #fdfcf7;
-  --success-soft: rgba(29, 92, 70, 0.12);
-  --success-text: #1d5c46;
-  --warning-soft: rgba(138, 106, 47, 0.14);
-  --warning-text: #7a5a1e;
-  --danger: #9d2b2b;
-  --skeleton-a: #e9e4d8;
-  --skeleton-b: #f4f0e7;
-  --footer-text: #cbd5d0;
-  color-scheme: light;
-}
-
 /* Midnight Sapphire â€” electric blue for EV/tech emphasis. */
 [data-theme="sapphire"] {
   --ink: #eef3ff;
@@ -423,58 +397,6 @@ html {
   color-scheme: dark;
 }
 
-/* Chrome Prism — light, cool chrome with an iridescent blue accent. */
-[data-theme="chrome"] {
-  --ink: #131922;
-  --ink-soft: #3c556b;
-  --muted: #6a8196;
-  --paper: #eef1f5;
-  --surface: #ffffff;
-  --surface-2: #e2e9f0;
-  --line: rgba(20, 45, 70, 0.12);
-  --brand-900: #0e1a26;
-  --brand-700: #1d4f77;
-  --brand-500: #2f6d9e;
-  --gold: #3f6fae;
-  --gold-soft: rgba(63, 111, 174, 0.14);
-  --on-brand: #f7fbff;
-  --success-soft: rgba(29, 122, 92, 0.12);
-  --success-text: #1d7a5c;
-  --warning-soft: rgba(63, 111, 174, 0.14);
-  --warning-text: #2b5c94;
-  --danger: #9d2b2b;
-  --skeleton-a: #e2e9f0;
-  --skeleton-b: #f0f4f8;
-  --footer-text: #4a6478;
-  color-scheme: light;
-}
-
-/* Rose Gold Atelier — warm daylight paper with rose-gold light. */
-[data-theme="rosegold"] {
-  --ink: #2a1a16;
-  --ink-soft: #5c463c;
-  --muted: #8a7166;
-  --paper: #faf2ec;
-  --surface: #fffaf6;
-  --surface-2: #f2e2d8;
-  --line: rgba(120, 70, 50, 0.14);
-  --brand-900: #2a1410;
-  --brand-700: #7a4331;
-  --brand-500: #c98a6a;
-  --gold: #c98a6a;
-  --gold-soft: rgba(201, 138, 106, 0.16);
-  --on-brand: #2a1410;
-  --success-soft: rgba(63, 122, 88, 0.12);
-  --success-text: #3f7a58;
-  --warning-soft: rgba(201, 138, 106, 0.16);
-  --warning-text: #8a4a2f;
-  --danger: #9d2b2b;
-  --skeleton-a: #f0e0d6;
-  --skeleton-b: #f8efe8;
-  --footer-text: #ead9cf;
-  color-scheme: light;
-}
-
 /* Voltage Cyan — electric current on deep ink. */
 [data-theme="voltage"] {
   --ink: #eafcff;
@@ -671,12 +593,6 @@ html {
   --cta-bg-hover: linear-gradient(135deg, #f7e8be, #d8b35c);
 }
 
-[data-theme="ivory"] {
-  --cta-bg: linear-gradient(135deg, #1d5c46, #12382c);
-  --cta-ink: #fdfcf7;
-  --cta-bg-hover: linear-gradient(135deg, #24705a, #174739);
-}
-
 [data-theme="sapphire"] {
   --cta-bg: linear-gradient(135deg, #8cc0ff, #4c86e0);
   --cta-ink: #061020;
@@ -741,18 +657,6 @@ html {
   --cta-bg: linear-gradient(135deg, #e9d6ff, #b98cff);
   --cta-ink: #160a26;
   --cta-bg-hover: linear-gradient(135deg, #f0e5ff, #c9a8ff);
-}
-
-[data-theme="chrome"] {
-  --cta-bg: linear-gradient(135deg, #6fa6dd, #2b5c94);
-  --cta-ink: #f7fbff;
-  --cta-bg-hover: linear-gradient(135deg, #84b6e8, #346aa6);
-}
-
-[data-theme="rosegold"] {
-  --cta-bg: linear-gradient(135deg, #f0c39a, #cf8f66);
-  --cta-ink: #2a1410;
-  --cta-bg-hover: linear-gradient(135deg, #f6d2ae, #dba079);
 }
 
 [data-theme="voltage"] {
@@ -1647,7 +1551,7 @@ img {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 4px;
-  /* 22 themes now; keep the popover a predictable height and scroll instead. */
+  /* 19 themes now; keep the popover a predictable height and scroll instead. */
   max-height: min(58vh, 420px);
   overflow-y: auto;
   overscroll-behavior: contain;

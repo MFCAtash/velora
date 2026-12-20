@@ -9,7 +9,7 @@ import { PrismSheen } from './ui/PrismSheen';
 /**
  * Internal design-system gallery for the luminous component set. It is not part
  * of the public menu; it exists so the primitives can be reviewed against every
- * one of the 22 themes and verified end to end.
+ * one of the 19 themes and verified end to end.
  */
 export function StyleGuidePage() {
   const { t } = useI18n();

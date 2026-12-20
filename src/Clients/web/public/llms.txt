@@ -17,4 +17,4 @@
 - Content is bilingual (Persian fa / English en); RTL/LTR; `?lang=fa|en`.
 - Data is sourced per field; unknown fields stay empty and are never invented.
 - Vehicle data stays in Catalog; price/listing data in Commerce; inventory in Inventory; identity in Identity (see `docs/adr/ADR-006-catalog-boundary.md`).
-- The Jaguar Type 00 concept car is present for transparency and is never sellable.
+- Vehicles and listings without a displayable cover image are excluded from public pages.

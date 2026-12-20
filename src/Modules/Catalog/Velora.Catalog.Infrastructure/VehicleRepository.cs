@@ -125,6 +125,13 @@ public sealed class VehicleRepository(
         // Archived is never public, regardless of environment (ADR-027).
         source = source.Where(v => v.PublicationStatus != PublicationStatus.Archived);
 
+        // Public cards require a usable cover image; vehicles without one stay off the
+        // storefront, sitemap and facets until media is attached.
+        source = source.Where(v => v.Media.Any(media =>
+            media.Type == "image"
+            && (media.Status == MediaStatus.Referenced || media.Status == MediaStatus.Processed)
+            && media.File.Trim() != ""));
+
         // Production requires a real publication decision; Development keeps the sample seed
         // browsable until approved data exists.
         return RequirePublished

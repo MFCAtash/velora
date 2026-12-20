@@ -1,3 +1,4 @@
+import { mediaUrl } from '../media/media';
 import { api, ApiError, type ListingDto, type ListingImageDto, type ListingPriceDto } from './sdk';
 
 export interface ListingImage {
@@ -117,7 +118,7 @@ function mapPrice(price: ListingPriceDto | null): ListingPrice {
 
 function mapImage(image: ListingImageDto): ListingImage {
   return {
-    file: image.file,
+    file: mediaUrl(image.file),
     originalName: image.originalName,
     angle: image.angle,
     source: image.source,
@@ -128,7 +129,8 @@ function mapImage(image: ListingImageDto): ListingImage {
 }
 
 export function mapListing(listing: ListingDto): ListingCard {
-  const images = listing.images.map(mapImage);
+  // Only images that resolve to a usable URL count; an imageless listing never gets a card.
+  const images = listing.images.map(mapImage).filter((image) => image.file.length > 0);
   const status = String(listing.status ?? 'draft').toLowerCase();
   const firstImage = images[0];
   return {
@@ -157,16 +159,17 @@ export function mapListing(listing: ListingDto): ListingCard {
 
 /** Commerce listings. Public sees `active` and `reference`; drafts require staff (enforced server-side). */
 export function fetchListings(signal?: AbortSignal): Promise<PagedListings> {
-  return api.listListings({ page: 1, pageSize: 60 }, signal).then((page) => ({
-    ...page,
-    items: page.items.map(mapListing),
-  }) as unknown as PagedListings);
+  return api.listListings({ page: 1, pageSize: 60 }, signal).then((page) => {
+    const items = page.items.map(mapListing).filter((listing) => listing.image !== null);
+    return { ...page, items } as unknown as PagedListings;
+  });
 }
 
 export async function fetchListing(reference: string, signal?: AbortSignal): Promise<ListingCard | null> {
   try {
     const listing = await api.getListingByReference(reference, signal);
-    return mapListing(listing);
+    const mapped = mapListing(listing);
+    return mapped.image ? mapped : null;
   } catch (error) {
     // 404 = no such listing or not publicly visible (draft for anonymous); honest not-found.
     if (error instanceof ApiError && error.status === 404) return null;

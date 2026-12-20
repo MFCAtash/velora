@@ -6,7 +6,6 @@ import { useTheme } from '../theme/themeStore';
 
 const labelKeys: Record<ThemeId, MessageKey> = {
   obsidian: 'theme.obsidian',
-  ivory: 'theme.ivory',
   sapphire: 'theme.sapphire',
   rosso: 'theme.rosso',
   emerald: 'theme.emerald',
@@ -18,8 +17,6 @@ const labelKeys: Record<ThemeId, MessageKey> = {
   teal: 'theme.teal',
   aurora: 'theme.aurora',
   nebula: 'theme.nebula',
-  chrome: 'theme.chrome',
-  rosegold: 'theme.rosegold',
   voltage: 'theme.voltage',
   ember: 'theme.ember',
   solar: 'theme.solar',

@@ -184,6 +184,12 @@ internal static class VehicleSearchSql
             ? " AND v.publication_status = 'Published'"
             : " AND v.publication_status <> 'Archived'");
 
+        // Public cards require a usable cover image, matching VehicleRepository.PublicVisible.
+        sql.Append(
+            " AND EXISTS (SELECT 1 FROM catalog.vehicle_media m" +
+            " WHERE m.vehicle_id = v.vehicle_id AND m.type = 'image'" +
+            " AND m.status IN ('Referenced', 'Processed') AND btrim(m.file) <> '')");
+
         if (!string.IsNullOrWhiteSpace(query.Brand))
         {
             sql.Append(" AND (v.brand_slug = @brand OR v.brand_name = @brand)");

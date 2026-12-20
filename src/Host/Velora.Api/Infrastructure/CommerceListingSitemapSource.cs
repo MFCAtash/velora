@@ -17,6 +17,7 @@ public sealed class CommerceListingSitemapSource(CommerceDbContext db) : IPublic
         return await db.Listings
             .AsNoTracking()
             .Where(listing => listing.Status == ListingStatus.Active || listing.Status == ListingStatus.Reference)
+            .Where(listing => listing.Images.Any(image => image.File.Trim() != ""))
             .OrderBy(listing => listing.Reference)
             .Select(listing => listing.Reference)
             .ToListAsync(cancellationToken);

@@ -203,10 +203,20 @@ public static class ListingsEndpoints
         return app;
     }
 
-    private static bool IsPubliclyReadable(ListingDto listing, IResourceAuthorization authorization) =>
-        string.Equals(listing.Status, nameof(ListingStatus.Active), StringComparison.OrdinalIgnoreCase)
-        || string.Equals(listing.Status, nameof(ListingStatus.Reference), StringComparison.OrdinalIgnoreCase)
-        || authorization.CanAccess("Listing", "read");
+    /// <summary>
+    /// Public reads require an active/reference listing with at least one usable image; staff
+    /// with <c>Listing:read</c> still see drafts and imageless rows so they can fix them.
+    /// </summary>
+    private static bool IsPubliclyReadable(ListingDto listing, IResourceAuthorization authorization)
+    {
+        if (authorization.CanAccess("Listing", "read")) return true;
+
+        var publicStatus =
+            string.Equals(listing.Status, nameof(ListingStatus.Active), StringComparison.OrdinalIgnoreCase)
+            || string.Equals(listing.Status, nameof(ListingStatus.Reference), StringComparison.OrdinalIgnoreCase);
+        var hasImage = listing.Images.Any(image => !string.IsNullOrWhiteSpace(image.File));
+        return publicStatus && hasImage;
+    }
 
     private static ProblemHttpResult NotFoundListing() =>
         TypedResults.Problem(VeloraProblems.Build(

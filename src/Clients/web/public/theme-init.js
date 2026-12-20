@@ -8,7 +8,6 @@
     if (
       [
         'obsidian',
-        'ivory',
         'sapphire',
         'rosso',
         'emerald',
@@ -20,8 +19,6 @@
         'teal',
         'aurora',
         'nebula',
-        'chrome',
-        'rosegold',
         'voltage',
         'ember',
         'solar',

@@ -92,5 +92,55 @@ public sealed class CatalogPublicationVisibilityApiTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.NotFound, stillDraft.StatusCode);
     }
 
+    [DatabaseFact]
+    public async Task Published_vehicle_without_media_stays_off_public_surfaces()
+    {
+        const string mediaLessVehicleId = "bmw-x7-2026";
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+
+            foreach (var vehicleId in new[] { VehicleToPublishId, mediaLessVehicleId })
+            {
+                var vehicle = await db.Vehicles
+                    .Include(entry => entry.Media)
+                    .FirstAsync(entry => entry.Id == vehicleId);
+                if (vehicleId == mediaLessVehicleId)
+                {
+                    db.VehicleMedia.RemoveRange(vehicle.Media);
+                }
+
+                Assert.True(vehicle.SubmitForReview(clock).IsSuccess);
+                Assert.True(vehicle.Publish(clock).IsSuccess);
+            }
+
+            await db.SaveChangesAsync();
+        }
+
+        using var client = _factory.CreateSecureClient();
+
+        var page = await client.GetFromJsonAsync<PagedResult<VehicleCardDto>>(
+            "/api/v1/catalog/vehicles?page=1&pageSize=30");
+        Assert.NotNull(page);
+        Assert.Equal(1, page!.TotalCount);
+        Assert.Equal(VehicleToPublishId, Assert.Single(page.Items).Id);
+
+        var search = await client.GetFromJsonAsync<PagedResult<VehicleCardDto>>(
+            "/api/v1/catalog/vehicles?search=BMW&page=1&pageSize=30");
+        Assert.NotNull(search);
+        Assert.Equal(1, search!.TotalCount);
+        Assert.Equal(VehicleToPublishId, Assert.Single(search.Items).Id);
+
+        Assert.Equal(
+            HttpStatusCode.NotFound,
+            (await client.GetAsync($"/api/v1/catalog/vehicles/{mediaLessVehicleId}")).StatusCode);
+
+        var sitemap = await client.GetStringAsync("/api/v1/catalog/seo/sitemap.xml");
+        Assert.DoesNotContain($"/vehicles/{mediaLessVehicleId}", sitemap, StringComparison.Ordinal);
+        Assert.Contains($"/vehicles/{VehicleToPublishId}", sitemap, StringComparison.Ordinal);
+    }
+
     public ValueTask DisposeAsync() => _factory.DisposeAsync();
 }

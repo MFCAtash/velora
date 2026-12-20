@@ -15,11 +15,6 @@ const THEMES = [
     tokens: { paper: '#070a0f', surface: '#0f141c', surface2: '#161e2a', line: 'rgba(255,255,255,.09)', ink: '#f4f7fb', inkSoft: '#c3ccdb', muted: '#8d9aae', accent: '#c8a24a', brand: '#c8a24a', ctaFrom: '#f1dea8', ctaTo: '#c8a24a', ctaInk: '#161003', onAccent: '#0a0d12', success: '#7fe3be', successBg: 'rgba(58,180,138,.16)' }
   },
   {
-    id: 'ivory', fa: 'آتلیهٔ عاج', en: 'Ivory Atelier', mood: 'روشن، کاغذ گرم، مرکب سبز عمیق', badge: 'فعلی',
-    a: '#f7f5f0', b: '#e7e1d4', glow: 'rgba(255,255,255,.8)', ink: '#161a1f', accentInk: '#fdfcf7',
-    tokens: { paper: '#f6f3ec', surface: '#ffffff', surface2: '#ede7da', line: 'rgba(20,25,35,.12)', ink: '#161a1f', inkSoft: '#4a5361', muted: '#6b7380', accent: '#8a6a2f', brand: '#1d6b52', ctaFrom: '#1d5c46', ctaTo: '#12382c', ctaInk: '#fdfcf7', onAccent: '#fdfcf7', success: '#1d5c46', successBg: 'rgba(29,92,70,.12)' }
-  },
-  {
     id: 'sapphire', fa: 'سافایر نیمه‌شب', en: 'Midnight Sapphire', mood: 'آبی الکتریک برای خودروهای برقی و فناوری', badge: 'فعلی',
     a: '#0a1020', b: '#040812', glow: 'rgba(110,168,255,.35)', ink: '#eef3ff', accentInk: '#061020',
     tokens: { paper: '#070c18', surface: '#0d1526', surface2: '#132138', line: 'rgba(160,195,255,.14)', ink: '#eef3ff', inkSoft: '#b6c6e6', muted: '#8296ba', accent: '#6ea8ff', brand: '#6ea8ff', ctaFrom: '#8cc0ff', ctaTo: '#4c86e0', ctaInk: '#061020', onAccent: '#061020', success: '#7ff0dd', successBg: 'rgba(64,210,190,.16)' }
@@ -111,7 +106,6 @@ function applyTheme(theme, { silent = false } = {}) {
 
 function renderThemes() {
   themeGrid.innerHTML = THEMES.map((theme) => {
-    const isLight = theme.ink === '#161a1f';
     return `
       <button type="button" class="theme-card${theme.recommended ? ' is-recommended' : ''}" role="listitem"
         data-theme-id="${theme.id}" aria-pressed="false"
@@ -131,7 +125,7 @@ function renderThemes() {
             <i class="swatch" style="background:${theme.tokens.brand}"></i>
             <i class="swatch" style="background:${theme.tokens.accent}"></i>
           </span>
-          <span class="tc-apply">${isLight ? 'روشن' : 'تیره'} · اعمال ←</span>
+          <span class="tc-apply">تیره · اعمال ←</span>
         </span>
       </button>`;
   }).join('');

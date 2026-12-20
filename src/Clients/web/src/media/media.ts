@@ -13,6 +13,18 @@ export interface ResponsiveImage {
 
 const localMediaPattern = /^\/media\/(raw|curated)\/(.+)\.(?:jpe?g|png|webp|avif)$/i;
 
+/**
+ * Normalizes a stored media reference into a browser URL. Listing image rows use paths
+ * relative to the media root (`curated/…`), while catalog media and uploads are already
+ * absolute (`/media/…` or an http(s) URL); anything else is left untouched.
+ */
+export function mediaUrl(file: string | null | undefined): string {
+  const value = (file ?? '').trim();
+  if (!value) return '';
+  if (value.startsWith('/') || /^https?:\/\//i.test(value)) return value;
+  return `/media/${value}`;
+}
+
 export function optimizedMediaUrl(src: string, width: number): string {
   const match = localMediaPattern.exec(src);
   if (!match) return src;
