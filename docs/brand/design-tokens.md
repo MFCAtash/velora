@@ -4,9 +4,9 @@
 `[data-theme="…"]` (توکن‌های معنایی هر تم). هیچ کامپوننتی نباید رنگ/شعاع/فاصلهٔ خام بنویسد؛ همه
 باید از این متغیرها بخوانند.
 
-> فهرست کامل **۲۳ تم** رنگ (۱۰ تم پایه + ۴ تم هاله + ۵ تم نورانی + ۴ تم تکمیلی) در
-> [themes.md](themes.md) آمده است. کامپوننت‌های پایه و محصول در [components.md](components.md) و
-> کتاب کامل برند در [brand-book.md](brand-book.md) معرفی شده‌اند.
+> فهرست کامل **۳۵ تم** رنگ (۲۳ تم قبلی + ۱۰ تیره + ۲ روشن جدید، شامل `pearl-daylight` و
+> `ivory-sand`) در [themes.md](themes.md) آمده است. کامپوننت‌های پایه و محصول در
+> [components.md](components.md) و کتاب کامل برند در [brand-book.md](brand-book.md) معرفی شده‌اند.
 
 ## ۱) دو لایهٔ رنگ
 
@@ -73,6 +73,28 @@
 `prefers-reduced-motion: reduce` شدت‌ها را در CSS خنثی می‌کند و کد JS نیز متغیرهای spotlight/logo
 را نمی‌نویسد.
 
+### جلای سطح، هاله و زاویهٔ بازتاب (Finish / Halo / Reflect)
+
+| توکن | پیش‌فرض | `data-finish="matte"` | `data-finish="glass"` | `data-finish="chrome"` |
+|---|---|---|---|---|
+| `--finish-blur` | `16px` | `0px` | `16px` | `26px` |
+| `--finish-saturate` | `150%` | `100%` | `150%` | `190%` |
+| `--finish-sheen` | `1` | `0.28` | `1` | `1.5` |
+
+| `data-halo` | `--halo-speed` | اثر |
+|---|---|---|
+| `off` | `1` | همهٔ انیمیشن‌های برند با `animation: none !important` متوقف می‌شوند |
+| `slow` | `1.7` | مدت انیمیشن‌ها ۱٫۷ برابر (آرام‌تر) |
+| `normal` | `1` | پیش‌فرض |
+| `fast` | `0.55` | مدت انیمیشن‌ها ۰٫۵۵ برابر (تندتر) |
+
+- `--reflect-angle` (پیش‌فرض `135deg`، بازهٔ ۰ تا ۳۴۵ با گام ۱۵) روی `:root` از کوکی
+  `velora_angle` ست می‌شود؛ همهٔ `--cta-bg`/`--cta-bg-hover`، نوار `.ui-glass::before` و
+  `.theme-preview::before` از آن می‌خوانند.
+- `--logo-tile` پس‌زمینهٔ کاشی نشان را تعیین می‌کند؛ در تم‌های روشن عمداً تیره می‌ماند.
+- `data-contrast="more"` (یا `prefers-contrast: more`) `--line` را به ۳۴٪ `--ink` تقویت و کادر
+  سطوح شیشه‌ای/پنل‌ها را ۲px می‌کند.
+
 ## ۶) تایپوگرافی
 
 | توکن | مقدار |
@@ -95,7 +117,8 @@
 ۵. نشان‌های تعاملی متغیرهای محلی `--logo-tilt-x` و `--logo-tilt-y` را روی خود SVG می‌نویسند؛ این‌ها
    توکن سراسری نیستند و فقط برای tilt همان نشان‌اند.
 ۶. هر جفت متن معنایی و هر توقف گرادیان CTA باید WCAG AA (≥ ۴٫۵:۱) را پاس کند؛
-   `tools/quality/lib/theme.test.mjs` این را برای همهٔ ۲۳ تم بررسی می‌کند.
+   `tools/quality/lib/theme.test.mjs` این را برای همهٔ ۳۵ تم بررسی می‌کند و Theme Studio همین
+   نسبت‌ها را زنده از مقادیر محاسبه‌شدهٔ CSS می‌سنجد.
 ۷. قانون Stylelint `velora/no-raw-colors` (در `src/Clients/web/stylelint.config.mjs` و پلاگین
    `stylelint.velora-no-raw-colors.mjs`) هر رنگ خام (hex، `rgb/rgba`، `hsl/hsla`، `hwb`، `lab/lch`،
    `oklab/oklch` و نام رنگ) را بیرون از اعلان‌های custom property در CSS گزارش می‌کند؛
@@ -105,5 +128,7 @@
 
 ## ۸) پیش‌نمایش زنده
 
-صفحهٔ `/styleguide` همهٔ توکن‌ها، کامپوننت‌ها و نشان‌های برند را روی ۲۳ تم نشان می‌دهد. نمونهٔ
-اولیهٔ `src/Clients/web/preview/identity.html` فقط مرجع تاریخی ۹ تم هاله/نورانی است.
+صفحهٔ `/styleguide` همهٔ توکن‌ها، کامپوننت‌ها و نشان‌های برند را روی ۳۵ تم نشان می‌دهد و شامل
+**Theme Studio** (مقایسهٔ A/B، سنجش زندهٔ AA/AAA، کپی توکن‌ها و لینک `?a=&b=`) و
+**Brand Playground** (مقایسهٔ A–E و لاک‌آپ‌ها) است. نمونهٔ اولیهٔ
+`src/Clients/web/preview/identity.html` فقط مرجع تاریخی ۹ تم هاله/نورانی است.

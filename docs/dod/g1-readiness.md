@@ -317,3 +317,27 @@
     production انجام نشده است.
   - CI روی GitHub برای HEAD فعلی اجرا نشده؛ `build:ssg` در این دور دوباره اجرا نشد.
   - محدودیت‌های باز G0/G1 و backend/cloud بدون تغییر است.
+
+## به‌روزرسانی — تم، استودیوی تم و خانوادهٔ برند (۲۰۲۶-۱۲-۲۱)
+
+- **✅ پیاده‌سازی‌شده و اجراشده در این محیط:**
+  - **۳۵ تم:** ۲۳ تم قبلی بدون تغییر + ۱۲ تم جدید (۱۰ تیره + ۲ روشن `pearl-daylight` و
+    `ivory-sand`) با توکن کامل معنایی، `color-scheme` مناسب و کنتراست AA.
+  - **کنترل‌های ظاهری:** جلای سطح (`velora_finish`)، سرعت هاله (`velora_halo`)، زاویهٔ بازتاب
+    (`velora_angle`) و تم خودکار سیستم (`velora_auto_theme=system`؛ روشن → `pearl-daylight`،
+    تیره → `obsidian`)؛ اعمال پیش از رنگ‌آمیزی در `public/theme-init.js` و هم‌گام با
+    `themes.ts`/`themeStore.ts`.
+  - **Theme Studio:** `/styleguide` — مقایسهٔ A/B، سنجش زندهٔ WCAG AA/AAA، کلیدهای Reduce
+    Effects/High Contrast، لینک `?a=&b=` و کپی توکن‌های CSS.
+  - **برند:** `BrandRibbon`، `BrandLockup` (افقی/عمودی/تک‌رنگ)، Brand Playground و دارایی‌های
+    تطبیقی/لاک‌آپ/مونوگرام/هدر ایمیل؛ Aurelia V به‌عنوان نشان اصلی ثبت شد.
+  - **گیت‌ها:** `quality:test` ۳۴/۳۴، `typecheck`، `lint`، `lint:css`، `build`،
+    `build-storybook`، `web:size`، `lint:i18n`، `lint:forbidden`، `link-check` و `test:pwa` سبز؛
+    `e2e/theme.spec.ts` و `e2e/ui-components.spec.ts` به‌روزرسانی و روی mock محلی اجرا شدند.
+- **◑ تأییدنشده/محدود:**
+  - بیس‌لاین‌های تصویری فقط Windows/Chromium است؛ تم‌های روشن بیس‌لاین تصویری اختصاصی ندارند.
+  - اجرای کامل E2E با API واقعی، CI روی HEAD فعلی، مرورگرهای غیر Chromium و سنجش دستی WCAG
+    (فوکوس/صفحه‌خوان/حرکت) تأیید نشده است.
+  - اتصال `email-header.png` به SMTP/قالب ایمیل واقعی و همهٔ موارد باز G0/G1 (Docker، IaC/Secret
+    Manager، PITR، Redis/MinIO/Mailpit/Hangfire، ZAP روی staging، PSP/حقوقی/KPI) بدون تغییر باز
+    هستند.

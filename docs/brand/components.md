@@ -3,13 +3,14 @@
 کتابخانهٔ کامپوننت‌ها در `src/Clients/web/src/components/ui/` و کامپوننت‌های اتصال‌یافته در
 `src/Clients/web/src/components/`. همهٔ مقادیر ظاهری از توکن‌های تم (`--gold`, `--surface`,
 `--cta-*`, `--radius-*`, `--space-*`, `--halo-*`, `--brand-*`) خوانده می‌شوند؛ هیچ رنگ خامی در
-`components/ui/*.tsx` نوشته نمی‌شود (با `pnpm quality:test` محافظت می‌شود) و هر کامپوننت با هر ۲۳ تم
-تیره هماهنگ می‌ماند.
+`components/ui/*.tsx` نوشته نمی‌شود (با `pnpm quality:test` محافظت می‌شود) و هر کامپوننت با هر ۳۵ تم
+(تیره و روشن) هماهنگ می‌ماند.
 
 ## گالری بازبینی
 
-صفحهٔ داخلی `/styleguide` (کامپوننت `StyleGuidePage`) نمونه‌های زنده را روی تم فعال نشان می‌دهد.
-این مسیر در منوی عمومی نیست و فقط برای بازبینی طراحی است.
+صفحهٔ داخلی `/styleguide` (کامپوننت `StyleGuidePage`) نمونه‌های زنده را روی تم فعال نشان می‌دهد و
+شامل **Theme Studio** (`ThemeStudio.tsx` + `src/theme/contrast.ts`) و **Brand Playground**
+(`BrandPlayground.tsx`) است. این مسیر در منوی عمومی نیست و فقط برای بازبینی طراحی است.
 
 ## کامپوننت‌های پایه (نوری)
 
@@ -24,6 +25,10 @@
 | `BrandEmblem` | نشان منشوری «Prism Emblem» (B) | `mono?`, `interactive?` |
 | `BrandAperture` | نشان «Aperture V» (D) | `mono?`, `interactive?` |
 | `BrandVelocity` | نشان «Velocity V» (E) | `mono?`, `interactive?` |
+| `BrandRibbon` | کانسپت «Aurora Ribbon» (C) برای Brand Playground | `mono?`, `className?` |
+| `BrandLockup` | لاک‌آپ افقی/عمودی/تک‌رنگ Aurelia V + واردمارک لاتین و فارسی | `orientation?`, `mono?`, `wordmark?`, `nativeWordmark?`, `tagline?`, `className?` |
+| `ThemeStudio` | استودیوی تم در `/styleguide`: مقایسهٔ A/B، کنتراست زندهٔ AA/AAA، لینک `?a=&b=`، کپی توکن | — |
+| `BrandPlayground` | مقایسهٔ کانسپت‌های A–E، لاک‌آپ‌ها و نتیجهٔ ثبت‌شدهٔ برند | — |
 
 ## کامپوننت‌های خرید، اعتماد و عملیات
 
@@ -37,7 +42,7 @@
 | `VehicleGalleryPro` | گالری حرفه‌ای خودرو با بندانگشتی، شمارنده، کیبورد و لایت‌باکس | `media: GalleryMedia[]`؛ کلاس `.detail-gallery.gallery-pro`؛ کیبورد: جهتنما، Home/End، Enter، Escape |
 | `CurrencySwitcher` | انتخاب ارز نمایشی | `className?`؛ گزینه‌های `source`, `USD`, `EUR`, `AED` در کوکی `velora_display_currency` |
 | `CompareDock` | داک مقایسهٔ چسبان با تصویر/نام واقعی، شمارندهٔ ظرفیت و حذف/پاک‌سازی | از `discoveryStore` تغذیه می‌شود؛ کلاس `.compare-tray.compare-dock`؛ `CompareTray.tsx` آن را re-export می‌کند |
-| `PreferencePanel` | پاپ‌اور ترجیحات نمایش در هدر | شدت نور، ارز نمایشی، تم خودکار، زبان و وضعیت کاهش حرکت؛ همه محلی و بدون Web Storage |
+| `PreferencePanel` | پاپ‌اور ترجیحات نمایش در هدر | شدت نور (`soft`/`balanced`/`cinematic`)، جلای سطح (`matte`/`glass`/`chrome`)، سرعت هالهٔ نشان (`off`/`slow`/`normal`/`fast`)، زاویهٔ بازتاب (۰–۳۴۵)، ارز نمایشی، تم خودکار زمانی/سیستم، زبان و وضعیت کاهش حرکت؛ همه محلی و بدون Web Storage |
 | `CommandPalette` | پالت فرمان با فیلتر، ناوبری کیبورد و مدیریت فوکوس | `open`, `onClose`, `items`, `label`, `placeholder`, `empty`, `closeLabel`؛ فقط ناوبری است و مجوز سرور ایجاد نمی‌کند |
 | `SiteCommandPalette` | اتصال پالت به مسیرهای واقعی و میان‌بر `Ctrl/Cmd+K` | مسیر `/admin` فقط برای نقش کارکنان نمایش داده می‌شود |
 | `NotificationCenter` | مرکز اعلان هدر از صندوق واقعی کاربر | تب‌های همه/خوانده‌نشده، علامت‌گذاری خوانده‌شده، «خواندن همه»؛ `NotificationBell.tsx` آن را re-export می‌کند |
@@ -64,8 +69,13 @@
   می‌نویسد؛ لایهٔ `::after` یک هایلایت شعاعی را با نشانگر حرکت می‌دهد.
 - **شدت افکت:** با توکن‌های `--reflect-strength` و `--glow-strength` و `data-light` قابل کم/زیاد
   کردن است (`soft` / `balanced` / `cinematic`).
+- **جلای سطح:** `data-finish` بلور/اشباع/شدت بازتاب `.ui-glass` و پس‌زمینه‌های شیشه‌ای را عوض
+  می‌کند (`--finish-blur`, `--finish-saturate`, `--finish-sheen`).
+- **جهت بازتاب:** `--reflect-angle` هم گرادیان‌های CTA و هم نوار `.ui-glass::before` را می‌چرخاند.
+- **سرعت هاله:** `data-halo` مدت انیمیشن‌های نشان را ضرب می‌کند و `off` همه را متوقف می‌کند.
+- **کنتراست بالا:** `data-contrast="more"` و `prefers-contrast: more` کادرها/خطوط را تقویت می‌کنند.
 - **احترام به حرکت کمتر:** `prefers-reduced-motion: reduce` هم در JS و هم در CSS حرکت‌ها را
-  خنثی می‌کند.
+  خنثی می‌کند و نوار بازتاب استودیو را پنهان می‌کند.
 
 ## دسترس‌پذیری
 
@@ -97,7 +107,9 @@
 
 - `src/Clients/web/e2e/ui-components.spec.ts`: نمایش کامپوننت‌ها، نشان‌های A–E، آپلود، مرتب‌سازی
   جدول، دیالوگ تأیید، هالهٔ تمرکز و نور دنبال‌کننده.
-- `src/Clients/web/e2e/theme.spec.ts`: ۲۳ تم، شدت نور، تم خودکار، پیش‌نمایش زنده، ارز نمایشی.
+- `src/Clients/web/e2e/theme.spec.ts`: ۳۵ تم، شدت نور، جلای سطح، سرعت هاله، زاویهٔ بازتاب، تم
+  خودکار زمانی و سیستم، پیش‌نمایش زنده، Theme Studio (مقایسه، لینک `?a=&b=`، کنتراست زنده،
+  Reduce Effects/High Contrast، کپی توکن‌ها) و ارز نمایشی.
 - `src/Clients/web/e2e/command-palette.spec.ts`: باز شدن با `Ctrl+K`، فیلتر، Enter و Escape.
 - `src/Clients/web/e2e/gallery-pro.spec.ts`: لایت‌باکس، ناوبری و بندانگشتی‌ها.
 - `src/Clients/web/e2e/notifications.spec.ts`: زنگ، شمارنده و کشوی اعلان.

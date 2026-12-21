@@ -33,17 +33,22 @@ function parseRecordKeys(source, name) {
   const open = rest.indexOf('{');
   const close = rest.indexOf('\n};', open);
   assert.ok(open >= 0 && close > open, `${name} object not found`);
-  return unique([...rest.slice(open, close).matchAll(/^\s*([a-z0-9-]+)\s*:/gm)].map((match) => match[1]));
+  return unique(
+    [...rest.slice(open, close).matchAll(/^\s*(?:'([^']+)'|([a-z0-9-]+))\s*:/gm)].map(
+      (match) => match[1] ?? match[2],
+    ),
+  );
 }
 
-function parseSwitcherThemes(source) {
-  const block = source.match(/const labelKeys:[\s\S]*?= \{([\s\S]*?)\};/);
-  assert.ok(block, 'labelKeys not found in ThemeSwitcher.tsx');
-  const entries = [...block[1].matchAll(/^\s*([a-z0-9-]+)\s*:\s*'([^']+)'/gm)].map((match) => ({
-    id: match[1],
-    key: match[2],
-  }));
-  return entries;
+function parseLabelThemes(source) {
+  const block = source.match(/export const themeLabelKeys[\s\S]*?= \{([\s\S]*?)\};/);
+  assert.ok(block, 'themeLabelKeys not found in themeLabels.ts');
+  return [...block[1].matchAll(/^\s*(?:'([^']+)'|([a-z0-9-]+))\s*:\s*'([^']+)'/gm)].map(
+    (match) => ({
+      id: match[1] ?? match[2],
+      key: match[3],
+    }),
+  );
 }
 
 function parseMessageKeys(source, language) {
@@ -63,6 +68,8 @@ function parseBlocks(css, withTokens) {
     for (const token of match[2].matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/gi)) {
       tokens[token[1]] = token[2].trim();
     }
+    const scheme = match[2].match(/color-scheme\s*:\s*([^;]+);/);
+    if (scheme) tokens['color-scheme'] = scheme[1].trim();
     if (withTokens(tokens)) blocks.push({ id: match[1], tokens });
   }
   return blocks;
@@ -97,20 +104,50 @@ const css = read('src/Clients/web/src/styles.css');
 const themesSource = read('src/Clients/web/src/theme/themes.ts');
 const initSource = read('src/Clients/web/public/theme-init.js');
 const switcherSource = read('src/Clients/web/src/components/ThemeSwitcher.tsx');
+const labelsSource = read('src/Clients/web/src/theme/themeLabels.ts');
 const messagesSource = read('src/Clients/web/src/i18n/messages.ts');
+const contrastSource = read('src/Clients/web/src/theme/contrast.ts');
 
 const themeIds = parseThemeIds(themesSource);
 const tokenBlocks = parseBlocks(css, (tokens) => '--ink' in tokens && '--paper' in tokens);
 const ctaBlocks = parseBlocks(css, (tokens) => '--cta-bg' in tokens && '--cta-ink' in tokens);
 
-test('catalogue stays in parity across themes.ts, theme-init.js, switcher, CSS and i18n', () => {
-  assert.equal(themeIds.length, 23);
+test('catalogue stays in parity across themes.ts, theme-init.js, labels, CSS and i18n', () => {
+  assert.equal(themeIds.length, 35);
   assert.equal(unique(themeIds).length, themeIds.length);
+  assert.deepEqual(themeIds.slice(0, 23), [
+    'obsidian',
+    'sapphire',
+    'rosso',
+    'emerald',
+    'bronze',
+    'amethyst',
+    'monaco',
+    'carbon',
+    'bordeaux',
+    'teal',
+    'aurora',
+    'nebula',
+    'voltage',
+    'ember',
+    'solar',
+    'magenta',
+    'indigo',
+    'copper',
+    'holo',
+    'solaris',
+    'abyss',
+    'titanium',
+    'velvet',
+  ]);
+  assert.equal(themeIds[23], 'liquid-chrome');
+  assert.equal(themeIds[34], 'ivory-sand');
   assert.deepEqual(parseInitThemes(initSource), themeIds);
 
-  const switcher = parseSwitcherThemes(switcherSource);
-  assert.deepEqual(switcher.map((entry) => entry.id), themeIds);
-  for (const entry of switcher) assert.equal(entry.key, `theme.${entry.id}`);
+  const labels = parseLabelThemes(labelsSource);
+  assert.deepEqual(labels.map((entry) => entry.id), themeIds);
+  for (const entry of labels) assert.equal(entry.key, `theme.${entry.id}`);
+  assert.match(switcherSource, /themeLabelKeys/);
 
   assert.deepEqual(tokenBlocks.map((block) => block.id), themeIds);
   assert.deepEqual(ctaBlocks.map((block) => block.id), themeIds);
@@ -125,7 +162,143 @@ test('catalogue stays in parity across themes.ts, theme-init.js, switcher, CSS a
     for (const id of themeIds) {
       assert.ok(keys.has(`theme.${id}`), `missing theme.${id} in ${language}`);
     }
-    assert.ok(keys.has('theme.previewHint'), `missing theme.previewHint in ${language}`);
+    for (const key of ['theme.previewHint', 'theme.group.dark', 'theme.group.light']) {
+      assert.ok(keys.has(key), `missing ${key} in ${language}`);
+    }
+  }
+});
+
+test('light palettes declare a light colour scheme and the 12 new palettes follow velvet', () => {
+  assert.match(themesSource, /lightThemeIds = \['pearl-daylight', 'ivory-sand'\] as const/);
+  const lightIds = ['pearl-daylight', 'ivory-sand'];
+  for (const { id, tokens } of tokenBlocks) {
+    if (lightIds.includes(id)) {
+      assert.equal(tokens['color-scheme'], 'light', `${id} must declare color-scheme: light`);
+      assert.ok(tokens['--logo-tile'], `${id} must keep a dark logo tile`);
+    } else {
+      assert.equal(tokens['color-scheme'], 'dark', `${id} must declare color-scheme: dark`);
+    }
+  }
+  const added = themeIds.slice(23);
+  assert.deepEqual(added, [
+    'liquid-chrome',
+    'prism-refract',
+    'sakura-noir',
+    'ocean-abyss',
+    'volcanic-ash',
+    'patina-copper',
+    'lunar-silver',
+    'neon-grid',
+    'royal-garnet',
+    'celestial-gold',
+    'pearl-daylight',
+    'ivory-sand',
+  ]);
+  assert.equal(added.filter((id) => lightIds.includes(id)).length, 2);
+  assert.equal(added.filter((id) => !lightIds.includes(id)).length, 10);
+});
+
+test('finish, halo speed and reflection angle preferences stay in parity with pre-paint bootstrap', () => {
+  assert.match(themesSource, /finishIds = \['matte', 'glass', 'chrome'\] as const/);
+  assert.match(themesSource, /defaultFinish: Finish = 'glass'/);
+  assert.match(themesSource, /finishCookieName = 'velora_finish'/);
+  assert.match(themesSource, /haloSpeedIds = \['off', 'slow', 'normal', 'fast'\] as const/);
+  assert.match(themesSource, /defaultHaloSpeed: HaloSpeed = 'normal'/);
+  assert.match(themesSource, /haloCookieName = 'velora_halo'/);
+  assert.match(themesSource, /defaultReflectAngle = 135/);
+  assert.match(themesSource, /reflectAngleStep = 15/);
+  assert.match(themesSource, /reflectAngleCookieName = 'velora_angle'/);
+  assert.match(themesSource, /clampReflectAngle/);
+
+  const storeSource = read('src/Clients/web/src/theme/themeStore.ts');
+  for (const [cookie, constant] of [
+    ['velora_finish', 'finishCookieName'],
+    ['velora_halo', 'haloCookieName'],
+    ['velora_angle', 'reflectAngleCookieName'],
+    ['velora_contrast', 'contrastCookieName'],
+  ]) {
+    assert.ok(initSource.includes(cookie), `theme-init.js does not read ${cookie}`);
+    assert.ok(themesSource.includes(constant), `themes.ts does not define ${constant}`);
+    assert.ok(
+      storeSource.includes(`readCookie(${constant})`) &&
+        storeSource.includes(`writeCookie(${constant}`) ||
+        storeSource.includes('deleteCookie(contrastCookieName)') &&
+          storeSource.includes('readCookie(contrastCookieName)'),
+      `themeStore.ts does not read/persist ${cookie} through ${constant}`,
+    );
+  }
+  assert.match(initSource, /\['matte', 'glass', 'chrome'\]/);
+  assert.match(initSource, /\['off', 'slow', 'normal', 'fast'\]/);
+  assert.match(css, /\[data-finish="matte"\][\s\S]*?--finish-blur: 0px/);
+  assert.match(css, /\[data-finish="chrome"\][\s\S]*?--finish-blur: 26px/);
+  assert.match(css, /\[data-halo="slow"\][\s\S]*?--halo-speed: 1\.7/);
+  assert.match(css, /\[data-halo="fast"\][\s\S]*?--halo-speed: 0\.55/);
+  assert.match(css, /\[data-halo="off"\][\s\S]*?animation: none !important/);
+  assert.ok(!/linear-gradient\(135deg,/.test(css), 'call-to-action gradients must read --reflect-angle');
+  assert.ok(css.includes('linear-gradient(var(--reflect-angle, 135deg),'));
+  assert.ok(css.includes('var(--reflect-angle, 135deg),\n    transparent 32%'));
+});
+
+test('system auto mode maps light to Pearl Daylight and dark to Obsidian', () => {
+  const map = themesSource.match(/systemThemeMap[\s\S]*?= \{([\s\S]*?)\};/);
+  assert.ok(map, 'systemThemeMap not found');
+  assert.match(map[1], /light:\s*'pearl-daylight'/);
+  assert.match(map[1], /dark:\s*'obsidian'/);
+  assert.match(initSource, /autoTheme === 'system'/);
+  assert.match(initSource, /\(prefers-color-scheme: light\)/);
+  assert.match(read('src/Clients/web/src/theme/ThemeProvider.tsx'), /prefers-color-scheme: light/);
+  assert.match(themesSource, /autoThemeModeIds = \['off', 'time', 'system'\] as const/);
+  for (const language of ['fa', 'en']) {
+    const keys = parseMessageKeys(messagesSource, language);
+    for (const key of [
+      'preference.finish',
+      'preference.finish.matte',
+      'preference.finish.glass',
+      'preference.finish.chrome',
+      'preference.halo',
+      'preference.halo.off',
+      'preference.halo.slow',
+      'preference.halo.normal',
+      'preference.halo.fast',
+      'preference.angle',
+      'preference.system',
+      'themeStudio.title',
+      'themeStudio.paletteA',
+      'themeStudio.paletteB',
+      'themeStudio.swap',
+      'themeStudio.copy',
+      'themeStudio.copyTokens',
+      'themeStudio.reduce',
+      'themeStudio.highContrast',
+      'themeStudio.apply',
+      'styleGuide.brand.title',
+    ]) {
+      assert.ok(keys.has(key), `missing ${key} in ${language}`);
+    }
+  }
+});
+
+test('Theme Studio contrast pairs cover the semantic AA pairs and the CTA gradient', () => {
+  const required = [
+    ['--ink', '--paper'],
+    ['--ink-soft', '--paper'],
+    ['--ink', '--surface-2'],
+    ['--muted', '--paper'],
+    ['--gold', '--surface'],
+    ['--cta-ink', '--cta-bg'],
+  ];
+  for (const [foreground, background] of required) {
+    assert.ok(
+      contrastSource.includes(`foreground: '${foreground}', background: '${background}'`),
+      `contrast.ts is missing ${foreground} on ${background}`,
+    );
+  }
+  assert.match(contrastSource, /export function measureContrast/);
+  assert.match(contrastSource, /export function contrastRatio/);
+  assert.match(contrastSource, /export function readTokenBlock/);
+  const studio = read('src/Clients/web/src/components/ThemeStudio.tsx');
+  for (const marker of ['measureContrast', 'readTokenBlock', 'data-studio-palette', 'data-studio-action']) {
+    assert.ok(studio.includes(marker), `ThemeStudio.tsx is missing ${marker}`);
   }
 });
 

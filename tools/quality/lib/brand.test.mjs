@@ -42,6 +42,7 @@ test('raster brand assets exist with exact dimensions', () => {
     ['icon-512.png', 512],
     ['maskable-512.png', 512],
     ['apple-touch-icon.png', 180],
+    ['monogram-512.png', 512],
   ];
   for (const [name, size] of expected) {
     const file = `${publicDir}/${name}`;
@@ -52,6 +53,39 @@ test('raster brand assets exist with exact dimensions', () => {
   const og = `${publicDir}/og-image.png`;
   assert.ok(existsSync(og), `missing ${og}`);
   assert.deepEqual(pngSize(og), { width: 1200, height: 630 });
+  const email = `${publicDir}/email-header.png`;
+  assert.ok(existsSync(email), `missing ${email}`);
+  assert.deepEqual(pngSize(email), { width: 1200, height: 300 });
+});
+
+test('adaptive favicon, monogram and lockup vectors are present and wired into the shell', () => {
+  const vectors = [
+    'favicon.svg',
+    'favicon-light.svg',
+    'favicon-dark.svg',
+    'monogram.svg',
+    'logo-horizontal.svg',
+    'logo-vertical.svg',
+    'logo-mono.svg',
+  ];
+  for (const name of vectors) {
+    const file = `${publicDir}/${name}`;
+    assert.ok(existsSync(file), `missing ${file}`);
+    const source = readFileSync(file, 'utf8');
+    assert.match(source, /<svg[^>]+viewBox=/, `${name} has no viewBox`);
+    assert.match(source, /<\/svg>\s*$/, `${name} closing tag`);
+  }
+  const adaptive = readFileSync(`${publicDir}/favicon.svg`, 'utf8');
+  assert.match(adaptive, /prefers-color-scheme: light/);
+  assert.match(readFileSync(`${publicDir}/favicon-light.svg`, 'utf8'), /#F6F3EA/);
+  assert.match(readFileSync(`${publicDir}/favicon-dark.svg`, 'utf8'), /#0B0E14/);
+  for (const name of ['logo-horizontal.svg', 'logo-vertical.svg']) {
+    assert.match(readFileSync(`${publicDir}/${name}`, 'utf8'), /ولورا/, `${name} is missing the Persian wordmark`);
+  }
+  const html = readFileSync(`${web}/index.html`, 'utf8');
+  for (const reference of ['/favicon.svg', '/favicon-light.svg', '/favicon-dark.svg']) {
+    assert.ok(html.includes(reference), `index.html is missing ${reference}`);
+  }
 });
 
 test('manifest lists installable icons that exist in public', () => {
@@ -93,7 +127,21 @@ test('watermark, generator script and package command are present', () => {
   assert.match(watermark, /<svg[^>]+viewBox="0 0 600 220"/);
   assert.match(watermark, /#8E6B22/);
   const generator = readFileSync(`${web}/scripts/generate-brand-assets.mjs`, 'utf8');
-  for (const asset of ['icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-touch-icon.png', 'og-image.png']) {
+  for (const asset of [
+    'icon-192.png',
+    'icon-512.png',
+    'maskable-512.png',
+    'apple-touch-icon.png',
+    'monogram-512.png',
+    'email-header.png',
+    'og-image.png',
+    'favicon.svg',
+    'favicon-light.svg',
+    'favicon-dark.svg',
+    'logo-horizontal.svg',
+    'logo-vertical.svg',
+    'logo-mono.svg',
+  ]) {
     assert.ok(generator.includes(asset), `generator does not write ${asset}`);
   }
   const webPackage = JSON.parse(readFileSync(`${web}/package.json`, 'utf8'));
@@ -105,10 +153,16 @@ test('watermark, generator script and package command are present', () => {
 test('brand book and five-concept documentation are linked from the docs index', () => {
   const index = readFileSync('docs/README.md', 'utf8');
   assert.ok(index.includes('brand/brand-book.md'));
-  assert.ok(index.includes('۲۳ تم'));
+  assert.ok(index.includes('۳۵ تم'));
   const logo = readFileSync('docs/brand/logo.md', 'utf8');
   for (const name of concepts) {
     assert.ok(logo.includes(`concepts/${name}`), `logo.md does not link ${name}`);
   }
+  for (const asset of ['favicon-light.svg', 'favicon-dark.svg', 'logo-horizontal.svg', 'logo-vertical.svg', 'logo-mono.svg', 'monogram-512.png', 'email-header.png']) {
+    assert.ok(logo.includes(asset), `logo.md does not document ${asset}`);
+  }
   assert.ok(existsSync('docs/brand/brand-book.md'));
+  const book = readFileSync('docs/brand/brand-book.md', 'utf8');
+  assert.match(book, /Brand Playground/);
+  assert.match(book, /۳۵ تم/);
 });

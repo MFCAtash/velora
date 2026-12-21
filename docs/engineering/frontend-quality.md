@@ -11,8 +11,8 @@
   `src/components/ui/Primitives.stories.tsx`).
 - CSF نسل بعد (Storybook 11): `preview.meta({...})` و `meta.story({...})`.
 - دکوراتور `MemoryRouter` + `I18nProvider` تا کامپوننت‌های وابسته به مسیر/زبان رندر شوند.
-- نوار ابزار `Theme` و `Locale` روی `<html data-theme>` و `lang/dir` اثر می‌گذارد؛ تم
-  پیش‌فرض `obsidian` و زبان پیش‌فرض `fa` است.
+- نوار ابزار `Theme` و `Locale` روی `<html data-theme>` و `lang/dir` اثر می‌گذارد؛ فهرست تم از
+  `themeIds` (۳۵ تم) خوانده می‌شود، تم پیش‌فرض `obsidian` و زبان پیش‌فرض `fa` است.
 - افزونه‌ها: `@storybook/addon-a11y` و `@storybook/addon-docs`.
 - دستورها:
   - `pnpm --dir src/Clients/web run storybook` (سرور توسعه روی ۶۰۰۶)
@@ -40,7 +40,8 @@
 - تست: `src/Clients/web/quality-tests/visual.spec.ts`
 - داده: MSW با `VITE_ENABLE_MOCKS=true` روی پورت ۵۱۷۵ (بدون PostgreSQL/API).
 - تثبیت تصویر: کوکی `velora_theme=obsidian`، `velora_auto_theme=0`،
-  `velora_light=balanced`، ویوپورت ۱۲۸۰×۹۰۰، `reducedMotion: 'reduce'`،
+  `velora_light=balanced` (و پیش‌فرض‌های `velora_finish=glass`، `velora_halo=normal`،
+  `velora_angle=135`)، ویوپورت ۱۲۸۰×۹۰۰، `reducedMotion: 'reduce'`،
   `animations: 'disabled'`، انتظار برای hydration/فونت/تصاویر eager.
 - مسیرهای پایه: خانهٔ فارسی/انگلیسی، کاتالوگ فارسی/انگلیسی، جزئیات خودرو، جزئیات آگهی،
   درباره، Style Guide و سبد خرید.
@@ -116,7 +117,30 @@
 > صفحات وابسته به داده حالت خطای شبکه نشان می‌دهند. کش کردن دادهٔ کاربر عمداً انجام
 > نمی‌شود.
 
-## ۸) CI و محدودیت‌های تأییدنشده
+## ۸) استودیوی تم، Brand Playground و کنترل‌های ظاهری
+
+- **Theme Studio:** `src/Clients/web/src/components/ThemeStudio.tsx` در `/styleguide`؛ دو پالت
+  A/B با `?a=<id>&b=<id>` در URL، پیش‌نمایش مستقل با `data-theme`، جدول کنتراست زنده از
+  `src/theme/contrast.ts` (خواندن مقادیر محاسبه‌شدهٔ CSS و محاسبهٔ نسبت WCAG با برچسب AA/AAA)،
+  کلیدهای Reduce Effects/High Contrast، کپی لینک و کپی توکن‌های CSS. هیچ حالت سراسری یا Web
+  Storage ندارد.
+- **Brand Playground:** `src/Clients/web/src/components/BrandPlayground.tsx` در `/styleguide`؛
+  مقایسهٔ A–E، لاک‌آپ افقی/عمودی/تک‌رنگ با واردمارک فارسی و لاتین و نتیجهٔ ثبت‌شدهٔ برند.
+- **کنترل‌های ظاهری:** `PreferencePanel` علاوه بر شدت نور، جلای سطح (`velora_finish`)، سرعت
+  هالهٔ نشان (`velora_halo`)، زاویهٔ بازتاب (`velora_angle`) و پیروی از حالت روشن/تیرهٔ سیستم
+  (`velora_auto_theme=system`) را مدیریت می‌کند. همه در `theme-init.js` پیش از اولین رنگ‌آمیزی
+  اعمال می‌شوند و در `tools/quality/lib/theme.test.mjs` برابری آن‌ها با `themes.ts` و
+  `themeStore.ts` بررسی می‌شود. `prefers-reduced-motion` و `prefers-contrast: more` در CSS
+  پشتیبانی می‌شوند.
+- **تست‌ها:** گاردهای ایستا در `tools/quality/lib/theme.test.mjs` (۳۵ تم، کنتراست AA شامل تم‌های
+  روشن، کنترل‌ها، نگاشت سیستم) و `brand.test.mjs` (آیکن تطبیقی، لاک‌آپ‌ها، مونوگرام، هدر ایمیل)؛
+  تست رفتاری در `e2e/theme.spec.ts` و `e2e/ui-components.spec.ts`. پیش‌نمایش محلی روی mock با
+  Vite و Playwright قابل اجراست؛ اجرای کامل E2E نیازمند API واقعی است.
+- **محدودیت:** سنجش کنتراست استودیو فقط جفت‌های معنایی فهرست‌شده را می‌سنجد و جایگزین بازبینی
+  دستی WCAG (فوکوس، screen reader، حرکت) نیست. سنجش از مقادیر محاسبه‌شدهٔ مرورگر می‌آید و در
+  مرورگرهای غیر Chromium تست نشده است.
+
+## ۹) CI و محدودیت‌های تأییدنشده
 
 - در `.github/workflows/ci.yml`:
   - جاب `web`: `lint`، `lint:css`، `quality:test`، `typecheck`، `build` و `web:size`.

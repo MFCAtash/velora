@@ -21,9 +21,15 @@
 |---|---|---|---|
 | A | Aurelia V | نشان اصلی هدر و صفحهٔ درباره ما (`BrandMark`) | پیاده‌سازی‌شده |
 | B | Prism Emblem | آیکن برنامه، favicon، آیکن‌های PWA و OG (`BrandEmblem`) | پیاده‌سازی‌شده |
-| C | Aurora Ribbon | کانسپت کمپین/تصویرسازی | فقط کانسپت |
+| C | Aurora Ribbon | آلترناتیو کمپین/تصویرسازی (`BrandRibbon`) | پیاده‌سازی‌شده در Brand Playground |
 | D | Aperture V | نشان جایگزین/گالری (`BrandAperture`) | پیاده‌سازی‌شده |
 | E | Velocity V | نشان جایگزین/گالری (`BrandVelocity`) | پیاده‌سازی‌شده |
+
+**نتیجهٔ ثبت‌شدهٔ Brand Playground (`/styleguide`):** پنج کانسپت A–E کنار هم مقایسه شدند؛
+**Aurelia V (A) نشان اصلی می‌ماند**، Prism Emblem (B) نشان برنامه/فاوآیکن/OG است، Aurora Ribbon
+(C) فقط آلترناتیو کمپین می‌ماند و Aperture V (D) و Velocity V (E) در گالری/آزمایش نگه داشته
+می‌شوند. خانوادهٔ لاک‌آپ (افقی، عمودی، تک‌رنگ) با واردمارک لاتین `VELORA` و فارسی «ولورا» از
+`BrandLockup` و دارایی‌های `public/logo-*.svg` در دسترس است.
 
 - پالت نشان ثابت و مستقل از تم است (`--brand-*`): طلایی `#C8A24A`، طلایی روشن `#F6E7BB`،
   اُبسیدیان `#0B0E14`، پرتو آبی `#8ED4FF` و حلقهٔ رنگ‌تاب `#6FC3FF`/`#C9A0FF`/`#6FD9BC`.
@@ -39,18 +45,29 @@
 ## ۳) پالت رنگ و تم‌ها
 
 - **لایهٔ ثابت برند:** `--brand-*` فقط برای لوگو، آیکن‌ها، OG و تصویرسازی.
-- **لایهٔ معنایی تم:** `--ink`, `--paper`, `--surface`, `--gold`, `--cta-*`, … که با ۲۳ تم عوض
+- **لایهٔ معنایی تم:** `--ink`, `--paper`, `--surface`, `--gold`, `--cta-*`, … که با ۳۵ تم عوض
   می‌شوند.
-- **۲۳ تم:** ۱۰ پایه + ۴ هاله + ۵ نورانی + ۴ تکمیلی (`solaris`, `abyss`, `titanium`, `velvet`).
-  همه تیره‌اند و در `themes.ts` / `styles.css` / `theme-init.js` / `Message`ها هم‌گام نگه داشته
-  می‌شوند.
+- **۳۵ تم:** ۲۳ تم قبلی بدون تغییر در شناسه/ترتیب (۱۰ پایه + ۴ هاله + ۵ نورانی + ۴ تکمیلی) به‌علاوهٔ
+  ۱۲ تم جدید: ۱۰ تیره (`liquid-chrome`, `prism-refract`, `sakura-noir`, `ocean-abyss`,
+  `volcanic-ash`, `patina-copper`, `lunar-silver`, `neon-grid`, `royal-garnet`,
+  `celestial-gold`) و ۲ روشن (`pearl-daylight`, `ivory-sand`). همه در `themes.ts` / `styles.css` /
+  `theme-init.js` / `themeLabels.ts` / پیام‌ها هم‌گام نگه داشته می‌شوند.
+- **تم‌های روشن:** بازنویسی کامل توکن‌های معنایی + `color-scheme: light` + کاشی لوگوی تیره؛
+  کنتراست AA در تست بررسی می‌شود.
 - **کنتراست:** همهٔ جفت‌های متنی معنایی و توقف‌های گرادیان CTA حداقل ۴٫۵:۱ هستند؛ تست خودکار
   `tools/quality/lib/theme.test.mjs` جلوی افت را می‌گیرد.
-- **شدت نور:** `soft` / `balanced` / `cinematic` با `data-light` و کوکی `velora_light`.
-- **تم خودکار:** روز (۷ تا ۱۹) → `solar`، شب → `sapphire`؛ انتخاب دستی تم خودکار را خاموش
-  می‌کند.
+- **کنترل‌های نور/سطح:** شدت نور (`soft`/`balanced`/`cinematic`، کوکی `velora_light`)، جلای سطح
+  (`matte`/`glass`/`chrome`، `velora_finish`)، سرعت هالهٔ نشان (`off`/`slow`/`normal`/`fast`،
+  `velora_halo`) و زاویهٔ بازتاب (۰–۳۴۵ درجه با گام ۱۵، `velora_angle`)؛ همه محلی، بدون Web Storage
+  و با احترام به `prefers-reduced-motion`.
+- **تم خودکار:** زمانی (روز ۷ تا ۱۹ → `solar`، شب → `sapphire`) یا سیستم (`prefers-color-scheme:
+  light` → `pearl-daylight`، تیره → `obsidian`، نگاشت در `systemThemeMap`)؛ انتخاب دستی حالت
+  خودکار را خاموش می‌کند.
 - **پیش‌نمایش زنده:** hover/focus روی گزینه‌ها فقط DOM را موقتاً تغییر می‌دهد؛ خروج/Escape پالت
   ذخیره‌شده را برمی‌گرداند.
+- **Theme Studio:** در `/styleguide` — مقایسهٔ کنار هم دو پالت، سنجش زندهٔ WCAG AA/AAA،
+  Reduce Effects/High Contrast، لینک اشتراک `?a=&b=` و کپی توکن‌های CSS. جزئیات در
+  [`themes.md`](themes.md).
 
 جزئیات: [`themes.md`](themes.md) و [`design-tokens.md`](design-tokens.md).
 
@@ -82,17 +99,21 @@
 | دارایی | مسیر |
 |---|---|
 | کانسپت‌های A–E | `docs/brand/concepts/concept-*.svg` |
-| آیکن مرورگر | `src/Clients/web/public/favicon.svg` |
+| آیکن مرورگر تطبیقی | `src/Clients/web/public/favicon.svg` + `favicon-light.svg` + `favicon-dark.svg` |
 | آیکن‌های نصب | `public/icon-192.png`, `public/icon-512.png`, `public/maskable-512.png` |
 | Apple touch icon | `public/apple-touch-icon.png` |
+| مونوگرام | `public/monogram.svg`, `public/monogram-512.png` |
+| لاک‌آپ‌ها | `public/logo-horizontal.svg`, `public/logo-vertical.svg`, `public/logo-mono.svg` |
 | تصویر OG | `public/og-image.png` |
+| هدر ایمیل | `public/email-header.png` |
 | مانیفست | `public/manifest.webmanifest` |
 | واترمارک چاپی | `public/velora-watermark.svg` |
 | اسکریپت بازتولید | `src/Clients/web/scripts/generate-brand-assets.mjs` (`pnpm web:brand`) |
 
 ## ۷) قواعد کاربرد در محصول
 
-1. نشان A در هدر؛ B برای آیکن/مهر؛ D و E فقط در گالری یا کمپین‌های تأییدشده.
+1. نشان A (Aurelia V) در هدر و لاک‌آپ‌ها؛ B برای آیکن/مهر/فاوآیکن؛ C فقط آلترناتیو کمپین؛ D و E
+   فقط در گالری یا کمپین‌های تأییدشده. Brand Playground در `/styleguide` مرجع مقایسهٔ زنده است.
 2. قیمت‌ها همیشه با `MoneyText` و واحد ارز نمایش داده شوند؛ تبدیل ارز نمایشی با `~` و متن پنهان
    همراه است و هرگز مبلغ منبع را تغییر نمی‌دهد.
 3. وضعیت تأیید فقط از دادهٔ بک‌اند می‌آید؛ `ProvenanceBadge` هر وضعیتی جز `Verified` را
@@ -117,12 +138,16 @@
 - **Stylelint:** قانون رنگ خام به‌صورت پلاگین Stylelint پیاده و همهٔ ۷۱ خط رنگ خام غیرتوکنی
   `styles.css` مهاجرت داده شد؛ استثناهای چاپ/ماسک/سواچ از طریق توکن‌ها مستندند.
 - **مهر/PDF رسمی:** واترمارک SVG آماده است؛ قالب PDF رسمی و مجوز چاپی تأیید نشده است.
-- **دریافت نشان‌های D/E به‌عنوان هویت اصلی:** تصمیم نهایی برند ثبت نشده؛ A/B فعال‌اند.
+- **هویت اصلی برند:** ثبت‌شده در همین برندبوک — A (Aurelia V) نشان اصلی و B (Prism Emblem) نشان
+  برنامه/فاوآیکن است؛ C/D/E جایگزین‌های کمپین و گالری‌اند و جایگزین هویت اصلی نمی‌شوند.
+- **هدر ایمیل:** `email-header.png` آماده است؛ اتصال آن به سرویس ایمیل واقعی/SMTP همچنان خارج از
+  این تحویل و تأییدنشده است.
 
 ## ۹) تست و بازبینی
 
-- `pnpm quality:test` — برابری ۲۳ تم، کنتراست AA، تم خودکار، شدت نور، نبود رنگ خام، دارایی‌های
-  برند، تولید سرویس‌ورکر و گاردهای کیفیت فرانت‌اند.
+- `pnpm quality:test` — برابری ۳۵ تم، کنتراست AA (شامل دو تم روشن)، تم خودکار زمانی/سیستم،
+  برابری کنترل‌های فینیش/هاله/زاویه با بوت‌استرپ، نبود رنگ خام، دارایی‌های برند (آیکن تطبیقی،
+  مونوگرام، لاک‌آپ‌ها، هدر ایمیل)، تولید سرویس‌ورکر و گاردهای کیفیت فرانت‌اند.
 - `pnpm --dir src/Clients/web run lint`، `lint:css`، `typecheck`، `build`، `build-storybook`،
   `pnpm web:size`، `lint:i18n`، `lint:forbidden`، `link-check`.
 - `pnpm web:quality` — Visual Regression (۹ مسیر)، axe مسیرها (۶ مسیر) و View Transitions روی

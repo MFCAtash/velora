@@ -12,8 +12,11 @@ test.describe('luminous component gallery', () => {
     await expect(page.locator('.ui-btn-ghost')).toBeVisible();
     await expect(page.locator('.ui-field input')).toBeVisible();
     await expect(page.locator('.ui-badge-glow')).toHaveCount(2);
-    await expect(page.locator('.brand-aperture-svg')).toBeVisible();
-    await expect(page.locator('.brand-velocity-svg')).toBeVisible();
+    await expect(page.locator('.brand-aperture-svg').first()).toBeVisible();
+    await expect(page.locator('.brand-velocity-svg').first()).toBeVisible();
+    await expect(page.locator('.brand-playground [data-brand-concept]')).toHaveCount(5);
+    await expect(page.locator('.brand-playground .brand-ribbon-svg')).toBeVisible();
+    await expect(page.locator('.brand-playground .brand-lockup')).toHaveCount(3);
   });
 
   test('renders product, trust and operations components', async ({ page }) => {

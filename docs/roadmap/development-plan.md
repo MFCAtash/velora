@@ -138,3 +138,31 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   Firefox/Safari، موبایل واقعی، صفحه‌خوان، PWA روی HTTPS/دامنهٔ production و اجرای CI روی
   GitHub برای HEAD فعلی تأیید نشده‌اند؛ `build:ssg` در این دور دوباره اجرا نشد. Gateهای
   G0–G5 و کارهای backend/cloud بدون تغییر باز هستند.
+
+### پیشرفت تم، استودیوی تم و خانوادهٔ برند (۲۰۲۶-۱۲-۲۱)
+- **کاتالوگ تم:** **۳۵ تم** (۲۳ تم قبلی بدون تغییر شناسه/ترتیب + ۱۰ تیره + ۲ روشن
+  `pearl-daylight` و `ivory-sand`) در `themes.ts`، `theme-init.js`، `styles.css`،
+  `themeLabels.ts` و `messages.ts`؛ تم‌های روشن بازنویسی کامل توکن معنایی، `color-scheme: light`
+  و کاشی لوگوی تیره دارند. پالت‌ها WCAG AA را پاس می‌کنند.
+- **کنترل‌های جدید:** جلای سطح (`matte`/`glass`/`chrome`، `velora_finish`)، سرعت هالهٔ نشان
+  (`off`/`slow`/`normal`/`fast`، `velora_halo`)، زاویهٔ بازتاب (۰–۳۴۵ با گام ۱۵،
+  `velora_angle`) و پیروی از حالت سیستم (`velora_auto_theme=system` با نگاشت روشن →
+  `pearl-daylight` و تیره → `obsidian`)؛ همگی کوکی‌محور، پیش از رنگ‌آمیزی در `theme-init.js` و
+  بدون per-frame JS.
+- **Theme Studio:** در `/styleguide` — انتخاب دو پالت، مقایسهٔ کنار هم، سنجش زندهٔ WCAG
+  AA/AAA از توکن‌های محاسبه‌شده، Reduce Effects/High Contrast محلی، لینک اشتراک `?a=&b=` و کپی
+  توکن‌های CSS.
+- **خانوادهٔ برند:** Aurelia V نشان اصلی می‌ماند؛ `BrandRibbon` (C)، `BrandLockup`
+  (افقی/عمودی/تک‌رنگ با واردمارک فارسی و لاتین)، Brand Playground در `/styleguide`، و دارایی‌های
+  `favicon.svg` تطبیقی + `favicon-light/dark.svg`، `monogram.svg`/`monogram-512.png`،
+  `logo-horizontal/vertical/mono.svg` و `email-header.png`.
+- **تست‌ها/گیت‌های اجراشده:** `quality:test` (۳۴/۳۴) شامل برابری ۳۵ تم، کنتراست AA، کنترل‌ها،
+  نگاشت سیستم و دارایی‌های برند؛ `typecheck`، `lint`، `lint:css`، `build`، `build-storybook`،
+  `web:size`، `lint:i18n`، `lint:forbidden`، `link-check` و `test:pwa`. تست‌های
+  `e2e/theme.spec.ts` و `e2e/ui-components.spec.ts` به‌روزرسانی شدند و اجرای محدود آن‌ها روی
+  mock محلی انجام شد؛ اجرای کامل E2E با API واقعی و CI روی HEAD فعلی تأییدنشده است.
+- **مستندات:** `docs/brand/{themes,logo,brand-book,design-tokens,components}.md`،
+  `docs/engineering/frontend-quality.md` و `docs/README.md`.
+- **تأییدنشده/باز:** بیس‌لاین‌های تصویری جدید تم‌های روشن (در صورت تغییر بصری عمدی باید
+  بازتولید شوند)، مرورگرهای غیر Chromium، سنجش دستی WCAG فراتر از جفت‌های معنایی، اتصال هدر
+  ایمیل به SMTP واقعی، و همهٔ Gateها/کارهای backend/cloud بدون تغییر باز هستند.

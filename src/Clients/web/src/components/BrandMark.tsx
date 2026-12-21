@@ -412,3 +412,110 @@ export function BrandVelocity({ className, mono = false, interactive = true }: M
     </svg>
   );
 }
+
+/**
+ * Concept C — Aurora Ribbon. A single liquid-chrome ribbon with an aurora
+ * reflection; kept as the campaign alternative and shown in the brand
+ * playground so A–E can be compared side by side. Decorative, aria-hidden.
+ */
+export function BrandRibbon({ className, mono = false }: MarkProps) {
+  const uid = useId().replace(/:/g, '');
+  const ribbon = `${uid}-ribbon`;
+  const shine = `${uid}-shine`;
+  const path = 'M7 31.5 C14 12.5 22 39.5 29.4 21 C33.8 10.4 38.4 9.4 42 13.4';
+
+  return (
+    <svg
+      className={['brand-mark-svg', 'brand-ribbon-svg', className].filter(Boolean).join(' ')}
+      viewBox="0 0 48 48"
+      role="img"
+      aria-hidden="true"
+      focusable="false"
+      xmlns="http://www.w3.org/2000/svg"
+    >
+      {!mono && (
+        <defs>
+          <linearGradient id={ribbon} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#6FC3FF" />
+            <stop offset="0.4" stopColor="#C9A0FF" />
+            <stop offset="0.72" stopColor="#6FD9BC" />
+            <stop offset="1" stopColor="#F1DEA8" />
+          </linearGradient>
+          <linearGradient id={shine} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#FFFFFF" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#FFFFFF" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+      )}
+      <path
+        className="brand-ribbon-path"
+        d={path}
+        fill="none"
+        stroke={mono ? 'currentColor' : `url(#${ribbon})`}
+        strokeWidth="5.2"
+        strokeLinecap="round"
+      />
+      {!mono && (
+        <path
+          className="brand-ribbon-shine"
+          d={path}
+          fill="none"
+          stroke={`url(#${shine})`}
+          strokeWidth="1.1"
+          strokeLinecap="round"
+          opacity="0.7"
+        />
+      )}
+    </svg>
+  );
+}
+
+interface LockupProps {
+  orientation?: 'horizontal' | 'vertical';
+  mono?: boolean;
+  className?: string;
+  wordmark?: string;
+  nativeWordmark?: string;
+  tagline?: string;
+}
+
+/**
+ * Lockup built from Aurelia V plus the Latin and Persian wordmarks. Text is
+ * passed in so the same component works in either language and in static
+ * exports.
+ */
+export function BrandLockup({
+  orientation = 'horizontal',
+  mono = false,
+  className,
+  wordmark = 'VELORA',
+  nativeWordmark,
+  tagline
+}: LockupProps) {
+  return (
+    <div
+      className={[
+        'brand-lockup',
+        orientation === 'vertical' ? 'is-vertical' : '',
+        mono ? 'is-mono' : '',
+        className
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
+      <span className="brand-lockup-mark">
+        <BrandMark mono={mono} interactive={false} />
+      </span>
+      <span className="brand-lockup-text">
+        <span className="brand-lockup-word">{wordmark}</span>
+        {nativeWordmark ? (
+          <span className="brand-lockup-native" lang="fa" dir="rtl">
+            {nativeWordmark}
+          </span>
+        ) : null}
+        {tagline ? <span className="brand-lockup-tag">{tagline}</span> : null}
+      </span>
+    </div>
+  );
+}

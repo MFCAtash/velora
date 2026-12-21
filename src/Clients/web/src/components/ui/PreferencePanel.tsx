@@ -1,7 +1,15 @@
 import { useEffect, useState } from 'react';
 import { LanguageSwitch } from '../../i18n/LanguageSwitch';
 import { useI18n } from '../../i18n/useI18n';
-import { lightIntensityIds, type LightIntensity } from '../../theme/themes';
+import {
+  finishIds,
+  haloSpeedIds,
+  lightIntensityIds,
+  reflectAngleStep,
+  type Finish,
+  type HaloSpeed,
+  type LightIntensity
+} from '../../theme/themes';
 import { useTheme } from '../../theme/themeStore';
 import { CurrencySwitcher } from './CurrencySwitcher';
 
@@ -11,13 +19,42 @@ const intensityKey: Record<LightIntensity, 'preference.light.soft' | 'preference
   cinematic: 'preference.light.cinematic'
 };
 
+const finishKey: Record<Finish, 'preference.finish.matte' | 'preference.finish.glass' | 'preference.finish.chrome'> = {
+  matte: 'preference.finish.matte',
+  glass: 'preference.finish.glass',
+  chrome: 'preference.finish.chrome'
+};
+
+const haloKey: Record<
+  HaloSpeed,
+  'preference.halo.off' | 'preference.halo.slow' | 'preference.halo.normal' | 'preference.halo.fast'
+> = {
+  off: 'preference.halo.off',
+  slow: 'preference.halo.slow',
+  normal: 'preference.halo.normal',
+  fast: 'preference.halo.fast'
+};
+
 /**
  * Compact display preferences popover. Everything here is a local-only
  * preference (cookie or media query); no profile or analytics event is created.
  */
 export function PreferencePanel() {
   const { t } = useI18n();
-  const { lightIntensity, setLightIntensity, autoTheme, setAutoTheme } = useTheme();
+  const {
+    lightIntensity,
+    setLightIntensity,
+    autoTheme,
+    setAutoTheme,
+    systemTheme,
+    setSystemTheme,
+    finish,
+    setFinish,
+    halo,
+    setHaloSpeed,
+    reflectAngle,
+    setReflectAngle
+  } = useTheme();
   const [reducedMotion, setReducedMotion] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -64,6 +101,63 @@ export function PreferencePanel() {
           </div>
 
           <div className="pref-block">
+            <span className="pref-label">{t('preference.finish')}</span>
+            <div className="pref-segment" role="group" aria-label={t('preference.finish')}>
+              {finishIds.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  data-finish-option={id}
+                  className={finish === id ? 'is-active' : undefined}
+                  aria-pressed={finish === id}
+                  onClick={() => setFinish(id)}
+                >
+                  {t(finishKey[id])}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="pref-block">
+            <span className="pref-label">{t('preference.halo')}</span>
+            <div className="pref-segment is-four" role="group" aria-label={t('preference.halo')}>
+              {haloSpeedIds.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  data-halo-option={id}
+                  className={halo === id ? 'is-active' : undefined}
+                  aria-pressed={halo === id}
+                  onClick={() => setHaloSpeed(id)}
+                >
+                  {t(haloKey[id])}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="pref-block">
+            <label className="pref-label" htmlFor="pref-reflect-angle">
+              {t('preference.angle')}
+            </label>
+            <div className="pref-range-row">
+              <input
+                id="pref-reflect-angle"
+                className="pref-range"
+                type="range"
+                min={0}
+                max={345}
+                step={reflectAngleStep}
+                value={reflectAngle}
+                onChange={(event) => setReflectAngle(Number(event.currentTarget.value))}
+              />
+              <output className="pref-range-value" htmlFor="pref-reflect-angle">
+                {t('preference.angleValue', { value: reflectAngle })}
+              </output>
+            </div>
+          </div>
+
+          <div className="pref-block">
             <CurrencySwitcher />
           </div>
 
@@ -72,6 +166,7 @@ export function PreferencePanel() {
               type="button"
               role="switch"
               aria-checked={autoTheme}
+              data-auto-theme-toggle="true"
               className={autoTheme ? 'pref-toggle is-active' : 'pref-toggle'}
               onClick={() => setAutoTheme(!autoTheme)}
             >
@@ -79,6 +174,21 @@ export function PreferencePanel() {
               <span className="pref-switch-track" aria-hidden="true"><i /></span>
             </button>
             <p className="pref-hint">{t('preference.autoHint')}</p>
+          </div>
+
+          <div className="pref-block">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={systemTheme}
+              data-system-theme-toggle="true"
+              className={systemTheme ? 'pref-toggle is-active' : 'pref-toggle'}
+              onClick={() => setSystemTheme(!systemTheme)}
+            >
+              <span>{t('preference.system')}</span>
+              <span className="pref-switch-track" aria-hidden="true"><i /></span>
+            </button>
+            <p className="pref-hint">{t('preference.systemHint')}</p>
           </div>
 
           <div className="pref-block">

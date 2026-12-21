@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import { BrandAperture, BrandEmblem, BrandMark, BrandVelocity } from './BrandMark';
+import { BrandPlayground } from './BrandPlayground';
+import { ThemeStudio } from './ThemeStudio';
 import { CurrencySwitcher } from './ui/CurrencySwitcher';
 import { DataGrid, type DataGridColumn } from './ui/DataGrid';
 import { FocusField } from './ui/FocusField';
@@ -25,8 +27,8 @@ interface DemoRow {
 /**
  * Internal design-system gallery for the luminous component set and the
  * purchase / trust / operations primitives. It is not part of the public menu;
- * it exists so the primitives can be reviewed against every one of the 23
- * themes and verified end to end.
+ * it exists so the primitives can be reviewed against every one of the 35
+ * themes, the Theme Studio and the Brand Playground, and verified end to end.
  */
 export function StyleGuidePage() {
   const { t } = useI18n();
@@ -163,6 +165,10 @@ export function StyleGuidePage() {
           </PrismSheen>
         </div>
       </div>
+
+      <ThemeStudio />
+
+      <BrandPlayground />
 
       <section aria-labelledby="styleguide-components-title">
         <div className="page-head">

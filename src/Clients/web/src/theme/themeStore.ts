@@ -2,13 +2,27 @@ import { useSyncExternalStore } from 'react';
 import {
   autoThemeCookieName,
   autoThemeForHour,
+  clampReflectAngle,
+  contrastCookieName,
+  defaultFinish,
+  defaultHaloSpeed,
   defaultLightIntensity,
+  defaultReflectAngle,
   defaultTheme,
+  finishCookieName,
+  haloCookieName,
+  isFinish,
+  isHaloSpeed,
   isLightIntensity,
   isThemeId,
   lightCookieName,
+  reflectAngleCookieName,
+  systemThemeForScheme,
   themeCookieName,
   themeMetaColor,
+  type AutoThemeMode,
+  type Finish,
+  type HaloSpeed,
   type LightIntensity,
   type ThemeId
 } from './themes';
@@ -45,8 +59,35 @@ function readStoredIntensity(): LightIntensity | null {
   return isLightIntensity(value) ? value : null;
 }
 
-function readAutoTheme(): boolean {
-  return readCookie(autoThemeCookieName) === '1';
+function readStoredFinish(): Finish {
+  const value = readCookie(finishCookieName);
+  return isFinish(value) ? value : defaultFinish;
+}
+
+function readStoredHalo(): HaloSpeed {
+  const value = readCookie(haloCookieName);
+  return isHaloSpeed(value) ? value : defaultHaloSpeed;
+}
+
+function readStoredAngle(): number {
+  const value = readCookie(reflectAngleCookieName);
+  return value == null ? defaultReflectAngle : clampReflectAngle(Number.parseInt(value, 10));
+}
+
+function readStoredContrast(): boolean {
+  return readCookie(contrastCookieName) === '1';
+}
+
+function readAutoThemeMode(): AutoThemeMode {
+  const value = readCookie(autoThemeCookieName);
+  if (value === '1') return 'time';
+  if (value === 'system') return 'system';
+  return 'off';
+}
+
+function osColorScheme(): 'light' | 'dark' {
+  if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
+  return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
 }
 
 function applyTheme(theme: ThemeId): void {
@@ -62,24 +103,62 @@ function applyIntensity(intensity: LightIntensity): void {
   document.documentElement.dataset.light = intensity;
 }
 
+function applyFinish(finish: Finish): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.dataset.finish = finish;
+}
+
+function applyHaloSpeed(speed: HaloSpeed): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.dataset.halo = speed;
+}
+
+function applyReflectAngle(angle: number): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.style.setProperty('--reflect-angle', `${angle}deg`);
+}
+
+function applyHighContrast(enabled: boolean): void {
+  if (typeof document === 'undefined') return;
+  if (enabled) document.documentElement.dataset.contrast = 'more';
+  else delete document.documentElement.dataset.contrast;
+}
+
 function persistTheme(theme: ThemeId): void {
   writeCookie(themeCookieName, theme, 31_536_000);
 }
 
 let autoTheme = false;
+let systemTheme = false;
 let currentTheme: ThemeId = defaultTheme;
 let currentIntensity: LightIntensity = defaultLightIntensity;
+let currentFinish: Finish = defaultFinish;
+let currentHalo: HaloSpeed = defaultHaloSpeed;
+let currentAngle = defaultReflectAngle;
+let highContrast = false;
 
 // On the client, adopt the cookies before React reads the snapshot; the external
 // bootstrap in `public/theme-init.js` has already painted this palette.
 if (typeof document !== 'undefined') {
-  autoTheme = readAutoTheme();
+  const mode = readAutoThemeMode();
+  autoTheme = mode === 'time';
+  systemTheme = mode === 'system';
   currentTheme = autoTheme
     ? autoThemeForHour(new Date().getHours())
-    : readStoredTheme() ?? defaultTheme;
+    : systemTheme
+      ? systemThemeForScheme(osColorScheme())
+      : readStoredTheme() ?? defaultTheme;
   currentIntensity = readStoredIntensity() ?? defaultLightIntensity;
+  currentFinish = readStoredFinish();
+  currentHalo = readStoredHalo();
+  currentAngle = readStoredAngle();
+  highContrast = readStoredContrast();
   applyTheme(currentTheme);
   applyIntensity(currentIntensity);
+  applyFinish(currentFinish);
+  applyHaloSpeed(currentHalo);
+  applyReflectAngle(currentAngle);
+  applyHighContrast(highContrast);
 }
 
 function notify(): void {
@@ -105,9 +184,35 @@ export function getAutoTheme(): boolean {
   return autoTheme;
 }
 
+export function getSystemTheme(): boolean {
+  return systemTheme;
+}
+
+export function getAutoThemeMode(): AutoThemeMode {
+  if (systemTheme) return 'system';
+  return autoTheme ? 'time' : 'off';
+}
+
+export function getFinish(): Finish {
+  return currentFinish;
+}
+
+export function getHaloSpeed(): HaloSpeed {
+  return currentHalo;
+}
+
+export function getReflectAngle(): number {
+  return currentAngle;
+}
+
+export function getHighContrast(): boolean {
+  return highContrast;
+}
+
 export function setTheme(next: ThemeId): void {
-  const changed = next !== currentTheme || autoTheme;
+  const changed = next !== currentTheme || autoTheme || systemTheme;
   autoTheme = false;
+  systemTheme = false;
   deleteCookie(autoThemeCookieName);
   persistTheme(next);
   currentTheme = next;
@@ -126,6 +231,7 @@ export function setLightIntensity(next: LightIntensity): void {
 export function setAutoTheme(enabled: boolean): void {
   if (enabled === autoTheme) return;
   autoTheme = enabled;
+  systemTheme = false;
 
   if (enabled) {
     writeCookie(autoThemeCookieName, '1', 31_536_000);
@@ -142,10 +248,73 @@ export function setAutoTheme(enabled: boolean): void {
   notify();
 }
 
+export function setSystemTheme(enabled: boolean): void {
+  if (enabled === systemTheme) return;
+  systemTheme = enabled;
+  autoTheme = false;
+
+  if (enabled) {
+    writeCookie(autoThemeCookieName, 'system', 31_536_000);
+    const next = systemThemeForScheme(osColorScheme());
+    if (next !== currentTheme) {
+      currentTheme = next;
+      applyTheme(next);
+    }
+  } else {
+    deleteCookie(autoThemeCookieName);
+    persistTheme(currentTheme);
+  }
+  notify();
+}
+
+export function setFinish(next: Finish): void {
+  if (next === currentFinish) return;
+  currentFinish = next;
+  writeCookie(finishCookieName, next, 31_536_000);
+  applyFinish(next);
+  notify();
+}
+
+export function setHaloSpeed(next: HaloSpeed): void {
+  if (next === currentHalo) return;
+  currentHalo = next;
+  writeCookie(haloCookieName, next, 31_536_000);
+  applyHaloSpeed(next);
+  notify();
+}
+
+export function setReflectAngle(next: number): void {
+  const angle = clampReflectAngle(next);
+  if (angle === currentAngle) return;
+  currentAngle = angle;
+  writeCookie(reflectAngleCookieName, String(angle), 31_536_000);
+  applyReflectAngle(angle);
+  notify();
+}
+
+export function setHighContrast(enabled: boolean): void {
+  if (enabled === highContrast) return;
+  highContrast = enabled;
+  if (enabled) writeCookie(contrastCookieName, '1', 31_536_000);
+  else deleteCookie(contrastCookieName);
+  applyHighContrast(enabled);
+  notify();
+}
+
 /** Recompute the time-based palette without writing a preference cookie. */
 export function refreshAutoTheme(): void {
   if (!autoTheme) return;
   const next = autoThemeForHour(new Date().getHours());
+  if (next === currentTheme) return;
+  currentTheme = next;
+  applyTheme(next);
+  notify();
+}
+
+/** Recompute the OS-based palette without writing a preference cookie. */
+export function refreshSystemTheme(): void {
+  if (!systemTheme) return;
+  const next = systemThemeForScheme(osColorScheme());
   if (next === currentTheme) return;
   currentTheme = next;
   applyTheme(next);
@@ -168,6 +337,10 @@ export function clearThemePreview(): void {
 export function applyStoredTheme(): void {
   applyTheme(currentTheme);
   applyIntensity(currentIntensity);
+  applyFinish(currentFinish);
+  applyHaloSpeed(currentHalo);
+  applyReflectAngle(currentAngle);
+  applyHighContrast(highContrast);
 }
 
 /** Theme state lives in an external store, so no setState-in-effect is needed. */
@@ -179,14 +352,29 @@ export function useTheme() {
     () => defaultLightIntensity
   );
   const autoThemeEnabled = useSyncExternalStore(subscribe, getAutoTheme, () => false);
+  const systemThemeEnabled = useSyncExternalStore(subscribe, getSystemTheme, () => false);
+  const finish = useSyncExternalStore(subscribe, getFinish, () => defaultFinish);
+  const halo = useSyncExternalStore(subscribe, getHaloSpeed, () => defaultHaloSpeed);
+  const reflectAngle = useSyncExternalStore(subscribe, getReflectAngle, () => defaultReflectAngle);
+  const highContrastEnabled = useSyncExternalStore(subscribe, getHighContrast, () => false);
 
   return {
     theme,
     lightIntensity,
     autoTheme: autoThemeEnabled,
+    systemTheme: systemThemeEnabled,
+    finish,
+    halo,
+    reflectAngle,
+    highContrast: highContrastEnabled,
     setTheme,
     setLightIntensity,
     setAutoTheme,
+    setSystemTheme,
+    setFinish,
+    setHaloSpeed,
+    setReflectAngle,
+    setHighContrast,
     previewTheme,
     clearThemePreview
   };

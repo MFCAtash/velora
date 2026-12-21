@@ -13,7 +13,7 @@
 | [راهنمای داده](../data/README.md) | قالب ورودی، اعتبارسنجی و Seed |
 | [هویت بصری و لوگو](brand/logo.md) | کانسپت‌های A–E، نشان تعاملی VELORA، دارایی‌ها و قواعد برند |
 | [کتاب برند](brand/brand-book.md) | خلاصهٔ اجرایی هویت بصری، کاربرد و محدوده‌های تحویل‌نشده |
-| [تم‌های رنگ](brand/themes.md) | کاتالوگ ۲۳ تم (پایه، هاله، نورانی، تکمیلی) و شخصی‌سازی |
+| [تم‌های رنگ](brand/themes.md) | کاتالوگ ۳۵ تم (۲۳ تم قبلی + ۱۰ تیره + ۲ روشن)، کنترل‌های جلای سطح/هاله/زاویه، تم خودکار سیستم و Theme Studio |
 | [گیت‌های کیفیت](security/quality-gates.md) | گیت پوشش تست، هدرهای امنیتی و DAST-lite |
 | [کیفیت فرانت‌اند](engineering/frontend-quality.md) | Storybook، Visual Regression، axe، View Transitions و PWA/آفلاین |
 | [بسته‌ی تصمیم‌های G0](discovery/g0-decision-pack.md) | گزینه‌ها، پیشنهاد عددی و وابستگی‌های تصمیم‌های باز G0 |

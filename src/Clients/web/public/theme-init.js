@@ -1,4 +1,4 @@
-// Apply the stored palette and light intensity before first paint to avoid a flash.
+// Apply the stored palette and light preferences before first paint to avoid a flash.
 // Served as an external same-origin file so the strict document CSP (`script-src 'self'`)
 // does not block it.
 (function () {
@@ -26,26 +26,64 @@
       'solaris',
       'abyss',
       'titanium',
-      'velvet'
+      'velvet',
+      'liquid-chrome',
+      'prism-refract',
+      'sakura-noir',
+      'ocean-abyss',
+      'volcanic-ash',
+      'patina-copper',
+      'lunar-silver',
+      'neon-grid',
+      'royal-garnet',
+      'celestial-gold',
+      'pearl-daylight',
+      'ivory-sand'
     ];
+    var root = document.documentElement;
     var match = document.cookie.match(/(?:^|;\s*)velora_theme=([^;]+)/);
     var theme = match ? decodeURIComponent(match[1]) : '';
     var autoMatch = document.cookie.match(/(?:^|;\s*)velora_auto_theme=([^;]+)/);
-    var autoTheme = autoMatch ? decodeURIComponent(autoMatch[1]) === '1' : false;
+    var autoTheme = autoMatch ? decodeURIComponent(autoMatch[1]) : '';
 
-    if (autoTheme) {
+    if (autoTheme === '1') {
       var hour = new Date().getHours();
       theme = hour >= 7 && hour < 19 ? 'solar' : 'sapphire';
+    } else if (autoTheme === 'system') {
+      var light =
+        window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      theme = light ? 'pearl-daylight' : 'obsidian';
     }
 
     if (themes.indexOf(theme) !== -1) {
-      document.documentElement.setAttribute('data-theme', theme);
+      root.setAttribute('data-theme', theme);
     }
 
     var lightMatch = document.cookie.match(/(?:^|;\s*)velora_light=([^;]+)/);
-    var light = lightMatch ? decodeURIComponent(lightMatch[1]) : 'balanced';
-    if (['soft', 'balanced', 'cinematic'].indexOf(light) === -1) light = 'balanced';
-    document.documentElement.setAttribute('data-light', light);
+    var lightValue = lightMatch ? decodeURIComponent(lightMatch[1]) : 'balanced';
+    if (['soft', 'balanced', 'cinematic'].indexOf(lightValue) === -1) lightValue = 'balanced';
+    root.setAttribute('data-light', lightValue);
+
+    var finishMatch = document.cookie.match(/(?:^|;\s*)velora_finish=([^;]+)/);
+    var finish = finishMatch ? decodeURIComponent(finishMatch[1]) : 'glass';
+    if (['matte', 'glass', 'chrome'].indexOf(finish) === -1) finish = 'glass';
+    root.setAttribute('data-finish', finish);
+
+    var haloMatch = document.cookie.match(/(?:^|;\s*)velora_halo=([^;]+)/);
+    var halo = haloMatch ? decodeURIComponent(haloMatch[1]) : 'normal';
+    if (['off', 'slow', 'normal', 'fast'].indexOf(halo) === -1) halo = 'normal';
+    root.setAttribute('data-halo', halo);
+
+    var angleMatch = document.cookie.match(/(?:^|;\s*)velora_angle=([^;]+)/);
+    var angle = angleMatch ? parseInt(decodeURIComponent(angleMatch[1]), 10) : 135;
+    if (isNaN(angle)) angle = 135;
+    angle = Math.min(345, Math.max(0, Math.round(angle / 15) * 15));
+    root.style.setProperty('--reflect-angle', angle + 'deg');
+
+    var contrastMatch = document.cookie.match(/(?:^|;\s*)velora_contrast=([^;]+)/);
+    if (contrastMatch && decodeURIComponent(contrastMatch[1]) === '1') {
+      root.setAttribute('data-contrast', 'more');
+    }
   } catch (error) {
     /* A blocked cookie must never break rendering. */
   }

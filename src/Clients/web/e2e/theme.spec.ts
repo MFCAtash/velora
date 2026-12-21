@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-const THEME_COUNT = 23;
+const THEME_COUNT = 35;
 
 test.describe('theme switcher', () => {
-  test('defaults to Obsidian Gold and exposes 23 palette options', async ({ page }) => {
+  test('defaults to Obsidian Gold and exposes 35 palette options', async ({ page }) => {
     await page.goto('/');
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian');
@@ -19,6 +19,8 @@ test.describe('theme switcher', () => {
     for (let index = 1; index < THEME_COUNT; index += 1) {
       await expect(options.nth(index)).toHaveAttribute('aria-pressed', 'false');
     }
+    await expect(page.locator('[data-theme-option="pearl-daylight"]')).toBeVisible();
+    await expect(page.locator('[data-theme-option="ivory-sand"]')).toBeVisible();
   });
 
   test('selects a theme and keeps it after reload', async ({ page }) => {
@@ -30,6 +32,16 @@ test.describe('theme switcher', () => {
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'solar');
+  });
+
+  test('selects a light theme and keeps it after reload', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.theme-switch summary').click();
+    await page.locator('[data-theme-option="pearl-daylight"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'pearl-daylight');
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'pearl-daylight');
   });
 
   test('previews a palette on hover and restores the saved choice on leave', async ({ page }) => {
@@ -60,13 +72,42 @@ test.describe('display preferences', () => {
     await expect(page.locator('html')).toHaveAttribute('data-light', 'soft');
   });
 
+  test('stores finish, halo speed and reflection angle and keeps them after reload', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('.pref-panel summary').click();
+
+    await page.locator('[data-finish-option="chrome"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-finish', 'chrome');
+
+    await page.locator('[data-halo-option="off"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-halo', 'off');
+
+    await page.locator('#pref-reflect-angle').fill('45');
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          getComputedStyle(document.documentElement).getPropertyValue('--reflect-angle').trim()
+        )
+      )
+      .toBe('45deg');
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-finish', 'chrome');
+    await expect(page.locator('html')).toHaveAttribute('data-halo', 'off');
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--reflect-angle').trim()
+      )
+    ).toBe('45deg');
+  });
+
   test('automatic theme follows the local hour and an explicit choice exits auto mode', async ({ page }) => {
     await page.goto('/');
     const hour = await page.evaluate(() => new Date().getHours());
     const expected = hour >= 7 && hour < 19 ? 'solar' : 'sapphire';
 
     await page.locator('.pref-panel summary').click();
-    const autoToggle = page.locator('.pref-toggle');
+    const autoToggle = page.locator('[data-auto-theme-toggle="true"]');
     await expect(autoToggle).toHaveAttribute('aria-checked', 'false');
     await autoToggle.click();
     await expect(autoToggle).toHaveAttribute('aria-checked', 'true');
@@ -82,7 +123,24 @@ test.describe('display preferences', () => {
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'velvet');
     await page.locator('.pref-panel summary').click();
-    await expect(page.locator('.pref-toggle')).toHaveAttribute('aria-checked', 'false');
+    await expect(page.locator('[data-auto-theme-toggle="true"]')).toHaveAttribute('aria-checked', 'false');
+  });
+
+  test('system automatic theme maps light and dark OS schemes and survives reload', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
+    await page.locator('.pref-panel summary').click();
+    await page.locator('[data-system-theme-toggle="true"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'pearl-daylight');
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian');
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian');
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'pearl-daylight');
   });
 
   test('display currency converts indicatively and persists without changing the source amount', async ({ page }) => {
@@ -102,5 +160,66 @@ test.describe('display preferences', () => {
     await page.locator('.pref-panel summary').click();
     await expect(page.locator('[data-currency-option="EUR"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.listing-price strong .money-text')).toContainText('EUR');
+  });
+});
+
+test.describe('theme studio and brand playground', () => {
+  test('compares two palettes, measures live contrast, shares the link and applies palette A', async ({ page }) => {
+    await page.goto('/styleguide');
+    const studio = page.locator('.theme-studio');
+    await expect(studio).toBeVisible();
+
+    await studio.locator('[data-studio-palette="a"]').selectOption('pearl-daylight');
+    await studio.locator('[data-studio-palette="b"]').selectOption('obsidian');
+    await expect(page).toHaveURL(/a=pearl-daylight/);
+    await expect(page).toHaveURL(/b=obsidian/);
+
+    const previewA = page.locator('[data-theme-preview="pearl-daylight"]');
+    const previewB = page.locator('[data-theme-preview="obsidian"]');
+    await expect(previewA).toBeVisible();
+    await expect(previewB).toBeVisible();
+
+    const bodyRow = studio.locator('[data-contrast-pair="body"]');
+    await expect(bodyRow.locator('.theme-studio-ratio')).toContainText(':1');
+    await expect(bodyRow.locator('.theme-studio-pass')).toBeVisible();
+    await expect(studio.locator('.theme-studio-fail')).toHaveCount(0);
+
+    const shareInput = studio.locator('.theme-studio-share input');
+    await expect(shareInput).toHaveValue(/a=pearl-daylight&b=obsidian/);
+    await expect(studio.locator('[data-studio-tokens="true"]')).toContainText('--ink:');
+    await expect(studio.locator('[data-studio-tokens="true"]')).toContainText('--paper:');
+
+    await studio.locator('[data-studio-toggle="reduce"]').click();
+    await expect(previewA).toHaveAttribute('data-light', 'soft');
+    await expect(previewA).toHaveAttribute('data-finish', 'matte');
+    await expect(previewA).toHaveAttribute('data-halo', 'off');
+
+    await studio.locator('[data-studio-toggle="contrast"]').click();
+    await expect(previewA).toHaveAttribute('data-contrast', 'more');
+
+    await studio.locator('[data-studio-action="swap"]').click();
+    await expect(page).toHaveURL(/a=obsidian/);
+    await expect(page).toHaveURL(/b=pearl-daylight/);
+
+    await studio.locator('[data-studio-palette="a"]').selectOption('pearl-daylight');
+    await studio.locator('[data-studio-palette="b"]').selectOption('obsidian');
+    await studio.locator('[data-studio-action="apply"]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'pearl-daylight');
+
+    // The comparison survives a reload through the query string.
+    await page.reload();
+    await expect(page.locator('[data-studio-palette="a"]')).toHaveValue('pearl-daylight');
+    await expect(page.locator('[data-studio-palette="b"]')).toHaveValue('obsidian');
+  });
+
+  test('renders five brand concepts and the horizontal, vertical and mono lockups', async ({ page }) => {
+    await page.goto('/styleguide');
+    const playground = page.locator('.brand-playground');
+    await expect(playground).toBeVisible();
+    await expect(playground.locator('[data-brand-concept]')).toHaveCount(5);
+    await expect(playground.locator('[data-brand-concept="c"] .brand-ribbon-svg')).toBeVisible();
+    await expect(playground.locator('.brand-lockup')).toHaveCount(3);
+    await expect(playground.locator('.brand-lockup-native').first()).toHaveAttribute('lang', 'fa');
+    await expect(playground.locator('.brand-lockup-native').first()).not.toBeEmpty();
   });
 });

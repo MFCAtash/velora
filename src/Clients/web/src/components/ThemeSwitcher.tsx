@@ -1,34 +1,10 @@
 import type { CSSProperties } from 'react';
 import { useI18n } from '../i18n/useI18n';
-import type { MessageKey } from '../i18n/messages';
 import { themeIds, themeSwatches, type ThemeId } from '../theme/themes';
+import { themeLabelKeys } from '../theme/themeLabels';
 import { useTheme } from '../theme/themeStore';
 
-const labelKeys: Record<ThemeId, MessageKey> = {
-  obsidian: 'theme.obsidian',
-  sapphire: 'theme.sapphire',
-  rosso: 'theme.rosso',
-  emerald: 'theme.emerald',
-  bronze: 'theme.bronze',
-  amethyst: 'theme.amethyst',
-  monaco: 'theme.monaco',
-  carbon: 'theme.carbon',
-  bordeaux: 'theme.bordeaux',
-  teal: 'theme.teal',
-  aurora: 'theme.aurora',
-  nebula: 'theme.nebula',
-  voltage: 'theme.voltage',
-  ember: 'theme.ember',
-  solar: 'theme.solar',
-  magenta: 'theme.magenta',
-  indigo: 'theme.indigo',
-  copper: 'theme.copper',
-  holo: 'theme.holo',
-  solaris: 'theme.solaris',
-  abyss: 'theme.abyss',
-  titanium: 'theme.titanium',
-  velvet: 'theme.velvet'
-};
+const labelKeys = themeLabelKeys;
 
 function swatchStyle(id: ThemeId): CSSProperties {
   const swatch = themeSwatches[id];
