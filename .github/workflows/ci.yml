@@ -156,10 +156,11 @@ jobs:
       - run: pnpm --dir src/Clients/web exec playwright install --with-deps chromium
 
       # Deterministic mock-data checks. Pixel baselines are platform-specific and are
-      # kept as a local/Windows gate; route a11y, view transitions, Storybook stories
-      # and the production PWA build are platform-independent.
-      - name: Accessibility + view transitions (mock data)
-        run: pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts route-a11y view-transition
+      # kept as a local/Windows gate; route a11y (including light palettes), view
+      # transitions, computed-token contrast, Storybook stories and the production PWA
+      # build are platform-independent.
+      - name: Accessibility + view transitions + contrast (mock data)
+        run: pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts route-a11y view-transition contrast
       - name: Storybook accessibility
         run: pnpm --dir src/Clients/web run test:storybook
       - name: PWA shell (production build + preview)

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { test } from 'node:test';
 
 /**
@@ -316,6 +316,7 @@ test('every theme passes WCAG AA contrast for its semantic text pairs', () => {
     ['--muted', '--paper', 4.5],
     ['--gold', '--surface', 4.5],
     ['--on-brand', '--brand-500', 4.5],
+    ['--footer-text', '--brand-900', 4.5],
   ];
   const failures = [];
   for (const { id, tokens } of tokenBlocks) {
@@ -344,6 +345,43 @@ test('every call-to-action gradient stop keeps AA contrast against its ink', () 
     }
   }
   assert.deepEqual(failures, []);
+});
+
+test('light themes keep visual baselines, axe routes and browser contrast coverage', () => {
+  const visual = read('src/Clients/web/quality-tests/visual.spec.ts');
+  const a11y = read('src/Clients/web/quality-tests/route-a11y.spec.ts');
+  const contrastSpec = read('src/Clients/web/quality-tests/contrast.spec.ts');
+  const support = read('src/Clients/web/quality-tests/support.ts');
+  const config = read('src/Clients/web/playwright.quality.config.ts');
+
+  for (const id of ['pearl-daylight', 'ivory-sand']) {
+    assert.ok(visual.includes(id), `visual.spec.ts does not cover ${id}`);
+    assert.ok(a11y.includes(id), `route-a11y.spec.ts does not cover ${id}`);
+    for (const route of ['home-fa', 'catalog-en', 'vehicle-detail', 'styleguide', 'cart']) {
+      const file = `src/Clients/web/quality-tests/visual.spec.ts-snapshots/${id}-${route}-chromium-win32.png`;
+      assert.ok(existsSync(file), `missing light visual baseline ${file}`);
+      assert.ok(statSync(file).size > 5_000, `${file} looks empty`);
+    }
+  }
+
+  for (const marker of ['velora_finish', 'velora_halo', 'velora_angle']) {
+    assert.ok(support.includes(marker), `applyFixedTheme does not fix ${marker}`);
+  }
+  for (const marker of [
+    'contrastPairs',
+    'contrastRatio',
+    'gradientStops',
+    'lightThemeIds',
+    'color-scheme',
+    'getComputedStyle',
+  ]) {
+    assert.ok(contrastSpec.includes(marker), `contrast.spec.ts is missing ${marker}`);
+  }
+  assert.match(config, /contrast/);
+  const docs = read('docs/engineering/frontend-quality.md');
+  for (const marker of ['pearl-daylight', 'ivory-sand']) {
+    assert.ok(docs.includes(marker), `frontend-quality.md does not document light baseline ${marker}`);
+  }
 });
 
 test('light intensity and automatic theme defaults are documented and valid', () => {

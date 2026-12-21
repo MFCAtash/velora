@@ -1153,7 +1153,7 @@ html {
   --danger: #a33a32;
   --skeleton-a: #ede7da;
   --skeleton-b: #e3dccd;
-  --footer-text: #4a4d55;
+  --footer-text: #c8ced8;
   --logo-tile: linear-gradient(145deg, #1b2129, #0b0e14);
   color-scheme: light;
 }
@@ -1180,7 +1180,7 @@ html {
   --danger: #99332c;
   --skeleton-a: #f0e8da;
   --skeleton-b: #e5dbc8;
-  --footer-text: #5c4c38;
+  --footer-text: #d6c8b4;
   --logo-tile: linear-gradient(145deg, #211b13, #0f0c08);
   color-scheme: light;
 }

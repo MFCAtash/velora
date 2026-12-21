@@ -9,8 +9,11 @@
   رنگ‌های رابط کاربری (`--gold`, `--ink`, `--surface`, `--cta-*`, …) با تم عوض می‌شوند.
 - مجموع: **۳۵ تم** = ۲۳ تم موجود (بدون تغییر در شناسه و ترتیب) + ۱۲ تم جدید: ۱۰ تیره + ۲ روشن.
 - تم‌های روشن (`pearl-daylight`, `ivory-sand`) بازنویسی کامل توکن‌های معنایی دارند
-  (`--paper`, `--surface`, `--ink`, `--muted`, `--line`, `--gold`, `--cta-*`, `--logo-tile`) و
-  `color-scheme: light` را اعلام می‌کنند؛ کاشی لوگو در آن‌ها تیره می‌ماند تا نشان برند خوانا باشد.
+  (`--paper`, `--surface`, `--ink`, `--muted`, `--line`, `--gold`, `--cta-*`, `--logo-tile`,
+  `--footer-text`) و `color-scheme: light` را اعلام می‌کنند؛ کاشی لوگو و فوتر
+  (`--brand-900` تیره) تیره می‌مانند و `--footer-text` در تم‌های روشن روشن است
+  (`#c8ced8` / `#d6c8b4`) تا نسبت ۱۱٫۴۴ / ۱۱٫۲۶ حفظ شود. این مورد با axe روی هر شش مسیر و
+  گارد ایستای `--footer-text`/`--brand-900` محافظت می‌شود.
 - **نقشهٔ حالت سیستم:** `systemThemeMap = { light: 'pearl-daylight', dark: 'obsidian' }`؛
   با `prefers-color-scheme: light` پالت روشن و در غیر آن اُبسیدیان انتخاب می‌شود.
 
@@ -139,6 +142,13 @@
   `#d0524b` اصلاح شد.
 - تم‌های روشن به‌صورت خودکار `prefers-color-scheme: light` را از طریق «پیروی از حالت سیستم»
   دریافت می‌کنند؛ انتخاب دستی همیشه اولویت دارد.
+- **تثبیت بصری تم‌های روشن:** برای `pearl-daylight` و `ivory-sand` روی پنج مسیر کلیدی
+  (`home-fa`، `catalog-en`، `vehicle-detail`، `styleguide`، `cart`) ۱۰ بیس‌لاین تصویری Windows
+  وجود دارد و هر دو تم روی هر شش مسیر `route-a11y` با axe بررسی می‌شوند.
+  `quality-tests/contrast.spec.ts` نیز مقادیر محاسبه‌شدهٔ همهٔ ۳۵ تم را در مرورگر می‌سنجد
+  (`color-scheme` روشن برای تم‌های روشن و نسبت‌های ≥ ۴٫۵:۱). جفت `--footer-text`/`--brand-900`
+  هم در گارد ایستا و هم در axe محافظت می‌شود؛ جزئیات نسبت‌ها در
+  [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md) است.
 
 ## پیش‌نمایش
 

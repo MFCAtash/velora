@@ -1,13 +1,25 @@
 import { expect, type Page } from '@playwright/test';
+import type { ThemeId } from '../src/theme/themes';
 
 export const BASE_URL = 'http://127.0.0.1:5175';
 
-/** Deterministic palette for screenshots: explicit obsidian, auto-theme off. */
-export async function useFixedTheme(page: Page): Promise<void> {
+export interface FixedThemeOptions {
+  theme?: ThemeId;
+}
+
+/**
+ * Deterministic palette for screenshots and axe: explicit cookies for palette,
+ * light intensity, finish, halo speed and reflection angle, with auto-theme off
+ * so the OS preference cannot change the result between runs.
+ */
+export async function applyFixedTheme(page: Page, options: FixedThemeOptions = {}): Promise<void> {
   await page.context().addCookies([
-    { name: 'velora_theme', value: 'obsidian', url: BASE_URL },
+    { name: 'velora_theme', value: options.theme ?? 'obsidian', url: BASE_URL },
     { name: 'velora_auto_theme', value: '0', url: BASE_URL },
-    { name: 'velora_light', value: 'balanced', url: BASE_URL }
+    { name: 'velora_light', value: 'balanced', url: BASE_URL },
+    { name: 'velora_finish', value: 'glass', url: BASE_URL },
+    { name: 'velora_halo', value: 'normal', url: BASE_URL },
+    { name: 'velora_angle', value: '135', url: BASE_URL }
   ]);
 }
 

@@ -52,8 +52,10 @@
   `volcanic-ash`, `patina-copper`, `lunar-silver`, `neon-grid`, `royal-garnet`,
   `celestial-gold`) و ۲ روشن (`pearl-daylight`, `ivory-sand`). همه در `themes.ts` / `styles.css` /
   `theme-init.js` / `themeLabels.ts` / پیام‌ها هم‌گام نگه داشته می‌شوند.
-- **تم‌های روشن:** بازنویسی کامل توکن‌های معنایی + `color-scheme: light` + کاشی لوگوی تیره؛
-  کنتراست AA در تست بررسی می‌شود.
+- **تم‌های روشن:** بازنویسی کامل توکن‌های معنایی + `color-scheme: light` + کاشی لوگو و فوتر
+  تیره با متن روشن (`--footer-text` روشن)؛ کنتراست AA در تست ایستا، ممیزی مرورگری
+  `contrast.spec.ts` و axe روی هر شش مسیر بررسی می‌شود و دو تم روی پنج مسیر کلیدی بیس‌لاین
+  تصویری Windows دارند.
 - **کنتراست:** همهٔ جفت‌های متنی معنایی و توقف‌های گرادیان CTA حداقل ۴٫۵:۱ هستند؛ تست خودکار
   `tools/quality/lib/theme.test.mjs` جلوی افت را می‌گیرد.
 - **کنترل‌های نور/سطح:** شدت نور (`soft`/`balanced`/`cinematic`، کوکی `velora_light`)، جلای سطح
@@ -133,8 +135,9 @@
 - **View Transitions:** اکنون در SPA با `document.startViewTransition` و پیش‌بارگذاری چانک مسیر
   پیاده شده و با `prefers-reduced-motion` غیرفعال می‌شود؛ تأیید بصری روی مرورگرهای غیر Chromium
   انجام نشده است.
-- **Visual Regression و Storybook:** Storybook 11 با Vite و axe-core، بیس‌لاین‌های Playwright
-  (۹ مسیر) روی Windows تولید شده‌اند؛ بیس‌لاین‌های لینوکس/سایر پلتفرم‌ها و مرورگرها وجود ندارند.
+- **Visual Regression و Storybook:** Storybook 11 با Vite و axe-core، ۱۹ بیس‌لاین Playwright
+  (۹ مسیر تم تیره + ۱۰ بیس‌لاین تم‌های روشن) روی Windows تولید شده‌اند؛ بیس‌لاین‌های
+  لینوکس/سایر پلتفرم‌ها و مرورگرها وجود ندارند.
 - **Stylelint:** قانون رنگ خام به‌صورت پلاگین Stylelint پیاده و همهٔ ۷۱ خط رنگ خام غیرتوکنی
   `styles.css` مهاجرت داده شد؛ استثناهای چاپ/ماسک/سواچ از طریق توکن‌ها مستندند.
 - **مهر/PDF رسمی:** واترمارک SVG آماده است؛ قالب PDF رسمی و مجوز چاپی تأیید نشده است.
@@ -150,7 +153,8 @@
   مونوگرام، لاک‌آپ‌ها، هدر ایمیل)، تولید سرویس‌ورکر و گاردهای کیفیت فرانت‌اند.
 - `pnpm --dir src/Clients/web run lint`، `lint:css`، `typecheck`، `build`، `build-storybook`،
   `pnpm web:size`، `lint:i18n`، `lint:forbidden`، `link-check`.
-- `pnpm web:quality` — Visual Regression (۹ مسیر)، axe مسیرها (۶ مسیر) و View Transitions روی
-  دادهٔ mock؛ `pnpm web:quality:storybook` — axe همهٔ استوری‌ها؛ `pnpm web:quality:pwa` —
+- `pnpm web:quality` — Visual Regression (۱۹ بیس‌لاین)، axe مسیرها (۶ مسیر تیره + ۶ مسیر برای
+  هر تم روشن)، ممیزی کنتراست محاسبه‌شدهٔ ۳۵ تم و View Transitions روی دادهٔ mock؛
+  `pnpm web:quality:storybook` — axe همهٔ استوری‌ها؛ `pnpm web:quality:pwa` —
   کنترل Service Worker، پیش‌کش پوسته، ناوبری آفلاین و پاک‌سازی کش قدیمی.
 - جزئیات کامل: [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md).

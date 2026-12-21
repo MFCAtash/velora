@@ -39,12 +39,17 @@
 - پیکربندی: `src/Clients/web/playwright.quality.config.ts`
 - تست: `src/Clients/web/quality-tests/visual.spec.ts`
 - داده: MSW با `VITE_ENABLE_MOCKS=true` روی پورت ۵۱۷۵ (بدون PostgreSQL/API).
-- تثبیت تصویر: کوکی `velora_theme=obsidian`، `velora_auto_theme=0`،
-  `velora_light=balanced` (و پیش‌فرض‌های `velora_finish=glass`، `velora_halo=normal`،
-  `velora_angle=135`)، ویوپورت ۱۲۸۰×۹۰۰، `reducedMotion: 'reduce'`،
-  `animations: 'disabled'`، انتظار برای hydration/فونت/تصاویر eager.
-- مسیرهای پایه: خانهٔ فارسی/انگلیسی، کاتالوگ فارسی/انگلیسی، جزئیات خودرو، جزئیات آگهی،
-  درباره، Style Guide و سبد خرید.
+- تثبیت تصویر: `applyFixedTheme` در `quality-tests/support.ts` کوکی‌های صریح
+  `velora_theme=obsidian`، `velora_auto_theme=0`، `velora_light=balanced`،
+  `velora_finish=glass`، `velora_halo=normal` و `velora_angle=135` را ست می‌کند؛ ویوپورت
+  ۱۲۸۰×۹۰۰، `reducedMotion: 'reduce'`، `animations: 'disabled'`، انتظار برای
+  hydration/فونت/تصاویر eager.
+- مسیرهای پایه (تم تیره): خانهٔ فارسی/انگلیسی، کاتالوگ فارسی/انگلیسی، جزئیات خودرو، جزئیات
+  آگهی، درباره، Style Guide و سبد خرید.
+- **بیس‌لاین‌های تم روشن:** برای هر دو تم `pearl-daylight` و `ivory-sand` روی پنج مسیر کلیدی
+  `home-fa`، `catalog-en`، `vehicle-detail`، `styleguide` و `cart` (۱۰ بیس‌لاین اضافه؛ مجموع
+  ۱۹). `applyFixedTheme(page, { theme: 'pearl-daylight' })` پالت روشن را با همان تثبیت‌ها اعمال
+  می‌کند.
 - بیس‌لاین‌ها: `quality-tests/visual.spec.ts-snapshots/*-chromium-win32.png`.
 - دستورها:
   - `pnpm --dir src/Clients/web run test:quality` (مقایسه)
@@ -58,9 +63,23 @@
 
 - تست: `quality-tests/route-a11y.spec.ts`
 - مسیرها: خانه، کاتالوگ، جزئیات خودرو، درباره، Style Guide، سبد خرید (نسخهٔ انگلیسی).
+- **تم‌های روشن:** همان شش مسیر برای `pearl-daylight` و `ivory-sand` هم اجرا می‌شوند
+  (۱۸ تست axe در مجموع). این اجرا یک نقض واقعی `color-contrast` را در فوتر تم‌های روشن پیدا
+  کرد (متن تیرهٔ `--footer-text` روی پس‌زمینهٔ تیرهٔ `--brand-900`، نسبت ۲٫۲۴:۱)؛ مقدار
+  `--footer-text` برای این دو تم به رنگ روشن (`#c8ced8` و `#d6c8b4`) اصلاح شد و گارد ایستا هم
+  جفت `--footer-text`/`--brand-900` را بررسی می‌کند.
 - قاعدهٔ گیت: **صفر نقض serious/critical** با تگ‌های `wcag2a`, `wcag2aa`,
-  `wcag21a`, `wcag21aa`.
-- اجرا: `pnpm --dir src/Clients/web run test:quality` (همراه visual و view-transition).
+  `wcag21a`, `wcag21aa`؛ پیام شکست شامل selector و خلاصهٔ رنگ/نسبت هر گره است.
+- **ممیزی کنتراست محاسبه‌شده در مرورگر:** `quality-tests/contrast.spec.ts` صفحهٔ
+  `/en/styleguide` را باز می‌کند، `data-theme` را روی ۳۵ تم می‌چرخاند و مقادیر محاسبه‌شدهٔ
+  توکن‌ها را با `getComputedStyle` می‌خواند؛ هر شش جفت معنایی و همهٔ توقف‌های CTA باید ≥ ۴٫۵:۱
+  باشند و تم‌های روشن باید `color-scheme: light` برگردانند. نسبت‌های محاسبه‌شدهٔ فعلی تم‌های
+  روشن:
+  - `pearl-daylight`: متن اصلی ۱۵٫۶۶، متن ثانویه ۹٫۱۹، متن روی سطح ۱۴٫۱۰، متن کم‌رنگ ۵٫۵۸،
+    اکسنت روی سطح ۶٫۳۰، فوتر ۱۱٫۴۴ و ضعیف‌ترین توقف CTA ۵٫۷۸.
+  - `ivory-sand`: متن اصلی ۱۵٫۳۹، متن ثانویه ۹٫۲۳، متن روی سطح ۱۳٫۶۳، متن کم‌رنگ ۵٫۹۱،
+    اکسنت روی سطح ۷٫۴۵، فوتر ۱۱٫۲۶ و ضعیف‌ترین توقف CTA ۶٫۵۶.
+- اجرا: `pnpm --dir src/Clients/web run test:quality` (همراه visual، view-transition و contrast).
 
 > axe فقط بخشی از WCAG را به‌صورت خودکار بررسی می‌کند. ناوبری با کیبورد، screen reader،
 > ترتیب فوکوس، متن جایگزین محتوایی و درک متن همچنان نیاز به بازبینی دستی دارند.
@@ -133,9 +152,10 @@
   `themeStore.ts` بررسی می‌شود. `prefers-reduced-motion` و `prefers-contrast: more` در CSS
   پشتیبانی می‌شوند.
 - **تست‌ها:** گاردهای ایستا در `tools/quality/lib/theme.test.mjs` (۳۵ تم، کنتراست AA شامل تم‌های
-  روشن، کنترل‌ها، نگاشت سیستم) و `brand.test.mjs` (آیکن تطبیقی، لاک‌آپ‌ها، مونوگرام، هدر ایمیل)؛
-  تست رفتاری در `e2e/theme.spec.ts` و `e2e/ui-components.spec.ts`. پیش‌نمایش محلی روی mock با
-  Vite و Playwright قابل اجراست؛ اجرای کامل E2E نیازمند API واقعی است.
+  روشن و فوتر، کنترل‌ها، نگاشت سیستم، وجود ۱۰ بیس‌لاین تم روشن و پوشش axe/کنتراست مرورگری) و
+  `brand.test.mjs` (آیکن تطبیقی، لاک‌آپ‌ها، مونوگرام، هدر ایمیل)؛ تست رفتاری در
+  `e2e/theme.spec.ts` و `e2e/ui-components.spec.ts`. پیش‌نمایش محلی روی mock با Vite و
+  Playwright قابل اجراست؛ اجرای کامل E2E نیازمند API واقعی است.
 - **محدودیت:** سنجش کنتراست استودیو فقط جفت‌های معنایی فهرست‌شده را می‌سنجد و جایگزین بازبینی
   دستی WCAG (فوکوس، screen reader، حرکت) نیست. سنجش از مقادیر محاسبه‌شدهٔ مرورگر می‌آید و در
   مرورگرهای غیر Chromium تست نشده است.
@@ -144,8 +164,8 @@
 
 - در `.github/workflows/ci.yml`:
   - جاب `web`: `lint`، `lint:css`، `quality:test`، `typecheck`، `build` و `web:size`.
-  - جاب `web-quality`: axe مسیرها + View Transitions (mock)، axe استوری‌ها و PWA روی
-    build تولیدی.
+  - جاب `web-quality`: axe مسیرها (شامل دو تم روشن) + View Transitions + ممیزی کنتراست
+    محاسبه‌شده (mock)، axe استوری‌ها و PWA روی build تولیدی.
 - Visual regression در CI لینوکس اجرا نمی‌شود؛ بیس‌لاین‌های فعلی روی Windows تولید
   شده‌اند.
 - اجرای واقعی روی مرورگرهای Firefox/Safari، دستگاه موبایل واقعی، صفحه‌خوان‌ها،

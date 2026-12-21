@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { useFixedTheme, waitForStablePage } from './support';
+import { applyFixedTheme, waitForStablePage } from './support';
 
 interface TransitionSpyWindow extends Window {
   __vtCalls?: number;
@@ -21,7 +21,7 @@ test.describe('view transitions enabled', () => {
 
   test('SPA navigation starts a view transition', async ({ page }) => {
     await page.addInitScript(spyOnViewTransitions);
-    await useFixedTheme(page);
+    await applyFixedTheme(page);
     await page.goto('/en');
     await waitForStablePage(page);
 
@@ -38,7 +38,7 @@ test.describe('view transitions disabled for reduced motion', () => {
 
   test('SPA navigation does not start a view transition', async ({ page }) => {
     await page.addInitScript(spyOnViewTransitions);
-    await useFixedTheme(page);
+    await applyFixedTheme(page);
     await page.goto('/en');
     await waitForStablePage(page);
 
@@ -58,7 +58,7 @@ test.describe('view transitions unsupported', () => {
       // Simulate browsers without the View Transitions API.
       delete (Document.prototype as { startViewTransition?: unknown }).startViewTransition;
     });
-    await useFixedTheme(page);
+    await applyFixedTheme(page);
     await page.goto('/en');
     await waitForStablePage(page);
 

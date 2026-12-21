@@ -82,7 +82,7 @@ export function contrastRatio(foreground: string, background: string): number | 
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-function gradientStops(value: string): string[] {
+export function gradientStops(value: string): string[] {
   return value.match(/#(?:[0-9a-f]{3,8})\b/gi) ?? [];
 }
 

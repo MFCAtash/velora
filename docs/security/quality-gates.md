@@ -145,8 +145,9 @@ node tools/security/dast-lite.mjs --api http://127.0.0.1:5080 --web http://127.0
   `coverage-gate.mjs` پس از integration، آپلود گزارش‌ها در آرتیفکت `test-results`.
 - `web`: اجرای `pnpm quality:test` (تست‌های خالص Node برای منطق گیت‌ها)، `lint`، `lint:css`،
   `lint:i18n`، `lint:forbidden`، `typecheck`، `build` و `web:size`.
-- `web-quality`: axe مسیرها + View Transitions (روی دادهٔ mock)، axe استوری‌های Storybook و
-  تست PWA روی build تولیدی + `vite preview`. Visual Regression (بیس‌لاین‌های Windows) در CI
+- `web-quality`: axe مسیرها (شامل هر دو تم روشن) + View Transitions + ممیزی کنتراست
+  محاسبه‌شدهٔ ۳۵ تم (روی دادهٔ mock)، axe استوری‌های Storybook و تست PWA روی build تولیدی +
+  `vite preview`. Visual Regression (۱۹ بیس‌لاین Windows، شامل ۱۰ بیس‌لاین تم روشن) در CI
   لینوکس اجرا نمی‌شود تا گیت با تفاوت رندر پلتفرم قرمز نشود.
 - `lighthouse`: اجرای `check-headers.mjs` و `dast-lite.mjs` پس از بالا آمدن API و
   `preview:ssg` و پیش از `verify-ssr`.

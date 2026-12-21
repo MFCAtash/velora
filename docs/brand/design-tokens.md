@@ -92,6 +92,9 @@
   `velora_angle` ست می‌شود؛ همهٔ `--cta-bg`/`--cta-bg-hover`، نوار `.ui-glass::before` و
   `.theme-preview::before` از آن می‌خوانند.
 - `--logo-tile` پس‌زمینهٔ کاشی نشان را تعیین می‌کند؛ در تم‌های روشن عمداً تیره می‌ماند.
+- `.site-footer` پس‌زمینهٔ `--brand-900` و متن `--footer-text` دارد؛ در تم‌های روشن
+  `--brand-900` تیره می‌ماند اما `--footer-text` روشن است (`#c8ced8` برای `pearl-daylight` و
+  `#d6c8b4` برای `ivory-sand`) تا نسبت ≥ ۴٫۵:۱ حفظ شود.
 - `data-contrast="more"` (یا `prefers-contrast: more`) `--line` را به ۳۴٪ `--ink` تقویت و کادر
   سطوح شیشه‌ای/پنل‌ها را ۲px می‌کند.
 

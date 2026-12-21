@@ -335,9 +335,30 @@
     `build-storybook`، `web:size`، `lint:i18n`، `lint:forbidden`، `link-check` و `test:pwa` سبز؛
     `e2e/theme.spec.ts` و `e2e/ui-components.spec.ts` به‌روزرسانی و روی mock محلی اجرا شدند.
 - **◑ تأییدنشده/محدود:**
-  - بیس‌لاین‌های تصویری فقط Windows/Chromium است؛ تم‌های روشن بیس‌لاین تصویری اختصاصی ندارند.
+  - بیس‌لاین‌های تصویری فقط Windows/Chromium است.
   - اجرای کامل E2E با API واقعی، CI روی HEAD فعلی، مرورگرهای غیر Chromium و سنجش دستی WCAG
     (فوکوس/صفحه‌خوان/حرکت) تأیید نشده است.
   - اتصال `email-header.png` به SMTP/قالب ایمیل واقعی و همهٔ موارد باز G0/G1 (Docker، IaC/Secret
     Manager، PITR، Redis/MinIO/Mailpit/Hangfire، ZAP روی staging، PSP/حقوقی/KPI) بدون تغییر باز
     هستند.
+
+## به‌روزرسانی — تثبیت بصری تم‌های روشن (۲۰۲۶-۱۲-۲۱)
+
+- **✅ پیاده‌سازی‌شده و اجراشده در این محیط:**
+  - **بیس‌لاین تصویری تم‌های روشن:** ۱۰ بیس‌لاین جدید (`pearl-daylight` و `ivory-sand` روی
+    `home-fa`، `catalog-en`، `vehicle-detail`، `styleguide`، `cart`)؛ مجموع ۱۹ بیس‌لاین Windows.
+  - **axe روی تم‌های روشن:** هر دو تم روی هر شش مسیر `route-a11y` بررسی شدند (مجموع ۱۸ تست).
+    نقض واقعی `color-contrast` در فوتر (`--footer-text` تیره روی `--brand-900`، نسبت ۲٫۲۴:۱)
+    با اصلاح `--footer-text` به `#c8ced8`/`#d6c8b4` رفع شد.
+  - **ممیزی کنتراست مرورگری:** `quality-tests/contrast.spec.ts` مقادیر `getComputedStyle` را
+    برای ۳۵ تم می‌سنجد (۶ جفت معنایی + توقف‌های CTA ≥ ۴٫۵:۱، `color-scheme: light` برای
+    تم‌های روشن).
+  - **تثبیت تست:** `applyFixedTheme` هر شش کوکی مؤثر بر ظاهر را صریح ست می‌کند؛ CI جاب
+    `web-quality` تست `contrast` را هم اجرا می‌کند؛ گارد ایستا وجود ۱۰ بیس‌لاین روشن، پوشش
+    axe/کنتراست و جفت فوتر را تضمین می‌کند.
+  - **گیت‌ها:** `test:quality` **۴۲/۴۲**، `quality:test` **۳۵/۳۵**، `typecheck`، `lint`،
+    `lint:css`، `lint:i18n`، `lint:forbidden` و `link-check` سبز.
+- **◑ تأییدنشده/محدود:**
+  - بیس‌لاین‌ها فقط Windows/Chromium هستند و در CI لینوکس اجرا نمی‌شوند؛ CI روی HEAD فعلی،
+    مرورگرهای غیر Chromium و سنجش دستی WCAG تأییدنشده است.
+  - محدودیت‌های باز G0/G1 و backend/cloud بدون تغییر است.

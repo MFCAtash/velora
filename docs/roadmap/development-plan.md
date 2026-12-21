@@ -163,6 +163,23 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   mock محلی انجام شد؛ اجرای کامل E2E با API واقعی و CI روی HEAD فعلی تأییدنشده است.
 - **مستندات:** `docs/brand/{themes,logo,brand-book,design-tokens,components}.md`،
   `docs/engineering/frontend-quality.md` و `docs/README.md`.
-- **تأییدنشده/باز:** بیس‌لاین‌های تصویری جدید تم‌های روشن (در صورت تغییر بصری عمدی باید
-  بازتولید شوند)، مرورگرهای غیر Chromium، سنجش دستی WCAG فراتر از جفت‌های معنایی، اتصال هدر
-  ایمیل به SMTP واقعی، و همهٔ Gateها/کارهای backend/cloud بدون تغییر باز هستند.
+- **تأییدنشده/باز:** مرورگرهای غیر Chromium، سنجش دستی WCAG فراتر از جفت‌های معنایی، اتصال
+  هدر ایمیل به SMTP واقعی، و همهٔ Gateها/کارهای backend/cloud بدون تغییر باز هستند.
+
+### پیشرفت تثبیت بصری تم‌های روشن (۲۰۲۶-۱۲-۲۱)
+- **بیس‌لاین و axe:** ۱۰ بیس‌لاین تصویری Windows برای `pearl-daylight` و `ivory-sand` روی پنج
+  مسیر کلیدی (`home-fa`، `catalog-en`، `vehicle-detail`، `styleguide`، `cart`) اضافه شد؛ مجموع
+  بیس‌لاین‌ها ۱۹ و مسیرهای axe از ۶ به ۱۸ رسید (هر دو تم روشن روی هر شش مسیر).
+- **نقص واقعی رفع‌شده:** axe نشان داد `--footer-text` تم‌های روشن روی فوتر تیرهٔ
+  `--brand-900` نسبت ۲٫۲۴:۱ داشت؛ مقدار آن به `#c8ced8` و `#d6c8b4` اصلاح شد (نسبت ۱۱٫۴۴ و
+  ۱۱٫۲۶) و گارد ایستای جفت فوتر به `theme.test.mjs` اضافه شد.
+- **ممیزی کنتراست مرورگری:** `quality-tests/contrast.spec.ts` مقادیر محاسبه‌شدهٔ همهٔ ۳۵ تم را با
+  `getComputedStyle` می‌خواند؛ همهٔ جفت‌های معنایی و توقف‌های CTA ≥ ۴٫۵:۱ و تم‌های روشن
+  `color-scheme: light` هستند.
+- **تثبیت تست‌ها:** `applyFixedTheme` حالا هر شش کوکی (تم، تم خودکار، شدت نور، فینیش، هاله،
+  زاویه) را صریح ست می‌کند؛ CI جاب `web-quality` تست `contrast` را هم اجرا می‌کند.
+- **اجراشده در همین محیط:** `test:quality` **۴۲/۴۲** (۱۹ visual، ۱۸ axe، ۲ کنتراست، ۳ View
+  Transitions)، `quality:test` **۳۵/۳۵**، `typecheck`/`lint`/`lint:css`/`lint:i18n`/
+  `lint:forbidden`/`link-check` سبز.
+- **تأییدنشده/محدود:** بیس‌لاین‌ها فقط Windows/Chromium هستند و در CI لینوکس اجرا نمی‌شوند؛
+  CI روی HEAD فعلی و مرورگرهای غیر Chromium تأییدنشده‌اند.
