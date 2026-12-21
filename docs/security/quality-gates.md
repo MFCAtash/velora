@@ -143,10 +143,16 @@ node tools/security/dast-lite.mjs --api http://127.0.0.1:5080 --web http://127.0
 
 - `backend`: نصب Node 22، جمع‌آوری Cobertura در هر سه پروژهٔ تست، اجرای
   `coverage-gate.mjs` پس از integration، آپلود گزارش‌ها در آرتیفکت `test-results`.
-- `web`: اجرای `pnpm quality:test` (تست‌های خالص Node برای منطق گیت‌ها).
+- `web`: اجرای `pnpm quality:test` (تست‌های خالص Node برای منطق گیت‌ها)، `lint`، `lint:css`،
+  `lint:i18n`، `lint:forbidden`، `typecheck`، `build` و `web:size`.
+- `web-quality`: axe مسیرها + View Transitions (روی دادهٔ mock)، axe استوری‌های Storybook و
+  تست PWA روی build تولیدی + `vite preview`. Visual Regression (بیس‌لاین‌های Windows) در CI
+  لینوکس اجرا نمی‌شود تا گیت با تفاوت رندر پلتفرم قرمز نشود.
 - `lighthouse`: اجرای `check-headers.mjs` و `dast-lite.mjs` پس از بالا آمدن API و
   `preview:ssg` و پیش از `verify-ssr`.
 
+جزئیات ابزارهای کیفیت فرانت‌اند در
+[`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md) آمده است.
 این تغییرات CI هنوز روی GitHub اجرا نشده‌اند (نیازمند push/دسترسی خارجی)؛ صحت محلی
 اسکریپت‌ها و اجرای گیت‌ها در همین محیط تأیید شده است.
 

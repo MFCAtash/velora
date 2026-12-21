@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { I18nContext, type I18nValue, type Variables } from './I18nContext';
 import { languageFromPath, switchLanguageLocation } from './locale';
 import { messages, type Language } from './messages';
+import { navigateWithViewTransition } from '../navigation/viewTransition';
 
 function interpolate(template: string, variables?: Variables): string {
   if (!variables) {
@@ -32,7 +33,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     const requested = new URLSearchParams(location.search).get('lang');
     if (requested === null) return;
     const next: Language = requested.toLowerCase() === 'en' ? 'en' : 'fa';
-    navigate(switchLanguageLocation(location, next), { replace: true });
+    const target = switchLanguageLocation(location, next);
+    navigateWithViewTransition(navigate, target, { replace: true });
   }, [location, navigate]);
 
   const setLanguage = useCallback(
@@ -41,7 +43,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
       const targetUrl = new URL(target, 'http://locale.local');
       const currentUrl = new URL(`${location.pathname}${location.search}${location.hash}`, 'http://locale.local');
       if (targetUrl.pathname === currentUrl.pathname && targetUrl.search === currentUrl.search) return;
-      navigate(target);
+      navigateWithViewTransition(navigate, target);
     },
     [location, navigate]
   );

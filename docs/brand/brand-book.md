@@ -105,23 +105,27 @@
 
 ## ۸) محدوده‌های تحویل‌نشده (صادقانه)
 
-- **PWA کامل/offline:** مانیفست و آیکن‌ها آماده‌اند، اما Service Worker واقعی برای کش offline و
-  استراتژی به‌روزرسانی پیاده‌سازی نشده است.
-- **View Transitions:** فقط اعلان CSS (`@view-transition`) موجود است؛ رفتار نهایی به مرورگر و
-  تست بصری نیاز دارد.
-- **Visual Regression خودکار:** تست‌های Playwright رفتاری‌اند؛ مقایسهٔ تصویری baseline و
-  Storybook/Histoire نصب و اجرا نشده‌اند.
-- **Stylelint:** قانون رنگ خام به‌صورت تست کیفیت (`quality:test`) پیاده شده است، نه بستهٔ Stylelint.
+- **PWA کامل/offline:** Service Worker تولیدی (`dist/sw.js`) اکنون پوستهٔ برنامه را precache
+  می‌کند و ناوبری آفلاین را به `index.html`/`offline.html` برمی‌گرداند؛ **هیچ پاسخ API یا دادهٔ
+  کاربر (اعلان/سفارش/سبد/نشست) کش نمی‌شود**. تست روی build تولیدی + `vite preview` محلی است؛
+  ثبت روی HTTPS/دامنهٔ واقعی و مرورگرهای غیر Chromium تأیید نشده است.
+- **View Transitions:** اکنون در SPA با `document.startViewTransition` و پیش‌بارگذاری چانک مسیر
+  پیاده شده و با `prefers-reduced-motion` غیرفعال می‌شود؛ تأیید بصری روی مرورگرهای غیر Chromium
+  انجام نشده است.
+- **Visual Regression و Storybook:** Storybook 11 با Vite و axe-core، بیس‌لاین‌های Playwright
+  (۹ مسیر) روی Windows تولید شده‌اند؛ بیس‌لاین‌های لینوکس/سایر پلتفرم‌ها و مرورگرها وجود ندارند.
+- **Stylelint:** قانون رنگ خام به‌صورت پلاگین Stylelint پیاده و همهٔ ۷۱ خط رنگ خام غیرتوکنی
+  `styles.css` مهاجرت داده شد؛ استثناهای چاپ/ماسک/سواچ از طریق توکن‌ها مستندند.
 - **مهر/PDF رسمی:** واترمارک SVG آماده است؛ قالب PDF رسمی و مجوز چاپی تأیید نشده است.
 - **دریافت نشان‌های D/E به‌عنوان هویت اصلی:** تصمیم نهایی برند ثبت نشده؛ A/B فعال‌اند.
 
 ## ۹) تست و بازبینی
 
-- `pnpm quality:test` — برابری ۲۳ تم، کنتراست AA، تم خودکار، شدت نور، نبود رنگ خام و دارایی‌های
-  برند.
-- `pnpm --dir src/Clients/web run lint`، `typecheck`، `build`، `pnpm web:size`، `lint:i18n`،
-  `lint:forbidden`، `link-check`.
-- E2E: `ui-components.spec.ts`، `theme.spec.ts`، `command-palette.spec.ts`،
-  `gallery-pro.spec.ts`، `notifications.spec.ts`، `phase4-discovery.spec.ts` و سایر سناریوهای
-  موجود (نیازمند API/PostgreSQL برای بخش احراز هویت و اعلان‌ها).
-- بازبینی زنده: `/styleguide`.
+- `pnpm quality:test` — برابری ۲۳ تم، کنتراست AA، تم خودکار، شدت نور، نبود رنگ خام، دارایی‌های
+  برند، تولید سرویس‌ورکر و گاردهای کیفیت فرانت‌اند.
+- `pnpm --dir src/Clients/web run lint`، `lint:css`، `typecheck`، `build`، `build-storybook`،
+  `pnpm web:size`، `lint:i18n`، `lint:forbidden`، `link-check`.
+- `pnpm web:quality` — Visual Regression (۹ مسیر)، axe مسیرها (۶ مسیر) و View Transitions روی
+  دادهٔ mock؛ `pnpm web:quality:storybook` — axe همهٔ استوری‌ها؛ `pnpm web:quality:pwa` —
+  کنترل Service Worker، پیش‌کش پوسته، ناوبری آفلاین و پاک‌سازی کش قدیمی.
+- جزئیات کامل: [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md).

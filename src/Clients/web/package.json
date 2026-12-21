@@ -5,14 +5,21 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.app.json && vite build",
+    "build": "tsc --noEmit -p tsconfig.app.json && vite build && node scripts/build-service-worker.mjs",
     "brand:assets": "node scripts/generate-brand-assets.mjs",
     "preview": "vite preview",
     "preview:ssg": "node scripts/serve-ssg.mjs",
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
     "lint": "eslint .",
+    "lint:css": "stylelint \"src/**/*.css\"",
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "test:e2e": "playwright test",
-    "build:ssg": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs"
+    "test:quality": "playwright test -c playwright.quality.config.ts",
+    "test:quality:update": "playwright test -c playwright.quality.config.ts --update-snapshots",
+    "test:storybook": "playwright test -c playwright.storybook.config.ts",
+    "test:pwa": "playwright test -c playwright.pwa.config.ts",
+    "build:ssg": "vite build && vite build --ssr src/entry-server.tsx --outDir dist-server && node scripts/prerender.mjs && node scripts/build-service-worker.mjs"
   },
   "dependencies": {
     "react": "^19.2.0",
@@ -20,8 +27,12 @@
     "react-router-dom": "^7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.65.2",
+    "@storybook/addon-a11y": "11.0.7",
+    "@storybook/addon-docs": "11.0.7",
+    "@storybook/react-vite": "11.0.7",
     "@types/node": "^24.10.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
@@ -32,6 +43,9 @@
     "globals": "^16.5.0",
     "msw": "^2.15.0",
     "sharp": "0.35.6",
+    "storybook": "11.0.7",
+    "stylelint": "18.2.0",
+    "stylelint-config-standard": "41.1.0",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^7.3.8"

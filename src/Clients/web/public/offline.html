@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>VELORA — Offline</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        font-family: "Segoe UI", Tahoma, system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        display: flex;
+        min-height: 100vh;
+        margin: 0;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: radial-gradient(circle at 50% 0%, #1a2130, #0b0e14 60%);
+        color: #f4f7fb;
+      }
+
+      main {
+        width: min(560px, 100%);
+        padding: 32px;
+        border: 1px solid rgb(255 255 255 / 12%);
+        border-radius: 24px;
+        background: rgb(15 20 28 / 82%);
+        box-shadow: 0 26px 80px -24px rgb(0 0 0 / 55%);
+        text-align: center;
+      }
+
+      h1 {
+        margin: 0 0 12px;
+        color: #c8a24a;
+        font-size: 28px;
+        letter-spacing: 0.08em;
+      }
+
+      p {
+        margin: 0 0 24px;
+        color: #c3ccdb;
+        line-height: 1.8;
+      }
+
+      a {
+        display: inline-block;
+        padding: 10px 18px;
+        border: 1px solid rgb(200 162 74 / 45%);
+        border-radius: 999px;
+        color: #f4f7fb;
+        text-decoration: none;
+      }
+
+      a:hover,
+      a:focus-visible {
+        background: #c8a24a;
+        color: #0a0d12;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>VELORA</h1>
+      <p>You are offline. The cached application shell is unavailable right now.</p>
+      <p>Reconnect to the network, then reload the application.</p>
+      <a href="/">Reload VELORA</a>
+    </main>
+  </body>
+</html>

@@ -61,7 +61,7 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="shell header-inner">
-        <Link className="brand-mark" to="/" aria-label={t('header.home')}>
+        <Link className="brand-mark" to="/">
           <span className="brand-glyph">
             <BrandMark className="brand-glyph-svg" />
           </span>
@@ -69,6 +69,7 @@ export function Header() {
             <strong>{t('app.name')}</strong>
             <small>{t('app.tagline')}</small>
           </span>
+          <span className="visually-hidden">{t('header.home')}</span>
         </Link>
 
         <nav className="site-nav liquid-nav" aria-label={t('header.nav.aria')}>

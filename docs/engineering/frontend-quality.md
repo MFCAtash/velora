@@ -1,0 +1,130 @@
+# کیفیت فرانت‌اند — Storybook، Visual Regression، axe، View Transitions و PWA
+
+این سند ابزارهای کیفیت لایهٔ وب (`src/Clients/web`) را تعریف می‌کند: هر ابزار چه چیزی را
+تضمین می‌کند، چطور اجرا می‌شود، و چه چیزهایی را **تضمین نمی‌کند**. همهٔ موارد زیر در همین
+محیط پیاده‌سازی و اجرا شده‌اند؛ وضعیت اجرای CI/مرورگرهای دیگر در بخش «محدودیت‌ها» آمده است.
+
+## ۱) Storybook با Vite
+
+- پیکربندی: `src/Clients/web/.storybook/main.ts` و `.storybook/preview.tsx`.
+- استوری‌ها: `src/**/*.stories.tsx` (نمونه‌ها: `src/StyleGuidePage.stories.tsx` و
+  `src/components/ui/Primitives.stories.tsx`).
+- CSF نسل بعد (Storybook 11): `preview.meta({...})` و `meta.story({...})`.
+- دکوراتور `MemoryRouter` + `I18nProvider` تا کامپوننت‌های وابسته به مسیر/زبان رندر شوند.
+- نوار ابزار `Theme` و `Locale` روی `<html data-theme>` و `lang/dir` اثر می‌گذارد؛ تم
+  پیش‌فرض `obsidian` و زبان پیش‌فرض `fa` است.
+- افزونه‌ها: `@storybook/addon-a11y` و `@storybook/addon-docs`.
+- دستورها:
+  - `pnpm --dir src/Clients/web run storybook` (سرور توسعه روی ۶۰۰۶)
+  - `pnpm --dir src/Clients/web run build-storybook` (خروجی `storybook-static/`)
+
+> Storybook برای مستندسازی و بازبینی کامپوننت است؛ جایگزین تست E2E مسیرهای واقعی نیست.
+
+## ۲) Stylelint + قانون رنگ خام
+
+- پیکربندی: `src/Clients/web/stylelint.config.mjs`
+- پلاگین سفارشی: `src/Clients/web/stylelint.velora-no-raw-colors.mjs` با نام قانون
+  `velora/no-raw-colors`.
+- قانون، hex و `rgb()/rgba()/hsl()/hsla()/hwb()/lab()/lch()/oklab()/oklch()` و نام‌های
+  رنگ CSS را بیرون از **اعلان‌های custom property** گزارش می‌کند. یعنی توکن‌ها
+  (`--gold: #C8A24A`) مجازند، اما `color: #C8A24A` در کامپوننت مجاز نیست.
+- استثناهای چاپ/ماسک/سواچ هم به توکن تبدیل شده‌اند (`--paper-*`, `--mask-ink`,
+  `--wheel-*`, `--overlay-*`, `--ink-black`) و در `styles.css` مستندند.
+- دستور: `pnpm --dir src/Clients/web run lint:css`
+- گارد دوم در `pnpm quality:test` هم `styles.css` را برای رنگ خام بیرون از توکن‌ها
+  اسکن می‌کند تا حتی بدون اجرای Stylelint هم شکست دیده شود.
+
+## ۳) Visual Regression با Playwright
+
+- پیکربندی: `src/Clients/web/playwright.quality.config.ts`
+- تست: `src/Clients/web/quality-tests/visual.spec.ts`
+- داده: MSW با `VITE_ENABLE_MOCKS=true` روی پورت ۵۱۷۵ (بدون PostgreSQL/API).
+- تثبیت تصویر: کوکی `velora_theme=obsidian`، `velora_auto_theme=0`،
+  `velora_light=balanced`، ویوپورت ۱۲۸۰×۹۰۰، `reducedMotion: 'reduce'`،
+  `animations: 'disabled'`، انتظار برای hydration/فونت/تصاویر eager.
+- مسیرهای پایه: خانهٔ فارسی/انگلیسی، کاتالوگ فارسی/انگلیسی، جزئیات خودرو، جزئیات آگهی،
+  درباره، Style Guide و سبد خرید.
+- بیس‌لاین‌ها: `quality-tests/visual.spec.ts-snapshots/*-chromium-win32.png`.
+- دستورها:
+  - `pnpm --dir src/Clients/web run test:quality` (مقایسه)
+  - `pnpm --dir src/Clients/web run test:quality:update` (بازتولید بیس‌لاین)
+
+> بیس‌لاین‌ها **مخصوص پلتفرم** هستند (پسوند `-win32`). تغییر آگاهانهٔ UI یعنی بازتولید
+> بیس‌لاین در همان پلتفرم و بازبینی چشمی تصاویر؛ در CI لینوکس اجرا نمی‌شوند تا گیت
+> با تفاوت رندر فونت/پلتفرم اشتباهاً قرمز نشود.
+
+## ۴) axe-core روی مسیرها
+
+- تست: `quality-tests/route-a11y.spec.ts`
+- مسیرها: خانه، کاتالوگ، جزئیات خودرو، درباره، Style Guide، سبد خرید (نسخهٔ انگلیسی).
+- قاعدهٔ گیت: **صفر نقض serious/critical** با تگ‌های `wcag2a`, `wcag2aa`,
+  `wcag21a`, `wcag21aa`.
+- اجرا: `pnpm --dir src/Clients/web run test:quality` (همراه visual و view-transition).
+
+> axe فقط بخشی از WCAG را به‌صورت خودکار بررسی می‌کند. ناوبری با کیبورد، screen reader،
+> ترتیب فوکوس، متن جایگزین محتوایی و درک متن همچنان نیاز به بازبینی دستی دارند.
+
+## ۵) axe-core روی Storybook
+
+- پیکربندی: `playwright.storybook.config.ts`
+- تست: `quality-tests/storybook-a11y.spec.ts`
+- ابتدا `build-storybook` اجرا می‌شود، سپس `index.json` خوانده و هر استوری در
+  `iframe.html?id=…&viewMode=story` با axe بررسی می‌شود (صفر serious/critical).
+- دستور: `pnpm --dir src/Clients/web run test:storybook`
+
+> این تست فقط استوری‌های موجود را پوشش می‌دهد؛ استوری جدید بدون اجرای این دستور
+> پوشش نمی‌گیرد.
+
+## ۶) View Transitions در SPA
+
+- کمکی‌ها: `src/navigation/viewTransition.ts` و `src/navigation/preloadRoute.ts`.
+- `canUseViewTransitions()` فقط وقتی true است که `document.startViewTransition` وجود
+  داشته باشد و `prefers-reduced-motion: reduce` فعال نباشد.
+- `navigateWithViewTransition()` ابتدا چانک مسیر مقصد را preload می‌کند و سپس به‌روزرسانی
+  روتر را داخل `document.startViewTransition()` با `flushSync` انجام می‌دهد؛ در نبود
+  API یا با reduced motion، ناوبری ساده انجام می‌شود.
+- اتصال: `LocalizedLink.tsx` (کلیک چپ ساده)، `useLocalizedNavigate.ts` و تغییر زبان در
+  `I18nProvider.tsx`. `BrowserRouter` با `useTransitions={false}` رندر شده تا commit
+  داخل transition قابل‌اعتماد باشد. کلیک‌های modifier، لینک خارجی، `download` و
+  `target` غیر `_self` به رفتار بومی مرورگر واگذار می‌شوند.
+- CSS: `::view-transition-old/new(root)` با انیمیشن ۲۲۰ms و غیرفعال‌سازی کامل در
+  `prefers-reduced-motion: reduce`؛ `@view-transition { navigation: auto; }` حفظ شده است.
+- تست: `quality-tests/view-transition.spec.ts` — شمارش فراخوانی
+  `document.startViewTransition` در حالت عادی، صفر در reduced motion، و ناوبری موفق
+  وقتی API حذف شده است.
+
+## ۷) PWA و پوستهٔ آفلاین
+
+- سرویس‌ورکر تولیدشده: `src/Clients/web/scripts/build-service-worker.mjs` →
+  `dist/sw.js` با نسخهٔ hash کوتاه از فهرست و محتوای فایل‌ها.
+- پیش‌کش: `index.html`، `offline.html`، manifest، آیکن‌ها، `theme-init.js`،
+  watermark و همهٔ `assets/*.{js,css,svg,png,webp,jpg,avif,woff,woff2}`.
+- **هرگز** `/api/*`، پاسخ API یا دادهٔ کاربر (اعلان/سفارش/سبد/نشست) کش یا intercept
+  نمی‌شود؛ `mockServiceWorker.js` هم پیش‌کش نمی‌شود.
+- ناوبری: network-first؛ در قطع شبکه ابتدا پاسخ کش‌شدهٔ همان مسیر، سپس `index.html`
+  و در نهایت `offline.html`.
+- فعال‌سازی: کش‌های نسخه‌های قدیمی (`velora-shell-*`) حذف و `clients.claim()` اجرا
+  می‌شود. ثبت فقط در production، در secure context و پس از `load` انجام می‌شود
+  (`src/pwa/registerServiceWorker.ts`).
+- تولید SW به `build` و `build:ssg` وصل شده است.
+- تست واحد: `tools/quality/lib/pwa.test.mjs` (فهرست پیش‌کش، نسخه‌بندی، نبود API/MSW).
+- تست مرورگری: `quality-tests/pwa.spec.ts` و `playwright.pwa.config.ts` روی build
+  واقعی + `vite preview`: کنترل SW، محتوای کش، ناوبری آفلاین به پوسته، حذف کش قدیمی.
+- دستور: `pnpm --dir src/Clients/web run test:pwa`
+
+> پوستهٔ آفلاین یک صفحهٔ SPA است؛ در آفلاین، داده‌های زندهٔ API در دسترس نیستند و
+> صفحات وابسته به داده حالت خطای شبکه نشان می‌دهند. کش کردن دادهٔ کاربر عمداً انجام
+> نمی‌شود.
+
+## ۸) CI و محدودیت‌های تأییدنشده
+
+- در `.github/workflows/ci.yml`:
+  - جاب `web`: `lint`، `lint:css`، `quality:test`، `typecheck`، `build` و `web:size`.
+  - جاب `web-quality`: axe مسیرها + View Transitions (mock)، axe استوری‌ها و PWA روی
+    build تولیدی.
+- Visual regression در CI لینوکس اجرا نمی‌شود؛ بیس‌لاین‌های فعلی روی Windows تولید
+  شده‌اند.
+- اجرای واقعی روی مرورگرهای Firefox/Safari، دستگاه موبایل واقعی، صفحه‌خوان‌ها،
+  Lighthouse روی هاست واقعی و استقرار ابری در این دور انجام/تأیید نشده است.
+- PWA روی HTTPS واقعی و دامنهٔ production تست نشده؛ تست‌ها روی `127.0.0.1` (secure
+  context محلی) اجرا شده‌اند.

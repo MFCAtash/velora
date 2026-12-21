@@ -96,8 +96,12 @@
    توکن سراسری نیستند و فقط برای tilt همان نشان‌اند.
 ۶. هر جفت متن معنایی و هر توقف گرادیان CTA باید WCAG AA (≥ ۴٫۵:۱) را پاس کند؛
    `tools/quality/lib/theme.test.mjs` این را برای همهٔ ۲۳ تم بررسی می‌کند.
-۷. تست `tools/quality/lib/theme.test.mjs` نبود رنگ خام در `components/ui/*.tsx` را نیز بررسی
-   می‌کند (جایگزین سبک و بدون وابستگی برای قانون Stylelint؛ خود Stylelint نصب نشده است).
+۷. قانون Stylelint `velora/no-raw-colors` (در `src/Clients/web/stylelint.config.mjs` و پلاگین
+   `stylelint.velora-no-raw-colors.mjs`) هر رنگ خام (hex، `rgb/rgba`، `hsl/hsla`، `hwb`، `lab/lch`،
+   `oklab/oklch` و نام رنگ) را بیرون از اعلان‌های custom property در CSS گزارش می‌کند؛
+   اجرا: `pnpm --dir src/Clients/web run lint:css`. تست `tools/quality/lib/theme.test.mjs` هم
+   نبود رنگ خام در `components/ui/*.tsx` را بررسی می‌کند. توکن‌های استثنای چاپ/ماسک/سواچ:
+   `--paper-*`، `--mask-ink`، `--wheel-*`، `--overlay-*` و `--ink-black` در `styles.css`.
 
 ## ۸) پیش‌نمایش زنده
 

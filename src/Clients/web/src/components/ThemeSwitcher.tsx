@@ -45,10 +45,11 @@ export function ThemeSwitcher() {
 
   return (
     <details className="theme-switch">
-      <summary className="theme-switch-summary" aria-label={t('theme.aria')} title={t('theme.aria')}>
+      <summary className="theme-switch-summary" title={t('theme.aria')}>
         <span className="theme-dot-current" style={swatchStyle(theme)} aria-hidden="true" />
         <span className="theme-switch-label">{t(labelKeys[theme])}</span>
         <span className="theme-switch-caret" aria-hidden="true">▾</span>
+        <span className="visually-hidden">{t('theme.aria')}</span>
       </summary>
       <div className="theme-panel" role="group" aria-label={t('theme.aria')}>
         <p className="theme-panel-title">{t('theme.label')}</p>

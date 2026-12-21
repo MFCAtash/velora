@@ -41,6 +41,31 @@
   --brand-prism-violet: #c9a0ff;
   --brand-prism-jade: #6fd9bc;
 
+  /* Fixed overlay surfaces used over photography and modal scrims. They stay dark
+     regardless of the active theme, so their raw values live only in this token layer. */
+  --overlay-ink: #ffffff;
+  --overlay-ink-muted: rgba(255, 255, 255, 0.82);
+  --overlay-base: #080a0e;
+  --overlay-base-deep: #04060a;
+  --ink-black: #000000;
+
+  /* Mask ink is an alpha-only stencil colour (never painted). */
+  --mask-ink: #000000;
+
+  /* Brochure/print paper palette: intentionally light regardless of theme. */
+  --paper-sheet: #fbfaf7;
+  --paper-ink: #17181c;
+  --paper-muted: #6b6d74;
+  --paper-accent: #8a6d1f;
+  --paper-rule: rgba(0, 0, 0, 0.08);
+  --print-paper: #fff;
+
+  /* Physical wheel swatches in ColorStudio. */
+  --wheel-silver: #c9c9cf;
+  --wheel-black: #111418;
+  --wheel-gold: #b9a06a;
+  --wheel-ring: rgba(0, 0, 0, 0.35);
+
   /* Type scale */
   --font-sans: "Vazirmatn", "Segoe UI", "Tahoma", system-ui, sans-serif;
   --text-display: clamp(28px, 4.4vw, 44px);
@@ -90,6 +115,53 @@ html {
 
 @view-transition {
   navigation: auto;
+}
+
+/* SPA view transitions: React Router wraps the final state update in
+   document.startViewTransition() when the `viewTransition` navigation
+   option is enabled (see src/navigation/viewTransition.ts). These rules
+   style the captured snapshots for route changes inside the app shell. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: var(--ease-out);
+}
+
+::view-transition-old(root) {
+  animation-name: velora-view-out;
+}
+
+::view-transition-new(root) {
+  animation-name: velora-view-in;
+}
+
+@keyframes velora-view-out {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes velora-view-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1139,7 +1211,7 @@ img {
   background:
     linear-gradient(145deg, color-mix(in srgb, var(--surface-2) 88%, var(--gold) 12%), var(--surface));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 color-mix(in srgb, var(--overlay-ink) 10%, transparent),
     var(--halo-sm);
 }
 
@@ -1168,7 +1240,7 @@ img {
 .brand-mark:hover .brand-glyph {
   border-color: color-mix(in srgb, var(--gold) 60%, transparent);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 color-mix(in srgb, var(--overlay-ink) 14%, transparent),
     var(--halo-lg);
 }
 
@@ -1596,7 +1668,7 @@ img {
   background:
     linear-gradient(145deg, color-mix(in srgb, var(--surface-2) 88%, var(--gold) 12%), var(--surface));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 color-mix(in srgb, var(--overlay-ink) 10%, transparent),
     var(--halo-md);
 }
 
@@ -1655,7 +1727,7 @@ img {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--surface) 74%, transparent), color-mix(in srgb, var(--paper) 90%, transparent));
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 1px 0 color-mix(in srgb, var(--overlay-ink) 6%, transparent),
     0 18px 40px -30px color-mix(in srgb, var(--gold) 60%, transparent);
 }
 
@@ -1689,7 +1761,7 @@ img {
   color: var(--cta-ink);
   background: var(--cta-bg);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 1px 0 color-mix(in srgb, var(--overlay-ink) 28%, transparent),
     0 10px 24px -16px color-mix(in srgb, var(--gold) 80%, transparent);
 }
 
@@ -2352,9 +2424,9 @@ img {
     transparent 62%,
     color-mix(in srgb, var(--brand-500) 55%, transparent)
   );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask: linear-gradient(var(--mask-ink) 0 0) content-box, linear-gradient(var(--mask-ink) 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask: linear-gradient(var(--mask-ink) 0 0) content-box, linear-gradient(var(--mask-ink) 0 0);
   mask-composite: exclude;
   opacity: 0;
   pointer-events: none;
@@ -2391,7 +2463,7 @@ img {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.16), transparent 42%);
+  background: linear-gradient(155deg, color-mix(in srgb, var(--overlay-ink) 16%, transparent), transparent 42%);
   mix-blend-mode: screen;
   opacity: 0.75;
   pointer-events: none;
@@ -2444,10 +2516,10 @@ img {
 
 .availability-pill {
   padding: 5px 11px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid color-mix(in srgb, var(--overlay-ink) 16%, transparent);
   border-radius: 999px;
-  background: rgba(8, 10, 14, 0.72);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--overlay-base) 72%, transparent);
+  color: var(--overlay-ink);
   font-size: 10.5px;
   backdrop-filter: blur(6px);
 }
@@ -2464,9 +2536,9 @@ img {
 }
 
 .vehicle-tools .icon-chip {
-  border-color: rgba(255, 255, 255, 0.18);
-  background: rgba(8, 10, 14, 0.62);
-  color: #ffffff;
+  border-color: color-mix(in srgb, var(--overlay-ink) 18%, transparent);
+  background: color-mix(in srgb, var(--overlay-base) 62%, transparent);
+  color: var(--overlay-ink);
   backdrop-filter: blur(8px);
 }
 
@@ -2584,7 +2656,7 @@ img {
   font-weight: 600;
   white-space: nowrap;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 1px 0 color-mix(in srgb, var(--overlay-ink) 30%, transparent),
     0 14px 26px -18px color-mix(in srgb, var(--gold) 90%, transparent);
   transition: transform 0.2s var(--ease-out), background 0.2s ease, box-shadow 0.2s ease;
 }
@@ -3022,7 +3094,7 @@ img {
   inset: 0;
   border: 0;
   padding: 0;
-  background: rgba(0, 0, 0, 0.55);
+  background: color-mix(in srgb, var(--ink-black) 55%, transparent);
   backdrop-filter: blur(3px);
   cursor: pointer;
 }
@@ -3036,7 +3108,7 @@ img {
   width: min(420px, 100%);
   border-inline-end: 1px solid var(--line);
   background: var(--paper);
-  box-shadow: -30px 0 80px rgba(0, 0, 0, 0.45);
+  box-shadow: -30px 0 80px color-mix(in srgb, var(--ink-black) 45%, transparent);
   animation: cart-drawer-in 0.28s var(--ease-out);
 }
 
@@ -3213,10 +3285,10 @@ img {
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
+  border: 1px solid color-mix(in srgb, var(--overlay-ink) 22%, transparent);
   border-radius: 50%;
-  background: rgba(8, 10, 14, 0.68);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--overlay-base) 68%, transparent);
+  color: var(--overlay-ink);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
@@ -3245,8 +3317,8 @@ img {
   inset-inline-end: 14px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(8, 10, 14, 0.74);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--overlay-base) 74%, transparent);
+  color: var(--overlay-ink);
   font-size: 11.5px;
 }
 
@@ -4076,8 +4148,8 @@ img {
   inset-inline-end: 14px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(8, 10, 14, 0.72);
-  color: #fff;
+  background: color-mix(in srgb, var(--overlay-base) 72%, transparent);
+  color: var(--overlay-ink);
   font-size: 11px;
   backdrop-filter: blur(6px);
 }
@@ -4109,7 +4181,7 @@ img {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(5, 7, 11, 0.72);
+  background: color-mix(in srgb, var(--overlay-base-deep) 72%, transparent);
   backdrop-filter: blur(6px);
 }
 
@@ -4940,20 +5012,20 @@ img {
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  border: 1px solid rgba(0, 0, 0, 0.35);
+  border: 1px solid var(--wheel-ring);
   background: currentColor;
 }
 
 .studio-wheel.is-silver::before {
-  background: #c9c9cf;
+  background: var(--wheel-silver);
 }
 
 .studio-wheel.is-black::before {
-  background: #111418;
+  background: var(--wheel-black);
 }
 
 .studio-wheel.is-gold::before {
-  background: #b9a06a;
+  background: var(--wheel-gold);
 }
 
 .studio-wheel.is-on {
@@ -5081,21 +5153,21 @@ img {
   gap: 14px;
   padding: 24px;
   border-radius: var(--radius-lg);
-  background: #fbfaf7;
-  color: #17181c;
+  background: var(--paper-sheet);
+  color: var(--paper-ink);
   box-shadow: var(--shadow-card);
 }
 
 .brochure-kicker {
   font-size: 11px;
   letter-spacing: 0.14em;
-  color: #8a6d1f;
+  color: var(--paper-accent);
 }
 
-.brochure-paper-title {
+.brochure-paper .brochure-paper-title {
   margin: 0;
   font-size: 24px;
-  color: #17181c;
+  color: var(--paper-ink);
 }
 
 .brochure-paper-image {
@@ -5117,11 +5189,11 @@ img {
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 8px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--paper-rule);
 }
 
 .brochure-paper-specs dt {
-  color: #6b6d74;
+  color: var(--paper-muted);
   font-size: 12px;
 }
 
@@ -5133,12 +5205,12 @@ img {
 }
 
 .brochure-paper-price dd {
-  color: #8a6d1f;
+  color: var(--paper-accent);
 }
 
 .brochure-paper-foot {
   margin: 0;
-  color: #6b6d74;
+  color: var(--paper-muted);
   font-size: 11px;
   line-height: 1.8;
 }
@@ -5208,7 +5280,7 @@ img {
 /* Print output is limited to the brochure sheet itself. */
 @media print {
   body {
-    background: #fff;
+    background: var(--print-paper);
   }
 
   body * {
@@ -5295,9 +5367,9 @@ img {
 }
 
 .order-chip.is-danger {
-  color: #ff8a80;
-  border-color: rgba(255, 138, 128, 0.3);
-  background: rgba(255, 138, 128, 0.08);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
 }
 
 .track-steps {
@@ -5360,9 +5432,9 @@ img {
 }
 
 .track-step.is-now.is-aborted .track-dot {
-  border-color: #ff8a80;
-  color: #ff8a80;
-  background: rgba(255, 138, 128, 0.1);
+  border-color: var(--danger);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
   box-shadow: none;
 }
 
@@ -5786,10 +5858,10 @@ img {
 .crm-error {
   margin: 0 0 6px;
   padding: 10px 14px;
-  border: 1px solid rgba(255, 138, 128, 0.32);
+  border: 1px solid color-mix(in srgb, var(--danger) 32%, transparent);
   border-radius: var(--radius-sm);
-  background: rgba(255, 138, 128, 0.08);
-  color: #ff8a80;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
   font-size: 12.5px;
 }
 
@@ -5862,7 +5934,7 @@ img {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink-black) 14%, transparent);
   cursor: grab;
 }
 
@@ -5937,9 +6009,9 @@ img {
 }
 
 .crm-tag.is-lost {
-  color: #ff8a80;
-  border-color: rgba(255, 138, 128, 0.3);
-  background: rgba(255, 138, 128, 0.08);
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 30%, transparent);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
 }
 
 .crm-modal {
@@ -5949,7 +6021,7 @@ img {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: color-mix(in srgb, #000 55%, transparent);
+  background: color-mix(in srgb, var(--ink-black) 55%, transparent);
   backdrop-filter: blur(4px);
 }
 
@@ -7210,7 +7282,7 @@ img {
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(4, 6, 10, 0.68);
+  background: color-mix(in srgb, var(--overlay-base-deep) 68%, transparent);
   backdrop-filter: blur(6px);
 }
 
@@ -7277,7 +7349,7 @@ img {
   align-items: start;
   justify-items: center;
   padding: 11vh 14px 20px;
-  background: rgba(4, 6, 10, 0.62);
+  background: color-mix(in srgb, var(--overlay-base-deep) 62%, transparent);
   backdrop-filter: blur(5px);
 }
 
@@ -7606,10 +7678,10 @@ img {
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid color-mix(in srgb, var(--overlay-ink) 24%, transparent);
   border-radius: 50%;
-  background: rgba(8, 10, 14, 0.68);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--overlay-base) 68%, transparent);
+  color: var(--overlay-ink);
   pointer-events: none;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
@@ -7629,13 +7701,13 @@ img {
 }
 
 .gallery-verified .provenance-badge {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(8, 10, 14, 0.72);
-  color: #f4f7fb;
+  border-color: color-mix(in srgb, var(--overlay-ink) 24%, transparent);
+  background: color-mix(in srgb, var(--overlay-base) 72%, transparent);
+  color: var(--overlay-ink);
 }
 
 .gallery-verified .provenance-dot {
-  background: #7fe3be;
+  background: var(--success-text);
 }
 
 .gallery-pro .gallery-arrow,
@@ -7660,7 +7732,7 @@ img {
   place-items: center;
   gap: 10px;
   padding: 22px;
-  background: rgba(4, 6, 10, 0.93);
+  background: color-mix(in srgb, var(--overlay-base-deep) 93%, transparent);
   backdrop-filter: blur(6px);
 }
 
@@ -7677,9 +7749,9 @@ img {
   max-width: 100%;
   max-height: 80vh;
   border-radius: 14px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid color-mix(in srgb, var(--overlay-ink) 16%, transparent);
   object-fit: contain;
-  background: #080a0e;
+  background: var(--overlay-base);
 }
 
 .gallery-lightbox .gallery-arrow {
@@ -7695,10 +7767,10 @@ img {
   place-items: center;
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.26);
+  border: 1px solid color-mix(in srgb, var(--overlay-ink) 26%, transparent);
   border-radius: 50%;
-  background: rgba(8, 10, 14, 0.74);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--overlay-base) 74%, transparent);
+  color: var(--overlay-ink);
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -7706,18 +7778,18 @@ img {
 
 .gallery-lightbox-close:hover,
 .gallery-lightbox-close:focus-visible {
-  background: #ffffff;
-  color: #080a0e;
+  background: var(--overlay-ink);
+  color: var(--overlay-base);
 }
 
 .gallery-lightbox-close:focus-visible {
-  outline: 2px solid #ffffff;
+  outline: 2px solid var(--overlay-ink);
   outline-offset: 2px;
 }
 
 .gallery-lightbox-counter {
   margin: 0;
-  color: rgba(255, 255, 255, 0.82);
+  color: var(--overlay-ink-muted);
   font-size: 12px;
   font-variant-numeric: tabular-nums;
 }

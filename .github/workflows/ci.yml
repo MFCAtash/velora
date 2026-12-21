@@ -127,6 +127,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir src/Clients/web run lint
+      - run: pnpm --dir src/Clients/web run lint:css
       - run: pnpm run lint:i18n
       - run: pnpm run lint:forbidden
       - run: pnpm run quality:test
@@ -137,6 +138,32 @@ jobs:
         run: pnpm --dir src/Clients/web run build
       - name: Route budget (gzip size of built assets)
         run: pnpm run web:size
+
+  web-quality:
+    name: Frontend quality (axe, view transitions, Storybook, PWA)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.12.0 }
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir src/Clients/web exec playwright install --with-deps chromium
+
+      # Deterministic mock-data checks. Pixel baselines are platform-specific and are
+      # kept as a local/Windows gate; route a11y, view transitions, Storybook stories
+      # and the production PWA build are platform-independent.
+      - name: Accessibility + view transitions (mock data)
+        run: pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts route-a11y view-transition
+      - name: Storybook accessibility
+        run: pnpm --dir src/Clients/web run test:storybook
+      - name: PWA shell (production build + preview)
+        run: pnpm --dir src/Clients/web run test:pwa
 
   security:
     name: Security (vuln + secret + sbom)

@@ -269,3 +269,51 @@
     Estimator، PSP/webhook/reconciliation، staging/Soft Launch/KPI و PenTest/Legal انجام یا
     تأیید نشده‌اند. این tranche فقط بخش فرانت‌اند انتخاب‌شده را تحویل می‌دهد و ادعای بستن
     هیچ Gate یا قابلیت backend/cloud را ندارد.
+
+## به‌روزرسانی — دور کیفیت فرانت‌اند/UI (۲۰۲۶-۱۲-۲۱)
+
+- **✅ پیاده‌سازی‌شده و اجراشده در این محیط:**
+  - **Storybook 11 با Vite:** `.storybook/main.ts` و `.storybook/preview.tsx` با دکوراتور
+    `MemoryRouter` + `I18nProvider`، نوار ابزار تم/زبان، افزونه‌های `addon-a11y` و
+    `addon-docs`؛ استوری‌های `StyleGuidePage.stories.tsx` و
+    `components/ui/Primitives.stories.tsx`؛ `build-storybook` موفق.
+  - **Stylelint + قانون رنگ خام:** `stylelint.config.mjs` و پلاگین
+    `stylelint.velora-no-raw-colors.mjs`؛ همهٔ ۷۱ خط رنگ خام غیرتوکنی `styles.css` به توکن
+    (`--paper-*`, `--mask-ink`, `--wheel-*`, `--overlay-*`, `--ink-black`) مهاجرت کرد؛
+    `lint:css` سبز.
+  - **Visual Regression با Playwright:** ۹ مسیر (خانه fa/en، کاتالوگ fa/en، جزئیات خودرو،
+    جزئیات آگهی، درباره، Style Guide، سبد خرید) با دادهٔ mock، تم `obsidian`،
+    `reducedMotion: reduce` و بیس‌لاین‌های `*-chromium-win32.png`.
+  - **axe-core:** صفر نقض serious/critical روی ۶ مسیر (خانه، کاتالوگ، جزئیات خودرو، درباره،
+    Style Guide، سبد خرید) و همهٔ استوری‌های Storybook. نقض‌های واقعی رفع‌شده: `aria-label`
+    روی لینک نشان برند، `aria-label` روی خلاصهٔ ThemeSwitcher، و کنتراست عنوان
+    `.brochure-paper-title` (سلکتور خاص‌تر برای رنگ چاپی).
+  - **View Transitions:** `src/navigation/viewTransition.ts` و `preloadRoute.ts`؛
+    `canUseViewTransitions()` نیازمند وجود API و نبود reduced motion است؛
+    `navigateWithViewTransition()` چانک مقصد را preload و به‌روزرسانی روتر را داخل
+    `document.startViewTransition()` با `flushSync` انجام می‌دهد؛ اتصال به `LocalizedLink`،
+    `useLocalizedNavigate` و تغییر زبان؛ `BrowserRouter useTransitions={false}`؛ CSS
+    `::view-transition-*` با غیرفعال‌سازی در reduced motion.
+  - **PWA/آفلاین:** `scripts/build-service-worker.mjs` → `dist/sw.js` با نسخهٔ hash؛ پیش‌کش
+    فقط پوسته و assetهای هش‌دار؛ ناوبری network-first با fallback به کش مسیر → `index.html`
+    → `offline.html`؛ حذف کش‌های قدیمی در activate؛ ثبت فقط در production و secure context؛
+    **هیچ `/api/*` یا دادهٔ کاربر کش نمی‌شود** و `mockServiceWorker.js` پیش‌کش نمی‌شود.
+  - **CI:** جاب `web` با `lint:css` و جاب جدید `web-quality` (axe مسیرها + View Transitions،
+    Storybook a11y، PWA) به‌روزرسانی شد (اجرای واقعی روی GitHub تأییدنشده).
+  - **مستندات:** `docs/engineering/frontend-quality.md` و به‌روزرسانی
+    `docs/brand/{brand-book,components,design-tokens}.md`، `docs/security/quality-gates.md`،
+    `docs/roadmap/development-plan.md` و `docs/README.md`.
+- **✅ گیت‌های اجراشده در این محیط (۲۰۲۶-۱۲-۲۱):**
+  - `pnpm --dir src/Clients/web run test:quality` — **۱۸/۱۸ PASSED** (۹ visual، ۶ axe،
+    ۳ View Transitions).
+  - `pnpm --dir src/Clients/web run test:storybook` — **۱/۱ PASSED**.
+  - `pnpm --dir src/Clients/web run test:pwa` — **۳/۳ PASSED**.
+  - `pnpm run quality:test` — **۲۹/۲۹ PASSED** (شامل ۸ تست جدید frontend/pwa).
+  - `typecheck`، `lint`، `lint:css`، `build` (خروجی `dist/sw.js`)، `build-storybook`،
+    `web:size`، `lint:i18n`، `lint:forbidden` و `link-check` سبز.
+- **◑ تأییدنشده/محدود در این دور:**
+  - Visual Regression فقط روی Windows (Chromium) بیس‌لاین دارد و در CI لینوکس اجرا نمی‌شود.
+  - اجرای واقعی روی Firefox/Safari، دستگاه موبایل واقعی، صفحه‌خوان و PWA روی HTTPS/دامنهٔ
+    production انجام نشده است.
+  - CI روی GitHub برای HEAD فعلی اجرا نشده؛ `build:ssg` در این دور دوباره اجرا نشد.
+  - محدودیت‌های باز G0/G1 و backend/cloud بدون تغییر است.

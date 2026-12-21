@@ -82,6 +82,17 @@
 - `NotificationCenter` فقط دادهٔ واقعی API را نشان می‌دهد و اعلان نمونه نمی‌سازد.
 - `CommandPalette` فقط مسیرهای واقعی را فهرست می‌کند و جایگزین authorization سمت سرور نیست.
 
+## گالری Storybook
+
+- کاتالوگ تعاملی کامپوننت‌ها در `src/**/*.stories.tsx` ثبت شده است
+  (`src/StyleGuidePage.stories.tsx` و `src/components/ui/Primitives.stories.tsx`).
+- اجرا: `pnpm --dir src/Clients/web run storybook` — تم پیش‌فرض `obsidian`، امکان
+  تغییر تم/زبان از نوار ابزار، و افزونهٔ a11y.
+- ساخت ایستا: `pnpm --dir src/Clients/web run build-storybook`.
+- هر استوری با `@axe-core/playwright` هم بررسی می‌شود:
+  `pnpm --dir src/Clients/web run test:storybook` (صفر نقض serious/critical).
+- جزئیات و محدودیت‌ها: [docs/engineering/frontend-quality.md](../engineering/frontend-quality.md).
+
 ## تست‌ها
 
 - `src/Clients/web/e2e/ui-components.spec.ts`: نمایش کامپوننت‌ها، نشان‌های A–E، آپلود، مرتب‌سازی

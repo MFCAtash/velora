@@ -122,3 +122,19 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
     Redis/MinIO/Mailpit/Hangfire runtime، ZAP روی staging، SMTP واقعی/کلید مشترک Data Protection،
     CI روی HEAD فعلی، دادهٔ واقعی/حقوقی، PSP/Escrow، KPI و Soft Launch همچنان باز یا خارج از این
     tranche هستند. (جزئیات در [`docs/dod/g1-readiness.md`](../dod/g1-readiness.md).)
+
+### پیشرفت دور کیفیت فرانت‌اند/UI (۲۰۲۶-۱۲-۲۱)
+- **تحویل‌شده:** Storybook 11 (Vite) با axe؛ Visual Regression Playwright برای ۹ مسیر با دادهٔ
+  mock و بیس‌لاین‌های Windows؛ axe روی ۶ مسیر (صفر serious/critical)؛ Stylelint + پلاگین
+  `velora/no-raw-colors` با مهاجرت همهٔ ۷۱ رنگ خام غیرتوکنی `styles.css`؛ View Transitions در
+  SPA با پیش‌بارگذاری چانک و احترام به reduced motion؛ Service Worker تولیدی با پیش‌کش پوسته،
+  ناوبری network-first و fallback آفلاین (بدون کش هرگونه `/api/*` یا دادهٔ کاربر)؛ تست‌های
+  Playwright/PWA/Storybook و گاردهای `quality:test`؛ اتصال CI (`web` و جاب جدید `web-quality`)
+  و مستندات [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md).
+- **اجراشده در همین محیط:** `test:quality` ۱۸/۱۸، `test:storybook` ۱/۱، `test:pwa` ۳/۳،
+  `quality:test` ۲۹/۲۹، `typecheck`/`lint`/`lint:css`/`build`/`build-storybook`/`web:size`/
+  `lint:i18n`/`lint:forbidden`/`link-check` سبز.
+- **تأییدنشده/محدود:** بیس‌لاین تصویری فقط Windows/Chromium است و در CI لینوکس اجرا نمی‌شود؛
+  Firefox/Safari، موبایل واقعی، صفحه‌خوان، PWA روی HTTPS/دامنهٔ production و اجرای CI روی
+  GitHub برای HEAD فعلی تأیید نشده‌اند؛ `build:ssg` در این دور دوباره اجرا نشد. Gateهای
+  G0–G5 و کارهای backend/cloud بدون تغییر باز هستند.

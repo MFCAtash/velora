@@ -15,6 +15,7 @@
 | [کتاب برند](brand/brand-book.md) | خلاصهٔ اجرایی هویت بصری، کاربرد و محدوده‌های تحویل‌نشده |
 | [تم‌های رنگ](brand/themes.md) | کاتالوگ ۲۳ تم (پایه، هاله، نورانی، تکمیلی) و شخصی‌سازی |
 | [گیت‌های کیفیت](security/quality-gates.md) | گیت پوشش تست، هدرهای امنیتی و DAST-lite |
+| [کیفیت فرانت‌اند](engineering/frontend-quality.md) | Storybook، Visual Regression، axe، View Transitions و PWA/آفلاین |
 | [بسته‌ی تصمیم‌های G0](discovery/g0-decision-pack.md) | گزینه‌ها، پیشنهاد عددی و وابستگی‌های تصمیم‌های باز G0 |
 | [بریف Legal Gate](compliance/legal-gate-brief.md) | پرسش‌های آماده برای مشاور حقوقی US/EU (مشاوره انجام نشده) |
 | [رجیستر مجوز رسانه](data/media-licensing.md) | قالب ثبت مجوز تصاویر/ویدئو و SLA داده |
