@@ -47,7 +47,7 @@
 | لاک‌آپ افقی | `public/logo-horizontal.svg` | Aurelia V + `VELORA` + «ولورا» + شعار |
 | لاک‌آپ عمودی | `public/logo-vertical.svg` | نسخهٔ عمودی برای پوستر/کاور |
 | چاپ تک‌رنگ | `public/logo-mono.svg` | تک‌رنگ مشکی برای چاپ/مهر/فکس (بدون گرادیان) |
-| هدر ایمیل | `public/email-header.png` | ۱۲۰۰×۳۰۰ برای قالب ایمیل تراکنشی |
+| هدر ایمیل | `public/email-header.png` | ۱۲۰۰×۳۰۰ (نمایش ۶۰۰×۱۵۰) برای قالب ایمیل تراکنشی در `EmailTemplates.cs` |
 | مانیفست | `public/manifest.webmanifest` | نام، رنگ‌ها و آیکن‌های نصب |
 | واترمارک | `public/velora-watermark.svg` | تک‌رنگ طلایی تیره برای PDF/چاپ |
 | اسکریپت تولید | `scripts/generate-brand-assets.mjs` | `pnpm web:brand` — خروجی قطعی و بازتولیدپذیر |
@@ -58,9 +58,12 @@
 تولید می‌کند. همهٔ فایل‌های بالا با `pnpm web:brand` از یک اسکریپت قطعی بازتولید می‌شوند (به‌جز
 `velora-watermark.svg` که دستی نگهداری می‌شود).
 
-> **محدوده:** مانیفست و آیکن‌ها پیاده‌سازی شده‌اند؛ Service Worker واقعی برای offline/caching
-> هنوز پیاده‌سازی نشده و `public/mockServiceWorker.js` فقط برای MSW توسعه است. View Transitions
-> فقط در CSS (`@view-transition`) اعلام شده و به مرورگرهای پشتیبان وابسته است.
+> **محدوده:** مانیفست و آیکن‌ها پیاده‌سازی شده‌اند. Service Worker تولیدی (`dist/sw.js`) پوستهٔ
+> برنامه را پیش‌کش می‌کند و ناوبری آفلاین را به `index.html`/`offline.html` برمی‌گرداند؛ هیچ پاسخ
+> API یا دادهٔ کاربر کش نمی‌شود و `public/mockServiceWorker.js` فقط برای MSW توسعه است. View
+> Transitions در SPA با `document.startViewTransition` و پیش‌بارگذاری چانک پیاده شده و با
+> `prefers-reduced-motion` غیرفعال می‌شود؛ جزئیات در
+> [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md).
 
 ## ۳) رفتار تعاملی نشان
 
@@ -130,6 +133,9 @@
 - برای چاپ/PDF از `velora-watermark.svg` یا `logo-mono.svg` استفاده شود، نه OG رنگی.
 - آیکن مرورگر با `favicon.svg` تطبیقی است و در `index.html` دو لینک `favicon-light.svg` و
   `favicon-dark.svg` با `media` نیز ثبت شده‌اند؛ هدر ایمیل از `email-header.png` استفاده می‌کند.
+- **راهنمای کانال‌ها:** جدول کامل انتخاب لاک‌آپ/مونوگرام/فاوآیکن/واترمارک برای محصول، چاپ و ایمیل،
+  قواعد اندازه و فضای امن، قالب ایمیل تراکنشی و چک‌لیست انتشار در
+  [`usage-guide.md`](usage-guide.md) آمده است.
 
 ## ۶) تست‌ها
 
@@ -140,6 +146,11 @@
   سیستم، پیش‌نمایش زنده، استودیوی تم و ارز نمایشی.
 - `tools/quality/lib/brand.test.mjs`: وجود فایل‌های کانسپت A–E، دارایی‌های PNG/OG/واترمارک،
   آیکن‌های تطبیقی و برداری، لاک‌آپ‌ها، مونوگرام، هدر ایمیل، ابعاد آیکن‌ها و ارجاع‌های
-  `index.html`/`manifest.webmanifest` و مستندسازی در `logo.md`/`brand-book.md`.
+  `index.html`/`manifest.webmanifest`، وجود قالب برند ایمیل در `EmailTemplates.cs`، گالری
+  دارایی‌ها و پیش‌نمایش هدر ایمیل در Brand Playground و مستندسازی در
+  `logo.md`/`brand-book.md`/`usage-guide.md`.
+- `tests/Velora.UnitTests/Identity/EmailDeliveryTests.cs`: هدر `email-header.png` از
+  `PublicBaseUrl`، preheader، ساختار جدولی/دسترس‌پذیر، کدگذاری HTML لینک، fallback به واردمارک
+  متنی و اعتبارسنجی پیام.
 - `tools/quality/lib/theme.test.mjs`: برابری ۳۵ تم، کنتراست AA همهٔ پالت‌ها، برابری کنترل‌های
   فینیش/هاله/زاویه با بوت‌استرپ پیش از رنگ‌آمیزی و نگاشت تم سیستم.

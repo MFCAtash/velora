@@ -221,5 +221,15 @@ test.describe('theme studio and brand playground', () => {
     await expect(playground.locator('.brand-lockup')).toHaveCount(3);
     await expect(playground.locator('.brand-lockup-native').first()).toHaveAttribute('lang', 'fa');
     await expect(playground.locator('.brand-lockup-native').first()).not.toBeEmpty();
+    const assets = playground.locator('[data-brand-asset]');
+    await expect(assets).toHaveCount(6);
+    const emailHeader = playground.locator('[data-brand-asset="email-header"]');
+    await emailHeader.scrollIntoViewIfNeeded();
+    await expect(emailHeader).toHaveAttribute('width', '1200');
+    await expect(emailHeader).toHaveAttribute('height', '300');
+    await expect(emailHeader).not.toHaveAttribute('alt', '');
+    await expect
+      .poll(async () => emailHeader.evaluate((node: Element) => (node as HTMLImageElement).naturalWidth))
+      .toBe(1200);
   });
 });

@@ -128,6 +128,9 @@
    اجرا: `pnpm --dir src/Clients/web run lint:css`. تست `tools/quality/lib/theme.test.mjs` هم
    نبود رنگ خام در `components/ui/*.tsx` را بررسی می‌کند. توکن‌های استثنای چاپ/ماسک/سواچ:
    `--paper-*`، `--mask-ink`، `--wheel-*`، `--overlay-*` و `--ink-black` در `styles.css`.
+۸. پالت ایمیل تراکنشی در `EmailTemplates.cs` ثابت است (پس‌زمینهٔ `#0B0E14`، کارت `#141821`،
+   عنوان `#F6F3EA`، متن `#D5D0C6`، لینک `#D8BC7E`، دکمهٔ `#C8A24A` با متن `#0B0E14`) و
+   نسبت‌های AA آن در [`usage-guide.md`](usage-guide.md#۴-قالب-ایمیل-تراکنشی) ثبت شده است.
 
 ## ۸) پیش‌نمایش زنده
 

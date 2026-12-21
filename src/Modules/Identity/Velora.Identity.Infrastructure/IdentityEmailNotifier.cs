@@ -14,7 +14,7 @@ public sealed class IdentityEmailNotifier(
         EnqueueAsync(
             email,
             token,
-            (link) => EmailTemplates.Verification(link),
+            (link) => EmailTemplates.Verification(link, options.Value.PublicBaseUrl),
             "verification",
             cancellationToken);
 
@@ -22,7 +22,7 @@ public sealed class IdentityEmailNotifier(
         EnqueueAsync(
             email,
             token,
-            (link) => EmailTemplates.PasswordReset(link),
+            (link) => EmailTemplates.PasswordReset(link, options.Value.PublicBaseUrl),
             "password-reset",
             cancellationToken);
 

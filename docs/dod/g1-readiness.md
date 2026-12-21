@@ -318,6 +318,31 @@
   - CI روی GitHub برای HEAD فعلی اجرا نشده؛ `build:ssg` در این دور دوباره اجرا نشد.
   - محدودیت‌های باز G0/G1 و backend/cloud بدون تغییر است.
 
+## به‌روزرسانی — قالب ایمیل و راهنمای برند (۲۰۲۶-۱۲-۲۱)
+
+- **✅ پیاده‌سازی‌شده و اجراشده در این محیط:**
+  - **قالب HTML ایمیل تراکنشی:** `EmailTemplates.Verification`/`PasswordReset` با هدر
+    `email-header.png` (۱۲۰۰×۳۰۰، نمایش ۶۰۰×۱۵۰) از `PublicBaseUrl` مطلق، preheader پنهان،
+    جدول‌های `role="presentation"` و استایل درون‌خطی، بخش فارسی RTL و انگلیسی LTR، پالت ثابت
+    برند با کنتراست AA، meta `color-scheme: dark`، کدگذاری HTML لینک و fallback واردمارک متنی؛
+    `IdentityEmailNotifier` نشانی `PublicBaseUrl` را به قالب می‌دهد.
+  - **تست واحد:** `dotnet test tests/Velora.UnitTests --filter EmailDeliveryTests` — **۹/۹** سبز.
+  - **راهنمای کاربرد برند:** `docs/brand/usage-guide.md` با جدول کانال‌ها، قواعد اندازه/فضای
+    امن، نبایدها، بخش ایمیل، محدودیت‌ها و چک‌لیست؛ از `docs/README.md`، `logo.md`،
+    `brand-book.md`، `design-tokens.md` و `components.md` لینک شده است.
+  - **Brand Playground:** گالری پنج دارایی برداری + پیش‌نمایش `email-header.png` + خلاصهٔ کاربرد
+    محصول/چاپ/ایمیل؛ `e2e/ui-components.spec.ts` و `e2e/theme.spec.ts` بارگذاری واقعی هر شش
+    تصویر و ابعاد هدر را بررسی می‌کنند؛ `tools/quality/lib/brand.test.mjs` قالب ایمیل، گالری و
+    راهنما را گارد می‌کند.
+  - **اجراهای محلی:** `quality:test`، `dotnet test` (EmailDeliveryTests)، `typecheck`، `lint`،
+    `lint:css`، `lint:i18n`، `lint:forbidden`، `link-check`، `test:quality` و e2e هدفمند روی
+    mock محلی (جزئیات در گزارش همین دور ثبت شده است).
+- **◑ تأییدنشده/محدود:**
+  - ارسال واقعی SMTP/Mailpit و رندر دستی قالب در Gmail/Outlook/Apple Mail اجرا/تأیید نشده است.
+  - حداقل‌های چاپی پیشنهاد عملیاتی‌اند و تأیید چاپخانه/قالب چاپی رسمی وجود ندارد.
+  - CI روی HEAD فعلی، مرورگرهای غیر Chromium و محدودیت‌های باز G0/G1/backend/cloud بدون تغییر
+    باز هستند.
+
 ## به‌روزرسانی — تم، استودیوی تم و خانوادهٔ برند (۲۰۲۶-۱۲-۲۱)
 
 - **✅ پیاده‌سازی‌شده و اجراشده در این محیط:**

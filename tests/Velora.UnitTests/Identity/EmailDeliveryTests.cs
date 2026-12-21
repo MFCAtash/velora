@@ -65,13 +65,17 @@ public sealed class EmailDeliveryTests
         Assert.Equal("تأیید ایمیل VELORA / Verify your VELORA email", message.Subject);
         Assert.Contains("https://velora.test/verify-email?token=tok-123", message.TextBody);
         Assert.Contains("https://velora.test/verify-email?token=tok-123", message.HtmlBody);
+        Assert.Contains("https://velora.test/email-header.png", message.HtmlBody);
         Assert.Contains("Hello,", message.TextBody);
+        Assert.Null(EmailMessageRules.Validate(message));
 
         var reset = await notifier.SendPasswordResetAsync("user@example.com", "tok-456");
         Assert.True(reset.IsSuccess);
         Assert.Equal(2, outbox.Messages.Count);
         var resetMessage = outbox.Messages[^1];
         Assert.Contains("https://velora.test/reset-password?token=tok-456", resetMessage.TextBody);
+        Assert.Contains("https://velora.test/reset-password?token=tok-456", resetMessage.HtmlBody);
+        Assert.Contains("https://velora.test/email-header.png", resetMessage.HtmlBody);
     }
 
     [Fact]
@@ -79,6 +83,62 @@ public sealed class EmailDeliveryTests
     {
         var link = EmailTemplates.BuildLink("https://velora.test", "verify-email", "a b&c=d");
         Assert.Contains("token=a%20b%26c%3Dd", link);
+    }
+
+    [Fact]
+    public void EmailTemplates_html_uses_branded_header_and_safe_table_layout()
+    {
+        var email = EmailTemplates.Verification(
+            "https://velora.test/verify-email?token=safe-token",
+            "https://cdn.velora.test/");
+
+        Assert.Contains("<html lang=\"fa\" dir=\"rtl\">", email.HtmlBody);
+        Assert.Contains("<meta name=\"color-scheme\" content=\"dark\">", email.HtmlBody);
+        Assert.Contains("role=\"presentation\"", email.HtmlBody);
+        Assert.Contains("display:none;max-height:0", email.HtmlBody);
+        Assert.Contains(
+            "<img src=\"https://cdn.velora.test/email-header.png\" width=\"600\" height=\"150\" alt=\"VELORA - Premium Automotive\"",
+            email.HtmlBody);
+        Assert.Contains("dir=\"ltr\"", email.HtmlBody);
+        Assert.Contains("target=\"_blank\" rel=\"noopener\"", email.HtmlBody);
+        Assert.Contains("background-color:#C8A24A", email.HtmlBody);
+        Assert.DoesNotContain("<script", email.HtmlBody, StringComparison.OrdinalIgnoreCase);
+        Assert.Null(EmailMessageRules.Validate(new EmailMessage("user@example.com", email.Subject, email.TextBody, email.HtmlBody)));
+    }
+
+    [Fact]
+    public void EmailTemplates_html_encodes_link_and_supports_password_reset()
+    {
+        var email = EmailTemplates.PasswordReset(
+            "https://velora.test/reset-password?token=\"><script>alert(1)</script>",
+            "https://velora.test");
+
+        Assert.Contains("بازیابی رمز عبور", email.Subject);
+        Assert.Contains("https://velora.test/email-header.png", email.HtmlBody);
+        Assert.DoesNotContain("<script>alert(1)</script>", email.HtmlBody);
+        Assert.Contains("&lt;script&gt;alert(1)&lt;/script&gt;", email.HtmlBody);
+        Assert.Contains("&quot;&gt;", email.HtmlBody);
+        Assert.Contains("Reset your password", email.HtmlBody);
+        Assert.Contains("Choose a new VELORA password", email.HtmlBody);
+    }
+
+    [Fact]
+    public void EmailTemplates_header_image_falls_back_to_link_origin_and_text_wordmark()
+    {
+        Assert.Equal(
+            "https://velora.test/email-header.png",
+            EmailTemplates.BuildHeaderImageUrl("https://velora.test/verify-email?token=t"));
+        Assert.Equal(
+            "https://velora.test/email-header.png",
+            EmailTemplates.BuildHeaderImageUrl("https://velora.test/verify-email?token=t", "javascript:alert(1)"));
+        Assert.Null(EmailTemplates.BuildHeaderImageUrl("/verify-email?token=t"));
+
+        var derived = EmailTemplates.Verification("https://velora.test/verify-email?token=t");
+        Assert.Contains("src=\"https://velora.test/email-header.png\"", derived.HtmlBody);
+
+        var textFallback = EmailTemplates.Verification("/verify-email?token=t");
+        Assert.DoesNotContain("<img ", textFallback.HtmlBody);
+        Assert.Contains(">VELORA</p>", textFallback.HtmlBody);
     }
 
     [Fact]

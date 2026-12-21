@@ -144,7 +144,10 @@
   کلیدهای Reduce Effects/High Contrast، کپی لینک و کپی توکن‌های CSS. هیچ حالت سراسری یا Web
   Storage ندارد.
 - **Brand Playground:** `src/Clients/web/src/components/BrandPlayground.tsx` در `/styleguide`؛
-  مقایسهٔ A–E، لاک‌آپ افقی/عمودی/تک‌رنگ با واردمارک فارسی و لاتین و نتیجهٔ ثبت‌شدهٔ برند.
+  مقایسهٔ A–E، لاک‌آپ افقی/عمودی/تک‌رنگ با واردمارک فارسی و لاتین، گالری پنج دارایی برداری
+  (`favicon-light/dark`, `monogram`, `logo-horizontal`, `logo-mono`)، پیش‌نمایش
+  `email-header.png` و خلاصهٔ قواعد کاربرد محصول/چاپ/ایمیل. راهنمای کامل کانال‌ها و قالب ایمیل
+  در [`docs/brand/usage-guide.md`](../brand/usage-guide.md) است.
 - **کنترل‌های ظاهری:** `PreferencePanel` علاوه بر شدت نور، جلای سطح (`velora_finish`)، سرعت
   هالهٔ نشان (`velora_halo`)، زاویهٔ بازتاب (`velora_angle`) و پیروی از حالت روشن/تیرهٔ سیستم
   (`velora_auto_theme=system`) را مدیریت می‌کند. همه در `theme-init.js` پیش از اولین رنگ‌آمیزی
@@ -153,9 +156,11 @@
   پشتیبانی می‌شوند.
 - **تست‌ها:** گاردهای ایستا در `tools/quality/lib/theme.test.mjs` (۳۵ تم، کنتراست AA شامل تم‌های
   روشن و فوتر، کنترل‌ها، نگاشت سیستم، وجود ۱۰ بیس‌لاین تم روشن و پوشش axe/کنتراست مرورگری) و
-  `brand.test.mjs` (آیکن تطبیقی، لاک‌آپ‌ها، مونوگرام، هدر ایمیل)؛ تست رفتاری در
-  `e2e/theme.spec.ts` و `e2e/ui-components.spec.ts`. پیش‌نمایش محلی روی mock با Vite و
-  Playwright قابل اجراست؛ اجرای کامل E2E نیازمند API واقعی است.
+  `brand.test.mjs` (آیکن تطبیقی، لاک‌آپ‌ها، مونوگرام، هدر ایمیل، قالب برند ایمیل، گالری دارایی‌ها)
+  و تست‌های واحد `EmailDeliveryTests` (هدر، preheader، کدگذاری، fallback)؛ تست رفتاری در
+  `e2e/theme.spec.ts` و `e2e/ui-components.spec.ts` (از جمله بارگذاری واقعی هر شش تصویر
+  Brand Playground). پیش‌نمایش محلی روی mock با Vite و Playwright قابل اجراست؛ اجرای کامل E2E
+  نیازمند API واقعی است.
 - **محدودیت:** سنجش کنتراست استودیو فقط جفت‌های معنایی فهرست‌شده را می‌سنجد و جایگزین بازبینی
   دستی WCAG (فوکوس، screen reader، حرکت) نیست. سنجش از مقادیر محاسبه‌شدهٔ مرورگر می‌آید و در
   مرورگرهای غیر Chromium تست نشده است.

@@ -8703,6 +8703,72 @@ img {
   line-height: 1.7;
 }
 
+.brand-asset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+}
+
+.brand-asset-card {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--surface-2) 76%, transparent);
+}
+
+.brand-asset-tile {
+  display: grid;
+  place-items: center;
+  height: 86px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  overflow: hidden;
+}
+
+.brand-asset-tile img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 100%;
+}
+
+.brand-asset-card figcaption {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.brand-email-preview {
+  display: grid;
+  gap: 10px;
+  margin-top: var(--space-4);
+}
+
+.brand-email-preview img {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.brand-usage-list {
+  display: grid;
+  gap: 6px;
+  margin: var(--space-4) 0 0;
+  padding-inline-start: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
 .brand-lockup-row {
   display: flex;
   flex-wrap: wrap;

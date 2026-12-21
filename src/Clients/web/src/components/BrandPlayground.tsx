@@ -18,6 +18,52 @@ interface Concept {
   mark: ReactNode;
 }
 
+interface BrandAsset {
+  id: 'favicon-light' | 'favicon-dark' | 'monogram' | 'logo-horizontal' | 'logo-mono';
+  file: string;
+  width: number;
+  height: number;
+  labelKey: MessageKey;
+}
+
+const brandAssets: BrandAsset[] = [
+  {
+    id: 'favicon-light',
+    file: 'favicon-light.svg',
+    width: 48,
+    height: 48,
+    labelKey: 'styleGuide.brand.assetFaviconLight'
+  },
+  {
+    id: 'favicon-dark',
+    file: 'favicon-dark.svg',
+    width: 48,
+    height: 48,
+    labelKey: 'styleGuide.brand.assetFaviconDark'
+  },
+  {
+    id: 'monogram',
+    file: 'monogram.svg',
+    width: 48,
+    height: 48,
+    labelKey: 'styleGuide.brand.assetMonogram'
+  },
+  {
+    id: 'logo-horizontal',
+    file: 'logo-horizontal.svg',
+    width: 760,
+    height: 220,
+    labelKey: 'styleGuide.brand.assetLockupH'
+  },
+  {
+    id: 'logo-mono',
+    file: 'logo-mono.svg',
+    width: 760,
+    height: 220,
+    labelKey: 'styleGuide.brand.assetMono'
+  }
+];
+
 /**
  * Brand Playground: compares concepts A–E, the horizontal / vertical lockups
  * (Latin + Persian wordmarks) and the single-colour lockup. The recorded
@@ -122,6 +168,46 @@ export function BrandPlayground() {
           </div>
         </div>
         <p className="theme-preview-note">{t('styleGuide.brand.assets')}</p>
+      </div>
+
+      <div className="card" data-brand-assets>
+        <h3 className="theme-studio-subtitle">{t('styleGuide.brand.assetsTitle')}</h3>
+        <div className="brand-asset-grid">
+          {brandAssets.map((asset) => (
+            <figure key={asset.id} className="brand-asset-card">
+              <span className="brand-asset-tile">
+                <img
+                  src={`/${asset.file}`}
+                  alt=""
+                  width={asset.width}
+                  height={asset.height}
+                  loading="lazy"
+                  data-brand-asset={asset.id}
+                />
+              </span>
+              <figcaption>{t(asset.labelKey)}</figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <div className="brand-email-preview">
+          <h4 className="theme-studio-subtitle">{t('styleGuide.brand.emailTitle')}</h4>
+          <img
+            src="/email-header.png"
+            alt={t('styleGuide.brand.emailAlt')}
+            width={1200}
+            height={300}
+            loading="lazy"
+            data-brand-asset="email-header"
+          />
+          <p className="theme-preview-note">{t('styleGuide.brand.emailNote')}</p>
+        </div>
+
+        <ul className="brand-usage-list">
+          <li>{t('styleGuide.brand.usageProduct')}</li>
+          <li>{t('styleGuide.brand.usagePrint')}</li>
+          <li>{t('styleGuide.brand.usageEmail')}</li>
+        </ul>
       </div>
     </section>
   );

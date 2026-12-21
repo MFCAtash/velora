@@ -17,6 +17,15 @@ test.describe('luminous component gallery', () => {
     await expect(page.locator('.brand-playground [data-brand-concept]')).toHaveCount(5);
     await expect(page.locator('.brand-playground .brand-ribbon-svg')).toBeVisible();
     await expect(page.locator('.brand-playground .brand-lockup')).toHaveCount(3);
+    await expect(page.locator('.brand-playground [data-brand-assets]')).toBeVisible();
+    const assets = page.locator('.brand-playground [data-brand-asset]');
+    await expect(assets).toHaveCount(6);
+    for (const asset of await assets.all()) {
+      await asset.scrollIntoViewIfNeeded();
+      await expect
+        .poll(async () => asset.evaluate((node: Element) => (node as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0);
+    }
   });
 
   test('renders product, trust and operations components', async ({ page }) => {

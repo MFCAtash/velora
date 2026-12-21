@@ -166,3 +166,83 @@ test('brand book and five-concept documentation are linked from the docs index',
   assert.match(book, /Brand Playground/);
   assert.match(book, /۳۵ تم/);
 });
+
+test('transactional email template, usage guide and Brand Playground asset gallery stay wired', () => {
+  const templates = readFileSync('src/Modules/Identity/Velora.Identity.Infrastructure/EmailTemplates.cs', 'utf8');
+  for (const marker of [
+    'email-header.png',
+    'role="presentation"',
+    'display:none;max-height:0',
+    'lang="fa" dir="rtl"',
+    'dir="ltr"',
+    'name="color-scheme" content="dark"',
+    'HeaderAlt = "VELORA - Premium Automotive"',
+    'alt="{HeaderAlt}"',
+    'WebUtility.HtmlEncode',
+    'BuildHeaderImageUrl',
+    'max-width:600px',
+    'width="600" height="150"',
+  ]) {
+    assert.ok(templates.includes(marker), `EmailTemplates.cs is missing ${marker}`);
+  }
+  assert.match(templates, /Verification\(string link, string\? publicBaseUrl = null\)/);
+  assert.match(templates, /PasswordReset\(string link, string\? publicBaseUrl = null\)/);
+
+  const notifier = readFileSync('src/Modules/Identity/Velora.Identity.Infrastructure/IdentityEmailNotifier.cs', 'utf8');
+  assert.match(notifier, /EmailTemplates\.Verification\(link, options\.Value\.PublicBaseUrl\)/);
+  assert.match(notifier, /EmailTemplates\.PasswordReset\(link, options\.Value\.PublicBaseUrl\)/);
+
+  const unit = readFileSync('tests/Velora.UnitTests/Identity/EmailDeliveryTests.cs', 'utf8');
+  for (const marker of ['email-header.png', 'BuildHeaderImageUrl', 'display:none;max-height:0', 'DoesNotContain("<script']) {
+    assert.ok(unit.includes(marker), `EmailDeliveryTests.cs is missing ${marker}`);
+  }
+
+  const playground = readFileSync(`${web}/src/components/BrandPlayground.tsx`, 'utf8');
+  for (const marker of [
+    'email-header.png',
+    'data-brand-asset',
+    'favicon-light.svg',
+    'favicon-dark.svg',
+    'monogram.svg',
+    'logo-horizontal.svg',
+    'logo-mono.svg',
+    'styleGuide.brand.emailNote',
+    'styleGuide.brand.usageEmail',
+  ]) {
+    assert.ok(playground.includes(marker), `BrandPlayground.tsx is missing ${marker}`);
+  }
+  const css = readFileSync(`${web}/src/styles.css`, 'utf8');
+  for (const marker of ['.brand-asset-grid', '.brand-email-preview', '.brand-usage-list']) {
+    assert.ok(css.includes(marker), `styles.css is missing ${marker}`);
+  }
+  const messages = readFileSync(`${web}/src/i18n/messages.ts`, 'utf8');
+  for (const key of ['styleGuide.brand.assetsTitle', 'styleGuide.brand.emailTitle', 'styleGuide.brand.emailAlt', 'styleGuide.brand.emailNote', 'styleGuide.brand.usageProduct', 'styleGuide.brand.usagePrint', 'styleGuide.brand.usageEmail']) {
+    const occurrences = messages.split(`'${key}':`).length - 1;
+    assert.equal(occurrences, 2, `${key} must exist in both fa and en`);
+  }
+
+  const guide = readFileSync('docs/brand/usage-guide.md', 'utf8');
+  for (const marker of ['email-header.png', 'PublicBaseUrl', 'لاک‌آپ', 'مونوگرام', 'فاوآیکن', 'واترمارک', 'Brand Playground', 'چاپ', 'EmailTemplates.cs']) {
+    assert.ok(guide.includes(marker), `usage-guide.md is missing ${marker}`);
+  }
+  const index = readFileSync('docs/README.md', 'utf8');
+  assert.ok(index.includes('brand/usage-guide.md'), 'docs/README.md must link the usage guide');
+  for (const file of [
+    'docs/brand/logo.md',
+    'docs/brand/brand-book.md',
+    'docs/brand/design-tokens.md',
+    'docs/engineering/frontend-quality.md',
+    'docs/roadmap/development-plan.md',
+    'docs/dod/g1-readiness.md',
+  ]) {
+    assert.ok(readFileSync(file, 'utf8').includes('usage-guide.md'), `${file} must reference the usage guide`);
+  }
+
+  const uiSpec = readFileSync(`${web}/e2e/ui-components.spec.ts`, 'utf8');
+  const themeSpec = readFileSync(`${web}/e2e/theme.spec.ts`, 'utf8');
+  for (const source of [uiSpec, themeSpec]) {
+    assert.ok(source.includes('data-brand-asset'), 'e2e must exercise the Brand Playground asset gallery');
+  }
+  assert.ok(uiSpec.includes('naturalWidth'), 'e2e must verify the gallery images actually load');
+  assert.ok(themeSpec.includes("toHaveAttribute('width', '1200')"), 'e2e must verify the email header dimensions');
+});
