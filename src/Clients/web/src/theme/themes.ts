@@ -21,7 +21,11 @@ export const themeIds = [
   'magenta',
   'indigo',
   'copper',
-  'holo'
+  'holo',
+  'solaris',
+  'abyss',
+  'titanium',
+  'velvet'
 ] as const;
 
 export type ThemeId = (typeof themeIds)[number];
@@ -29,6 +33,28 @@ export type ThemeId = (typeof themeIds)[number];
 export const defaultTheme: ThemeId = 'obsidian';
 
 export const themeCookieName = 'velora_theme';
+
+/** Optional light effects. Stored separately from the palette so a user can keep both. */
+export const lightIntensityIds = ['soft', 'balanced', 'cinematic'] as const;
+export type LightIntensity = (typeof lightIntensityIds)[number];
+export const defaultLightIntensity: LightIntensity = 'balanced';
+export const lightCookieName = 'velora_light';
+
+/** Optional automatic warm/cool palette. An explicit theme choice turns this off. */
+export const autoThemeCookieName = 'velora_auto_theme';
+
+export function isLightIntensity(value: string | null | undefined): value is LightIntensity {
+  return value != null && (lightIntensityIds as readonly string[]).includes(value);
+}
+
+/**
+ * Time-based palette: daylight gets the warm Solar Amber, night gets Midnight
+ * Sapphire. This is intentionally a small, deterministic rule and never leaves
+ * the browser. An explicit choice always wins over the automatic mode.
+ */
+export function autoThemeForHour(hour: number): ThemeId {
+  return hour >= 7 && hour < 19 ? 'solar' : 'sapphire';
+}
 
 /** Swatches used by the switcher; the CSS remains authoritative for real tokens. */
 export const themeSwatches: Record<ThemeId, { core: string; edge: string; accent: string }> = {
@@ -50,7 +76,11 @@ export const themeSwatches: Record<ThemeId, { core: string; edge: string; accent
   magenta: { core: '#100612', edge: '#230E29', accent: '#FF4FC3' },
   indigo: { core: '#07081A', edge: '#12163A', accent: '#6F7DFF' },
   copper: { core: '#100B08', edge: '#251811', accent: '#E0804A' },
-  holo: { core: '#06080F', edge: '#111A2C', accent: '#7FE7FF' }
+  holo: { core: '#06080F', edge: '#111A2C', accent: '#7FE7FF' },
+  solaris: { core: '#140D06', edge: '#2A1A0A', accent: '#FFB347' },
+  abyss: { core: '#03131A', edge: '#0A2A33', accent: '#22D3EE' },
+  titanium: { core: '#0C0E12', edge: '#20252D', accent: '#D7DEE8' },
+  velvet: { core: '#16060B', edge: '#321018', accent: '#FB7185' }
 };
 
 /** Browser chrome colour per theme (`<meta name="theme-color">`). */
@@ -73,7 +103,11 @@ export const themeMetaColor: Record<ThemeId, string> = {
   magenta: '#100612',
   indigo: '#07081A',
   copper: '#100B08',
-  holo: '#06080F'
+  holo: '#06080F',
+  solaris: '#140D06',
+  abyss: '#03131A',
+  titanium: '#0C0E12',
+  velvet: '#16060B'
 };
 
 export function isThemeId(value: string | null | undefined): value is ThemeId {

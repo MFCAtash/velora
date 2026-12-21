@@ -21,6 +21,9 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { mediaUrl } from '../media/media';
 import type { OrderDto } from '../orders/ordersApi';
+import { DataGrid, type DataGridColumn } from './ui/DataGrid';
+import { KpiCard } from './ui/KpiCard';
+import { MoneyText } from './ui/MoneyText';
 
 /** Mirrors Commerce `Listing.MinimumImagesForActivation`; the activation gate asks for eight. */
 const REQUIRED_IMAGES = 8;
@@ -70,16 +73,6 @@ function pillClass(status: string): string {
   if (status === 'Active') return 'is-ok';
   if (status === 'Reference') return 'is-ref';
   return 'is-off';
-}
-
-function KpiCard({ label, value, sub, muted }: { label: string; value: string; sub?: string; muted?: boolean }) {
-  return (
-    <div className={`admin-kpi${muted ? ' is-muted' : ''}`}>
-      <span>{label}</span>
-      <b>{value}</b>
-      {sub ? <i>{sub}</i> : null}
-    </div>
-  );
 }
 
 /**
@@ -206,6 +199,89 @@ export function AdminConsolePage() {
   const hasChartData = buckets.some((bucket) => bucket.count > 0);
 
   const denied = t('admin.deniedShort');
+  const leadTrend = snapshot.leads.state === 'ok' ? buckets.map((bucket) => bucket.count) : undefined;
+
+  const listingColumns: DataGridColumn<ListingDto>[] = [
+    {
+      key: 'vehicle',
+      header: t('admin.table.vehicle'),
+      sortValue: (listing) => vehicleTitle([listing.brandName, listing.modelName]) || listing.vehicleId,
+      cell: (listing) => {
+        const cover = listing.images[0];
+        return (
+          <span className="admin-vehicle">
+            {cover ? (
+              <img src={mediaUrl(cover.file)} alt="" width={56} height={40} loading="lazy" />
+            ) : (
+              <span className="admin-noimage" aria-hidden="true" />
+            )}
+            <span className="admin-vehicle-name">
+              {vehicleTitle([listing.brandName, listing.modelName]) || listing.vehicleId}
+              {listing.modelYear ? <small>{formatNumber(listing.modelYear)}</small> : null}
+            </span>
+          </span>
+        );
+      }
+    },
+    {
+      key: 'status',
+      header: t('admin.table.status'),
+      sortValue: (listing) => listing.status,
+      cell: (listing) => {
+        const statusKey = STATUS_LABELS[listing.status];
+        return (
+          <span className={`admin-pill ${pillClass(listing.status)}`}>
+            {statusKey ? t(statusKey) : listing.status}
+          </span>
+        );
+      }
+    },
+    {
+      key: 'images',
+      header: t('admin.table.images'),
+      align: 'end',
+      className: 'admin-images',
+      sortValue: (listing) => listing.images.length,
+      cell: (listing) => `${formatNumber(listing.images.length)}/${formatNumber(REQUIRED_IMAGES)}`
+    },
+    {
+      key: 'price',
+      header: t('admin.table.price'),
+      align: 'end',
+      className: 'admin-price',
+      sortValue: (listing) => {
+        const raw = listing.price?.amount;
+        const numeric = raw === null || raw === undefined ? null : Number(raw);
+        return numeric !== null && Number.isFinite(numeric) ? numeric : -1;
+      },
+      cell: (listing) => {
+        const raw = listing.price?.amount;
+        const numeric = raw === null || raw === undefined ? null : Number(raw);
+        if (numeric === null || !Number.isFinite(numeric)) {
+          return <span className="admin-muted">{t('admin.table.noPrice')}</span>;
+        }
+        return (
+          <>
+            <MoneyText amount={numeric} currency={listing.price?.currency ?? listing.currency} />
+            {listing.price?.verified ? null : (
+              <small className="admin-muted">{t('admin.table.unverified')}</small>
+            )}
+          </>
+        );
+      }
+    },
+    {
+      key: 'action',
+      header: <span className="visually-hidden">{t('admin.table.action')}</span>,
+      align: 'end',
+      className: 'admin-action',
+      cell: (listing) => (
+        <Link className="button button-ghost" to={`/listings/${encodeURIComponent(listing.reference)}`}>
+          {t('admin.table.view')}
+        </Link>
+      )
+    }
+  ];
 
   return (
     <main className="shell admin-console" aria-labelledby="admin-title">
@@ -254,6 +330,8 @@ export function AdminConsolePage() {
             value={snapshot.leads.state === 'ok' ? formatNumber(leads.length) : denied}
             sub={snapshot.leads.state === 'ok' ? `+${formatNumber(leadsThisWeek)} ${t('admin.kpi.weekDelta')}` : undefined}
             muted={snapshot.leads.state !== 'ok'}
+            trend={leadTrend}
+            trendLabel={t('admin.chart.title')}
           />
           <KpiCard
             label={t('admin.kpi.quotations')}
@@ -305,70 +383,13 @@ export function AdminConsolePage() {
           ) : items.length === 0 ? (
             <p className="admin-empty">{t('admin.empty')}</p>
           ) : (
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th scope="col">{t('admin.table.vehicle')}</th>
-                    <th scope="col">{t('admin.table.status')}</th>
-                    <th scope="col">{t('admin.table.images')}</th>
-                    <th scope="col">{t('admin.table.price')}</th>
-                    <th scope="col"><span className="visually-hidden">{t('admin.table.action')}</span></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {items.map((listing: ListingDto) => {
-                    const cover = listing.images[0];
-                    const amount = listing.price?.amount;
-                    const numeric = amount === null || amount === undefined ? null : Number(amount);
-                    const priceReady = numeric !== null && Number.isFinite(numeric);
-                    const statusKey = STATUS_LABELS[listing.status];
-                    return (
-                      <tr key={listing.id}>
-                        <td>
-                          <span className="admin-vehicle">
-                            {cover ? (
-                              <img src={mediaUrl(cover.file)} alt="" width={56} height={40} loading="lazy" />
-                            ) : (
-                              <span className="admin-noimage" aria-hidden="true" />
-                            )}
-                            <span className="admin-vehicle-name">
-                              {vehicleTitle([listing.brandName, listing.modelName]) || listing.vehicleId}
-                              {listing.modelYear ? <small>{formatNumber(listing.modelYear)}</small> : null}
-                            </span>
-                          </span>
-                        </td>
-                        <td>
-                          <span className={`admin-pill ${pillClass(listing.status)}`}>
-                            {statusKey ? t(statusKey) : listing.status}
-                          </span>
-                        </td>
-                        <td className="admin-images">
-                          {formatNumber(listing.images.length)}/{formatNumber(REQUIRED_IMAGES)}
-                        </td>
-                        <td className="admin-price">
-                          {priceReady ? (
-                            <>
-                              <span>{formatNumber(numeric as number)} {listing.currency}</span>
-                              {listing.price?.verified ? null : (
-                                <small className="admin-muted">{t('admin.table.unverified')}</small>
-                              )}
-                            </>
-                          ) : (
-                            <span className="admin-muted">{t('admin.table.noPrice')}</span>
-                          )}
-                        </td>
-                        <td className="admin-action">
-                          <Link className="button button-ghost" to={`/listings/${encodeURIComponent(listing.reference)}`}>
-                            {t('admin.table.view')}
-                          </Link>
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
+            <DataGrid
+              rows={items}
+              columns={listingColumns}
+              rowKey={(listing) => listing.id}
+              caption={t('admin.listings.title')}
+              empty={t('admin.empty')}
+            />
           )}
         </section>
       </div>

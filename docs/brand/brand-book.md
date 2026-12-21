@@ -1,0 +1,127 @@
+# کتاب برند VELORA (Brand Book)
+
+نسخهٔ ۱٫۰ — این سند خلاصهٔ اجرایی سامانهٔ هویت بصری VELORA است. جزئیات فنی هر بخش در اسناد
+تخصصی همان بخش ثبت شده و در ادامه لینک شده‌اند. این کتاب فقط آنچه را «پیاده‌سازی‌شده» است توصیف
+می‌کند و محدوده‌های تحویل‌نشده را در پایان صریح می‌آورد.
+
+## ۱) جایگاه و شخصیت برند
+
+- **جایگاه:** بازار خودروهای ممتاز با تمرکز بر شفافیت منبع، قیمت مرجع قابل ردیابی و تجربهٔ خرید
+  آرام—نه فروشگاه تخفیف‌محور.
+- **شخصیت:** دقیق، آرام، لوکسِ کم‌ادعا، شفاف. لحن فارسی و انگلیسی یکسان و بدون اغراق است.
+- **اصول تجربه:** «نور» به‌جای تزئین—هاله‌ها جهت‌دهندهٔ سلسله‌مراتب‌اند؛ دادهٔ نامطمئن با برچسب
+  صریح («تأییدنشده»، «قیمت مرجع»، «تقریبی») نمایش داده می‌شود؛ هیچ عدد یا وضعیت ساختگی ساخته
+  نمی‌شود.
+
+## ۲) سامانهٔ نشان (Logo System)
+
+پنج کانسپت برداری در [`concepts/`](concepts/) ثبت شده‌اند:
+
+| کد | نام | کاربرد اصلی | وضعیت |
+|---|---|---|---|
+| A | Aurelia V | نشان اصلی هدر و صفحهٔ درباره ما (`BrandMark`) | پیاده‌سازی‌شده |
+| B | Prism Emblem | آیکن برنامه، favicon، آیکن‌های PWA و OG (`BrandEmblem`) | پیاده‌سازی‌شده |
+| C | Aurora Ribbon | کانسپت کمپین/تصویرسازی | فقط کانسپت |
+| D | Aperture V | نشان جایگزین/گالری (`BrandAperture`) | پیاده‌سازی‌شده |
+| E | Velocity V | نشان جایگزین/گالری (`BrandVelocity`) | پیاده‌سازی‌شده |
+
+- پالت نشان ثابت و مستقل از تم است (`--brand-*`): طلایی `#C8A24A`، طلایی روشن `#F6E7BB`،
+  اُبسیدیان `#0B0E14`، پرتو آبی `#8ED4FF` و حلقهٔ رنگ‌تاب `#6FC3FF`/`#C9A0FF`/`#6FD9BC`.
+- نسخهٔ تک‌رنگ (`mono`) با `currentColor` برای مهر، چاپ و واترمارک سیاه‌وسفید.
+- حداقل اندازه در رابط ۳۰px؛ فضای امن حداقل ¼ عرض نشان؛ ممنوعیت کشیدگی، چرخش دائمی و تغییر
+  رنگ‌های نشان.
+- همهٔ نشان‌ها تزئینی (`aria-hidden`) هستند و برچسب دسترس‌پذیر از لینک/عنوان اطراف می‌آید.
+- حرکت (tilt، هاله، تیغه‌های Aperture، ردّ نور Velocity) با `prefers-reduced-motion` و عرض موبایل
+  خاموش می‌شود.
+
+جزئیات کامل: [`logo.md`](logo.md).
+
+## ۳) پالت رنگ و تم‌ها
+
+- **لایهٔ ثابت برند:** `--brand-*` فقط برای لوگو، آیکن‌ها، OG و تصویرسازی.
+- **لایهٔ معنایی تم:** `--ink`, `--paper`, `--surface`, `--gold`, `--cta-*`, … که با ۲۳ تم عوض
+  می‌شوند.
+- **۲۳ تم:** ۱۰ پایه + ۴ هاله + ۵ نورانی + ۴ تکمیلی (`solaris`, `abyss`, `titanium`, `velvet`).
+  همه تیره‌اند و در `themes.ts` / `styles.css` / `theme-init.js` / `Message`ها هم‌گام نگه داشته
+  می‌شوند.
+- **کنتراست:** همهٔ جفت‌های متنی معنایی و توقف‌های گرادیان CTA حداقل ۴٫۵:۱ هستند؛ تست خودکار
+  `tools/quality/lib/theme.test.mjs` جلوی افت را می‌گیرد.
+- **شدت نور:** `soft` / `balanced` / `cinematic` با `data-light` و کوکی `velora_light`.
+- **تم خودکار:** روز (۷ تا ۱۹) → `solar`، شب → `sapphire`؛ انتخاب دستی تم خودکار را خاموش
+  می‌کند.
+- **پیش‌نمایش زنده:** hover/focus روی گزینه‌ها فقط DOM را موقتاً تغییر می‌دهد؛ خروج/Escape پالت
+  ذخیره‌شده را برمی‌گرداند.
+
+جزئیات: [`themes.md`](themes.md) و [`design-tokens.md`](design-tokens.md).
+
+## ۴) تایپوگرافی و توکن‌ها
+
+- فونت اصلی: `Vazirmatn` با جایگزین‌های `Segoe UI`, `Tahoma`, `system-ui`, `sans-serif`.
+- مقیاس نمایش/عنوان/متن/کپشن با `--text-display`, `--text-title`, `--text-body`, `--text-caption`.
+- شعاع‌ها از `8px` تا `30px` و pill؛ فاصله‌ها بر پایهٔ شبکهٔ ۴px؛ ارتفاع سه‌سطحی (`--elev-1..3`).
+- هیچ رنگ خامی در `components/ui/*.tsx` مجاز نیست؛ فقط توکن یا `color-mix` روی توکن (نگاشت
+  گرادیان SVG نشان‌ها استثنای مستند است).
+
+جزئیات: [`design-tokens.md`](design-tokens.md).
+
+## ۵) زبان بصری کامپوننت‌ها
+
+- **سطوح:** شیشهٔ مات با بازتاب لبه (`GlassPanel`)، رنگ‌تاب منشوری (`PrismSheen`)، دکمه‌های هاله‌ای
+  (`GlowButton`)، نشان‌های گرد درخشان (`HaloBadge`)، ورودی با هالهٔ تمرکز (`FocusField`).
+- **خرید و اعتماد:** `MoneyText`/`PriceTag`، `ProvenanceBadge`، `StepProgress`، `UploadDropzone`،
+  `StepUpDialog` (فقط تأیید UI)، `VehicleGalleryPro`.
+- **عملیات:** `DataGrid`، `KpiCard`، `Sparkline`، `CommandPalette`، `NotificationCenter`،
+  `PreferencePanel`، `CurrencySwitcher`، `CompareDock`.
+- همهٔ دیالوگ‌ها/پالت‌ها تلهٔ فوکوس، بستن با Escape و بازگشت فوکوس دارند؛ آیکن‌های تزئینی
+  `aria-hidden` هستند.
+
+جزئیات و جدول API: [`components.md`](components.md).
+
+## ۶) دارایی‌های تحویلی
+
+| دارایی | مسیر |
+|---|---|
+| کانسپت‌های A–E | `docs/brand/concepts/concept-*.svg` |
+| آیکن مرورگر | `src/Clients/web/public/favicon.svg` |
+| آیکن‌های نصب | `public/icon-192.png`, `public/icon-512.png`, `public/maskable-512.png` |
+| Apple touch icon | `public/apple-touch-icon.png` |
+| تصویر OG | `public/og-image.png` |
+| مانیفست | `public/manifest.webmanifest` |
+| واترمارک چاپی | `public/velora-watermark.svg` |
+| اسکریپت بازتولید | `src/Clients/web/scripts/generate-brand-assets.mjs` (`pnpm web:brand`) |
+
+## ۷) قواعد کاربرد در محصول
+
+1. نشان A در هدر؛ B برای آیکن/مهر؛ D و E فقط در گالری یا کمپین‌های تأییدشده.
+2. قیمت‌ها همیشه با `MoneyText` و واحد ارز نمایش داده شوند؛ تبدیل ارز نمایشی با `~` و متن پنهان
+   همراه است و هرگز مبلغ منبع را تغییر نمی‌دهد.
+3. وضعیت تأیید فقط از دادهٔ بک‌اند می‌آید؛ `ProvenanceBadge` هر وضعیتی جز `Verified` را
+   «تأییدنشده» نشان می‌دهد.
+4. `StepUpDialog` نباید در متن خود ادعای MFA/احراز هویت کند؛ فقط تأیید کاربر است.
+5. `NotificationCenter` فقط صندوق واقعی کاربر را نشان می‌دهد؛ دادهٔ نمونه در UI ساخته نمی‌شود.
+6. هیچ Web Storage (`localStorage`/`sessionStorage`) در کلاینت استفاده نمی‌شود؛ ترجیحات در کوکی
+   با `SameSite=Lax` (و `Secure` روی HTTPS) نگه داشته می‌شوند.
+7. در چاپ/PDF از واترمارک تک‌رنگ و در وب از OG رنگی استفاده شود.
+
+## ۸) محدوده‌های تحویل‌نشده (صادقانه)
+
+- **PWA کامل/offline:** مانیفست و آیکن‌ها آماده‌اند، اما Service Worker واقعی برای کش offline و
+  استراتژی به‌روزرسانی پیاده‌سازی نشده است.
+- **View Transitions:** فقط اعلان CSS (`@view-transition`) موجود است؛ رفتار نهایی به مرورگر و
+  تست بصری نیاز دارد.
+- **Visual Regression خودکار:** تست‌های Playwright رفتاری‌اند؛ مقایسهٔ تصویری baseline و
+  Storybook/Histoire نصب و اجرا نشده‌اند.
+- **Stylelint:** قانون رنگ خام به‌صورت تست کیفیت (`quality:test`) پیاده شده است، نه بستهٔ Stylelint.
+- **مهر/PDF رسمی:** واترمارک SVG آماده است؛ قالب PDF رسمی و مجوز چاپی تأیید نشده است.
+- **دریافت نشان‌های D/E به‌عنوان هویت اصلی:** تصمیم نهایی برند ثبت نشده؛ A/B فعال‌اند.
+
+## ۹) تست و بازبینی
+
+- `pnpm quality:test` — برابری ۲۳ تم، کنتراست AA، تم خودکار، شدت نور، نبود رنگ خام و دارایی‌های
+  برند.
+- `pnpm --dir src/Clients/web run lint`، `typecheck`، `build`، `pnpm web:size`، `lint:i18n`،
+  `lint:forbidden`، `link-check`.
+- E2E: `ui-components.spec.ts`، `theme.spec.ts`، `command-palette.spec.ts`،
+  `gallery-pro.spec.ts`، `notifications.spec.ts`، `phase4-discovery.spec.ts` و سایر سناریوهای
+  موجود (نیازمند API/PostgreSQL برای بخش احراز هویت و اعلان‌ها).
+- بازبینی زنده: `/styleguide`.

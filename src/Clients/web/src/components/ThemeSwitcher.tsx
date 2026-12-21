@@ -23,7 +23,11 @@ const labelKeys: Record<ThemeId, MessageKey> = {
   magenta: 'theme.magenta',
   indigo: 'theme.indigo',
   copper: 'theme.copper',
-  holo: 'theme.holo'
+  holo: 'theme.holo',
+  solaris: 'theme.solaris',
+  abyss: 'theme.abyss',
+  titanium: 'theme.titanium',
+  velvet: 'theme.velvet'
 };
 
 function swatchStyle(id: ThemeId): CSSProperties {
@@ -37,7 +41,7 @@ function swatchStyle(id: ThemeId): CSSProperties {
 
 export function ThemeSwitcher() {
   const { t } = useI18n();
-  const { theme, setTheme } = useTheme();
+  const { theme, setTheme, previewTheme, clearThemePreview } = useTheme();
 
   return (
     <details className="theme-switch">
@@ -53,8 +57,20 @@ export function ThemeSwitcher() {
             <button
               key={id}
               type="button"
+              data-theme-option={id}
               className={theme === id ? 'theme-option is-active' : 'theme-option'}
               aria-pressed={theme === id}
+              onPointerEnter={() => previewTheme(id)}
+              onPointerLeave={clearThemePreview}
+              onFocus={() => previewTheme(id)}
+              onBlur={clearThemePreview}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  clearThemePreview();
+                  event.currentTarget.closest('details')?.removeAttribute('open');
+                  event.currentTarget.blur();
+                }
+              }}
               onClick={(event) => {
                 setTheme(id);
                 event.currentTarget.closest('details')?.removeAttribute('open');
@@ -65,6 +81,7 @@ export function ThemeSwitcher() {
             </button>
           ))}
         </div>
+        <p className="theme-panel-hint">{t('theme.previewHint')}</p>
       </div>
     </details>
   );

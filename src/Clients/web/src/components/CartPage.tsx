@@ -4,6 +4,7 @@ import { useCartVehicles } from '../cart/useCartVehicles';
 import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
 import { useReferencePrices } from '../reference/useReferencePrice';
+import { MoneyText } from './ui/MoneyText';
 
 export function CartPage() {
   const { t, formatNumber } = useI18n();
@@ -51,6 +52,7 @@ export function CartPage() {
             <ul className="cart-page-list">
               {items.map((line) => {
                 const vehicle = vehicles[line.vehicleId];
+                const linePrice = priceOf(line.vehicleId);
                 return (
                   <li key={line.vehicleId} className="cart-page-line">
                     <Link className="cart-page-media" to={`/vehicles/${vehicle?.seo.slug ?? line.vehicleId}`}>
@@ -80,7 +82,13 @@ export function CartPage() {
                       </p>
                     </div>
                     <div className="cart-page-price">
-                      <span>{priceOf(line.vehicleId).amount == null ? t('vehicle.priceOnRequest') : `${formatNumber(priceOf(line.vehicleId).amount ?? 0)} ${priceOf(line.vehicleId).currency}`}</span>
+                      <span>
+                        <MoneyText
+                          amount={linePrice.amount}
+                          currency={linePrice.currency}
+                          fallback={t('vehicle.priceOnRequest')}
+                        />
+                      </span>
                       <button
                         type="button"
                         className="link-button"
@@ -103,7 +111,13 @@ export function CartPage() {
               <dl className="cart-summary-rows">
                 <div>
                   <dt>{t('cart.subtotal')}</dt>
-                  <dd>{pricedCount === 0 ? '—' : `${formatNumber(subtotal)} ${currency}`}</dd>
+                  <dd>
+                    <MoneyText
+                      amount={pricedCount === 0 ? null : subtotal}
+                      currency={currency}
+                      fallback="—"
+                    />
+                  </dd>
                 </div>
               </dl>
               <Link className="button button-primary cart-summary-cta" to="/sales">{t('cart.checkout')}</Link>

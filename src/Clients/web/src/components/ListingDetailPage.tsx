@@ -15,6 +15,7 @@ import { mediaUrl, responsiveImage } from '../media/media';
 import { applySeoHead } from '../ssr/clientHead';
 import { buildListingSeoHead } from '../ssr/seo';
 import { useServerData } from '../ssr/serverData';
+import { MoneyText } from './ui/MoneyText';
 
 type State =
   | { key: string; kind: 'loading' }
@@ -173,9 +174,8 @@ function ListingView({ listing, vehicle }: { listing: ListingCard; vehicle: Vehi
 const heroImage = hero ? responsiveImage(hero.src) : null;
 
   const title = vehicleLabel(listing, vehicle);
-  const priceText = listing.price.amount == null
-    ? t('listing.priceOnRequest')
-    : `${formatNumber(listing.price.amount)} ${listing.currency || listing.price.currency}`;
+  const priceAmount = listing.price.amount == null ? null : Number(listing.price.amount);
+  const priceCurrency = listing.currency || listing.price.currency;
 
   const statusKey = statusKeys[listing.status];
   const statusText = statusKey ? t(statusKey) : listing.status;
@@ -306,7 +306,13 @@ const heroImage = hero ? responsiveImage(hero.src) : null;
           </p>
 
           <div className="listing-price">
-            <strong>{priceText}</strong>
+            <strong>
+              <MoneyText
+                amount={Number.isFinite(priceAmount) ? priceAmount : null}
+                currency={priceCurrency}
+                fallback={t('listing.priceOnRequest')}
+              />
+            </strong>
             <small>{listing.price.verified ? t('listing.priceVerified') : t('vehicle.priceLabel')}</small>
           </div>
           <p className="listing-note">{t('listing.priceNote')}</p>

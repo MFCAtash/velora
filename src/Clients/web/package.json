@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p tsconfig.app.json && vite build",
+    "brand:assets": "node scripts/generate-brand-assets.mjs",
     "preview": "vite preview",
     "preview:ssg": "node scripts/serve-ssg.mjs",
     "lint": "eslint .",

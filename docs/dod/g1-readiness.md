@@ -5,6 +5,12 @@
 
 آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub).
 
+> **به‌روزرسانی تکمیلی ۲۰۲۶-۱۲-۲۱:** tranche فرانت‌اند/برند/تم/کامپوننت‌ها پیاده‌سازی و روی
+> API محلی + PostgreSQL تست شد (E2E کامل ۵۳/۵۳)؛ جزئیات در بخش پایانی
+> «به‌روزرسانی — تحویل فرانت‌اند، برند، تم و کامپوننت‌ها (۲۰۲۶-۱۲-۲۱)». این به‌روزرسانی هیچ‌یک
+> از اقلام ⛔ G1 (Docker compose، Secret/IaC apply، PITR، ZAP روی staging، runtime
+> Redis/MinIO/Mailpit/Hangfire) را نمی‌بندد و وضعیت G0/G1/G2/G3/G4/G5 را تغییر نمی‌دهد.
+
 > **به‌روزرسانی ۲۰۲۶-۱۲-۱۲ — رفع مسدودیت دیتابیس تست (گام ۱):**
 > - **ریشه مشکل:** سرویس ویندوزی `postgresql-x64-18` پورت `5432` را روی `0.0.0.0` اشغال کرده بود؛
 >   کلاستر قابل‌حمل پروژه با خطای `could not bind IPv4 address "127.0.0.1": Permission denied` بالا نمی‌آمد
@@ -209,3 +215,57 @@
 - **◑ تأییدنشده/باز:** اجرای runtime واقعی SMTP و Mailpit (Docker در این محیط در دسترس نبود)،
   key ring مشترک Data Protection برای چند instance در ECS (شکاف ثبت‌شده)، SPF/DKIM/DMARC و
   مدیریت bounce (خارجی)، تأیید اجرای CI پس از push، apply نشدن Terraform.
+
+## به‌روزرسانی — تحویل فرانت‌اند، برند، تم و کامپوننت‌ها (۲۰۲۶-۱۲-۲۱)
+
+- **✅ پیاده‌سازی‌شده و مستندشده (فرانت‌اند):**
+  - **تم و شخصی‌سازی:** کاتالوگ ۲۳ تم در `themes.ts`/`styles.css`/`theme-init.js`/`messages.ts`؛
+    شدت نور `soft`/`balanced`/`cinematic` با کوکی `velora_light`؛ تم خودکار روز/شب
+    (`hour >= 7 && hour < 19 ? solar : sapphire`) و خروج از حالت خودکار با انتخاب دستی؛ پیش‌نمایش
+    زنده در `ThemeSwitcher`؛ `CurrencySwitcher`/`MoneyText` برای تبدیل نمایشی تقریبی (`~`) با
+    ثابت‌های `USD 1`, `EUR 0.92`, `AED 3.6725` که مبلغ منبع/تسویه را تغییر نمی‌دهد.
+  - **برند:** کانسپت‌های برداری D (`Aperture V`) و E (`Velocity V`) در `docs/brand/concepts/`؛
+    تولید آیکن‌های `icon-192.png`، `icon-512.png`، `maskable-512.png`، `apple-touch-icon.png` و
+    `og-image.png` با اسکریپت بازتولید `pnpm web:brand`؛ `manifest.webmanifest`،
+    `velora-watermark.svg`، متادیتای Shell/SEO و کتاب برند
+    [`docs/brand/brand-book.md`](../brand/brand-book.md) به‌همراه به‌روزرسانی
+    `docs/brand/{logo,themes,design-tokens,components}.md` و `docs/README.md`.
+  - **کامپوننت‌ها:** `VehicleGalleryPro`، `MoneyText`/`PriceTag`، `ProvenanceBadge`،
+    `CompareDock`، `StepProgress`، `UploadDropzone`، `CurrencySwitcher`، `DataGrid`،
+    `KpiCard`/`Sparkline`، `StepUpDialog` (فقط تأیید UI؛ MFA/step-up سمت سرور وجود ندارد)،
+    `NotificationCenter`، `CommandPalette`/`SiteCommandPalette` و `PreferencePanel`؛ اتصال به
+    `Header`، `SiteLayout`، `VehicleDetailPage`، `AdminConsolePage`، `SalesPage`، صفحات سبد/آگهی/
+    سفارش/کشف با حفظ سلکتورهای E2E موجود. `CompareTray.tsx` و `NotificationBell.tsx` رابط قبلی
+    را re-export می‌کنند. هیچ Web Storage یا متن hardcoded خارج از `messages.ts` اضافه نشد.
+  - **گیت کیفیت رنگ خام:** اسکن hex/rgb/hsl در `components/ui/*.tsx` به `tools/quality/lib/theme.test.mjs`
+    اضافه شد؛ این یک تست کیفیت است، نه بسته/قانون Stylelint.
+- **✅ گیت‌های اجراشده در این محیط (۲۰۲۶-۱۲-۲۱):**
+  - Playwright کامل در حالت **API واقعی** (`VITE_ENABLE_MOCKS=false`) روی PostgreSQL پرتابل
+    **17.12** در `127.0.0.1:55432`: **۵۳ / ۵۳ PASSED، ۰ Failed** (شامل جریان‌های واقعی
+    auth/register/login/logout، notifications، sales purchase request، admin/crm authorization،
+    listing/gallery، theme/preferences، compare، command palette و i18n/RTL/LTR).
+  - `pnpm quality:test`: **۲۱/۲۱ PASSED** (شامل برند، برابری/کنتراست ۲۳ تم، تم خودکار، شدت نور،
+    raw-color guard، هدرهای امنیتی/مستندات).
+  - `typecheck`، `web:lint`، `web:build`، `web:size` (در بودجه)، `lint:i18n`، `lint:forbidden` و
+    `link-check` سبز.
+  - **runtime محلی:** `/health/live` = `200 Healthy`؛ `/health/ready` = `200` با وضعیت
+    **`Degraded`** فقط برای `identity-email` (`deadLettered: 1`، `pending: 0`) چون SMTP/Mailpit
+    در این محیط در دسترس نیست. این وضعیت به‌عنوان تحویل ایمیل واقعی تفسیر نمی‌شود.
+- **◑ پیاده‌سازی‌نشده یا تأییدنشده در این tranche:**
+  - Storybook/Histoire نصب و اجرا نشده؛ Visual Regression تصویری مبتنی بر baseline screenshot
+    اضافه نشده (تست‌های Playwright رفتاری‌اند)؛ بسته/قانون Stylelint اضافه نشده؛ Service Worker
+    و کش offline وجود ندارد (فقط manifest/آیکن‌ها)؛ رفتار `@view-transition` در مرورگر واقعی
+    بصری تأیید نشده؛ قالب رسمی PDF/مهر و تأیید چاپی وجود ندارد.
+  - suiteهای backend (unit/architecture/integration/OpenAPI/prerender SSR) در این نوبت دوباره
+    اجرا نشدند؛ آخرین اجرای مستند CI روی `c5f12d2` (۲۰۲۶-۱۲-۱۲) است و CI روی HEAD فعلی تأیید
+    نشده. `dotnet format` کل solution همچنان به‌دلیل BOM/CRLF قدیمی migrationهای Catalog خطا
+    می‌دهد (بی‌ربط به این tranche).
+- **⛔ موارد باز G1/G0 و پس از آن (بدون تغییر):**
+  - G0 همچنان باز است (Legal Gate، PSP/Escrow، دادهٔ واقعی/عکاسی و مجوز، تأیید نهایی تیم/KPI).
+  - از G1: `docker compose up` کامل، Secret Manager/IaC apply، PITR/WAL archiving، ZAP روی
+    staging، runtime Redis/MinIO/Mailpit/Hangfire، SMTP واقعی/Mailpit و key ring مشترک Data
+    Protection برای چند instance، اجرای CI روی HEAD فعلی.
+  - G2/G3/G4/G5 برقرار نشده‌اند؛ Reporting، Passkey/OIDC، privacy HTTP endpoints، FX/tax/Cost
+    Estimator، PSP/webhook/reconciliation، staging/Soft Launch/KPI و PenTest/Legal انجام یا
+    تأیید نشده‌اند. این tranche فقط بخش فرانت‌اند انتخاب‌شده را تحویل می‌دهد و ادعای بستن
+    هیچ Gate یا قابلیت backend/cloud را ندارد.

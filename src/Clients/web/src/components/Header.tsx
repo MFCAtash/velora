@@ -1,7 +1,9 @@
 import { useLocation } from 'react-router-dom';
 import { BrandMark } from './BrandMark';
-import { NotificationBell } from './NotificationBell';
+import { NotificationCenter } from './NotificationCenter';
+import { SiteCommandPalette } from './SiteCommandPalette';
 import { ThemeSwitcher } from './ThemeSwitcher';
+import { PreferencePanel } from './ui/PreferencePanel';
 import { adminHasRole } from '../admin/adminMetrics';
 import { useAuth } from '../auth/useAuth';
 import { useCart } from '../cart/useCart';
@@ -106,7 +108,8 @@ export function Header() {
               {t('auth.login.submit')}
             </Link>
           )}
-          {user ? <NotificationBell /> : null}
+          <SiteCommandPalette />
+          {user ? <NotificationCenter /> : null}
           <button
             type="button"
             className="header-cart"
@@ -120,6 +123,7 @@ export function Header() {
             </svg>
             {cartCount > 0 ? <span className="header-cart-count">{cartCount}</span> : null}
           </button>
+          <PreferencePanel />
           <ThemeSwitcher />
           <LanguageSwitch />
         </div>

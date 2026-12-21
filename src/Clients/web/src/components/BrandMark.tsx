@@ -250,3 +250,165 @@ export function BrandEmblem({ className, mono = false, interactive = true }: Mar
     </svg>
   );
 }
+
+/**
+ * Concept D — Aperture V. Seven blades form an optical aperture around the V;
+ * hover/focus (and pointer tracking when motion is allowed) rotates the blades
+ * open and lets a light beam pass through. Decorative, aria-hidden.
+ */
+export function BrandAperture({ className, mono = false, interactive = true }: MarkProps) {
+  const uid = useId().replace(/:/g, '');
+  const blade = `${uid}-blade`;
+  const beam = `${uid}-beam`;
+  const spec = `${uid}-spec`;
+  const live = interactive && !mono;
+  const { svgRef, glowRef, handlers } = usePointerGlow(live, 24, 24);
+  const angles = [-51, 0, 51, 103, 154, 206, 257];
+
+  return (
+    <svg
+      ref={svgRef}
+      className={['brand-mark-svg', 'brand-aperture-svg', live ? 'brand-mark-live' : '', className].filter(Boolean).join(' ')}
+      viewBox="0 0 48 48"
+      role="img"
+      aria-hidden="true"
+      focusable="false"
+      xmlns="http://www.w3.org/2000/svg"
+      {...handlers}
+    >
+      {!mono && (
+        <defs>
+          <linearGradient id={blade} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#F6E7BB" />
+            <stop offset="0.5" stopColor="#C8A24A" />
+            <stop offset="1" stopColor="#6EE7F9" />
+          </linearGradient>
+          <linearGradient id={beam} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#6EE7F9" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#F6E7BB" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#A78BFA" stopOpacity="0" />
+          </linearGradient>
+          <radialGradient id={spec} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.8" />
+            <stop offset="0.45" stopColor="#F6E7BB" stopOpacity="0.35" />
+            <stop offset="1" stopColor="#C8A24A" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+      )}
+      <g className="brand-aperture-blades">
+        {angles.map((angle) => (
+          <path
+            key={angle}
+            d="M24 5.2 L30.6 13.2 L24 19.8 L17.4 13.2 Z"
+            transform={`rotate(${angle} 24 24)`}
+            fill={mono ? 'none' : `url(#${blade})`}
+            fillOpacity={mono ? undefined : '0.22'}
+            stroke={mono ? 'currentColor' : `url(#${blade})`}
+            strokeWidth="1.35"
+            strokeLinejoin="round"
+          />
+        ))}
+      </g>
+      {!mono && <circle className="brand-aperture-orbit" cx="24" cy="24" r="20.4" fill="none" stroke={`url(#${beam})`} strokeWidth="0.7" strokeDasharray="4 7" />}
+      <path
+        className="brand-aperture-v"
+        d="M17.4 17.8 L24 33.2 L30.6 17.8"
+        fill="none"
+        stroke={mono ? 'currentColor' : '#F6E7BB'}
+        strokeWidth="3"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {!mono && (
+        <>
+          <path className="brand-aperture-beam" d="M8 24 H40" fill="none" stroke={`url(#${beam})`} strokeWidth="1.2" strokeLinecap="round" />
+          <circle ref={glowRef} className="brand-spec" cx="24" cy="24" r="15" fill={`url(#${spec})`} />
+        </>
+      )}
+    </svg>
+  );
+}
+
+/**
+ * Concept E — Velocity V. Two synchronized light trails converge on a faceted
+ * prism diamond; the trails animate on hover/focus and with pointer motion.
+ */
+export function BrandVelocity({ className, mono = false, interactive = true }: MarkProps) {
+  const uid = useId().replace(/:/g, '');
+  const trail = `${uid}-trail`;
+  const gem = `${uid}-gem`;
+  const spec = `${uid}-spec`;
+  const live = interactive && !mono;
+  const { svgRef, glowRef, handlers } = usePointerGlow(live, 24, 24);
+
+  return (
+    <svg
+      ref={svgRef}
+      className={['brand-mark-svg', 'brand-velocity-svg', live ? 'brand-mark-live' : '', className].filter(Boolean).join(' ')}
+      viewBox="0 0 48 48"
+      role="img"
+      aria-hidden="true"
+      focusable="false"
+      xmlns="http://www.w3.org/2000/svg"
+      {...handlers}
+    >
+      {!mono && (
+        <defs>
+          <linearGradient id={trail} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stopColor="#6EE7F9" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#F6E7BB" />
+            <stop offset="1" stopColor="#A78BFA" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id={gem} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#F6E7BB" />
+            <stop offset="0.45" stopColor="#C8A24A" />
+            <stop offset="1" stopColor="#6EE7F9" />
+          </linearGradient>
+          <radialGradient id={spec} cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.85" />
+            <stop offset="0.5" stopColor="#F6E7BB" stopOpacity="0.3" />
+            <stop offset="1" stopColor="#C8A24A" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+      )}
+      <path
+        className="brand-velocity-trail"
+        d="M3.5 35.5 C13 35.5 18 30.2 23.4 24.4"
+        fill="none"
+        stroke={mono ? 'currentColor' : `url(#${trail})`}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeDasharray="20 24"
+      />
+      <path
+        className="brand-velocity-trail is-mirror"
+        d="M44.5 35.5 C35 35.5 30 30.2 24.6 24.4"
+        fill="none"
+        stroke={mono ? 'currentColor' : `url(#${trail})`}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeDasharray="20 24"
+      />
+      <polygon
+        className="brand-velocity-gem"
+        points="24,5.5 35.8,17.2 24,42.5 12.2,17.2"
+        fill={mono ? 'none' : `url(#${gem})`}
+        fillOpacity={mono ? undefined : '0.22'}
+        stroke={mono ? 'currentColor' : `url(#${gem})`}
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M12.2 17.2 H35.8 M24 5.5 V42.5" fill="none" stroke={mono ? 'currentColor' : '#F6E7BB'} strokeWidth="0.8" opacity="0.55" />
+      <path
+        className="brand-velocity-v"
+        d="M18.2 18.2 L24 31.4 L29.8 18.2"
+        fill="none"
+        stroke={mono ? 'currentColor' : '#0B0E14'}
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {!mono && <circle ref={glowRef} className="brand-spec" cx="24" cy="24" r="15" fill={`url(#${spec})`} />}
+    </svg>
+  );
+}

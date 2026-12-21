@@ -1,18 +1,57 @@
+import { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
-import { BrandEmblem, BrandMark } from './BrandMark';
+import { BrandAperture, BrandEmblem, BrandMark, BrandVelocity } from './BrandMark';
+import { CurrencySwitcher } from './ui/CurrencySwitcher';
+import { DataGrid, type DataGridColumn } from './ui/DataGrid';
 import { FocusField } from './ui/FocusField';
 import { GlassPanel } from './ui/GlassPanel';
 import { GlowButton } from './ui/GlowButton';
 import { HaloBadge } from './ui/HaloBadge';
+import { KpiCard } from './ui/KpiCard';
+import { MoneyText } from './ui/MoneyText';
 import { PrismSheen } from './ui/PrismSheen';
+import { ProvenanceBadge } from './ui/ProvenanceBadge';
+import { StepProgress } from './ui/StepProgress';
+import { StepUpDialog } from './ui/StepUpDialog';
+import { UploadDropzone } from './ui/UploadDropzone';
+
+interface DemoRow {
+  id: string;
+  label: string;
+  state: string;
+  order: number;
+}
 
 /**
- * Internal design-system gallery for the luminous component set. It is not part
- * of the public menu; it exists so the primitives can be reviewed against every
- * one of the 19 themes and verified end to end.
+ * Internal design-system gallery for the luminous component set and the
+ * purchase / trust / operations primitives. It is not part of the public menu;
+ * it exists so the primitives can be reviewed against every one of the 23
+ * themes and verified end to end.
  */
 export function StyleGuidePage() {
   const { t } = useI18n();
+  const [demoFile, setDemoFile] = useState<File | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  const demoRows: DemoRow[] = [
+    { id: 'aperture', label: t('styleGuide.logo.aperture'), state: t('detail.provenance.verified'), order: 1 },
+    { id: 'velocity', label: t('styleGuide.logo.velocity'), state: t('detail.provenance.unverified'), order: 2 }
+  ];
+
+  const demoColumns: DataGridColumn<DemoRow>[] = [
+    {
+      key: 'label',
+      header: t('styleGuide.components.label'),
+      sortValue: (row) => row.label,
+      cell: (row) => row.label
+    },
+    {
+      key: 'state',
+      header: t('detail.provenance.verified'),
+      sortValue: (row) => row.order,
+      cell: (row) => row.state
+    }
+  ];
 
   return (
     <main className="shell style-guide">
@@ -52,6 +91,24 @@ export function StyleGuidePage() {
                 </span>
                 <span className="brand-logo-caption">
                   <strong>{t('styleGuide.logo.emblem')}</strong>
+                </span>
+              </div>
+              <div className="brand-logo-item">
+                <span className="brand-logo-tile">
+                  <BrandAperture />
+                </span>
+                <span className="brand-logo-caption">
+                  <strong>{t('styleGuide.logo.aperture')}</strong>
+                  <span>{t('styleGuide.logo.apertureHint')}</span>
+                </span>
+              </div>
+              <div className="brand-logo-item">
+                <span className="brand-logo-tile">
+                  <BrandVelocity />
+                </span>
+                <span className="brand-logo-caption">
+                  <strong>{t('styleGuide.logo.velocity')}</strong>
+                  <span>{t('styleGuide.logo.velocityHint')}</span>
                 </span>
               </div>
             </div>
@@ -107,7 +164,100 @@ export function StyleGuidePage() {
         </div>
       </div>
 
+      <section aria-labelledby="styleguide-components-title">
+        <div className="page-head">
+          <p className="hero-kicker">{t('styleGuide.components.label')}</p>
+          <h2 id="styleguide-components-title">{t('styleGuide.components.title')}</h2>
+          <p className="page-lead">{t('styleGuide.components.body')}</p>
+        </div>
+
+        <div className="ui-gallery">
+          <div className="ui-cell ui-cell-wide">
+            <div className="card ui-component-demo">
+              <span className="ui-cell-label">{t('styleGuide.components.demoPrice')}</span>
+              <div className="ui-row">
+                <MoneyText amount={128500} currency="USD" verified showBadge size="lg" />
+                <ProvenanceBadge status="Verified" />
+                <ProvenanceBadge status="Reference" />
+              </div>
+              <CurrencySwitcher />
+            </div>
+          </div>
+
+          <div className="ui-cell">
+            <div className="card ui-component-demo">
+              <span className="ui-cell-label">{t('styleGuide.components.preview')}</span>
+              <StepProgress
+                label={t('sales.progress')}
+                current={1}
+                steps={[
+                  t('header.nav.cart'),
+                  t('sales.requestTitle'),
+                  t('sales.myQuotations'),
+                  t('orders.title')
+                ]}
+              />
+            </div>
+          </div>
+
+          <div className="ui-cell">
+            <div className="card ui-component-demo">
+              <span className="ui-cell-label">{t('styleGuide.components.demoUpload')}</span>
+              <UploadDropzone file={demoFile} onFile={setDemoFile} label={t('upload.financeHint')} />
+            </div>
+          </div>
+
+          <div className="ui-cell">
+            <div className="card ui-component-demo">
+              <span className="ui-cell-label">{t('admin.chart.title')}</span>
+              <KpiCard
+                label={t('admin.kpi.leads')}
+                value="24"
+                sub={t('styleGuide.components.preview')}
+                trend={[3, 5, 4, 8, 6, 9]}
+                trendLabel={t('admin.chart.title')}
+              />
+            </div>
+          </div>
+
+          <div className="ui-cell">
+            <div className="card ui-component-demo">
+              <span className="ui-cell-label">{t('styleGuide.components.demoStepUp')}</span>
+              <div className="ui-row">
+                <button type="button" className="button" onClick={() => setDialogOpen(true)}>
+                  {t('styleGuide.components.demoStepUp')}
+                </button>
+              </div>
+              <p className="ui-demo-note">{t('stepUp.note')}</p>
+            </div>
+          </div>
+
+          <div className="ui-cell ui-cell-wide">
+            <div className="card ui-component-demo">
+              <span className="ui-cell-label">{t('styleGuide.components.label')}</span>
+              <DataGrid
+                rows={demoRows}
+                columns={demoColumns}
+                rowKey={(row) => row.id}
+                caption={t('styleGuide.components.label')}
+                captionVisible
+                empty={t('admin.empty')}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
       <p className="ui-note">{t('styleGuide.note')}</p>
+
+      <StepUpDialog
+        open={dialogOpen}
+        title={t('styleGuide.components.demoStepUp')}
+        description={t('styleGuide.components.demoStepUpBody')}
+        confirmLabel={t('stepUp.confirm')}
+        onConfirm={() => setDialogOpen(false)}
+        onCancel={() => setDialogOpen(false)}
+      />
     </main>
   );
 }

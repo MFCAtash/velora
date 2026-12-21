@@ -5,6 +5,7 @@ import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
 import { responsiveImage } from '../media/media';
 import { useReferencePrice } from '../reference/useReferencePrice';
+import { MoneyText } from './ui/MoneyText';
 import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 
 const availabilityKeys: Record<string, MessageKey> = {
@@ -35,8 +36,6 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
   const currency = reference?.currency ?? vehicle.price.currency;
   // An unverified price that came from the public reference listing, not a cleared sale.
   const isReference = reference != null && amount != null && !reference.verified;
-
-  const price = amount == null ? t('vehicle.priceOnRequest') : `${formatNumber(amount)} ${currency}`;
 
   return (
     <article className="vehicle-card">
@@ -143,7 +142,9 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
               {t('vehicle.priceLabel')}
               {isReference ? <span className="price-badge is-reference">{t('vehicle.priceUnverified')}</span> : null}
             </small>
-            <strong>{price}</strong>
+            <strong>
+              <MoneyText amount={amount} currency={currency} fallback={t('vehicle.priceOnRequest')} />
+            </strong>
           </p>
           <Link className="button vehicle-cta" to={`/vehicles/${vehicle.seo.slug}`}>
             {t('vehicle.view')}

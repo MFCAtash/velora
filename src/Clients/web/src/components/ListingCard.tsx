@@ -3,6 +3,7 @@ import type { ListingCard as Listing } from '../api/listings';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
 import { responsiveImage } from '../media/media';
+import { MoneyText } from './ui/MoneyText';
 
 const statusKeys: Record<string, MessageKey> = {
   draft: 'marketplace.status.draft',
@@ -22,13 +23,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
   const statusKey = listing.concept ? 'marketplace.status.concept' : statusKeys[listing.status];
   const ready = listing.activation.canActivate;
   const reasons = listing.activation.reasons;
-
-  let priceLabel = t('marketplace.noPrice');
-  if (listing.concept) {
-    priceLabel = t('marketplace.concept');
-  } else if (listing.price.amount != null) {
-    priceLabel = `${formatNumber(listing.price.amount)} ${listing.price.currency}`;
-  }
+  const amount = listing.concept || listing.price.amount == null ? null : Number(listing.price.amount);
 
   return (
     <article className="listing-card">
@@ -64,12 +59,15 @@ export function ListingCard({ listing }: { listing: Listing }) {
         <h3>{listing.modelName}</h3>
 
         <div className="listing-price-row">
-          <p className="vehicle-price">{priceLabel}</p>
-          {!listing.concept && listing.price.amount != null ? (
-            <span className={`price-badge ${listing.price.verified ? 'is-verified' : 'is-reference'}`}>
-              {listing.price.verified ? t('marketplace.price.verified') : t('marketplace.price.reference')}
-            </span>
-          ) : null}
+          <p className="vehicle-price">
+            <MoneyText
+              amount={amount}
+              currency={listing.price.currency}
+              fallback={listing.concept ? t('marketplace.concept') : t('marketplace.noPrice')}
+              showBadge={amount != null}
+              verified={listing.price.verified}
+            />
+          </p>
         </div>
 
         <div className="listing-meta">

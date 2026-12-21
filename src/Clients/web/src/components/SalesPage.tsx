@@ -4,6 +4,10 @@ import { fetchVehicles, type VehicleCard } from '../api/catalog';
 import { api } from '../api/sdk';
 import { useAuth } from '../auth/useAuth';
 import { useI18n } from '../i18n/useI18n';
+import { MoneyText } from './ui/MoneyText';
+import { StepProgress } from './ui/StepProgress';
+import { StepUpDialog } from './ui/StepUpDialog';
+import { UploadDropzone } from './ui/UploadDropzone';
 
 export interface QuotationSnapshotDto {
   vehicleId: string;
@@ -152,6 +156,8 @@ export function SalesPage() {
   const [financeSenderName, setFinanceSenderName] = useState('');
   const [financeNotes, setFinanceNotes] = useState('');
   const [financeProofFile, setFinanceProofFile] = useState<File | null>(null);
+  const [financeConfirmOpen, setFinanceConfirmOpen] = useState(false);
+  const [financeBusy, setFinanceBusy] = useState(false);
 
   // Phase B orders (saga-created after finance confirmation)
   const [orders, setOrders] = useState<OrderDto[]>([]);
@@ -248,8 +254,18 @@ export function SalesPage() {
     }
   }
 
-  async function submitFinance(event: FormEvent): Promise<void> {
+  function requestFinanceConfirm(event: FormEvent): void {
     event.preventDefault();
+    setError(null);
+    if (!financeQuotationId) {
+      setError(t('sales.failed'));
+      return;
+    }
+    setFinanceConfirmOpen(true);
+  }
+
+  async function confirmFinance(): Promise<void> {
+    setFinanceBusy(true);
     setError(null);
 
     try {
@@ -286,6 +302,9 @@ export function SalesPage() {
       reload();
     } catch {
       setError(t('sales.failed'));
+    } finally {
+      setFinanceBusy(false);
+      setFinanceConfirmOpen(false);
     }
   }
 
@@ -374,7 +393,9 @@ export function SalesPage() {
   }
 
   const selectedOrder = orders.find((order) => order.id === selectedOrderId) ?? null;
+  const financeQuotation = staffQuotations.find((quotation) => quotation.id === financeQuotationId) ?? null;
   const visibleTimeline = selectedOrderId ? orderTimeline : [];
+  const purchaseStep = orders.length > 0 ? 3 : myQuotations.length > 0 ? 2 : 1;
   const nextOrderStatuses: Record<string, string[]> = {
     Confirmed: ['Preparation', 'Cancelled'],
     Preparation: ['Logistics', 'Cancelled'],
@@ -432,6 +453,18 @@ export function SalesPage() {
           </div>
         </div>
 
+        <StepProgress
+          className="sales-progress"
+          label={t('sales.progress')}
+          steps={[
+            t('header.nav.cart'),
+            t('sales.requestTitle'),
+            t('sales.myQuotations'),
+            t('orders.title')
+          ]}
+          current={purchaseStep}
+        />
+
         {error ? <p className="auth-error" role="alert">{error}</p> : null}
 
         <div className="sales-grid">
@@ -464,7 +497,7 @@ export function SalesPage() {
                 <li key={quotation.id}>
                   <strong>{quotation.snapshot.brandName} {quotation.snapshot.modelName} — {quotation.reference}</strong>
                   <span className="saved-params">
-                    {quotation.snapshot.currency} {formatNumber(quotation.snapshot.total)} · {quotation.status} · {new Date(quotation.expiresAt).toLocaleString()}
+                    <MoneyText amount={quotation.snapshot.total} currency={quotation.snapshot.currency} size="sm" /> · {quotation.status} · {new Date(quotation.expiresAt).toLocaleString()}
                   </span>
                   <span className="saved-params">SHA-256: {quotation.contentSha256}</span>
                   {quotation.financeConfirmedAt ? (
@@ -500,7 +533,7 @@ export function SalesPage() {
               <li key={order.id}>
                 <strong>{order.orderNumber} — {order.brandName} {order.modelName} {order.trimName}</strong>
                 <span className="saved-params">
-                  {t('orders.customer')}: {order.customerName} · {order.currency} {formatNumber(order.totalAmount)} · {orderStatusLabel(order.status)}
+                  {t('orders.customer')}: {order.customerName} · <MoneyText amount={order.totalAmount} currency={order.currency} size="sm" /> · {orderStatusLabel(order.status)}
                   {order.sagaStep === 'Reserved' ? ` · ${t('orders.sagaReserved')}` : null}
                 </span>
                 <span className="saved-params">{order.quotationReference} · {new Date(order.createdAt).toLocaleString()}</span>
@@ -568,7 +601,7 @@ export function SalesPage() {
             <h3>{t('sales.finance')}</h3>
             <a className="button" href={`${salesBase}/leads/finance-export.csv`}>{t('sales.exportFinanceCsv')}</a>
 
-            <form className="auth-form" onSubmit={(event) => void submitFinance(event)}>
+            <form className="auth-form" onSubmit={requestFinanceConfirm}>
               <h4>{t('sales.confirmFinance')}</h4>
               <label><span>{t('sales.quotation')}</span>
                 <select
@@ -598,7 +631,11 @@ export function SalesPage() {
               <label><span>{t('sales.paidAt')}</span><input type="datetime-local" value={financePaidAt} required onChange={(event) => setFinancePaidAt(event.target.value)} /></label>
               <label><span>{t('sales.bankName')}</span><input value={financeBankName} maxLength={200} onChange={(event) => setFinanceBankName(event.target.value)} /></label>
               <label><span>{t('sales.senderName')}</span><input value={financeSenderName} maxLength={200} onChange={(event) => setFinanceSenderName(event.target.value)} /></label>
-              <label><span>{t('sales.proof')}</span><input type="file" accept="application/pdf,image/jpeg,image/png" onChange={(event) => setFinanceProofFile(event.target.files?.[0] ?? null)} /></label>
+              <UploadDropzone
+                file={financeProofFile}
+                onFile={setFinanceProofFile}
+                label={t('upload.financeHint')}
+              />
               <label><span>{t('sales.proofAssetId')}</span><input value={financeProofAssetId} maxLength={200} onChange={(event) => setFinanceProofAssetId(event.target.value)} /></label>
               <label><span>{t('sales.proofUrl')}</span><input type="url" value={financeProofUrl} maxLength={2048} placeholder="https://" onChange={(event) => setFinanceProofUrl(event.target.value)} /></label>
               <label><span>{t('sales.financeNotes')}</span><textarea value={financeNotes} maxLength={2000} onChange={(event) => setFinanceNotes(event.target.value)} /></label>
@@ -656,6 +693,23 @@ export function SalesPage() {
           </section>
         ) : null}
       </main>
+
+      <StepUpDialog
+        open={financeConfirmOpen}
+        title={t('sales.confirmFinanceTitle')}
+        description={t('sales.confirmFinanceBody')}
+        detail={t('sales.confirmFinanceDetail', {
+          reference: financeQuotation?.reference ?? '—',
+          amount: financeAmount || '—',
+          currency: financeCurrency || '—'
+        })}
+        confirmLabel={t('sales.confirmFinance')}
+        onConfirm={() => void confirmFinance()}
+        onCancel={() => {
+          if (!financeBusy) setFinanceConfirmOpen(false);
+        }}
+        busy={financeBusy}
+      />
     </>
   );
 }

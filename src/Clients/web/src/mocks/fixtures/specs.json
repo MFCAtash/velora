@@ -1,0 +1,4059 @@
+{
+  "bmw-m5-g90-2026": {
+    "vehicle_id": "bmw-m5-g90-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "M5",
+      "slug": "m5"
+    },
+    "generation": {
+      "name": "G90",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "M5",
+      "slug": "m5"
+    },
+    "model_year": 2026,
+    "body_type": "Sedan",
+    "fuel_type": "Plug-in Hybrid",
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "4.4L V8 Twin-Turbo + Electric Motor",
+      "displacement_cc": 4395
+    },
+    "performance": {
+      "power_hp": 717,
+      "power_kw": null,
+      "torque_nm": 1000,
+      "acceleration_0_100_s": 3.5,
+      "top_speed_kph": 305
+    },
+    "dimensions": {
+      "length_mm": 5096,
+      "width_mm": 1970,
+      "height_mm": 1510,
+      "wheelbase_mm": 3005,
+      "weight_kg": 2435
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": 60
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": 18.6,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۰۰.jpg",
+        "alt": "BMW M5 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۰۰.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M5."
+      },
+      {
+        "type": "image",
+        "angle": "rear-three-quarter",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۲۰.jpg",
+        "alt": "BMW M5 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۲۰.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Sao Paulo Yellow BMW M5 rear-three-quarter (M5 badge visible). User-supplied original."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
+        "alt": "BMW M5 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۰۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M5."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg",
+        "alt": "BMW M5 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۲۵.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M5."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۴۱.jpg",
+        "alt": "BMW M5 2026 — user-supplied image 5 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۴۱.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M5."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg",
+        "alt": "BMW M5 2026 — user-supplied image 6 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۵۱.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M5."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg",
+        "alt": "BMW M5 2026 — user-supplied image 7 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۴۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M5."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg",
+        "alt": "BMW M5 2026 — user-supplied image 8 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۰۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M5."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 123300,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 2025 $119,500 / 2026 $123,300 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 2025 $119,500 / 2026 $123,300 reference"
+    }
+  },
+  "bmw-m4-competition-2026": {
+    "vehicle_id": "bmw-m4-competition-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "M4",
+      "slug": "m4"
+    },
+    "generation": {
+      "name": "F82 G82",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Competition",
+      "slug": "competition"
+    },
+    "model_year": 2026,
+    "body_type": "Coupe",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "RWD/AWD",
+    "engine": {
+      "description": "3.0L TwinPower Turbo inline-6",
+      "displacement_cc": 3000
+    },
+    "performance": {
+      "power_hp": 503,
+      "power_kw": null,
+      "torque_nm": 650,
+      "acceleration_0_100_s": 3.5,
+      "top_speed_kph": 290
+    },
+    "dimensions": {
+      "length_mm": 4794,
+      "width_mm": 1887,
+      "height_mm": 1393,
+      "wheelbase_mm": 2857,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 4,
+      "doors": 2,
+      "cargo_l": 440
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۴۶.jpg",
+        "alt": "BMW M4 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۴۴۶.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M4 Competition."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۵۷.jpg",
+        "alt": "BMW M4 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۵۵۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M4 Competition."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۱۳.jpg",
+        "alt": "BMW M4 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۱۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M4 Competition."
+      },
+      {
+        "type": "image",
+        "angle": "interior",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۲۹.jpg",
+        "alt": "BMW M4 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۶۲۹.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): BMW M4 interior with white/black sport seats. User-supplied original."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
+        "alt": "BMW M4 2026 — user-supplied image 5 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۱۲.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M4 Competition."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۲۸.jpg",
+        "alt": "BMW M4 2026 — user-supplied image 6 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۷۲۸.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW M4 Competition."
+      },
+      {
+        "type": "image",
+        "angle": "front-three-quarter",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۰۷.jpg",
+        "alt": "BMW M4 2026 — user-supplied image 7 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۱۸۰۷.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Portimao Blue BMW M4 coupe on track. User-supplied original."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 91700,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); RWD $86,600 / xDrive $91,700 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | RWD $86,600 / xDrive $91,700 reference"
+    }
+  },
+  "bmw-m3-competition-2026": {
+    "vehicle_id": "bmw-m3-competition-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "M3",
+      "slug": "m3"
+    },
+    "generation": {
+      "name": "G80",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Competition",
+      "slug": "competition"
+    },
+    "model_year": 2026,
+    "body_type": "Sedan",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "RWD/AWD",
+    "engine": {
+      "description": "3.0L TwinPower Turbo inline-6",
+      "displacement_cc": 3000
+    },
+    "performance": {
+      "power_hp": 503,
+      "power_kw": null,
+      "torque_nm": 650,
+      "acceleration_0_100_s": 3.8,
+      "top_speed_kph": 290
+    },
+    "dimensions": {
+      "length_mm": 4794,
+      "width_mm": 1903,
+      "height_mm": 1437,
+      "wheelbase_mm": 2857,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": 480
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "front-three-quarter",
+        "file": "/media/curated/bmw-m3-competition-cover.jpg",
+        "alt": "BMW M3 2026 — user-supplied image 1 (content not verified)",
+        "credit": "Alexander Migl",
+        "license": "CC BY-SA 4.0",
+        "license_expires_at": null,
+        "source_url": "https://commons.wikimedia.org/wiki/File:BMW_M3_Competition_(G80)_Auto_Zuerich_2021_IMG_0043.jpg",
+        "original_name": "bmw-m3-competition-cover.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Wikimedia Commons Isle of Man Green M3 Competition front-three-quarter photo (Auto Zuerich 2021), visually selected as the catalog cover in the design lab review (2026-12-12)."
+      },
+      {
+        "type": "image",
+        "angle": "collage",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۰۴۳.jpg",
+        "alt": "BMW M3 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۰۴۳.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): BMW M3 Limousine promotional collage with orange leather interior. User-supplied original."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 90000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); RWD $83,000-$86,000 / xDrive $88,000-$90,000 estimated",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | RWD $83,000-$86,000 / xDrive $88,000-$90,000 estimated"
+    }
+  },
+  "bmw-x5-m-competition-2026": {
+    "vehicle_id": "bmw-x5-m-competition-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "X5 M",
+      "slug": "x5-m"
+    },
+    "generation": {
+      "name": "G05",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "M Competition",
+      "slug": "m-competition"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "4.4L V8 Twin-Turbo",
+      "displacement_cc": 4395
+    },
+    "performance": {
+      "power_hp": 617,
+      "power_kw": null,
+      "torque_nm": 750,
+      "acceleration_0_100_s": 3.7,
+      "top_speed_kph": 285
+    },
+    "dimensions": {
+      "length_mm": 4950,
+      "width_mm": 2015,
+      "height_mm": 1760,
+      "wheelbase_mm": 2972,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": 650
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "rear-three-quarter",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+        "alt": "BMW X5 M 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۴۱.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): BMW X5 M Competition rear-three-quarter in the desert. User-supplied original."
+      },
+      {
+        "type": "image",
+        "angle": "collage",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۳۱.jpg",
+        "alt": "BMW X5 M 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۳۱.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): BMW X5 M Competition promotional collage (green). User-supplied original."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 135000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $130,000-$135,000 estimated",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $130,000-$135,000 estimated"
+    }
+  },
+  "bmw-xm-label-2026": {
+    "vehicle_id": "bmw-xm-label-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "XM",
+      "slug": "xm"
+    },
+    "generation": {
+      "name": "XM",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Label",
+      "slug": "label"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Plug-in Hybrid",
+    "transmission": "8-speed M Steptronic",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "4.4L V8 Twin-Turbo + Electric Motor",
+      "displacement_cc": 4395
+    },
+    "performance": {
+      "power_hp": 738,
+      "power_kw": null,
+      "torque_nm": 1000,
+      "acceleration_0_100_s": 3.6,
+      "top_speed_kph": 290
+    },
+    "dimensions": {
+      "length_mm": 5110,
+      "width_mm": 2005,
+      "height_mm": 1755,
+      "wheelbase_mm": 3105,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۲۴.jpg",
+        "alt": "BMW XM 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۱۲۴.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW XM Label; model cannot view image."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۱۳.jpg",
+        "alt": "BMW XM 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۲۱۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW XM Label; model cannot view image."
+      },
+      {
+        "type": "image",
+        "angle": "collage",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۴۱.jpg",
+        "alt": "BMW XM 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۴۱.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): BMW XM promotional collage. User-supplied original."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۵۵.jpg",
+        "alt": "BMW XM 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۵۵۵.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW XM Label; model cannot view image."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 159600,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $159,600 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $159,600 reference"
+    }
+  },
+  "bmw-x7-2026": {
+    "vehicle_id": "bmw-x7-2026",
+    "brand": {
+      "name": "BMW",
+      "slug": "bmw"
+    },
+    "model": {
+      "name": "X7",
+      "slug": "x7"
+    },
+    "generation": {
+      "name": "G07",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "xDrive40i / M60i",
+      "slug": "xdrive40i"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed automatic",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "3.0L inline-6 turbo / 4.4L V8 Twin-Turbo"
+    },
+    "performance": {
+      "power_hp": 523,
+      "power_kw": null,
+      "torque_nm": 750,
+      "acceleration_0_100_s": 4.5,
+      "top_speed_kph": 250
+    },
+    "dimensions": {
+      "length_mm": 5180,
+      "width_mm": 2000,
+      "height_mm": 1835,
+      "wheelbase_mm": 3105,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 7,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۱۱.jpg",
+        "alt": "BMW X7 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۱۱.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW X7; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۲۶.jpg",
+        "alt": "BMW X7 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۲۶.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW X7; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۴۲.jpg",
+        "alt": "BMW X7 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۶۴۲.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW X7; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۰۴.jpg",
+        "alt": "BMW X7 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۰۴.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW X7; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۲۷.jpg",
+        "alt": "BMW X7 2026 — user-supplied image 5 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۲۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW X7; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۵۱.jpg",
+        "alt": "BMW X7 2026 — user-supplied image 6 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۷۵۱.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted BMW X7; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 120000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); xDrive40i $87,000-$90,000 / M60i $115,000-$120,000",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | xDrive40i $87,000-$90,000 / M60i $115,000-$120,000"
+    }
+  },
+  "mercedes-amg-g-63-2026": {
+    "vehicle_id": "mercedes-amg-g-63-2026",
+    "brand": {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz"
+    },
+    "model": {
+      "name": "AMG G 63",
+      "slug": "amg-g-63"
+    },
+    "generation": {
+      "name": "G466",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "G 63",
+      "slug": "g-63"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Petrol",
+    "transmission": "9-speed AMG SPEEDSHIFT",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "4.0L V8 Twin-Turbo + 48V",
+      "displacement_cc": 4000
+    },
+    "performance": {
+      "power_hp": 577,
+      "power_kw": null,
+      "torque_nm": 850,
+      "acceleration_0_100_s": 4.2,
+      "top_speed_kph": 220
+    },
+    "dimensions": {
+      "length_mm": 4873,
+      "width_mm": 1984,
+      "height_mm": 1966,
+      "wheelbase_mm": 2890,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": 100
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۰۷.jpg",
+        "alt": "Mercedes-Benz AMG G 63 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۰۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Mercedes-AMG G 63; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۲۳.jpg",
+        "alt": "Mercedes-Benz AMG G 63 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۲۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Mercedes-AMG G 63; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۳۸.jpg",
+        "alt": "Mercedes-Benz AMG G 63 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۳۸.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Mercedes-AMG G 63; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 198750,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $198,750 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $198,750 reference"
+    }
+  },
+  "mercedes-amg-gt-63-coupe-2026": {
+    "vehicle_id": "mercedes-amg-gt-63-coupe-2026",
+    "brand": {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz"
+    },
+    "model": {
+      "name": "AMG GT 63 Coupe",
+      "slug": "amg-gt-63-coupe"
+    },
+    "generation": {
+      "name": "C294",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "GT 63",
+      "slug": "gt-63"
+    },
+    "model_year": 2026,
+    "body_type": "Coupe",
+    "fuel_type": "Petrol",
+    "transmission": "9-speed AMG SPEEDSHIFT MCT",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "4.0L V8 Twin-Turbo",
+      "displacement_cc": 4000
+    },
+    "performance": {
+      "power_hp": 577,
+      "power_kw": null,
+      "torque_nm": 800,
+      "acceleration_0_100_s": 3.1,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 4728,
+      "width_mm": 1984,
+      "height_mm": 1354,
+      "wheelbase_mm": 2700,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 2,
+      "doors": 2,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "front-rear-collage",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+        "alt": "Mercedes-Benz AMG GT 63 Coupe 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۸۵۷.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Mercedes-AMG GT front/rear studio collage. User-supplied original."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 181350,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $181,350 reference; not 4-door",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $181,350 reference; not 4-door"
+    }
+  },
+  "mercedes-s-class-2026": {
+    "vehicle_id": "mercedes-s-class-2026",
+    "brand": {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz"
+    },
+    "model": {
+      "name": "S-Class",
+      "slug": "s-class"
+    },
+    "generation": {
+      "name": "W223",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "S 500 / S 580",
+      "slug": "s-500"
+    },
+    "model_year": 2026,
+    "body_type": "Sedan",
+    "fuel_type": "Petrol",
+    "transmission": "9G-TRONIC",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "3.0L inline-6 turbo + 48V / 4.0L V8 Twin-Turbo + 48V"
+    },
+    "performance": {
+      "power_hp": 496,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 4.5,
+      "top_speed_kph": 250
+    },
+    "dimensions": {
+      "length_mm": 5180,
+      "width_mm": 1954,
+      "height_mm": 1503,
+      "wheelbase_mm": 3106,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": 550
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۲۹۵۷.jpg",
+        "alt": "Mercedes-Benz S-Class 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۲۹۵۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Mercedes-Benz S-Class; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۱۲.jpg",
+        "alt": "Mercedes-Benz S-Class 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۱۲.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Mercedes-Benz S-Class; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۳۲.jpg",
+        "alt": "Mercedes-Benz S-Class 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۳۲.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Mercedes-Benz S-Class; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۴۶.jpg",
+        "alt": "Mercedes-Benz S-Class 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۰۴۶.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Mercedes-Benz S-Class; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۱۴۰.jpg",
+        "alt": "Mercedes-Benz S-Class 2026 — user-supplied image 5 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۱۴۰.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Mercedes-Benz S-Class; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۱۵۵.jpg",
+        "alt": "Mercedes-Benz S-Class 2026 — user-supplied image 6 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۱۵۵.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Mercedes-Benz S-Class; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 130700,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); S 500 $119,550 / S 580 $130,700 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | S 500 $119,550 / S 580 $130,700 reference"
+    }
+  },
+  "mercedes-maybach-gls-600-2026": {
+    "vehicle_id": "mercedes-maybach-gls-600-2026",
+    "brand": {
+      "name": "Mercedes-Benz",
+      "slug": "mercedes-benz"
+    },
+    "model": {
+      "name": "Maybach GLS 600",
+      "slug": "maybach-gls-600"
+    },
+    "generation": {
+      "name": "X167",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "GLS 600",
+      "slug": "gls-600"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Petrol",
+    "transmission": "9G-TRONIC",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "4.0L V8 Twin-Turbo + 48V",
+      "displacement_cc": 4000
+    },
+    "performance": {
+      "power_hp": 550,
+      "power_kw": null,
+      "torque_nm": 770,
+      "acceleration_0_100_s": 4.6,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 5200,
+      "width_mm": 2030,
+      "height_mm": 1840,
+      "wheelbase_mm": 3135,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "front-three-quarter",
+        "file": "/media/curated/mercedes-gls600-cover.jpg",
+        "alt": "Mercedes-Benz Maybach GLS 600 2026 — user-supplied image 1 (content not verified)",
+        "credit": "Damian B Oh",
+        "license": "CC BY-SA 4.0",
+        "license_expires_at": null,
+        "source_url": "https://commons.wikimedia.org/wiki/File:Mercedes-Maybach_X167_FL_GLS_600_MANUFAKTUR_Cote_d%27Azur_Light_Blue_(4).jpg",
+        "original_name": "mercedes-gls600-cover.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Wikimedia Commons front-three-quarter photo, visually matched to the downloaded file in the design lab review (2026-12-12)."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 180000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $180,000 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $180,000 reference"
+    }
+  },
+  "rolls-royce-cullinan-2026": {
+    "vehicle_id": "rolls-royce-cullinan-2026",
+    "brand": {
+      "name": "Rolls-Royce",
+      "slug": "rolls-royce"
+    },
+    "model": {
+      "name": "Cullinan",
+      "slug": "cullinan"
+    },
+    "generation": {
+      "name": "Cullinan",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Cullinan",
+      "slug": "cullinan"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed automatic",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "6.75L V12 Twin-Turbo",
+      "displacement_cc": 6750
+    },
+    "performance": {
+      "power_hp": 563,
+      "power_kw": null,
+      "torque_nm": 850,
+      "acceleration_0_100_s": 5.2,
+      "top_speed_kph": 250
+    },
+    "dimensions": {
+      "length_mm": 5341,
+      "width_mm": 2000,
+      "height_mm": 1835,
+      "wheelbase_mm": 3295,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۱۲.jpg",
+        "alt": "Rolls-Royce Cullinan 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۱۲.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Rolls-Royce Cullinan; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۲۷.jpg",
+        "alt": "Rolls-Royce Cullinan 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۲۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Rolls-Royce Cullinan; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۴۳.jpg",
+        "alt": "Rolls-Royce Cullinan 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۲۴۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Rolls-Royce Cullinan; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۰۳.jpg",
+        "alt": "Rolls-Royce Cullinan 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۰۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Rolls-Royce Cullinan; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۲۱.jpg",
+        "alt": "Rolls-Royce Cullinan 2026 — user-supplied image 5 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۲۱.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Rolls-Royce Cullinan; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۴۳.jpg",
+        "alt": "Rolls-Royce Cullinan 2026 — user-supplied image 6 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۴۴۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Rolls-Royce Cullinan; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 420000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $420,000 reference; customs above $500,000",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $420,000 reference; customs above $500,000"
+    }
+  },
+  "rolls-royce-spectre-2026": {
+    "vehicle_id": "rolls-royce-spectre-2026",
+    "brand": {
+      "name": "Rolls-Royce",
+      "slug": "rolls-royce"
+    },
+    "model": {
+      "name": "Spectre",
+      "slug": "spectre"
+    },
+    "generation": {
+      "name": "Spectre",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Spectre",
+      "slug": "spectre"
+    },
+    "model_year": 2026,
+    "body_type": "Coupe",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "Dual electric motors"
+    },
+    "performance": {
+      "power_hp": 577,
+      "power_kw": null,
+      "torque_nm": 900,
+      "acceleration_0_100_s": 4.5,
+      "top_speed_kph": 250
+    },
+    "dimensions": {
+      "length_mm": 5453,
+      "width_mm": 2080,
+      "height_mm": 1560,
+      "wheelbase_mm": 3210,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 4,
+      "doors": 2,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": 102,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۰۲.jpg",
+        "alt": "Rolls-Royce Spectre 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۰۲.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Rolls-Royce Spectre; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۳۵.jpg",
+        "alt": "Rolls-Royce Spectre 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۳۵.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Rolls-Royce Spectre; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۴۹.jpg",
+        "alt": "Rolls-Royce Spectre 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۳۴۹.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Rolls-Royce Spectre; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 400000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $400,000-$450,000 estimated; battery ~102 kWh",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $400,000-$450,000 estimated; battery ~102 kWh"
+    }
+  },
+  "rolls-royce-ghost-series-ii-2026": {
+    "vehicle_id": "rolls-royce-ghost-series-ii-2026",
+    "brand": {
+      "name": "Rolls-Royce",
+      "slug": "rolls-royce"
+    },
+    "model": {
+      "name": "Ghost Series II",
+      "slug": "ghost-series-ii"
+    },
+    "generation": {
+      "name": "Ghost",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Ghost",
+      "slug": "ghost"
+    },
+    "model_year": 2026,
+    "body_type": "Sedan",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed automatic",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "6.75L V12 Twin-Turbo",
+      "displacement_cc": 6750
+    },
+    "performance": {
+      "power_hp": 563,
+      "power_kw": null,
+      "torque_nm": 850,
+      "acceleration_0_100_s": 4.8,
+      "top_speed_kph": 250
+    },
+    "dimensions": {
+      "length_mm": 5545,
+      "width_mm": 2000,
+      "height_mm": 1570,
+      "wheelbase_mm": 3295,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "front",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+        "alt": "Rolls-Royce Ghost Series II 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۰۴.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Rolls-Royce Ghost Series II front view. User-supplied original."
+      },
+      {
+        "type": "image",
+        "angle": "interior",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۴۷.jpg",
+        "alt": "Rolls-Royce Ghost Series II 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۴۷.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Rolls-Royce Ghost tan leather interior. User-supplied original."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 400000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $350,000-$400,000 estimated; Black Badge higher",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $350,000-$400,000 estimated; Black Badge higher"
+    }
+  },
+  "tesla-model-s-plaid-2026": {
+    "vehicle_id": "tesla-model-s-plaid-2026",
+    "brand": {
+      "name": "Tesla",
+      "slug": "tesla"
+    },
+    "model": {
+      "name": "Model S",
+      "slug": "model-s"
+    },
+    "generation": {
+      "name": "Model S",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Plaid",
+      "slug": "plaid"
+    },
+    "model_year": 2026,
+    "body_type": "Sedan",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "Triple electric motors"
+    },
+    "performance": {
+      "power_hp": 1020,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 1.99,
+      "top_speed_kph": 200
+    },
+    "dimensions": {
+      "length_mm": 5021,
+      "width_mm": 1987,
+      "height_mm": 1431,
+      "wheelbase_mm": 2960,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": 508,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "front-three-quarter",
+        "file": "/media/curated/tesla-model-s-cover.jpg",
+        "alt": "Tesla Model S 2026 — user-supplied image 1 (content not verified)",
+        "credit": "Calreyn88",
+        "license": "CC0",
+        "license_expires_at": null,
+        "source_url": "https://commons.wikimedia.org/wiki/File:2023_Tesla_Model_S_Plaid.jpg",
+        "original_name": "tesla-model-s-cover.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Wikimedia Commons front-three-quarter photo, visually matched to the downloaded file in the design lab review (2026-12-12)."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 109990,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $109,990 historical Plaid reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $109,990 historical Plaid reference"
+    }
+  },
+  "tesla-model-3-performance-2026": {
+    "vehicle_id": "tesla-model-3-performance-2026",
+    "brand": {
+      "name": "Tesla",
+      "slug": "tesla"
+    },
+    "model": {
+      "name": "Model 3",
+      "slug": "model-3"
+    },
+    "generation": {
+      "name": "Model 3",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Performance",
+      "slug": "performance"
+    },
+    "model_year": 2026,
+    "body_type": "Sedan",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "Dual electric motors"
+    },
+    "performance": {
+      "power_hp": null,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 2.9,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 4721,
+      "width_mm": 1930,
+      "height_mm": 1430,
+      "wheelbase_mm": 2875,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": 418,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۳۴.jpg",
+        "alt": "Tesla Model 3 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۳۵۳۴.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Tesla Model 3 Performance; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۰۸.jpg",
+        "alt": "Tesla Model 3 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۰۸.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Tesla Model 3 Performance; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۲۳.jpg",
+        "alt": "Tesla Model 3 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۳۲۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Tesla Model 3 Performance; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 57000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $56,000-$57,000 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $56,000-$57,000 reference"
+    }
+  },
+  "tesla-model-y-juniper-2026": {
+    "vehicle_id": "tesla-model-y-juniper-2026",
+    "brand": {
+      "name": "Tesla",
+      "slug": "tesla"
+    },
+    "model": {
+      "name": "Model Y",
+      "slug": "model-y"
+    },
+    "generation": {
+      "name": "Juniper",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Long Range / Performance",
+      "slug": "long-range"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "RWD/AWD",
+    "engine": {
+      "description": "Single/dual electric motors"
+    },
+    "performance": {
+      "power_hp": null,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": null,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 4790,
+      "width_mm": 1982,
+      "height_mm": 1624,
+      "wheelbase_mm": 2890,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۴۱.jpg",
+        "alt": "Tesla Model Y 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۴۱.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Tesla Model Y Juniper; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۵۷.jpg",
+        "alt": "Tesla Model Y 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۴۵۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Tesla Model Y Juniper; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۱۵.jpg",
+        "alt": "Tesla Model Y 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۱۵.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Tesla Model Y Juniper; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۳۱.jpg",
+        "alt": "Tesla Model Y 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۳۱.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Tesla Model Y Juniper; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 57990,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | Base $39,990 / Premium $45,990+ / Performance $57,990; Juniper not a separate official trim"
+    }
+  },
+  "porsche-911-gt3-rs-2026": {
+    "vehicle_id": "porsche-911-gt3-rs-2026",
+    "brand": {
+      "name": "Porsche",
+      "slug": "porsche"
+    },
+    "model": {
+      "name": "911 GT3 RS",
+      "slug": "911-gt3-rs"
+    },
+    "generation": {
+      "name": "992",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "GT3 RS",
+      "slug": "gt3-rs"
+    },
+    "model_year": 2026,
+    "body_type": "Coupe",
+    "fuel_type": "Petrol",
+    "transmission": "7-speed PDK",
+    "drivetrain": "RWD",
+    "engine": {
+      "description": "4.0L flat-6 naturally aspirated",
+      "displacement_cc": 4000
+    },
+    "performance": {
+      "power_hp": 518,
+      "power_kw": null,
+      "torque_nm": 465,
+      "acceleration_0_100_s": 3.2,
+      "top_speed_kph": 296
+    },
+    "dimensions": {
+      "length_mm": 4572,
+      "width_mm": 1900,
+      "height_mm": 1322,
+      "wheelbase_mm": 2457,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 2,
+      "doors": 2,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۴۹.jpg",
+        "alt": "Porsche 911 GT3 RS 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۵۴۹.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche 911 GT3 RS; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۱۲.jpg",
+        "alt": "Porsche 911 GT3 RS 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۱۲.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche 911 GT3 RS; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۳۸.jpg",
+        "alt": "Porsche 911 GT3 RS 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۶۳۸.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche 911 GT3 RS; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۰۴.jpg",
+        "alt": "Porsche 911 GT3 RS 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۰۴.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche 911 GT3 RS; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۱۴.jpg",
+        "alt": "Porsche 911 GT3 RS 2026 — user-supplied image 5 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۱۴.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche 911 GT3 RS; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۵۰.jpg",
+        "alt": "Porsche 911 GT3 RS 2026 — user-supplied image 6 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۸۵۰.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche 911 GT3 RS; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 250000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $241,000-$250,000 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $241,000-$250,000 reference"
+    }
+  },
+  "porsche-911-turbo-s-2026": {
+    "vehicle_id": "porsche-911-turbo-s-2026",
+    "brand": {
+      "name": "Porsche",
+      "slug": "porsche"
+    },
+    "model": {
+      "name": "911 Turbo S",
+      "slug": "911-turbo-s"
+    },
+    "generation": {
+      "name": "992",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Turbo S",
+      "slug": "turbo-s"
+    },
+    "model_year": 2026,
+    "body_type": "Coupe",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed PDK",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "flat-6 turbocharged"
+    },
+    "performance": {
+      "power_hp": 701,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 2.5,
+      "top_speed_kph": 322
+    },
+    "dimensions": {
+      "length_mm": 4550,
+      "width_mm": 1900,
+      "height_mm": 1300,
+      "wheelbase_mm": 2450,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 4,
+      "doors": 2,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "front-three-quarter",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+        "alt": "Porsche 911 Turbo S 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۷۳۳.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Porsche 911 Turbo S in desert landscape. User-supplied original."
+      },
+      {
+        "type": "image",
+        "angle": "collage",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۱۰.jpg",
+        "alt": "Porsche 911 Turbo S 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۱۰.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Porsche 911 Turbo S detail collage. User-supplied original."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 270000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $270,000 reference 2027 model",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $270,000 reference 2027 model"
+    }
+  },
+  "porsche-cayenne-turbo-gt-2026": {
+    "vehicle_id": "porsche-cayenne-turbo-gt-2026",
+    "brand": {
+      "name": "Porsche",
+      "slug": "porsche"
+    },
+    "model": {
+      "name": "Cayenne Turbo GT",
+      "slug": "cayenne-turbo-gt"
+    },
+    "generation": {
+      "name": "Cayenne",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Turbo GT",
+      "slug": "turbo-gt"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed Tiptronic S",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "4.0L V8 Twin-Turbo",
+      "displacement_cc": 4000
+    },
+    "performance": {
+      "power_hp": 650,
+      "power_kw": null,
+      "torque_nm": 850,
+      "acceleration_0_100_s": 3.1,
+      "top_speed_kph": 190
+    },
+    "dimensions": {
+      "length_mm": 4940,
+      "width_mm": 1995,
+      "height_mm": 1636,
+      "wheelbase_mm": 2895,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۰۷.jpg",
+        "alt": "Porsche Cayenne Turbo GT 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۰۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche Cayenne Turbo GT; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۲۴.jpg",
+        "alt": "Porsche Cayenne Turbo GT 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۲۴.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche Cayenne Turbo GT; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۴۰.jpg",
+        "alt": "Porsche Cayenne Turbo GT 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۴۹۴۰.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche Cayenne Turbo GT; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۰۲.jpg",
+        "alt": "Porsche Cayenne Turbo GT 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۰۲.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Porsche Cayenne Turbo GT; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 214800,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $214,800 MSRP; equipped >$230,000",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $214,800 MSRP; equipped >$230,000"
+    }
+  },
+  "maserati-mc20-cielo-2026": {
+    "vehicle_id": "maserati-mc20-cielo-2026",
+    "brand": {
+      "name": "Maserati",
+      "slug": "maserati"
+    },
+    "model": {
+      "name": "MC20 Cielo",
+      "slug": "mc20-cielo"
+    },
+    "generation": {
+      "name": "MC20",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Cielo",
+      "slug": "cielo"
+    },
+    "model_year": 2026,
+    "body_type": "Convertible",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed dual-clutch",
+    "drivetrain": "RWD",
+    "engine": {
+      "description": "3.0L V6 Nettuno Twin-Turbo",
+      "displacement_cc": 2992
+    },
+    "performance": {
+      "power_hp": 621,
+      "power_kw": null,
+      "torque_nm": 730,
+      "acceleration_0_100_s": 2.9,
+      "top_speed_kph": 320
+    },
+    "dimensions": {
+      "length_mm": 4669,
+      "width_mm": 1966,
+      "height_mm": 1224,
+      "wheelbase_mm": 2700,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 2,
+      "doors": 2,
+      "cargo_l": 100
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۲۷.jpg",
+        "alt": "Maserati MC20 Cielo 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۰۲۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Maserati MC20 Cielo; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۳۳.jpg",
+        "alt": "Maserati MC20 Cielo 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۳۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Maserati MC20 Cielo; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۴۶.jpg",
+        "alt": "Maserati MC20 Cielo 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۱۴۶.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Maserati MC20 Cielo; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 270000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $250,000-$270,000 estimated",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $250,000-$270,000 estimated"
+    }
+  },
+  "maserati-granturismo-trofeo-2026": {
+    "vehicle_id": "maserati-granturismo-trofeo-2026",
+    "brand": {
+      "name": "Maserati",
+      "slug": "maserati"
+    },
+    "model": {
+      "name": "GranTurismo Trofeo",
+      "slug": "granturismo-trofeo"
+    },
+    "generation": {
+      "name": "GranTurismo",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Trofeo",
+      "slug": "trofeo"
+    },
+    "model_year": 2026,
+    "body_type": "Coupe",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed ZF",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "3.0L V6 Nettuno Twin-Turbo",
+      "displacement_cc": 2992
+    },
+    "performance": {
+      "power_hp": 542,
+      "power_kw": null,
+      "torque_nm": 650,
+      "acceleration_0_100_s": 3.5,
+      "top_speed_kph": 320
+    },
+    "dimensions": {
+      "length_mm": 4959,
+      "width_mm": 1957,
+      "height_mm": 1353,
+      "wheelbase_mm": 2929,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 4,
+      "doors": 2,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۱۰.jpg",
+        "alt": "Maserati GranTurismo Trofeo 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۱۰.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Maserati GranTurismo Trofeo; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۳۰.jpg",
+        "alt": "Maserati GranTurismo Trofeo 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۳۰.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Maserati GranTurismo Trofeo; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۴۷.jpg",
+        "alt": "Maserati GranTurismo Trofeo 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۲۴۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Maserati GranTurismo Trofeo; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۰۱.jpg",
+        "alt": "Maserati GranTurismo Trofeo 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۰۱.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Maserati GranTurismo Trofeo; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۱۹.jpg",
+        "alt": "Maserati GranTurismo Trofeo 2026 — user-supplied image 5 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۱۹.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Maserati GranTurismo Trofeo; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 185000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $185,000 reference 2026",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $185,000 reference 2026"
+    }
+  },
+  "jaguar-f-pace-svr-2026": {
+    "vehicle_id": "jaguar-f-pace-svr-2026",
+    "brand": {
+      "name": "Jaguar",
+      "slug": "jaguar"
+    },
+    "model": {
+      "name": "F-PACE SVR",
+      "slug": "f-pace-svr"
+    },
+    "generation": {
+      "name": "F-PACE",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "SVR / 575 Edition",
+      "slug": "svr"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Petrol",
+    "transmission": "8-speed automatic",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "5.0L V8 supercharged",
+      "displacement_cc": 5000
+    },
+    "performance": {
+      "power_hp": 575,
+      "power_kw": null,
+      "torque_nm": 700,
+      "acceleration_0_100_s": 3.8,
+      "top_speed_kph": 178
+    },
+    "dimensions": {
+      "length_mm": 4747,
+      "width_mm": 1936,
+      "height_mm": 1664,
+      "wheelbase_mm": 2874,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "rear-three-quarter",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
+        "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۳۴۱.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Blue Jaguar F-PACE SVR studio rear-three-quarter. User-supplied original."
+      },
+      {
+        "type": "image",
+        "angle": "rear-three-quarter",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۰۵.jpg",
+        "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۰۵.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Blue Jaguar F-PACE SVR studio rear view. User-supplied original."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
+        "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۲۰.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Jaguar F-PACE SVR; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg",
+        "alt": "Jaguar F-PACE SVR 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۴۰.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Jaguar F-PACE SVR; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 96000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $92,000-$96,000 historical final SVR; check current availability",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $92,000-$96,000 historical final SVR; check current availability"
+    }
+  },
+  "hyundai-ioniq-5-n-2026": {
+    "vehicle_id": "hyundai-ioniq-5-n-2026",
+    "brand": {
+      "name": "Hyundai",
+      "slug": "hyundai"
+    },
+    "model": {
+      "name": "IONIQ 5 N",
+      "slug": "ioniq-5-n"
+    },
+    "generation": {
+      "name": "IONIQ 5 N",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "N",
+      "slug": "n"
+    },
+    "model_year": 2026,
+    "body_type": "Crossover",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "Dual permanent-magnet synchronous"
+    },
+    "performance": {
+      "power_hp": 641,
+      "power_kw": null,
+      "torque_nm": 770,
+      "acceleration_0_100_s": 3.25,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 4715,
+      "width_mm": 1940,
+      "height_mm": 1585,
+      "wheelbase_mm": 3000,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": 84,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۵۶.jpg",
+        "alt": "Hyundai IONIQ 5 N 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۴۵۶.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai IONIQ 5 N; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۱۴.jpg",
+        "alt": "Hyundai IONIQ 5 N 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۱۴.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai IONIQ 5 N; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۲۸.jpg",
+        "alt": "Hyundai IONIQ 5 N 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۵۲۸.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai IONIQ 5 N; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 59900,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); $59,900 MSRP 2026; N Grin Boost ~641 hp",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | $59,900 MSRP 2026; N Grin Boost ~641 hp"
+    }
+  },
+  "hyundai-palisade-2026": {
+    "vehicle_id": "hyundai-palisade-2026",
+    "brand": {
+      "name": "Hyundai",
+      "slug": "hyundai"
+    },
+    "model": {
+      "name": "Palisade",
+      "slug": "palisade"
+    },
+    "generation": {
+      "name": "Palisade",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Palisade",
+      "slug": "palisade"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Petrol / Hybrid",
+    "transmission": "8-speed automatic",
+    "drivetrain": "FWD/AWD",
+    "engine": {
+      "description": "3.5L V6 / 2.5L turbo-4 + electric"
+    },
+    "performance": {
+      "power_hp": 329,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": null,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 5060,
+      "width_mm": 1980,
+      "height_mm": null,
+      "wheelbase_mm": 2970,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 8,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۱۷.jpg",
+        "alt": "Hyundai Palisade 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۱۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai Palisade; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۵۸.jpg",
+        "alt": "Hyundai Palisade 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۶۵۸.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai Palisade; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۱۳.jpg",
+        "alt": "Hyundai Palisade 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۱۳.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai Palisade; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۲۵.jpg",
+        "alt": "Hyundai Palisade 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۲۵.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai Palisade; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۳۸.jpg",
+        "alt": "Hyundai Palisade 2026 — user-supplied image 5 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۳۸.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai Palisade; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۵۹.jpg",
+        "alt": "Hyundai Palisade 2026 — user-supplied image 6 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۷۵۹.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai Palisade; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۱۷.jpg",
+        "alt": "Hyundai Palisade 2026 — user-supplied image 7 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۱۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Hyundai Palisade; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 56780,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); Petrol $39,435-$54,560 / Hybrid $44,160-$56,780 reference",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | Petrol $39,435-$54,560 / Hybrid $44,160-$56,780 reference"
+    }
+  },
+  "byd-yangwang-u8-2026": {
+    "vehicle_id": "byd-yangwang-u8-2026",
+    "brand": {
+      "name": "BYD",
+      "slug": "byd"
+    },
+    "model": {
+      "name": "Yangwang U8",
+      "slug": "yangwang-u8"
+    },
+    "generation": {
+      "name": "U8",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "U8",
+      "slug": "u8"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "EREV",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "2.0L turbo range-extender + 4 electric motors",
+      "displacement_cc": 2000
+    },
+    "performance": {
+      "power_hp": 1197,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 3.6,
+      "top_speed_kph": 200
+    },
+    "dimensions": {
+      "length_mm": 5319,
+      "width_mm": 2050,
+      "height_mm": 1930,
+      "wheelbase_mm": 3050,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": 56.6,
+      "range_km": 1205,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "front-three-quarter",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+        "alt": "BYD Yangwang U8 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۸۳۱.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Yangwang U8 front-three-quarter. User-supplied original."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 155000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); ~1,008,000 CNY ~ $140,000-$155,000 converted; not US/EU MSRP",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | ~1,008,000 CNY ~ $140,000-$155,000 converted; not US/EU MSRP"
+    }
+  },
+  "denza-n9-2026": {
+    "vehicle_id": "denza-n9-2026",
+    "brand": {
+      "name": "Denza",
+      "slug": "denza"
+    },
+    "model": {
+      "name": "N9",
+      "slug": "n9"
+    },
+    "generation": {
+      "name": "N9",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "N9",
+      "slug": "n9"
+    },
+    "model_year": 2026,
+    "body_type": "SUV",
+    "fuel_type": "Plug-in Hybrid",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "2.0L turbo + electric motors",
+      "displacement_cc": 2000
+    },
+    "performance": {
+      "power_hp": null,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": null,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 5258,
+      "width_mm": 2030,
+      "height_mm": 1830,
+      "wheelbase_mm": 3125,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 6,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": 75.3,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "front-three-quarter",
+        "file": "/media/curated/denza-n9-cover.jpg",
+        "alt": "Denza N9 2026 — user-supplied image 1 (content not verified)",
+        "credit": "JustAnotherCarDesigner",
+        "license": "CC0",
+        "license_expires_at": null,
+        "source_url": "https://commons.wikimedia.org/wiki/File:Denza_N9_003.jpg",
+        "original_name": "denza-n9-cover.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Wikimedia Commons front-three-quarter showroom photo, visually matched to the downloaded file in the design lab review (2026-12-12)."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 62000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 389,800 CNY ~ $57,000-$62,000 converted; China market",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 389,800 CNY ~ $57,000-$62,000 converted; China market"
+    }
+  },
+  "xiaomi-su7-ultra-2026": {
+    "vehicle_id": "xiaomi-su7-ultra-2026",
+    "brand": {
+      "name": "Xiaomi",
+      "slug": "xiaomi"
+    },
+    "model": {
+      "name": "SU7 Ultra",
+      "slug": "su7-ultra"
+    },
+    "generation": {
+      "name": "SU7",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "Ultra",
+      "slug": "ultra"
+    },
+    "model_year": 2026,
+    "body_type": "Sedan",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "Triple electric motors"
+    },
+    "performance": {
+      "power_hp": 1527,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 1.98,
+      "top_speed_kph": 350
+    },
+    "dimensions": {
+      "length_mm": 5115,
+      "width_mm": 1970,
+      "height_mm": 1465,
+      "wheelbase_mm": 3000,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 4,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۱۱.jpg",
+        "alt": "Xiaomi SU7 Ultra 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۱۱.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Xiaomi SU7 Ultra; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۲۵.jpg",
+        "alt": "Xiaomi SU7 Ultra 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۲۵.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Xiaomi SU7 Ultra; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۴۲.jpg",
+        "alt": "Xiaomi SU7 Ultra 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۴۲.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Xiaomi SU7 Ultra; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۵۸.jpg",
+        "alt": "Xiaomi SU7 Ultra 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۸۵۹۵۸.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Xiaomi SU7 Ultra; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۲۷.jpg",
+        "alt": "Xiaomi SU7 Ultra 2026 — user-supplied image 5 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۲۷.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Xiaomi SU7 Ultra; cannot view."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 76000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 529,900 CNY ~ $73,000-$76,000 converted; China market",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 529,900 CNY ~ $73,000-$76,000 converted; China market"
+    }
+  },
+  "zeekr-001-fr-2026": {
+    "vehicle_id": "zeekr-001-fr-2026",
+    "brand": {
+      "name": "Zeekr",
+      "slug": "zeekr"
+    },
+    "model": {
+      "name": "001 FR",
+      "slug": "001-fr"
+    },
+    "generation": {
+      "name": "001",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "FR",
+      "slug": "fr"
+    },
+    "model_year": 2026,
+    "body_type": "Shooting Brake",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "Quad electric motors"
+    },
+    "performance": {
+      "power_hp": 1265,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": 2.07,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 4955,
+      "width_mm": 1999,
+      "height_mm": 1545,
+      "wheelbase_mm": 2999,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 5,
+      "doors": 5,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۴۸.jpg",
+        "alt": "Zeekr 001 FR 2026 — user-supplied image 1 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۰۴۸.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Zeekr 001 FR; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۰۰.jpg",
+        "alt": "Zeekr 001 FR 2026 — user-supplied image 2 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۰۰.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Zeekr 001 FR; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "unreviewed",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۱۵.jpg",
+        "alt": "Zeekr 001 FR 2026 — user-supplied image 3 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۱۵.jpg",
+        "mapped_by": "user",
+        "verified": false,
+        "verified_by": null,
+        "note": "User-asserted Zeekr 001 FR; cannot view."
+      },
+      {
+        "type": "image",
+        "angle": "rear-three-quarter",
+        "file": "/media/raw/IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
+        "alt": "Zeekr 001 FR 2026 — user-supplied image 4 (content not verified)",
+        "credit": "user-supplied",
+        "license": "not-required",
+        "license_expires_at": null,
+        "source_url": null,
+        "original_name": "IMG_۲۰۲۶۱۲۰۴_۱۹۰۱۳۱.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Visually identified in design lab review (2026-12-12): Zeekr 001 FR rear-three-quarter with doors open. User-supplied original."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 110000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 769,000 CNY ~ $105,000-$110,000 converted; China market",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 769,000 CNY ~ $105,000-$110,000 converted; China market"
+    }
+  },
+  "nio-et9-2026": {
+    "vehicle_id": "nio-et9-2026",
+    "brand": {
+      "name": "NIO",
+      "slug": "nio"
+    },
+    "model": {
+      "name": "ET9",
+      "slug": "et9"
+    },
+    "generation": {
+      "name": "ET9",
+      "year_from": 2026
+    },
+    "trim": {
+      "name": "ET9",
+      "slug": "et9"
+    },
+    "model_year": 2026,
+    "body_type": "Sedan",
+    "fuel_type": "Electric",
+    "transmission": "single-speed",
+    "drivetrain": "AWD",
+    "engine": {
+      "description": "Dual electric motors"
+    },
+    "performance": {
+      "power_hp": 697,
+      "power_kw": null,
+      "torque_nm": null,
+      "acceleration_0_100_s": null,
+      "top_speed_kph": null
+    },
+    "dimensions": {
+      "length_mm": 5325,
+      "width_mm": 2016,
+      "height_mm": 1620,
+      "wheelbase_mm": 3250,
+      "weight_kg": null
+    },
+    "capacity": {
+      "seats": 4,
+      "doors": 4,
+      "cargo_l": null
+    },
+    "efficiency": {
+      "consumption_l_100km": null,
+      "consumption_kwh_100km": null,
+      "co2_g_km": null,
+      "battery_kwh": null,
+      "range_km": null,
+      "charging_time_min": null
+    },
+    "colors": [],
+    "features": [],
+    "options": [],
+    "packages": [],
+    "media": [
+      {
+        "type": "image",
+        "angle": "side",
+        "file": "/media/curated/nio-et9-cover.jpg",
+        "alt": "NIO ET9 2026 — user-supplied image 1 (content not verified)",
+        "credit": "JustAnotherCarDesigner",
+        "license": "CC0",
+        "license_expires_at": null,
+        "source_url": "https://commons.wikimedia.org/wiki/File:Nio_ET9_003.jpg",
+        "original_name": "nio-et9-cover.jpg",
+        "mapped_by": "design-lab-visual-review",
+        "verified": false,
+        "verified_by": null,
+        "note": "Wikimedia Commons side-profile photo at a charging station, visually matched to the downloaded file in the design lab review (2026-12-12)."
+      }
+    ],
+    "market": {
+      "country": "US",
+      "display_currency": "USD",
+      "settlement_currency": "USD",
+      "base_price": 112000,
+      "final_price": null,
+      "estimated_costs": [],
+      "price_source": "VELOXIA reference document (not verified against official catalog; reference only); 788,000 CNY ~ $108,000-$112,000 converted; 900V; battery swap",
+      "price_updated_at": null
+    },
+    "availability": {
+      "status": "InStock",
+      "delivery_estimate": null,
+      "vin": null,
+      "location": null
+    },
+    "warranty": null,
+    "provenance": {
+      "source_name": "VELOXIA_30_Car_Catalog_FA_Complete_Unified.txt",
+      "source_url": null,
+      "verification_status": "Unverified",
+      "verified_at": null,
+      "last_updated": null,
+      "notes": "Reference data transcribed from supplied document; NOT verified against official catalog. | Price is reference only; Base/Market/Estimated-Landed not separated; no tax/fees/import; not a sale price. | Catalog has no VIN/price/listing per ADR-006; listing/price belong to Inventory/Commerce modules. | 788,000 CNY ~ $108,000-$112,000 converted; 900V; battery swap"
+    }
+  }
+}

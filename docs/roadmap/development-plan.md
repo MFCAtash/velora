@@ -79,3 +79,46 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
 - **وضعیت صادقانه:** کد + unit tests + integration ‏`TransactionalEmailApiTests` (۳/۳) و
   `AuthWebTests` (۲/۲) روی PG محلی سبز؛ SMTP/‏Mailpit واقعی، key ring مشترک چند instance و
   CI پس از push هنوز تأیید نشده.
+
+### پیشرفت فرانت‌اند، برند، تم و کامپوننت‌ها (۲۰۲۶-۱۲-۲۱)
+- **دامنهٔ تحویل‌شده:** tranche انتخاب‌شدهٔ فرانت‌اند شامل شخصی‌سازی تم، دارایی‌های برند،
+  کامپوننت‌های خرید/اعتماد/عملیات و اتصال آن‌ها به صفحات موجود پیاده‌سازی و مستند شد؛ جزئیات در
+  [`docs/brand/brand-book.md`](../brand/brand-book.md)، [`themes.md`](../brand/themes.md)،
+  [`logo.md`](../brand/logo.md)، [`components.md`](../brand/components.md) و
+  [`design-tokens.md`](../brand/design-tokens.md).
+- **تم و شخصی‌سازی:** کاتالوگ **۲۳ تم**؛ کنترل شدت نور (`soft`/`balanced`/`cinematic`)؛
+  تم خودکار روز/شب (`hour >= 7 && hour < 19 ? solar : sapphire`) با خروج خودکار از حالت
+  خودکار هنگام انتخاب دستی؛ پیش‌نمایش زنده با hover/focus و بازگردانی با Escape/blur؛
+  `CurrencySwitcher`/`MoneyText` فقط برای تبدیل نمایشی تقریبی (`USD 1`, `EUR 0.92`,
+  `AED 3.6725`) بدون تغییر مبلغ منبع یا ادعای نرخ ارز/تسویه.
+- **برند:** کانسپت‌های برداری D (`Aperture V`) و E (`Velocity V`) در کنار A/B/C؛ تولید آیکن‌های
+  `icon-192.png`، `icon-512.png`، `maskable-512.png`، `apple-touch-icon.png`، `og-image.png`؛
+  `manifest.webmanifest`، `velora-watermark.svg` و ارجاع‌های Shell/SEO؛ کتاب برند و به‌روزرسانی
+  اسناد برند.
+- **کامپوننت‌ها و اتصال:** `VehicleGalleryPro`، `MoneyText`/`PriceTag`، `ProvenanceBadge`،
+  `CompareDock`، `StepProgress`، `UploadDropzone`، `CurrencySwitcher`، `DataGrid`،
+  `KpiCard`/`Sparkline`، `StepUpDialog` (فقط گیت تأیید UI، بدون MFA سمت سرور)،
+  `NotificationCenter`، `CommandPalette`/`SiteCommandPalette`، `PreferencePanel`؛ سلکتورها و
+  رفتار E2E موجود حفظ شد. اسناد و کلیدهای fa/en هم‌گام‌اند و هیچ Web Storage یا متن hardcoded
+  خارج از `messages.ts` اضافه نشد.
+- **تست‌های اجراشده در این محیط (۲۰۲۶-۱۲-۲۱):**
+  - Playwright کامل روی **API واقعی** (`VITE_ENABLE_MOCKS=false`) و PostgreSQL پرتابل **17.12**
+    روی `127.0.0.1:55432`: **۵۳ / ۵۳ PASSED** (شامل theme، ui-components، command-palette،
+    gallery-pro، listing-detail، phase4-discovery، notifications، auth، sales، admin/crm
+    authorization و order-tracking).
+  - `pnpm quality:test` (**۲۱/۲۱** شامل برابری/کنتراست ۲۳ تم، تم خودکار، شدت نور، raw-color guard
+    و دارایی‌های برند)؛ `typecheck`، `web:lint`، `web:build`، `web:size` (در بودجه)،
+    `lint:i18n`، `lint:forbidden` و `link-check`.
+  - runtime محلی API: `/health/live` = 200؛ `/health/ready` = 200 با وضعیت **Degraded** فقط برای
+    `identity-email` (یک dead-letter قبلی؛ SMTP/Mailpit در این محیط در دسترس نیست).
+- **صادقانه تحویل‌نشده یا تأییدنشده در این tranche:**
+  - Storybook/Histoire نصب/اجرا نشده؛ Visual Regression تصویری پایه (baseline screenshot diff)
+    اضافه نشده و تست‌های Playwright رفتاری‌اند؛ قانون رنگ خام به‌صورت تست کیفیت است نه بستهٔ
+    Stylelint؛ Service Worker/کش offline وجود ندارد (فقط مانیفست/آیکن‌ها)؛ رفتار View Transitions
+    در مرورگر واقعی به‌صورت بصری تأیید نشده؛ قالب PDF رسمی/مهر تأییدنشده است.
+  - suiteهای backend (unit/architecture/integration/OpenAPI/prerender SSR) در این نوبت دوباره
+    اجرا نشدند؛ آخرین اجرای ثبت‌شدهٔ CI روی `c5f12d2` است، نه HEAD فعلی.
+  - G0، G1، G2، G3، G4 و G5 بسته نشدند: Docker compose، Secret Manager/IaC apply، PITR،
+    Redis/MinIO/Mailpit/Hangfire runtime، ZAP روی staging، SMTP واقعی/کلید مشترک Data Protection،
+    CI روی HEAD فعلی، دادهٔ واقعی/حقوقی، PSP/Escrow، KPI و Soft Launch همچنان باز یا خارج از این
+    tranche هستند. (جزئیات در [`docs/dod/g1-readiness.md`](../dod/g1-readiness.md).)

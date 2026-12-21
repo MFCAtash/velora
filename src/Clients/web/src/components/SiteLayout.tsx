@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
-import { CompareTray } from './CompareTray';
+import { CompareDock } from './CompareDock';
 import { Header } from './Header';
 import { useI18n } from '../i18n/useI18n';
 
@@ -27,7 +27,7 @@ export function SiteLayout() {
           <p>{t('footer.stack')}</p>
         </div>
       </footer>
-      <CompareTray />
+      <CompareDock />
     </>
   );
 }

@@ -219,9 +219,10 @@ function staticHead(
       title,
       description,
       url: canonical,
-      locale
+      locale,
+      image: `${origin}/og-image.png`
     },
-    twitterCard: 'summary',
+    twitterCard: 'summary_large_image',
     jsonLd
   };
 }

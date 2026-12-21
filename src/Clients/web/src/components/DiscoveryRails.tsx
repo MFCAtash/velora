@@ -7,18 +7,10 @@ import { useDiscovery } from '../discovery/discoveryStore';
 import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
 import { useReferencePrices } from '../reference/useReferencePrice';
+import { MoneyText } from './ui/MoneyText';
 
 const RECENT_LIMIT = 6;
 const SIMILAR_LIMIT = 6;
-
-function priceText(
-  amount: number | null,
-  currency: string,
-  formatNumber: (value: number) => string,
-  onRequest: string,
-): string {
-  return amount == null ? onRequest : `${formatNumber(amount)} ${currency}`;
-}
 
 interface DiscoveryRailsProps {
   currentVehicleId: string;
@@ -33,7 +25,7 @@ interface DiscoveryRailsProps {
  * are empty, so a first visit never shows an empty shelf.
  */
 export function DiscoveryRails({ currentVehicleId, bodyType, priceAmount }: DiscoveryRailsProps) {
-  const { t, formatNumber } = useI18n();
+  const { t } = useI18n();
   const { prices } = useReferencePrices();
   const { recentIds } = useDiscovery();
   const recent = recentIds.filter((id) => id !== currentVehicleId).slice(0, RECENT_LIMIT);
@@ -108,12 +100,12 @@ export function DiscoveryRails({ currentVehicleId, bodyType, priceAmount }: Disc
                       </span>
                       <strong className="discovery-card-name">{name}</strong>
                       <span className="discovery-card-price">
-                        {priceText(
-                          prices[id]?.amount ?? null,
-                          prices[id]?.currency ?? 'USD',
-                          formatNumber,
-                          t('vehicle.priceOnRequest'),
-                        )}
+                        <MoneyText
+                          amount={prices[id]?.amount ?? null}
+                          currency={prices[id]?.currency ?? 'USD'}
+                          fallback={t('vehicle.priceOnRequest')}
+                          size="sm"
+                        />
                       </span>
                     </Link>
                   ) : (
@@ -158,12 +150,12 @@ export function DiscoveryRails({ currentVehicleId, bodyType, priceAmount }: Disc
                       {vehicleTitle([card.brandName, card.modelName, card.trimName])}
                     </strong>
                     <span className="discovery-card-price">
-                      {priceText(
-                        prices[card.id]?.amount ?? card.price.amount,
-                        prices[card.id]?.currency ?? card.price.currency,
-                        formatNumber,
-                        t('vehicle.priceOnRequest'),
-                      )}
+                      <MoneyText
+                        amount={prices[card.id]?.amount ?? card.price.amount}
+                        currency={prices[card.id]?.currency ?? card.price.currency}
+                        fallback={t('vehicle.priceOnRequest')}
+                        size="sm"
+                      />
                     </span>
                   </Link>
                 </li>

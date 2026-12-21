@@ -22,6 +22,7 @@
     "lint:i18n": "node tools/lint/no-hardcoded-text.mjs",
     "lint:forbidden": "node tools/lint/no-forbidden-patterns.mjs",
     "web:size": "node tools/perf/size-budget.mjs",
+    "web:brand": "pnpm --dir src/Clients/web run brand:assets",
     "ssr:check": "node tools/seo/check-ssr.mjs",
     "coverage:gate": "node tools/quality/coverage-gate.mjs",
     "quality:test": "node --test \"tools/quality/lib/*.test.mjs\" \"tools/security/lib/*.test.mjs\"",

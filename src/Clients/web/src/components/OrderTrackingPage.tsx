@@ -6,6 +6,7 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { fetchMyOrders, fetchOrderTimeline, type OrderDto, type OrderTimelineItemDto } from '../orders/ordersApi';
 import { OrderTimeline } from './OrderTimeline';
+import { MoneyText } from './ui/MoneyText';
 
 function statusKey(status: string): MessageKey {
   switch (status) {
@@ -150,7 +151,7 @@ export function OrderTrackingPage() {
                     <div>
                       <span className="order-summary-label">{t('orders.total')}</span>
                       <strong className="order-summary-value">
-                        {formatNumber(order.totalAmount)} {order.currency}
+                        <MoneyText amount={order.totalAmount} currency={order.currency} />
                       </strong>
                     </div>
                     <div>

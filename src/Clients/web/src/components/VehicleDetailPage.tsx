@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { fetchVehicleBySlug, fetchVehicleSeo, type SeoAlternate, type VehicleDetail } from '../api/catalog';
 import { vehicleTitle } from '../api/vehicleTitle';
@@ -10,13 +10,15 @@ import { Link } from '../i18n/LocalizedLink';
 import { localizePath } from '../i18n/locale';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
-import { responsiveImage } from '../media/media';
 import { useReferencePrice } from '../reference/useReferencePrice';
 import { useServerData } from '../ssr/serverData';
 import { BrochureSection } from './BrochureSection';
 import { ColorStudio } from './ColorStudio';
 import { DiscoveryRails } from './DiscoveryRails';
 import { InspectionReport } from './InspectionReport';
+import { MoneyText } from './ui/MoneyText';
+import { ProvenanceBadge } from './ui/ProvenanceBadge';
+import { VehicleGalleryPro } from './ui/VehicleGalleryPro';
 import { Viewer360 } from './Viewer360';
 
 type State =
@@ -244,7 +246,7 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       </nav>
 
       <div className="detail-layout">
-        <Gallery media={media} />
+        <VehicleGalleryPro media={media} />
 
         <aside className="detail-summary">
           <p className="detail-eyebrow">
@@ -268,7 +270,9 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
               {t('vehicle.priceLabel')}
               {priceIsReference ? <span className="price-badge is-reference">{t('vehicle.priceUnverified')}</span> : null}
             </small>
-            <strong>{price}</strong>
+            <strong>
+              <MoneyText amount={amount} currency={currency} fallback={price} />
+            </strong>
           </div>
 
           <dl className="detail-key-specs">
@@ -316,92 +320,6 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
   );
 }
 
-function Gallery({ media }: { media: DetailMedia[] }) {
-  const { t, formatNumber } = useI18n();
-  const [index, setIndex] = useState(0);
-
-  const count = media.length;
-  const go = useCallback(
-    (step: number) => setIndex((current) => (count === 0 ? 0 : (current + step + count) % count)),
-    [count]
-  );
-
-  useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'ArrowRight') go(1);
-      if (event.key === 'ArrowLeft') go(-1);
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [go]);
-
-  if (count === 0) {
-    return <div className="detail-gallery state-box">{t('detail.noImage')}</div>;
-  }
-
-  const active = media[Math.min(index, count - 1)] as DetailMedia;
-  const stage = responsiveImage(active.src);
-
-  return (
-    <section className="detail-gallery" aria-label={t('detail.gallery.label')}>
-      <div className="gallery-stage">
-        <img
-          src={stage.src}
-          srcSet={stage.srcSet}
-          sizes="(max-width: 720px) calc(100vw - 32px), 701px"
-          alt={active.alt}
-          width={1280}
-          height={800}
-          fetchPriority="high"
-          decoding="async"
-        />
-        {count > 1 ? (
-          <>
-            <button type="button" className="gallery-arrow gallery-arrow-prev" onClick={() => go(-1)} aria-label={t('detail.gallery.prev')}>
-              <span aria-hidden="true">‹</span>
-            </button>
-            <button type="button" className="gallery-arrow gallery-arrow-next" onClick={() => go(1)} aria-label={t('detail.gallery.next')}>
-              <span aria-hidden="true">›</span>
-            </button>
-          </>
-        ) : null}
-        <span className="gallery-counter">
-          {formatNumber(index + 1)} {t('detail.gallery.of')} {formatNumber(count)}
-        </span>
-      </div>
-
-      {count > 1 ? (
-        <ol className="gallery-thumbs">
-          {media.map((item, position) => {
-            const thumb = responsiveImage(item.src, [320]);
-            return (
-              <li key={`${item.src}-${position}`}>
-                <button
-                  type="button"
-                  className={position === index ? 'gallery-thumb is-active' : 'gallery-thumb'}
-                  onClick={() => setIndex(position)}
-                  aria-label={`${t('detail.gallery.label')} ${formatNumber(position + 1)}`}
-                  aria-current={position === index}
-                >
-                  <img
-                    src={thumb.src}
-                    alt=""
-                    width={160}
-                    height={100}
-                    loading="lazy"
-                    decoding="async"
-                    fetchPriority="low"
-                  />
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      ) : null}
-    </section>
-  );
-}
-
 function DetailActions({ detail, availabilityKey }: { detail: VehicleDetail; availabilityKey: MessageKey | undefined }) {
   const { t } = useI18n();
   const { card } = detail;
@@ -436,9 +354,11 @@ function DetailActions({ detail, availabilityKey }: { detail: VehicleDetail; ava
           {availabilityKey ? t(availabilityKey) : card.availability}
         </span>
         {card.verificationStatus ? (
-          <span className="detail-verify-chip">
-            {card.verificationStatus === 'Verified' ? t('detail.provenance.verified') : t('detail.provenance.unverified')}
-          </span>
+          <ProvenanceBadge
+            status={card.verificationStatus}
+            compact
+            className="detail-verify-chip"
+          />
         ) : null}
       </div>
 

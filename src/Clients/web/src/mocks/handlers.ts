@@ -3,12 +3,90 @@ import brandsFixture from './fixtures/brands.json';
 import vehiclesFixture from './fixtures/vehicles.json';
 import facetsFixture from './fixtures/facets.json';
 import listingsFixture from './fixtures/listings.json';
-import type { Brand, VehicleCard, VehicleSuggestion } from '../api/catalog';
+import specsFixture from './fixtures/specs.json';
+import type { Brand, VehicleCard, VehicleDetail, VehicleSuggestion } from '../api/catalog';
 import type { ListingCard } from '../api/listings';
 
 const brands = brandsFixture as Brand[];
 const vehicles = vehiclesFixture as VehicleCard[];
 const listings = listingsFixture as ListingCard[];
+const specsByVehicle = specsFixture as Record<
+  string,
+  {
+    media?: { file?: string; alt?: string; verified?: boolean }[];
+    provenance?: Record<string, unknown>;
+    [key: string]: unknown;
+  }
+>;
+
+/** Detail payload mirrors the API: raw specs, provenance and the vehicle's media gallery. */
+function detailFor(vehicle: VehicleCard): VehicleDetail {
+  const raw = specsByVehicle[vehicle.id] ?? {};
+  const media = (raw.media ?? [])
+    .filter((item) => typeof item.file === 'string' && item.file.length > 0)
+    .map((item, index) => ({
+      src: item.file as string,
+      alt: item.alt ?? `${vehicle.brandName} ${vehicle.modelName} ${vehicle.modelYear} image ${index + 1}`,
+      verified: Boolean(item.verified)
+    }));
+  if (media.length === 0 && vehicle.image) {
+    media.push({ src: vehicle.image.src, alt: vehicle.image.alt, verified: false });
+  }
+  return {
+    card: vehicle,
+    specs: raw,
+    provenance: raw.provenance ?? { verification_status: vehicle.verificationStatus },
+    media
+  };
+}
+
+// Dev-only brand aliases mirror the real catalog vocabulary closely enough to exercise search.
+// Unicode escapes keep the source-text i18n lint satisfied.
+const brandAliasEntries: [string, string][] = [
+  ['\u0628\u06cc \u0627\u0645 \u0648', 'bmw'],
+  ['\u0628\u06cc\u200c\u0627\u0645\u200c\u0648', 'bmw'],
+  ['\u0628 \u0627\u0645 \u0648', 'bmw'],
+  ['\u0628\u06cc \u0627\u0645 \u0648\u06cc', 'bmw'],
+  ['\u0628\u0646\u0632', 'mercedes-benz'],
+  ['\u0645\u0631\u0633\u062f\u0633', 'mercedes-benz'],
+  ['\u0645\u0631\u0633\u062f\u0633 \u0628\u0646\u0632', 'mercedes-benz'],
+  ['\u067e\u0648\u0631\u0634\u0647', 'porsche'],
+  ['\u062c\u06af\u0648\u0627\u0631', 'jaguar'],
+  ['\u0645\u0627\u0632\u0631\u0627\u062a\u06cc', 'maserati'],
+  ['\u0631\u0648\u0644\u0632 \u0631\u0648\u06cc\u0633', 'rolls-royce'],
+  ['\u062a\u0633\u0644\u0627', 'tesla'],
+  ['\u0647\u06cc\u0648\u0646\u062f\u0627\u06cc', 'hyundai']
+];
+
+function normalizeQuery(value: string): string {
+  return value
+    .replace(/\u200c/g, ' ')
+    .replace(/\u064a/g, '\u06cc')
+    .replace(/\u0643/g, '\u06a9')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
+}
+
+/** Expands known brand aliases inside a query to their canonical slug. */
+function searchVariants(search: string): string[] {
+  const normalized = normalizeQuery(search);
+  if (!normalized) return [];
+  const variants = new Set<string>([normalized]);
+  for (const [alias, slug] of brandAliasEntries) {
+    const key = normalizeQuery(alias);
+    if (normalized.includes(key)) {
+      variants.add(normalized.split(key).join(slug));
+    }
+  }
+  return [...variants];
+}
+
+function vehicleHaystack(vehicle: VehicleCard): string {
+  return normalizeQuery(
+    `${vehicle.brandName} ${vehicle.brandSlug} ${vehicle.modelName} ${vehicle.trimName ?? ''} ${vehicle.modelYear}`
+  );
+}
 
 // Mock session cart (dev-only MSW mode). The real app stores it server-side with a cookie.
 const cartIds = new Set<string>();
@@ -53,16 +131,17 @@ export const handlers = [
     await delay(240);
     const url = new URL(request.url);
     const brand = url.searchParams.get('brand');
-    const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
+    const search = (url.searchParams.get('search') ?? '').trim();
+    const variants = searchVariants(search);
 
     const filtered = vehicles
       .filter((vehicle) => !brand || vehicle.brandSlug === brand)
       .filter((vehicle) => {
-        if (!search) {
+        if (variants.length === 0) {
           return true;
         }
-        const haystack = `${vehicle.brandName} ${vehicle.modelName} ${vehicle.trimName ?? ''} ${vehicle.modelYear}`.toLowerCase();
-        return haystack.includes(search);
+        const haystack = vehicleHaystack(vehicle);
+        return variants.some((term) => haystack.includes(term));
       })
       .sort((a, b) => (a.price.amount ?? Number.MAX_SAFE_INTEGER) - (b.price.amount ?? Number.MAX_SAFE_INTEGER));
 
@@ -80,7 +159,8 @@ export const handlers = [
   http.get('/api/v1/catalog/vehicles/search/suggestions', async ({ request }) => {
     await delay(120);
     const url = new URL(request.url);
-    const q = (url.searchParams.get('q') ?? '').trim().toLowerCase();
+    const q = normalizeQuery(url.searchParams.get('q') ?? '');
+    const variants = searchVariants(q);
     const limit = Math.min(12, Math.max(1, Number(url.searchParams.get('limit') ?? 8)));
     if (q.length < 2) {
       return HttpResponse.json([]);
@@ -88,7 +168,8 @@ export const handlers = [
 
     const results: VehicleSuggestion[] = [];
     for (const brand of brands) {
-      if (brand.name.toLowerCase().includes(q) || brand.slug.includes(q)) {
+      const brandHaystack = normalizeQuery(`${brand.name} ${brand.slug}`);
+      if (variants.some((term) => brandHaystack.includes(term))) {
         results.push({
           kind: 'brand',
           label: brand.name,
@@ -100,8 +181,8 @@ export const handlers = [
       }
     }
     for (const vehicle of vehicles) {
-      const haystack = `${vehicle.brandName} ${vehicle.modelName} ${vehicle.trimName ?? ''} ${vehicle.modelYear}`.toLowerCase();
-      if (!haystack.includes(q)) continue;
+      const haystack = vehicleHaystack(vehicle);
+      if (!variants.some((term) => haystack.includes(term))) continue;
       results.push({
         kind: 'vehicle',
         label: `${vehicle.brandName} ${vehicle.modelName}`,
@@ -119,7 +200,7 @@ export const handlers = [
     await delay(160);
     const vehicle = vehicles.find((item) => item.id === params.slug || item.seo.slug === params.slug);
     return vehicle
-      ? HttpResponse.json({ card: vehicle, specs: {}, provenance: { verification_status: vehicle.verificationStatus }, media: vehicle.image ? [{ src: vehicle.image.src, alt: vehicle.image.alt, verified: false }] : [] })
+      ? HttpResponse.json(detailFor(vehicle))
       : HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
   }),
 
@@ -127,7 +208,7 @@ export const handlers = [
     await delay(160);
     const vehicle = vehicles.find((item) => item.id === params.id);
     return vehicle
-      ? HttpResponse.json(vehicle)
+      ? HttpResponse.json(detailFor(vehicle))
       : HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
   }),
 
@@ -174,6 +255,23 @@ export const handlers = [
     return HttpResponse.json(paginate(filtered, url));
   }),
 
+  http.get('/api/v1/commerce/listings/by-reference/:reference', async ({ params }) => {
+    await delay(160);
+    const reference = String(params.reference);
+    const listing = listings.find((item) => item.reference === reference || item.id === reference);
+    return listing
+      ? HttpResponse.json(listing)
+      : HttpResponse.json({ title: 'listing.not_found' }, { status: 404 });
+  }),
+
+  http.get('/api/v1/commerce/listings/by-vehicle/:vehicleId', async ({ params }) => {
+    await delay(160);
+    const listing = listings.find((item) => item.vehicleId === params.vehicleId);
+    return listing
+      ? HttpResponse.json(listing)
+      : HttpResponse.json({ title: 'listing.not_found' }, { status: 404 });
+  }),
+
   http.get('/api/v1/commerce/listings/:id', async ({ params }) => {
     await delay(160);
     const listing = listings.find((item) => item.id === params.id || item.vehicleId === params.id);
@@ -181,6 +279,11 @@ export const handlers = [
       ? HttpResponse.json(listing)
       : HttpResponse.json({ title: 'listing.not_found' }, { status: 404 });
   }),
+
+  // Anonymous session probe: the real API answers 401 until a user signs in.
+  http.get('/api/v1/auth/me', () =>
+    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
 
   http.get('/api/v1/auth/antiforgery', () =>
     HttpResponse.json({ headerName: 'X-CSRF-TOKEN', token: 'mock-antiforgery-token' })

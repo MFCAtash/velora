@@ -59,7 +59,9 @@ test.describe('Phase 4 discovery', () => {
     }
 
     // The sticky tray confirms two distinct vehicles are queued.
+    await expect(page.locator('.compare-dock')).toBeVisible();
     await expect(page.locator('.compare-tray-list li')).toHaveCount(2);
+    await expect(page.locator('.compare-dock-meter i.is-filled')).toHaveCount(2);
 
     await page.goto('/compare');
     const table = page.locator('.compare-table');

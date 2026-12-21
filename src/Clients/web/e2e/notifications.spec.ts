@@ -66,7 +66,18 @@ test('signed-in user gets a bell, counter and drawer from the real inbox', async
   const count = page.locator('.header-bell-count');
   await expect(count).toBeVisible();
 
+  // The unread tab keeps real rows and switching back to all preserves the inbox.
+  await page.locator('.notif-tab').nth(1).click();
+  await expect(page.locator('.notif-tab').nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.notif-item').first()).toBeVisible();
+  await page.locator('.notif-tab').nth(0).click();
+  await expect(page.locator('.notif-tab').nth(0)).toHaveAttribute('aria-pressed', 'true');
+
   // "Mark all read" clears the counter.
   await page.locator('.notif-head button').click();
   await expect(count).toHaveCount(0);
+
+  // With nothing unread the unread view reports its own empty state.
+  await page.locator('.notif-tab').nth(1).click();
+  await expect(page.locator('.notif-state')).toBeVisible();
 });

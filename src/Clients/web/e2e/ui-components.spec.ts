@@ -12,6 +12,37 @@ test.describe('luminous component gallery', () => {
     await expect(page.locator('.ui-btn-ghost')).toBeVisible();
     await expect(page.locator('.ui-field input')).toBeVisible();
     await expect(page.locator('.ui-badge-glow')).toHaveCount(2);
+    await expect(page.locator('.brand-aperture-svg')).toBeVisible();
+    await expect(page.locator('.brand-velocity-svg')).toBeVisible();
+  });
+
+  test('renders product, trust and operations components', async ({ page }) => {
+    await page.goto('/styleguide');
+
+    await expect(page.locator('.money-text')).toHaveCount(1);
+    await expect(page.locator('.provenance-badge')).toHaveCount(2);
+    await expect(page.locator('.step-progress')).toHaveCount(1);
+    await expect(page.locator('.upload-dropzone')).toHaveCount(1);
+    await expect(page.locator('.ui-kpi')).toHaveCount(1);
+    await expect(page.locator('.ui-sparkline')).toHaveCount(1);
+    await expect(page.locator('.data-grid')).toHaveCount(1);
+
+    await page.locator('.upload-input').setInputFiles({
+      name: 'receipt.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4')
+    });
+    await expect(page.locator('.upload-dropzone')).toHaveClass(/has-file/);
+    await expect(page.locator('.upload-copy strong')).toContainText('receipt.pdf');
+
+    await page.locator('.data-grid-sort').first().click();
+    await expect(page.locator('.data-grid th').first()).toHaveAttribute('aria-sort', 'ascending');
+
+    await page.locator('.ui-component-demo button.button').click();
+    await expect(page.locator('.step-up-dialog')).toBeVisible();
+    await expect(page.locator('.step-up-note')).toBeVisible();
+    await page.locator('.step-up-actions .button').first().click();
+    await expect(page.locator('.step-up-dialog')).toHaveCount(0);
   });
 
   test('the focus field grows a halo when focused', async ({ page }) => {

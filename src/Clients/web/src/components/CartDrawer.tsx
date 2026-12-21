@@ -5,9 +5,10 @@ import { useCartVehicles } from '../cart/useCartVehicles';
 import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
 import { useReferencePrices } from '../reference/useReferencePrice';
+import { MoneyText } from './ui/MoneyText';
 
 export function CartDrawer() {
-  const { t, formatNumber } = useI18n();
+  const { t } = useI18n();
   const { items, drawerOpen, closeDrawer, remove, pendingId, error, refresh, loading } = useCart();
   const { vehicles } = useCartVehicles(items.map((line) => line.vehicleId));
   const { prices } = useReferencePrices();
@@ -76,6 +77,7 @@ export function CartDrawer() {
             <ul className="cart-drawer-list">
               {items.map((line) => {
                 const vehicle = vehicles[line.vehicleId];
+                const linePrice = priceOf(line.vehicleId);
                 return (
                   <li key={line.vehicleId} className="cart-line">
                     <div className="cart-line-media">
@@ -96,9 +98,12 @@ export function CartDrawer() {
                         {vehicle?.modelName ?? line.vehicleId}
                       </Link>
                       <p className="cart-line-price">
-                        {priceOf(line.vehicleId).amount == null
-                          ? t('vehicle.priceOnRequest')
-                          : `${formatNumber(priceOf(line.vehicleId).amount ?? 0)} ${priceOf(line.vehicleId).currency}`}
+                        <MoneyText
+                          amount={linePrice.amount}
+                          currency={linePrice.currency}
+                          fallback={t('vehicle.priceOnRequest')}
+                          size="sm"
+                        />
                       </p>
                     </div>
                     <button
@@ -119,7 +124,13 @@ export function CartDrawer() {
         <footer className="cart-drawer-foot">
           <div className="cart-drawer-total">
             <span>{t('cart.subtotal')}</span>
-            <strong>{items.length === 0 || pricedCount === 0 ? '—' : `${formatNumber(subtotal)} ${currency}`}</strong>
+            <strong>
+              <MoneyText
+                amount={items.length === 0 || pricedCount === 0 ? null : subtotal}
+                currency={currency}
+                fallback="—"
+              />
+            </strong>
           </div>
           <Link className="button button-primary cart-drawer-cta" to="/cart" onClick={closeDrawer}>
             {t('cart.drawer.view')}
