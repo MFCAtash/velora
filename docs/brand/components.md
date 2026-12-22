@@ -12,8 +12,9 @@
 شامل **Theme Studio** (`ThemeStudio.tsx` + `src/theme/contrast.ts`) و **Brand Playground**
 (`BrandPlayground.tsx`) است. Brand Playground شامل مقایسهٔ کانسپت‌های A–E، لاک‌آپ‌های افقی/عمودی/
 تک‌رنگ، گالری پنج دارایی برداری (فاوآیکن روشن/تیره، مونوگرام، لاک‌آپ افقی و تک‌رنگ)، پیش‌نمایش
-هدر ایمیل تراکنشی (`email-header.png`) و خلاصهٔ قواعد کاربرد محصول/چاپ/ایمیل است. این مسیر در منوی
-عمومی نیست و فقط برای بازبینی طراحی است.
+هدر ایمیل تراکنشی (`email-header.png`)، کیت چاپ و سربرگ A4 (پیش‌نمایش + چاپ فقط همان برگه) و
+خلاصهٔ قواعد کاربرد محصول/چاپ/ایمیل است. این مسیر در منوی عمومی نیست و فقط برای بازبینی طراحی
+است.
 
 ## کامپوننت‌های پایه (نوری)
 
@@ -31,7 +32,7 @@
 | `BrandRibbon` | کانسپت «Aurora Ribbon» (C) برای Brand Playground | `mono?`, `className?` |
 | `BrandLockup` | لاک‌آپ افقی/عمودی/تک‌رنگ Aurelia V + واردمارک لاتین و فارسی | `orientation?`, `mono?`, `wordmark?`, `nativeWordmark?`, `tagline?`, `className?` |
 | `ThemeStudio` | استودیوی تم در `/styleguide`: مقایسهٔ A/B، کنتراست زندهٔ AA/AAA، لینک `?a=&b=`، کپی توکن | — |
-| `BrandPlayground` | مقایسهٔ کانسپت‌های A–E، لاک‌آپ‌ها، گالری دارایی‌ها، پیش‌نمایش هدر ایمیل، خلاصهٔ کاربرد و نتیجهٔ ثبت‌شدهٔ برند | — |
+| `BrandPlayground` | مقایسهٔ کانسپت‌های A–E، لاک‌آپ‌ها، گالری دارایی‌ها، پیش‌نمایش هدر ایمیل، کیت چاپ و سربرگ A4، خلاصهٔ کاربرد و نتیجهٔ ثبت‌شدهٔ برند | `[data-brand-print-kit]`، `.brand-print-sheet` (`data-print-sheet="brand-sheet"`، `data-print-default`)؛ چاپ با `printDocument('brand-sheet')` |
 
 ## کامپوننت‌های خرید، اعتماد و عملیات
 
@@ -58,7 +59,13 @@
 - `Header.tsx`: `SiteCommandPalette`، `NotificationCenter` (فقط کاربر واردشده)، `PreferencePanel`،
   `ThemeSwitcher`، `LanguageSwitch`.
 - `SiteLayout.tsx`: `CompareDock` به‌جای `CompareTray` قدیمی.
-- `VehicleDetailPage.tsx`: `VehicleGalleryPro`، `MoneyText`، `ProvenanceBadge`.
+- `VehicleDetailPage.tsx`: `VehicleGalleryPro`، `MoneyText`، `ProvenanceBadge`؛ عبور `shareUrl` به
+  `InspectionReport` برای فوتر چاپ.
+- `BrochureSection.tsx`، `InspectionReport.tsx` و `BrandPlayground.tsx`: برگه‌های `.print-sheet`
+  (بروشور، گزارش بازرسی و سربرگ A4) با `data-print-sheet` و چاپ هدفمند از طریق
+  `printDocument()` (`src/print/printDocument.ts`)؛ سربرگ `logo-mono.svg`، واترمارک
+  `velora-watermark.svg` و پالت کاغذ روشن در چاپ. جزئیات در
+  [`docs/brand/print.md`](print.md).
 - `AdminConsolePage.tsx`: `DataGrid`، `KpiCard`، `Sparkline` با حفظ سلکتورهای `.admin-kpis` و
   `.admin-table`.
 - `SalesPage.tsx`: `UploadDropzone` برای رسید مالی، `StepUpDialog` پیش از `confirm-finance`،
@@ -113,7 +120,11 @@
   هالهٔ تمرکز و نور دنبال‌کننده.
 - `src/Clients/web/e2e/theme.spec.ts`: ۳۵ تم، شدت نور، جلای سطح، سرعت هاله، زاویهٔ بازتاب، تم
   خودکار زمانی و سیستم، پیش‌نمایش زنده، Theme Studio (مقایسه، لینک `?a=&b=`، کنتراست زنده،
-  Reduce Effects/High Contrast، کپی توکن‌ها) و ارز نمایشی.
+  Reduce Effects/High Contrast، کپی توکن‌ها)، کیت چاپ Brand Playground و ارز نمایشی.
+- `src/Clients/web/quality-tests/print.spec.ts`: جداسازی و چاپ بروشور/گزارش بازرسی در
+  `emulateMedia({ media: 'print' })`، سربرگ/واترمارک/فوتر، پالت کاغذ گزارش بازرسی، کیت چاپ
+  Brand Playground و دست‌نخورده‌ماندن صفحه‌های بدون برگه؛ `e2e/brochure.spec.ts` و
+  `e2e/inspection.spec.ts` نیز `data-print-target`/`data-print-sheet` را بررسی می‌کنند.
 - `src/Clients/web/e2e/command-palette.spec.ts`: باز شدن با `Ctrl+K`، فیلتر، Enter و Escape.
 - `src/Clients/web/e2e/gallery-pro.spec.ts`: لایت‌باکس، ناوبری و بندانگشتی‌ها.
 - `src/Clients/web/e2e/notifications.spec.ts`: زنگ، شمارنده و کشوی اعلان.

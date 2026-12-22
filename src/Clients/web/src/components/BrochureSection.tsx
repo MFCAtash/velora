@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
 import { responsiveImage } from '../media/media';
+import { printDocument } from '../print/printDocument';
 
 interface BrochureSpec {
   label: MessageKey;
@@ -56,7 +57,23 @@ export function BrochureSection({ title, image, specs, priceText, priceIsReferen
       <h2 id="brochure-title">{t('brochure.title')}</h2>
 
       <div className="brochure-grid">
-        <article className="brochure-paper" aria-hidden="true">
+        <article
+          className="brochure-paper print-sheet"
+          data-print-sheet="brochure"
+          data-print-default
+          aria-hidden="true"
+        >
+          <img className="print-watermark" src="/velora-watermark.svg" alt="" aria-hidden="true" />
+          <header className="print-brand-head">
+            <img
+              className="print-brand-lockup"
+              src="/logo-mono.svg"
+              alt="VELORA"
+              width={760}
+              height={220}
+            />
+            <span className="print-brand-doc">{t('print.brochureDoc')}</span>
+          </header>
           <span className="brochure-kicker">{t('brochure.kicker')}</span>
           <h3 className="brochure-paper-title">{title}</h3>
           {cover ? (
@@ -85,6 +102,10 @@ export function BrochureSection({ title, image, specs, priceText, priceIsReferen
             </div>
           </dl>
           <p className="brochure-paper-foot">{t('brochure.paperNote')}</p>
+          <footer className="print-brand-foot">
+            <span>{t('print.brochureFooter')}</span>
+            <span dir="ltr">{shareUrl}</span>
+          </footer>
         </article>
 
         <div className="brochure-actions">
@@ -93,7 +114,7 @@ export function BrochureSection({ title, image, specs, priceText, priceIsReferen
             <p className="brochure-actions-note">{t('brochure.readyNote')}</p>
           </div>
 
-          <button type="button" className="button button-primary" onClick={() => window.print()}>
+          <button type="button" className="button button-primary" onClick={() => printDocument('brochure')}>
             {t('brochure.download')}
           </button>
           <p className="muted-note">{t('brochure.printHint')}</p>

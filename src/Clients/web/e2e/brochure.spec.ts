@@ -26,10 +26,13 @@ test('brochure prints real vehicle data and shares the real page link', async ({
   // The share link is the real vehicle URL, not a fabricated short link.
   await expect(brochure.locator('.brochure-link-box code')).toContainText('/vehicles/bmw-m5-g90-2026');
 
-  // The PDF button drives the browser's print dialog (Save as PDF).
+  // The PDF button marks the brochure sheet and drives the browser's print dialog (Save as PDF).
   await brochure.locator('.brochure-actions button.button-primary').click();
   const printCount = await page.evaluate(() => (window as unknown as { __printCount?: number }).__printCount);
   expect(printCount).toBe(1);
+  await expect(page.locator('html')).toHaveAttribute('data-print-target', 'brochure');
+  await expect(brochure.locator('.print-brand-head .print-brand-lockup')).toHaveAttribute('src', '/logo-mono.svg');
+  await expect(brochure.locator('.print-watermark')).toHaveAttribute('src', '/velora-watermark.svg');
 
   // WhatsApp share opens the real share target with the page URL.
   await brochure.locator('.brochure-share-row button').first().click();

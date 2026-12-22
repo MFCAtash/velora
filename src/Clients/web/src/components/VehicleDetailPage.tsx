@@ -298,7 +298,7 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
 
       <ProvenanceSection specs={specs} />
 
-      <InspectionReport key={card.id} vehicleId={card.id} />
+      <InspectionReport key={card.id} vehicleId={card.id} shareUrl={shareUrl} />
 
       {hasRotationSet(card.id) && media.length >= 4 ? (
         <Viewer360 frames={media.slice(0, 8).map((item) => ({ src: item.src, alt: item.alt || card.seo.title }))} />

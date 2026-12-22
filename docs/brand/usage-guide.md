@@ -5,6 +5,8 @@
 (`src/Clients/web/scripts/generate-brand-assets.mjs`) است؛ قواعد هویت در
 [`logo.md`](logo.md) و [`brand-book.md`](brand-book.md) ثبت شده‌اند. قالب ایمیل تراکنشی نیز در
 `src/Modules/Identity/Velora.Identity.Infrastructure/EmailTemplates.cs` پیاده‌سازی شده است.
+سیستم چاپ اسناد (بروشور خودرو، گزارش بازرسی و سربرگ A4) نیز با `printDocument` و برگه‌های
+`.print-sheet` پیاده‌سازی شده و جزئیات فنی آن در [`print.md`](print.md) ثبت شده است.
 
 ![هدر ایمیل VELORA](../../src/Clients/web/public/email-header.png)
 
@@ -24,6 +26,7 @@
 | پوستر/کاور عمودی | `logo-vertical.svg` | `public/` | نسخهٔ عمودی همان خانواده |
 | چاپ تک‌رنگ، مهر، فکس و اسناد | `logo-mono.svg` یا `<BrandMark mono />` | `public/` | فقط `currentColor`/مشکی تأییدشده؛ بدون گرادیان و هاله |
 | واترمارک PDF/چاپ | `velora-watermark.svg` | `public/` | تک‌رنگ طلایی تیره (`#8E6B22`) برای اسناد و بروشور |
+| اسناد چاپی A4 (بروشور، بازرسی، سربرگ) | `.print-sheet` + `printDocument()` | `src/print/printDocument.ts`، `BrochureSection.tsx`، `InspectionReport.tsx`، `BrandPlayground.tsx` | فقط برگهٔ هدف با `data-print-target` چاپ می‌شود؛ سربرگ تک‌رنگ، واترمارک کم‌رنگ و پالت کاغذ روشن مستقل از تم |
 | هدر ایمیل تراکنشی | `email-header.png` (از طریق `EmailTemplates`) | `public/` + `EmailTemplates.cs` | ۱۲۰۰×۳۰۰ (نمایش ۶۰۰×۱۵۰ روی رتینا)؛ از `PublicBaseUrl` مطلق بارگذاری می‌شود |
 | کمپین/تصویرسازی | `BrandRibbon` (C — Aurora Ribbon) | `BrandMark.tsx` + `/styleguide` | فقط آلترناتیو کمپین؛ هرگز جایگزین نشان اصلی نمی‌شود |
 | گالری/آزمایش | `BrandAperture` (D)، `BrandVelocity` (E) | `BrandMark.tsx` + `/styleguide` | فقط مقایسه و آزمایش؛ در محصول عمومی استفاده نمی‌شوند |
@@ -110,7 +113,59 @@
 - هدر از دامنهٔ `PublicBaseUrl` بارگذاری می‌شود؛ باید روی HTTPS عمومی و بدون احراز هویت قابل
   دسترسی باشد. تغییر دامنه/پروکسی تصویر باید در استقرار واقعی بررسی شود.
 
-## ۵) Brand Playground و بازبینی زنده
+## ۵) سیستم چاپ اسناد و کیت چاپ برند
+
+سیستم چاپ، سه سند A4 را از طریق پنجرهٔ چاپ مرورگر (`Save as PDF` یا چاپگر) و بدون تولیدکنندهٔ
+PDF سمت سرور چاپ می‌کند: بروشور خودرو (`data-print-sheet="brochure"`)، گزارش بازرسی
+(`data-print-sheet="inspection"`) و سربرگ نمونهٔ Brand Playground
+(`data-print-sheet="brand-sheet"`). جزئیات فنی و معماری CSS در [`print.md`](print.md) است.
+
+- **هدف چاپ و جداسازی:** `printDocument('brochure' | 'inspection' | 'brand-sheet')`
+  (`src/Clients/web/src/print/printDocument.ts`) پیش از `window.print()` صفت
+  `data-print-target` را روی `<html>` می‌گذارد و پس از `afterprint` پاک می‌کند. برگهٔ دارای
+  `data-print-default` (بروشور در صفحهٔ خودرو، سربرگ در `/styleguide`) با `Ctrl+P` مستقیم چاپ
+  می‌شود. در چاپ، فقط برگهٔ هدف نمایش داده می‌شود، شاخه‌های غیرمرتبط DOM و ناوبری/هدر سایت پنهان
+  می‌شوند و ظرف‌های والد از چیدمان صفحهٔ نمایش پاک‌سازی می‌شوند؛ صفحه‌های بدون برگهٔ چاپی
+  دست‌نخورده می‌مانند.
+- **صفحهٔ A4 و حاشیه:** قاعدهٔ `@page { size: A4; margin: 14mm 12mm 16mm; }` در `styles.css`
+  تعریف شده و ۲mm padding داخلی برگه از چسبیدن متن RTL به لبهٔ محتوا جلوگیری می‌کند. تنها یک
+  بلوک `@media print` وجود دارد که `color-scheme: light`، پالت کاغذ روشن، حذف ترنزیشن/انیمیشن،
+  `content-visibility: visible` و `print-color-adjust: exact` را اعمال می‌کند.
+- **سربرگ، واترمارک و فوتر:** سربرگ چاپی از لاک‌آپ تک‌رنگ `logo-mono.svg` با برچسب نوع سند
+  استفاده می‌کند؛ واترمارک `velora-watermark.svg` با شفافیت کم پشت محتوا قرار می‌گیرد؛ فوتر
+  یادداشت منشأ/مرجع و نشانی صفحهٔ خودرو (`shareUrl` با `dir="ltr"`) را نشان می‌دهد. این سه بخش
+  در نمایش صفحه پنهان‌اند و فقط در چاپ ظاهر می‌شوند.
+- **پالت کاغذ مستقل از تم:** توکن‌های `--paper-sheet`، `--paper-ink`، `--paper-muted`،
+  `--paper-accent`، `--paper-rule`، `--print-paper` و رنگ‌های معنایی کاغذ
+  (`--paper-success-*`، `--paper-warning-*`، `--paper-danger-text`) در `:root` تعریف شده‌اند.
+  گزارش بازرسی که در نمایش از تم فعال (از جمله تم‌های تیره) استفاده می‌کند، در چاپ با
+  `.inspection.print-sheet` روی همین پالت روشن و رنگ‌های AA-safe نگاشت می‌شود.
+- **صفحه‌بندی:** عنوان‌ها `break-after: avoid` و ردیف‌های مشخصات/بازرسی/متادیتا
+  `break-inside: avoid` دارند؛ تصویر بروشور حداکثر `78mm` ارتفاع در چاپ دارد.
+- **کیت چاپ Brand Playground:** در `/styleguide` کارت `[data-brand-print-kit]` پیش‌نمایش زندهٔ
+  سربرگ A4 (`.brand-print-sheet` با `data-print-default`)، دکمهٔ چاپ، لاک‌آپ
+  `logo-mono.svg`، واترمارک `velora-watermark.svg`، مشخصات کاغذ/حاشیه و فوتر برند را نشان
+  می‌دهد.
+- **تست‌ها:** `quality-tests/print.spec.ts` با `emulateMedia({ media: 'print' })` جداسازی
+  بروشور/بازرسی، کیت Brand Playground و دست‌نخورده‌ماندن صفحه‌های بدون برگه را می‌سنجد؛
+  `tools/quality/lib/print.test.mjs` قواعد CSS، کامپوننت‌ها، ترجمه‌ها و مستندات را گارد می‌کند.
+  تست‌های `e2e/brochure.spec.ts`، `e2e/inspection.spec.ts` و `e2e/theme.spec.ts` نیز
+  `data-print-target`/`data-print-sheet` و دارایی‌های چاپی را بررسی می‌کنند.
+
+### محدودیت‌های صادقانهٔ چاپ
+
+- خروجی فقط از موتور چاپ مرورگر (پنجرهٔ چاپ یا `Save as PDF`) می‌آید؛ تولید PDF سمت سرور،
+  امضای دیجیتال و PDF/A یا PDF-X وجود ندارد. بازبینی محلی این دور با `page.pdf` و رندر MuPDF
+  نشان داد هر سه سند یک‌صفحهٔ A4 و متن‌ها داخل حاشیهٔ ۱۲mm هستند، اما این بررسی دستی است و
+  بخشی از تست خودکار نیست.
+- رفتار چاپ Firefox/Safari و درایور چاپگرهای واقعی تأییدنشده است؛ اندازه‌گیری‌ها روی
+  Chromium/Playwright و ویندوز انجام شده‌اند.
+- آماده‌سازی چاپخانه‌ای (CMYK، ICC، bleed، crop mark، تیراژ و تأیید کاغذ) انجام نشده و
+  حداقل‌های چاپی همچنان پیشنهاد عملیاتی نیازمند تأیید چاپخانه‌اند.
+- واترمارک کم‌رنگ ممکن است پشت تصویر یا کارت‌های پرشده کم‌رنگ/پوشیده شود؛ نمونهٔ چاپی نهایی
+  باید بازبینی شود.
+
+## ۶) Brand Playground و بازبینی زنده
 
 مسیر داخلی `/styleguide` (کامپوننت `BrandPlayground.tsx`) مرجع بازبینی زنده است:
 
@@ -120,30 +175,37 @@
    `logo-horizontal.svg` و `logo-mono.svg` با نقش هر کدام.
 4. **پیش‌نمایش هدر ایمیل:** `email-header.png` با توضیح بارگذاری از `PublicBaseUrl` و متن
    جایگزین.
-5. **راهنمای کاربرد:** خلاصهٔ قواعد محصول، چاپ و ایمیل.
+5. **کیت چاپ و سربرگ:** پیش‌نمایش A4 با لاک‌آپ تک‌رنگ `logo-mono.svg`، واترمارک
+   `velora-watermark.svg`، مشخصات کاغذ/حاشیه و دکمهٔ چاپ فقط همین برگه.
+6. **راهنمای کاربرد:** خلاصهٔ قواعد محصول، چاپ و ایمیل.
 
 نتیجهٔ ثبت‌شده در Brand Playground و برندبوک: **Aurelia V (A) نشان اصلی می‌ماند**؛ Prism
 Emblem (B) نشان برنامه/فاوآیکن/OG است؛ C فقط آلترناتیو کمپین؛ D و E در گالری می‌مانند. این مسیر
 در منوی عمومی نیست و فقط برای بازبینی طراحی است.
 
-## ۶) چک‌لیست پیش از انتشار
+## ۷) چک‌لیست پیش از انتشار
 
 - [ ] دارایی درست برای کانال انتخاب شده و فضای امن ¼ عرض نشان رعایت شده است.
 - [ ] روی زمینهٔ روشن/تیره خوانا است؛ در چاپ فقط نسخهٔ تک‌رنگ/واترمارک استفاده شده است.
 - [ ] فاوآیکن/آیکن‌های نصب از فایل‌های `public/` و مانیفست می‌آیند، نه تصویر دلخواه.
 - [ ] ایمیل تراکنشی هدر، متن جایگزین، نسخهٔ متنی و لینک کدگذاری‌شده دارد و `PublicBaseUrl`
   عمومی است.
+- [ ] سند چاپی فقط برگهٔ هدف را چاپ می‌کند (`data-print-target`)، سربرگ تک‌رنگ و واترمارک دارد
+  و خروجی A4 با متن داخل حاشیه‌هاست.
 - [ ] تغییر بصری عمدی در `/styleguide` باعث بازتولید بیس‌لاین‌های تصویری Windows شده است.
 - [ ] تست‌ها اجرا شده‌اند: `quality:test`، `dotnet test` مربوط به `EmailDeliveryTests`،
   `test:quality`، Storybook a11y و PWA.
 
-## ۷) تست‌ها و ارجاع‌ها
+## ۸) تست‌ها و ارجاع‌ها
 
 - گاردهای ایستا: `tools/quality/lib/brand.test.mjs` (دارایی‌ها، قالب ایمیل، گالری
-  Brand Playground و این راهنما) و `tools/quality/lib/theme.test.mjs` (تم‌ها و کنتراست).
+  Brand Playground و این راهنما)، `tools/quality/lib/print.test.mjs` (سیستم چاپ، کیت چاپ و
+  مستندات) و `tools/quality/lib/theme.test.mjs` (تم‌ها و کنتراست).
 - تست واحد بک‌اند: `tests/Velora.UnitTests/Identity/EmailDeliveryTests.cs`.
-- تست رفتاری مرورگر: `src/Clients/web/e2e/ui-components.spec.ts` و
-  `src/Clients/web/e2e/theme.spec.ts` (از جمله بارگذاری واقعی هر شش تصویر گالری/هدر ایمیل).
-- مستندات مرتبط: [`logo.md`](logo.md)، [`brand-book.md`](brand-book.md)،
+- تست رفتاری مرورگر: `src/Clients/web/e2e/ui-components.spec.ts`،
+  `src/Clients/web/e2e/theme.spec.ts` (از جمله بارگذاری واقعی هر شش تصویر گالری/هدر ایمیل و
+  کیت چاپ)، `e2e/brochure.spec.ts`، `e2e/inspection.spec.ts` و
+  `quality-tests/print.spec.ts` (چاپ با `emulateMedia({ media: 'print' })`).
+- مستندات مرتبط: [`print.md`](print.md)، [`logo.md`](logo.md)، [`brand-book.md`](brand-book.md)،
   [`design-tokens.md`](design-tokens.md)، [`components.md`](components.md)،
   [`themes.md`](themes.md) و [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md).

@@ -3,6 +3,7 @@ import { Link } from '../i18n/LocalizedLink';
 import { fetchInspection, type InspectionItem, type InspectionReport } from '../inspection/inspectionApi';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
+import { printDocument } from '../print/printDocument';
 
 /** The fixed checklist, in the order a technician walks it. */
 const checklist: { code: string; label: MessageKey }[] = [
@@ -34,6 +35,7 @@ type State =
 
 interface InspectionReportProps {
   vehicleId: string;
+  shareUrl?: string;
 }
 
 /**
@@ -42,7 +44,7 @@ interface InspectionReportProps {
  * inspection covers instead of inventing a score. The PDF is the browser's own print
  * output, so the document is genuine.
  */
-export function InspectionReport({ vehicleId }: InspectionReportProps) {
+export function InspectionReport({ vehicleId, shareUrl }: InspectionReportProps) {
   const { t, language } = useI18n();
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
@@ -96,7 +98,23 @@ export function InspectionReport({ vehicleId }: InspectionReportProps) {
   );
 
   return (
-    <section ref={sectionRef} className="detail-section inspection" aria-labelledby="inspection-title">
+    <section
+      ref={sectionRef}
+      className="detail-section inspection print-sheet"
+      data-print-sheet="inspection"
+      aria-labelledby="inspection-title"
+    >
+      <img className="print-watermark" src="/velora-watermark.svg" alt="" aria-hidden="true" />
+      <header className="print-brand-head">
+        <img
+          className="print-brand-lockup"
+          src="/logo-mono.svg"
+          alt="VELORA"
+          width={760}
+          height={220}
+        />
+        <span className="print-brand-doc">{t('inspection.eyebrow')}</span>
+      </header>
       <div className="inspection-head">
         <div>
           <p className="inspection-eyebrow">{t('inspection.eyebrow')}</p>
@@ -140,6 +158,11 @@ export function InspectionReport({ vehicleId }: InspectionReportProps) {
       ) : (
         <InspectionBody report={state.report} dateFormat={dateFormat} />
       )}
+
+      <footer className="print-brand-foot">
+        <span>{t('inspection.printFooter')}</span>
+        {shareUrl ? <span dir="ltr">{shareUrl}</span> : null}
+      </footer>
     </section>
   );
 }
@@ -191,7 +214,11 @@ function InspectionBody({
           </div>
         </dl>
 
-        <button type="button" className="button button-primary inspection-download" onClick={() => window.print()}>
+        <button
+          type="button"
+          className="button button-primary inspection-download"
+          onClick={() => printDocument('inspection')}
+        >
           <span aria-hidden="true">⤓</span> {t('inspection.download')}
         </button>
         <p className="inspection-print-hint">{t('inspection.printHint')}</p>

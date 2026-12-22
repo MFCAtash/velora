@@ -140,7 +140,7 @@ jobs:
         run: pnpm run web:size
 
   web-quality:
-    name: Frontend quality (axe, view transitions, Storybook, PWA)
+    name: Frontend quality (axe, print, view transitions, Storybook, PWA)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -156,11 +156,11 @@ jobs:
       - run: pnpm --dir src/Clients/web exec playwright install --with-deps chromium
 
       # Deterministic mock-data checks. Pixel baselines are platform-specific and are
-      # kept as a local/Windows gate; route a11y (including light palettes), view
-      # transitions, computed-token contrast, Storybook stories and the production PWA
-      # build are platform-independent.
-      - name: Accessibility + view transitions + contrast (mock data)
-        run: pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts route-a11y view-transition contrast
+      # kept as a local/Windows gate; route a11y (including light palettes), print
+      # isolation, view transitions, computed-token contrast, Storybook stories and the
+      # production PWA build are platform-independent.
+      - name: Accessibility + print + view transitions + contrast (mock data)
+        run: pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts route-a11y print view-transition contrast
       - name: Storybook accessibility
         run: pnpm --dir src/Clients/web run test:storybook
       - name: PWA shell (production build + preview)

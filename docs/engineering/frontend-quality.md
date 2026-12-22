@@ -146,8 +146,10 @@
 - **Brand Playground:** `src/Clients/web/src/components/BrandPlayground.tsx` در `/styleguide`؛
   مقایسهٔ A–E، لاک‌آپ افقی/عمودی/تک‌رنگ با واردمارک فارسی و لاتین، گالری پنج دارایی برداری
   (`favicon-light/dark`, `monogram`, `logo-horizontal`, `logo-mono`)، پیش‌نمایش
-  `email-header.png` و خلاصهٔ قواعد کاربرد محصول/چاپ/ایمیل. راهنمای کامل کانال‌ها و قالب ایمیل
-  در [`docs/brand/usage-guide.md`](../brand/usage-guide.md) است.
+  `email-header.png`، کیت چاپ و سربرگ A4 (`[data-brand-print-kit]`) و خلاصهٔ قواعد کاربرد
+  محصول/چاپ/ایمیل. راهنمای کامل کانال‌ها، قالب ایمیل و سیستم چاپ در
+  [`docs/brand/usage-guide.md`](../brand/usage-guide.md) و
+  [`docs/brand/print.md`](../brand/print.md) است.
 - **کنترل‌های ظاهری:** `PreferencePanel` علاوه بر شدت نور، جلای سطح (`velora_finish`)، سرعت
   هالهٔ نشان (`velora_halo`)، زاویهٔ بازتاب (`velora_angle`) و پیروی از حالت روشن/تیرهٔ سیستم
   (`velora_auto_theme=system`) را مدیریت می‌کند. همه در `theme-init.js` پیش از اولین رنگ‌آمیزی
@@ -165,12 +167,34 @@
   دستی WCAG (فوکوس، screen reader، حرکت) نیست. سنجش از مقادیر محاسبه‌شدهٔ مرورگر می‌آید و در
   مرورگرهای غیر Chromium تست نشده است.
 
+### سیستم چاپ اسناد (Print)
+
+- **تست:** `quality-tests/print.spec.ts` (۳ تست) با `emulateMedia({ media: 'print' })` و
+  stub کردن `window.print`؛ جداسازی بروشور/گزارش بازرسی در صفحهٔ خودرو، `data-print-target`،
+  سربرگ `logo-mono.svg`، واترمارک `velora-watermark.svg`، نگاشت گزارش بازرسی روی پالت کاغذ
+  روشن، پیش‌نمایش/چاپ کیت `[data-brand-print-kit]` در `/styleguide` و دست‌نخورده‌ماندن
+  صفحه‌های بدون برگه را می‌سنجد. `playwright.quality.config.ts` الگوی `print` را شامل می‌شود؛
+  بنابراین `test:quality` در مجموع **۴۵ تست** (۱۹ visual، ۱۸ axe، ۲ contrast، ۳ View
+  Transitions و ۳ print) اجرا می‌کند و جاب CI `web-quality` نیز فیلتر `print` را دارد.
+- **گارد ایستا:** `tools/quality/lib/print.test.mjs` (۳ تست) وجود `@page` A4 با حاشیهٔ
+  `14mm 12mm 16mm`، تنها بلوک `@media print`، جداسازی برگه، `printDocument`، سربرگ/واترمارک/
+  فوتر، کلیدهای fa/en و مستندات را تضمین می‌کند.
+- **e2e:** `e2e/brochure.spec.ts`، `e2e/inspection.spec.ts` و `e2e/theme.spec.ts` صفت‌های
+  `data-print-target`/`data-print-sheet`/`data-print-default` و دارایی‌های چاپی را بررسی
+  می‌کنند.
+- **بازبینی PDF محلی:** خروجی سه سند با `page.pdf` (`preferCSSPageSize`, `printBackground`)
+  تولید و با رندر MuPDF بررسی شد؛ هر سه یک‌صفحه A4 و متن‌ها داخل حاشیهٔ ۱۲mm بودند (بررسی
+  دستی، نه تست خودکار). معماری کامل در [`docs/brand/print.md`](../brand/print.md) است.
+- **محدودیت:** خروجی فقط از پنجرهٔ چاپ مرورگر است؛ Firefox/Safari، چاپگر واقعی، CMYK/bleed/
+  crop mark و تولید PDF سمت سرور تأییدنشده‌اند و تست‌های چاپ فقط روی Chromium/Playwright
+  اجرا شده‌اند.
+
 ## ۹) CI و محدودیت‌های تأییدنشده
 
 - در `.github/workflows/ci.yml`:
   - جاب `web`: `lint`، `lint:css`، `quality:test`، `typecheck`، `build` و `web:size`.
-  - جاب `web-quality`: axe مسیرها (شامل دو تم روشن) + View Transitions + ممیزی کنتراست
-    محاسبه‌شده (mock)، axe استوری‌ها و PWA روی build تولیدی.
+  - جاب `web-quality`: axe مسیرها (شامل دو تم روشن) + تست‌های چاپ + View Transitions +
+    ممیزی کنتراست محاسبه‌شده (mock)، axe استوری‌ها و PWA روی build تولیدی.
 - Visual regression در CI لینوکس اجرا نمی‌شود؛ بیس‌لاین‌های فعلی روی Windows تولید
   شده‌اند.
 - اجرای واقعی روی مرورگرهای Firefox/Safari، دستگاه موبایل واقعی، صفحه‌خوان‌ها،

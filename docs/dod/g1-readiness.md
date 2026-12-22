@@ -387,3 +387,34 @@
   - بیس‌لاین‌ها فقط Windows/Chromium هستند و در CI لینوکس اجرا نمی‌شوند؛ CI روی HEAD فعلی،
     مرورگرهای غیر Chromium و سنجش دستی WCAG تأییدنشده است.
   - محدودیت‌های باز G0/G1 و backend/cloud بدون تغییر است.
+
+## به‌روزرسانی — سیستم چاپ اسناد و کیت چاپ برند (۲۰۲۶-۱۲-۲۲)
+
+- **✅ پیاده‌سازی‌شده و اجراشده در این محیط:**
+  - **هدف چاپ و جداسازی:** `printDocument(sheet)` در `src/Clients/web/src/print/printDocument.ts`
+    صفت `data-print-target` را تنظیم و پس از `afterprint` پاک می‌کند؛ برگه‌های `.print-sheet`
+    بروشور (`data-print-sheet="brochure"`، `data-print-default`)، گزارش بازرسی (`inspection`، با
+    `shareUrl`) و سربرگ A4 در Brand Playground (`brand-sheet`، `data-print-default`) فقط برگهٔ
+    هدف را چاپ می‌کنند و صفحه‌های بدون برگه دست‌نخورده می‌مانند.
+  - **CSS چاپ تجمیع‌شده:** `@page { size: A4; margin: 14mm 12mm 16mm; }`، یک بلوک
+    `@media print`، پالت کاغذ روشن مستقل از تم (`--paper-*`، `--print-paper` از جمله رنگ‌های
+    معنایی AA-safe)، جداسازی شاخه‌های غیرمرتبط DOM، بازنشانی ظرف‌های والد، حذف ترنزیشن/انیمیشن،
+    `content-visibility: visible`، `print-color-adjust: exact` و قواعد صفحه‌بندی.
+  - **سربرگ/واترمارک/فوتر:** `logo-mono.svg` در سربرگ چاپی، `velora-watermark.svg` با شفافیت کم
+    و فوتر با یادداشت منشأ/مرجع و `shareUrl` (فقط در چاپ ظاهر می‌شوند).
+  - **کیت چاپ Brand Playground:** کارت `[data-brand-print-kit]` با پیش‌نمایش A4 و دکمهٔ چاپ در
+    `/styleguide`.
+  - **تست و مستندات:** `quality-tests/print.spec.ts` ۳/۳، `tools/quality/lib/print.test.mjs`
+    ۳/۳، `quality:test` **۳۹/۳۹**، `test:quality` **۴۵/۴۵** (۱۹ visual، ۱۸ axe، ۲ contrast،
+    ۳ View Transitions، ۳ print)، e2e هدفمند بروشور/بازرسی/تم روی mock محلی؛ مستند جدید
+    `docs/brand/print.md` و به‌روزرسانی `usage-guide.md`، `logo.md`، `brand-book.md`،
+    `design-tokens.md`، `components.md`، `docs/engineering/frontend-quality.md` و CI
+    (`web-quality` شامل فیلتر `print`).
+  - **بازبینی PDF محلی:** خروجی سه سند با `page.pdf` (`preferCSSPageSize`, `printBackground`)
+    تولید و با رندر MuPDF بررسی شد؛ هر سه یک‌صفحه A4 و متن‌ها داخل حاشیهٔ ۱۲mm بودند (بررسی
+    دستی، نه تست خودکار).
+- **◑ تأییدنشده/محدود:**
+  - خروجی چاپ فقط از پنجرهٔ چاپ مرورگر/`Save as PDF` است؛ تولید PDF سمت سرور، امضای دیجیتال/
+    PDF-A، CMYK/ICC/bleed/crop mark و تأیید چاپخانه وجود ندارد.
+  - رفتار چاپ Firefox/Safari و چاپگر واقعی تأییدنشده؛ بیس‌لاین‌های تصویری فقط Windows/Chromium
+    هستند و CI روی HEAD فعلی و سایر محدودیت‌های باز G0/G1/backend/cloud بدون تغییر باز است.

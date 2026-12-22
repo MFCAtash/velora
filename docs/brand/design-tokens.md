@@ -27,6 +27,29 @@
 | `--brand-prism-violet` | `#C9A0FF` | حلقهٔ رنگ‌تاب |
 | `--brand-prism-jade` | `#6FD9BC` | حلقهٔ رنگ‌تاب |
 
+### توکن‌های کاغذ و چاپ (Print paper)
+
+این توکن‌ها در `:root` تعریف می‌شوند و عمداً **مستقل از تم فعال** هستند تا اسناد چاپی روی
+کاغذ روشن و با کنتراست AA چاپ شوند، حتی وقتی رابط روی یکی از تم‌های تیره است. `--paper` نام
+توکن سطح تیرهٔ تم است و با `--paper-sheet`/`--print-paper` چاپی اشتباه نشود.
+
+| توکن | مقدار | کاربرد |
+|---|---|---|
+| `--paper-sheet` | `#fbfaf7` | زمینهٔ برگهٔ چاپی روی نمایش (پیش‌نمایش کیت چاپ) |
+| `--paper-ink` | `#17181c` | متن اصلی روی کاغذ |
+| `--paper-muted` | `#6b6d74` | متن کم‌رنگ/متادیتای کاغذ |
+| `--paper-accent` | `#8a6d1f` | اکسنت طلایی تیره روی کاغذ |
+| `--paper-rule` | `rgba(0, 0, 0, 0.08)` | خطوط جداکننده روی کاغذ |
+| `--print-paper` | `#fff` | پس‌زمینهٔ سفید خروجی چاپ/PDF |
+| `--paper-success-text` / `--paper-success-soft` | `#1f6b3a` / `#e6f4ea` | وضعیت سالم گزارش بازرسی در چاپ |
+| `--paper-warning-text` / `--paper-warning-soft` | `#7a4b00` / `#fdf1d6` | وضعیت «تحت نظر» در چاپ |
+| `--paper-danger-text` / `--paper-danger-soft` | `#9b1c1c` / `#fbe9e9` | وضعیت نیازمند توجه/حذف در چاپ |
+
+در بلوک `@media print`، گزارش بازرسی (`.inspection.print-sheet`) توکن‌های معنایی تم خود
+(`--ink`, `--ink-soft`, `--muted`, `--gold`, `--line`, `--surface`, `--surface-2`, `--paper`,
+`--success-*`, `--warning-*`, `--danger`) را روی همین پالت کاغذ نگاشت می‌کند. جزئیات معماری چاپ
+در [`print.md`](print.md) آمده است.
+
 ## ۲) مقیاس شعاع
 
 | توکن | مقدار |
@@ -127,7 +150,8 @@
    `oklab/oklch` و نام رنگ) را بیرون از اعلان‌های custom property در CSS گزارش می‌کند؛
    اجرا: `pnpm --dir src/Clients/web run lint:css`. تست `tools/quality/lib/theme.test.mjs` هم
    نبود رنگ خام در `components/ui/*.tsx` را بررسی می‌کند. توکن‌های استثنای چاپ/ماسک/سواچ:
-   `--paper-*`، `--mask-ink`، `--wheel-*`، `--overlay-*` و `--ink-black` در `styles.css`.
+   `--paper-*`، `--print-paper`، `--mask-ink`، `--wheel-*`، `--overlay-*` و `--ink-black` در
+   `styles.css`.
 ۸. پالت ایمیل تراکنشی در `EmailTemplates.cs` ثابت است (پس‌زمینهٔ `#0B0E14`، کارت `#141821`،
    عنوان `#F6F3EA`، متن `#D5D0C6`، لینک `#D8BC7E`، دکمهٔ `#C8A24A` با متن `#0B0E14`) و
    نسبت‌های AA آن در [`usage-guide.md`](usage-guide.md#۴-قالب-ایمیل-تراکنشی) ثبت شده است.
@@ -136,5 +160,5 @@
 
 صفحهٔ `/styleguide` همهٔ توکن‌ها، کامپوننت‌ها و نشان‌های برند را روی ۳۵ تم نشان می‌دهد و شامل
 **Theme Studio** (مقایسهٔ A/B، سنجش زندهٔ AA/AAA، کپی توکن‌ها و لینک `?a=&b=`) و
-**Brand Playground** (مقایسهٔ A–E و لاک‌آپ‌ها) است. نمونهٔ اولیهٔ
+**Brand Playground** (مقایسهٔ A–E، لاک‌آپ‌ها و کیت چاپ/سربرگ A4) است. نمونهٔ اولیهٔ
 `src/Clients/web/preview/identity.html` فقط مرجع تاریخی ۹ تم هاله/نورانی است.

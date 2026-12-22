@@ -1,8 +1,10 @@
 # هویت بصری و لوگوی VELORA (Brand & Logo)
 
 **منبع یگانهٔ حقیقت کد:** `src/Clients/web/src/components/BrandMark.tsx` (نشان‌ها و رفتار تعاملی)،
-`src/Clients/web/src/styles.css` (حرکت‌ها و توکن‌های `--brand-*`)، `src/Clients/web/public/favicon.svg`
-(آیکن مرورگر) و `src/Clients/web/scripts/generate-brand-assets.mjs` (تولید قطعی آیکن‌ها و OG).
+`src/Clients/web/src/styles.css` (حرکت‌ها، توکن‌های `--brand-*` و بلوک چاپ)،
+`src/Clients/web/public/favicon.svg` (آیکن مرورگر)،
+`src/Clients/web/scripts/generate-brand-assets.mjs` (تولید قطعی آیکن‌ها و OG) و
+`src/Clients/web/src/print/printDocument.ts` (هدف چاپ اسناد).
 
 نشان‌های VELORA برداری (SVG درون‌خطی)، بدون فایل خارجی و سازگار با CSP سخت‌گیرانه هستند؛ رنگ‌ها
 از پالت ثابت `--brand-*` می‌آیند تا لوگو در هر ۳۵ تم یکسان بماند و فقط هاله/نور محیط با تم
@@ -46,7 +48,7 @@
 | تصویر Open Graph | `public/og-image.png` | ۱۲۰۰×۶۳۰، برای `og:image` و `twitter:image` |
 | لاک‌آپ افقی | `public/logo-horizontal.svg` | Aurelia V + `VELORA` + «ولورا» + شعار |
 | لاک‌آپ عمودی | `public/logo-vertical.svg` | نسخهٔ عمودی برای پوستر/کاور |
-| چاپ تک‌رنگ | `public/logo-mono.svg` | تک‌رنگ مشکی برای چاپ/مهر/فکس (بدون گرادیان) |
+| چاپ تک‌رنگ | `public/logo-mono.svg` | تک‌رنگ مشکی برای چاپ/مهر/فکس و سربرگ چاپی اسناد (بدون گرادیان) |
 | هدر ایمیل | `public/email-header.png` | ۱۲۰۰×۳۰۰ (نمایش ۶۰۰×۱۵۰) برای قالب ایمیل تراکنشی در `EmailTemplates.cs` |
 | مانیفست | `public/manifest.webmanifest` | نام، رنگ‌ها و آیکن‌های نصب |
 | واترمارک | `public/velora-watermark.svg` | تک‌رنگ طلایی تیره برای PDF/چاپ |
@@ -83,6 +85,8 @@
 - **خانوادهٔ لاک‌آپ:** `BrandLockup` نشان Aurelia V را با واردمارک لاتین `VELORA`، واردمارک فارسی
   «ولورا» و شعار ترکیب می‌کند؛ جهت `horizontal`/`vertical` و نسخهٔ `mono` دارد. لاک‌آپ‌های برداری
   معادل در `public/logo-horizontal.svg`، `logo-vertical.svg` و `logo-mono.svg` تولید می‌شوند.
+  در سربرگ چاپی اسناد (بروشور، گزارش بازرسی و سربرگ A4 در Brand Playground) از `logo-mono.svg`
+  روی کاغذ روشن استفاده می‌شود و `velora-watermark.svg` با شفافیت کم پشت محتوا قرار می‌گیرد.
 - **حالت‌ها:** پیش‌فرض/ساکن، هاور/دنبال‌کننده (`data-lit="true"`)، فعال (`:active`) و تک‌رنگ (`mono`).
 - **کنترل‌های تأثیرگذار:** `PreferencePanel` سرعت هالهٔ نشان (`data-halo` = off/slow/normal/fast) و
   جنس سطح (`data-finish` = matte/glass/chrome) را روی ریشهٔ سند تنظیم می‌کند؛ حلقه‌های برند با
@@ -134,8 +138,8 @@
 - آیکن مرورگر با `favicon.svg` تطبیقی است و در `index.html` دو لینک `favicon-light.svg` و
   `favicon-dark.svg` با `media` نیز ثبت شده‌اند؛ هدر ایمیل از `email-header.png` استفاده می‌کند.
 - **راهنمای کانال‌ها:** جدول کامل انتخاب لاک‌آپ/مونوگرام/فاوآیکن/واترمارک برای محصول، چاپ و ایمیل،
-  قواعد اندازه و فضای امن، قالب ایمیل تراکنشی و چک‌لیست انتشار در
-  [`usage-guide.md`](usage-guide.md) آمده است.
+  قواعد اندازه و فضای امن، قالب ایمیل تراکنشی، سیستم چاپ اسناد و چک‌لیست انتشار در
+  [`usage-guide.md`](usage-guide.md) و [`print.md`](print.md) آمده است.
 
 ## ۶) تست‌ها
 
@@ -154,3 +158,7 @@
   متنی و اعتبارسنجی پیام.
 - `tools/quality/lib/theme.test.mjs`: برابری ۳۵ تم، کنتراست AA همهٔ پالت‌ها، برابری کنترل‌های
   فینیش/هاله/زاویه با بوت‌استرپ پیش از رنگ‌آمیزی و نگاشت تم سیستم.
+- `tools/quality/lib/print.test.mjs`: گارد ایستای سیستم چاپ (قواعد `@page`/`@media print`،
+  `printDocument`، لاک‌آپ `logo-mono.svg`، واترمارک `velora-watermark.svg`، ترجمه‌ها و
+  مستندات)؛ تست رفتاری `quality-tests/print.spec.ts` جداسازی برگه‌ها و کیت چاپ Brand Playground
+  را با `emulateMedia({ media: 'print' })` بررسی می‌کند.

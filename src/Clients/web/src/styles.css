@@ -59,6 +59,13 @@
   --paper-accent: #8a6d1f;
   --paper-rule: rgba(0, 0, 0, 0.08);
   --print-paper: #fff;
+  /* Print-safe semantic colours: AA on paper (>= 5.7:1 for text on its soft tint). */
+  --paper-success-text: #1f6b3a;
+  --paper-success-soft: #e6f4ea;
+  --paper-warning-text: #7a4b00;
+  --paper-warning-soft: #fdf1d6;
+  --paper-danger-text: #9b1c1c;
+  --paper-danger-soft: #fbe9e9;
 
   /* Physical wheel swatches in ColorStudio. */
   --wheel-silver: #c9c9cf;
@@ -5790,30 +5797,8 @@ img {
   font-size: 12px;
 }
 
-/* Print output is limited to the brochure sheet itself. */
-@media print {
-  body {
-    background: var(--print-paper);
-  }
-
-  body * {
-    visibility: hidden;
-  }
-
-  .brochure-paper,
-  .brochure-paper * {
-    visibility: visible;
-  }
-
-  .brochure-paper {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline: 0;
-    width: 100%;
-    box-shadow: none;
-    border-radius: 0;
-  }
-}
+/* Print rules for the brochure, inspection report and brand sheets live in the
+   consolidated "Print system" block at the end of this file. */
 
 /* ---------- Customer order tracking ---------- */
 .order-track-page {
@@ -7356,16 +7341,7 @@ img {
   }
 }
 
-@media print {
-  .inspection-download,
-  .inspection-print-hint {
-    display: none;
-  }
-
-  .inspection-gauge-value {
-    transition: none;
-  }
-}
+/* Inspection print rules live in the consolidated "Print system" block at the end. */
 
 /* ---------- 23-theme personalization additions ---------- */
 
@@ -8769,6 +8745,148 @@ img {
   line-height: 1.8;
 }
 
+/* Brand print kit: an on-screen preview of the A4 letterhead sheet. */
+.brand-print-kit {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.brand-print-kit-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.brand-print-actions {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+.brand-print-sheet {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 760px;
+  margin-inline: auto;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-sheet);
+  color: var(--paper-ink);
+  overflow: hidden;
+}
+
+.brand-print-sheet > :not(.brand-print-watermark) {
+  position: relative;
+  z-index: 1;
+}
+
+.brand-print-watermark {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  padding: 16%;
+  object-fit: contain;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.brand-print-letterhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.brand-print-lockup {
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+.brand-print-doc {
+  color: var(--paper-muted);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.brand-print-body {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  min-height: 210px;
+}
+
+.brand-print-kicker {
+  margin: 0;
+  color: var(--paper-accent);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+
+.brand-print-heading {
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 22px;
+}
+
+.brand-print-text {
+  max-width: 62ch;
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.brand-print-specs {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 0;
+}
+
+.brand-print-specs div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.brand-print-specs dt {
+  color: var(--paper-muted);
+  font-size: 11.5px;
+}
+
+.brand-print-specs dd {
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: end;
+}
+
+.brand-print-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--paper-rule);
+  color: var(--paper-muted);
+  font-size: 10.5px;
+}
+
 .brand-lockup-row {
   display: flex;
   flex-wrap: wrap;
@@ -8906,5 +9024,222 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .theme-preview::before {
     display: none;
+  }
+}
+
+/* ---------- Print system: branded document sheets ----------
+   Every printable document carries `.print-sheet` + `data-print-sheet="<id>"`.
+   `printDocument()` marks `<html data-print-target="<id>">` before opening the print
+   dialog; the rules below isolate that sheet, hide page chrome and render on the
+   light paper palette regardless of the active theme. Without a target, the sheet
+   marked `data-print-default` prints (brochure on a vehicle page, brand sheet on
+   `/styleguide`); pages without any sheet print normally. */
+
+.print-brand-head,
+.print-brand-foot,
+.print-watermark {
+  display: none;
+}
+
+@page {
+  size: A4;
+  margin: 14mm 12mm 16mm;
+}
+
+@media print {
+  html {
+    color-scheme: light;
+  }
+
+  body {
+    background: var(--print-paper) !important;
+    color: var(--paper-ink) !important;
+  }
+
+  /* Only pages that host a printable sheet isolate their content: every branch
+     of the tree that does not lead to the sheet is removed from layout, so no
+     blank pages are printed before the document. */
+  body:has(.print-sheet) *:has(.print-sheet) > :not(.print-sheet):not(:has(.print-sheet)),
+  body:has(.print-sheet) > :not(.print-sheet):not(:has(.print-sheet)) {
+    display: none !important;
+  }
+
+  /* No explicit target: the default sheet prints. With a target: only that sheet. */
+  html:not([data-print-target]) body:has(.print-sheet) .print-sheet:not([data-print-default]),
+  html[data-print-target='brochure'] .print-sheet:not([data-print-sheet='brochure']),
+  html[data-print-target='inspection'] .print-sheet:not([data-print-sheet='inspection']),
+  html[data-print-target='brand-sheet'] .print-sheet:not([data-print-sheet='brand-sheet']) {
+    display: none !important;
+  }
+
+  /* Keep only the containers wrapping the sheet and strip their layout offsets. */
+  body:has(.print-sheet) :is(div, main, section, article, aside, header, footer, nav):has(.print-sheet) {
+    position: static !important;
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: none !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    content-visibility: visible !important;
+    contain: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+
+  /* Transitions would otherwise animate the sheet from its screen styling while
+     the print dialog snapshots the page (and they outrank !important values). */
+  .print-sheet,
+  .print-sheet * {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .print-sheet {
+    position: relative !important;
+    inset: auto !important;
+    isolation: isolate;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    /* @page margins already inset the sheet; 2mm of inner padding keeps glyphs
+       off the page-content clip edge (RTL text is right-aligned at the edge). */
+    padding: 0 2mm !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: var(--print-paper) !important;
+    color: var(--paper-ink) !important;
+    box-shadow: none !important;
+    content-visibility: visible !important;
+    contain: none !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .print-sheet > :not(.print-watermark):not(.brand-print-watermark):not(.print-brand-head):not(.print-brand-foot) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .print-brand-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8mm;
+    padding-bottom: 3mm;
+    border-bottom: 1px solid var(--paper-rule);
+  }
+
+  .print-brand-lockup {
+    display: block;
+    width: auto;
+    height: 11mm;
+  }
+
+  .print-brand-doc {
+    color: var(--paper-muted);
+    font-size: 9pt;
+    letter-spacing: 0.06em;
+  }
+
+  .print-brand-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4mm;
+    margin-top: 8mm;
+    padding-top: 3mm;
+    border-top: 1px solid var(--paper-rule);
+    color: var(--paper-muted);
+    font-size: 8pt;
+    line-height: 1.7;
+  }
+
+  .print-watermark {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 18%;
+    object-fit: contain;
+    opacity: 0.07;
+    pointer-events: none;
+  }
+
+  /* Inspection report: remap theme tokens onto the paper palette for print. */
+  .inspection.print-sheet {
+    --ink: var(--paper-ink);
+    --ink-soft: var(--paper-ink);
+    --muted: var(--paper-muted);
+    --gold: var(--paper-accent);
+    --line: var(--paper-rule);
+    --surface: var(--print-paper);
+    --surface-2: var(--print-paper);
+    --paper: var(--print-paper);
+    --success-text: var(--paper-success-text);
+    --success-soft: var(--paper-success-soft);
+    --warning-text: var(--paper-warning-text);
+    --warning-soft: var(--paper-warning-soft);
+    --danger: var(--paper-danger-text);
+  }
+
+  .inspection.print-sheet .inspection-head h2 {
+    color: var(--paper-ink);
+  }
+
+  .inspection.print-sheet .inspection-empty,
+  .inspection.print-sheet .inspection-score,
+  .inspection.print-sheet .inspection-items {
+    border-color: var(--paper-rule);
+    background: var(--print-paper);
+  }
+
+  .inspection.print-sheet .inspection-chip.is-attention {
+    background: var(--paper-danger-soft);
+    color: var(--paper-danger-text);
+  }
+
+  .inspection.print-sheet .inspection-gauge-value {
+    transition: none;
+  }
+
+  .inspection.print-sheet .inspection-row,
+  .inspection.print-sheet .inspection-meta div {
+    border-color: var(--paper-rule);
+  }
+
+  .inspection-download,
+  .inspection-print-hint {
+    display: none !important;
+  }
+
+  .brochure-paper-image {
+    max-height: 78mm;
+    border-radius: 0;
+    object-fit: cover;
+  }
+
+  .print-sheet h2,
+  .print-sheet h3,
+  .print-sheet h4 {
+    break-after: avoid;
+  }
+
+  .brochure-paper-specs div,
+  .brand-print-specs div,
+  .inspection-row,
+  .inspection-chip,
+  .inspection-meta div {
+    break-inside: avoid;
   }
 }

@@ -231,5 +231,14 @@ test.describe('theme studio and brand playground', () => {
     await expect
       .poll(async () => emailHeader.evaluate((node: Element) => (node as HTMLImageElement).naturalWidth))
       .toBe(1200);
+
+    const printKit = playground.locator('[data-brand-print-kit]');
+    await printKit.scrollIntoViewIfNeeded();
+    await expect(printKit).toBeVisible();
+    const printSheet = printKit.locator('.brand-print-sheet');
+    await expect(printSheet).toHaveAttribute('data-print-sheet', 'brand-sheet');
+    await expect(printSheet).toHaveAttribute('data-print-default', 'true');
+    await expect(printKit.locator('[data-brand-print-lockup]')).toHaveAttribute('src', '/logo-mono.svg');
+    await expect(printKit.locator('.brand-print-watermark')).toHaveAttribute('src', '/velora-watermark.svg');
   });
 });

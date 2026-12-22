@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
+import { printDocument } from '../print/printDocument';
 import {
   BrandAperture,
   BrandEmblem,
@@ -66,7 +67,8 @@ const brandAssets: BrandAsset[] = [
 
 /**
  * Brand Playground: compares concepts A–E, the horizontal / vertical lockups
- * (Latin + Persian wordmarks) and the single-colour lockup. The recorded
+ * (Latin + Persian wordmarks), the single-colour lockup, the ready-made asset
+ * gallery, the email header and the A4 print letterhead kit. The recorded
  * outcome — Aurelia V stays primary — is echoed here and in the brand book.
  */
 export function BrandPlayground() {
@@ -208,6 +210,77 @@ export function BrandPlayground() {
           <li>{t('styleGuide.brand.usagePrint')}</li>
           <li>{t('styleGuide.brand.usageEmail')}</li>
         </ul>
+      </div>
+
+      <div className="card brand-print-kit" data-brand-print-kit>
+        <div className="brand-print-kit-head">
+          <div>
+            <h3 className="theme-studio-subtitle">{t('styleGuide.brand.printTitle')}</h3>
+            <p className="theme-preview-note">{t('styleGuide.brand.printNote')}</p>
+          </div>
+          <div className="brand-print-actions">
+            <button
+              type="button"
+              className="button button-primary"
+              onClick={() => printDocument('brand-sheet')}
+            >
+              {t('styleGuide.brand.printAction')}
+            </button>
+            <span className="theme-preview-note">{t('styleGuide.brand.printHint')}</span>
+          </div>
+        </div>
+
+        <article
+          className="print-sheet brand-print-sheet"
+          data-print-sheet="brand-sheet"
+          data-print-default
+          aria-label={t('styleGuide.brand.printHeading')}
+        >
+          <img
+            className="brand-print-watermark"
+            src="/velora-watermark.svg"
+            alt=""
+            aria-hidden="true"
+          />
+          <header className="brand-print-letterhead">
+            <img
+              className="brand-print-lockup"
+              src="/logo-mono.svg"
+              alt={t('styleGuide.brand.printLockupAlt')}
+              width={760}
+              height={220}
+              data-brand-print-lockup
+            />
+            <span className="brand-print-doc">{t('styleGuide.brand.printDocLabel')}</span>
+          </header>
+          <div className="brand-print-body">
+            <p className="brand-print-kicker">{t('styleGuide.brand.printKicker')}</p>
+            <h4 className="brand-print-heading">{t('styleGuide.brand.printHeading')}</h4>
+            <p className="brand-print-text">{t('styleGuide.brand.printBody')}</p>
+            <dl className="brand-print-specs">
+              <div>
+                <dt>{t('styleGuide.brand.printSpecPaper')}</dt>
+                <dd dir="ltr">A4 · 210 × 297 mm</dd>
+              </div>
+              <div>
+                <dt>{t('styleGuide.brand.printSpecMargin')}</dt>
+                <dd dir="ltr">14 mm / 12 mm</dd>
+              </div>
+              <div>
+                <dt>{t('styleGuide.brand.printSpecLockup')}</dt>
+                <dd>{t('styleGuide.brand.printSpecLockupValue')}</dd>
+              </div>
+              <div>
+                <dt>{t('styleGuide.brand.printSpecWatermark')}</dt>
+                <dd>{t('styleGuide.brand.printSpecWatermarkValue')}</dd>
+              </div>
+            </dl>
+          </div>
+          <footer className="brand-print-foot">
+            <span>VELORA · {t('brand.wordmark.fa')}</span>
+            <span>{t('styleGuide.brand.printFootNote')}</span>
+          </footer>
+        </article>
       </div>
     </section>
   );

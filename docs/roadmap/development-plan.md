@@ -202,3 +202,33 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
 - **تأییدنشده/محدود:** ارسال واقعی SMTP/Mailpit و رندر دستی قالب در Gmail/Outlook/Apple Mail
   اجرا نشده است؛ حداقل‌های چاپی «پیشنهاد عملیاتی» و نیازمند تأیید چاپخانه‌اند؛ CI روی HEAD
   فعلی تأییدنشده است.
+
+### پیشرفت سیستم چاپ اسناد و کیت چاپ برند (۲۰۲۶-۱۲-۲۲)
+- **سیستم چاپ اسناد:** `src/Clients/web/src/print/printDocument.ts` صفت `data-print-target` را
+  روی `<html>` پیش از `window.print()` می‌گذارد و پس از `afterprint` پاک می‌کند؛ برگه‌های
+  `.print-sheet` در `BrochureSection.tsx` (`brochure`، پیش‌فرض)، `InspectionReport.tsx`
+  (`inspection`، با `shareUrl`) و `BrandPlayground.tsx` (`brand-sheet`، پیش‌فرض) فقط برگهٔ هدف
+  را چاپ می‌کنند. CSS چاپ در `styles.css` تجمیع شد: `@page { size: A4; margin: 14mm 12mm 16mm; }`،
+  یک بلوک `@media print`، جداسازی شاخه‌های غیرمرتبط DOM و بازنشانی ظرف‌های والد،
+  `content-visibility: visible`، حذف ترنزیشن/انیمیشن، `print-color-adjust: exact` و
+  صفحه‌بندی (`break-after`/`break-inside`).
+- **هویت چاپی:** سربرگ چاپی با لاک‌آپ تک‌رنگ `logo-mono.svg`، واترمارک کم‌رنگ
+  `velora-watermark.svg` و فوتر با یادداشت منشأ/مرجع و `shareUrl`؛ توکن‌های کاغذ روشن
+  (`--paper-*`، `--print-paper`) مستقل از تم فعال و نگاشت AA-safe گزارش بازرسی از تم تیره به
+  پالت کاغذ.
+- **کیت چاپ Brand Playground:** پیش‌نمایش A4 و دکمهٔ چاپ سربرگ نمونه در `/styleguide`
+  (`[data-brand-print-kit]`، `.brand-print-sheet`).
+- **تست و مستندات:** `quality-tests/print.spec.ts` (۳ تست با `emulateMedia({ media: 'print' })`)،
+  `tools/quality/lib/print.test.mjs` (۳ گارد ایستا)، به‌روزرسانی e2e بروشور/بازرسی/تم، افزودن
+  فیلتر `print` به جاب `web-quality` در CI و مستند جدید
+  [`docs/brand/print.md`](../brand/print.md) به‌همراه به‌روزرسانی `usage-guide.md`، `logo.md`،
+  `brand-book.md`، `design-tokens.md`، `components.md` و `docs/engineering/frontend-quality.md`.
+- **اجراهای محلی:** `quality:test` **۳۹/۳۹**، `test:quality` **۴۵/۴۵**، `typecheck`، `lint`،
+  `lint:css`، `build`، `lint:i18n`، `lint:forbidden` و `link-check` سبز؛ e2e هدفمند روی mock
+  محلی اجرا شد. خروجی PDF سه سند با `page.pdf` تولید و با رندر MuPDF بازبینی شد (هر سه یک‌صفحه
+  A4 با متن داخل حاشیهٔ ۱۲mm؛ بررسی دستی، نه تست خودکار).
+- **تأییدنشده/محدود:** خروجی چاپ فقط از موتور چاپ مرورگر (پنجرهٔ چاپ/`Save as PDF`) است؛ تولید
+  PDF سمت سرور، امضای دیجیتال/PDF-A، آماده‌سازی چاپخانه‌ای (CMYK/ICC/bleed/crop mark) و تأیید
+  چاپخانه وجود ندارد؛ رفتار Firefox/Safari و چاپگر واقعی تأییدنشده؛ بیس‌لاین‌های تصویری فقط
+  Windows/Chromium؛ CI روی HEAD فعلی تأییدنشده و سایر محدودیت‌های باز G0/G1/backend/cloud بدون
+  تغییر است.

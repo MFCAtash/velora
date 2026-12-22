@@ -12,11 +12,12 @@
 | [PoC SEO/SSR](poc/seo-ssr-poc.md) | برنامه‌ی اجرایی انتخاب معماری فرانت |
 | [راهنمای داده](../data/README.md) | قالب ورودی، اعتبارسنجی و Seed |
 | [هویت بصری و لوگو](brand/logo.md) | کانسپت‌های A–E، نشان تعاملی VELORA، دارایی‌ها و قواعد برند |
-| [راهنمای کاربرد دارایی‌های برند](brand/usage-guide.md) | انتخاب لاک‌آپ/مونوگرام/فاوآیکن/واترمارک برای محصول، چاپ و ایمیل، قالب ایمیل تراکنشی و Brand Playground |
+| [راهنمای کاربرد دارایی‌های برند](brand/usage-guide.md) | انتخاب لاک‌آپ/مونوگرام/فاوآیکن/واترمارک برای محصول، چاپ و ایمیل، قالب ایمیل تراکنشی، سیستم چاپ و Brand Playground |
+| [سیستم چاپ اسناد](brand/print.md) | معماری چاپ بروشور، گزارش بازرسی و سربرگ A4: `printDocument`، `@page` A4، جداسازی برگه، سربرگ تک‌رنگ، واترمارک، کیت چاپ Brand Playground و تست‌ها |
 | [کتاب برند](brand/brand-book.md) | خلاصهٔ اجرایی هویت بصری، کاربرد و محدوده‌های تحویل‌نشده |
 | [تم‌های رنگ](brand/themes.md) | کاتالوگ ۳۵ تم (۲۳ تم قبلی + ۱۰ تیره + ۲ روشن)، کنترل‌های جلای سطح/هاله/زاویه، تم خودکار سیستم و Theme Studio |
 | [گیت‌های کیفیت](security/quality-gates.md) | گیت پوشش تست، هدرهای امنیتی و DAST-lite |
-| [کیفیت فرانت‌اند](engineering/frontend-quality.md) | Storybook، Visual Regression، axe، View Transitions و PWA/آفلاین |
+| [کیفیت فرانت‌اند](engineering/frontend-quality.md) | Storybook، Visual Regression، axe، View Transitions، PWA/آفلاین و تست‌های چاپ |
 | [بسته‌ی تصمیم‌های G0](discovery/g0-decision-pack.md) | گزینه‌ها، پیشنهاد عددی و وابستگی‌های تصمیم‌های باز G0 |
 | [بریف Legal Gate](compliance/legal-gate-brief.md) | پرسش‌های آماده برای مشاور حقوقی US/EU (مشاوره انجام نشده) |
 | [رجیستر مجوز رسانه](data/media-licensing.md) | قالب ثبت مجوز تصاویر/ویدئو و SLA داده |

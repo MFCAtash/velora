@@ -16,4 +16,9 @@ test('inspection section never invents a condition when no report is recorded', 
 
   // The section still explains exactly what an inspection covers.
   await expect(section.locator('.inspection-checklist li')).toHaveCount(6);
+
+  // The section is a standalone print sheet with branded print chrome.
+  await expect(section).toHaveAttribute('data-print-sheet', 'inspection');
+  await expect(section.locator('.print-brand-head .print-brand-lockup')).toHaveAttribute('src', '/logo-mono.svg');
+  await expect(section.locator('.print-watermark')).toHaveAttribute('src', '/velora-watermark.svg');
 });
