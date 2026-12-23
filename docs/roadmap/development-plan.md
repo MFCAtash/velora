@@ -301,10 +301,11 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
 - **مستندات:** به‌روزرسانی `docs/engineering/frontend-quality.md` (بخش جدید دسترس‌پذیری/بومی‌سازی،
   آمار جدید axe/Storybook/CI)، `docs/roadmap/development-plan.md`،
   `docs/dod/g1-readiness.md` و `docs/engineering/tech-debt.md`.
-- **تأییدنشده/محدود:** جاب `e2e` در CI هنوز روی GitHub اجرا نشده (CI روی HEAD فعلی
-  تأییدنشده)؛ بیس‌لاین‌های تصویری فقط Windows/Chromium؛ `index.html` پیش‌فرض و
-  `manifest.webmanifest` هنوز فقط فارسی‌اند؛ بازبینی دستی صفحه‌خوان/کیبورد در همهٔ سناریوها و
-  مرورگرهای غیر Chromium انجام نشده؛ همهٔ محدودیت‌های G0/G1/backend/cloud بدون تغییر باز است.
+- **تأییدنشده/محدود (در آن دور):** جاب `e2e` در CI هنوز روی GitHub اجرا نشده (CI روی HEAD
+  فعلی تأییدنشده)؛ بیس‌لاین‌های تصویری فقط Windows/Chromium؛ `index.html` پیش‌فرض و
+  `manifest.webmanifest` در آن دور فقط فارسی‌اند (در بخش بعدی دوزبانه شدند)؛ بازبینی دستی
+  صفحه‌خوان/کیبورد در همهٔ سناریوها و مرورگرهای غیر Chromium انجام نشده؛ همهٔ محدودیت‌های
+  G0/G1/backend/cloud بدون تغییر باز است.
 
 ### پیشرفت تکمیلی بدهی‌های فرانت‌اند — پوستهٔ دوزبانه، Storybook و SSR (۲۰۲۶-۱۲-۲۳)
 - **پوسته/مانیفست دوزبانه:** `<title>`، `meta description`، `og:title`، `og:description` و
@@ -334,3 +335,21 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   GitHub اجرا نشده و CI روی HEAD فعلی تأییدنشده است؛ `build:ssg`/`verify-ssr` فقط محلی اجرا
   شدند؛ بازبینی دستی صفحه‌خوان/کیبورد و Firefox/Safari انجام نشده؛ G0/G1/backend/cloud بدون
   تغییر باز است.
+
+### پیشرفت تکمیلی ۲ — زبان/جهت پیش از هیدریشن و Storybook (۲۰۲۶-۱۲-۲۳)
+- **زبان/جهت پیش از هیدریشن:** `public/theme-init.js` بر اساس مسیر `/en`/`/en/...` صفت‌های
+  `lang`/`dir` را پیش از رنگ‌آمیزی روی `<html>` تنظیم می‌کند (`en`/`ltr` برای انگلیسی و
+  `fa`/`rtl` برای بقیه)، هم‌راستا با قاعدهٔ `I18nProvider`؛ تست E2E با مسدودکردن موقت
+  `/src/main.tsx` این رفتار را بدون هیدریشن روی `/en/login` و `/` بررسی می‌کند.
+- **Storybook:** استوری‌های `I18n/LanguageSwitch` و `Theme/ThemeStudio` اضافه شدند؛ مجموع
+  **۹ فایل/۲۰ استوری**. گارد `tools/quality/lib/frontend.test.mjs` انتظار ≥۹ فایل/≥۲۰ استوری،
+  قاعدهٔ `theme-init.js` و تست E2E را بررسی می‌کند.
+- **اجراهای محلی (۲۰۲۶-۱۲-۲۳):** `quality:test` **۴۴/۴۴**؛ `test:quality` **۹۵/۹۵** (۱۹
+  visual بدون تغییر، ۶۶ axe، ۲ contrast، ۳ View Transitions، ۵ print)؛ `test:storybook`
+  **۱/۱** (۲۰ استوری)؛ `test:pwa` **۳/۳**؛ E2E کامل روی API محلی + PostgreSQL پرتابل ۱۷.۱۲
+  **۶۲/۶۲**؛ `typecheck`، `lint`، `lint:css`، `lint:i18n`، `lint:forbidden`، `build`،
+  `web:size` و `link-check` سبز.
+- **تأییدنشده/محدود:** بدون JavaScript، سند ایستای `index.html` برای مسیرهای `/en` همچنان
+  `fa`/`rtl` است (صفحه‌های prerenderشده مستثنا هستند)؛ جاب `e2e` در CI هنوز روی GitHub اجرا
+  نشده و CI روی HEAD فعلی تأییدنشده است؛ بازبینی دستی صفحه‌خوان/کیبورد و Firefox/Safari
+  انجام نشده؛ G0/G1/backend/cloud بدون تغییر باز است.

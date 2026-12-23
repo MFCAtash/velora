@@ -464,26 +464,28 @@
     `Intl.DateTimeFormat('fa-IR'|'en-US')`؛ انتقال همهٔ تاریخ‌های بدون زبان به آن‌ها.
   - جایگزینی `window.prompt` در `SalesPage` با `TextPromptDialog` دسترس‌پذیر؛ حذف کامل
     `window.prompt` و `toLocale*` بدون زبان از `src`.
-  - گسترش Storybook به ۷ فایل/۱۸ استوری (با استخراج `DefaultErrorFallback` و استوری‌های
-    NotFound، ErrorFallback، PreferencePanel و FieldsAndPickers)، axe مسیرها به ۲۲ مسیر × ۳ تم
-    (۶۶ تست)، افزودن `e2e/a11y.spec.ts` (۳ تست شامل اسکیپ‌لینک `AuthLayout`) و گاردهای ایستای
-    جدید در `tools/quality/lib/frontend.test.mjs`.
+  - گسترش Storybook به ۹ فایل/۲۰ استوری (با استخراج `DefaultErrorFallback` و استوری‌های
+    NotFound، ErrorFallback، PreferencePanel، FieldsAndPickers، LanguageSwitch و ThemeStudio)،
+    axe مسیرها به ۲۲ مسیر × ۳ تم (۶۶ تست)، افزودن `e2e/a11y.spec.ts` (۴ تست شامل اسکیپ‌لینک
+    `AuthLayout` و تنظیم `lang`/`dir` پیش از هیدریشن) و گاردهای ایستای جدید در
+    `tools/quality/lib/frontend.test.mjs`.
   - دوزبانه‌شدن پوستهٔ ایستای `index.html` (عنوان/توضیحات/OG/noscript) و
-    `manifest.webmanifest` (نام/توضیحات دوزبانه، `lang`/`dir`/`id`)؛ مسیرهای prerenderشده
-    همچنان head یک‌زبانهٔ خود را از `seo.ts` می‌گیرند.
+    `manifest.webmanifest` (نام/توضیحات دوزبانه، `lang`/`dir`/`id`)؛ تنظیم `lang`/`dir`
+    پیش از رنگ‌آمیزی برای مسیرهای `/en` در `public/theme-init.js` (هم‌راستا با
+    `I18nProvider`)؛ مسیرهای prerenderشده همچنان head یک‌زبانهٔ خود را از `seo.ts` می‌گیرند.
   - افزودن جاب `e2e` به `.github/workflows/ci.yml` (PostgreSQL 17، بوت API، Chromium،
     `test:e2e` با `VITE_ENABLE_MOCKS=false`، آپلود artifact).
 - **✅ اجراهای محلی این محیط:** `quality:test` **۴۴/۴۴**، `test:quality` **۹۵/۹۵** (۱۹ visual
   با بیس‌لاین‌های بدون تغییر، ۶۶ axe، ۲ contrast، ۳ View Transitions، ۵ print)،
-  `test:storybook` **۱/۱** (۱۸ استوری)، `test:pwa` **۳/۳**، E2E کامل روی API محلی +
-  PostgreSQL پرتابل ۱۷.۱۲ **۶۱/۶۱**، `typecheck`، `lint`، `lint:css`، `build`، `web:size`،
+  `test:storybook` **۱/۱** (۲۰ استوری)، `test:pwa` **۳/۳**، E2E کامل روی API محلی +
+  PostgreSQL پرتابل ۱۷.۱۲ **۶۲/۶۲**، `typecheck`، `lint`، `lint:css`، `build`، `web:size`،
   `lint:i18n`، `lint:forbidden` و `link-check` سبز. `build:ssg` روی API محلی با
   `Seo__BaseUrl=https://velora.example` **۱۲۲ مسیر** را prerender کرد، `ssr:check` سبز بود
   (۱۲۲ URL، ۲۳۸ بلوک JSON-LD) و `verify-ssr.mjs` روی `preview:ssg` نتیجهٔ `verify-ssr: OK`
   داد (اجرای محلی؛ خروجی‌های بازتولیدشدهٔ `docs/poc/results` به حالت قبل برگردانده شد).
 - **◑ تأییدنشده/محدود:** جاب جدید `e2e` هنوز روی GitHub اجرا نشده و CI روی HEAD فعلی
-  تأییدنشده است؛ بیس‌لاین‌ها فقط Windows/Chromium؛ `lang`/`dir` سند ایستای `index.html` پیش
-  از اجرای برنامه `fa`/`rtl` است (صفحه‌های `/en` پس از prerender/hydration انگلیسی می‌شوند)؛
-  بازبینی دستی صفحه‌خوان/کیبورد و Firefox/Safari انجام نشده؛ همهٔ اقلام باز G0/G1 (از جمله
+  تأییدنشده است؛ بیس‌لاین‌ها فقط Windows/Chromium؛ بدون JavaScript، سند ایستای `index.html`
+  برای مسیرهای `/en` همچنان `fa`/`rtl` است (صفحه‌های prerenderشده مستثنا هستند)؛ بازبینی
+  دستی صفحه‌خوان/کیبورد و Firefox/Safari انجام نشده؛ همهٔ اقلام باز G0/G1 (از جمله
   Docker compose، Secret/IaC apply، PITR، ZAP روی staging، runtime Redis/MinIO/Mailpit/Hangfire،
   SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI) بدون تغییر باقی است.

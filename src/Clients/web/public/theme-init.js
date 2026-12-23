@@ -41,6 +41,13 @@
       'ivory-sand'
     ];
     var root = document.documentElement;
+
+    // Match the URL-based locale rule in `I18nProvider` before hydration so
+    // `/en` routes never paint with the template's Persian RTL attributes.
+    var englishPath = /^\/en(\/|$)/.test(window.location.pathname);
+    root.setAttribute('lang', englishPath ? 'en' : 'fa');
+    root.setAttribute('dir', englishPath ? 'ltr' : 'rtl');
+
     var match = document.cookie.match(/(?:^|;\s*)velora_theme=([^;]+)/);
     var theme = match ? decodeURIComponent(match[1]) : '';
     var autoMatch = document.cookie.match(/(?:^|;\s*)velora_auto_theme=([^;]+)/);

@@ -7,13 +7,14 @@
 ## ۱) Storybook با Vite
 
 - پیکربندی: `src/Clients/web/.storybook/main.ts` و `.storybook/preview.tsx`.
-- استوری‌ها: `src/**/*.stories.tsx` — **۷ فایل و ۱۸ استوری**: `src/StyleGuidePage.stories.tsx`،
+- استوری‌ها: `src/**/*.stories.tsx` — **۹ فایل و ۲۰ استوری**: `src/StyleGuidePage.stories.tsx`،
   `src/components/ui/Primitives.stories.tsx` (دکمه، نشان، سطح شیشه‌ای، پله‌ها، KPI، Sparkline،
   DataGrid، StepUpDialog، TextPromptDialog، FocusField، CurrencySwitcher و UploadDropzone)،
   `src/components/BrandMark.stories.tsx` (لاک‌آپ افقی و عمودی/تک‌رنگ)،
   `src/components/OrderTimeline.stories.tsx` (سفارش در آماده‌سازی و تأییدشدهٔ بدون رزرو)،
-  `src/components/NotFound.stories.tsx`، `src/components/ui/ErrorFallback.stories.tsx` و
-  `src/components/ui/PreferencePanel.stories.tsx`.
+  `src/components/NotFound.stories.tsx`، `src/components/ui/ErrorFallback.stories.tsx`،
+  `src/components/ui/PreferencePanel.stories.tsx`، `src/i18n/LanguageSwitch.stories.tsx` و
+  `src/components/ThemeStudio.stories.tsx`.
 - CSF نسل بعد (Storybook 11): `preview.meta({...})` و `meta.story({...})`.
 - دکوراتور `MemoryRouter` + `I18nProvider` تا کامپوننت‌های وابسته به مسیر/زبان رندر شوند.
 - نوار ابزار `Theme` و `Locale` روی `<html data-theme>` و `lang/dir` اثر می‌گذارد؛ فهرست تم از
@@ -234,20 +235,30 @@
   - `tools/quality/lib/frontend.test.mjs`: گاردهای ایستا برای `id="main-content"` روی همهٔ
     `<main>`ها، رندر `SkipLink` در هر دو لایه، کلیدهای fa/en، دوزبانگی و نبود اسکریپت در
     `offline.html`، وجود `formatDate`/`formatDateTime`، نبود `toLocale*` بدون زبان و
-    `window.prompt` در `src`، حداقل ۱۲ استوری در ۴ فایل، مسیرهای axe و جاب `e2e` در CI.
+    `window.prompt` در `src`، حداقل ۲۰ استوری در ۹ فایل، دوزبانگی پوسته/مانیفست، تنظیم
+    `lang`/`dir` پیش از هیدریشن در `theme-init.js`، مسیرهای axe و جاب `e2e` در CI.
   - `quality-tests/route-a11y.spec.ts`: ۲۲ مسیر × ۳ تم (۶۶ تست).
   - `e2e/a11y.spec.ts` (نیازمند API واقعی): اسکیپ‌لینک اولین توقف Tab، ظاهرشدن با فوکوس،
     انتقال فوکوس به `main` در لایهٔ اصلی و لایهٔ احراز هویت (`/en/login` با نشانگر
-    `data-hydrated`)، و ۴۰۴ فارسی/انگلیسی (۳ تست).
+    `data-hydrated`)، تنظیم `lang`/`dir` پوستهٔ ایستا پیش از هیدریشن (با مسدودکردن موقت
+    `/src/main.tsx`)، و ۴۰۴ فارسی/انگلیسی (۴ تست).
 - **پوستهٔ ایستا و مانیفست دوزبانه:** `<title>`، `meta description`، `og:title`،
   `og:description` و `<noscript>` در `index.html` هر دو نسخهٔ فارسی و انگلیسی را دارند؛
   `manifest.webmanifest` نیز `name` و `description` دوزبانه با `lang="fa"`، `dir="rtl"` و
   `id="/"` دارد. مسیرهای prerenderشده (fa/en) همچنان head یک‌زبانهٔ خود را از `seo.ts`
   جایگزین می‌کنند (`prerender.mjs` عنوان/توضیحات/OG قالب را strip و سپس تزریق می‌کند).
   گارد ایستای `frontend.test.mjs` هر دو زبان را در پوسته و مانیفست بررسی می‌کند.
+- **زبان/جهت پیش از هیدریشن:** `public/theme-init.js` (اسکریپت بیرونی هم‌منشأ که پیش از
+  اولین رنگ‌آمیزی اجرا می‌شود) علاوه بر پالت، بر اساس همان قاعدهٔ مسیر `I18nProvider`، برای
+  مسیرهای `/en` و `/en/...` صفت‌های `lang="en"` و `dir="ltr"` و برای بقیهٔ مسیرها
+  `lang="fa"`/`dir="rtl"` را روی `<html>` می‌گذارد؛ بنابراین حتی صفحه‌های SPAِ انگلیسی
+  (مثل `/en/login` پیش از prerender) از اولین رنگ‌آمیزی انگلیسی/LTR هستند. تست E2E با
+  مسدودکردن موقت `/src/main.tsx` (بدون هیدریشن) این رفتار را روی `/en/login` و `/` بررسی
+  می‌کند. گارد ایستای `frontend.test.mjs` وجود این قاعده و تست را تضمین می‌کند.
 - **محدودیت:** این بهبودها جایگزین بازبینی دستی صفحه‌خوان/کیبورد در همهٔ سناریوها نیستند؛
-  `lang`/`dir` سند ایستای `index.html` پیش از اجرای برنامه `fa`/`rtl` است و زبان انگلیسی از
-  مسیر locale بارگذاری می‌شود (صفحه‌های prerenderشدهٔ `/en` از ابتدا `en`/`ltr` هستند).
+  صفحه‌های prerenderشدهٔ `/en` از ابتدا در سرور `en`/`ltr` هستند و صفحه‌های SPAِ `/en` با
+  اجرای `theme-init.js` پیش از رنگ‌آمیزی انگلیسی می‌شوند؛ بدون JavaScript، سند ایستای
+  `index.html` برای هر مسیر `fa`/`rtl` می‌ماند (صفحه‌های prerenderشده مستثنا هستند).
 
 ## ۱۰) CI و محدودیت‌های تأییدنشده
 
@@ -260,7 +271,7 @@
     `pnpm --dir src/Clients/web run test:e2e` با `VITE_ENABLE_MOCKS=false`؛ خروجی‌های
     `test-results`/`playwright-report` به‌عنوان artifact آپلود می‌شوند. این جاب در همین دور
     اضافه شده ولی **هنوز روی GitHub اجرا نشده**؛ اجرای موفق محلی روی API واقعی + PostgreSQL
-    پرتابل ۱۷.۱۲ **۶۰/۶۰** بود.
+    پرتابل ۱۷.۱۲ در آخرین دور **۶۲/۶۲** بود.
 - Visual regression در CI لینوکس اجرا نمی‌شود؛ بیس‌لاین‌های فعلی روی Windows تولید
   شده‌اند.
 - اجرای واقعی روی مرورگرهای Firefox/Safari، دستگاه موبایل واقعی، صفحه‌خوان‌ها،

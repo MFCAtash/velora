@@ -29,6 +29,20 @@ test('skip link works on the auth layout and moves focus to the form main conten
   await expect.poll(() => page.evaluate(() => document.activeElement?.id ?? '')).toBe('main-content');
 });
 
+test('static shell sets html lang and dir for english paths before hydration', async ({ page }) => {
+  await page.route('**/src/main.tsx*', (route) => route.abort());
+  await page.goto('/en/login');
+  await expect
+    .poll(() => page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir })))
+    .toEqual({ lang: 'en', dir: 'ltr' });
+
+  await page.goto('/');
+  await expect
+    .poll(() => page.evaluate(() => ({ lang: document.documentElement.lang, dir: document.documentElement.dir })))
+    .toEqual({ lang: 'fa', dir: 'rtl' });
+  await page.unroute('**/src/main.tsx*');
+});
+
 test('skip link and not-found copy follow the active locale', async ({ page }) => {
   await page.goto('/');
   await page.waitForSelector('html[data-hydrated="true"]');

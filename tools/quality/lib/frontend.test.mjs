@@ -135,6 +135,12 @@ test('static shell and install manifest carry bilingual copy for both locales', 
   assert.equal(manifest.lang, 'fa');
   assert.equal(manifest.dir, 'rtl');
   assert.equal(manifest.id, '/');
+
+  const themeInit = read('public/theme-init.js');
+  assert.match(themeInit, /\^\\\/en\(\\\/\|\$\)/);
+  assert.match(themeInit, /englishPath \? 'en' : 'fa'/);
+  assert.match(themeInit, /englishPath \? 'ltr' : 'rtl'/);
+  assert.match(read('e2e/a11y.spec.ts'), /\/src\/main\.tsx/);
 });
 
 test('dates are formatted through the locale-aware i18n context and prompts avoid window.prompt', () => {
@@ -179,13 +185,15 @@ test('accessibility, storybook and E2E coverage keep their documented routes and
   }
 
   const storyFiles = sourceFiles('src').filter((file) => file.endsWith('.stories.tsx'));
-  assert.ok(storyFiles.length >= 7);
+  assert.ok(storyFiles.length >= 9);
   for (const expected of [
     'OrderTimeline.stories.tsx',
     'BrandMark.stories.tsx',
     'NotFound.stories.tsx',
     'ErrorFallback.stories.tsx',
-    'PreferencePanel.stories.tsx'
+    'PreferencePanel.stories.tsx',
+    'LanguageSwitch.stories.tsx',
+    'ThemeStudio.stories.tsx'
   ]) {
     assert.ok(storyFiles.some((file) => file.endsWith(expected)), `missing story file ${expected}`);
   }
@@ -193,7 +201,7 @@ test('accessibility, storybook and E2E coverage keep their documented routes and
     const source = readFileSync(path.join(webRoot, file), 'utf8');
     return total + (source.match(/meta\.story\(/g)?.length ?? 0);
   }, 0);
-  assert.ok(storyCount >= 18, `expected at least 18 stories, found ${storyCount}`);
+  assert.ok(storyCount >= 20, `expected at least 20 stories, found ${storyCount}`);
 
   const a11ySpec = read('e2e/a11y.spec.ts');
   assert.match(a11ySpec, /\/en\/login/);
