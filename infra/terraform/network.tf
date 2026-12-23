@@ -230,3 +230,23 @@ resource "aws_security_group" "redis" {
     create_before_destroy = true
   }
 }
+
+resource "aws_security_group" "efs" {
+  name_prefix = "${local.name}-efs-"
+  description = "Data Protection key ring EFS: NFS from ECS tasks only."
+  vpc_id      = aws_vpc.this.id
+
+  ingress {
+    description     = "NFS (TLS) from ECS tasks"
+    from_port       = 2049
+    to_port         = 2049
+    protocol        = "tcp"
+    security_groups = [aws_security_group.app.id]
+  }
+
+  tags = { Name = "${local.name}-efs" }
+
+  lifecycle {
+    create_before_destroy = true
+  }
+}

@@ -123,17 +123,22 @@ LCP ≤۲.۵s.
   `PriceClass_100` برای CDN رسانه در US/EU. منطقه‌ی نهایی و ارائه‌دهنده باید با **امضای شما** قطعی شود.
 - **الگو:** VPC با ۲ AZ، ALB عمومی + ECS Fargate برای API و Web، RDS PostgreSQL 17 (رمز
   مدیریت‌شده توسط RDS در Secrets Manager)، ElastiCache Redis (فقط cache)، S3 خصوصی + CloudFront
-  با OAC برای رسانه، ECR برای ایمیج‌ها، Secrets Manager برای `VELORA_DB_URL`، CloudWatch Logs.
-- **IaC:** Terraform در [`infra/terraform/`](../../infra/terraform/) — `terraform fmt` و
-  `terraform validate` محلی؛ در CI هم گیت می‌شود. **apply نشده** (نیازمند حساب ابری + بودجه +
-  تأیید شما).
+  با OAC برای رسانه، ECR برای ایمیج‌ها، Secrets Manager برای `VELORA_DB_URL`، EFS رمزنگاری‌شده با
+  KMS CMK برای key ring مشترک Data Protection (mount در API task + تزریق `DataProtection__*`)،
+  CloudWatch Logs.
+- **IaC:** Terraform در [`infra/terraform/`](../../infra/terraform/) — `terraform fmt`،
+  `terraform validate` و static check کلید Data Protection محلی؛ در CI هم گیت می‌شود.
+  **apply نشده** (نیازمند حساب ابری + بودجه + تأیید شما).
 - **محدودیت‌های صادقانه:** (۱) معافیت `/health/*` از `HostAllowlist:AllowedHosts` در کد پیاده و با تست
   واحد پوشش داده شده تا ALB health check با `matcher = "200"` کار کند، اما روی ALB واقعی
   آزموده نشده است (apply انجام نشده). (۲) adapter
   ذخیره‌سازی S3 برای رسانه و Redis برای سبد هنوز در کد نیستند؛ bucket و Redis provision
   می‌شوند اما اتصال آن‌ها کار کد بعدی است. (۳) کلاستر/locale دیتابیس و افزونه‌های PG باید در
   ایجاد دیتابیس عملیاتی تأیید شوند (ICU/en-US یا معادل غیر-C). (۴) OTel collector در Terraform
-  نیست تا بک‌اند پایش انتخاب شود.
+  نیست تا بک‌اند پایش انتخاب شود. (۵) EFS/KMS/access point کلید Data Protection در Terraform
+  تعریف و با `validate`/static check بررسی شده‌اند اما apply نشده‌اند؛ mount واقعی Fargate با
+  IAM/TLS، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup باید در اولین استقرار
+  staging تأیید شوند و هزینه‌ی EFS/KMS CMK در بودجه لحاظ شود.
 
 ## ۴. مواردی که با کد/سند قابل بستن نیستند
 

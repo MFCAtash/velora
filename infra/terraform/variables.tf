@@ -221,3 +221,33 @@ variable "email_public_base_url" {
   description = "Public SPA origin used to build verification/reset links. Production must be an absolute https origin."
   default     = ""
 }
+
+variable "data_protection_application_name" {
+  type        = string
+  description = "Purpose discriminator injected as DataProtection__ApplicationName. Must stay identical on every API task sharing the key ring; changing it makes existing encrypted outbox/MFA rows unreadable."
+  default     = "Velora"
+  validation {
+    condition     = length(trimspace(var.data_protection_application_name)) > 0 && var.data_protection_application_name == trimspace(var.data_protection_application_name) && length(var.data_protection_application_name) <= 128
+    error_message = "data_protection_application_name must be a non-empty, trimmed value of at most 128 characters."
+  }
+}
+
+variable "data_protection_keys_path" {
+  type        = string
+  description = "Absolute container path where the shared EFS key ring access point is mounted and injected as DataProtection__KeysPath."
+  default     = "/var/velora/dp-keys"
+  validation {
+    condition     = can(regex("^/[A-Za-z0-9._/-]+$", var.data_protection_keys_path)) && var.data_protection_keys_path != "/"
+    error_message = "data_protection_keys_path must be an absolute Linux path other than /."
+  }
+}
+
+variable "data_protection_kms_deletion_window_days" {
+  type        = number
+  description = "Waiting period before deletion of the Data Protection key ring KMS customer-managed key."
+  default     = 30
+  validation {
+    condition     = var.data_protection_kms_deletion_window_days >= 7 && var.data_protection_kms_deletion_window_days <= 30
+    error_message = "data_protection_kms_deletion_window_days must be between 7 and 30."
+  }
+}

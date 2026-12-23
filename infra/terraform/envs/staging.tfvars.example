@@ -27,3 +27,9 @@ log_retention_days         = 30
 otel_endpoint                        = "" # enable once a collector endpoint exists
 require_published_for_public_reads   = true
 database_applied                     = false
+
+# Non-secret Data Protection settings injected into the API task. Keep
+# data_protection_application_name stable after the first encrypted row exists.
+data_protection_application_name     = "Velora"
+data_protection_keys_path            = "/var/velora/dp-keys"
+data_protection_kms_deletion_window_days = 30

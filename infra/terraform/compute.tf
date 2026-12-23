@@ -52,14 +52,31 @@ resource "aws_iam_role_policy" "execution_secrets" {
   policy = data.aws_iam_policy_document.execution_secrets.json
 }
 
-# The task role is deliberately empty today: the API does not call AWS APIs. S3 media
-# uploads will get a scoped policy when the object-storage adapter replaces the local
-# media store (ADR-028 follow-up).
+# The task role only has the EFS client permissions needed to mount the Data Protection
+# key ring access point over IAM-authorized TLS. S3 media uploads will get a separate scoped
+# policy when the object-storage adapter replaces the local media store (ADR-028 follow-up).
 resource "aws_iam_role" "task" {
   name               = "${local.name}-ecs-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_assume_role.json
 
   tags = { Name = "${local.name}-ecs-task" }
+}
+
+data "aws_iam_policy_document" "task_data_protection" {
+  statement {
+    sid     = "MountDataProtectionKeyRing"
+    actions = ["elasticfilesystem:ClientMount", "elasticfilesystem:ClientWrite"]
+    resources = [
+      aws_efs_file_system.data_protection.arn,
+      aws_efs_access_point.data_protection.arn,
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "task_data_protection" {
+  name   = "${local.name}-ecs-task-dp-keys"
+  role   = aws_iam_role.task.id
+  policy = data.aws_iam_policy_document.task_data_protection.json
 }
 
 resource "aws_ecs_cluster" "this" {
@@ -108,6 +125,11 @@ locals {
     { name = "Email__Smtp__UseStartTls", value = tostring(var.smtp_use_start_tls) },
     { name = "Email__Smtp__UserName", value = var.smtp_username },
     { name = "Email__PublicBaseUrl", value = var.email_public_base_url },
+    # Shared Data Protection key ring: the EFS access point is mounted at this absolute
+    # path and the same application name is injected into every API task. Both are
+    # required by StartupConfigurationGuard in Production.
+    { name = "DataProtection__KeysPath", value = var.data_protection_keys_path },
+    { name = "DataProtection__ApplicationName", value = var.data_protection_application_name },
   ]
 
   api_environment_with_otel = concat(
@@ -138,6 +160,12 @@ locals {
         valueFrom = aws_secretsmanager_secret.smtp_password.arn
       }],
     )
+
+    mountPoints = [{
+      sourceVolume  = "dp-keys"
+      containerPath = var.data_protection_keys_path
+      readOnly      = false
+    }]
 
     healthCheck = {
       command     = ["CMD-SHELL", "curl -fsS http://localhost:8080/health/live || exit 1"]
@@ -197,6 +225,20 @@ resource "aws_ecs_task_definition" "api" {
   task_role_arn            = aws_iam_role.task.arn
 
   container_definitions = jsonencode([local.api_container])
+
+  volume {
+    name = "dp-keys"
+
+    efs_volume_configuration {
+      file_system_id     = aws_efs_file_system.data_protection.id
+      transit_encryption = "ENABLED"
+
+      authorization_config {
+        access_point_id = aws_efs_access_point.data_protection.id
+        iam             = "ENABLED"
+      }
+    }
+  }
 
   runtime_platform {
     operating_system_family = "LINUX"
@@ -416,6 +458,9 @@ resource "aws_ecs_service" "api" {
     aws_lb_listener_rule.health,
     aws_lb_listener_rule.media,
     aws_iam_role_policy.execution_secrets,
+    aws_iam_role_policy.task_data_protection,
+    aws_efs_file_system_policy.data_protection,
+    aws_efs_mount_target.data_protection,
   ]
 
   tags = { Name = "${local.name}-api" }

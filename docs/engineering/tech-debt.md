@@ -23,7 +23,7 @@
 
 | موضوع | تأثیر | وضعیت | مالک/اولویت |
 | --- | --- | --- | --- |
-| Terraform هنوز storage مشترک/پایدار (EFS/KMS) برای Data Protection و متغیرهای `DataProtection__KeysPath`/`DataProtection__ApplicationName` را provision/تزریق نمی‌کند | چند instance ECS نمی‌توانند ردیف‌های outbox/MFA یکدیگر را رمزگشایی کنند؛ `StartupConfigurationGuard` در production تا تنظیم این دو fail-fast می‌کند | باز (کد محلی/compose آماده؛ cloud مسدود به apply/زیرساخت) | DevOps / بالا |
+| Terraform اکنون EFS/KMS/access point کلید Data Protection و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تعریف می‌کند و static check دارد، اما apply ابری انجام نشده؛ mount واقعی Fargate با IAM/TLS، نوشتن کلید توسط UID 1654، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup تأیید نشده است | چند instance ECS تا آزمون واقعی روی AWS «تأییدنشده» هستند؛ هزینه‌ی EFS/KMS CMK نیز باید در بودجه لحاظ شود؛ `StartupConfigurationGuard` در production با مقادیر Terraform pass می‌شود ولی این جای آزمون runtime را نمی‌گیرد | باز (فقط apply/آزمون ابری؛ کد و static/validate سبز) | DevOps / بالا |
 | Docker/WSL در این محیط در دسترس نیست؛ Redis/MinIO/Mailpit/Hangfire در compose تعریف/تصور شده‌اند اما API هیچ adapter واقعی برای Redis (سبد in-process)، MinIO (رسانه local) یا Hangfire (outbox خودنوشته روی PostgreSQL) ندارد | runtime این سرویس‌ها با اپ قابل تأیید نیست؛ فقط Mailpit به‌صورت native تأیید شد و Redis/MinIO/Hangfire بدون کد مصرف‌کننده باقی‌اند | باز/مسدود به محیط و تصمیم معماری | تیم بک‌اند / متوسط |
 | SMTP واقعی بیرونی، SPF/DKIM/DMARC، مدیریت bounce و رندر دستی Gmail/Outlook/Apple Mail تأیید نشده | فقط تحویل محلی به Mailpit اثبات شده، نه تحویل به mailbox واقعی | باز (خارجی) | تیم بک‌اند / بالا |
 | key ring محلی قدیمی در `bin/<Configuration>/net10.0/dp-keys` بوده؛ ردیف‌های pending/MFA قدیمی فقط با کپی همان کلیدها به `artifacts/dev/dp-keys` یا reset داده بازگشایی می‌شوند | جابه‌جایی مسیر کلید بدون مهاجرت، ردیف‌های pending را `email.payload_unreadable` می‌کند | مستندشده/کاهش‌یافته (`dev:up` مسیر پایدار را ست می‌کند) | تیم بک‌اند / پایین |
@@ -35,3 +35,10 @@
 `artifacts/dev/dp-keys` را ست می‌کند؛ Mailpit پرتابل با SHA-256 تأییدشده و اسکریپت‌های
 setup/start/stop/status اضافه شد و تحویل واقعی outbox→SMTP و بازیابی key ring پس از restart
 API محلی تأیید شد.
+
+کاهش بدهی در دور Terraform Data Protection (۲۰۲۶-۱۲-۲۳): `infra/terraform/data_protection.tf`
+و اتصال آن به `network.tf`/`compute.tf`/`variables.tf`/`outputs.tf` اضافه شد (EFS رمزنگاری‌شده با
+KMS CMK و rotation، access point با UID/GID 1654 و مجوز 0700، SG با NFS فقط از ECS، سیاست
+TLS-only، backup خودکار، task role محدود به EFS، mount با TLS/IAM و تزریق دو متغیر
+Data Protection)؛ `node tools/security/check-terraform-data-protection.mjs` و تست‌های آن در
+`quality:test` اضافه شدند. apply/آزمون ابری همچنان باز است.

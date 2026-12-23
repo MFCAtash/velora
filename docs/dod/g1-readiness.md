@@ -3,7 +3,12 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub).
+آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت) و ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit و Terraform Data Protection) در ادامه و پایان سند آمده‌اند.
+
+> **به‌روزرسانی تکمیلی ۲۰۲۶-۱۲-۲۳:** key ring Data Protection در بک‌اند قابل‌پیکربندی و
+> محلی تأیید شد و Terraform هم EFS/KMS/access point و تزریق `DataProtection__*` را تعریف
+> می‌کند (validate/static سبز)؛ جزئیات در دو بخش پایانی. apply ابری، آزمون runtime ابری و
+> CI روی HEAD فعلی همچنان باز است.
 
 > **به‌روزرسانی تکمیلی ۲۰۲۶-۱۲-۲۱:** tranche فرانت‌اند/برند/تم/کامپوننت‌ها پیاده‌سازی و روی
 > API محلی + PostgreSQL تست شد (E2E کامل ۵۳/۵۳)؛ جزئیات در بخش پایانی
@@ -66,7 +71,7 @@
 | 18 | Web build + lint + size budget | ✅ (build/lint/size) | `tools/perf/size-budget.mjs` → OK |
 | 19 | k6 smoke + Lighthouse config | ◑ | Lighthouse موبایل محلی (۳ اجرا/صفحه) پاس شد و job ‏`lighthouse` CI با `preview:ssg` به‌روز شد؛ اجرای `lhci` روی GitHub پس از push تأیید می‌شود؛ k6 هنوز اجرا نشده |
 | 20 | `docker compose up` کل | ⛔ | config معتبر و build هر دو ایمیج روی GitHub سبز است (job ‏`docker`)، ولی اجرای محلی `compose up` هنوز مسدود است: Docker daemon ‏500 برمی‌گرداند (حتی با API version پایین‌تر)؛ WSL نصب نیست |
-| 21 | Secret Manager + IaC apply | ⛔ | تصمیم cloud/region و بودجه باز است |
+| 21 | Secret Manager + IaC apply | ⛔ (کد آماده) | Terraform شامل EFS/KMS/access point و تزریق `DataProtection__*` است؛ `fmt`/`validate`/static check سبز، اما apply/حساب/بودجه/آزمون runtime ابری باز است (بخش پایانی) |
 | 22 | PITR / WAL archiving | ⛔ | نیازمند object storage + pgBackRest؛ طراحی در runbook |
 | 23 | DAST (ZAP) روی staging | ⛔ (DAST-lite ✅) | staging وجود ندارد؛ در عوض `tools/security/dast-lite.mjs` + `check-headers.mjs` در CI روی API و preview اجرا می‌شوند (`docs/security/quality-gates.md`) — جایگزین کامل ZAP نیست |
 | 24 | Redis/MinIO/Mailpit/Hangfire runtime | ◑ | Mailpit پرتابل native در ۲۰۲۶-۱۲-۲۳ با تحویل واقعی outbox→SMTP و restart تأیید شد؛ Redis/MinIO/Hangfire در کد اپ adapter/مصرف‌کننده ندارند و compose به‌دلیل نبود Docker/WSL اجرا نشد (جزئیات در بخش پایانی) |
@@ -538,11 +543,51 @@
     رسانه local، outbox خودنوشته روی PostgreSQL)؛ بنابراین runtime آن‌ها با اپ قابل تأیید
     معنادار نیست و Docker/WSL هم در این محیط در دسترس نبود. compose فقط سرویس‌های آن‌ها را
     تعریف می‌کند.
-  - **key ring ابری/چند instance:** Terraform نه storage مشترک (EFS/KMS) را provision می‌کند و
-    نه `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تزریق می‌کند؛
-    `StartupConfigurationGuard` در production تا تنظیم آن‌ها fail-fast می‌کند. volume محلی
-    compose جایگزین storage مشترک ECS نیست.
+  - **key ring ابری/چند instance:** در این دور Terraform نه storage مشترک (EFS/KMS) را provision
+    می‌کرد و نه `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تزریق می‌کرد؛
+    این شکاف در بخش پایانی «Terraform Data Protection key ring (۲۰۲۶-۱۲-۲۳)» در کد پوشش داده شد،
+    اما apply و آزمون runtime ابری هنوز باز است. volume محلی compose جایگزین storage مشترک ECS نیست.
   - **SMTP بیرونی:** relay واقعی، SPF/DKIM/DMARC، مدیریت bounce و رندر دستی Gmail/Outlook/Apple
     Mail تأیید نشده است.
   - CI روی HEAD فعلی (از جمله جاب `e2e`) هنوز اجرا نشده؛ سایر اقلام باز G0/G1 بدون تغییر
     باقی است.
+
+## به‌روزرسانی تکمیلی — زیرساخت: Terraform Data Protection key ring (۲۰۲۶-۱۲-۲۳)
+
+> این به‌روزرسانی فقط لایه‌ی IaC را ثبت می‌کند. هیچ‌یک از اقلام ⛔ G1 (از جمله apply ابری،
+> Secret/IaC apply، Docker compose، PITR، ZAP روی staging، runtime Redis/MinIO/Hangfire،
+> SMTP بیرونی) بسته نمی‌شود و وضعیت G0–G5 تغییر نمی‌کند.
+
+- **✅ پیاده‌سازی و بررسی محلی (بدون credential/apply):**
+  - **EFS/KMS مشترک:** `infra/terraform/data_protection.tf` یک EFS اختصاصی با رمزنگاری at-rest
+    توسط KMS CMK (rotation فعال، پنجره‌ی حذف ۷–۳۰ روز، سیاست کلید محدود به سرویس EFS با
+    `kms:ViaService` و `kms:CallerAccount`)، `throughput_mode=elastic`، mount target در
+    سابنت‌های `private-data` هر AZ، SG با NFS/2049 فقط از SG تسک‌های ECS، سیاست file system برای
+    deny اتصال بدون TLS، backup خودکار EFS و access point با UID/GID `1654` و ریشه‌ی `/dp-keys`
+    با مجوز `0700` تعریف می‌کند.
+  - **اتصال ECS و تزریق متغیرها:** task definition API حجم `dp-keys` را با
+    `transit_encryption=ENABLED` و `authorization_config.iam=ENABLED` در
+    `/var/velora/dp-keys` mount می‌کند؛ task role فقط `elasticfilesystem:ClientMount` و
+    `ClientWrite` روی همان file system/access point را دارد؛ `DataProtection__KeysPath` و
+    `DataProtection__ApplicationName` از متغیرهای غیرحساس
+    `data_protection_keys_path`/`data_protection_application_name` تزریق می‌شوند. tfvars
+    نمونه‌ها و outputهای مربوطه اضافه شدند. هیچ key material در Terraform state نیست.
+  - **گیت‌های اجراشده:** `terraform fmt -check -recursive` و `terraform validate` برای root و
+    bootstrap (Terraform 1.17.3) سبز؛ `node tools/security/check-terraform-data-protection.mjs`
+    سبز؛ تست‌های `tools/security/lib/terraform-data-protection.test.mjs` **۵/۵** سبز (شامل
+    بررسی منفی حذف رمزنگاری/rotation/deny TLS/backup، بازکردن NFS به اینترنت، مجوز 0777، حذف
+    mount/متغیرها و wildcard در task role)؛ job ‏`infra` در CI یک مرحله‌ی static check دارد.
+  - **مستندات:** `infra/README.md`، `docs/operations/runbooks/cloud-deploy.md`،
+    `docs/security/secrets-management.md`، `docs/operations/email-delivery.md`،
+    `docs/engineering/tech-debt.md`، `docs/roadmap/development-plan.md`،
+    `docs/discovery/g0-decision-pack.md`، `docs/operations/P5-P6-Deployment-Launch.md` و
+    `docs/adr/ADR-009-hosting-budget.md`.
+- **◑ تأییدنشده/محدود/باز:**
+  - **apply و runtime ابری:** هیچ منبع AWS ساخته نشده؛ mount واقعی EFS روی Fargate با IAM
+    auth/TLS، نوشتن `key-*.xml` توسط UID 1654، رمزگشایی متقابل دو API task، اعمال سیاست‌های
+    SG/KMS/TLS و restore از backup EFS/AWS Backup باید در اولین استقرار staging تأیید شوند.
+    تا آن زمان چند instance ECS «تأییدنشده» است (برای اولین staging یک API task کافی است).
+  - **هزینه و تغییرپذیری:** هزینه‌ی EFS/KMS CMK باید در Pricing Calculator/بودجه لحاظ شود؛
+    تغییر `data_protection_application_name` یا حذف/غیرفعال‌کردن EFS/KMS ردیف‌های
+    رمزنگاری‌شده‌ی قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند.
+  - CI روی HEAD فعلی اجرا نشده و سایر اقلام باز G0/G1 بدون تغییر است.

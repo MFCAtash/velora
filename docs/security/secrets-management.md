@@ -30,8 +30,8 @@
 | `Email__PublicBaseUrl` | prod | خیر | مبدأ عمومی SPA برای ساخت لینک تأیید/بازیابی؛ باید `https` عمومی باشد (نه localhost/`.local`). |
 | `Email__Smtp__UserName` | prod | خیر | نام کاربری رله (در صورت نیاز)؛ اگر خالی باشد secret رمز به task تزریق نمی‌شود. |
 | `Email__Smtp__Password` | prod | بله | فقط از Secrets Manager (`.../api/smtp-password`) و تنها وقتی `smtp_username` تنظیم شده باشد تزریق می‌شود؛ هرگز در tfvars/state/`environment` ساده نیست. |
-| `DataProtection__KeysPath` | همه | خیر | مسیر مطلق یک دایرکتوری پایدار و مشترک برای key ring؛ در production اجباری است و نباید داخل `bin/` یا فایل‌سیستم ephemeral باشد. compose محلی volume نام‌دار `dpkeys` را در `/var/velora/dp-keys` mount می‌کند؛ `dev:up` محلی `artifacts\dev\dp-keys` (git-ignored) را ست می‌کند. |
-| `DataProtection__ApplicationName` | prod | خیر | discriminator کاربرد رمزنگاری (بخشی از purpose)؛ در production اجباری و باید روی همه‌ی instanceها یکسان باشد. تغییر آن یا گم‌شدن key ring، ردیف‌های قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند. در Development خالی می‌ماند تا payloadهای محلی قدیمی (content root پیش‌فرض) خوانا بمانند. |
+| `DataProtection__KeysPath` | همه | خیر | مسیر مطلق یک دایرکتوری پایدار و مشترک برای key ring؛ در production اجباری است و نباید داخل `bin/` یا فایل‌سیستم ephemeral باشد. در AWS، Terraform access point را در `/var/velora/dp-keys` mount و همین مقدار را تزریق می‌کند (پیش‌فرض `data_protection_keys_path`). compose محلی volume نام‌دار `dpkeys` را در `/var/velora/dp-keys` mount می‌کند؛ `dev:up` محلی `artifacts\dev\dp-keys` (git-ignored) را ست می‌کند. |
+| `DataProtection__ApplicationName` | prod | خیر | discriminator کاربرد رمزنگاری (بخشی از purpose)؛ در production اجباری و باید روی همه‌ی instanceها یکسان باشد. Terraform آن را از `data_protection_application_name` (پیش‌فرض `Velora`) تزریق می‌کند. تغییر آن یا گم‌شدن key ring، ردیف‌های قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند. در Development خالی می‌ماند تا payloadهای محلی قدیمی (content root پیش‌فرض) خوانا بمانند. |
 
 ## Fail-fast در startup
 `StartupConfigurationGuard.ThrowIfInvalid(configuration, isDevelopment)` پیش از ساخت Host اجرا
@@ -57,8 +57,21 @@
   به‌صورت secret با نام `Email__Smtp__Password` به کانتینر API تزریق می‌شود. متغیر
   `smtp_password` در Terraform وجود ندارد تا رمز هرگز وارد state یا tfvars نشود.
 - IAM execution role فقط `secretsmanager:GetSecretValue` روی دو secret (`db-url` و
-  `smtp-password`) را دارد؛ task role فعلاً خالی است (API به AWS API نیاز ندارد؛ adapter S3
-  آینده policy مجزا می‌گیرد).
+  `smtp-password`) را دارد؛ task role فقط `elasticfilesystem:ClientMount` و
+  `elasticfilesystem:ClientWrite` روی file system و access point کلید Data Protection را دارد
+  (بدون دسترسی S3/Secrets/KMS؛ adapter S3 آینده policy مجزا می‌گیرد).
+- **key ring Data Protection (Terraform `data_protection.tf`):** EFS اختصاصی با رمزنگاری at-rest
+  توسط KMS CMK (rotation فعال؛ سیاست کلید فقط سرویس EFS را با `kms:ViaService` و
+  `kms:CallerAccount` مجاز می‌کند و مدیریت کلید را به حساب محدود می‌کند)، mount target در
+  private-data و SG با NFS/2049 فقط از SG تسک‌های ECS، سیاست file system برای deny اتصال بدون
+  TLS، backup خودکار EFS فعال، access point با UID/GID `1654` و ریشه‌ی `/dp-keys` با مجوز
+  `0700`. task API این access point را با `transit_encryption=ENABLED` و IAM authorization
+  mount می‌کند و `DataProtection__KeysPath`/`DataProtection__ApplicationName` را از متغیرهای
+  غیرحساس می‌گیرد. **فایل‌های `key-*.xml` حاوی key material روی EFS هستند و در Secrets Manager
+  یا Terraform state نیستند**؛ state فقط ID/ARN و policy دارد. امنیت آن‌ها به KMS، مجوز `0700`،
+  IAM/TLS/SG و محافظت از backupها وابسته است. EFS/KMS/تزریق متغیرها با `validate` و بررسی
+  ایستای `node tools/security/check-terraform-data-protection.mjs` تأیید شده، اما apply و
+  mount واقعی Fargate/چند task/restore هنوز تأیید نشده است.
 - رشته‌ی اتصال باید TLS را الزام کند (`SSL Mode=Require`) و `rds.force_ssl=1` در پارامتر
   group تنظیم شده است.
 
@@ -67,5 +80,6 @@
 - [ ] `ASPNETCORE_ENVIRONMENT=Production` و `HostAllowlist__AllowedHosts` دامنه‌ی واقعی است.
 - [ ] `Otel__Endpoint` به collector/backend واقعی اشاره می‌کند.
 - [ ] بکاپ و restore drill طبق `runbooks/database-restore.md` انجام شده است.
+- [ ] key ring Data Protection روی EFS/KMS پس از apply تأیید شده است: mount در `/var/velora/dp-keys`، نوشتن/خواندن با UID 1654، رمزگشایی متقابل دو task، سیاست TLS/IAM/SG و بازیابی از backup EFS/AWS Backup.
 - [ ] `dotnet list package --vulnerable` و gitleaks در CI سبز است.
 - [ ] `tfplan` بدون secret/plaintext و با تأیید مالی/زیرساخت بررسی شده است.

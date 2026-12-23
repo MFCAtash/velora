@@ -6,7 +6,7 @@
 ۱ Modular Monolith سه‌ردیفه (ADR-013); ۲ مالکیت §۱۰.۱/ADR-006 + no cross-table + Contracts + Outbox/Inbox; ۳ CQRS + Dispatcher داخلی (ADR-002); ۴ DDD + Result + private ctor + factory + behavioral + allowed transitions + atomic + concurrency + history + events; ۵ BuildingBlocks کامل; ۶ کلین‌کد SOLID + no magic + no hardcoded + no raw HEX + no unsafe localStorage + no-leak + no secret + no card + immutable + nullable + records + CancellationToken + async + `Result` + `Guard`; ۷ OpenAPI + version + Pagination Cursor + `Idempotency-Key` + ETag + `Accept-Language` + `X-Correlation-Id` + `Retry-After` + RFC9457 + generated SDK + MSW; ۸ Idempotency + eventual + Saga + Replay/Race/Retry/DLQ; ۹ EF per-module schema + no-downtime + expand/contract + rollback + restore; ۱۰ امنیت ASVS L2 + least + RBAC/object + no PII + headers + CSP + antiforgery + rate + secrets + VIN + no card + SAST/DAST + IDOR; ۱۱ تست §۳۰ + DoD §۴۰; ۱۲ OTel + SLO; ۱۳ ADR + OpenAPI/Storybook/Runbook + دمو + Risk + tech-debt + Change Control + no scope creep + **link-check**.
 
 ## PRQ. پیش‌شرط‌ها
-PRQ-1 G0 نهایی. PRQ-2 Docker/WSL + `docker compose up` + CTYPE غیر-C + `pg_trgm/unaccent` + integration + `--profile app` + CI. PRQ-3 CI سبز + security + **link-check (§۴۳.۷)** + format + data. PRQ-4 Secret + IaC + cloud/region: **Terraform AWS آماده و `fmt`/`validate` شده؛ apply/حساب/بودجه هنوز باز است.** PRQ-5 Redis + Hangfire(PG) + MinIO + Mailpit + Nginx + OTel.
+PRQ-1 G0 نهایی. PRQ-2 Docker/WSL + `docker compose up` + CTYPE غیر-C + `pg_trgm/unaccent` + integration + `--profile app` + CI. PRQ-3 CI سبز + security + **link-check (§۴۳.۷)** + format + data. PRQ-4 Secret + IaC + cloud/region: **Terraform AWS آماده و `fmt`/`validate` شده (شامل key ring Data Protection روی EFS/KMS با تزریق متغیرها و static check)؛ apply/حساب/بودجه هنوز باز است.** PRQ-5 Redis + Hangfire(PG) + MinIO + Mailpit + Nginx + OTel.
 
 ## G0. Discovery (§۳۴.۱ §۳ ۲–۴w) → G0
 (۱) مصاحبه ۸–۱۲ + Persona + ۵ رقیب + Value Prop. (۲) بازار **US+EU/USD + region**. (۳) KPI عدد + موفقیت MVP + G5. (۴) Data Strategy + منبع + مجوز + ~۵۰ Trim + عکاسی اختصاصی + مهاجرت. (۵) مشورت حقوقی + US/EU + متخصص + Legal Gate. (۶) پرداخت MVP-0 bank/MVP-1 PSP/C1 Escrow + ۲ PSP + Legal + PCI + webhook + recon + PSP. (۷) لجستیک + تحویل‌گیرنده + گمرک + تحریم + گارانتی + مالی + اعلان. (۸) تیم۴. (۹) معماری + تعویق 3D/AI + MoSCoW. (۱۰) PoCهای §۳ ۶ + ADR P0 + خروجی. **G0.** وضعیت فعلی و پیشنهادهای عددی/زمانی/بودجه: [`docs/discovery/g0-decision-pack.md`](../discovery/g0-decision-pack.md)؛ Legal Gate: [`docs/compliance/legal-gate-brief.md`](../compliance/legal-gate-brief.md). موارد «پیشنهادی» تا تأیید صریح کاربر G0 را نمی‌بندند.
@@ -381,6 +381,28 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   `velora_test`) **۱۱۳/۱۱۳** (۱۹m31s، بدون skip)؛ `pnpm lint:forbidden`/`lint:i18n` و
   `link-check` سبز.
 - **تأییدنشده/محدود:** Docker/WSL در دسترس نیست و compose اجرا نشده؛ Redis/MinIO/Hangfire در
-  کد اپ adapter/مصرف‌کننده ندارند و runtime آن‌ها تأیید نشد؛ Terraform storage مشترک/key ring
-  ابری و متغیرهای Data Protection را provision/تزریق نمی‌کند؛ SMTP بیرونی/SPF/DKIM/DMARC و
+  کد اپ adapter/مصرف‌کننده ندارند و runtime آن‌ها تأیید نشد؛ (شکاف Terraform storage/key ring در
+  دور بعد پوشش داده شد؛ بخش Terraform Data Protection پایین)؛ SMTP بیرونی/SPF/DKIM/DMARC و
   رندر کلاینت‌های واقعی تأیید نشده؛ CI روی HEAD فعلی اجرا نشده و G0/G1/cloud باز است.
+
+### پیشرفت زیرساخت — Data Protection key ring در Terraform (۲۰۲۶-۱۲-۲۳)
+- **پیاده‌سازی:** `infra/terraform/data_protection.tf` یک EFS اختصاصی با رمزنگاری at-rest توسط
+  KMS CMK (rotation فعال، پنجره‌ی حذف ۷–۳۰ روز، سیاست کلید محدود به EFS با `kms:ViaService` و
+  `kms:CallerAccount`)، mount target در private-data هر AZ، SG با NFS/2049 فقط از SG تسک‌های ECS،
+  سیاست file system برای deny اتصال بدون TLS، backup خودکار و access point با UID/GID `1654` و
+  ریشه‌ی `/dp-keys` با مجوز `0700` تعریف می‌کند.
+- **اتصال ECS:** `compute.tf` volume ‏`dp-keys` را با `transit_encryption=ENABLED` و
+  `authorization_config.iam=ENABLED` در `/var/velora/dp-keys` به API task mount می‌کند؛ task role
+  فقط `elasticfilesystem:ClientMount`/`ClientWrite` روی همان file system/access point را دارد؛
+  `DataProtection__KeysPath` و `DataProtection__ApplicationName` از متغیرهای غیرحساس
+  `data_protection_keys_path`/`data_protection_application_name` تزریق می‌شوند. tfvars نمونه‌ها
+  و outputهای مربوطه اضافه شدند.
+- **گیت‌ها:** `terraform fmt -check -recursive` و `terraform validate` (root و bootstrap،
+  Terraform 1.17.3) سبز؛ `node tools/security/check-terraform-data-protection.mjs` سبز؛ تست‌های
+  `tools/security/lib/terraform-data-protection.test.mjs` **۵/۵** سبز (در `quality:test` هم
+  اجرا می‌شوند)؛ job ‏`infra` در CI یک مرحله‌ی static check هم دارد. `pnpm lint:forbidden`،
+  `lint:i18n` و `link-check` پس از به‌روزرسانی مستندات اجرا و ثبت شدند.
+- **تأییدنشده/محدود:** apply ابری انجام نشده؛ mount واقعی EFS روی Fargate با IAM/TLS، نوشتن
+  `key-*.xml` توسط UID 1654، رمزگشایی متقابل دو API task و restore از backup EFS/AWS Backup
+  تأیید نشده؛ هزینه‌ی EFS/KMS CMK باید در بودجه لحاظ شود؛ تغییر `data_protection_application_name`
+  یا حذف/غیرفعال‌کردن EFS/KMS ردیف‌های رمزنگاری‌شده‌ی قبلی را غیرقابل‌بازگشایی می‌کند.

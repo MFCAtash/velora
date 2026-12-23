@@ -26,7 +26,13 @@ log_retention_days         = 90
 
 otel_endpoint                        = "http://REPLACE-OTEL-COLLECTOR:4317"
 require_published_for_public_reads   = true
-database_applied                     = false # flip true only after migration + seed verification
+database_applied                     = false
+
+# Non-secret Data Protection settings injected into the API task. Keep
+# data_protection_application_name stable after the first encrypted row exists.
+data_protection_application_name     = "Velora"
+data_protection_keys_path            = "/var/velora/dp-keys"
+data_protection_kms_deletion_window_days = 30 # flip true only after migration + seed verification
 
 # Transactional email (not verified against a real relay yet). The password is never a
 # tfvars value: when smtp_username is non-empty the task reads it from the

@@ -6,10 +6,10 @@
 local (compose) · CI (ephemeral PG 17) · staging (شبیه prod) · production.
 
 ## IaC
-`infra/terraform/` شامل VPC/ALB/ECS Fargate/RDS PostgreSQL 17 (`manage_master_user_password=true`)/ElastiCache/S3+CloudFront/ECR/Secrets Manager/CloudWatch. remote state از `bootstrap/` (S3 + DynamoDB lock). **هیچ secret در repo/tfvars/state**. `fmt`/`validate` سبز؛ **apply نشده** (نیازمند حساب/بودجه/تأیید). جزئیات: [`infra/README.md`](../../infra/README.md) + [`runbooks/cloud-deploy.md`](runbooks/cloud-deploy.md).
+`infra/terraform/` شامل VPC/ALB/ECS Fargate/RDS PostgreSQL 17 (`manage_master_user_password=true`)/ElastiCache/S3+CloudFront/ECR/Secrets Manager/CloudWatch و EFS رمزنگاری‌شده با KMS CMK برای key ring مشترک Data Protection (access point با UID 1654، SG فقط NFS از ECS، سیاست TLS-only، backup خودکار، mount با TLS/IAM و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName`). remote state از `bootstrap/` (S3 + DynamoDB lock). **هیچ secret/key material در repo/tfvars/state**. `fmt`/`validate`/static check سبز؛ **apply نشده** (نیازمند حساب/بودجه/تأیید و آزمون runtime ابری). جزئیات: [`infra/README.md`](../../infra/README.md) + [`runbooks/cloud-deploy.md`](runbooks/cloud-deploy.md).
 
 ## CI/CD
-`.github/workflows/cd.yml`: build+test+scan+SBOM+sign → push → **migration job جدا از app startup** → staging → smoke/k6 → rollback. migration order: Catalog → Commerce → Inventory → Identity. **production startup بدون auto-migrate.** `ci.yml` یک job مستقل `infra` برای `terraform fmt -check -recursive` + `init -backend=false` + `validate` (root و bootstrap) دارد؛ `plan/apply` عمداً فقط پس از تأمین credential/حساب و در محیط محافظت‌شده اجرا می‌شود.
+`.github/workflows/cd.yml`: build+test+scan+SBOM+sign → push → **migration job جدا از app startup** → staging → smoke/k6 → rollback. migration order: Catalog → Commerce → Inventory → Identity. **production startup بدون auto-migrate.** `ci.yml` یک job مستقل `infra` برای `terraform fmt -check -recursive` + `init -backend=false` + `validate` (root و bootstrap) + `node tools/security/check-terraform-data-protection.mjs` دارد؛ `plan/apply` عمداً فقط پس از تأمین credential/حساب و در محیط محافظت‌شده اجرا می‌شود.
 
 ## Data
 managed Postgres 17 + PITR + backup روزانه + **restore drill** (`docs/operations/runbooks/database-restore.md`) · PgBouncer · Redis · object storage/CDN media · `artifacts/db-apply.json`.

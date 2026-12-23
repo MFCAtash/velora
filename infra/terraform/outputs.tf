@@ -58,3 +58,26 @@ output "media_bucket_name" {
 output "media_cdn_domain" {
   value = aws_cloudfront_distribution.media.domain_name
 }
+
+output "data_protection_key_ring_efs_id" {
+  description = "EFS file system ID backing the shared Data Protection key ring."
+  value       = aws_efs_file_system.data_protection.id
+}
+
+output "data_protection_key_ring_access_point_arn" {
+  description = "EFS access point ARN mounted by the API task at DataProtection__KeysPath."
+  value       = aws_efs_access_point.data_protection.arn
+}
+
+output "data_protection_kms_key_arn" {
+  description = "Customer-managed KMS key ARN encrypting the Data Protection key ring at rest."
+  value       = aws_kms_key.data_protection.arn
+}
+
+output "data_protection_keys_path" {
+  value = var.data_protection_keys_path
+}
+
+output "data_protection_application_name" {
+  value = var.data_protection_application_name
+}

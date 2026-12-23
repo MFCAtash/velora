@@ -30,7 +30,9 @@ terraform apply <plan-file>
 
 خروجی‌های مهم: `api_ecr_repository_url`, `web_ecr_repository_url`, `db_endpoint`,
 `db_master_secret_arn`, `db_url_secret_arn`, `smtp_password_secret_arn`, `alb_dns_name`, `media_bucket_name`,
-`media_cdn_domain`.
+`media_cdn_domain`, `data_protection_key_ring_efs_id`,
+`data_protection_key_ring_access_point_arn`, `data_protection_kms_key_arn`,
+`data_protection_keys_path`, `data_protection_application_name`.
 
 ## ۳. ساخت رشته‌ی اتصال (خارج از Terraform state)
 
@@ -67,6 +69,34 @@ aws secretsmanager put-secret-value --secret-id <smtp_password_secret_arn> --sec
   (و در صورت نیاز `web_desired_count = 0`) بگذارید؛ پس از نوشتن secret و اجرای migration job،
   تعداد desired را به ۱/۲ برگردانید و دوباره apply کنید. Terraform به‌تنهایی مقدار secret را
   نمی‌سازد و این ترتیب عمدی است.
+
+### ۳.۲. Data Protection key ring (EFS + KMS؛ خارج از state برای کلیدها)
+
+Terraform در `data_protection.tf` یک key ring مشترک برای API می‌سازد و به task تزریق می‌کند:
+
+- **EFS رمزنگاری‌شده:** file system اختصاصی با KMS CMK (rotation فعال؛
+  `data_protection_kms_deletion_window_days` پیش‌فرض ۳۰)، `throughput_mode=elastic`، mount target
+  در سابنت‌های `private-data` هر AZ و SG که فقط NFS/2049 را از SG تسک‌های ECS می‌پذیرد. سیاست
+  file system اتصال بدون TLS را deny می‌کند و backup خودکار EFS فعال است.
+- **Access point:** UID/GID `1654` (کاربر non-root ایمیج .NET) و ریشه‌ی `/dp-keys` با مجوز `0700`.
+  task definition API این access point را با `transit_encryption=ENABLED` و
+  `authorization_config.iam=ENABLED` در `/var/velora/dp-keys` mount می‌کند؛ task role فقط
+  `elasticfilesystem:ClientMount`/`ClientWrite` روی همان file system و access point را دارد.
+- **پیکربندی غیرحساس:** `DataProtection__KeysPath` از `data_protection_keys_path` (پیش‌فرض
+  `/var/velora/dp-keys`) و `DataProtection__ApplicationName` از
+  `data_protection_application_name` (پیش‌فرض `Velora`) تزریق می‌شوند. این دو در tfvars
+  نمونه‌ها آمده‌اند و در production توسط `StartupConfigurationGuard` الزامی‌اند.
+- **کلیدها در state نیستند:** Terraform فقط EFS/KMS/access point/policy را می‌سازد؛ فایل‌های
+  `key-*.xml` را خود API در زمان اجرا روی EFS می‌نویسد. state فقط ID/ARN و policy دارد. با این
+  حال EFS و backupهای آن حاوی key material هستند و باید مثل داده‌ی حساس محافظت شوند.
+- **هشدار تغییرپذیری:** بعد از ایجاد اولین ردیف رمزنگاری‌شده، `data_protection_application_name`
+  را تغییر ندهید و EFS/KMS را حذف/غیرفعال نکنید؛ در غیر این صورت ردیف‌های outbox/MFA قبلی
+  غیرقابل‌بازگشایی می‌شوند. بازیابی فقط از backup EFS/AWS Backup ممکن است.
+- **وضعیت:** این منابع در `terraform validate` و بررسی ایستای
+  `node tools/security/check-terraform-data-protection.mjs` سبز هستند، اما **apply نشده‌اند**؛
+  mount واقعی Fargate، نوشتن کلید توسط UID 1654، رمزگشایی متقابل دو task و بازیابی از backup
+  باید در اولین استقرار staging تأیید شوند (بخش ۶ و محدودیت ۹). هزینه‌ی EFS/KMS CMK هم باید در
+  بودجه لحاظ شود.
 
 ## ۴. مهاجرت پایگاه‌داده (جدا از startup اپ)
 
@@ -106,7 +136,7 @@ aws secretsmanager put-secret-value --secret-id <smtp_password_secret_arn> --sec
 - [ ] Media: تا پیاده‌سازی adapter S3، ذخیره‌ی محلی Fargate **ephemeral** است — آپلودهای
       واقعی را روی این معماری مبنای ماندگاری نگذارید (شکاف ثبت‌شده).
 - [ ] Redis: تا مهاجرت سبد به Redis، سبد خرید in-process است (با چند task ناسازگار).
-- [ ] Data Protection: پیش از بالا آوردن بیش از یک API task، یک key ring پایدار مشترک (مثلاً EFS mount در `/var/velora/dp-keys`) provision کنید و `DataProtection__KeysPath` (مطلق) و `DataProtection__ApplicationName` یکسان را به task بدهید. در حال حاضر Terraform این دو را تزریق نمی‌کند و `StartupConfigurationGuard` در production بدون آن‌ها fail-fast می‌کند؛ volume محلی compose جایگزین storage مشترک ابری نیست.
+- [ ] Data Protection: Terraform اکنون EFS/KMS/access point را provision و `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تزریق می‌کند؛ پس از اولین apply تأیید کنید: task API بدون خطای `DataProtection:KeysPath`/`ApplicationName` بالا می‌آید، `/var/velora/dp-keys/key-*.xml` با UID 1654 نوشته می‌شود، یک task دوم همان ردیف outbox/MFA را رمزگشایی می‌کند، سیاست TLS/IAM/SG برقرار است و یک recovery point در AWS Backup ساخته/بازیابی می‌شود. تا انجام این آزمون‌ها چند instance ECS تأییدنشده است (برای اولین staging یک API task کافی است).
 
 ## ۷. محدودیت‌ها و بدهی‌های شناخته‌شده
 
@@ -121,7 +151,7 @@ aws secretsmanager put-secret-value --secret-id <smtp_password_secret_arn> --sec
    با کنترل عملیاتی انجام می‌شود و باید محدود بماند).
 7. هیچ WAF/rate-limit لبه‌ای، image signing، cost alarm یا policy-as-code اضافه نشده است.
 8. locale/افزونه‌های PG 17 در ایجاد دیتابیس واقعی باید تأیید شوند.
-9. key ring مشترک Data Protection (EFS/KMS) و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` در Terraform نیست؛ چند instance ECS تا provision آن قابل اتکا نیستند.
+9. key ring مشترک Data Protection (EFS/KMS/access point) و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` در Terraform پیاده و با `validate`/بررسی ایستا تأیید شده است، اما **apply نشده** و mount واقعی Fargate با IAM auth/TLS، نوشتن کلید توسط UID 1654، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup هنوز روی AWS تأیید نشده‌اند؛ چند instance ECS تا این آزمون‌ها قابل اتکا نیستند. هزینه‌ی EFS/KMS CMK نیز باید در بودجه لحاظ شود.
 
 ## ۸. تکمیل/به‌روزرسانی
 

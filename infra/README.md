@@ -2,8 +2,10 @@
 
 زیرساخت به‌صورت **Infrastructure-as-Code** با **Terraform** برای AWS (پیشنهاد `eu-central-1`؛
 نیازمند تأیید کاربر + حساب ابری). **وضعیت صادقانه:** کد با `terraform fmt` و
-`terraform validate` (نسخه‌ی ۱.۱۷.۳) بررسی شده و در CI گیت می‌شود، اما **هیچ‌بار `plan`/`apply`
-روی حساب واقعی انجام نشده است**؛ نه cloud account در دسترس بود و نه credential.
+`terraform validate` (نسخه‌ی ۱.۱۷.۳؛ root و bootstrap) و بررسی ایستای
+`node tools/security/check-terraform-data-protection.mjs` بررسی شده و در CI گیت می‌شود، اما
+**هیچ‌بار `plan`/`apply` روی حساب واقعی انجام نشده است**؛ نه cloud account در دسترس بود و نه
+credential.
 
 مبنا: ADR-009، `docs/security/secrets-policy.md`، `docs/security/secrets-management.md`،
 `docs/operations/runbooks/cloud-deploy.md`، `docs/discovery/g0-decision-pack.md`.
@@ -20,9 +22,10 @@ infra/
     database.tf        # RDS PostgreSQL 17، پارامترها (force_ssl)، رمز مدیریت‌شده‌ی RDS
     cache.tf           # ElastiCache Redis 7.1 (cache/session)
     storage.tf         # S3 خصوصی رسانه + CloudFront با OAC + هدرهای امنیتی
+    data_protection.tf # key ring مشترک Data Protection: EFS رمزنگاری‌شده با KMS CMK، access point، سیاست TLS، backup
     ecr.tf             # مخازن API/Web، IMMUTABLE، scan-on-push، lifecycle
     compute.tf         # CloudWatch Logs، IAM execution/task، ECS Fargate، ALB + routing، Route53
-    secrets.tf         # فقط «ظرف» secret برای VELORA_DB_URL (مقدار خارج از state)
+    secrets.tf         # فقط «ظرف» secret برای VELORA_DB_URL و SMTP (مقدار خارج از state)
     outputs.tf         # خروجی‌های اتصال/استقرار
     bootstrap/main.tf  # یک‌بار: S3 state bucket + DynamoDB lock table
     envs/*.example     # نمونه‌ی tfvars برای dev/staging/prod (مقادیر جای‌نگهدار)
@@ -53,6 +56,22 @@ infra/
   ناتمام) + CloudFront با OAC (`PriceClass_100` = US/EU) و سیاست هدرهای امنیتی.
 - **Secrets:** `aws_secretsmanager_secret.db_url` فقط ظرف است؛ مقدار connection string
   توسط اپراتور/CD با `put-secret-value` نوشته می‌شود (runbook). هیچ secret در repo/tfvars/state.
+- **Data Protection key ring:** یک EFS اختصاصی (`data_protection.tf`) با رمزنگاری at-rest توسط
+  KMS CMK (rotation سالانه فعال، پنجره‌ی حذف ۷–۳۰ روز، سیاست کلید محدود به سرویس EFS با
+  `kms:ViaService` و `kms:CallerAccount`)، `throughput_mode=elastic`، mount target در
+  سابنت‌های `private-data` هر AZ و SG اختصاصی که فقط NFS/2049 را از SG تسک‌های ECS می‌پذیرد.
+  سیاست file system اتصال بدون TLS را deny می‌کند و backup خودکار EFS فعال است. access point
+  با UID/GID `1654` (کاربر non-root ایمیج .NET) و ریشه‌ی `/dp-keys` با مجوز `0700` تعریف شده
+  است. task definition API این access point را با `transit_encryption=ENABLED` و
+  `authorization_config.iam=ENABLED` در `/var/velora/dp-keys` mount می‌کند؛ task role فقط
+  `elasticfilesystem:ClientMount` و `ClientWrite` روی همان file system/access point را دارد.
+  `DataProtection__KeysPath` (پیش‌فرض `/var/velora/dp-keys`) و
+  `DataProtection__ApplicationName` (پیش‌فرض `Velora`) به‌صورت environment غیرحساس تزریق
+  می‌شوند. **هیچ کلید/فایل key ring در Terraform state نیست**؛ فقط ID/ARNها و policyها در
+  state هستند. فایل‌های `key-*.xml` روی EFS ذخیره می‌شوند و امنیت آن‌ها به KMS at-rest،
+  دسترسی `0700`/UID 1654، IAM auth و TLS/SG وابسته است؛ EFS و backupهای آن را باید مانند
+  داده‌ی حساس محافظت کرد. تغییر `data_protection_application_name` یا حذف/غیرفعال‌کردن EFS/KMS
+  ردیف‌های رمزنگاری‌شده‌ی قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند.
 - **Observability:** CloudWatch Logs برای API/Web با نگهداشت قابل‌تنظیم. OTel فقط وقتی
   `otel_endpoint` غیرخالی باشد فعال می‌شود؛ collector/بک‌اند در این Terraform نیست (شکاف G4).
 
@@ -91,15 +110,19 @@ terraform -chdir=infra/terraform init -backend=false -input=false
 terraform -chdir=infra/terraform validate
 terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
 terraform -chdir=infra/terraform/bootstrap validate
+node tools/security/check-terraform-data-protection.mjs
+node --test tools/security/lib/terraform-data-protection.test.mjs
 ```
 
 همین مراحل در job `infra` در `.github/workflows/ci.yml` با `hashicorp/setup-terraform@v3`
-و نسخه‌ی pin‌شده اجرا می‌شوند. **`validate` به‌معنای بررسی ابری/apply نیست**؛ policy
+و نسخه‌ی pin‌شده اجرا می‌شوند؛ بررسی ایستای Data Protection (بدون credential) هم در همان job
+و در `pnpm quality:test` (تست‌های `tools/security/lib/terraform-data-protection.test.mjs`) است.
+**`validate` و بررسی ایستا به‌معنای بررسی ابری/apply نیست**؛ policy
 scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین حساب و credential اضافه می‌شوند.
 
 ## محدودیت‌های شناخته‌شده (صادقانه)
 
-1. **apply نشده:** هیچ منبع واقعی ساخته نشده؛ صحت نهایی (به‌ویژه IAM/ALB/ElastiCache/CloudFront)
+1. **apply نشده:** هیچ منبع واقعی ساخته نشده؛ صحت نهایی (به‌ویژه IAM/ALB/ElastiCache/CloudFront/KMS/EFS)
    باید در اولین `plan/apply` staging تأیید شود.
 2. **ALB health check و `HostAllowlist:AllowedHosts`:** معافیت `/health/*` در
    `HostAllowlistMiddleware` پیاده شده (تست واحد دارد) و target group API فقط `200` را
@@ -116,6 +139,13 @@ scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین ح
    نشده‌اند.
 8. **PostgreSQL extensions:** RDS اجازه‌ی `CREATE EXTENSION` برای `pg_trgm`/`unaccent` را
    می‌دهد اما باید در migration/دیتابیس عملیاتی اجرا و تست شود.
+9. **Data Protection روی AWS:** EFS/KMS/access point/سیاست‌ها/تزریق متغیرها در Terraform
+   نوشته و با `validate` و تست ایستا بررسی شده‌اند، اما **mount واقعی EFS روی Fargate با IAM auth/TLS،
+   نوشتن `key-*.xml` توسط UID 1654، رمزگشایی متقابل دو API task و restore از backup EFS/AWS Backup
+   هنوز روی حساب AWS تأیید نشده‌اند** (apply انجام نشده). هزینه‌ی EFS و KMS CMK هم باید در
+   Pricing Calculator/بودجه‌ی تأییدشده لحاظ شود. key ring بین همه‌ی taskها مشترک است، ولی تا
+   انجام این آزمون‌ها چند instance ECS «تأییدنشده» است؛ برای اولین استقرار staging یک API task
+   کافی است و پس از تأیید mount/key ring می‌توان به ۲ task رساند.
 
 ## پیوندها
 

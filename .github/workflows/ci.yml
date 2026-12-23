@@ -555,10 +555,13 @@ jobs:
           if-no-files-found: warn
 
   infra:
-    name: Infra (terraform fmt + validate)
+    name: Infra (terraform fmt + validate + static security checks)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - uses: hashicorp/setup-terraform@v3
         with:
           terraform_version: 1.17.3
@@ -575,6 +578,8 @@ jobs:
         run: |
           terraform init -backend=false -input=false -no-color
           terraform validate -no-color
+      - name: Static Data Protection key ring guardrails (no credentials)
+        run: node tools/security/check-terraform-data-protection.mjs
 
   perf-smoke:
     name: Perf smoke (k6, manual)

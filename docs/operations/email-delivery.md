@@ -62,8 +62,8 @@ Development.
 | `Email:Delivery:BaseRetryDelay` / `MaxRetryDelay` | Backoff bounds | `10s` / `10m` |
 | `Email:Delivery:PollInterval` | Worker tick | `10s` |
 | `Email:Delivery:LeaseDuration` | Claim lease | `2m` |
-| `DataProtection:KeysPath` | Persistent directory for the Data Protection key ring shared by every API instance; empty = `<AppContext.BaseDirectory>/dp-keys` (dev only) | empty (`dev:up` sets `artifacts/dev/dp-keys`); `/var/velora/dp-keys` in compose |
-| `DataProtection:ApplicationName` | Purpose discriminator for protected outbox/MFA payloads; must be identical on every instance that shares the database/key ring. Empty preserves the framework default (content root path) so existing local payloads stay readable | empty in native Development; `Velora` in compose |
+| `DataProtection:KeysPath` | Persistent directory for the Data Protection key ring shared by every API instance; empty = `<AppContext.BaseDirectory>/dp-keys` (dev only) | empty (`dev:up` sets `artifacts/dev/dp-keys`); `/var/velora/dp-keys` in compose; Terraform mounts the EFS access point there and injects the same path (`data_protection_keys_path`) |
+| `DataProtection:ApplicationName` | Purpose discriminator for protected outbox/MFA payloads; must be identical on every instance that shares the database/key ring. Empty preserves the framework default (content root path) so existing local payloads stay readable | empty in native Development; `Velora` in compose; Terraform injects `data_protection_application_name` (default `Velora`) |
 
 Production startup (`StartupConfigurationGuard`) fails fast when the SMTP host, sender address,
 public HTTPS base URL, or port is missing/invalid, when the sender is a `.local`/localhost address,
@@ -114,14 +114,20 @@ after data exists.
   `docs/security/secrets-management.md`.
 - SPF, DKIM and DMARC configured for the sending domain; bounce/complaint handling agreed.
 - `Email:PublicBaseUrl` is the public HTTPS origin; links must not point at localhost.
-- Data Protection key ring: the code now reads `DataProtection:KeysPath` (absolute, shared) and
+- Data Protection key ring: the code reads `DataProtection:KeysPath` (absolute, shared) and
   `DataProtection:ApplicationName`; `compose.yaml` mounts a named volume at `/var/velora/dp-keys`
-  and sets the application name. **Open production gap:** Terraform does not yet provision shared
-  persistent storage (e.g. EFS or a Secrets Manager-backed key ring) or inject these variables.
-  Multi-instance ECS deployments must mount one shared persistent key ring and set the same
-  application name on every task (or run a single API task) before enabling email delivery/MFA;
-  the production guard fails fast until both variables are supplied. This is not solved by the
-  local volume alone.
+  and sets the application name. Terraform (`infra/terraform/data_protection.tf`) provisions an
+  encrypted EFS file system with a customer-managed KMS key, an access point pinned to UID/GID
+  1654 with root `/dp-keys` (0700), NFS-only-from-ECS security group, TLS-only file system policy,
+  automatic EFS backups and the API task volume mount (TLS + IAM authorization); it injects
+  `DataProtection__KeysPath` and `DataProtection__ApplicationName` from the non-secret
+  `data_protection_keys_path`/`data_protection_application_name` variables. **Still unverified on
+  AWS:** apply has not run, so the real Fargate EFS mount (IAM auth/TLS), key file creation by
+  UID 1654, decryption by a second API task and restore from an EFS/AWS Backup recovery point
+  remain to be tested; keep staging at one API task until that verification passes. Never change
+  `data_protection_application_name` or delete/disable the EFS/KMS key after encrypted rows exist.
+  The production guard fails fast only when the two environment values are missing/invalid; the
+  local compose volume is not cloud storage.
 - Monitor the `identity-email` readiness check and the dead-letter index
   `ix_email_outbox_dead_lettered`; a dead-letter means a token-bearing message was dropped after the
   retry budget.
