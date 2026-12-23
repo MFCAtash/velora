@@ -5660,7 +5660,8 @@ img {
 }
 
 /* ---------- Brochure + share ---------- */
-.brochure-grid {
+.brochure-grid,
+.vehicle-label-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(280px, 1fr);
   gap: 22px;
@@ -5735,18 +5736,21 @@ img {
   line-height: 1.8;
 }
 
-.brochure-actions {
+.brochure-actions,
+.vehicle-label-actions {
   display: grid;
   gap: 12px;
   align-content: start;
 }
 
-.brochure-actions-title {
+.brochure-actions-title,
+.vehicle-label-actions-title {
   margin: 0;
   font-size: 16px;
 }
 
-.brochure-actions-note {
+.brochure-actions-note,
+.vehicle-label-actions-note {
   margin: 4px 0 0;
   color: var(--muted);
   font-size: 12.5px;
@@ -6588,7 +6592,8 @@ img {
     grid-template-columns: 1fr;
   }
 
-  .brochure-grid {
+  .brochure-grid,
+  .vehicle-label-grid {
     grid-template-columns: 1fr;
   }
 
@@ -8887,6 +8892,274 @@ img {
   font-size: 10.5px;
 }
 
+/* Exhibition print kit: vehicle QR label, business card and A4 letterhead. */
+.brand-exhibition-kit {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.brand-exhibition-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.brand-exhibition-item {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.brand-exhibition-item-wide {
+  grid-column: 1 / -1;
+}
+
+.brand-exhibition-item-head {
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+
+.brand-exhibition-title {
+  margin: 0;
+  color: var(--ink);
+  font-size: 14px;
+}
+
+.qr-code {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--paper-ink);
+}
+
+.qr-code-bg {
+  fill: var(--paper-sheet);
+}
+
+.qr-code-modules {
+  fill: currentColor;
+}
+
+.exhibition-label-sheet {
+  width: 100%;
+  max-width: 560px;
+  gap: 12px;
+  padding: 24px;
+}
+
+.exhibition-label-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 16px;
+  align-items: start;
+}
+
+.exhibition-label-main {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.exhibition-label-title {
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.exhibition-label-specs {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.exhibition-label-specs div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.exhibition-label-specs dt {
+  color: var(--paper-muted);
+  font-size: 11px;
+}
+
+.exhibition-label-specs dd {
+  margin: 0;
+  color: var(--paper-ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: end;
+}
+
+.exhibition-label-price dd {
+  color: var(--paper-accent);
+}
+
+.exhibition-label-qr {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+
+.exhibition-label-qr-hint {
+  margin: 0;
+  color: var(--paper-muted);
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.exhibition-label-url {
+  color: var(--paper-muted);
+  font-size: 9px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.business-card-sheet {
+  width: min(100%, 420px);
+  max-width: 420px;
+  aspect-ratio: 85 / 48;
+  gap: 6px;
+  align-content: space-between;
+  padding: 16px 18px;
+}
+
+.business-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.business-card-lockup {
+  height: 22px;
+}
+
+.business-card-tagline {
+  color: var(--paper-muted);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+
+.business-card-fields {
+  display: grid;
+  gap: 5px;
+}
+
+.business-card-field {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  color: var(--paper-muted);
+  font-size: 10px;
+}
+
+.business-card-field > span:first-child {
+  white-space: nowrap;
+}
+
+.business-card-line {
+  flex: 1;
+  height: 1em;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.envelope-sheet {
+  width: 100%;
+  max-width: 700px;
+  min-height: 520px;
+  gap: 14px;
+  padding: 28px;
+}
+
+.envelope-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--paper-muted);
+  font-size: 11px;
+}
+
+.envelope-meta p {
+  display: flex;
+  flex: 1 1 180px;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+}
+
+.envelope-fill {
+  display: inline-block;
+  flex: 1;
+  min-width: 70px;
+  height: 1em;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.envelope-fields {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.envelope-fields div {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.envelope-fields dt {
+  min-width: 64px;
+  color: var(--paper-muted);
+  font-size: 11px;
+}
+
+.envelope-fields dd {
+  flex: 1;
+  margin: 0;
+}
+
+.envelope-fields .envelope-fill {
+  width: 100%;
+}
+
+.envelope-body {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  min-height: 210px;
+  padding-top: 8px;
+}
+
+.envelope-line {
+  display: block;
+  height: 1px;
+  border-bottom: 1px solid var(--paper-rule);
+}
+
+.envelope-sign {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 6px;
+  color: var(--paper-muted);
+  font-size: 11px;
+}
+
 .brand-lockup-row {
   display: flex;
   flex-wrap: wrap;
@@ -9046,6 +9319,16 @@ img {
   margin: 14mm 12mm 16mm;
 }
 
+@page label {
+  size: A5;
+  margin: 10mm;
+}
+
+@page card {
+  size: 85mm 48mm;
+  margin: 0;
+}
+
 @media print {
   html {
     color-scheme: light;
@@ -9068,7 +9351,10 @@ img {
   html:not([data-print-target]) body:has(.print-sheet) .print-sheet:not([data-print-default]),
   html[data-print-target='brochure'] .print-sheet:not([data-print-sheet='brochure']),
   html[data-print-target='inspection'] .print-sheet:not([data-print-sheet='inspection']),
-  html[data-print-target='brand-sheet'] .print-sheet:not([data-print-sheet='brand-sheet']) {
+  html[data-print-target='brand-sheet'] .print-sheet:not([data-print-sheet='brand-sheet']),
+  html[data-print-target='vehicle-label'] .print-sheet:not([data-print-sheet='vehicle-label']),
+  html[data-print-target='business-card'] .print-sheet:not([data-print-sheet='business-card']),
+  html[data-print-target='envelope'] .print-sheet:not([data-print-sheet='envelope']) {
     display: none !important;
   }
 
@@ -9121,6 +9407,36 @@ img {
     overflow: visible !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  /* The page name belongs on the root box: naming only the sheet makes Chromium
+     emit an empty auto-sized page before (and sometimes after) the sheet. */
+  html[data-print-target='vehicle-label'] {
+    page: label;
+  }
+
+  html[data-print-target='business-card'] {
+    page: card;
+  }
+
+  html[data-print-target='vehicle-label'] .print-sheet[data-print-sheet='vehicle-label'] {
+    min-height: 186mm;
+  }
+
+  html[data-print-target='business-card'] .print-sheet[data-print-sheet='business-card'] {
+    width: 85mm !important;
+    height: 48mm !important;
+    padding: 4mm !important;
+    gap: 2mm;
+    overflow: hidden !important;
+  }
+
+  html[data-print-target='envelope'] .print-sheet[data-print-sheet='envelope'] {
+    min-height: 258mm;
+  }
+
+  .print-sheet .qr-code-bg {
+    fill: var(--print-paper);
   }
 
   .print-sheet > :not(.print-watermark):not(.brand-print-watermark):not(.print-brand-head):not(.print-brand-foot) {
@@ -9229,6 +9545,75 @@ img {
     object-fit: cover;
   }
 
+  .exhibition-label-sheet {
+    grid-template-rows: auto 1fr auto;
+    gap: 6mm;
+  }
+
+  .exhibition-label-title {
+    font-size: 15pt;
+  }
+
+  .exhibition-label-body {
+    grid-template-columns: minmax(0, 1fr) 34mm;
+    gap: 6mm;
+    align-items: center;
+  }
+
+  .exhibition-label-specs dt {
+    font-size: 8pt;
+  }
+
+  .exhibition-label-specs dd {
+    font-size: 9pt;
+  }
+
+  .exhibition-label-qr-hint {
+    font-size: 7.5pt;
+  }
+
+  .exhibition-label-url {
+    font-size: 7pt;
+  }
+
+  .business-card-sheet {
+    padding: 4mm !important;
+    gap: 2mm;
+  }
+
+  .business-card-lockup {
+    height: 6mm;
+  }
+
+  .business-card-tagline {
+    font-size: 6.5pt;
+  }
+
+  .business-card-field {
+    font-size: 7.5pt;
+  }
+
+  .envelope-sheet {
+    gap: 5mm;
+  }
+
+  .envelope-meta {
+    font-size: 8.5pt;
+  }
+
+  .envelope-fields dt {
+    font-size: 8.5pt;
+  }
+
+  .envelope-body {
+    min-height: 150mm;
+    gap: 9mm;
+  }
+
+  .envelope-sign {
+    font-size: 8.5pt;
+  }
+
   .print-sheet h2,
   .print-sheet h3,
   .print-sheet h4 {
@@ -9237,6 +9622,10 @@ img {
 
   .brochure-paper-specs div,
   .brand-print-specs div,
+  .exhibition-label-specs div,
+  .business-card-field,
+  .envelope-fields div,
+  .envelope-line,
   .inspection-row,
   .inspection-chip,
   .inspection-meta div {

@@ -10,6 +10,10 @@ import {
   BrandRibbon,
   BrandVelocity
 } from './BrandMark';
+import { BusinessCardSheet, EnvelopeSheet } from './print/StationerySheets';
+import { VehicleLabelSheet, type VehicleLabelSpec } from './print/VehicleLabel';
+
+const SAMPLE_VEHICLE_URL = 'https://velora.example/vehicles/sample-gt';
 
 interface Concept {
   id: 'A' | 'B' | 'C' | 'D' | 'E';
@@ -68,11 +72,18 @@ const brandAssets: BrandAsset[] = [
 /**
  * Brand Playground: compares concepts A–E, the horizontal / vertical lockups
  * (Latin + Persian wordmarks), the single-colour lockup, the ready-made asset
- * gallery, the email header and the A4 print letterhead kit. The recorded
+ * gallery, the email header, the A4 print letterhead kit and the exhibition
+ * print kit (vehicle QR label, business card and A4 letterhead). The recorded
  * outcome — Aurelia V stays primary — is echoed here and in the brand book.
  */
 export function BrandPlayground() {
   const { t } = useI18n();
+
+  const sampleLabelSpecs: VehicleLabelSpec[] = [
+    { label: 'vehicle.spec.power', value: t('print.labelSamplePowerValue') },
+    { label: 'detail.spec.accel', value: t('print.labelSampleAccelValue') },
+    { label: 'vehicle.spec.fuel', value: t('print.labelSampleFuelValue') }
+  ];
 
   const concepts: Concept[] = [
     {
@@ -281,6 +292,71 @@ export function BrandPlayground() {
             <span>{t('styleGuide.brand.printFootNote')}</span>
           </footer>
         </article>
+      </div>
+
+      <div className="card brand-exhibition-kit" data-brand-exhibition-kit>
+        <div className="brand-print-kit-head">
+          <div>
+            <h3 className="theme-studio-subtitle">{t('styleGuide.brand.exhibitionTitle')}</h3>
+            <p className="theme-preview-note">{t('styleGuide.brand.exhibitionNote')}</p>
+          </div>
+        </div>
+
+        <div className="brand-exhibition-grid">
+          <section className="brand-exhibition-item" data-brand-exhibition="vehicle-label">
+            <div className="brand-exhibition-item-head">
+              <h4 className="brand-exhibition-title">{t('print.vehicleLabelHeading')}</h4>
+              <p className="theme-preview-note">{t('styleGuide.brand.exhibitionLabelNote')}</p>
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={() => printDocument('vehicle-label')}
+              >
+                {t('print.vehicleLabelAction')}
+              </button>
+            </div>
+            <VehicleLabelSheet
+              title={t('print.labelSampleTitle')}
+              specs={sampleLabelSpecs}
+              priceText={t('print.labelSamplePrice')}
+              priceIsReference={false}
+              shareUrl={SAMPLE_VEHICLE_URL}
+            />
+          </section>
+
+          <section className="brand-exhibition-item" data-brand-exhibition="business-card">
+            <div className="brand-exhibition-item-head">
+              <h4 className="brand-exhibition-title">{t('print.businessCardHeading')}</h4>
+              <p className="theme-preview-note">{t('styleGuide.brand.exhibitionCardNote')}</p>
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={() => printDocument('business-card')}
+              >
+                {t('print.businessCardAction')}
+              </button>
+            </div>
+            <BusinessCardSheet />
+          </section>
+
+          <section
+            className="brand-exhibition-item brand-exhibition-item-wide"
+            data-brand-exhibition="envelope"
+          >
+            <div className="brand-exhibition-item-head">
+              <h4 className="brand-exhibition-title">{t('print.envelopeHeading')}</h4>
+              <p className="theme-preview-note">{t('styleGuide.brand.exhibitionEnvelopeNote')}</p>
+              <button
+                type="button"
+                className="button button-ghost"
+                onClick={() => printDocument('envelope')}
+              >
+                {t('print.envelopeAction')}
+              </button>
+            </div>
+            <EnvelopeSheet />
+          </section>
+        </div>
       </div>
     </section>
   );

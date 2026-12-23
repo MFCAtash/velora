@@ -13,6 +13,7 @@ import { useI18n } from '../i18n/useI18n';
 import { useReferencePrice } from '../reference/useReferencePrice';
 import { useServerData } from '../ssr/serverData';
 import { BrochureSection } from './BrochureSection';
+import { VehicleLabelSection } from './print/VehicleLabel';
 import { ColorStudio } from './ColorStudio';
 import { DiscoveryRails } from './DiscoveryRails';
 import { InspectionReport } from './InspectionReport';
@@ -309,6 +310,14 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       <BrochureSection
         title={brochureTitle}
         image={brochureImage}
+        specs={brochureSpecs}
+        priceText={price}
+        priceIsReference={priceIsReference}
+        shareUrl={shareUrl}
+      />
+
+      <VehicleLabelSection
+        title={brochureTitle}
         specs={brochureSpecs}
         priceText={price}
         priceIsReference={priceIsReference}

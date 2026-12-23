@@ -418,3 +418,35 @@
     PDF-A، CMYK/ICC/bleed/crop mark و تأیید چاپخانه وجود ندارد.
   - رفتار چاپ Firefox/Safari و چاپگر واقعی تأییدنشده؛ بیس‌لاین‌های تصویری فقط Windows/Chromium
     هستند و CI روی HEAD فعلی و سایر محدودیت‌های باز G0/G1/backend/cloud بدون تغییر باز است.
+
+## به‌روزرسانی — کیت چاپ نمایشگاهی (۲۰۲۶-۱۲-۲۳)
+
+- **✅ پیاده‌سازی‌شده و اجراشده در این محیط:**
+  - **برگه‌های نمایشگاهی:** `VehicleLabelSheet` (برچسب QR خودرو A5 با دادهٔ واقعی صفحهٔ خودرو)،
+    `BusinessCardSheet` (کارت ویزیت ۸۵×۴۸mm با فیلدهای خالی) و `EnvelopeSheet` (پاکت‌نامه/سربرگ
+    A4 با فیلدهای خالی) در `components/print/`؛ هدف‌های `vehicle-label`، `business-card` و
+    `envelope` در `printDocument.ts`؛ اتصال برچسب به `VehicleDetailPage` و سه نمونهٔ کیت
+    نمایشگاهی به Brand Playground در `/styleguide` (`[data-brand-exhibition-kit]`).
+  - **QR واقعی بدون سرویس خارجی:** `QrCode.tsx` با `qrcode-generator@2.0.4` (MIT، وابستگی
+    runtime) ماتریس را به SVG درون‌خطی با `role="img"` و `aria-label` رندر می‌کند؛ بدون شبکه،
+    `innerHTML` یا `dangerouslySetInnerHTML`؛ مقدار QR همان `shareUrl` متعارف خودرو است.
+  - **صفحه‌های نام‌دار:** `@page label` (A5، حاشیهٔ ۱۰mm) و `@page card` (۸۵×۴۸mm، حاشیهٔ صفر)
+    با انتساب نام صفحه به ریشهٔ `html[data-print-target]`؛ این کار صفحه‌های A4 خالی پیش/پس از
+    برگه را که در Chromium با نام‌گذاری فقط روی برگه ایجاد می‌شد رفع کرد. کارت/پاکت‌نامه
+    فیلدهای خالی دارند و اطلاعات تماس/نشانی ساختگی ندارند.
+  - **تست و مستندات:** `quality-tests/print.spec.ts` **۵/۵**، `quality:test` **۳۹/۳۹**،
+    `test:quality` **۴۷/۴۷** (۱۹ visual، ۱۸ axe، ۲ contrast، ۳ View Transitions، ۵ print)،
+    `typecheck`، `lint`، `lint:css`، `build`، `lint:i18n`، `lint:forbidden`، `link-check` و
+    `e2e/theme.spec.ts` **۱۱/۱۱** روی mock محلی؛ خروجی PDF سه برگهٔ جدید با `page.pdf`/MuPDF
+    بازبینی شد (برچسب A5 ۱۴۸٫۲×۲۰۹٫۹mm، کارت ۸۵×۴۸mm، پاکت‌نامه A4 ۲۰۹٫۹×۲۹۷mm) و QR برچسب
+    خودرو و نمونهٔ نمایشگاهی با `zxing-cpp` از رندر PDF خوانده شد (بررسی دستی، نه تست خودکار).
+    مستندات `docs/brand/{print,usage-guide,components,logo,brand-book}.md`،
+    `docs/engineering/frontend-quality.md`، `docs/roadmap/development-plan.md` و `docs/README.md`
+    به‌روزرسانی شدند.
+- **◑ تأییدنشده/محدود:**
+  - پشتیبانی صفحه‌های نام‌دار در Firefox/Safari، چاپگر واقعی و اسکن فیزیکی QR تأییدنشده است.
+  - آماده‌سازی چاپخانه‌ای (CMYK/ICC/bleed/crop mark)، تولید PDF سمت سرور و امضای دیجیتال/PDF-A
+    وجود ندارد؛ حداقل‌های چاپی نیازمند تأیید چاپخانه‌اند.
+  - بیس‌لاین‌های تصویری فقط Windows/Chromium هستند؛ CI روی HEAD فعلی و سایر محدودیت‌های باز
+    G0/G1/backend/cloud بدون تغییر باز است (Docker compose، Secret/IaC apply، PITR، ZAP روی
+    staging، runtime Redis/MinIO/Mailpit/Hangfire، SMTP واقعی/key ring، PSP/حقوقی/داده/عکاسی/KPI).

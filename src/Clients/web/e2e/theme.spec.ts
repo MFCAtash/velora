@@ -240,5 +240,16 @@ test.describe('theme studio and brand playground', () => {
     await expect(printSheet).toHaveAttribute('data-print-default', 'true');
     await expect(printKit.locator('[data-brand-print-lockup]')).toHaveAttribute('src', '/logo-mono.svg');
     await expect(printKit.locator('.brand-print-watermark')).toHaveAttribute('src', '/velora-watermark.svg');
+
+    const exhibitionKit = playground.locator('[data-brand-exhibition-kit]');
+    await exhibitionKit.scrollIntoViewIfNeeded();
+    await expect(exhibitionKit).toBeVisible();
+    await expect(exhibitionKit.locator('[data-brand-exhibition]')).toHaveCount(3);
+    await expect(exhibitionKit.locator('[data-print-sheet="vehicle-label"]')).toHaveCount(1);
+    await expect(exhibitionKit.locator('[data-print-sheet="business-card"]')).toHaveCount(1);
+    await expect(exhibitionKit.locator('[data-print-sheet="envelope"]')).toHaveCount(1);
+    await expect(exhibitionKit.locator('.qr-code')).toBeVisible();
+    await expect(exhibitionKit.locator('.business-card-sheet .brand-print-lockup')).toHaveAttribute('src', '/logo-mono.svg');
+    await expect(exhibitionKit.locator('.envelope-sheet .brand-print-watermark')).toHaveAttribute('src', '/velora-watermark.svg');
   });
 });

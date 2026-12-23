@@ -3,7 +3,13 @@
  * `.print-sheet` element and a `html[data-print-target="..."]` rule in the print
  * stylesheet (see `@media print` in `styles.css`).
  */
-export type PrintSheet = 'brochure' | 'inspection' | 'brand-sheet';
+export type PrintSheet =
+  | 'brochure'
+  | 'inspection'
+  | 'brand-sheet'
+  | 'vehicle-label'
+  | 'business-card'
+  | 'envelope';
 
 /**
  * Opens the browser print dialog for one printable sheet. The target is marked on

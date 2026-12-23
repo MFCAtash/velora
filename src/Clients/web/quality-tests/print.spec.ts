@@ -99,6 +99,98 @@ test('brand print kit previews and prints the A4 letterhead sheet with mono lock
   await expect(page.locator('.brand-playground > .card').first()).toBeHidden();
 });
 
+test('vehicle detail prints the showroom QR label alone with real vehicle data', async ({ page }) => {
+  await stubPrint(page);
+  await page.goto('/vehicles/bmw-m5-g90-2026');
+  await waitForStablePage(page);
+
+  const section = page.locator('.vehicle-label-section');
+  await section.scrollIntoViewIfNeeded();
+  await expect(section).toBeVisible();
+  const sheet = section.locator('.exhibition-label-sheet');
+  await expect(sheet).toHaveAttribute('data-print-sheet', 'vehicle-label');
+  await expect(sheet.locator('.brand-print-lockup')).toHaveAttribute('src', '/logo-mono.svg');
+  await expect(sheet.locator('.brand-print-watermark')).toHaveAttribute('src', '/velora-watermark.svg');
+  await expect(sheet.locator('.exhibition-label-title')).toContainText('M5');
+  await expect(sheet.locator('.exhibition-label-url')).toContainText('/vehicles/bmw-m5-2026');
+
+  const qr = sheet.locator('.qr-code');
+  await expect(qr).toHaveAttribute('role', 'img');
+  await expect(qr).toHaveAttribute('aria-label', /QR/);
+  expect(await qr.locator('.qr-code-modules rect').count()).toBeGreaterThan(20);
+
+  await section.locator('button.button-primary').click();
+  expect(await printCount(page)).toBe(1);
+  await expect(page.locator('html')).toHaveAttribute('data-print-target', 'vehicle-label');
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(sheet).toBeVisible();
+  await expect(sheet.locator('.brand-print-lockup')).toBeVisible();
+  await expect(qr).toBeVisible();
+  await expect(page.locator('.brochure-paper')).toBeHidden();
+  await expect(page.locator('section.inspection')).toBeHidden();
+  await expect(page.locator('.site-header')).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  // afterprint clears the target so a later direct print falls back to the default sheet.
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('html')).not.toHaveAttribute('data-print-target');
+});
+
+test('brand exhibition kit previews and prints label, business card and A4 letterhead independently', async ({ page }) => {
+  await stubPrint(page);
+  await page.goto('/styleguide');
+  await waitForStablePage(page);
+
+  const kit = page.locator('[data-brand-exhibition-kit]');
+  await kit.scrollIntoViewIfNeeded();
+  await expect(kit).toBeVisible();
+
+  const label = kit.locator('[data-brand-exhibition="vehicle-label"]');
+  const card = kit.locator('[data-brand-exhibition="business-card"]');
+  const envelope = kit.locator('[data-brand-exhibition="envelope"]');
+  await expect(label.locator('.exhibition-label-sheet')).toHaveAttribute('data-print-sheet', 'vehicle-label');
+  await expect(card.locator('.business-card-sheet')).toHaveAttribute('data-print-sheet', 'business-card');
+  await expect(envelope.locator('.envelope-sheet')).toHaveAttribute('data-print-sheet', 'envelope');
+  await expect(label.locator('.qr-code')).toBeVisible();
+  await expect(label.locator('.brand-print-lockup')).toHaveAttribute('src', '/logo-mono.svg');
+  await expect(card.locator('.brand-print-lockup')).toHaveAttribute('src', '/logo-mono.svg');
+  await expect(envelope.locator('.brand-print-watermark')).toHaveAttribute('src', '/velora-watermark.svg');
+
+  // Business card prints alone.
+  await card.locator('button').click();
+  expect(await printCount(page)).toBe(1);
+  await expect(page.locator('html')).toHaveAttribute('data-print-target', 'business-card');
+  await page.emulateMedia({ media: 'print' });
+  await expect(card.locator('.business-card-sheet')).toBeVisible();
+  await expect(label.locator('.exhibition-label-sheet')).toBeHidden();
+  await expect(envelope.locator('.envelope-sheet')).toBeHidden();
+  await expect(page.locator('[data-print-sheet="brand-sheet"]')).toBeHidden();
+  await expect(card.locator('.brand-exhibition-item-head')).toBeHidden();
+  await page.emulateMedia({ media: 'screen' });
+
+  // A4 letterhead prints alone.
+  await envelope.locator('button').click();
+  expect(await printCount(page)).toBe(2);
+  await expect(page.locator('html')).toHaveAttribute('data-print-target', 'envelope');
+  await page.emulateMedia({ media: 'print' });
+  await expect(envelope.locator('.envelope-sheet')).toBeVisible();
+  await expect(card.locator('.business-card-sheet')).toBeHidden();
+  await expect(label.locator('.exhibition-label-sheet')).toBeHidden();
+  await expect(envelope.locator('.brand-print-foot')).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+
+  // Vehicle label specimen prints alone.
+  await label.locator('button').click();
+  expect(await printCount(page)).toBe(3);
+  await expect(page.locator('html')).toHaveAttribute('data-print-target', 'vehicle-label');
+  await page.emulateMedia({ media: 'print' });
+  await expect(label.locator('.exhibition-label-sheet')).toBeVisible();
+  await expect(label.locator('.qr-code')).toBeVisible();
+  await expect(card.locator('.business-card-sheet')).toBeHidden();
+  await expect(envelope.locator('.envelope-sheet')).toBeHidden();
+});
+
 test('pages without a print sheet are not hidden in print', async ({ page }) => {
   await page.goto('/');
   await waitForStablePage(page);

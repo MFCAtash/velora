@@ -85,8 +85,10 @@
 - **خانوادهٔ لاک‌آپ:** `BrandLockup` نشان Aurelia V را با واردمارک لاتین `VELORA`، واردمارک فارسی
   «ولورا» و شعار ترکیب می‌کند؛ جهت `horizontal`/`vertical` و نسخهٔ `mono` دارد. لاک‌آپ‌های برداری
   معادل در `public/logo-horizontal.svg`، `logo-vertical.svg` و `logo-mono.svg` تولید می‌شوند.
-  در سربرگ چاپی اسناد (بروشور، گزارش بازرسی و سربرگ A4 در Brand Playground) از `logo-mono.svg`
-  روی کاغذ روشن استفاده می‌شود و `velora-watermark.svg` با شفافیت کم پشت محتوا قرار می‌گیرد.
+  در سربرگ چاپی اسناد (بروشور، گزارش بازرسی، برچسب نمایشگاهی، کارت ویزیت، پاکت‌نامه و سربرگ
+  A4 در Brand Playground) از `logo-mono.svg` روی کاغذ روشن استفاده می‌شود و
+  `velora-watermark.svg` با شفافیت کم پشت محتوا قرار می‌گیرد (کارت ویزیت فقط لاک‌آپ تک‌رنگ در
+  سربرگ کارت دارد).
 - **حالت‌ها:** پیش‌فرض/ساکن، هاور/دنبال‌کننده (`data-lit="true"`)، فعال (`:active`) و تک‌رنگ (`mono`).
 - **کنترل‌های تأثیرگذار:** `PreferencePanel` سرعت هالهٔ نشان (`data-halo` = off/slow/normal/fast) و
   جنس سطح (`data-finish` = matte/glass/chrome) را روی ریشهٔ سند تنظیم می‌کند؛ حلقه‌های برند با
@@ -158,7 +160,8 @@
   متنی و اعتبارسنجی پیام.
 - `tools/quality/lib/theme.test.mjs`: برابری ۳۵ تم، کنتراست AA همهٔ پالت‌ها، برابری کنترل‌های
   فینیش/هاله/زاویه با بوت‌استرپ پیش از رنگ‌آمیزی و نگاشت تم سیستم.
-- `tools/quality/lib/print.test.mjs`: گارد ایستای سیستم چاپ (قواعد `@page`/`@media print`،
-  `printDocument`، لاک‌آپ `logo-mono.svg`، واترمارک `velora-watermark.svg`، ترجمه‌ها و
-  مستندات)؛ تست رفتاری `quality-tests/print.spec.ts` جداسازی برگه‌ها و کیت چاپ Brand Playground
-  را با `emulateMedia({ media: 'print' })` بررسی می‌کند.
+- `tools/quality/lib/print.test.mjs`: گارد ایستای سیستم چاپ (قواعد `@page`/`@media print` و
+  صفحه‌های نام‌دار A5/کارت، `printDocument`، لاک‌آپ `logo-mono.svg`، واترمارک
+  `velora-watermark.svg`، QR بدون سرویس خارجی، ترجمه‌ها و مستندات)؛ تست رفتاری
+  `quality-tests/print.spec.ts` جداسازی برگه‌ها، کیت چاپ Brand Playground و کیت نمایشگاهی را با
+  `emulateMedia({ media: 'print' })` بررسی می‌کند.

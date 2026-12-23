@@ -14,6 +14,9 @@ test('print stylesheet defines an A4 print system with sheet isolation and paper
     "data-print-sheet='brochure'",
     "data-print-sheet='inspection'",
     "data-print-sheet='brand-sheet'",
+    "data-print-sheet='vehicle-label'",
+    "data-print-sheet='business-card'",
+    "data-print-sheet='envelope'",
     'data-print-target',
     'data-print-default',
     'body:has(.print-sheet) *',
@@ -25,11 +28,21 @@ test('print stylesheet defines an A4 print system with sheet isolation and paper
     '--paper-success-text:',
     '--paper-danger-text:',
     '.inspection.print-sheet',
+    '.exhibition-label-sheet',
+    '.business-card-sheet',
+    '.envelope-sheet',
+    '.qr-code-modules',
     'break-inside: avoid',
   ]) {
     assert.ok(css.includes(marker), `styles.css is missing print marker: ${marker}`);
   }
   assert.ok(css.includes('margin: 14mm 12mm 16mm;'), 'styles.css must define the A4 @page margins');
+  assert.ok(css.includes('@page label {'), 'styles.css must define the A5 label page');
+  assert.ok(css.includes('size: A5;'), 'styles.css must size the label page as A5');
+  assert.ok(css.includes('@page card {'), 'styles.css must define the business card page');
+  assert.ok(css.includes('size: 85mm 48mm;'), 'styles.css must size the business card page as 85x48mm');
+  assert.ok(css.includes('page: label;'), 'styles.css must map the label sheet to its named page');
+  assert.ok(css.includes('page: card;'), 'styles.css must map the card sheet to its named page');
   assert.ok(
     !css.includes('/* Print output is limited to the brochure sheet itself. */'),
     'the old brochure-only print rule must be gone'
@@ -41,7 +54,12 @@ test('print stylesheet defines an A4 print system with sheet isolation and paper
 test('printable documents use printDocument and branded print chrome', () => {
   const helper = read(`${web}/src/print/printDocument.ts`);
   for (const marker of [
-    "'brochure' | 'inspection' | 'brand-sheet'",
+    "'brochure'",
+    "'inspection'",
+    "'brand-sheet'",
+    "'vehicle-label'",
+    "'business-card'",
+    "'envelope'",
     'dataset.printTarget',
     "addEventListener('afterprint'",
     'window.print()',
@@ -84,19 +102,74 @@ test('printable documents use printDocument and branded print chrome', () => {
 
   const detail = read(`${web}/src/components/VehicleDetailPage.tsx`);
   assert.ok(detail.includes('shareUrl={shareUrl}'), 'InspectionReport must receive the canonical share URL');
+  assert.ok(detail.includes('<VehicleLabelSection'), 'vehicle detail must render the showroom label section');
+
+  const qr = read(`${web}/src/components/print/QrCode.tsx`);
+  for (const marker of [
+    "from 'qrcode-generator'",
+    'qr.isDark(row, col)',
+    'role="img"',
+    'aria-label={label}',
+    'qr-code-modules',
+  ]) {
+    assert.ok(qr.includes(marker), `QrCode.tsx is missing ${marker}`);
+  }
+
+  const label = read(`${web}/src/components/print/VehicleLabel.tsx`);
+  for (const marker of [
+    "printDocument('vehicle-label')",
+    'print-sheet',
+    'data-print-sheet="vehicle-label"',
+    'brand-print-lockup',
+    'brand-print-watermark',
+    '/logo-mono.svg',
+    '/velora-watermark.svg',
+    '<QrCode',
+    'print.vehicleLabelHeading',
+  ]) {
+    assert.ok(label.includes(marker), `VehicleLabel.tsx is missing ${marker}`);
+  }
+  assert.ok(!label.includes('window.print()'), 'vehicle label must print through printDocument');
+
+  const stationery = read(`${web}/src/components/print/StationerySheets.tsx`);
+  for (const marker of [
+    'data-print-sheet="business-card"',
+    'data-print-sheet="envelope"',
+    'business-card-sheet',
+    'envelope-sheet',
+    'brand-print-lockup',
+    'brand-print-watermark',
+    '/logo-mono.svg',
+    '/velora-watermark.svg',
+    'print.businessCardHeading',
+    'print.envelopeHeading',
+  ]) {
+    assert.ok(stationery.includes(marker), `StationerySheets.tsx is missing ${marker}`);
+  }
 
   const playground = read(`${web}/src/components/BrandPlayground.tsx`);
   for (const marker of [
     "printDocument('brand-sheet')",
+    "printDocument('vehicle-label')",
+    "printDocument('business-card')",
+    "printDocument('envelope')",
     'data-brand-print-kit',
+    'data-brand-exhibition-kit',
+    'data-brand-exhibition="vehicle-label"',
+    'data-brand-exhibition="business-card"',
+    'data-brand-exhibition="envelope"',
     'data-print-sheet="brand-sheet"',
     'data-print-default',
     'brand-print-sheet',
     'brand-print-watermark',
     'brand-print-lockup',
+    'VehicleLabelSheet',
+    'BusinessCardSheet',
+    'EnvelopeSheet',
     '/velora-watermark.svg',
     '/logo-mono.svg',
     'styleGuide.brand.printTitle',
+    'styleGuide.brand.exhibitionTitle',
   ]) {
     assert.ok(playground.includes(marker), `BrandPlayground.tsx is missing ${marker}`);
   }
@@ -124,6 +197,42 @@ test('print kit copy exists in both languages and print tests/docs stay wired', 
     'styleGuide.brand.printSpecWatermark',
     'styleGuide.brand.printSpecWatermarkValue',
     'styleGuide.brand.printFootNote',
+    'styleGuide.brand.exhibitionTitle',
+    'styleGuide.brand.exhibitionNote',
+    'styleGuide.brand.exhibitionLabelNote',
+    'styleGuide.brand.exhibitionCardNote',
+    'styleGuide.brand.exhibitionEnvelopeNote',
+    'print.lockupAlt',
+    'print.vehicleLabelDoc',
+    'print.vehicleLabelHeading',
+    'print.vehicleLabelKicker',
+    'print.vehicleLabelQrAlt',
+    'print.vehicleLabelSectionTitle',
+    'print.vehicleLabelSectionNote',
+    'print.vehicleLabelAction',
+    'print.vehicleLabelHint',
+    'print.vehicleLabelFootNote',
+    'print.labelSampleTitle',
+    'print.labelSamplePowerValue',
+    'print.labelSampleAccelValue',
+    'print.labelSampleFuelValue',
+    'print.labelSamplePrice',
+    'print.businessCardHeading',
+    'print.businessCardName',
+    'print.businessCardPhone',
+    'print.businessCardEmail',
+    'print.businessCardAction',
+    'print.envelopeDoc',
+    'print.envelopeHeading',
+    'print.envelopeReference',
+    'print.envelopeDate',
+    'print.envelopeTo',
+    'print.envelopeAddress',
+    'print.envelopeSubject',
+    'print.envelopeBody',
+    'print.envelopeSignature',
+    'print.envelopeAction',
+    'print.envelopeFootNote',
   ]) {
     assert.equal(messages.split(`'${key}':`).length - 1, 2, `${key} must exist in both fa and en`);
   }
@@ -135,6 +244,12 @@ test('print kit copy exists in both languages and print tests/docs stay wired', 
     'print-watermark',
     '/logo-mono.svg',
     'data-brand-print-kit',
+    'data-brand-exhibition-kit',
+    'vehicle-label-section',
+    "'vehicle-label'",
+    "'business-card'",
+    "'envelope'",
+    'qr-code',
   ]) {
     assert.ok(quality.includes(marker), `quality print spec is missing ${marker}`);
   }
@@ -145,6 +260,7 @@ test('print kit copy exists in both languages and print tests/docs stay wired', 
   assert.ok(brochureE2e.includes('data-print-target'), 'brochure e2e must assert the print target');
   const themeE2e = read(`${web}/e2e/theme.spec.ts`);
   assert.ok(themeE2e.includes('data-brand-print-kit'), 'theme e2e must exercise the brand print kit');
+  assert.ok(themeE2e.includes('data-brand-exhibition-kit'), 'theme e2e must exercise the exhibition print kit');
 
   const guide = read('docs/brand/usage-guide.md');
   for (const marker of [
@@ -170,6 +286,10 @@ test('print kit copy exists in both languages and print tests/docs stay wired', 
     'logo-mono.svg',
     'velora-watermark.svg',
     'brand-sheet',
+    'vehicle-label',
+    'business-card',
+    'envelope',
+    'qrcode-generator',
     'page.pdf',
   ]) {
     assert.ok(printDoc.includes(marker), `print.md is missing ${marker}`);

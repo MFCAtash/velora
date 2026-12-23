@@ -232,3 +232,41 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   چاپخانه وجود ندارد؛ رفتار Firefox/Safari و چاپگر واقعی تأییدنشده؛ بیس‌لاین‌های تصویری فقط
   Windows/Chromium؛ CI روی HEAD فعلی تأییدنشده و سایر محدودیت‌های باز G0/G1/backend/cloud بدون
   تغییر است.
+
+### پیشرفت کیت چاپ نمایشگاهی (۲۰۲۶-۱۲-۲۳)
+- **برگه‌های جدید:** `VehicleLabelSheet` (برچسب نمایشگاهی A5 با QR واقعی و مشخصات/قیمت خودرو)،
+  `BusinessCardSheet` (کارت ویزیت ۸۵×۴۸mm با فیلدهای خالی) و `EnvelopeSheet` (پاکت‌نامه/سربرگ A4
+  با فیلدهای خالی) در `src/Clients/web/src/components/print/`؛ `PrintSheet` در
+  `printDocument.ts` سه هدف `vehicle-label`، `business-card` و `envelope` را پشتیبانی می‌کند.
+- **اتصال به محصول:** `VehicleLabelSection` در صفحهٔ جزئیات خودرو برچسب را از دادهٔ واقعی
+  (`brochureTitle`، `brochureSpecs`، قیمت/`priceIsReference` و `shareUrl` متعارف) می‌سازد؛
+  Brand Playground در `/styleguide` کیت `[data-brand-exhibition-kit]` را با سه نمونهٔ
+  `[data-brand-exhibition="vehicle-label|business-card|envelope"]` و چاپ مستقل هر برگه نشان
+  می‌دهد. کارت و پاکت‌نامه هیچ اطلاعات تماس/نشانی ساختگی ندارند.
+- **QR واقعی و آفلاین:** `QrCode.tsx` با وابستگی runtime `qrcode-generator@2.0.4` (MIT) ماتریس
+  سطح تصحیح خطای `M` و ناحیهٔ آرام ۴ ماژول را به SVG درون‌خطی (`<rect>`، `role="img"`،
+  `aria-label`) تبدیل می‌کند؛ بدون سرویس خارجی، `innerHTML` یا `dangerouslySetInnerHTML`. رنگ‌ها
+  از توکن‌های `--print-paper`/`--paper-ink` می‌آیند.
+- **صفحه‌های نام‌دار چاپ:** `@page label { size: A5; margin: 10mm; }` و
+  `@page card { size: 85mm 48mm; margin: 0; }`؛ نام صفحه (`page: label`/`page: card`) روی ریشهٔ
+  `html[data-print-target='…']` اعمال می‌شود چون در Chromium انتساب نام فقط به برگه، صفحهٔ
+  خودکار A4 خالی پیش/پس از آن تولید می‌کرد. برچسب `min-height: 186mm` با بدنهٔ وسط‌چین، کارت
+  ابعاد ثابت `85mm × 48mm` با `padding: 4mm` و `overflow: hidden` و پاکت‌نامه `min-height:
+  258mm` دارد.
+- **تست و بازبینی:** `quality-tests/print.spec.ts` به ۵ تست رسید (افزودن برچسب واقعی صفحهٔ خودرو
+  با QR/جداسازی هدف/پاک‌شدن `afterprint` و چاپ مستقل سه برگهٔ کیت نمایشگاهی) و
+  `tools/quality/lib/print.test.mjs` صفحه‌های نام‌دار، انتساب به ریشه، QR بدون سرویس خارجی و
+  کلیدهای ترجمه را گارد می‌کند. اجراشده در این محیط: `quality:test` **۳۹/۳۹**، `test:quality`
+  **۴۷/۴۷** (۱۹ visual، ۱۸ axe، ۲ contrast، ۳ View Transitions، ۵ print)، `typecheck`، `lint`،
+  `lint:css`، `build` (خروجی `dist/sw.js`)، `lint:i18n`، `lint:forbidden`، `link-check` (۱۰۱ فایل
+  Markdown) و `e2e/theme.spec.ts` **۱۱/۱۱** روی mock محلی. خروجی PDF هر سه برگهٔ جدید با
+  `page.pdf` و رندر MuPDF بازبینی شد (برچسب یک‌صفحه A5 ۱۴۸٫۲×۲۰۹٫۹mm، کارت یک‌صفحه ۸۵×۴۸mm،
+  پاکت‌نامه یک‌صفحه A4 ۲۰۹٫۹×۲۹۷mm) و QR برچسب خودرو و نمونهٔ نمایشگاهی با `zxing-cpp` از رندر
+  PDF خوانده شد.
+- **مستندات:** بازنویسی `docs/brand/print.md` و به‌روزرسانی `usage-guide.md`، `components.md`،
+  `logo.md`، `brand-book.md`، `docs/engineering/frontend-quality.md`، `docs/dod/g1-readiness.md`
+  و `docs/README.md`.
+- **تأییدنشده/محدود:** پشتیبانی صفحه‌های نام‌دار در Firefox/Safari، چاپگر واقعی و اسکن فیزیکی QR،
+  آماده‌سازی چاپخانه‌ای (CMYK/ICC/bleed/crop mark)، تولید PDF سمت سرور، بیس‌لاین‌های غیر
+  Windows/Chromium و CI روی HEAD فعلی تأییدنشده؛ همهٔ محدودیت‌های باز G0/G1/backend/cloud بدون
+  تغییر است.

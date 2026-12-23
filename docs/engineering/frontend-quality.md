@@ -146,8 +146,9 @@
 - **Brand Playground:** `src/Clients/web/src/components/BrandPlayground.tsx` در `/styleguide`؛
   مقایسهٔ A–E، لاک‌آپ افقی/عمودی/تک‌رنگ با واردمارک فارسی و لاتین، گالری پنج دارایی برداری
   (`favicon-light/dark`, `monogram`, `logo-horizontal`, `logo-mono`)، پیش‌نمایش
-  `email-header.png`، کیت چاپ و سربرگ A4 (`[data-brand-print-kit]`) و خلاصهٔ قواعد کاربرد
-  محصول/چاپ/ایمیل. راهنمای کامل کانال‌ها، قالب ایمیل و سیستم چاپ در
+  `email-header.png`، کیت چاپ و سربرگ A4 (`[data-brand-print-kit]`)، کیت چاپ نمایشگاهی
+  (`[data-brand-exhibition-kit]` شامل برچسب QR خودرو A5، کارت ویزیت ۸۵×۴۸mm و پاکت‌نامه A4) و
+  خلاصهٔ قواعد کاربرد محصول/چاپ/ایمیل. راهنمای کامل کانال‌ها، قالب ایمیل و سیستم چاپ در
   [`docs/brand/usage-guide.md`](../brand/usage-guide.md) و
   [`docs/brand/print.md`](../brand/print.md) است.
 - **کنترل‌های ظاهری:** `PreferencePanel` علاوه بر شدت نور، جلای سطح (`velora_finish`)، سرعت
@@ -169,25 +170,33 @@
 
 ### سیستم چاپ اسناد (Print)
 
-- **تست:** `quality-tests/print.spec.ts` (۳ تست) با `emulateMedia({ media: 'print' })` و
+- **تست:** `quality-tests/print.spec.ts` (۵ تست) با `emulateMedia({ media: 'print' })` و
   stub کردن `window.print`؛ جداسازی بروشور/گزارش بازرسی در صفحهٔ خودرو، `data-print-target`،
   سربرگ `logo-mono.svg`، واترمارک `velora-watermark.svg`، نگاشت گزارش بازرسی روی پالت کاغذ
-  روشن، پیش‌نمایش/چاپ کیت `[data-brand-print-kit]` در `/styleguide` و دست‌نخورده‌ماندن
-  صفحه‌های بدون برگه را می‌سنجد. `playwright.quality.config.ts` الگوی `print` را شامل می‌شود؛
-  بنابراین `test:quality` در مجموع **۴۵ تست** (۱۹ visual، ۱۸ axe، ۲ contrast، ۳ View
-  Transitions و ۳ print) اجرا می‌کند و جاب CI `web-quality` نیز فیلتر `print` را دارد.
+  روشن، برچسب نمایشگاهی A5 با دادهٔ واقعی خودرو/`shareUrl`/QR واقعی و پاک‌شدن هدف پس از
+  `afterprint`، پیش‌نمایش/چاپ مستقل سه برگهٔ `[data-brand-exhibition-kit]` در `/styleguide`،
+  پیش‌نمایش/چاپ کیت `[data-brand-print-kit]` و دست‌نخورده‌ماندن صفحه‌های بدون برگه را می‌سنجد.
+  `playwright.quality.config.ts` الگوی `print` را شامل می‌شود؛ بنابراین `test:quality` در مجموع
+  **۴۷ تست** (۱۹ visual، ۱۸ axe، ۲ contrast، ۳ View Transitions و ۵ print) اجرا می‌کند و جاب
+  CI `web-quality` نیز فیلتر `print` را دارد.
 - **گارد ایستا:** `tools/quality/lib/print.test.mjs` (۳ تست) وجود `@page` A4 با حاشیهٔ
-  `14mm 12mm 16mm`، تنها بلوک `@media print`، جداسازی برگه، `printDocument`، سربرگ/واترمارک/
-  فوتر، کلیدهای fa/en و مستندات را تضمین می‌کند.
+  `14mm 12mm 16mm`، صفحه‌های نام‌دار `@page label` (A5) و `@page card` (۸۵×۴۸mm)، انتساب
+  نام صفحه به ریشهٔ `html[data-print-target]` (نه فقط برگه)، تنها بلوک `@media print`، جداسازی
+  برگه، `printDocument`، سربرگ/واترمارک/فوتر، QR درون‌خطی بدون `innerHTML`/سرویس خارجی،
+  کلیدهای fa/en و مستندات را تضمین می‌کند.
 - **e2e:** `e2e/brochure.spec.ts`، `e2e/inspection.spec.ts` و `e2e/theme.spec.ts` صفت‌های
-  `data-print-target`/`data-print-sheet`/`data-print-default` و دارایی‌های چاپی را بررسی
-  می‌کنند.
-- **بازبینی PDF محلی:** خروجی سه سند با `page.pdf` (`preferCSSPageSize`, `printBackground`)
-  تولید و با رندر MuPDF بررسی شد؛ هر سه یک‌صفحه A4 و متن‌ها داخل حاشیهٔ ۱۲mm بودند (بررسی
-  دستی، نه تست خودکار). معماری کامل در [`docs/brand/print.md`](../brand/print.md) است.
-- **محدودیت:** خروجی فقط از پنجرهٔ چاپ مرورگر است؛ Firefox/Safari، چاپگر واقعی، CMYK/bleed/
-  crop mark و تولید PDF سمت سرور تأییدنشده‌اند و تست‌های چاپ فقط روی Chromium/Playwright
-  اجرا شده‌اند.
+  `data-print-target`/`data-print-sheet`/`data-print-default`، دارایی‌های چاپی و کیت نمایشگاهی
+  Brand Playground را بررسی می‌کنند.
+- **بازبینی PDF محلی:** خروجی هر شش سند با `page.pdf` (`preferCSSPageSize`, `printBackground`)
+  تولید و با رندر MuPDF بررسی شد؛ بروشور، گزارش بازرسی و سربرگ A4 هر یک یک‌صفحه A4 با متن داخل
+  حاشیهٔ ۱۲mm بودند و در دور کیت نمایشگاهی برچسب یک‌صفحه A5 (۱۴۸٫۲×۲۰۹٫۹mm)، کارت یک‌صفحه
+  ۸۵×۴۸mm و پاکت‌نامه یک‌صفحه A4 (۲۰۹٫۹×۲۹۷mm)؛ محتوای QR برچسب خودرو و نمونهٔ نمایشگاهی با
+  `zxing-cpp` از رندر PDF خوانده شد (نشانی متعارف خودرو و نشانی نمونهٔ `velora.example`). این
+  بررسی دستی/محلی است، نه تست خودکار. معماری کامل در
+  [`docs/brand/print.md`](../brand/print.md) است.
+- **محدودیت:** خروجی فقط از پنجرهٔ چاپ مرورگر است؛ پشتیبانی صفحه‌های نام‌دار در Firefox/Safari،
+  چاپگر واقعی، CMYK/ICC/bleed/crop mark، تولید PDF سمت سرور و اسکن فیزیکی QR تأییدنشده‌اند و
+  تست‌های چاپ فقط روی Chromium/Playwright/Windows اجرا شده‌اند.
 
 ## ۹) CI و محدودیت‌های تأییدنشده
 
