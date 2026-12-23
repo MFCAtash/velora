@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -10,6 +10,15 @@ const webRoot = path.join(repoRoot, 'src/Clients/web');
 
 function read(relative) {
   return readFileSync(path.join(webRoot, relative), 'utf8');
+}
+
+function sourceFiles(directory) {
+  const absolute = path.join(webRoot, directory);
+  return readdirSync(absolute).flatMap((entry) => {
+    const full = path.join(absolute, entry);
+    if (statSync(full).isDirectory()) return sourceFiles(path.join(directory, entry));
+    return /\.(ts|tsx)$/.test(entry) ? [path.join(directory, entry)] : [];
+  });
 }
 
 test('styles.css keeps raw colours inside custom-property declarations', () => {
@@ -54,4 +63,105 @@ test('storybook and stylelint wiring stay in package scripts', () => {
   assert.ok(pkg.scripts['build-storybook']);
   assert.match(pkg.scripts.build, /build-service-worker\.mjs/);
   assert.match(pkg.scripts['build:ssg'], /build-service-worker\.mjs/);
+});
+
+test('every JSX route exposes a skip-link target and both layouts render the skip link', () => {
+  const files = sourceFiles('src').filter((file) => file.endsWith('.tsx'));
+  const missing = [];
+  for (const file of files) {
+    const source = readFileSync(path.join(webRoot, file), 'utf8');
+    const withoutComments = source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    for (const match of withoutComments.matchAll(/<main\b[^>]*>/g)) {
+      if (!match[0].includes('id="main-content"')) missing.push(`${file}: ${match[0]}`);
+    }
+  }
+  assert.deepEqual(missing, [], `main landmarks without id="main-content": ${missing.join(' | ')}`);
+
+  const skipLink = read('src/components/ui/SkipLink.tsx');
+  assert.match(skipLink, /href="#main-content"/);
+  assert.match(skipLink, /t\('a11y\.skipToContent'\)/);
+  assert.match(read('src/components/SiteLayout.tsx'), /<SkipLink \/>/);
+  assert.match(read('src/components/auth/AuthLayout.tsx'), /<SkipLink \/>/);
+  const css = read('src/styles.css');
+  assert.match(css, /\.skip-link\s*\{/);
+  assert.match(css, /\.skip-link:focus-visible/);
+});
+
+test('error, offline and not-found surfaces are localized without inline scripts', () => {
+  const notFound = read('src/components/NotFound.tsx');
+  assert.match(notFound, /t\('notFound\.body'\)/);
+  assert.match(notFound, /t\('notFound\.home'\)/);
+  assert.doesNotMatch(notFound, /This page could not be found/);
+
+  const boundary = read('src/components/ErrorBoundary.tsx');
+  assert.match(boundary, /t\('error\.title'\)/);
+  assert.match(boundary, /t\('error\.body'\)/);
+  assert.match(boundary, /t\('error\.retry'\)/);
+  assert.doesNotMatch(boundary, /Something went wrong/);
+
+  const offline = read('public/offline.html');
+  assert.match(offline, /<section lang="fa" dir="rtl">/);
+  assert.match(offline, /<section lang="en" dir="ltr">/);
+  assert.match(offline, /بارگذاری دوبارهٔ VELORA/);
+  assert.match(offline, /Reload VELORA/);
+  assert.doesNotMatch(offline, /<script\b/i);
+  assert.match(read('src/i18n/messages.ts'), /'a11y\.skipToContent': 'پرش به محتوای اصلی'/);
+  assert.match(read('src/i18n/messages.ts'), /'a11y\.skipToContent': 'Skip to main content'/);
+});
+
+test('dates are formatted through the locale-aware i18n context and prompts avoid window.prompt', () => {
+  const provider = read('src/i18n/I18nProvider.tsx');
+  assert.match(provider, /new Intl\.DateTimeFormat\(language === 'fa' \? 'fa-IR' : 'en-US'/);
+  assert.match(provider, /formatDateTime/);
+  const files = sourceFiles('src');
+  const offenders = [];
+  for (const file of files) {
+    const source = readFileSync(path.join(webRoot, file), 'utf8');
+    if (/\.toLocale(?:String|DateString|TimeString)\s*\(/.test(source)) offenders.push(`${file}: locale-less date`);
+    if (/window\.prompt\s*\(/.test(source)) offenders.push(`${file}: window.prompt`);
+  }
+  assert.deepEqual(offenders, [], `unlocalized date or prompt usage: ${offenders.join(' | ')}`);
+
+  const sales = read('src/components/SalesPage.tsx');
+  assert.match(sales, /<TextPromptDialog/);
+  assert.match(read('src/components/ui/TextPromptDialog.tsx'), /role="dialog"/);
+  assert.match(read('src/components/ui/TextPromptDialog.tsx'), /aria-modal="true"/);
+});
+
+test('accessibility, storybook and E2E coverage keep their documented routes and stories', () => {
+  const axe = read('quality-tests/route-a11y.spec.ts');
+  for (const path of [
+    '/en/login',
+    '/en/register',
+    '/en/forgot-password',
+    '/en/reset-password',
+    '/en/verify-email',
+    '/en/mfa',
+    '/en/garage',
+    '/en/alerts',
+    '/en/orders',
+    '/en/admin',
+    '/en/crm',
+    '/en/sales',
+    '/en/compare',
+    '/en/favorites',
+    '/en/does-not-exist'
+  ]) {
+    assert.ok(axe.includes(`path: '${path}'`), `missing axe route ${path}`);
+  }
+
+  const storyFiles = sourceFiles('src').filter((file) => file.endsWith('.stories.tsx'));
+  assert.ok(storyFiles.length >= 4);
+  assert.ok(storyFiles.some((file) => file.endsWith('OrderTimeline.stories.tsx')));
+  assert.ok(storyFiles.some((file) => file.endsWith('BrandMark.stories.tsx')));
+  const storyCount = storyFiles.reduce((total, file) => {
+    const source = readFileSync(path.join(webRoot, file), 'utf8');
+    return total + (source.match(/meta\.story\(/g)?.length ?? 0);
+  }, 0);
+  assert.ok(storyCount >= 12, `expected at least 12 stories, found ${storyCount}`);
+
+  const ci = readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(ci, /^  e2e:$/m);
+  assert.match(ci, /pnpm --dir src\/Clients\/web run test:e2e/);
+  assert.match(ci, /e2e-artifacts/);
 });

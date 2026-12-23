@@ -15,7 +15,7 @@ export function AboutPage() {
 
   return (
     <>
-      <main className="shell about-page">
+      <main id="main-content" tabIndex={-1} className="shell about-page">
         <section className="page-head about-head">
           <span className="about-glyph" aria-hidden="true">
             <BrandEmblem className="about-glyph-svg" />

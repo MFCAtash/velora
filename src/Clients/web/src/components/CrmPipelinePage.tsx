@@ -70,7 +70,7 @@ const EMPTY_QUOTE: QuoteForm = { currency: 'USD', basePrice: '', additionalPrice
  * move is refused rather than shown as done. Reaching "Quoted" requires a real quotation.
  */
 export function CrmPipelinePage() {
-  const { t, formatNumber } = useI18n();
+  const { t, formatNumber, formatDate } = useI18n();
   const { user, loading: authLoading } = useAuth();
 
   const [leads, setLeads] = useState<LeadDto[] | null>(null);
@@ -207,7 +207,7 @@ export function CrmPipelinePage() {
 
   if (authLoading) {
     return (
-      <main className="shell crm-page">
+      <main id="main-content" tabIndex={-1} className="shell crm-page">
         <div className="state-box" role="status">{t('crm.loading')}</div>
       </main>
     );
@@ -215,7 +215,7 @@ export function CrmPipelinePage() {
 
   if (!user) {
     return (
-      <main className="shell crm-page">
+      <main id="main-content" tabIndex={-1} className="shell crm-page">
         <div className="state-box">
           <h2>{t('crm.title')}</h2>
           <p>{t('crm.loginRequired')}</p>
@@ -227,7 +227,7 @@ export function CrmPipelinePage() {
 
   if (!allowed) {
     return (
-      <main className="shell crm-page">
+      <main id="main-content" tabIndex={-1} className="shell crm-page">
         <div className="state-box" role="alert">
           <h2>{t('crm.title')}</h2>
           <p>{t('crm.staffRequired')}</p>
@@ -239,7 +239,7 @@ export function CrmPipelinePage() {
 
   if (phase === 'denied') {
     return (
-      <main className="shell crm-page">
+      <main id="main-content" tabIndex={-1} className="shell crm-page">
         <div className="state-box" role="alert">
           <h2>{t('crm.title')}</h2>
           <p>{t('crm.denied')}</p>
@@ -250,7 +250,7 @@ export function CrmPipelinePage() {
 
   if (phase === 'failed') {
     return (
-      <main className="shell crm-page">
+      <main id="main-content" tabIndex={-1} className="shell crm-page">
         <div className="state-box" role="alert">
           <p>{t('crm.failed')}</p>
           <button type="button" className="button" onClick={reload}>{t('crm.retry')}</button>
@@ -260,7 +260,7 @@ export function CrmPipelinePage() {
   }
 
   return (
-    <main className="shell crm-page" aria-labelledby="crm-title">
+    <main id="main-content" tabIndex={-1} className="shell crm-page" aria-labelledby="crm-title">
       <div className="section-heading">
         <div>
           <h2 id="crm-title">{t('crm.title')}</h2>
@@ -317,7 +317,7 @@ export function CrmPipelinePage() {
                         {lead.followUpAt || lead.assignedTo || lead.lostReason ? (
                           <div className="crm-card-meta">
                             {lead.followUpAt ? (
-                              <span>{t('crm.meta.followUp')}: {new Date(lead.followUpAt).toLocaleDateString()}</span>
+                              <span>{t('crm.meta.followUp')}: {formatDate(lead.followUpAt)}</span>
                             ) : null}
                             {lead.assignedTo ? <span>{t('crm.meta.assigned')}: {lead.assignedTo}</span> : null}
                             {lead.lostReason ? <span>{t('crm.meta.lostReason')}: {lead.lostReason}</span> : null}

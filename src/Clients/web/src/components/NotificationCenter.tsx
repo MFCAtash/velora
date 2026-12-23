@@ -161,8 +161,8 @@ function NotificationRow({
   onOpen: () => void;
   onMarkRead: () => void;
 }) {
-  const { t, formatNumber } = useI18n();
-  const time = relativeTime(notification.createdAt, t, formatNumber);
+  const { t, formatNumber, formatDate } = useI18n();
+  const time = relativeTime(notification.createdAt, t, formatNumber, formatDate);
 
   return (
     <li className={notification.isRead ? 'notif-item is-read' : 'notif-item'}>
@@ -199,7 +199,8 @@ function NotificationRow({
 function relativeTime(
   iso: string,
   t: (key: MessageKey, variables?: Record<string, string | number>) => string,
-  formatNumber: (value: number) => string
+  formatNumber: (value: number) => string,
+  formatDate: (value: string | Date) => string
 ): string {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return '';
@@ -210,5 +211,5 @@ function relativeTime(
   if (hours < 24) return t('notify.time.hours', { count: formatNumber(hours) });
   const days = Math.floor(hours / 24);
   if (days < 30) return t('notify.time.days', { count: formatNumber(days) });
-  return new Date(iso).toLocaleDateString();
+  return formatDate(iso);
 }

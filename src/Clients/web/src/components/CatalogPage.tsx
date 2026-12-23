@@ -60,7 +60,7 @@ export function CatalogPage() {
 
   return (
     <>
-      <main className="shell catalog-page">
+      <main id="main-content" tabIndex={-1} className="shell catalog-page">
         <section className="page-head">
           <p className="hero-kicker">{t('catalogPage.kicker')}</p>
           <h1>{t('catalogPage.title')}</h1>

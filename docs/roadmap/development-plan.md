@@ -270,3 +270,38 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   آماده‌سازی چاپخانه‌ای (CMYK/ICC/bleed/crop mark)، تولید PDF سمت سرور، بیس‌لاین‌های غیر
   Windows/Chromium و CI روی HEAD فعلی تأییدنشده؛ همهٔ محدودیت‌های باز G0/G1/backend/cloud بدون
   تغییر است.
+
+### پیشرفت رفع بدهی‌های فرانت‌اند (۲۰۲۶-۱۲-۲۳)
+- **دسترس‌پذیری:** `SkipLink` (کلاس `.skip-link`، فقط با `:focus-visible` نمایان) در
+  `SiteLayout` و `AuthLayout` پیش از هدر؛ همهٔ ۳۳ `<main>` دارای `id="main-content"
+  tabIndex={-1}`؛ `AuthLayout` پس از mount صفت `data-hydrated="true"` را روی `<html>` می‌گذارد.
+  `SalesPage` به‌جای `window.prompt` از `TextPromptDialog` دسترس‌پذیر (برچسب فیلد،
+  `role="dialog"`/`aria-modal`، تلهٔ فوکوس، Escape و بازگرداندن فوکوس) استفاده می‌کند؛ هیچ
+  `window.prompt` یا `toLocale*` بدون زبان در `src` نمانده است.
+- **بومی‌سازی:** `NotFound`، `ErrorBoundary` (با `DefaultErrorFallback` داخل `I18nProvider`) و
+  `public/offline.html` (دوزبانهٔ فارسی RTL/انگلیسی LTR، بدون اسکریپت درون‌خطی) بومی شدند؛
+  کلیدهای جدید `a11y.skipToContent`، `notFound.*`، `error.*` و `sales.*PromptTitle` در fa/en
+  اضافه شد. `formatDate`/`formatDateTime` بر پایهٔ `Intl.DateTimeFormat('fa-IR'|'en-US')` به
+  `I18nContext`/`I18nProvider` اضافه و همهٔ تاریخ‌های `OrderTimeline`، `AlertsPage`،
+  `NotificationCenter`، `CrmPipelinePage`، `SalesPage` و `OrderTrackingPage` به آن منتقل شد.
+- **Storybook:** استوری‌ها از ۲ فایل/۵ استوری به **۴ فایل/۱۴ استوری** رسیدند
+  (`Primitives.stories.tsx` گسترش‌یافته با KPI، Sparkline، DataGrid، StepUpDialog و
+  TextPromptDialog؛ `BrandMark.stories.tsx`؛ `OrderTimeline.stories.tsx`).
+- **axe و E2E:** `quality-tests/route-a11y.spec.ts` به **۲۲ مسیر × ۳ تم = ۶۶ تست** گسترش یافت
+  (عمومی/نمایشی، ۶ مسیر احراز هویت و ۶ مسیر خصوصی در حالت خارج‌شده)؛
+  `e2e/a11y.spec.ts` اسکیپ‌لینک/فوکوس و ۴۰۴ فارسی/انگلیسی را روی API واقعی می‌سنجد. جاب جدید
+  `e2e` در `.github/workflows/ci.yml` (PostgreSQL 17 + بوت API + Playwright Chromium +
+  `test:e2e` با `VITE_ENABLE_MOCKS=false` + آپلود artifact) اضافه شد.
+- **اجراهای محلی (۲۰۲۶-۱۲-۲۳):** `quality:test` **۴۳/۴۳** (شامل ۴ گارد جدید در
+  `frontend.test.mjs`)؛ `test:quality` **۹۵/۹۵** (۱۹ visual با بیس‌لاین‌های بدون تغییر، ۶۶ axe،
+  ۲ contrast، ۳ View Transitions، ۵ print)؛ `test:storybook` **۱/۱** (۱۴ استوری، صفر
+  serious/critical)؛ `test:pwa` **۳/۳**؛ E2E کامل روی API محلی + PostgreSQL پرتابل ۱۷.۱۲
+  **۶۰/۶۰**؛ `typecheck`، `lint`، `lint:css`، `build` (خروجی `dist/sw.js`)، `web:size` (در
+  بودجه)، `lint:i18n`، `lint:forbidden` و `link-check` (۱۰۱ فایل Markdown) سبز.
+- **مستندات:** به‌روزرسانی `docs/engineering/frontend-quality.md` (بخش جدید دسترس‌پذیری/بومی‌سازی،
+  آمار جدید axe/Storybook/CI)، `docs/roadmap/development-plan.md`،
+  `docs/dod/g1-readiness.md` و `docs/engineering/tech-debt.md`.
+- **تأییدنشده/محدود:** جاب `e2e` در CI هنوز روی GitHub اجرا نشده (CI روی HEAD فعلی
+  تأییدنشده)؛ بیس‌لاین‌های تصویری فقط Windows/Chromium؛ `index.html` پیش‌فرض و
+  `manifest.webmanifest` هنوز فقط فارسی‌اند؛ بازبینی دستی صفحه‌خوان/کیبورد در همهٔ سناریوها و
+  مرورگرهای غیر Chromium انجام نشده؛ همهٔ محدودیت‌های G0/G1/backend/cloud بدون تغییر باز است.

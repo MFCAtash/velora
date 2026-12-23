@@ -137,7 +137,7 @@ export function ComparePage() {
   const empty = compareIds.length === 0;
 
   return (
-    <main className="catalog shell compare-page" aria-labelledby="compare-title">
+    <main id="main-content" tabIndex={-1} className="catalog shell compare-page" aria-labelledby="compare-title">
       <div className="section-heading">
         <div>
           <h2 id="compare-title">{t('compare.title')}</h2>

@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 import { CompareDock } from './CompareDock';
 import { Header } from './Header';
+import { SkipLink } from './ui/SkipLink';
 import { useI18n } from '../i18n/useI18n';
 
 /**
@@ -19,6 +20,7 @@ export function SiteLayout() {
 
   return (
     <>
+      <SkipLink />
       <Header />
       <Outlet />
       <footer className="site-footer">

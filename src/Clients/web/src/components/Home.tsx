@@ -161,7 +161,7 @@ export function Home() {
 
   return (
     <>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <section className="hero" aria-labelledby="hero-title">
           <div className="shell hero-inner">
             <p className="hero-kicker">{t('hero.kicker')}</p>

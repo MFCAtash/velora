@@ -56,7 +56,7 @@ export function StyleGuidePage() {
   ];
 
   return (
-    <main className="shell style-guide">
+    <main id="main-content" tabIndex={-1} className="shell style-guide">
       <section className="page-head">
         <p className="hero-kicker">{t('styleGuide.kicker')}</p>
         <h1>{t('styleGuide.title')}</h1>

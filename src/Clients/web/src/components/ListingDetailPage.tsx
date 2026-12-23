@@ -136,7 +136,7 @@ export function ListingDetailPage() {
   }, [current, language]);
 
   return (
-    <main className="shell listing-detail">
+    <main id="main-content" tabIndex={-1} className="shell listing-detail">
       <p>
         <Link className="listing-back" to="/catalog">← {t('detail.back')}</Link>
       </p>

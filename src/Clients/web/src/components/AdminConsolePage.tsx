@@ -134,7 +134,7 @@ export function AdminConsolePage() {
 
   if (authLoading) {
     return (
-      <main className="shell admin-console">
+      <main id="main-content" tabIndex={-1} className="shell admin-console">
         <div className="state-box" role="status">{t('admin.loading')}</div>
       </main>
     );
@@ -142,7 +142,7 @@ export function AdminConsolePage() {
 
   if (!user) {
     return (
-      <main className="shell admin-console">
+      <main id="main-content" tabIndex={-1} className="shell admin-console">
         <div className="state-box">
           <h2>{t('admin.title')}</h2>
           <p>{t('admin.loginRequired')}</p>
@@ -154,7 +154,7 @@ export function AdminConsolePage() {
 
   if (!allowed) {
     return (
-      <main className="shell admin-console">
+      <main id="main-content" tabIndex={-1} className="shell admin-console">
         <div className="state-box" role="alert">
           <h2>{t('admin.title')}</h2>
           <p>{t('admin.staffRequired')}</p>
@@ -167,7 +167,7 @@ export function AdminConsolePage() {
 
   if (phase === 'failed') {
     return (
-      <main className="shell admin-console">
+      <main id="main-content" tabIndex={-1} className="shell admin-console">
         <div className="state-box" role="alert">
           <p>{t('admin.failed')}</p>
           <button type="button" className="button" onClick={reload}>{t('orders.retry')}</button>
@@ -178,7 +178,7 @@ export function AdminConsolePage() {
 
   if (phase === 'loading' || !snapshot) {
     return (
-      <main className="shell admin-console">
+      <main id="main-content" tabIndex={-1} className="shell admin-console">
         <div className="state-box" role="status">{t('admin.loading')}</div>
       </main>
     );
@@ -284,7 +284,7 @@ export function AdminConsolePage() {
   ];
 
   return (
-    <main className="shell admin-console" aria-labelledby="admin-title">
+    <main id="main-content" tabIndex={-1} className="shell admin-console" aria-labelledby="admin-title">
       <aside className="admin-side">
         <div className="admin-brand">{t('admin.brand')}</div>
         <nav className="admin-nav" aria-label={t('admin.title')}>

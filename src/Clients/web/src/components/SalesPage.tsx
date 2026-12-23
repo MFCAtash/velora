@@ -7,6 +7,7 @@ import { useI18n } from '../i18n/useI18n';
 import { MoneyText } from './ui/MoneyText';
 import { StepProgress } from './ui/StepProgress';
 import { StepUpDialog } from './ui/StepUpDialog';
+import { TextPromptDialog } from './ui/TextPromptDialog';
 import { UploadDropzone } from './ui/UploadDropzone';
 
 export interface QuotationSnapshotDto {
@@ -118,7 +119,7 @@ export interface OrderDeliveryDto {
 const salesBase = '/api/v1/commerce/sales';
 
 export function SalesPage() {
-  const { t, formatNumber } = useI18n();
+  const { t, formatNumber, formatDateTime } = useI18n();
   const { user } = useAuth();
 
   const [vehicles, setVehicles] = useState<VehicleCard[]>([]);
@@ -142,6 +143,11 @@ export function SalesPage() {
   const [quoteTax, setQuoteTax] = useState('0');
   const [quoteTrim, setQuoteTrim] = useState('');
   const [quoteNotes, setQuoteNotes] = useState('');
+  const [leadPrompt, setLeadPrompt] = useState<{
+    leadId: string;
+    kind: 'lost' | 'assign';
+    initialValue: string;
+  } | null>(null);
 
   // Finance confirmation (Finance/Admin + MFA server-side)
   const [staffQuotations, setStaffQuotations] = useState<QuotationDto[]>([]);
@@ -317,6 +323,17 @@ export function SalesPage() {
     }
   }
 
+  function confirmLeadPrompt(value: string): void {
+    if (!leadPrompt) return;
+    const { leadId, kind } = leadPrompt;
+    setLeadPrompt(null);
+    if (kind === 'lost') {
+      void leadAction(leadId, 'lost', { reason: value || null });
+    } else if (value) {
+      void leadAction(leadId, 'assign', { assignedTo: value });
+    }
+  }
+
   async function respond(id: string, action: 'accept' | 'reject'): Promise<void> {
     try {
       await api.post(`${salesBase}/quotations/${id}/${action}`, {});
@@ -432,7 +449,7 @@ export function SalesPage() {
   if (!user) {
     return (
       <>
-        <main className="catalog shell sales-page">
+        <main id="main-content" tabIndex={-1} className="catalog shell sales-page">
           <div className="state-box">
             <h2>{t('sales.title')}</h2>
             <p>{t('sales.loginRequired')}</p>
@@ -445,7 +462,7 @@ export function SalesPage() {
 
   return (
     <>
-      <main className="catalog shell sales-page" aria-labelledby="sales-title">
+      <main id="main-content" tabIndex={-1} className="catalog shell sales-page" aria-labelledby="sales-title">
         <div className="section-heading">
           <div>
             <h2 id="sales-title">{t('sales.title')}</h2>
@@ -497,12 +514,12 @@ export function SalesPage() {
                 <li key={quotation.id}>
                   <strong>{quotation.snapshot.brandName} {quotation.snapshot.modelName} — {quotation.reference}</strong>
                   <span className="saved-params">
-                    <MoneyText amount={quotation.snapshot.total} currency={quotation.snapshot.currency} size="sm" /> · {quotation.status} · {new Date(quotation.expiresAt).toLocaleString()}
+                    <MoneyText amount={quotation.snapshot.total} currency={quotation.snapshot.currency} size="sm" /> · {quotation.status} · {formatDateTime(quotation.expiresAt)}
                   </span>
                   <span className="saved-params">SHA-256: {quotation.contentSha256}</span>
                   {quotation.financeConfirmedAt ? (
                     <span className="saved-params">
-                      {t('sales.financeConfirmed')} · {new Date(quotation.financeConfirmedAt).toLocaleString()} · {quotation.bankTransferReference ?? ''}
+                      {t('sales.financeConfirmed')} · {formatDateTime(quotation.financeConfirmedAt)} · {quotation.bankTransferReference ?? ''}
                     </span>
                   ) : null}
                   <div className="garage-vehicle-actions">
@@ -536,7 +553,7 @@ export function SalesPage() {
                   {t('orders.customer')}: {order.customerName} · <MoneyText amount={order.totalAmount} currency={order.currency} size="sm" /> · {orderStatusLabel(order.status)}
                   {order.sagaStep === 'Reserved' ? ` · ${t('orders.sagaReserved')}` : null}
                 </span>
-                <span className="saved-params">{order.quotationReference} · {new Date(order.createdAt).toLocaleString()}</span>
+                <span className="saved-params">{order.quotationReference} · {formatDateTime(order.createdAt)}</span>
                 <div className="garage-vehicle-actions">
                   <button
                     type="button"
@@ -570,7 +587,7 @@ export function SalesPage() {
                     <strong>{item.kind}</strong>
                     <span className="saved-params">
                       {item.fromStatus && item.toStatus ? `${orderStatusLabel(item.fromStatus)} → ${orderStatusLabel(item.toStatus)} · ` : ''}
-                      {item.actor} · {new Date(item.createdAt).toLocaleString()}
+                      {item.actor} · {formatDateTime(item.createdAt)}
                     </span>
                     {item.note ? <span className="saved-params">{item.note}</span> : null}
                   </li>
@@ -587,7 +604,7 @@ export function SalesPage() {
                   <button type="submit" className="button button-primary">{t('orders.saveDelivery')}</button>
                   {savedDelivery ? (
                     <p className="auth-success" role="status">
-                      {t('orders.savedDelivery')} {savedDelivery.city ?? ''} {savedDelivery.scheduledAt ? `· ${new Date(savedDelivery.scheduledAt).toLocaleString()}` : ''}
+                      {t('orders.savedDelivery')} {savedDelivery.city ?? ''} {savedDelivery.scheduledAt ? `· ${formatDateTime(savedDelivery.scheduledAt)}` : ''}
                     </p>
                   ) : null}
                 </form>
@@ -677,13 +694,13 @@ export function SalesPage() {
                     <span className="saved-params">{lead.customerEmail} · {lead.customerPhone}</span>
                     <span className="saved-params">{lead.vehicleId} · {lead.status}</span>
                     {lead.assignedTo ? <span className="saved-params">{t('sales.assignedTo')}: {lead.assignedTo}</span> : null}
-                    {lead.followUpAt ? <span className="saved-params">{t('sales.followUpAt')}: {new Date(lead.followUpAt).toLocaleString()}</span> : null}
+                    {lead.followUpAt ? <span className="saved-params">{t('sales.followUpAt')}: {formatDateTime(lead.followUpAt)}</span> : null}
                     {lead.lostReason ? <span className="saved-params">{t('sales.lostReason')}: {lead.lostReason}</span> : null}
                     <div className="garage-vehicle-actions">
                       <button type="button" className="link-button" onClick={() => void leadAction(lead.id, 'contacted')}>{t('sales.markContacted')}</button>
-                      <button type="button" className="link-button" onClick={() => void leadAction(lead.id, 'lost', { reason: window.prompt(t('sales.lostReason')) ?? null })}>{t('sales.markLost')}</button>
+                      <button type="button" className="link-button" onClick={() => setLeadPrompt({ leadId: lead.id, kind: 'lost', initialValue: lead.lostReason ?? '' })}>{t('sales.markLost')}</button>
                       <button type="button" className="link-button" onClick={() => void leadAction(lead.id, 'closed')}>{t('sales.markClosed')}</button>
-                      <button type="button" className="link-button" onClick={() => void leadAction(lead.id, 'assign', { assignedTo: window.prompt(t('sales.assignedTo')) ?? '' })}>{t('sales.assign')}</button>
+                      <button type="button" className="link-button" onClick={() => setLeadPrompt({ leadId: lead.id, kind: 'assign', initialValue: lead.assignedTo ?? '' })}>{t('sales.assign')}</button>
                       <button type="button" className="link-button" onClick={() => void leadAction(lead.id, 'follow-up', { followUpAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() })}>{t('sales.scheduleFollowUp')}</button>
                     </div>
                   </li>
@@ -710,6 +727,20 @@ export function SalesPage() {
         }}
         busy={financeBusy}
       />
+
+      {leadPrompt ? (
+        <TextPromptDialog
+          key={`${leadPrompt.leadId}-${leadPrompt.kind}`}
+          open
+          title={leadPrompt.kind === 'assign' ? t('sales.assignPromptTitle') : t('sales.lostPromptTitle')}
+          label={leadPrompt.kind === 'assign' ? t('sales.assignedTo') : t('sales.lostReason')}
+          confirmLabel={leadPrompt.kind === 'assign' ? t('sales.assign') : t('sales.markLost')}
+          initialValue={leadPrompt.initialValue}
+          required={leadPrompt.kind === 'assign'}
+          onConfirm={confirmLeadPrompt}
+          onCancel={() => setLeadPrompt(null)}
+        />
+      ) : null}
     </>
   );
 }

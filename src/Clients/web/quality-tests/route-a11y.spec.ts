@@ -10,12 +10,32 @@ import { applyFixedTheme, waitForStablePage } from './support';
  * accents use a different token set from the dark catalogue.
  */
 const routes: Array<{ name: string; path: string }> = [
+  // Public discovery and commerce routes.
   { name: 'home', path: '/en' },
   { name: 'catalog', path: '/en/catalog' },
   { name: 'vehicle detail', path: '/en/vehicles/bmw-m5-2026' },
+  { name: 'listing detail', path: '/en/listings/lst_bmw-m5-g90-2026' },
   { name: 'about', path: '/en/about' },
   { name: 'style guide', path: '/en/styleguide' },
-  { name: 'cart', path: '/en/cart' }
+  { name: 'cart', path: '/en/cart' },
+  { name: 'compare', path: '/en/compare' },
+  { name: 'favorites', path: '/en/favorites' },
+  // Utility routes.
+  { name: 'not found', path: '/en/does-not-exist' },
+  // Auth routes.
+  { name: 'login', path: '/en/login' },
+  { name: 'register', path: '/en/register' },
+  { name: 'forgot password', path: '/en/forgot-password' },
+  { name: 'reset password', path: '/en/reset-password' },
+  { name: 'verify email', path: '/en/verify-email' },
+  { name: 'mfa', path: '/en/mfa' },
+  // Private routes in their signed-out (login-required) state under MSW.
+  { name: 'garage (signed out)', path: '/en/garage' },
+  { name: 'alerts (signed out)', path: '/en/alerts' },
+  { name: 'orders (signed out)', path: '/en/orders' },
+  { name: 'admin (signed out)', path: '/en/admin' },
+  { name: 'crm (signed out)', path: '/en/crm' },
+  { name: 'sales (signed out)', path: '/en/sales' }
 ];
 
 const lightThemes: Array<{ id: 'pearl-daylight' | 'ivory-sand'; name: string }> = [

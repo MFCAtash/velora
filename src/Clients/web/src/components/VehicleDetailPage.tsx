@@ -172,7 +172,7 @@ export function VehicleDetailPage() {
 
   return (
     <>
-      <main className="shell vehicle-detail">
+      <main id="main-content" tabIndex={-1} className="shell vehicle-detail">
         {state.kind === 'loading' ? (
           <div className="state-box" role="status">{t('detail.loading')}</div>
         ) : state.kind === 'notfound' ? (

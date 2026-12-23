@@ -156,15 +156,84 @@ jobs:
       - run: pnpm --dir src/Clients/web exec playwright install --with-deps chromium
 
       # Deterministic mock-data checks. Pixel baselines are platform-specific and are
-      # kept as a local/Windows gate; route a11y (including light palettes), print
-      # isolation, view transitions, computed-token contrast, Storybook stories and the
-      # production PWA build are platform-independent.
+      # kept as a local/Windows gate; route a11y (public, auth, utility and signed-out
+      # private routes, including light palettes), print isolation, view transitions,
+      # computed-token contrast, Storybook stories and the production PWA build are
+      # platform-independent.
       - name: Accessibility + print + view transitions + contrast (mock data)
         run: pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts route-a11y print view-transition contrast
       - name: Storybook accessibility
         run: pnpm --dir src/Clients/web run test:storybook
       - name: PWA shell (production build + preview)
         run: pnpm --dir src/Clients/web run test:pwa
+
+  e2e:
+    name: E2E (Playwright, live API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: velora
+          POSTGRES_USER: velora
+          POSTGRES_PASSWORD: velora_dev
+          POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U velora -d velora"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.12.0 }
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
+
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+
+      - run: pnpm install --frozen-lockfile
+      - run: dotnet tool restore && dotnet restore Velora.slnx
+      - run: dotnet build src/Host/Velora.Api --no-restore --configuration Release
+      - name: Install Playwright Chromium
+        run: pnpm --dir src/Clients/web exec playwright install --with-deps chromium
+
+      # Same single-shell boot pattern as the lighthouse job: the API process stays
+      # reachable for the Vite proxy while Playwright runs the real-API E2E suite.
+      - name: Boot API and run E2E
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__Catalog: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Commerce: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Inventory: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Identity: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          Outbox__Enabled: "false"
+        run: |
+          dotnet run --project src/Host/Velora.Api --no-build --configuration Release --urls http://localhost:5080 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:5080/health/live >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:5080/health/live >/dev/null
+          pnpm --dir src/Clients/web run test:e2e
+
+      - name: Upload E2E artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: |
+            src/Clients/web/test-results
+            src/Clients/web/playwright-report
+          if-no-files-found: ignore
 
   security:
     name: Security (vuln + secret + sbom)

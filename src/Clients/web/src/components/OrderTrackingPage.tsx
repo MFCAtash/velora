@@ -39,7 +39,7 @@ function chipClass(status: string): string {
  * Anonymous visitors are asked to sign in; an account with no orders sees an honest empty state.
  */
 export function OrderTrackingPage() {
-  const { t, formatNumber } = useI18n();
+  const { t, formatNumber, formatDateTime } = useI18n();
   const { user, loading: authLoading } = useAuth();
 
   const [orders, setOrders] = useState<OrderDto[]>([]);
@@ -88,7 +88,7 @@ export function OrderTrackingPage() {
 
   if (authLoading) {
     return (
-      <main className="shell order-track-page">
+      <main id="main-content" tabIndex={-1} className="shell order-track-page">
         <div className="state-box" role="status">{t('orders.track.loading')}</div>
       </main>
     );
@@ -96,7 +96,7 @@ export function OrderTrackingPage() {
 
   if (!user) {
     return (
-      <main className="shell order-track-page">
+      <main id="main-content" tabIndex={-1} className="shell order-track-page">
         <div className="state-box">
           <h2>{t('orders.track.title')}</h2>
           <p>{t('orders.track.loginRequired')}</p>
@@ -107,7 +107,7 @@ export function OrderTrackingPage() {
   }
 
   return (
-    <main className="shell order-track-page" aria-labelledby="order-track-title">
+    <main id="main-content" tabIndex={-1} className="shell order-track-page" aria-labelledby="order-track-title">
       <div className="section-heading">
         <div>
           <h2 id="order-track-title">{t('orders.track.title')}</h2>
@@ -160,7 +160,7 @@ export function OrderTrackingPage() {
                     </div>
                     <div>
                       <span className="order-summary-label">{t('orders.track.placedAt')}</span>
-                      <span className="order-summary-value">{new Date(order.createdAt).toLocaleString()}</span>
+                      <span className="order-summary-value">{formatDateTime(order.createdAt)}</span>
                     </div>
                     <Link className="button button-ghost" to={`/vehicles/${encodeURIComponent(order.vehicleId)}`}>
                       {t('orders.track.viewVehicle')}
@@ -174,7 +174,7 @@ export function OrderTrackingPage() {
                         {notes.map((event) => (
                           <li key={event.id}>
                             <span>{event.note}</span>
-                            <span className="order-event-time">{new Date(event.createdAt).toLocaleString()}</span>
+                            <span className="order-event-time">{formatDateTime(event.createdAt)}</span>
                           </li>
                         ))}
                       </ul>

@@ -28,7 +28,7 @@ export function CartPage() {
 
   return (
     <>
-      <main className="shell cart-page">
+      <main id="main-content" tabIndex={-1} className="shell cart-page">
         <section className="page-head">
           <p className="hero-kicker">{t('header.nav.cart')}</p>
           <h1>{t('cart.title')}</h1>

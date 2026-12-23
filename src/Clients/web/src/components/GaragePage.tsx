@@ -149,7 +149,7 @@ export function GaragePage() {
   if (loginRequired) {
     return (
       <>
-        <main className="catalog shell garage-page" aria-labelledby="garage-title">
+        <main id="main-content" tabIndex={-1} className="catalog shell garage-page" aria-labelledby="garage-title">
           <div className="state-box">
             <h2 id="garage-title">{t('garage.title')}</h2>
             <p>{t('garage.loginRequired')}</p>
@@ -162,7 +162,7 @@ export function GaragePage() {
 
   return (
     <>
-      <main className="catalog shell garage-page" aria-labelledby="garage-title">
+      <main id="main-content" tabIndex={-1} className="catalog shell garage-page" aria-labelledby="garage-title">
       <div className="section-heading">
         <div>
           <h2 id="garage-title">{t('garage.title')}</h2>

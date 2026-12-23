@@ -28,7 +28,7 @@ const rulesPath = '/api/v1/catalog/me/alerts/rules';
 const notificationsPath = '/api/v1/catalog/me/alerts/notifications';
 
 export function AlertsPage() {
-  const { t } = useI18n();
+  const { t, formatDateTime } = useI18n();
   const [rules, setRules] = useState<AlertRule[]>([]);
   const [notifications, setNotifications] = useState<AlertNotification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -161,7 +161,7 @@ export function AlertsPage() {
   if (loginRequired) {
     return (
       <>
-        <main className="catalog shell alerts-page" aria-labelledby="alerts-title">
+        <main id="main-content" tabIndex={-1} className="catalog shell alerts-page" aria-labelledby="alerts-title">
           <div className="state-box">
             <h2 id="alerts-title">{t('alerts.title')}</h2>
             <p>{t('alerts.loginRequired')}</p>
@@ -174,7 +174,7 @@ export function AlertsPage() {
 
   return (
     <>
-      <main className="catalog shell alerts-page" aria-labelledby="alerts-title">
+      <main id="main-content" tabIndex={-1} className="catalog shell alerts-page" aria-labelledby="alerts-title">
       <div className="section-heading">
         <div>
           <h2 id="alerts-title">{t('alerts.title')}</h2>
@@ -240,7 +240,7 @@ export function AlertsPage() {
                     <strong>{notification.title}</strong>
                   </Link>
                   <span className="saved-params">{notification.body}</span>
-                  <span className="saved-params">{new Date(notification.createdAt).toLocaleString()}</span>
+                  <span className="saved-params">{formatDateTime(notification.createdAt)}</span>
                   <button type="button" className="link-button" disabled={notification.isRead} onClick={() => void markRead(notification.id)}>{t('alerts.markRead')}</button>
                   <button type="button" className="link-button danger-link" onClick={() => void removeNotification(notification.id)}>{t('filter.saved.remove')}</button>
                 </li>

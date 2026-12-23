@@ -450,3 +450,32 @@
   - بیس‌لاین‌های تصویری فقط Windows/Chromium هستند؛ CI روی HEAD فعلی و سایر محدودیت‌های باز
     G0/G1/backend/cloud بدون تغییر باز است (Docker compose، Secret/IaC apply، PITR، ZAP روی
     staging، runtime Redis/MinIO/Mailpit/Hangfire، SMTP واقعی/key ring، PSP/حقوقی/داده/عکاسی/KPI).
+
+## به‌روزرسانی تکمیلی — رفع بدهی‌های فرانت‌اند (۲۰۲۶-۱۲-۲۳)
+
+> این به‌روزرسانی هیچ‌یک از اقلام ⛔/◑ G1 را نمی‌بندد و وضعیت G0/G1/G2/G3/G4/G5 را تغییر
+> نمی‌دهد؛ فقط پیشرفت لایهٔ وب را ثبت می‌کند.
+
+- **✅ پیاده‌سازی و تأیید محلی (فرانت‌اند):**
+  - اسکیپ‌لینک `SkipLink` در `SiteLayout`/`AuthLayout` با هدف `#main-content` روی همهٔ ۳۳
+    `<main>`؛ نشانگر `data-hydrated="true"` در `AuthLayout`.
+  - بومی‌سازی `NotFound`، `ErrorBoundary` و `public/offline.html` (دوزبانهٔ RTL/LTR، بدون
+    اسکریپت درون‌خطی) و افزودن `formatDate`/`formatDateTime` مبتنی بر
+    `Intl.DateTimeFormat('fa-IR'|'en-US')`؛ انتقال همهٔ تاریخ‌های بدون زبان به آن‌ها.
+  - جایگزینی `window.prompt` در `SalesPage` با `TextPromptDialog` دسترس‌پذیر؛ حذف کامل
+    `window.prompt` و `toLocale*` بدون زبان از `src`.
+  - گسترش Storybook به ۴ فایل/۱۴ استوری، axe مسیرها به ۲۲ مسیر × ۳ تم (۶۶ تست)، افزودن
+    `e2e/a11y.spec.ts` و گاردهای ایستای جدید در `tools/quality/lib/frontend.test.mjs`.
+  - افزودن جاب `e2e` به `.github/workflows/ci.yml` (PostgreSQL 17، بوت API، Chromium،
+    `test:e2e` با `VITE_ENABLE_MOCKS=false`، آپلود artifact).
+- **✅ اجراهای محلی این محیط:** `quality:test` **۴۳/۴۳**، `test:quality` **۹۵/۹۵** (۱۹ visual
+  با بیس‌لاین‌های بدون تغییر، ۶۶ axe، ۲ contrast، ۳ View Transitions، ۵ print)،
+  `test:storybook` **۱/۱**، `test:pwa` **۳/۳**، E2E کامل روی API محلی + PostgreSQL پرتابل
+  ۱۷.۱۲ **۶۰/۶۰**، `typecheck`، `lint`، `lint:css`، `build`، `web:size`، `lint:i18n`،
+  `lint:forbidden` و `link-check` سبز.
+- **◑ تأییدنشده/محدود:** جاب جدید `e2e` هنوز روی GitHub اجرا نشده و CI روی HEAD فعلی
+  تأییدنشده است؛ بیس‌لاین‌ها فقط Windows/Chromium؛ `index.html` پیش‌فرض و
+  `manifest.webmanifest` هنوز فارسی‌اند؛ بازبینی دستی صفحه‌خوان/کیبورد و Firefox/Safari انجام
+  نشده؛ همهٔ اقلام باز G0/G1 (از جمله Docker compose، Secret/IaC apply، PITR، ZAP روی
+  staging، runtime Redis/MinIO/Mailpit/Hangfire، SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI)
+  بدون تغییر باقی است.

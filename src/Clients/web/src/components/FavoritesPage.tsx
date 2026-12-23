@@ -48,7 +48,7 @@ export function FavoritesPage() {
   const vehicles = result.vehicles;
 
   return (
-    <main className="catalog shell favorites-page" aria-labelledby="favorites-title">
+    <main id="main-content" tabIndex={-1} className="catalog shell favorites-page" aria-labelledby="favorites-title">
       <div className="section-heading">
         <div>
           <h2 id="favorites-title">{t('discovery.favorites')}</h2>

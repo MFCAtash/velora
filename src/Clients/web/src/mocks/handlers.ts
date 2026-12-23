@@ -289,6 +289,23 @@ export const handlers = [
     HttpResponse.json({ headerName: 'X-CSRF-TOKEN', token: 'mock-antiforgery-token' })
   ),
 
+  // Private per-user collections answer 401 while anonymous, like the real API.
+  http.get('/api/v1/catalog/me/alerts/rules', () =>
+    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
+  http.get('/api/v1/catalog/me/alerts/notifications', () =>
+    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
+  http.get('/api/v1/catalog/me/collections', () =>
+    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
+  http.get('/api/v1/catalog/me/saved-searches', () =>
+    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
   http.get('/api/v1/commerce/cart', async () => {
     await delay(100);
     return HttpResponse.json(cartPayload());

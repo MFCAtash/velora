@@ -7,8 +7,11 @@
 ## ۱) Storybook با Vite
 
 - پیکربندی: `src/Clients/web/.storybook/main.ts` و `.storybook/preview.tsx`.
-- استوری‌ها: `src/**/*.stories.tsx` (نمونه‌ها: `src/StyleGuidePage.stories.tsx` و
-  `src/components/ui/Primitives.stories.tsx`).
+- استوری‌ها: `src/**/*.stories.tsx` — **۴ فایل و ۱۴ استوری**: `src/StyleGuidePage.stories.tsx`،
+  `src/components/ui/Primitives.stories.tsx` (دکمه، نشان، سطح شیشه‌ای، پله‌ها، KPI، Sparkline،
+  DataGrid، StepUpDialog و TextPromptDialog)، `src/components/BrandMark.stories.tsx`
+  (لاک‌آپ افقی و عمودی/تک‌رنگ) و `src/components/OrderTimeline.stories.tsx` (سفارش در آماده‌سازی
+  و تأییدشدهٔ بدون رزرو).
 - CSF نسل بعد (Storybook 11): `preview.meta({...})` و `meta.story({...})`.
 - دکوراتور `MemoryRouter` + `I18nProvider` تا کامپوننت‌های وابسته به مسیر/زبان رندر شوند.
 - نوار ابزار `Theme` و `Locale` روی `<html data-theme>` و `lang/dir` اثر می‌گذارد؛ فهرست تم از
@@ -62,9 +65,13 @@
 ## ۴) axe-core روی مسیرها
 
 - تست: `quality-tests/route-a11y.spec.ts`
-- مسیرها: خانه، کاتالوگ، جزئیات خودرو، درباره، Style Guide، سبد خرید (نسخهٔ انگلیسی).
-- **تم‌های روشن:** همان شش مسیر برای `pearl-daylight` و `ivory-sand` هم اجرا می‌شوند
-  (۱۸ تست axe در مجموع). این اجرا یک نقض واقعی `color-contrast` را در فوتر تم‌های روشن پیدا
+- مسیرها: **۲۲ مسیر** در سه گروه — عمومی/نمایشی (خانه، کاتالوگ، جزئیات خودرو، جزئیات آگهی،
+  درباره، Style Guide، سبد خرید، مقایسه، علاقه‌مندی‌ها و ۴۰۴)، احراز هویت (ورود، ثبت‌نام،
+  فراموشی رمز، بازنشانی رمز، تأیید ایمیل و MFA) و مسیرهای خصوصی در حالت کاربر خارج‌شده
+  (گاراژ، هشدارها، سفارش‌ها، پنل مدیریت، CRM و فروش). هر مسیر با هر سه تم `obsidian`،
+  `pearl-daylight` و `ivory-sand` اجرا می‌شود (**۶۶ تست axe**).
+- **تم‌های روشن:** همان مسیرها برای `pearl-daylight` و `ivory-sand` هم اجرا می‌شوند. اجرای اولیه
+  روی شش مسیر یک نقض واقعی `color-contrast` را در فوتر تم‌های روشن پیدا
   کرد (متن تیرهٔ `--footer-text` روی پس‌زمینهٔ تیرهٔ `--brand-900`، نسبت ۲٫۲۴:۱)؛ مقدار
   `--footer-text` برای این دو تم به رنگ روشن (`#c8ced8` و `#d6c8b4`) اصلاح شد و گارد ایستا هم
   جفت `--footer-text`/`--brand-900` را بررسی می‌کند.
@@ -122,7 +129,7 @@
 - **هرگز** `/api/*`، پاسخ API یا دادهٔ کاربر (اعلان/سفارش/سبد/نشست) کش یا intercept
   نمی‌شود؛ `mockServiceWorker.js` هم پیش‌کش نمی‌شود.
 - ناوبری: network-first؛ در قطع شبکه ابتدا پاسخ کش‌شدهٔ همان مسیر، سپس `index.html`
-  و در نهایت `offline.html`.
+  و در نهایت `offline.html` (صفحهٔ ایستای دوزبانهٔ فارسی RTL و انگلیسی LTR).
 - فعال‌سازی: کش‌های نسخه‌های قدیمی (`velora-shell-*`) حذف و `clients.claim()` اجرا
   می‌شود. ثبت فقط در production، در secure context و پس از `load` انجام می‌شود
   (`src/pwa/registerServiceWorker.ts`).
@@ -177,7 +184,7 @@
   `afterprint`، پیش‌نمایش/چاپ مستقل سه برگهٔ `[data-brand-exhibition-kit]` در `/styleguide`،
   پیش‌نمایش/چاپ کیت `[data-brand-print-kit]` و دست‌نخورده‌ماندن صفحه‌های بدون برگه را می‌سنجد.
   `playwright.quality.config.ts` الگوی `print` را شامل می‌شود؛ بنابراین `test:quality` در مجموع
-  **۴۷ تست** (۱۹ visual، ۱۸ axe، ۲ contrast، ۳ View Transitions و ۵ print) اجرا می‌کند و جاب
+  **۹۵ تست** (۱۹ visual، ۶۶ axe، ۲ contrast، ۳ View Transitions و ۵ print) اجرا می‌کند و جاب
   CI `web-quality` نیز فیلتر `print` را دارد.
 - **گارد ایستا:** `tools/quality/lib/print.test.mjs` (۳ تست) وجود `@page` A4 با حاشیهٔ
   `14mm 12mm 16mm`، صفحه‌های نام‌دار `@page label` (A5) و `@page card` (۸۵×۴۸mm)، انتساب
@@ -198,15 +205,57 @@
   چاپگر واقعی، CMYK/ICC/bleed/crop mark، تولید PDF سمت سرور و اسکن فیزیکی QR تأییدنشده‌اند و
   تست‌های چاپ فقط روی Chromium/Playwright/Windows اجرا شده‌اند.
 
-## ۹) CI و محدودیت‌های تأییدنشده
+## ۹) رفع بدهی‌های دسترس‌پذیری و بومی‌سازی
+
+- **لینک پرش به محتوا:** `src/components/ui/SkipLink.tsx` (کلاس `.skip-link` با توکن‌های رنگ،
+  فقط با `:focus-visible` روی صفحه ظاهر می‌شود) در `SiteLayout` و `AuthLayout` پیش از هدر
+  رندر می‌شود و به `#main-content` اشاره می‌کند. همهٔ ۳۳ عنصر `<main>` در صفحات به
+  `id="main-content" tabIndex={-1}` مجهز شده‌اند تا پرش، فوکوس را واقعاً منتقل کند.
+  `AuthLayout` نشانگر `data-hydrated="true"` را پس از mount می‌گذارد تا تست‌ها/اسکیپ‌لینک پس از
+  hydration بررسی شوند.
+- **بومی‌سازی سطوح خطا/۴۰۴/آفلاین:** `NotFound.tsx` و `ErrorBoundary.tsx` (با
+  `DefaultErrorFallback` داخل `I18nProvider`) از کلیدهای `notFound.*` و `error.*` در
+  `messages.ts` (fa/en) استفاده می‌کنند. `public/offline.html` صفحهٔ ایستای دوزبانه با دو بخش
+  `lang="fa" dir="rtl"` و `lang="en" dir="ltr"` است و به‌دلیل CSP (`script-src 'self'`) هیچ
+  اسکریپت درون‌خطی ندارد؛ Service Worker این فایل را پیش‌کش می‌کند.
+- **تاریخ‌های وابسته به زبان:** `I18nContext`/`I18nProvider` توابع `formatDate` و
+  `formatDateTime` را با `Intl.DateTimeFormat('fa-IR' | 'en-US', { dateStyle: 'medium'[,
+  timeStyle: 'short'] })` ارائه می‌دهند (ورودی نامعتبر `''` برمی‌گرداند). همهٔ فراخوانی‌های
+  `toLocaleString`/`toLocaleDateString` در `OrderTimeline`، `AlertsPage`،
+  `NotificationCenter`، `CrmPipelinePage`، `SalesPage` و `OrderTrackingPage` به این توابع
+  منتقل شدند.
+- **حذف `window.prompt`:** `SalesPage` برای «دلیل از دست رفتن سرنخ» و «تخصیص مسئول» از
+  `TextPromptDialog` استفاده می‌کند: دیالوگ `role="dialog"`/`aria-modal="true"` با برچسب صریح
+  فیلد، تلهٔ فوکوس، بستن با Escape و بازگرداندن فوکوس به عنصر قبلی؛ مقدار اولیه از طریق prop و
+  `key` ریست می‌شود (بدون `setState` همگام در effect).
+- **تست‌ها:**
+  - `tools/quality/lib/frontend.test.mjs`: گاردهای ایستا برای `id="main-content"` روی همهٔ
+    `<main>`ها، رندر `SkipLink` در هر دو لایه، کلیدهای fa/en، دوزبانگی و نبود اسکریپت در
+    `offline.html`، وجود `formatDate`/`formatDateTime`، نبود `toLocale*` بدون زبان و
+    `window.prompt` در `src`، حداقل ۱۲ استوری در ۴ فایل، مسیرهای axe و جاب `e2e` در CI.
+  - `quality-tests/route-a11y.spec.ts`: ۲۲ مسیر × ۳ تم (۶۶ تست).
+  - `e2e/a11y.spec.ts` (نیازمند API واقعی): اسکیپ‌لینک اولین توقف Tab، ظاهرشدن با فوکوس،
+    انتقال فوکوس به `main` و ۴۰۴ فارسی/انگلیسی.
+- **محدودیت:** این بهبودها جایگزین بازبینی دستی صفحه‌خوان/کیبورد در همهٔ سناریوها نیستند؛
+  صفحهٔ `index.html` پیش‌فرض و `manifest.webmanifest` هنوز فقط فارسی‌اند و زبان انگلیسی از
+  مسیر locale بارگذاری می‌شود.
+
+## ۱۰) CI و محدودیت‌های تأییدنشده
 
 - در `.github/workflows/ci.yml`:
   - جاب `web`: `lint`، `lint:css`، `quality:test`، `typecheck`، `build` و `web:size`.
   - جاب `web-quality`: axe مسیرها (شامل دو تم روشن) + تست‌های چاپ + View Transitions +
     ممیزی کنتراست محاسبه‌شده (mock)، axe استوری‌ها و PWA روی build تولیدی.
+  - جاب `e2e`: سرویس `postgres:17`، بوت API روی `localhost:5080` با همان الگوی
+    single-shell جاب lighthouse و انتظار `/health/live`، نصب Chromium و اجرای
+    `pnpm --dir src/Clients/web run test:e2e` با `VITE_ENABLE_MOCKS=false`؛ خروجی‌های
+    `test-results`/`playwright-report` به‌عنوان artifact آپلود می‌شوند. این جاب در همین دور
+    اضافه شده ولی **هنوز روی GitHub اجرا نشده**؛ اجرای موفق محلی روی API واقعی + PostgreSQL
+    پرتابل ۱۷.۱۲ **۶۰/۶۰** بود.
 - Visual regression در CI لینوکس اجرا نمی‌شود؛ بیس‌لاین‌های فعلی روی Windows تولید
   شده‌اند.
 - اجرای واقعی روی مرورگرهای Firefox/Safari، دستگاه موبایل واقعی، صفحه‌خوان‌ها،
   Lighthouse روی هاست واقعی و استقرار ابری در این دور انجام/تأیید نشده است.
 - PWA روی HTTPS واقعی و دامنهٔ production تست نشده؛ تست‌ها روی `127.0.0.1` (secure
   context محلی) اجرا شده‌اند.
+- CI روی HEAD فعلی تأییدنشده است؛ آخرین اجرای موفق ثبت‌شده مربوط به `c5f12d2` است.

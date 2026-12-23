@@ -1005,7 +1005,15 @@ export const fa = {
   'seo.listing.description': 'جزئیات، تصاویر و وضعیت قیمت مرجع {title} ({year}) — آگهی {reference} در VELORA؛ وضعیت تأیید قیمت و منبع ثبت‌شده شفاف نمایش داده می‌شود.',
   'seo.listing.descriptionNoYear': 'جزئیات، تصاویر و وضعیت قیمت مرجع {title} — آگهی {reference} در VELORA؛ وضعیت تأیید قیمت و منبع ثبت‌شده شفاف نمایش داده می‌شود.',
   'seo.notFound.title': 'صفحه پیدا نشد | VELORA',
-  'seo.notFound.description': 'صفحهٔ درخواستی در VELORA وجود ندارد.'
+  'seo.notFound.description': 'صفحهٔ درخواستی در VELORA وجود ندارد.',
+  'a11y.skipToContent': 'پرش به محتوای اصلی',
+  'notFound.body': 'این صفحه پیدا نشد.',
+  'notFound.home': 'بازگشت به صفحه اصلی',
+  'error.title': 'خطایی رخ داد',
+  'error.body': 'مشکلی پیش آمد. لطفاً دوباره تلاش کنید.',
+  'error.retry': 'تلاش دوباره',
+  'sales.lostPromptTitle': 'ثبت علت از دست رفتن سرنخ',
+  'sales.assignPromptTitle': 'تخصیص سرنخ به کارشناس'
 } as const;
 
 export type MessageKey = keyof typeof fa;
@@ -2016,7 +2024,15 @@ export const en: Record<MessageKey, string> = {
   'seo.listing.description': 'Details, images and reference price status for {title} ({year}), listing {reference} on VELORA; price verification status and the recorded source are shown transparently.',
   'seo.listing.descriptionNoYear': 'Details, images and reference price status for {title}, listing {reference} on VELORA; price verification status and the recorded source are shown transparently.',
   'seo.notFound.title': 'Page not found | VELORA',
-  'seo.notFound.description': 'The requested VELORA page does not exist.'
+  'seo.notFound.description': 'The requested VELORA page does not exist.',
+  'a11y.skipToContent': 'Skip to main content',
+  'notFound.body': 'This page could not be found.',
+  'notFound.home': 'Back to home',
+  'error.title': 'Something went wrong',
+  'error.body': 'An unexpected error occurred. Please try again.',
+  'error.retry': 'Retry',
+  'sales.lostPromptTitle': 'Record lost reason',
+  'sales.assignPromptTitle': 'Assign lead'
 };
 
 export const messages = { fa, en } as const;

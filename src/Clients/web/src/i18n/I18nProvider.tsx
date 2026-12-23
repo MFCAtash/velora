@@ -59,15 +59,38 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     return (value: number) => formatter.format(value);
   }, [language]);
 
+  const formatDate = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-US', {
+      dateStyle: 'medium'
+    });
+    return (value: string | Date) => {
+      const date = value instanceof Date ? value : new Date(value);
+      return Number.isNaN(date.getTime()) ? '' : formatter.format(date);
+    };
+  }, [language]);
+
+  const formatDateTime = useMemo(() => {
+    const formatter = new Intl.DateTimeFormat(language === 'fa' ? 'fa-IR' : 'en-US', {
+      dateStyle: 'medium',
+      timeStyle: 'short'
+    });
+    return (value: string | Date) => {
+      const date = value instanceof Date ? value : new Date(value);
+      return Number.isNaN(date.getTime()) ? '' : formatter.format(date);
+    };
+  }, [language]);
+
   const value = useMemo<I18nValue>(
     () => ({
       language,
       dir,
       t,
       formatNumber,
+      formatDate,
+      formatDateTime,
       setLanguage
     }),
-    [language, dir, t, formatNumber, setLanguage]
+    [language, dir, t, formatNumber, formatDate, formatDateTime, setLanguage]
   );
 
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;

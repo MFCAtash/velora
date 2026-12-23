@@ -53,7 +53,7 @@ function timestampFor(order: OrderDto, events: OrderTimelineItemDto[], index: nu
  * date rather than a guess.
  */
 export function OrderTimeline({ order, events = [] }: { order: OrderDto; events?: OrderTimelineItemDto[] }) {
-  const { t } = useI18n();
+  const { t, formatDateTime } = useI18n();
   const reserved = Boolean(order.vehicleReservedAt);
   const aborted = order.status === 'Cancelled' || order.status === 'Refunded';
   const reached = reachedStep(order.status, reserved);
@@ -74,7 +74,7 @@ export function OrderTimeline({ order, events = [] }: { order: OrderDto; events?
             </span>
             <span className="track-txt">
               <b>{t(key)}</b>
-              {time ? <span className="track-time">{new Date(time).toLocaleString()}</span> : null}
+              {time ? <span className="track-time">{formatDateTime(time)}</span> : null}
             </span>
           </li>
         );

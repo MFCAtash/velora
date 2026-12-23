@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="fa" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <title>VELORA — Offline</title>
+    <title>VELORA — آفلاین / Offline</title>
     <style>
       :root {
         color-scheme: dark;
@@ -43,6 +43,12 @@
         letter-spacing: 0.08em;
       }
 
+      section + section {
+        margin-top: 28px;
+        padding-top: 24px;
+        border-top: 1px solid rgb(255 255 255 / 12%);
+      }
+
       p {
         margin: 0 0 24px;
         color: #c3ccdb;
@@ -68,9 +74,16 @@
   <body>
     <main>
       <h1>VELORA</h1>
-      <p>You are offline. The cached application shell is unavailable right now.</p>
-      <p>Reconnect to the network, then reload the application.</p>
-      <a href="/">Reload VELORA</a>
+      <section lang="fa" dir="rtl">
+        <p>شما آفلاین هستید. پوستهٔ ذخیره‌شدهٔ برنامه در حال حاضر در دسترس نیست.</p>
+        <p>اتصال شبکه را برقرار کنید، سپس برنامه را دوباره بارگذاری کنید.</p>
+        <a href="/">بارگذاری دوبارهٔ VELORA</a>
+      </section>
+      <section lang="en" dir="ltr">
+        <p>You are offline. The cached application shell is unavailable right now.</p>
+        <p>Reconnect to the network, then reload the application.</p>
+        <a href="/">Reload VELORA</a>
+      </section>
     </main>
   </body>
 </html>
