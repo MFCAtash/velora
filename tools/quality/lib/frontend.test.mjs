@@ -94,9 +94,12 @@ test('error, offline and not-found surfaces are localized without inline scripts
   assert.doesNotMatch(notFound, /This page could not be found/);
 
   const boundary = read('src/components/ErrorBoundary.tsx');
-  assert.match(boundary, /t\('error\.title'\)/);
-  assert.match(boundary, /t\('error\.body'\)/);
-  assert.match(boundary, /t\('error\.retry'\)/);
+  assert.match(boundary, /DefaultErrorFallback/);
+  const fallback = read('src/components/ui/DefaultErrorFallback.tsx');
+  assert.match(fallback, /t\('error\.title'\)/);
+  assert.match(fallback, /t\('error\.body'\)/);
+  assert.match(fallback, /t\('error\.retry'\)/);
+  assert.doesNotMatch(fallback, /Something went wrong/);
   assert.doesNotMatch(boundary, /Something went wrong/);
 
   const offline = read('public/offline.html');
@@ -107,6 +110,31 @@ test('error, offline and not-found surfaces are localized without inline scripts
   assert.doesNotMatch(offline, /<script\b/i);
   assert.match(read('src/i18n/messages.ts'), /'a11y\.skipToContent': 'پرش به محتوای اصلی'/);
   assert.match(read('src/i18n/messages.ts'), /'a11y\.skipToContent': 'Skip to main content'/);
+});
+
+test('static shell and install manifest carry bilingual copy for both locales', () => {
+  const html = read('index.html');
+  const title = /<title>([\s\S]*?)<\/title>/.exec(html)?.[1] ?? '';
+  assert.match(title, /خودروی ممتاز/);
+  assert.match(title, /Premium cars/);
+  const description = /<meta\s+name="description"\s+content="([^"]*)"/s.exec(html)?.[1] ?? '';
+  assert.match(description, /بازار خودروهای ممتاز/);
+  assert.match(description, /Curated premium vehicle catalog/);
+  const ogTitle = /<meta\s+property="og:title"\s+content="([^"]*)"/s.exec(html)?.[1] ?? '';
+  assert.match(ogTitle, /خودروی ممتاز/);
+  assert.match(ogTitle, /Premium cars/);
+  const noscript = /<noscript>([\s\S]*?)<\/noscript>/.exec(html)?.[1] ?? '';
+  assert.match(noscript, /فعال کنید/);
+  assert.match(noscript, /enable JavaScript/);
+
+  const manifest = JSON.parse(read('public/manifest.webmanifest'));
+  assert.match(manifest.name, /ولورا/);
+  assert.match(manifest.name, /VELORA/);
+  assert.match(manifest.description, /بازار خودروهای ممتاز/);
+  assert.match(manifest.description, /Curated premium vehicle catalog/);
+  assert.equal(manifest.lang, 'fa');
+  assert.equal(manifest.dir, 'rtl');
+  assert.equal(manifest.id, '/');
 });
 
 test('dates are formatted through the locale-aware i18n context and prompts avoid window.prompt', () => {
@@ -151,14 +179,25 @@ test('accessibility, storybook and E2E coverage keep their documented routes and
   }
 
   const storyFiles = sourceFiles('src').filter((file) => file.endsWith('.stories.tsx'));
-  assert.ok(storyFiles.length >= 4);
-  assert.ok(storyFiles.some((file) => file.endsWith('OrderTimeline.stories.tsx')));
-  assert.ok(storyFiles.some((file) => file.endsWith('BrandMark.stories.tsx')));
+  assert.ok(storyFiles.length >= 7);
+  for (const expected of [
+    'OrderTimeline.stories.tsx',
+    'BrandMark.stories.tsx',
+    'NotFound.stories.tsx',
+    'ErrorFallback.stories.tsx',
+    'PreferencePanel.stories.tsx'
+  ]) {
+    assert.ok(storyFiles.some((file) => file.endsWith(expected)), `missing story file ${expected}`);
+  }
   const storyCount = storyFiles.reduce((total, file) => {
     const source = readFileSync(path.join(webRoot, file), 'utf8');
     return total + (source.match(/meta\.story\(/g)?.length ?? 0);
   }, 0);
-  assert.ok(storyCount >= 12, `expected at least 12 stories, found ${storyCount}`);
+  assert.ok(storyCount >= 18, `expected at least 18 stories, found ${storyCount}`);
+
+  const a11ySpec = read('e2e/a11y.spec.ts');
+  assert.match(a11ySpec, /\/en\/login/);
+  assert.match(a11ySpec, /data-hydrated/);
 
   const ci = readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
   assert.match(ci, /^  e2e:$/m);

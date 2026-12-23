@@ -305,3 +305,32 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   تأییدنشده)؛ بیس‌لاین‌های تصویری فقط Windows/Chromium؛ `index.html` پیش‌فرض و
   `manifest.webmanifest` هنوز فقط فارسی‌اند؛ بازبینی دستی صفحه‌خوان/کیبورد در همهٔ سناریوها و
   مرورگرهای غیر Chromium انجام نشده؛ همهٔ محدودیت‌های G0/G1/backend/cloud بدون تغییر باز است.
+
+### پیشرفت تکمیلی بدهی‌های فرانت‌اند — پوستهٔ دوزبانه، Storybook و SSR (۲۰۲۶-۱۲-۲۳)
+- **پوسته/مانیفست دوزبانه:** `<title>`، `meta description`، `og:title`، `og:description` و
+  `<noscript>` در `src/Clients/web/index.html` هر دو زبان فارسی/انگلیسی را دارند؛
+  `public/manifest.webmanifest` با `name` و `description` دوزبانه، `lang="fa"`، `dir="rtl"` و
+  `id="/"` به‌روزرسانی شد. مسیرهای prerenderشدهٔ fa/en همچنان head یک‌زبانهٔ خود را از
+  `seo.ts` می‌گیرند (قالب ایستا پیش از تزریق strip می‌شود).
+- **Storybook:** `DefaultErrorFallback` به `src/components/ui/DefaultErrorFallback.tsx`
+  استخراج شد و استوری‌ها به **۷ فایل/۱۸ استوری** رسیدند: افزودن `NotFound.stories.tsx`،
+  `ErrorFallback.stories.tsx`، `PreferencePanel.stories.tsx` و استوری
+  `FieldsAndPickers` (FocusField، CurrencySwitcher، UploadDropzone) در `Primitives`.
+- **E2E و گاردها:** `e2e/a11y.spec.ts` به ۳ تست رسید (افزودن اسکیپ‌لینک در `AuthLayout` روی
+  `/en/login` با انتظار `data-hydrated`). تست جدید در `tools/quality/lib/frontend.test.mjs`
+  دوزبانگی پوسته/مانیفست را گارد می‌کند و انتظار استوری‌ها به ≥۱۸ و ۷ فایل به‌روز شد.
+- **اجراهای محلی (۲۰۲۶-۱۲-۲۳):** `quality:test` **۴۴/۴۴**؛ `test:quality` **۹۵/۹۵** (۱۹
+  visual بدون تغییر، ۶۶ axe، ۲ contrast، ۳ View Transitions، ۵ print)؛ `test:storybook`
+  **۱/۱** (۱۸ استوری)؛ `test:pwa` **۳/۳**؛ E2E کامل روی API محلی + PostgreSQL پرتابل ۱۷.۱۲
+  **۶۱/۶۱**؛ `typecheck`، `lint`، `lint:css`، `lint:i18n`، `lint:forbidden` و `link-check`
+  سبز. `build:ssg` روی API محلی با `Seo__BaseUrl=https://velora.example` **۱۲۲ مسیر** را
+  prerender کرد، `ssr:check` سبز بود (**۱۲۲ URL**، ۲۳۸ بلوک JSON-LD) و `verify-ssr.mjs` روی
+  `preview:ssg` نتیجهٔ **`verify-ssr: OK`** داد؛ خروجی‌های بازتولیدشدهٔ `docs/poc/results` پس از
+  تأیید به حالت قبل برگردانده شدند.
+- **مستندات:** به‌روزرسانی `docs/engineering/frontend-quality.md`،
+  `docs/engineering/tech-debt.md`، `docs/dod/g1-readiness.md` و همین بخش.
+- **تأییدنشده/محدود:** `lang`/`dir` سند ایستای `index.html` پیش از اجرای برنامه `fa`/`rtl`
+  است (صفحه‌های prerenderشدهٔ `/en` از ابتدا `en`/`ltr` هستند)؛ جاب `e2e` در CI هنوز روی
+  GitHub اجرا نشده و CI روی HEAD فعلی تأییدنشده است؛ `build:ssg`/`verify-ssr` فقط محلی اجرا
+  شدند؛ بازبینی دستی صفحه‌خوان/کیبورد و Firefox/Safari انجام نشده؛ G0/G1/backend/cloud بدون
+  تغییر باز است.

@@ -1,5 +1,7 @@
 import preview from '../../../.storybook/preview';
+import { CurrencySwitcher } from './CurrencySwitcher';
 import { DataGrid, type DataGridColumn } from './DataGrid';
+import { FocusField } from './FocusField';
 import { GlassPanel } from './GlassPanel';
 import { GlowButton } from './GlowButton';
 import { HaloBadge } from './HaloBadge';
@@ -9,6 +11,7 @@ import { Sparkline } from './Sparkline';
 import { StepProgress } from './StepProgress';
 import { StepUpDialog } from './StepUpDialog';
 import { TextPromptDialog } from './TextPromptDialog';
+import { UploadDropzone } from './UploadDropzone';
 
 const meta = preview.meta({
   title: 'UI/Primitives',
@@ -121,5 +124,15 @@ export const TextPrompt = meta.story({
       onConfirm={() => undefined}
       onCancel={() => undefined}
     />
+  )
+});
+
+export const FieldsAndPickers = meta.story({
+  render: () => (
+    <div className="ui-row">
+      <FocusField label="Search vehicles" placeholder="BMW M5" type="search" />
+      <CurrencySwitcher />
+      <UploadDropzone file={null} onFile={() => undefined} label="Attach a document" />
+    </div>
   )
 });

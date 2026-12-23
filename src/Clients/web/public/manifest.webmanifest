@@ -1,9 +1,10 @@
 {
-  "name": "VELORA — Premium Automotive",
+  "name": "VELORA — ولورا | Premium Automotive",
   "short_name": "VELORA",
-  "description": "Curated premium vehicle catalog with indicative reference pricing and provenance.",
+  "description": "بازار خودروهای ممتاز با قیمت مرجع و منبع مشخص | Curated premium vehicle catalog with indicative reference pricing and provenance.",
   "lang": "fa",
   "dir": "rtl",
+  "id": "/",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

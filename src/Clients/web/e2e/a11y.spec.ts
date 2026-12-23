@@ -15,6 +15,20 @@ test('skip link is the first tab stop, visible on focus and moves focus to main 
   await expect.poll(() => page.evaluate(() => document.activeElement?.id ?? '')).toBe('main-content');
 });
 
+test('skip link works on the auth layout and moves focus to the form main content', async ({ page }) => {
+  await page.goto('/en/login');
+  await page.waitForSelector('html[data-hydrated="true"]');
+  await page.keyboard.press('Tab');
+
+  const skip = page.locator('.skip-link');
+  await expect(skip).toBeFocused();
+  await expect(skip).toHaveText('Skip to main content');
+
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main-content$/);
+  await expect.poll(() => page.evaluate(() => document.activeElement?.id ?? '')).toBe('main-content');
+});
+
 test('skip link and not-found copy follow the active locale', async ({ page }) => {
   await page.goto('/');
   await page.waitForSelector('html[data-hydrated="true"]');

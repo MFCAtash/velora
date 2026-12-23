@@ -7,11 +7,13 @@
 ## ۱) Storybook با Vite
 
 - پیکربندی: `src/Clients/web/.storybook/main.ts` و `.storybook/preview.tsx`.
-- استوری‌ها: `src/**/*.stories.tsx` — **۴ فایل و ۱۴ استوری**: `src/StyleGuidePage.stories.tsx`،
+- استوری‌ها: `src/**/*.stories.tsx` — **۷ فایل و ۱۸ استوری**: `src/StyleGuidePage.stories.tsx`،
   `src/components/ui/Primitives.stories.tsx` (دکمه، نشان، سطح شیشه‌ای، پله‌ها، KPI، Sparkline،
-  DataGrid، StepUpDialog و TextPromptDialog)، `src/components/BrandMark.stories.tsx`
-  (لاک‌آپ افقی و عمودی/تک‌رنگ) و `src/components/OrderTimeline.stories.tsx` (سفارش در آماده‌سازی
-  و تأییدشدهٔ بدون رزرو).
+  DataGrid، StepUpDialog، TextPromptDialog، FocusField، CurrencySwitcher و UploadDropzone)،
+  `src/components/BrandMark.stories.tsx` (لاک‌آپ افقی و عمودی/تک‌رنگ)،
+  `src/components/OrderTimeline.stories.tsx` (سفارش در آماده‌سازی و تأییدشدهٔ بدون رزرو)،
+  `src/components/NotFound.stories.tsx`، `src/components/ui/ErrorFallback.stories.tsx` و
+  `src/components/ui/PreferencePanel.stories.tsx`.
 - CSF نسل بعد (Storybook 11): `preview.meta({...})` و `meta.story({...})`.
 - دکوراتور `MemoryRouter` + `I18nProvider` تا کامپوننت‌های وابسته به مسیر/زبان رندر شوند.
 - نوار ابزار `Theme` و `Locale` روی `<html data-theme>` و `lang/dir` اثر می‌گذارد؛ فهرست تم از
@@ -235,10 +237,17 @@
     `window.prompt` در `src`، حداقل ۱۲ استوری در ۴ فایل، مسیرهای axe و جاب `e2e` در CI.
   - `quality-tests/route-a11y.spec.ts`: ۲۲ مسیر × ۳ تم (۶۶ تست).
   - `e2e/a11y.spec.ts` (نیازمند API واقعی): اسکیپ‌لینک اولین توقف Tab، ظاهرشدن با فوکوس،
-    انتقال فوکوس به `main` و ۴۰۴ فارسی/انگلیسی.
+    انتقال فوکوس به `main` در لایهٔ اصلی و لایهٔ احراز هویت (`/en/login` با نشانگر
+    `data-hydrated`)، و ۴۰۴ فارسی/انگلیسی (۳ تست).
+- **پوستهٔ ایستا و مانیفست دوزبانه:** `<title>`، `meta description`، `og:title`،
+  `og:description` و `<noscript>` در `index.html` هر دو نسخهٔ فارسی و انگلیسی را دارند؛
+  `manifest.webmanifest` نیز `name` و `description` دوزبانه با `lang="fa"`، `dir="rtl"` و
+  `id="/"` دارد. مسیرهای prerenderشده (fa/en) همچنان head یک‌زبانهٔ خود را از `seo.ts`
+  جایگزین می‌کنند (`prerender.mjs` عنوان/توضیحات/OG قالب را strip و سپس تزریق می‌کند).
+  گارد ایستای `frontend.test.mjs` هر دو زبان را در پوسته و مانیفست بررسی می‌کند.
 - **محدودیت:** این بهبودها جایگزین بازبینی دستی صفحه‌خوان/کیبورد در همهٔ سناریوها نیستند؛
-  صفحهٔ `index.html` پیش‌فرض و `manifest.webmanifest` هنوز فقط فارسی‌اند و زبان انگلیسی از
-  مسیر locale بارگذاری می‌شود.
+  `lang`/`dir` سند ایستای `index.html` پیش از اجرای برنامه `fa`/`rtl` است و زبان انگلیسی از
+  مسیر locale بارگذاری می‌شود (صفحه‌های prerenderشدهٔ `/en` از ابتدا `en`/`ltr` هستند).
 
 ## ۱۰) CI و محدودیت‌های تأییدنشده
 
@@ -259,3 +268,9 @@
 - PWA روی HTTPS واقعی و دامنهٔ production تست نشده؛ تست‌ها روی `127.0.0.1` (secure
   context محلی) اجرا شده‌اند.
 - CI روی HEAD فعلی تأییدنشده است؛ آخرین اجرای موفق ثبت‌شده مربوط به `c5f12d2` است.
+- **بازبینی محلی SSG/SSR (۲۰۲۶-۱۲-۲۳):** `build:ssg` روی API محلی با
+  `Seo__BaseUrl=https://velora.example` اجرا شد (۱۲۲ مسیر prerender: ۶۱ صفحه × fa/en)،
+  `ssr:check` سبز بود (۱۲۲ URL در sitemap، ۲۳۸ بلوک JSON-LD) و `verify-ssr.mjs` روی
+  `preview:ssg` (پورت ۴۱۷۳) نتیجهٔ `verify-ssr: OK` داد (بدون خطای اسکریپت/هیدریشن، حفظ head
+  سرور پس از هیدریشن، ناوبری SPA و تغییر زبان). این اجرا محلی است و جای اجرای CI روی GitHub را
+  نمی‌گیرد؛ خروجی‌های بازتولیدشدهٔ `docs/poc/results` پس از تأیید به حالت قبل برگردانده شدند.
