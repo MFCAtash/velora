@@ -30,6 +30,8 @@ public sealed class StartupConfigurationGuardTests
         ("Media:S3:Bucket", "velora-prod-media-123456789012"),
         ("Media:S3:Region", "eu-central-1"),
         ("Media:S3:PublicBaseUrl", "https://d111111abcdef8.cloudfront.net"),
+        ("Cart:Provider", "Redis"),
+        ("Cart:Redis:ConnectionString", "velora-staging-redis.example.cache.amazonaws.com:6379,ssl=true,abortConnect=false"),
     ];
 
     private static IConfiguration ValidProduction() => Build(ProductionValues());
@@ -215,6 +217,38 @@ public sealed class StartupConfigurationGuardTests
 
         Assert.Contains(missingBucket, p => p.Contains("Media:S3:Bucket", StringComparison.Ordinal));
         Assert.Contains(httpOrigin, p => p.Contains("Media:S3:PublicBaseUrl", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Memory_or_missing_cart_provider_is_rejected_in_production()
+    {
+        var missing = StartupConfigurationGuard.Validate(
+            ProductionWith(("Cart:Provider", "")),
+            isDevelopment: false);
+        var memory = StartupConfigurationGuard.Validate(
+            ProductionWith(("Cart:Provider", "Memory")),
+            isDevelopment: false);
+
+        Assert.Contains(missing, p => p.Contains("Cart:Provider", StringComparison.Ordinal));
+        Assert.Contains(memory, p => p.Contains("Cart:Provider", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Redis_cart_requires_connection_and_tls_without_localhost_in_production()
+    {
+        var missing = StartupConfigurationGuard.Validate(
+            ProductionWith(("Cart:Redis:ConnectionString", "")),
+            isDevelopment: false);
+        var localhost = StartupConfigurationGuard.Validate(
+            ProductionWith(("Cart:Redis:ConnectionString", "localhost:6379,ssl=true,abortConnect=false")),
+            isDevelopment: false);
+        var plaintext = StartupConfigurationGuard.Validate(
+            ProductionWith(("Cart:Redis:ConnectionString", "redis.example.com:6379,abortConnect=false")),
+            isDevelopment: false);
+
+        Assert.Contains(missing, p => p.Contains("Cart:Redis:ConnectionString", StringComparison.Ordinal));
+        Assert.Contains(localhost, p => p.Contains("managed cache endpoint", StringComparison.Ordinal));
+        Assert.Contains(plaintext, p => p.Contains("ssl=true", StringComparison.Ordinal));
     }
 
     [Fact]

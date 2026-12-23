@@ -114,10 +114,14 @@ rebuilds so pending rows remain decryptable. See
 [`../email-delivery.md`](../email-delivery.md) for the key-ring/application-name
 migration caveats.
 
-> Docker/Redis/MinIO/Hangfire are not required for this native path. The API
-> currently has no Redis, MinIO, or Hangfire adapter (cart is in-process, media
-> is local, email outbox is the PostgreSQL-backed worker), so those compose
-> services cannot be meaningfully exercised by the application yet.
+> Docker/Redis/MinIO/Hangfire are not required for this native path. Development
+> defaults still use the in-process cart (`Cart:Provider=Memory`) and local media
+> (`Media:Provider=Local`); the email outbox is the PostgreSQL-backed worker.
+> Code adapters now exist for Redis carts (`Cart:Provider=Redis`, with degraded
+> in-process fallback and `Cart:Health` readiness status) and S3-compatible media
+> (`Media:Provider=S3`); the compose stack wires them to `cache` and `minio`, but
+> that path is not exercised by the native runbook and its runtime is not verified
+> on this host (no Docker/WSL). Hangfire still has no adapter/consumer.
 
 ---
 

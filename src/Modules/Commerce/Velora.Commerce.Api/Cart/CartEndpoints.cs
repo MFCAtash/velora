@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Builder;
@@ -18,87 +17,6 @@ public sealed record CartLineDto(string VehicleId, int Quantity);
 
 public sealed record CartDto(IReadOnlyList<CartLineDto> Items, int Count);
 
-/// <summary>
-/// Session carts live in process memory (fast, no extra table). The session id is an opaque
-/// HttpOnly cookie; carts expire after 30 idle days and never touch browser storage APIs.
-/// Replace this store with a durable cache before running multiple API instances.
-/// </summary>
-public sealed class CartSessionStore
-{
-    private static readonly TimeSpan IdleTimeout = TimeSpan.FromDays(30);
-    private readonly ConcurrentDictionary<string, Entry> sessions = new(StringComparer.Ordinal);
-
-    public IReadOnlyList<string> Get(string sessionId)
-    {
-        if (!sessions.TryGetValue(sessionId, out var entry)) return [];
-        lock (entry.Gate)
-        {
-            entry.TouchedAt = DateTimeOffset.UtcNow;
-            return entry.Items.ToArray();
-        }
-    }
-
-    public IReadOnlyList<string> Add(string sessionId, string vehicleId)
-    {
-        Prune();
-        var entry = sessions.GetOrAdd(sessionId, _ => new Entry());
-        lock (entry.Gate)
-        {
-            if (!entry.Items.Contains(vehicleId, StringComparer.Ordinal))
-            {
-                entry.Items.Add(vehicleId);
-            }
-
-            entry.TouchedAt = DateTimeOffset.UtcNow;
-            return entry.Items.ToArray();
-        }
-    }
-
-    public IReadOnlyList<string> Remove(string sessionId, string vehicleId)
-    {
-        if (!sessions.TryGetValue(sessionId, out var entry)) return [];
-        lock (entry.Gate)
-        {
-            entry.Items.RemoveAll(item => string.Equals(item, vehicleId, StringComparison.Ordinal));
-            entry.TouchedAt = DateTimeOffset.UtcNow;
-            return entry.Items.ToArray();
-        }
-    }
-
-    public void Clear(string sessionId)
-    {
-        if (sessions.TryGetValue(sessionId, out var entry))
-        {
-            lock (entry.Gate)
-            {
-                entry.Items.Clear();
-                entry.TouchedAt = DateTimeOffset.UtcNow;
-            }
-        }
-    }
-
-    private void Prune()
-    {
-        var threshold = DateTimeOffset.UtcNow - IdleTimeout;
-        foreach (var (id, entry) in sessions)
-        {
-            if (entry.TouchedAt < threshold)
-            {
-                sessions.TryRemove(id, out _);
-            }
-        }
-    }
-
-    private sealed class Entry
-    {
-        public object Gate { get; } = new();
-
-        public List<string> Items { get; } = [];
-
-        public DateTimeOffset TouchedAt { get; set; } = DateTimeOffset.UtcNow;
-    }
-}
-
 public static class CartEndpoints
 {
     private const string Tag = "Commerce - Cart";
@@ -111,10 +29,12 @@ public static class CartEndpoints
             .WithTags(Tag)
             .WithMetadata(new RequireAntiforgeryTokenAttribute(true));
 
-        group.MapGet("/", (HttpContext http, CartSessionStore store) =>
+        group.MapGet("/", async (HttpContext http, ICartSessionStore store, CancellationToken cancellationToken) =>
             {
                 var sessionId = ReadSessionId(http);
-                var items = sessionId is null ? [] : store.Get(sessionId);
+                var items = sessionId is null
+                    ? []
+                    : await store.GetAsync(sessionId, cancellationToken);
                 return TypedResults.Ok(ToDto(items));
             })
             .WithName("GetCart")
@@ -124,7 +44,7 @@ public static class CartEndpoints
         group.MapPost("/items", async Task<IResult> (
                 AddCartItemRequest request,
                 HttpContext http,
-                CartSessionStore store,
+                ICartSessionStore store,
                 IVehicleInfoLookup vehicles,
                 CancellationToken cancellationToken) =>
             {
@@ -157,7 +77,8 @@ public static class CartEndpoints
                 }
 
                 var sessionId = EnsureSessionId(http);
-                return TypedResults.Ok(ToDto(store.Add(sessionId, vehicleId)));
+                var items = await store.AddAsync(sessionId, vehicleId, cancellationToken);
+                return TypedResults.Ok(ToDto(items));
             })
             .WithName("AddCartItem")
             .WithSummary("Adds a catalog vehicle to the session cart (idempotent, quantity 1).")
@@ -166,20 +87,26 @@ public static class CartEndpoints
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesValidationProblem();
 
-        group.MapDelete("/items/{vehicleId}", (string vehicleId, HttpContext http, CartSessionStore store) =>
+        group.MapDelete("/items/{vehicleId}", async (string vehicleId, HttpContext http, ICartSessionStore store, CancellationToken cancellationToken) =>
             {
                 var sessionId = ReadSessionId(http);
-                var items = sessionId is null ? [] : store.Remove(sessionId, vehicleId);
+                var items = sessionId is null
+                    ? []
+                    : await store.RemoveAsync(sessionId, vehicleId, cancellationToken);
                 return TypedResults.Ok(ToDto(items));
             })
             .WithName("RemoveCartItem")
             .WithSummary("Removes one vehicle from the session cart.")
             .Produces<CartDto>();
 
-        group.MapDelete("/", (HttpContext http, CartSessionStore store) =>
+        group.MapDelete("/", async (HttpContext http, ICartSessionStore store, CancellationToken cancellationToken) =>
             {
                 var sessionId = ReadSessionId(http);
-                if (sessionId is not null) store.Clear(sessionId);
+                if (sessionId is not null)
+                {
+                    await store.ClearAsync(sessionId, cancellationToken);
+                }
+
                 return TypedResults.Ok(ToDto([]));
             })
             .WithName("ClearCart")

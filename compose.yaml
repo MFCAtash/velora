@@ -51,6 +51,8 @@ services:
         condition: service_healthy
       cache:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
@@ -67,6 +69,21 @@ services:
       # Development: Mailpit accepts plaintext SMTP on 1025; web runs on 5173.
       Email__Smtp__Host: "mailpit"
       Email__PublicBaseUrl: "http://localhost:5173"
+      # Local S3 backend (ADR-028): API writes quarantine/processed through the real S3
+      # adapter to MinIO; the web nginx proxies only processed objects at the same
+      # /media/processed contract that local storage uses. Credentials are dev-only and
+      # come from the standard AWS SDK environment chain (never appsettings/tfvars).
+      Media__Provider: "S3"
+      Media__S3__Bucket: "velora-media"
+      Media__S3__Region: "us-east-1"
+      Media__S3__ServiceUrl: "http://minio:9000"
+      Media__S3__ForcePathStyle: "true"
+      Media__S3__PublicBaseUrl: "http://localhost:8080/media"
+      AWS_ACCESS_KEY_ID: "velora"
+      AWS_SECRET_ACCESS_KEY: "velora_dev_secret"
+      # Session carts are shared through Redis in compose (cart adapter + fallback).
+      Cart__Provider: "Redis"
+      Cart__Redis__ConnectionString: "cache:6379,abortConnect=false"
     volumes:
       - dpkeys:/var/velora/dp-keys
     ports:
@@ -96,6 +113,28 @@ services:
       timeout: 3s
       retries: 10
 
+  # One-shot bucket bootstrap: creates the media bucket and grants anonymous GetObject
+  # only on processed/* (quarantine stays private). Re-runs are idempotent.
+  minio-init:
+    image: minio/mc:RELEASE.2024-11-21T17-21-54Z
+    container_name: velora-minio-init
+    restart: "no"
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: velora
+      MINIO_ROOT_PASSWORD: velora_dev_secret
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
+        mc mb --ignore-existing local/velora-media
+        mc anonymous set-json /config/processed-anonymous.json local/velora-media
+    volumes:
+      - ./docker/minio/processed-anonymous.json:/config/processed-anonymous.json:ro
+
   mailpit:
     image: axllent/mailpit:v1.21
     container_name: velora-mailpit
@@ -112,6 +151,43 @@ services:
     ports:
       - "4317:4317"
       - "4318:4318"
+      - "8889:8889"
+
+  # Local observability backend: Prometheus scrapes the collector's Prometheus exporter
+  # plus a blackbox probe of /health/ready, evaluates the real alert rules, and routes
+  # firing alerts to Alertmanager. Runtime provenance is documented as local/unverified
+  # until compose is exercised on a Docker-capable host.
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: velora-prometheus
+    restart: unless-stopped
+    depends_on:
+      - otel-collector
+      - alertmanager
+      - blackbox-exporter
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/observability/alert-rules.yaml:/etc/prometheus/velora-alerts.yaml:ro
+    ports:
+      - "9090:9090"
+
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    container_name: velora-alertmanager
+    restart: unless-stopped
+    volumes:
+      - ./docker/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+    ports:
+      - "9093:9093"
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.25.0
+    container_name: velora-blackbox-exporter
+    restart: unless-stopped
+    volumes:
+      - ./docker/blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
+    ports:
+      - "9115:9115"
 
   web:
     profiles: ["app"]

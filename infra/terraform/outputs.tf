@@ -37,6 +37,11 @@ output "db_master_secret_arn" {
   value       = aws_db_instance.this.master_user_secret[0].secret_arn
 }
 
+output "db_backup_retention_days" {
+  description = "RDS automated backup retention window in days (PITR range)."
+  value       = var.db_backup_retention_days
+}
+
 output "db_url_secret_arn" {
   description = "Secret container for VELORA_DB_URL; populate out-of-band before starting the API service."
   value       = aws_secretsmanager_secret.db_url.arn

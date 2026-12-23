@@ -158,6 +158,10 @@ locals {
     { name = "Media__S3__Region", value = var.aws_region },
     { name = "Media__S3__Prefix", value = var.media_key_prefix },
     { name = "Media__S3__PublicBaseUrl", value = "https://${aws_cloudfront_distribution.media.domain_name}" },
+    # Session carts are shared through ElastiCache Redis (TLS in transit, no auth token
+    # wired yet). StartupConfigurationGuard rejects the in-process store in Production.
+    { name = "Cart__Provider", value = "Redis" },
+    { name = "Cart__Redis__ConnectionString", value = "${aws_elasticache_replication_group.this.primary_endpoint_address}:6379,ssl=true,abortConnect=false" },
   ]
 
   api_environment_with_otel = concat(
@@ -471,6 +475,7 @@ resource "aws_ecs_service" "api" {
     aws_iam_role_policy.task_media,
     aws_efs_file_system_policy.data_protection,
     aws_efs_mount_target.data_protection,
+    aws_elasticache_replication_group.this,
   ]
 
   tags = { Name = "${local.name}-api" }

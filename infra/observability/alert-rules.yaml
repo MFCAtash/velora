@@ -1,23 +1,25 @@
 # VELORA base alert rules (G1 exit criterion 3 — SLO/alert definitions).
 #
-# Status: DEFINED and YAML-validated 2026-12-12. NOT firing anywhere yet:
-# no Prometheus/Alertmanager backend is deployed (monitoring backend is
-# P5/G4 work, see docs/operations/P5-P6-Deployment-Launch.md; Docker is
-# unavailable in the current dev environment). Enforcement starts when
-# the backend lands; thresholds below are starting values to tune after
-# a 30-day baseline.
+# Status: DEFINED and YAML-validated 2026-12-12. Wired into the local compose
+# observability stack (2026-12-23): docker/otel/config.yaml exposes metrics on
+# :8889, docker/prometheus/prometheus.yml scrapes the collector and a blackbox
+# /health/ready probe, mounts this file as rule_files, and routes to Alertmanager.
+# Runtime firing is NOT yet verified on this host (Docker/WSL unavailable); cloud
+# Prometheus/Alertmanager deployment remains P5/G4 work (see
+# docs/operations/P5-P6-Deployment-Launch.md). Verify every metric name against
+# the first real scrape and tune thresholds after a 30-day baseline.
 #
 # Metric naming: rules use the Prometheus names expected from the OTel
-# collector prometheus exporter (planned): dots -> underscores, counters
-# gain a "_total" suffix, histogram units s -> "_seconds" and ms ->
-# "_milliseconds". VERIFY every name against the first real scrape
-# before enabling. Source instruments in code:
+# collector prometheus exporter (resource_to_telemetry_conversion enabled):
+# dots -> underscores, counters gain a "_total" suffix, histogram units
+# s -> "_seconds" and ms -> "_milliseconds". Source instruments in code:
 #   - src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs
 #     (velora.outbox.processed/.failed/.dead_lettered, velora.outbox.batch.duration)
 #   - src/Host/Velora.Api/Infrastructure/Observability.cs
 #     (AspNetCore + Runtime instrumentation -> http.server.request.duration etc.)
-# Prerequisites for the probe-based rules: blackbox_exporter probing
-# /health/ready and a Prometheus scrape target fed by the collector.
+# Prerequisites for the probe-based rules: the blackbox job in
+# docker/prometheus/prometheus.yml probing /health/ready, and a Prometheus
+# scrape target fed by the collector's prometheus exporter.
 groups:
   - name: velora-slo-availability
     rules:
@@ -73,7 +75,8 @@ groups:
           description: "3d burn rate >1 against the 99.9% SLO. Plan a fix before the budget is exhausted. Runbook: docs/operations/slo.md"
           runbook: "docs/operations/slo.md"
 
-      # Requires blackbox_exporter probing /health/ready (planned backend).
+      # Uses the blackbox_exporter /health/ready probe wired in compose (runtime firing
+      # still unverified until compose runs on a Docker-capable host).
       # The readiness payload already fails on outbox lag >= 600s or any
       # dead letter (OutboxHealthCheck), so this pages on real saturation.
       - alert: VeloraReadinessUnhealthy
@@ -86,16 +89,28 @@ groups:
           summary: "VELORA readiness probe failing ({{ $labels.instance }})"
           description: "/health/ready is not succeeding for 2m. Likely DB unreachable or outbox saturated (lag>=600s/dead letters). Runbook: docs/operations/slo.md"
 
-      # Requires a Prometheus scrape target for the API/collector (planned).
-      - alert: VeloraApiInstanceDown
-        expr: up{job="velora-api"} == 0
+      # The collector job scrapes the OTel prometheus exporter (:8889).
+      - alert: VeloraTelemetryPipelineDown
+        expr: up{job="otel-collector"} == 0
         for: 2m
         labels:
           severity: page
           slo: availability
         annotations:
-          summary: "VELORA API instance down ({{ $labels.instance }})"
-          description: "No scrape success for 2m. Check process/container health and /health/live. Runbook: docs/operations/slo.md"
+          summary: "VELORA OTel collector scrape failing ({{ $labels.instance }})"
+          description: "No scrape success for 2m. API telemetry/alerts are blind; check the collector container/logs and Otel__Endpoint. Runbook: docs/operations/slo.md"
+
+      # Blackbox probe for /health/ready feeds VeloraReadinessUnhealthy; if the probe exporter
+      # itself is down the readiness signal disappears, so page on that too.
+      - alert: VeloraProbeExporterDown
+        expr: up{job="blackbox-exporter"} == 0
+        for: 2m
+        labels:
+          severity: ticket
+          slo: availability
+        annotations:
+          summary: "VELORA blackbox exporter scrape failing ({{ $labels.instance }})"
+          description: "Readiness probes are not being collected for 2m. Check the blackbox-exporter container. Runbook: docs/operations/slo.md"
 
   - name: velora-slo-latency
     rules:

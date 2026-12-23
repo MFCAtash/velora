@@ -11,12 +11,18 @@ processors:
     limit_mib: 256
 
 exporters:
-  # Replace with your backend (Jaeger/Tempo/Prometheus/OTLP cloud). debug prints locally.
-  debug: { verbosity: detailed }
+  # Local stdout remains for quick inspection; Prometheus exposes metrics to scrape.
+  debug: { verbosity: basic }
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    # Keep service.name/deployment.environment as labels so rules can filter per service.
+    resource_to_telemetry_conversion:
+      enabled: true
+  # Cloud/backend OTLP exporter: enable when a Tempo/Jaeger/OTLP endpoint exists.
   # otlp/out: { endpoint: tempo:4317, tls: { insecure: true } }
 
 service:
   pipelines:
     traces: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [debug] }
-    metrics: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [debug] }
+    metrics: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [prometheus, debug] }
     logs: { receivers: [otlp], processors: [memory_limiter, batch], exporters: [debug] }

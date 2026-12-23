@@ -54,10 +54,15 @@ resource "aws_db_instance" "this" {
   vpc_security_group_ids = [aws_security_group.db.id]
   parameter_group_name   = aws_db_parameter_group.this.name
 
+  # Point-in-time recovery (PITR): RDS continuously archives WAL and keeps automated
+  # backups for this retention window; restore to any second in-window with
+  # tools/db/restore-pitr.mjs (see docs/operations/runbooks/database-restore.md).
   backup_retention_period = var.db_backup_retention_days
   backup_window           = "02:00-03:00"
   maintenance_window      = "sun:03:00-sun:04:00"
   copy_tags_to_snapshot   = true
+  # Keep automated backups/PITR window after an accidental stack deletion in prod.
+  delete_automated_backups = var.environment == "prod" ? false : true
 
   auto_minor_version_upgrade = true
   apply_immediately          = var.environment != "prod"

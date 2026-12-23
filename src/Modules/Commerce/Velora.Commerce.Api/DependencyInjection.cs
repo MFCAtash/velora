@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Velora.Commerce.Api.Cart;
 using Velora.Commerce.Api.Listings;
 using Velora.Commerce.Api.Orders;
@@ -28,10 +29,34 @@ public static class DependencyInjection
                 ?? configuration.GetConnectionString("Catalog")
                 ?? throw new InvalidOperationException("ConnectionStrings:Commerce is not configured."),
             configuration);
-        services.AddSingleton<CartSessionStore>();
+        AddCartStore(services);
+        services.AddHealthChecks()
+            .AddCheck<CartHealthCheck>("cart", failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded, tags: ["ready", "cart"]);
         return services;
     }
 
     public static IEndpointRouteBuilder MapCommerceEndpoints(this IEndpointRouteBuilder app) =>
         app.MapListingEndpoints().MapPriceBookEndpoints().MapSalesEndpoints().MapOrderEndpoints().MapCartEndpoints();
+
+    private static void AddCartStore(IServiceCollection services)
+    {
+        // Resolve provider/connection lazily from the final IConfiguration so hosting
+        // environments and tests can add configuration before the first resolution.
+        services.AddSingleton<ICartSessionStore>(serviceProvider =>
+        {
+            var storeConfiguration = serviceProvider.GetRequiredService<IConfiguration>();
+            if (!CartStorage.UsesRedis(storeConfiguration))
+            {
+                return new InMemoryCartSessionStore();
+            }
+
+            var options = CartRedisOptions.FromConfiguration(storeConfiguration);
+            options.EnsureValid();
+            var logger = serviceProvider.GetRequiredService<ILogger<RedisCartSessionStore>>();
+            return new RedisCartSessionStore(
+                new StackExchangeRedisCartBackend(options),
+                new InMemoryCartSessionStore(),
+                logger);
+        });
+    }
 }

@@ -3,10 +3,12 @@
 زیرساخت به‌صورت **Infrastructure-as-Code** با **Terraform** برای AWS (پیشنهاد `eu-central-1`؛
 نیازمند تأیید کاربر + حساب ابری). **وضعیت صادقانه:** کد با `terraform fmt` و
 `terraform validate` (نسخه‌ی ۱.۱۷.۳؛ root و bootstrap) و بررسی ایستای
-`node tools/security/check-terraform-data-protection.mjs` و
-`node tools/security/check-terraform-media.mjs` بررسی شده و در CI گیت می‌شود، اما
+`node tools/security/check-terraform-data-protection.mjs`،
+`node tools/security/check-terraform-media.mjs` و
+`node tools/security/check-runtime-wiring.mjs` بررسی شده و در CI گیت می‌شود، اما
 **هیچ‌بار `plan`/`apply` روی حساب واقعی انجام نشده است**؛ نه cloud account در دسترس بود و نه
-credential.
+credential. wiring محلی compose (MinIO/Redis/Observability) هم فقط static بررسی شده چون
+Docker/WSL در این محیط در دسترس نیست.
 
 مبنا: ADR-009، `docs/security/secrets-policy.md`، `docs/security/secrets-management.md`،
 `docs/operations/runbooks/cloud-deploy.md`، `docs/discovery/g0-decision-pack.md`.
@@ -30,8 +32,17 @@ infra/
     outputs.tf         # خروجی‌های اتصال/استقرار
     bootstrap/main.tf  # یک‌بار: S3 state bucket + DynamoDB lock table
     envs/*.example     # نمونه‌ی tfvars برای dev/staging/prod (مقادیر جای‌نگهدار)
+  backup/
+    pgbackrest.conf.example # قالب S3 برای PostgreSQL خودمدیریت‌شده؛ بدون credential
   README.md
 ```
+
+wiring محلی/ابری مرتبط بیرون از `infra/terraform` اینجاست: `compose.yaml` +
+`docker/minio/processed-anonymous.json` (bucket `velora-media` و خواندن ناشناس فقط
+`processed/*`)، `docker/nginx/nginx.conf` (پروکسی `/media/processed/` به MinIO)،
+`docker/otel/config.yaml` + `docker/prometheus/prometheus.yml` +
+`docker/alertmanager/alertmanager.yml` + `docker/blackbox/blackbox.yml` و
+`infra/observability/alert-rules.yaml`.
 
 > policy-as-code (OPA/conftest/checkov) هنوز اضافه نشده و پوشه‌ای برای آن ساخته نشده است.
 
@@ -48,13 +59,20 @@ infra/
   `ASPNETCORE_ENVIRONMENT=Production`, `HostAllowlist__AllowedHosts`, `Cors__AllowedOrigins__0`,
   `Seo__BaseUrl`, `Catalog__Visibility__RequirePublishedForPublicReads`,
   `Commerce__DatabaseApplied`, `Outbox__Enabled`, `Otel__*`, `Media__Provider=S3` و
-  `Media__S3__*` (آداپتور S3، ADR-028). رمز اتصال از Secrets Manager
-  با نام `VELORA_DB_URL` تزریق می‌شود (Program.cs آن را به `ConnectionStrings__*` همه‌ی
-  ماژول‌ها map می‌کند).
+  `Media__S3__*` (آداپتور S3، ADR-028)، `Cart__Provider=Redis` و
+  `Cart__Redis__ConnectionString` (TLS به endpoint الستیکی؛ بدون secret در state).
+  رمز اتصال از Secrets Manager با نام `VELORA_DB_URL` تزریق می‌شود (Program.cs آن را به
+  `ConnectionStrings__*` همه‌ی ماژول‌ها map می‌کند).
 - **Web:** ایمیج `docker/web.Dockerfile` (nginx پورت 80، خروجی SSG ADR-003).
 - **داده:** RDS PostgreSQL 17 با `manage_master_user_password=true` (رمز ساخته و چرخش‌شده
-  توسط RDS در Secrets Manager؛ **رمز در state نیست**)، `rds.force_ssl=1`، بکاپ/PITR،
-  deletion protection در prod. Redis 7.1 با رمزنگاری at-rest/in-transit (فقط cache).
+  توسط RDS در Secrets Manager؛ **رمز در state نیست**)، `rds.force_ssl=1`، `storage_encrypted=true`،
+  `backup_retention_period=var.db_backup_retention_days` (اعتبارسنجی ۱–۳۵ روز، پیش‌فرض ۱۴؛
+  output `db_backup_retention_days`)، `delete_automated_backups=false` فقط در prod و
+  deletion protection در prod. ابزار برنامه‌ریزی/اجرای restore PITR:
+  `tools/db/restore-pitr.mjs` (dry-run پیش‌فرض؛ `--execute` برای AWS CLI). Redis 7.1
+  (ElastiCache) با رمزنگاری at-rest/in-transit؛ سبد خرید از طریق Redis adapter استفاده
+  می‌کند و در قطعی به fallback in-process با health `Degraded` برمی‌گردد. auth token/RBAC
+  در صورت نیاز ElastiCache هنوز سیم‌کشی نشده و باید پیش از production تأیید شود.
 - **رسانه:** S3 خصوصی (Block Public Access، نسخه‌بندی، SSE-S3، lifecycle برای multipart
   ناتمام) + CloudFront با OAC (`PriceClass_100` = US/EU) و سیاست هدرهای امنیتی. قانون
   bucket فقط اجازه‌ی CloudFront برای خواندن `<prefix>/processed/*` را می‌دهد؛
@@ -79,6 +97,9 @@ infra/
   ردیف‌های رمزنگاری‌شده‌ی قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند.
 - **Observability:** CloudWatch Logs برای API/Web با نگهداشت قابل‌تنظیم. OTel فقط وقتی
   `otel_endpoint` غیرخالی باشد فعال می‌شود؛ collector/بک‌اند در این Terraform نیست (شکاف G4).
+  در سطح محلی، compose یک collector با exporter Prometheus (`:8889`)، Prometheus،
+  Alertmanager و blackbox-exporter (probe `/health/ready`) دارد و `infra/observability/alert-rules.yaml`
+  را load می‌کند؛ Alertmanager فقط sink محلی است و runtime این استک (Docker/WSL) تأیید نشده است.
 
 ## راه‌اندازی remote state (یک‌بار، نیازمند حساب AWS)
 
@@ -117,13 +138,17 @@ terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
 terraform -chdir=infra/terraform/bootstrap validate
 node tools/security/check-terraform-data-protection.mjs
 node tools/security/check-terraform-media.mjs
+node tools/security/check-runtime-wiring.mjs
 node --test tools/security/lib/terraform-data-protection.test.mjs
 node --test tools/security/lib/terraform-media.test.mjs
+node --test tools/security/lib/runtime-wiring.test.mjs
 ```
 
 همین مراحل در job `infra` در `.github/workflows/ci.yml` با `hashicorp/setup-terraform@v3`
-و نسخه‌ی pin‌شده اجرا می‌شوند؛ بررسی ایستای Data Protection (بدون credential) هم در همان job
-و در `pnpm quality:test` (تست‌های `tools/security/lib/terraform-data-protection.test.mjs`) است.
+و نسخه‌ی pin‌شده اجرا می‌شوند؛ بررسی‌های ایستای Data Protection، media و runtime wiring
+(بدون credential) هم در همان job و در `pnpm quality:test` (تست‌های
+`tools/security/lib/terraform-data-protection.test.mjs`، `terraform-media.test.mjs` و
+`runtime-wiring.test.mjs`) هستند. `pnpm security:runtime` فقط همین بررسی ایستا را اجرا می‌کند.
 **`validate` و بررسی ایستا به‌معنای بررسی ابری/apply نیست**؛ policy
 scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین حساب و credential اضافه می‌شوند.
 
@@ -138,11 +163,18 @@ scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین ح
 3. **Media adapter:** پیاده‌سازی آداپتور S3 در کد (`S3MediaFileStore` با AWS SDK 4.1.100.2،
    تنظیم `Media:Provider=S3` و `Media__S3__*`) و static check جدا انجام شده؛
    apply روی حساب واقعی هنوز انجام نشده است. bucket/CDN ساخته می‌شوند و API task
-   فقط روی `<prefix>/quarantine/*` و `<prefix>/processed/*` دسترسی S3 دارد. سرویس MinIO در
-   `compose.yaml` هنوز به API وصل نیست (عدم دسترسی Docker/WSL در این محیط).
-4. **Redis:** سبد خرید فعلاً in-process است؛ ElastiCache برای adapter آینده provision می‌شود.
+   فقط روی `<prefix>/quarantine/*` و `<prefix>/processed/*` دسترسی S3 دارد. compose/MinIO
+   (init bucket + سیاست خواندن فقط `processed/*` + پروکسی nginx) اکنون به API وصل است، اما
+   چون Docker/WSL در این محیط نیست اجرای runtime آن تأیید نشده است.
+4. **Redis:** آداپتور Redis سبد خرید (`RedisCartSessionStore` با fallback in-process و health
+   `Degraded`) پیاده و unit/integration (مسیر fallback) تست شده؛ ElastiCache provision می‌شود
+   و compute.tf متغیرهای `Cart__Provider`/`Cart__Redis__ConnectionString` (TLS) را تزریق
+   می‌کند. auth token/RBAC در صورت نیاز ElastiCache هنوز سیم‌کشی نشده، apply/runtime چند task
+   و رفتار واقعی قطعی Redis تأیید نشده و alert اختصاصی برای cartِ `Degraded` وجود ندارد.
 5. **OTel:** collector/backend و داشبورد/هشدار در Terraform نیست؛ `otel_endpoint` خالی
-   یعنی صادرات خاموش (بدون ادعای پایش).
+   یعنی صادرات خاموش (بدون ادعای پایش). استک محلی compose (collector Prometheus exporter،
+   Prometheus، Alertmanager، blackbox) فقط static تأیید شده و runtime/firing آن تأیید نشده؛
+   Alertmanager receiver واقعی paging/email ندارد.
 6. **پیکربندی دیتابیس:** locale/افزونه‌های PG 17 (UTF-8، `LC_CTYPE` غیر-C، `pg_trgm`,
    `unaccent`) باید در ایجاد/مهاجرت پایگاه‌داده‌ی واقعی تأیید و مستند شوند.
 7. **WAF/DAST/امضا/FinOps:** WAF، image signing، cost alarms و policy-as-code هنوز اضافه
@@ -156,6 +188,9 @@ scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین ح
    Pricing Calculator/بودجه‌ی تأییدشده لحاظ شود. key ring بین همه‌ی taskها مشترک است، ولی تا
    انجام این آزمون‌ها چند instance ECS «تأییدنشده» است؛ برای اولین استقرار staging یک API task
    کافی است و پس از تأیید mount/key ring می‌توان به ۲ task رساند.
+10. **PITR:** retention/delete-backups در Terraform و ابزار restore/pgBackRest آماده‌اند اما
+    apply ابری، WAL archiving واقعی، اجرای restore روی نمونه‌ی جدا و اندازه‌گیری RTO/RPO
+    انجام نشده؛ فقط dry-run/command builder و تست‌ها بررسی شده‌اند.
 
 ## پیوندها
 

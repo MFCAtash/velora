@@ -232,3 +232,49 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM identity.__ef_migrations_history WHERE "MigrationId" = '20261218161255_AddEmailOutbox') THEN
+    CREATE TABLE identity.email_outbox (
+        id uuid NOT NULL,
+        to_email character varying(320) NOT NULL,
+        subject character varying(256) NOT NULL,
+        protected_body text NOT NULL,
+        created_at timestamptz NOT NULL,
+        attempts integer NOT NULL DEFAULT 0,
+        next_attempt_at timestamptz,
+        sent_at timestamptz,
+        dead_lettered_at timestamptz,
+        last_error character varying(1000),
+        locked_until timestamptz,
+        locked_by character varying(64),
+        CONSTRAINT "PK_email_outbox" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM identity.__ef_migrations_history WHERE "MigrationId" = '20261218161255_AddEmailOutbox') THEN
+    CREATE INDEX ix_email_outbox_dead_lettered ON identity.email_outbox (dead_lettered_at) WHERE dead_lettered_at IS NOT NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM identity.__ef_migrations_history WHERE "MigrationId" = '20261218161255_AddEmailOutbox') THEN
+    CREATE INDEX ix_email_outbox_pending ON identity.email_outbox (created_at) WHERE sent_at IS NULL AND dead_lettered_at IS NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM identity.__ef_migrations_history WHERE "MigrationId" = '20261218161255_AddEmailOutbox') THEN
+    INSERT INTO identity.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261218161255_AddEmailOutbox', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

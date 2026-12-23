@@ -32,6 +32,8 @@
 | `Email__Smtp__Password` | prod | بله | فقط از Secrets Manager (`.../api/smtp-password`) و تنها وقتی `smtp_username` تنظیم شده باشد تزریق می‌شود؛ هرگز در tfvars/state/`environment` ساده نیست. |
 | `DataProtection__KeysPath` | همه | خیر | مسیر مطلق یک دایرکتوری پایدار و مشترک برای key ring؛ در production اجباری است و نباید داخل `bin/` یا فایل‌سیستم ephemeral باشد. در AWS، Terraform access point را در `/var/velora/dp-keys` mount و همین مقدار را تزریق می‌کند (پیش‌فرض `data_protection_keys_path`). compose محلی volume نام‌دار `dpkeys` را در `/var/velora/dp-keys` mount می‌کند؛ `dev:up` محلی `artifacts\dev\dp-keys` (git-ignored) را ست می‌کند. |
 | `DataProtection__ApplicationName` | prod | خیر | discriminator کاربرد رمزنگاری (بخشی از purpose)؛ در production اجباری و باید روی همه‌ی instanceها یکسان باشد. Terraform آن را از `data_protection_application_name` (پیش‌فرض `Velora`) تزریق می‌کند. تغییر آن یا گم‌شدن key ring، ردیف‌های قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند. در Development خالی می‌ماند تا payloadهای محلی قدیمی (content root پیش‌فرض) خوانا بمانند. |
+| `Cart__Provider` | prod | خیر | `Memory` پیش‌فرض Development/test (تک‌instance) یا `Redis`؛ در محیط غیر Development باید `Redis` باشد. |
+| `Cart__Redis__ConnectionString` | prod | بله در صورت auth token | endpoint کش مدیریت‌شده با TLS (`ssl=true`) و غیر-localhost؛ Terraform آن را از endpoint الستیکی می‌سازد و هیچ secret/auth token در tfvars/state نمی‌گذارد. اگر auth token/RBAC لازم شد از Secrets Manager تزریق شود؛ مقدار آن هرگز لاگ نمی‌شود (خطای fallback فقط نوع exception را لاگ می‌کند). |
 
 ## Fail-fast در startup
 `StartupConfigurationGuard.ThrowIfInvalid(configuration, isDevelopment)` پیش از ساخت Host اجرا
@@ -43,6 +45,7 @@
 - فعال بودن OTel بدون `Otel:Endpoint`
 - نبودن/نامعتبر بودن پیکربندی ایمیل تراکنشی: `Email:Smtp:Host`، `Email:FromAddress` معتبر و غیر `.local`/localhost، `Email:PublicBaseUrl` از نوع `https` عمومی، `Email:Smtp:Port` معتبر، جفت‌بودن نام کاربری/رمز و اجباری‌بودن `Email:Smtp:UseStartTls` هنگام وجود اعتبارنامه
 - نبودن/نسبی‌بودن `DataProtection:KeysPath` یا خالی‌بودن `DataProtection:ApplicationName` (برای جلوگیری از key ring ephemeral یا purpose ناهمگون بین instanceها)
+- نبودن `Cart:Provider=Redis` یا خالی/محلی‌بودن (`localhost`/`127.0.0.1`) یا بدون `ssl=true` بودن `Cart:Redis:ConnectionString` (در Development/test پیش‌فرض in-process حفظ می‌شود)
 
 خطاها **aggregate** می‌شوند تا یک deploy همه‌ی مشکلات را نشان دهد (تست: `StartupConfigurationGuardTests`).
 
@@ -78,6 +81,11 @@
   mount واقعی Fargate/چند task/restore هنوز تأیید نشده است.
 - رشته‌ی اتصال باید TLS را الزام کند (`SSL Mode=Require`) و `rds.force_ssl=1` در پارامتر
   group تنظیم شده است.
+- **Redis cart:** `compute.tf` فقط `Cart__Provider=Redis` و connection string ساخته‌شده از
+  `primary_endpoint_address` با `ssl=true,abortConnect=false` را تزریق می‌کند؛ هیچ password/auth
+  token در Terraform state نیست. ElastiCache با at-rest/in-transit encryption تعریف شده، اما
+  auth token/RBAC در صورت نیاز نسخه/پیکربندی باید از Secrets Manager اضافه شود و تا آن زمان
+  قطعی Redis به fallback in-process با `/health/ready` وضعیت `Degraded` منجر می‌شود.
 
 ## چک‌لیست deploy
 - [ ] secretها در Secret Manager ثبت و به workload متصل شده‌اند.
@@ -85,5 +93,6 @@
 - [ ] `Otel__Endpoint` به collector/backend واقعی اشاره می‌کند.
 - [ ] بکاپ و restore drill طبق `runbooks/database-restore.md` انجام شده است.
 - [ ] key ring Data Protection روی EFS/KMS پس از apply تأیید شده است: mount در `/var/velora/dp-keys`، نوشتن/خواندن با UID 1654، رمزگشایی متقابل دو task، سیاست TLS/IAM/SG و بازیابی از backup EFS/AWS Backup.
+- [ ] Redis/ElastiCache پس از apply تأیید شده است: `Cart__Provider=Redis`، اتصال TLS، اشتراک cart بین دو task و `cart=Healthy` در `/health/ready`؛ در صورت نیاز auth token/RBAC از Secrets Manager تزریق و آزمون قطعی Redis (انتظار `Degraded` و عدم ادعای اشتراک cart) ثبت شده است.
 - [ ] `dotnet list package --vulnerable` و gitleaks در CI سبز است.
 - [ ] `tfplan` بدون secret/plaintext و با تأیید مالی/زیرساخت بررسی شده است.

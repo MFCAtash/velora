@@ -32,6 +32,7 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
     private readonly bool _requirePublishedForPublicReads;
     private readonly int? _candidateCap;
     private readonly S3MediaTestSettings? _s3Media;
+    private readonly string? _cartRedisConnectionString;
 
     public VeloraApiFactory() : this(disableRateLimitingForTests: true, testClassType: typeof(VeloraApiFactory), mediaScanMode: "unavailable")
     {
@@ -43,7 +44,8 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         string mediaScanMode,
         bool requirePublishedForPublicReads = false,
         int? candidateCap = null,
-        S3MediaTestSettings? s3Media = null)
+        S3MediaTestSettings? s3Media = null,
+        string? cartRedisConnectionString = null)
     {
         _disableRateLimitingForTests = disableRateLimitingForTests;
         _testClassType = testClassType;
@@ -52,6 +54,7 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         _requirePublishedForPublicReads = requirePublishedForPublicReads;
         _candidateCap = candidateCap;
         _s3Media = s3Media;
+        _cartRedisConnectionString = cartRedisConnectionString;
     }
 
     public static VeloraApiFactory CreateForTestClass(Type testClassType) =>
@@ -80,6 +83,11 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         string mediaScanMode,
         S3MediaTestSettings s3Media) =>
         new(disableRateLimitingForTests: true, testClassType, mediaScanMode, s3Media: s3Media);
+
+    /// <summary>Redis cart adapter pointed at an unreachable endpoint to exercise the degraded fallback.</summary>
+    public static VeloraApiFactory CreateWithRedisCartFallback(Type testClassType, string connectionString) =>
+        new(disableRateLimitingForTests: true, testClassType, "unavailable",
+            cartRedisConnectionString: connectionString);
 
     public static string BaseConnectionString =>
         Environment.GetEnvironmentVariable(ConnectionStringVariable)
@@ -182,6 +190,15 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 values["Media:S3:ForcePathStyle"] = _s3Media.ForcePathStyle.ToString();
                 values["Media:S3:Prefix"] = _s3Media.Prefix;
                 values["Media:S3:PublicBaseUrl"] = _s3Media.PublicBaseUrl;
+            }
+
+            if (_cartRedisConnectionString is not null)
+            {
+                values["Cart:Provider"] = "Redis";
+                values["Cart:Redis:ConnectionString"] = _cartRedisConnectionString;
+                values["Cart:Redis:ConnectTimeoutMilliseconds"] = "100";
+                values["Cart:Redis:TimeoutMilliseconds"] = "100";
+                values["Cart:Redis:KeyPrefix"] = "velora:test:cart:";
             }
 
             configuration.AddInMemoryCollection(values);

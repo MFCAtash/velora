@@ -1,9 +1,15 @@
 # سیاست SLO + گزارش ماهانه (§۴۱.۹ + §۲۹ + §۳۴.۱۰)
 
-> **وضعیت (۲۰۲۶-۱۲-۱۲، G1):** اهداف زیر تعریف و alert ruleها نوشته و اعتبارسنجی (YAML) شدند
-> (`infra/observability/alert-rules.yaml`). **هیچ بک‌اند مانیتورینگی هنوز اجرا نیست** (Docker در
-> محیط فعلی خراب است؛ استقرار Prometheus/Alertmanager کار P5/G4 است — enforcement پس از
-> استقرار). export واقعی OTLP در collector مستقل اثبات شده (قلم ۱۱ G1).
+> **وضعیت (۲۰۲۶-۱۲-۲۳):** اهداف و alert ruleها تعریف شده‌اند و wiring محلی آن‌ها در compose
+> اضافه شد: collector متریک‌ها را روی `:8889` expose می‌کند، Prometheus همان‌جا + probe
+> `/health/ready` را scrape و `infra/observability/alert-rules.yaml` را load می‌کند و به
+> Alertmanager می‌فرستد (`docker/otel/config.yaml`، `docker/prometheus/prometheus.yml`،
+> `docker/alertmanager/alertmanager.yml`، `docker/blackbox/blackbox.yml`).
+> **با این حال هیچ‌کدام runtime تأییدنشده‌اند:** Docker/WSL در این محیط در دسترس نیست،
+> `compose up` اجرا نشده و scrape/firing واقعی مشاهده نشده؛ بررسی فعلی config/static است
+> (`tools/security/check-runtime-wiring.mjs`). Alertmanager فقط sink محلی دارد (بدون paging/email)
+> و بک‌اند ابری Prometheus/Alertmanager در Terraform نیست (کار P5/G4). export واقعی OTLP با
+> exporter debug در collector مستقل native اثبات شده بود (قلم ۱۱ G1)، نه scrape Prometheus.
 
 | سرویس | SLI | هدف SLO | پنجره |
 |---|---|---|---|
@@ -20,7 +26,7 @@
 
 | SLI | سیگنال | منبع در کد |
 |---|---|---|
-| Availability | نسبت 2xx/3xx/4xx به کل + probe روی `/health/ready` | متریک `http.server.request.duration` ‏(AspNetCore instrumentation)؛ readiness در `OutboxHealthCheck` |
+| Availability | نسبت 2xx/3xx/4xx به کل + probe روی `/health/ready` | متریک `http.server.request.duration` ‏(AspNetCore instrumentation)؛ readiness در `OutboxHealthCheck` و `CartHealthCheck` (قطع Redis → `Degraded` با status 200) |
 | API latency ‏P95 ‏<500ms | هیستوگرام `http.server.request.duration` با بُعد `http_route` | `Observability.cs` ‏(`AddAspNetCoreInstrumentation`، به‌جز `/health`) |
 | Search ‏P95 ‏<300ms | همان هیستوگرام روی routeهای `/api/v1/catalog/vehicles` و `.../search/suggestions` | قرارداد OpenAPI ‏(72 path)؛ route label در متریک با `/` انتهایی هم می‌آید |
 | Outbox lag ‏P95 ‏≤5s | **proxy فعلی:** قدیمی‌ترین پیام pending ‏(`oldestSeconds` در payload ‏`/health/ready`) | `OutboxHealthCheck`: ‏Degraded ‏≥60s، ‏Unhealthy ‏≥600s یا dead-letter ‏≥1 |
@@ -41,15 +47,23 @@ gateهای readiness ‏(60s/600s) عمداً سست‌تر از SLO هستند 
 - نام metricها در فایل rules، ترجمهٔ Prometheus از نام‌های OTel است (نقطه→`_`، پسوند `_total`
   برای counter، واحد `s→_seconds` و `ms→_milliseconds`) — **قبل از فعال‌سازی روی اولین scrape
   واقعی راستی‌آزمایی شود** (در هدر فایل rules هم ثبت شده).
-- پیش‌نیازهای backend که هنوز مستقر نیستند: ‏Prometheus + ‏Alertmanager، ‏exporter ‏Prometheus
-  در collector (مسیر P5 در `P5-P6-Deployment-Launch.md`) و ‏blackbox_exporter برای probe ‏`ready`.
+- پیش‌نیازهای backend: ‏Prometheus + ‏Alertmanager + exporter ‏Prometheus در collector +
+  ‏blackbox_exporter برای probe ‏`ready` در compose تعریف و با static check سیم‌کشی شده‌اند
+  (`docker/otel/config.yaml`، `docker/prometheus/prometheus.yml`، `docker/blackbox/blackbox.yml`).
+  اجرای واقعی آن‌ها روی Docker/WSL (در این محیط موجود نیست) و استقرار ابری (P5/G4) هنوز
+  تأییدنشده است؛ اولین scrape باید نام متریک‌ها و آستانه‌ها را تأیید کند.
+- ‏`VeloraTelemetryPipelineDown` و `VeloraProbeExporterDown` جای `VeloraApiInstanceDown` (job
+  ناموجود `velora-api`) را گرفتند و `VeloraReadinessUnhealthy` روی
+  `probe_success{instance=~".*/health/ready.*"} == 0` است. probe فقط status غیر‌200 را
+  می‌بیند؛ `Degraded` بودن cart (fallback در قطعی Redis، همچنان HTTP 200) alert جدا ندارد
+  و فقط در payload سلامت/لاگ دیده می‌شود — بدهی مستند تا افزودن متریک/alert اختصاصی cart.
 
 ## شدت‌بندی alert
 
 | شدت | موارد | واکنش |
 |---|---|---|
-| **page** | burn-rate سریع/کند، dead-letter ‏>0، readiness probe ‏2m ناموفق، instance down ‏2m | اقدام فوری (on-call: تعیین‌نشده — مالکیت فعلی یک‌نفرهٔ توسعه) |
-| **ticket** | latency ‏P95 ‏API/Search، نرخ شکست ارسال outbox، مدت batch ‏p95 ‏>5s، burn ‏3d ‏>1 | رسیدگی در ساعات کاری، قبل از اتمام بودجه |
+| **page** | burn-rate سریع/کند، dead-letter ‏>0، readiness probe ‏2m ناموفق، scrape ‏OTel collector ‏2m ناموفق | اقدام فوری (on-call: تعیین‌نشده — مالکیت فعلی یک‌نفرهٔ توسعه) |
+| **ticket** | latency ‏P95 ‏API/Search، نرخ شکست ارسال outbox، مدت batch ‏p95 ‏>5s، burn ‏3d ‏>1، scrape ‏blackbox-exporter ‏2m ناموفق | رسیدگی در ساعات کاری، قبل از اتمام بودجه |
 
 ## SLIهای آینده (تعریف آماده، فعال‌سازی با فاز مربوطه)
 
@@ -58,7 +72,9 @@ gateهای readiness ‏(60s/600s) عمداً سست‌تر از SLO هستند 
   PSP و reconciliation پس از MVP-1 به همین SLI اضافه می‌شوند.
 - **Webhook delivery ≥99%:** پس از MVP-1 ‏(PSP) با متریک delivery/retry/DLQ.
 - **Restore RTO/RPO:** drill فصلی طبق `runbooks/database-restore.md` (اولین drill اجراشده:
-  2026-12-12، قلم ۱۴ G1 — restore در scratch + ‏verify ‏strict). اهداف عددی RTO/RPO در G4.
+  2026-12-12، قلم ۱۴ G1 — restore logical در scratch + ‏verify ‏strict). RDS PITR retention در
+  Terraform و ابزار `restore-pitr.mjs`/template ‏pgBackRest آماده‌اند اما apply/drill واقعی
+  PITR انجام نشده؛ اهداف عددی RTO/RPO در G4.
 
 ## گزارش ماهانه (چک‌لیست)
 

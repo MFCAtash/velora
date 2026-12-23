@@ -156,8 +156,42 @@ public static class StartupConfigurationGuard
             }
         }
 
+        // Session carts must be shared across API tasks in non-development environments.
+        // The in-process store is Development/test only; production requires Redis with TLS.
+        var cartProvider = configuration["Cart:Provider"]?.Trim();
+        if (!string.Equals(cartProvider, "Redis", StringComparison.OrdinalIgnoreCase))
+        {
+            problems.Add("Cart:Provider must be Redis in non-development environments; the in-process cart store is per-instance.");
+        }
+        else
+        {
+            var redisConnection = configuration["Cart:Redis:ConnectionString"]?.Trim();
+            if (string.IsNullOrWhiteSpace(redisConnection))
+            {
+                problems.Add("Cart:Redis:ConnectionString is required when Cart:Provider is Redis.");
+            }
+            else
+            {
+                if (redisConnection.Contains("localhost", StringComparison.OrdinalIgnoreCase)
+                    || redisConnection.Contains("127.0.0.1", StringComparison.Ordinal))
+                {
+                    problems.Add("Cart:Redis:ConnectionString must point at the managed cache endpoint, not localhost.");
+                }
+
+                if (!HasRedisSslEnabled(redisConnection))
+                {
+                    problems.Add("Cart:Redis:ConnectionString must enable TLS (ssl=true) in non-development environments.");
+                }
+            }
+        }
+
         return problems;
     }
+
+    private static bool HasRedisSslEnabled(string connectionString) =>
+        connectionString
+            .Split([',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Any(token => token.Equals("ssl=true", StringComparison.OrdinalIgnoreCase));
 
     public static void ThrowIfInvalid(IConfiguration configuration, bool isDevelopment)
     {

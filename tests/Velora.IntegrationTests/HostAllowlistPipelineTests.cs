@@ -45,6 +45,8 @@ public sealed class HostAllowlistPipelineTests : IAsyncDisposable
             ["Media:S3:Bucket"] = "velora-hostallowlist-media",
             ["Media:S3:Region"] = "eu-central-1",
             ["Media:S3:PublicBaseUrl"] = "https://media.velora.example",
+            ["Cart:Provider"] = "Redis",
+            ["Cart:Redis:ConnectionString"] = "redis.example.com:6379,ssl=true,abortConnect=false",
         };
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>

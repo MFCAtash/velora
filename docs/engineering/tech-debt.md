@@ -24,8 +24,9 @@
 | موضوع | تأثیر | وضعیت | مالک/اولویت |
 | --- | --- | --- | --- |
 | Terraform اکنون EFS/KMS/access point کلید Data Protection و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تعریف می‌کند و static check دارد، اما apply ابری انجام نشده؛ mount واقعی Fargate با IAM/TLS، نوشتن کلید توسط UID 1654، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup تأیید نشده است | چند instance ECS تا آزمون واقعی روی AWS «تأییدنشده» هستند؛ هزینه‌ی EFS/KMS CMK نیز باید در بودجه لحاظ شود؛ `StartupConfigurationGuard` در production با مقادیر Terraform pass می‌شود ولی این جای آزمون runtime را نمی‌گیرد | باز (فقط apply/آزمون ابری؛ کد و static/validate سبز) | DevOps / بالا |
-| آداپتور S3 رسانه پیاده و با fake S3 محلی/static check Terraform تأیید شد، اما bucket/CloudFront/IAM task role روی AWS واقعی آزموده نشده؛ compose/MinIO هنوز به API وصل نیست (bucket init و env محلی ندارد) | runtime واقعی آپلود/quarantine/processed روی S3/CloudFront و رفتار CORP/CSP هنگام بارگذاری از CDN نامعلوم است؛ MinIO فقط در compose تعریف شده و مصرف‌کننده ندارد | باز (apply/آزمون ابری + wiring اختیاری compose) | DevOps/بک‌اند / بالا |
-| Docker/WSL در این محیط در دسترس نیست؛ Redis/MinIO/Mailpit/Hangfire در compose تعریف/تصور شده‌اند اما API هیچ adapter واقعی برای Redis (سبد in-process)، MinIO (آداپتور S3/MinIO-compatible اختیاری برای local) یا Hangfire (outbox خودنوشته روی PostgreSQL) ندارد | runtime این سرویس‌ها با اپ قابل تأیید نیست؛ فقط Mailpit به‌صورت native تأیید شد و Redis/MinIO/Hangfire بدون کد مصرف‌کننده باقی‌اند | باز/مسدود به محیط و تصمیم معماری | تیم بک‌اند / متوسط |
+| آداپتور S3 رسانه پیاده و با fake S3 محلی/static check Terraform تأیید شد، اما bucket/CloudFront/IAM task role روی AWS واقعی آزموده نشده؛ compose/MinIO اکنون init bucket/سیاست processed-only/تزریق `Media__S3__*`/پروکسی nginx دارد ولی Docker/WSL اجرای آن را ممکن نکرده | runtime واقعی آپلود/quarantine/processed روی S3/CloudFront و MinIO/nginx و رفتار CORP/CSP هنگام بارگذاری از CDN نامعلوم است | باز (apply/آزمون ابری + runtime compose) | DevOps/بک‌اند / بالا |
+| Docker/WSL در این محیط در دسترس نیست؛ استک compose (PostgreSQL/Redis/MinIO/minio-init/Prometheus/Alertmanager/blackbox/otel-collector) فقط از نظر config و static بررسی شده است | runtime واقعی Redis cart، MinIO media، scrape/firing alertها و tag ایمیج `minio/mc` (بررسی‌نشده از registry) تأیید نشده؛ Mailpit فقط native تأیید شد؛ Hangfire هنوز adapter/مصرف‌کننده ندارد (outbox خودنوشته PostgreSQL) | باز/مسدود به محیط (Docker/WSL) | DevOps/بک‌اند / بالا |
+| PITR/RDS و Redis ابری: Terraform retention/backup را تنظیم و ابزار `restore-pitr.mjs`/pgBackRest را اضافه کرده، اما apply/restore drill واقعی انجام نشده؛ auth token/RBAC الستیکی (در صورت نیاز) سیم‌کشی نشده و alert اختصاصی برای cartِ `Degraded` وجود ندارد | RTO/RPO واقعی و اشتراک cart بین چند task تأیید نشده؛ در قطعی Redis سبد بین instanceها مشترک نیست و فقط health/لاگ آن را نشان می‌دهد (probe روی HTTP 200 alert نمی‌دهد) | باز (apply/آزمون ابری + تصمیم auth token + متریک/alert cart) | DevOps/بک‌اند / بالا |
 | SMTP واقعی بیرونی، SPF/DKIM/DMARC، مدیریت bounce و رندر دستی Gmail/Outlook/Apple Mail تأیید نشده | فقط تحویل محلی به Mailpit اثبات شده، نه تحویل به mailbox واقعی | باز (خارجی) | تیم بک‌اند / بالا |
 | key ring محلی قدیمی در `bin/<Configuration>/net10.0/dp-keys` بوده؛ ردیف‌های pending/MFA قدیمی فقط با کپی همان کلیدها به `artifacts/dev/dp-keys` یا reset داده بازگشایی می‌شوند | جابه‌جایی مسیر کلید بدون مهاجرت، ردیف‌های pending را `email.payload_unreadable` می‌کند | مستندشده/کاهش‌یافته (`dev:up` مسیر پایدار را ست می‌کند) | تیم بک‌اند / پایین |
 | جاب‌های CI روی GitHub برای HEAD فعلی (از جمله جاب جدید `e2e`) اجرا نشده‌اند | سبز بودن CI برای HEAD فعلی نامعلوم است | در انتظار اجرا | DevOps / بالا |
@@ -49,6 +50,17 @@ Data Protection)؛ `node tools/security/check-terraform-data-protection.mjs` و 
 سیاست bucket فقط CloudFront → `<prefix>/processed/*` با deny بدون TLS؛ task role فقط
 Get/Put/Delete روی `<prefix>/quarantine/*` و `<prefix>/processed/*`؛ تزریق `Media__S3__*` به API
 task؛ حذف قاعده‌ی ALB `/media/*`؛ static guard `check-terraform-media.mjs` و تست‌های fake S3.
-apply/runtime ابری و اتصال compose/MinIO همچنان باز است. هم‌چنین ردیف‌های رسانه‌ی
+apply/runtime ابری و runtime واقعی compose/MinIO همچنان باز است. هم‌چنین ردیف‌های رسانه‌ی
 `Referenced` قدیمی با مسیر `/media/...` در حالت S3 سرو نمی‌شوند و پیش از مهاجرت باید به
 processed/S3 منتقل شوند.
+
+کاهش بدهی در دور آماده‌سازی runtime (۲۰۲۶-۱۲-۲۳): آداپتور Redis سبد خرید
+(`CartSessionStore`/`RedisCartSessionStore` با Lua اتمیک، TTL ۳۰روزه، fallback in-process و
+`CartHealthCheck` با `Degraded`) + guard تولیدی Redis/TLS اضافه شد و compose به MinIO/Redis
+وصل شد (bucket init، سیاست خواندن فقط `processed/*`، پروکسی nginx با حفظ fileName و هدرها)؛
+استک محلی observability (exporter Prometheus در collector، Prometheus، Alertmanager،
+blackbox و ruleهای واقعی) سیم‌کشی و `check-runtime-wiring.mjs` + تست‌هایش به CI/quality اضافه
+شد؛ Terraform رترنشن PITR/`delete_automated_backups` prod و تزریق متغیرهای Redis cart
+(بدون secret در state) را گرفت و ابزارهای `restore-pitr.mjs`/`pgbackrest.mjs` + قالب بدون
+credential اضافه شدند. runtime واقعی این سرویس‌ها، apply ابری، restore drill و alert cart
+همچنان باز است.

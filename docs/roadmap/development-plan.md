@@ -426,3 +426,46 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   جزئیات کامل در `docs/dod/g1-readiness.md`.
 - **تأییدنشده/باز:** apply ابری و runtime واقعی S3/CloudFront/IAM/OAC/CORP؛ اتصال compose/MinIO
   به API؛ CI روی HEAD فعلی.
+
+### پیشرفت — آماده‌سازی runtime محلی/ابری (۲۰۲۶-۱۲-۲۳)
+
+- **compose/MinIO/nginx:** سرویس one-shot ‏`minio-init` با ایمیج pin‌شده bucket ‏`velora-media` را
+  می‌سازد و سیاست `docker/minio/processed-anonymous.json` را اعمال می‌کند (فقط
+  `s3:GetObject` ناشناس روی `processed/*`؛ quarantine خصوصی). API در compose با
+  `Media__Provider=S3`، `ServiceUrl=http://minio:9000`، `ForcePathStyle=true`، prefix خالی و
+  `PublicBaseUrl=http://localhost:8080/media` به `minio-init` و Redis سالم وابسته است. nginx
+  مسیر `/media/processed/` را با `rewrite` صریح به `/velora-media/processed/$1` پروکسی می‌کند
+  (نام فایل حفظ می‌شود؛ quarantine سرو نمی‌شود؛ `add_header` در location نیست تا هدرهای امنیتی
+  ارثی حذف نشوند).
+- **Redis cart:** `CartStorage`/`CartRedisOptions`/`ICartSessionStore` async، پیاده‌سازی
+  `StackExchangeRedisCartBackend` (Lua اتمیک add/remove، TTL ۳۰روزه) و `RedisCartSessionStore`
+  با fallback in-process و warning throttled؛ `CartHealthCheck` (tag `ready`) در قطعی Redis
+  `Degraded` می‌دهد؛ `StartupConfigurationGuard` در غیر Development الزام `Cart:Provider=Redis`،
+  connection string غیر-localhost و `ssl=true` دارد. compose از Redis و Terraform از
+  ElastiCache (متغیرهای `Cart__Provider`/`Cart__Redis__ConnectionString` با TLS، بدون secret در
+  state) استفاده می‌کند.
+- **PITR/بکاپ:** Terraform رترنشن ۱–۳۵ روزه (پیش‌فرض ۱۴، اعتبارسنجی)، `storage_encrypted=true`،
+  `delete_automated_backups=false` فقط در prod و output ‏`db_backup_retention_days` را دارد.
+  ابزار `tools/db/restore-pitr.mjs` (dry-run پیش‌فرض؛ `--execute`؛ guardهای target/time/retention؛
+  بدون secret) و wrapper/قالب بدون credential ‏pgBackRest (`infra/backup/pgbackrest.conf.example`)
+  اضافه شدند.
+- **Observability:** `docker/otel/config.yaml` exporter ‏Prometheus روی `:8889` با
+  `resource_to_telemetry_conversion` دارد؛ compose ‏Prometheus (scrape ‏collector:8889 + blackbox
+  probe ‏`/health/ready` + بارگذاری `infra/observability/alert-rules.yaml` + route به
+  Alertmanager)، Alertmanager (sink محلی) و blackbox-exporter را اضافه می‌کند. ruleهای
+  `VeloraTelemetryPipelineDown`، `VeloraProbeExporterDown` و `VeloraReadinessUnhealthy` روی
+  targetهای واقعی اصلاح شدند و rule مرده‌ی `VeloraApiInstanceDown` حذف شد.
+- **گیت‌ها:** `tools/security/check-runtime-wiring.mjs` + تست‌های **۷/۷** (در
+  `pnpm quality:test` **۵۹/۵۹** و job ‏`infra` CI)؛ `security:runtime` اضافه شد؛ build Release
+  **۰ warning/۰ error**؛ unit **۴۳۱/۴۳۱**؛ architecture **۸/۸**؛
+  `CartRedisFallbackTests` + `HostAllowlistPipelineTests` **۵/۵**؛ کل suite integration روی
+  PostgreSQL پرتابل محلی **۱۱۵/۱۱۵** (۰ failed، ۰ skipped، ۲۳m۴۵s)؛
+  `tools/db/lib/*.test.mjs` **۲۴/۲۴**؛ `check-sql` سبز (catalog 16، commerce 4، inventory 3، identity 5)؛
+  `terraform fmt -check -recursive`/`validate` (root+bootstrap، Terraform 1.17.3) و هر سه
+  static check سبز؛ `lint:forbidden`/`lint:i18n`/`link-check` (۱۰۱ فایل) سبز.
+- **تأییدنشده/باز:** Docker/WSL در این محیط نیست و `compose up`/runtime واقعی MinIO/Redis/
+  Prometheus/Alertmanager/blackbox/collector و nginx تأیید نشده؛ tag ایمیج `minio/mc` از
+  registry بررسی نشده؛ apply ابری، PITR/WAL واقعی RDS، اجرای `restore-pitr.mjs --execute`/
+  `pgbackrest.mjs --execute` و restore drill واقعی انجام نشده؛ auth token/RBAC الستیکی در صورت
+  نیاز سیم‌کشی نشده؛ scrape/firing واقعی و نام متریک‌ها تأیید نشده و Alertmanager receiver
+  واقعی ندارد؛ alert اختصاصی برای `Degraded` cart نیست؛ CI روی HEAD فعلی اجرا نشده است.

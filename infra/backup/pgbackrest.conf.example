@@ -1,0 +1,36 @@
+# pgBackRest example for a SELF-MANAGED PostgreSQL host (not RDS; RDS uses automated
+# backups/PITR via tools/db/restore-pitr.mjs). Copy outside the repo, inject bucket/region
+# via environment or a secret manager, and NEVER commit credentials or repo secrets.
+#
+# Usage (see docs/operations/runbooks/database-restore.md):
+#   pgbackrest --config /etc/velora/pgbackrest.conf --stanza=velora stanza-create
+#   pgbackrest --config /etc/velora/pgbackrest.conf --stanza=velora check
+#   pgbackrest --config /etc/velora/pgbackrest.conf --stanza=velora backup --type=full
+#   pgbackrest --config /etc/velora/pgbackrest.conf --stanza=velora restore --type=time --target="<ISO-8601>"
+#
+# Credentials are intentionally absent: use an IAM instance role / least-privilege
+# credentials via the AWS SDK chain, never plaintext keys in this file.
+
+[global]
+repo1-type=s3
+repo1-path=/velora/pgbackrest
+repo1-s3-bucket=velora-pgbackrest-REPLACE
+repo1-s3-region=eu-central-1
+repo1-retention-full=4
+repo1-retention-archive-type=full
+archive-async=y
+archive-timeout=60
+log-level-console=info
+log-level-file=info
+start-fast=y
+process-max=2
+compress-type=zst
+# archive_command on the PostgreSQL host (set in postgresql.conf):
+#   pgbackrest --config /etc/velora/pgbackrest.conf --stanza=velora archive-push %p
+# archive_mode = on
+# archive_timeout = 60
+# wal_level = replica
+
+[velora]
+pg1-path=/var/lib/postgresql/data
+pg1-port=5432

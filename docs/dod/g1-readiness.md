@@ -3,7 +3,7 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت) و ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit، Terraform Data Protection و آداپتور S3 رسانه) در ادامه و پایان سند آمده‌اند.
+آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت) و ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit، Terraform Data Protection، آداپتور S3 رسانه و آماده‌سازی runtime محلی/ابری) در ادامه و پایان سند آمده‌اند.
 
 > **به‌روزرسانی تکمیلی ۲۰۲۶-۱۲-۲۳:** key ring Data Protection در بک‌اند قابل‌پیکربندی و
 > محلی تأیید شد و Terraform هم EFS/KMS/access point و تزریق `DataProtection__*` را تعریف
@@ -72,9 +72,9 @@
 | 19 | k6 smoke + Lighthouse config | ◑ | Lighthouse موبایل محلی (۳ اجرا/صفحه) پاس شد و job ‏`lighthouse` CI با `preview:ssg` به‌روز شد؛ اجرای `lhci` روی GitHub پس از push تأیید می‌شود؛ k6 هنوز اجرا نشده |
 | 20 | `docker compose up` کل | ⛔ | config معتبر و build هر دو ایمیج روی GitHub سبز است (job ‏`docker`)، ولی اجرای محلی `compose up` هنوز مسدود است: Docker daemon ‏500 برمی‌گرداند (حتی با API version پایین‌تر)؛ WSL نصب نیست |
 | 21 | Secret Manager + IaC apply | ⛔ (کد آماده) | Terraform شامل EFS/KMS/access point و تزریق `DataProtection__*` است؛ `fmt`/`validate`/static check سبز، اما apply/حساب/بودجه/آزمون runtime ابری باز است (بخش پایانی) |
-| 22 | PITR / WAL archiving | ⛔ | نیازمند object storage + pgBackRest؛ طراحی در runbook |
+| 22 | PITR / WAL archiving | ◑ (کد/ابزار؛ بدون apply/drill) | `database.tf` رترنشن ۱–۳۵ روزه (اعتبارسنجی)، `storage_encrypted=true` و `delete_automated_backups=false` فقط در prod را دارد؛ ابزار `tools/db/restore-pitr.mjs` (dry-run پیش‌فرض، `--execute`) و wrapper/قالب بدون credential ‏pgBackRest اضافه شدند و unit-tested‌اند؛ اما apply ابری، WAL archiving واقعی، restore روی نمونه‌ی جدا و اندازه‌گیری RTO/RPO انجام نشده است (بخش پایانی) |
 | 23 | DAST (ZAP) روی staging | ⛔ (DAST-lite ✅) | staging وجود ندارد؛ در عوض `tools/security/dast-lite.mjs` + `check-headers.mjs` در CI روی API و preview اجرا می‌شوند (`docs/security/quality-gates.md`) — جایگزین کامل ZAP نیست |
-| 24 | Redis/MinIO/Mailpit/Hangfire runtime | ◑ | Mailpit پرتابل native در ۲۰۲۶-۱۲-۲۳ با تحویل واقعی outbox→SMTP و restart تأیید شد؛ آداپتور S3 رسانه (سازگار با MinIO از طریق ServiceUrl) پیاده و با fake S3 تأیید شد اما compose/MinIO هنوز به API وصل نیست؛ Redis/Hangfire adapter/مصرف‌کننده ندارند و compose به‌دلیل نبود Docker/WSL اجرا نشد (جزئیات در بخش پایانی) |
+| 24 | Redis/MinIO/Mailpit/Hangfire runtime | ◑ | Mailpit پرتابل native در ۲۰۲۶-۱۲-۲۳ با تحویل واقعی outbox→SMTP و restart تأیید شد؛ آداپتور S3 رسانه و آداپتور Redis سبد خرید (با fallback in-process و health `Degraded`) پیاده و تست شدند و compose (MinIO init/سیاست processed-only/پروکسی nginx، Redis، Prometheus/Alertmanager/blackbox) سیم‌کشی و static تأیید شد؛ اما Docker/WSL اجرای compose را ممکن نکرد، runtime واقعی Redis/MinIO/observability تأیید نشده و Hangfire هنوز adapter/مصرف‌کننده ندارد (بخش پایانی) |
 | 25 | PoCهای P0 نهایی + ADR-003/005 | ✅ | PoC جستجو انجام و تکمیل شد (اصلاح سقف کاندیدا/رتبه‌بندی + منحنی مقیاس ۱۰k–۱M در `docs/poc/results/search-scale-curve.json`)؛ ADR-005 **پذیرفته‌شده با پوشش مقیاس**. ADR-003 **پذیرفته‌شده (گزینه A: Prerender ایستا)** با گزارش `docs/poc/results/seo-ssr-poc-report.md`؛ محدودیت‌های شناخته‌شده (زبان `?lang=en`، صفحهٔ آگهی، دادهٔ ایستا) ثبت شده |
 | 26 | گیت پوشش تست (Phase 0 hardening) | ✅ | ادغام Unit + Architecture + Integration و آستانهٔ خط/شاخه در job `backend`؛ `tools/quality/coverage-gate.mjs` + تست‌های `quality:test` (`docs/security/quality-gates.md`) |
 | 27 | گیت هدرهای امنیتی + DAST-lite | ✅ (محلی) | `tools/security/check-headers.mjs` و `dast-lite.mjs` روی API و preview؛ اتصال CI در job `lighthouse`؛ اجرای GitHub پس از push تأیید می‌شود |
@@ -539,10 +539,12 @@
     tests روی PostgreSQL پرتابل محلی (`127.0.0.1:55432`, `velora_test`) **۱۱۳/۱۱۳** (بدون
     skip، ۱۹m31s)؛ `pnpm lint:forbidden`، `pnpm lint:i18n` و `pnpm link-check` سبز.
 - **◑ تأییدنشده/محدود/باز:**
-  - **Redis/MinIO/Hangfire:** کد اپ هیچ adapter/مصرف‌کننده‌ای برای آن‌ها ندارد (سبد in-process،
-    رسانه local، outbox خودنوشته روی PostgreSQL)؛ بنابراین runtime آن‌ها با اپ قابل تأیید
-    معنادار نیست و Docker/WSL هم در این محیط در دسترس نبود. compose فقط سرویس‌های آن‌ها را
-    تعریف می‌کند.
+  - **Redis/MinIO/Hangfire:** (وضعیت این بخش در دور «آماده‌سازی runtime» پایین به‌روز شد:
+    آداپتورهای Redis cart و S3 media اضافه شدند؛ Hangfire همچنان adapter/مصرف‌کننده ندارد.)
+    در آن مقطع کد اپ adapter/مصرف‌کننده‌ای برای آن‌ها نداشت (سبد in-process،
+    رسانه local، outbox خودنوشته روی PostgreSQL)؛ runtime آن‌ها با اپ قابل تأیید
+    معنادار نبود و Docker/WSL هم در این محیط در دسترس نبود. compose فقط سرویس‌های آن‌ها را
+    تعریف می‌کرد.
   - **key ring ابری/چند instance:** در این دور Terraform نه storage مشترک (EFS/KMS) را provision
     می‌کرد و نه `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تزریق می‌کرد؛
     این شکاف در بخش پایانی «Terraform Data Protection key ring (۲۰۲۶-۱۲-۲۳)» در کد پوشش داده شد،
@@ -637,11 +639,95 @@
   - **runtime ابری:** هیچ apply روی حساب AWS انجام نشده؛ IAM task role، bucket policy
     processed-only، CloudFront/OAC، CORS/CSP/`Cross-Origin-Resource-Policy` هنگام بارگذاری
     تصاویر از CDN و رفتار واقعی S3/CloudFront باید در اولین استقرار staging تأیید شوند.
-  - **compose/MinIO:** سرویس MinIO در compose هنوز به API وصل نیست (init bucket و
-    `Media__Provider=S3` محلی اضافه نشده)؛ Docker/WSL در دسترس نیست و این runtime تأیید نشده.
+  - **compose/MinIO:** در دور بعد (آماده‌سازی runtime، بخش پایانی) سرویس MinIO با
+    `minio-init`، سیاست processed-only و `Media__Provider=S3` به API وصل شد؛ اما Docker/WSL
+    هنوز در دسترس نیست و runtime آن تأیید نشده.
   - **CI روی HEAD فعلی:** اجرای مجدد CI روی GitHub پس از این commit انجام نشده؛ job `e2e`
     همچنان روی GitHub اجرا نشده است.
   - **مستندات:** `infra/README.md`، `docs/security/secrets-management.md`،
     `docs/adr/ADR-028-media-pipeline.md`، `docs/adr/ADR-009-hosting-budget.md`،
     `docs/operations/P5-P6-Deployment-Launch.md`، `docs/operations/runbooks/cloud-deploy.md`،
     `docs/engineering/tech-debt.md` و `docs/roadmap/development-plan.md` به‌روزرسانی شدند.
+
+## به‌روزرسانی تکمیلی — آماده‌سازی runtime محلی/ابری (۲۰۲۶-۱۲-۲۳)
+
+> این به‌روزرسانی لایه‌ی wiring/compose/Terraform/ابزار را ثبت می‌کند. هیچ‌یک از اقلام ⛔/◑
+> G1 (از جمله Docker compose، apply ابری، PITR واقعی، runtime واقعی Redis/MinIO/Observability،
+> SMTP بیرونی و ZAP روی staging) بسته نمی‌شود و وضعیت G0–G5 تغییر نمی‌کند.
+
+- **✅ پیاده‌سازی و تأیید محلی/استاتیک (بدون credential/apply/Docker):**
+  - **compose/MinIO و nginx:** `minio-init` (ایمیج `minio/mc`، alias، `mc mb --ignore-existing`
+    و اعمال `docker/minio/processed-anonymous.json`) bucket `velora-media` را می‌سازد و فقط
+    `s3:GetObject` ناشناس روی `arn:aws:s3:::velora-media/processed/*` می‌دهد (quarantine خصوصی،
+    بدون recursive/whole-bucket public). API در compose با `Media__Provider=S3`، bucket،
+    `ServiceUrl=http://minio:9000`، `ForcePathStyle=true`، prefix خالی و
+    `PublicBaseUrl=http://localhost:8080/media` به `minio-init` و `cache` سالم وابسته است.
+    nginx مسیر `/media/processed/` را با `rewrite ... /velora-media/processed/$1 break;` به
+    MinIO پروکسی می‌کند (نام فایل حفظ می‌شود، quarantine هرگز سرو نمی‌شود و `add_header` در
+    location نیست تا CSP/HSTS/CORP/nosniff ارثی حذف نشوند).
+  - **Redis cart:** `CartStorage` (`Memory` پیش‌فرض Development/test، `Redis` در غیر آن، مقدار
+    ناشناخته خطا)، `CartRedisOptions`، `ICartSessionStore` async، `InMemoryCartSessionStore`،
+    `StackExchangeRedisCartBackend` (Lua اتمیک add/remove، TTL ۳۰روزه، connect تنبل) و
+    `RedisCartSessionStore` (catch خطاهای Redis → fallback in-process، warning throttled ۳۰s
+    بدون لاگ connection string/secret) پیاده شدند؛ `CartHealthCheck` (tag `ready`) در قطعی
+    Redis وضعیت `Degraded` با `fallbackActive=true` می‌دهد. DI تنبل بر اساس `IConfiguration`
+    نهایی است و `StartupConfigurationGuard` در غیر Development الزام می‌کند `Cart:Provider=Redis`،
+    connection string غیرخالی/غیر-localhost و `ssl=true` باشد. compose API را با
+    `Cart__Provider=Redis` و `Cart__Redis__ConnectionString=cache:6379,abortConnect=false` وصل
+    می‌کند.
+  - **Terraform:** `compute.tf` متغیرهای `Cart__Provider=Redis` و connection string TLS ساخته‌شده
+    از `primary_endpoint_address` را تزریق و API service را به ElastiCache وابسته می‌کند (هیچ
+    password/auth token در tfvars/state نیست)؛ `database.tf` رترنشن PITR را از
+    `db_backup_retention_days` (اعتبارسنجی ۱–۳۵، پیش‌فرض ۱۴) می‌گیرد، `storage_encrypted=true`
+    دارد و `delete_automated_backups=false` فقط در prod است؛ output ‏`db_backup_retention_days`
+    اضافه شد. ElastiCache at-rest/in-transit encryption دارد.
+  - **ابزار PITR/بکاپ:** `tools/db/lib/pitr.mjs` + `restore-pitr.mjs` (dry-run پیش‌فرض،
+    `--execute` برای AWS CLI، `--at` با timezone یا `--latest`، رد target شبیه prod، زمان
+    آینده/خارج از retention، عدم پذیرش/چاپ secret)؛ `tools/db/lib/pgbackrest.mjs` +
+    `pgbackrest.mjs` (dry-run، restore فقط با `--execute --yes`)؛ قالب بدون credential
+    `infra/backup/pgbackrest.conf.example` (S3 repo، `archive-async=y`)؛ تست‌ها **۲۴/۲۴** و
+    `node tools/db/check-sql.mjs` سبز (catalog 16، commerce 4، inventory 3، identity 5).
+  - **Observability محلی:** `docker/otel/config.yaml` علاوه بر debug، exporter ‏`prometheus` روی
+    `0.0.0.0:8889` با `resource_to_telemetry_conversion` دارد؛ compose سرویس‌های `prometheus`
+    (scrape ‏collector:8889، blackbox probe روی `http://api:8080/health/ready`، خود
+    blackbox-exporter، mount ‏`alert-rules.yaml`، route به `alertmanager:9093`)،
+    `alertmanager` (sink محلی) و `blackbox-exporter` (module ‏`http_2xx` فقط کد 200) را اضافه
+    کرد. ruleها اصلاح شدند: `VeloraTelemetryPipelineDown` (`up{job="otel-collector"} == 0`)،
+    `VeloraProbeExporterDown` (`up{job="blackbox-exporter"} == 0`) و
+    `VeloraReadinessUnhealthy` (`probe_success{instance=~".*/health/ready.*"} == 0`)؛ rule مرده‌ی
+    `VeloraApiInstanceDown` (job ناموجود) حذف شد.
+  - **گیت استاتیک و تست‌ها:** `tools/security/lib/runtime-wiring.mjs` +
+    `check-runtime-wiring.mjs` (compose/MinIO policy/nginx/observability/Redis cart/PITR/بدون
+    secret در pgBackRest) + تست‌های **۷/۷** اضافه و به `pnpm security:runtime`، زنجیره‌ی
+    `security:terraform` و job ‏`infra` در CI وصل شد. build Release **۰ warning/۰ error**؛
+    unit **۴۳۱/۴۳۱** (شامل `CartStoreTests` و guardهای جدید)؛ architecture **۸/۸**؛
+    `CartRedisFallbackTests` + `HostAllowlistPipelineTests` **۵/۵** (مسیر واقعی host: قطعی Redis
+    → fallback → `/health/ready` با `cart=Degraded` و HTTP 200)؛ کل suite integration روی
+    PostgreSQL پرتابل محلی **۱۱۵/۱۱۵** (۰ failed، ۰ skipped، ۲۳m۴۵s؛ شامل مسیر fallback Redis)
+    سبز شد؛ اما مسیر Redis واقعی/MinIO واقعی (Docker) و nginx با MinIO هنوز اجرا نشده‌اند.
+  - **CI/کیفیت:** `pnpm quality:test` **۵۹/۵۹**؛ `lint:forbidden`، `lint:i18n` و `link-check`
+    (۱۰۱ فایل markdown) سبز؛ `terraform fmt -check -recursive` و `terraform validate` root و
+    bootstrap (Terraform 1.17.3) سبز؛ `check-terraform-data-protection.mjs`،
+    `check-terraform-media.mjs` و `check-runtime-wiring.mjs` سبز.
+  - **اصلاح جانبی artifact:** بلوک idempotent مهاجرت `20261218161255_AddEmailOutbox` که در
+    `artifacts/sql/identity.sql` جا افتاده بود اضافه شد تا `check-sql` دوباره با EF migrations
+    هم‌خوان شود (این مشکل از قبل روی HEAD وجود داشت).
+- **◑ تأییدنشده/محدود/باز:**
+  - **runtime compose:** Docker/WSL در این محیط در دسترس نیست؛ `compose up` اجرا نشده و
+    MinIO/minio-init/Redis/Prometheus/Alertmanager/blackbox/collector واقعی و nginx با MinIO
+    آزموده نشده‌اند؛ tag ایمیج `minio/mc:RELEASE.2024-11-21T17-21-54Z` از registry بررسی نشده
+    (فقط وجود release tag در GitHub دیده شده).
+  - **PITR/بکاپ واقعی:** هیچ apply روی AWS انجام نشده؛ WAL archiving/PITR واقعی RDS،
+    `restore-pitr.mjs --execute`، `pgbackrest.mjs --execute`، restore روی نمونه‌ی جدا و
+    اندازه‌گیری RTO/RPO انجام نشده‌اند. auth token/RBAC الستیکی در صورت نیاز نسخه/پیکربندی
+    هنوز از Secrets Manager سیم‌کشی نشده و اشتراک cart بین چند task پس از apply تأیید نشده.
+  - **Observability واقعی:** scrape/firing واقعی، نام متریک‌های Prometheus و آستانه‌ها تأیید
+    نشده‌اند؛ Alertmanager receiver واقعی paging/email ندارد (فقط UI محلی)؛ بک‌اند ابری
+    Prometheus/Alertmanager در Terraform نیست؛ alert اختصاصی برای `Degraded` بودن cart وجود
+    ندارد (probe فقط status غیر‌200 مثل 503 را می‌بیند)؛ EF tracing و Grafana dashboards
+    همچنان نیستند.
+  - **CI روی HEAD فعلی:** اجرای مجدد CI روی GitHub پس از این commit انجام نشده؛ آخرین CI
+    سبز ثبت‌شده run ‏`48981884915` روی ‏`c5f12d2` است؛ job `e2e` همچنان روی GitHub اجرا نشده.
+  - **باقی موارد باز:** SMTP بیرونی/SPF/DKIM/DMARC، ZAP روی staging، PSP/Escrow/Legal/KYC،
+    داده/عکاسی دارای مجوز، تصمیم‌های G0 و استقرار ابری بدون تغییر باز هستند. alert/Degraded
+    cart و auth token الستیکی به‌عنوان بدهی در `docs/engineering/tech-debt.md` ثبت شدند.

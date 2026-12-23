@@ -6,7 +6,8 @@
 > کاتالوگ، جست‌وجو، مقایسه، علاقه‌مندی/گاراژ، درخواست خرید/سفارش، CRM/ادمین، Auth/MFA،
 > SEO/SSG دوزبانه (۱۲۲ مسیر) و Audit/Idempotency آماده‌اند. داده‌ی خودروها فعلاً **نمونه**
 > (۲۹ خودرو/۱۳ برند) است و باید با داده‌ی تأییدشده جایگزین شود؛ پرداخت PSP/Escrow (MVP-1)
-> و زیرساخت ابری/PITR/IaC در فازهای بعدی هستند. تصمیم‌های معماری در
+> و استقرار ابری/PITR واقعی (Terraform، ابزار PITR/pgBackRest و wiring محلی آماده‌اند اما
+> `apply`/آزمون runtime انجام نشده) در فازهای بعدی هستند. تصمیم‌های معماری در
 > [`docs/adr`](docs/adr/README.md) و وضعیت صادقانه در [`docs/dod/g1-readiness.md`](docs/dod/g1-readiness.md) ثبت شده‌اند.
 
 ## پیش‌نیازها
@@ -70,7 +71,9 @@ docker compose --profile app up --build
 - API: `http://localhost:5080` — OpenAPI در `/openapi/v1.json`، سلامت در `/health/live` و `/health/ready`
 - وب: `http://localhost:5173`
 - PostgreSQL: مسیر پرتابل `127.0.0.1:55432`، مسیر Docker `localhost:5432` / دیتابیس `velora` / کاربر `velora` / رمز `velora_dev`
-- Redis: `localhost:6379` (فقط سرویس compose؛ سبد خرید هنوز in-process است و adapter Redis در کد نیست)
+- Redis: `localhost:6379` — در compose سبد خرید از adapter Redis استفاده می‌کند؛ در صورت قطعی Redis به fallback in-process برمی‌گردد و `/health/ready` وضعیت `Degraded` را گزارش می‌کند (carts بین instanceها مشترک نیستند). در Development/test پیش‌فرض `Memory` است.
+- MinIO: API/کنسول `localhost:9000`/`localhost:9001` — سرویس `minio-init` bucket `velora-media` را می‌سازد و فقط `processed/*` را ناشناس‌خوان می‌کند؛ quarantine خصوصی است. رسانه‌ی processed در compose از همان قرارداد `http://localhost:8080/media/processed/...` (پروکسی nginx) سرو می‌شود.
+- Observability (compose): Prometheus `http://localhost:9090`، Alertmanager `http://localhost:9093`، blackbox-exporter `http://localhost:9115`؛ collector متریک‌ها را روی `8889` و OTLP روی `4317/4318` ارائه می‌دهد. Alertmanager فقط sink محلی است (بدون receiver واقعی paging/email). Docker/WSL در این محیط در دسترس نبود، بنابراین این سرویس‌ها فقط از نظر config/static بررسی شده‌اند و runtime آن‌ها تأیید نشده است.
 
 > دیتابیس با locale غیر-C (`C.UTF-8`) و extensionهای `pg_trgm`/`unaccent`/`citext`/`pgcrypto`
 > و schemaهای `infra/catalog/identity/media/commerce/reporting` bootstrap می‌شود

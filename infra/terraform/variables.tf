@@ -112,8 +112,13 @@ variable "db_allocated_storage" {
 
 variable "db_backup_retention_days" {
   type        = number
-  description = "Automated backup retention. PITR is available within this window."
+  description = "Automated backup retention. PITR is available within this window (RDS allows 1-35 days; use >=14 for staging/prod)."
   default     = 14
+
+  validation {
+    condition     = var.db_backup_retention_days >= 1 && var.db_backup_retention_days <= 35
+    error_message = "db_backup_retention_days must be between 1 and 35 (RDS PITR window limits)."
+  }
 }
 
 variable "db_multi_az" {

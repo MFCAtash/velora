@@ -6,16 +6,16 @@
 local (compose) · CI (ephemeral PG 17) · staging (شبیه prod) · production.
 
 ## IaC
-`infra/terraform/` شامل VPC/ALB/ECS Fargate/RDS PostgreSQL 17 (`manage_master_user_password=true`)/ElastiCache/S3+CloudFront/ECR/Secrets Manager/CloudWatch و EFS رمزنگاری‌شده با KMS CMK برای key ring مشترک Data Protection (access point با UID 1654، SG فقط NFS از ECS، سیاست TLS-only، backup خودکار، mount با TLS/IAM و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName`). remote state از `bootstrap/` (S3 + DynamoDB lock). **هیچ secret/key material در repo/tfvars/state**. `fmt`/`validate`/static check سبز؛ **apply نشده** (نیازمند حساب/بودجه/تأیید و آزمون runtime ابری). جزئیات: [`infra/README.md`](../../infra/README.md) + [`runbooks/cloud-deploy.md`](runbooks/cloud-deploy.md).
+`infra/terraform/` شامل VPC/ALB/ECS Fargate/RDS PostgreSQL 17 (`manage_master_user_password=true`، `storage_encrypted=true`، `backup_retention_period` ۱–۳۵ روز با `delete_automated_backups=false` در prod)/ElastiCache (at-rest/in-transit encryption + تزریق `Cart__Provider=Redis` و connection string TLS)/S3+CloudFront/ECR/Secrets Manager/CloudWatch و EFS رمزنگاری‌شده با KMS CMK برای key ring مشترک Data Protection (access point با UID 1654، SG فقط NFS از ECS، سیاست TLS-only، backup خودکار، mount با TLS/IAM و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName`). remote state از `bootstrap/` (S3 + DynamoDB lock). **هیچ secret/key material در repo/tfvars/state**. `fmt`/`validate`/static check سبز؛ **apply نشده** (نیازمند حساب/بودجه/تأیید و آزمون runtime ابری؛ auth token/RBAC الستیکی در صورت نیاز هنوز سیم‌کشی نشده). جزئیات: [`infra/README.md`](../../infra/README.md) + [`runbooks/cloud-deploy.md`](runbooks/cloud-deploy.md).
 
 ## CI/CD
-`.github/workflows/cd.yml`: build+test+scan+SBOM+sign → push → **migration job جدا از app startup** → staging → smoke/k6 → rollback. migration order: Catalog → Commerce → Inventory → Identity. **production startup بدون auto-migrate.** `ci.yml` یک job مستقل `infra` برای `terraform fmt -check -recursive` + `init -backend=false` + `validate` (root و bootstrap) + `node tools/security/check-terraform-data-protection.mjs` دارد؛ `plan/apply` عمداً فقط پس از تأمین credential/حساب و در محیط محافظت‌شده اجرا می‌شود.
+`.github/workflows/cd.yml`: build+test+scan+SBOM+sign → push → **migration job جدا از app startup** → staging → smoke/k6 → rollback. migration order: Catalog → Commerce → Inventory → Identity. **production startup بدون auto-migrate.** `ci.yml` یک job مستقل `infra` برای `terraform fmt -check -recursive` + `init -backend=false` + `validate` (root و bootstrap) + `node tools/security/check-terraform-data-protection.mjs` + `check-terraform-media.mjs` + `check-runtime-wiring.mjs` دارد؛ `plan/apply` عمداً فقط پس از تأمین credential/حساب و در محیط محافظت‌شده اجرا می‌شود.
 
 ## Data
-managed Postgres 17 + PITR + backup روزانه + **restore drill** (`docs/operations/runbooks/database-restore.md`) · PgBouncer · Redis · object storage/CDN media · `artifacts/db-apply.json`.
+managed Postgres 17 + PITR (retention در Terraform + ابزار `tools/db/restore-pitr.mjs`؛ apply/drill واقعی انجام نشده) + backup روزانه + **restore drill** (`docs/operations/runbooks/database-restore.md`) · PgBouncer · Redis (سبد خرید با fallback in-process و health `Degraded`؛ auth token/RBAC در صورت نیاز هنوز سیم‌کشی نشده) · object storage/CDN media (آداپتور S3 + wiring محلی MinIO؛ runtime تأیید نشده) · `artifacts/db-apply.json`.
 
 ## Observability
-OTel → Tempo/Jaeger + Prometheus + Grafana + Loki · dashboards latency/5xx/outbox lag/DB pool/readiness · alerts · SLO/error budget · runbooks incident/rollback/restore/outbox replay.
+OTel → Tempo/Jaeger + Prometheus + Grafana + Loki · dashboards latency/5xx/outbox lag/DB pool/readiness · alerts · SLO/error budget · runbooks incident/rollback/restore/outbox replay. **وضعیت:** compose محلی collector (exporter Prometheus :8889) + Prometheus + Alertmanager + blackbox را سیم‌کشی می‌کند و `alert-rules.yaml` را load می‌کند؛ runtime/firing تأیید نشده، Alertmanager فقط sink محلی است و بک‌اند ابری/Grafana در Terraform نیست.
 
 ## Edge
 TLS + WAF + CSP + rate limit + cache · DNS.
@@ -42,6 +42,9 @@ TLS + WAF + CSP + rate limit + cache · DNS.
 5. staging domain؟ **نیازمند تصمیم دامنه/گواهی ACM (خارج از repo).**
 6. DBA/restore SLA؟ **پیشنهاد: RPO ≤۱۵ دقیقه، RTO ≤۶۰ دقیقه، drill فصلی (runbooks/database-restore.md)؛ نیازمند تأیید.**
 
-> **شکاف‌های صادقانه تا Go/No-Go:** adapter S3 رسانه پیاده‌شده (در کد و static check) و Redis سبد پیاده نشده؛ OTel
-> collector/backend مستقر نیست؛ معافیت `/health/*` از `HostAllowlist:AllowedHosts` در کد پیاده شده اما
-> روی ALB واقعی آزموده نشده؛ Legal/PSP/داده‌ی واقعی هنوز بسته نشده‌اند.
+> **شکاف‌های صادقانه تا Go/No-Go:** آداپتور S3 رسانه و آداپتور Redis سبد پیاده‌شده و wiring
+> محلی compose (MinIO/Redis/Observability) static تأیید شده است، اما Docker/WSL اجرای compose را
+> ممکن نکرده و runtime/firing واقعی تأیید نشده؛ collector/backend ابری مستقر نیست و Alertmanager
+> receiver واقعی ندارد؛ PITR retention/ابزار آماده‌اند اما apply/restore drill واقعی انجام نشده؛
+> alert اختصاصی برای cartِ `Degraded` وجود ندارد؛ معافیت `/health/*` از `HostAllowlist:AllowedHosts`
+> در کد پیاده شده اما روی ALB واقعی آزموده نشده؛ Legal/PSP/داده‌ی واقعی هنوز بسته نشده‌اند.
