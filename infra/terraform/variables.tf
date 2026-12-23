@@ -251,3 +251,13 @@ variable "data_protection_kms_deletion_window_days" {
     error_message = "data_protection_kms_deletion_window_days must be between 7 and 30."
   }
 }
+
+variable "media_key_prefix" {
+  type        = string
+  description = "Key prefix under the private media bucket; all Velora media objects (quarantine/ and processed/) are stored under it. Must use non-empty, slash-separated segments without traversal."
+  default     = "velora-media"
+  validation {
+    condition     = can(regex("^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$", var.media_key_prefix)) && length(var.media_key_prefix) <= 128
+    error_message = "media_key_prefix must be a slash-separated path of safe segments, at most 128 characters."
+  }
+}

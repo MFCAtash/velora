@@ -22,20 +22,33 @@ public static class MediaStorePath
     }
 
     public static string QuarantinePath(IConfiguration configuration) =>
-        Path.Combine(Root(configuration), "quarantine");
+        Path.Combine(Root(configuration), MediaStoragePath.Quarantine);
 
     public static string ProcessedPath(IConfiguration configuration) =>
-        Path.Combine(Root(configuration), "processed");
+        Path.Combine(Root(configuration), MediaStoragePath.Processed);
 }
 
-/// <summary>Local-filesystem media store (B-06). Object storage replaces this behind the same port.</summary>
+/// <summary>Local-filesystem media store for Development/tests (B-06). S3 replaces this in production.</summary>
 public sealed class LocalMediaFileStore(IConfiguration configuration) : IMediaFileStore
 {
-    public Task<string> SaveQuarantineAsync(byte[] bytes, string extension, CancellationToken cancellationToken = default) =>
-        SaveAsync(MediaStorePath.QuarantinePath(configuration), bytes, extension, cancellationToken);
+    public Task<string> SaveQuarantineAsync(byte[] bytes, string extension, CancellationToken cancellationToken = default)
+    {
+        var safeExtension = MediaStoragePath.NormalizeUploadExtension(extension);
+        return SaveAsync(MediaStorePath.QuarantinePath(configuration), bytes, safeExtension, cancellationToken);
+    }
 
     public Task<string> SaveProcessedAsync(byte[] webpBytes, CancellationToken cancellationToken = default) =>
         SaveAsync(MediaStorePath.ProcessedPath(configuration), webpBytes, ".webp", cancellationToken);
+
+    public string GetProcessedPublicUrl(string storedName)
+    {
+        if (!MediaStoragePath.IsSafeFileName(storedName))
+        {
+            throw new ArgumentException("Stored media name is invalid.", nameof(storedName));
+        }
+
+        return $"/media/{MediaStoragePath.Processed}/{storedName}";
+    }
 
     public async Task<byte[]?> ReadAsync(string file, CancellationToken cancellationToken = default)
     {
@@ -62,40 +75,31 @@ public sealed class LocalMediaFileStore(IConfiguration configuration) : IMediaFi
     private static async Task<string> SaveAsync(
         string directory,
         byte[] bytes,
-        string extension,
+        string safeExtension,
         CancellationToken cancellationToken)
     {
+        ArgumentNullException.ThrowIfNull(bytes);
+        if (bytes.Length == 0)
+        {
+            throw new ArgumentException("Media content must not be empty.", nameof(bytes));
+        }
+
         Directory.CreateDirectory(directory);
-        var safeExtension = extension.StartsWith('.') ? extension.ToLowerInvariant() : $".{extension.ToLowerInvariant()}";
-        var storedName = $"{Guid.CreateVersion7():N}{safeExtension}";
+        var storedName = MediaStoragePath.NewStoredName(safeExtension);
         await File.WriteAllBytesAsync(Path.Combine(directory, storedName), bytes, cancellationToken);
         return storedName;
     }
 
     private string? ResolveStoredPath(string file)
     {
-        var normalized = file.Replace('\\', '/').Trim().TrimStart('/');
-        if (normalized.StartsWith("media/", StringComparison.OrdinalIgnoreCase))
+        var relative = MediaStoragePath.ResolveRelativePath(file);
+        if (relative is null)
         {
-            normalized = normalized["media/".Length..];
+            return null;
         }
 
-        var segments = normalized.Split('/', StringSplitOptions.RemoveEmptyEntries);
-        if (segments.Length == 2
-            && (string.Equals(segments[0], "quarantine", StringComparison.OrdinalIgnoreCase)
-                || string.Equals(segments[0], "processed", StringComparison.OrdinalIgnoreCase)))
-        {
-            var directory = segments[0].Equals("quarantine", StringComparison.OrdinalIgnoreCase)
-                ? MediaStorePath.QuarantinePath(configuration)
-                : MediaStorePath.ProcessedPath(configuration);
-            return Path.Combine(directory, Path.GetFileName(segments[1]));
-        }
-
-        if (segments.Length == 1)
-        {
-            return Path.Combine(MediaStorePath.Root(configuration), Path.GetFileName(segments[0]));
-        }
-
-        return null;
+        return Path.Combine(
+            MediaStorePath.Root(configuration),
+            relative.Replace('/', Path.DirectorySeparatorChar));
     }
 }

@@ -1,6 +1,7 @@
 # ADR-028 — Media pipeline امن با quarantine و اسکن ClamAV (B-06)
 
-- **وضعیت:** پذیرفته‌شده و **پیاده‌سازی‌شده (B-06)**
+- **وضعیت:** پذیرفته‌شده و **پیاده‌سازی‌شده (B-06)**؛ آداپتور S3 در ۲۰۲۶-۱۲-۲۳ پیاده و با تست
+  محلی (fake S3 loopback) و static check مربوط به Terraform تأیید شد — apply/runtime ابری هنوز تأییدنشده است
 - **تاریخ:** ۲۰۲۶-۱۲-۱۵
 - **تصمیم‌گیرنده:** تیم معماری
 
@@ -30,11 +31,13 @@ ImageSharp در نسخه‌های فعلی برای buildهای Release لایس
 - **پردازش:** فقط پس از اسکن Clean، با SkiaSharp (آزاد، جایگزین ImageSharp به‌دلیل
   لایسنس/آسیب‌پذیری) resize به حداکثر عرض ۱۹۲۰ و encode به WebP با کیفیت ۸۲؛ خروجی
   در `processed/` و فقط همان پوشه پشت `/media/processed` به‌صورت استاتیک serve
-  می‌شود. پوشهٔ quarantine در هیچ مسیری عمومی نیست.
+  می‌شود (در آداپتور S3، URL processed از PublicBaseUrl/CloudFront ساخته می‌شود).
+  پوشهٔ quarantine در هیچ مسیری عمومی نیست.
 - **ذخیره‌سازی:** `IMediaFileStore` با پیاده‌سازی لوکال (`Media:StorePath`، پیش‌فرض
   `media-store` کنار باینری)؛ نام فایل‌ها GUID تولیدی‌اند و مسیر خواندن فقط
   quarantine/processed یا نام ساده را می‌پذیرد (بدون traversal). در production با
-  object storage پشت همان پورت جایگزین می‌شود.
+  آداپتور S3 (`Media:Provider=S3`، `Media:S3:*`) جایگزین می‌شود: quarantine private است و
+  processed فقط با PublicBaseUrl (CloudFront) سروی می‌شود.
 - **پردازش:** `POST /catalog/vehicles/{id}/media/{mediaId}/process` — idempotent
   برای فایل Processedشده.
 
@@ -56,9 +59,11 @@ ImageSharp در نسخه‌های فعلی برای buildهای Release لایس
   در CI/host هدف لازم است.
 - **نیازمند اقدام:** راه‌اندازی ClamAV در staging/production و health check آن
   (O-10)؛ migration رسانه‌های قدیمی به processed در صورت نیاز (فعلاً Referenced
-  می‌مانند و از همان مسیر قبلی serve می‌شوند).
+  می‌مانند و از همان مسیر قبلی serve می‌شوند؛ در حالت S3، مسیر `/media/...` قدیمی
+  سرو نمی‌شود و این ردیف‌ها باید پیش از مهاجرت به S3 به processed/S3 منتقل شوند).
 
 ## معیار بازبینی
 
-- اگر object storage (MinIO/S3) جایگزین استور لوکال شود.
+- ~~اگر object storage (S3 + CloudFront با OAC) جایگزین استور لوکال شود.~~ آداپتور S3 پیاده شد؛
+  بازبینی بعدی پس از اولین apply/runtime واقعی روی حساب AWS (IAM/OAC/CORP و هزینه).
 - اگر ClamAV به سرویس متمرکز اسکن (sidecar/job) منتقل شود.

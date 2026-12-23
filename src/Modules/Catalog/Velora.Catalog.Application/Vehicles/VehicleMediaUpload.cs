@@ -221,7 +221,7 @@ public sealed class ProcessVehicleMediaHandler(
 
         var processed = await imageProcessor.ProcessAsync(bytes, cancellationToken);
         var storedName = await fileStore.SaveProcessedAsync(processed.WebPBytes, cancellationToken);
-        upload.MarkProcessed($"/media/processed/{storedName}", processed.Width, processed.Height);
+        upload.MarkProcessed(fileStore.GetProcessedPublicUrl(storedName), processed.Width, processed.Height);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(UploadVehicleMediaHandler.ToDto(upload));
     }

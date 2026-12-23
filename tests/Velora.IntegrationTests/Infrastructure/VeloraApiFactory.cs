@@ -2,12 +2,16 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using Amazon.Runtime;
+using Amazon.S3;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Velora.Catalog.Application.Vehicles;
+using Velora.Catalog.Infrastructure;
 using Velora.Identity.Application;
 using Velora.Identity.Infrastructure;
 
@@ -27,6 +31,7 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
     private readonly string _mediaScanMode;
     private readonly bool _requirePublishedForPublicReads;
     private readonly int? _candidateCap;
+    private readonly S3MediaTestSettings? _s3Media;
 
     public VeloraApiFactory() : this(disableRateLimitingForTests: true, testClassType: typeof(VeloraApiFactory), mediaScanMode: "unavailable")
     {
@@ -37,7 +42,8 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         Type testClassType,
         string mediaScanMode,
         bool requirePublishedForPublicReads = false,
-        int? candidateCap = null)
+        int? candidateCap = null,
+        S3MediaTestSettings? s3Media = null)
     {
         _disableRateLimitingForTests = disableRateLimitingForTests;
         _testClassType = testClassType;
@@ -45,6 +51,7 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         _mediaScanMode = mediaScanMode;
         _requirePublishedForPublicReads = requirePublishedForPublicReads;
         _candidateCap = candidateCap;
+        _s3Media = s3Media;
     }
 
     public static VeloraApiFactory CreateForTestClass(Type testClassType) =>
@@ -66,6 +73,13 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
     public static VeloraApiFactory CreateWithCandidateCap(Type testClassType, int candidateCap) =>
         new(disableRateLimitingForTests: true, testClassType, mediaScanMode: "unavailable",
             candidateCap: candidateCap);
+
+    /// <summary>ADR-028: run the host with the real S3 adapter against a loopback S3-compatible endpoint.</summary>
+    public static VeloraApiFactory CreateWithS3Media(
+        Type testClassType,
+        string mediaScanMode,
+        S3MediaTestSettings s3Media) =>
+        new(disableRateLimitingForTests: true, testClassType, mediaScanMode, s3Media: s3Media);
 
     public static string BaseConnectionString =>
         Environment.GetEnvironmentVariable(ConnectionStringVariable)
@@ -136,7 +150,7 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         builder.UseEnvironment("Development");
         builder.ConfigureAppConfiguration((_, configuration) =>
         {
-            configuration.AddInMemoryCollection(new Dictionary<string, string?>
+            var values = new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Catalog"] = _connectionString,
                 ["ConnectionStrings:Commerce"] = _connectionString,
@@ -156,8 +170,21 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 ["Catalog:Search:CandidateCap"] = _candidateCap?.ToString(CultureInfo.InvariantCulture),
                 // B-06 uploads land in a per-class temp store, never the repo media-store.
                 ["Media:StorePath"] = Path.Combine(
-                    Path.GetTempPath(), "velora-media-tests", Sanitize(_testClassType.Name))
-            });
+                    Path.GetTempPath(), "velora-media-tests", Sanitize(_testClassType.Name)),
+            };
+
+            if (_s3Media is not null)
+            {
+                values["Media:Provider"] = "S3";
+                values["Media:S3:Bucket"] = _s3Media.Bucket;
+                values["Media:S3:Region"] = _s3Media.Region;
+                values["Media:S3:ServiceUrl"] = _s3Media.ServiceUrl;
+                values["Media:S3:ForcePathStyle"] = _s3Media.ForcePathStyle.ToString();
+                values["Media:S3:Prefix"] = _s3Media.Prefix;
+                values["Media:S3:PublicBaseUrl"] = _s3Media.PublicBaseUrl;
+            }
+
+            configuration.AddInMemoryCollection(values);
         });
 
         // Keep the suite deterministic: registration must not depend on the public HIBP endpoint.
@@ -170,6 +197,22 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
             // queued: a recording sender captures the queued messages without a real SMTP server.
             services.AddSingleton<RecordingEmailSender>();
             services.AddSingleton<IEmailSender>(sp => sp.GetRequiredService<RecordingEmailSender>());
+
+            if (_s3Media is not null)
+            {
+                var options = new S3MediaOptions
+                {
+                    Bucket = _s3Media.Bucket,
+                    Region = _s3Media.Region,
+                    ServiceUrl = _s3Media.ServiceUrl,
+                    ForcePathStyle = _s3Media.ForcePathStyle,
+                    Prefix = _s3Media.Prefix,
+                    PublicBaseUrl = _s3Media.PublicBaseUrl,
+                };
+                services.RemoveAll<IAmazonS3>();
+                services.AddSingleton<IAmazonS3>(_ =>
+                    S3MediaClientFactory.Create(options, new BasicAWSCredentials("test-key", "test-secret")));
+            }
         });
     }
 

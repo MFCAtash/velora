@@ -3,7 +3,7 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت) و ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit و Terraform Data Protection) در ادامه و پایان سند آمده‌اند.
+آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت) و ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit، Terraform Data Protection و آداپتور S3 رسانه) در ادامه و پایان سند آمده‌اند.
 
 > **به‌روزرسانی تکمیلی ۲۰۲۶-۱۲-۲۳:** key ring Data Protection در بک‌اند قابل‌پیکربندی و
 > محلی تأیید شد و Terraform هم EFS/KMS/access point و تزریق `DataProtection__*` را تعریف
@@ -74,7 +74,7 @@
 | 21 | Secret Manager + IaC apply | ⛔ (کد آماده) | Terraform شامل EFS/KMS/access point و تزریق `DataProtection__*` است؛ `fmt`/`validate`/static check سبز، اما apply/حساب/بودجه/آزمون runtime ابری باز است (بخش پایانی) |
 | 22 | PITR / WAL archiving | ⛔ | نیازمند object storage + pgBackRest؛ طراحی در runbook |
 | 23 | DAST (ZAP) روی staging | ⛔ (DAST-lite ✅) | staging وجود ندارد؛ در عوض `tools/security/dast-lite.mjs` + `check-headers.mjs` در CI روی API و preview اجرا می‌شوند (`docs/security/quality-gates.md`) — جایگزین کامل ZAP نیست |
-| 24 | Redis/MinIO/Mailpit/Hangfire runtime | ◑ | Mailpit پرتابل native در ۲۰۲۶-۱۲-۲۳ با تحویل واقعی outbox→SMTP و restart تأیید شد؛ Redis/MinIO/Hangfire در کد اپ adapter/مصرف‌کننده ندارند و compose به‌دلیل نبود Docker/WSL اجرا نشد (جزئیات در بخش پایانی) |
+| 24 | Redis/MinIO/Mailpit/Hangfire runtime | ◑ | Mailpit پرتابل native در ۲۰۲۶-۱۲-۲۳ با تحویل واقعی outbox→SMTP و restart تأیید شد؛ آداپتور S3 رسانه (سازگار با MinIO از طریق ServiceUrl) پیاده و با fake S3 تأیید شد اما compose/MinIO هنوز به API وصل نیست؛ Redis/Hangfire adapter/مصرف‌کننده ندارند و compose به‌دلیل نبود Docker/WSL اجرا نشد (جزئیات در بخش پایانی) |
 | 25 | PoCهای P0 نهایی + ADR-003/005 | ✅ | PoC جستجو انجام و تکمیل شد (اصلاح سقف کاندیدا/رتبه‌بندی + منحنی مقیاس ۱۰k–۱M در `docs/poc/results/search-scale-curve.json`)؛ ADR-005 **پذیرفته‌شده با پوشش مقیاس**. ADR-003 **پذیرفته‌شده (گزینه A: Prerender ایستا)** با گزارش `docs/poc/results/seo-ssr-poc-report.md`؛ محدودیت‌های شناخته‌شده (زبان `?lang=en`، صفحهٔ آگهی، دادهٔ ایستا) ثبت شده |
 | 26 | گیت پوشش تست (Phase 0 hardening) | ✅ | ادغام Unit + Architecture + Integration و آستانهٔ خط/شاخه در job `backend`؛ `tools/quality/coverage-gate.mjs` + تست‌های `quality:test` (`docs/security/quality-gates.md`) |
 | 27 | گیت هدرهای امنیتی + DAST-lite | ✅ (محلی) | `tools/security/check-headers.mjs` و `dast-lite.mjs` روی API و preview؛ اتصال CI در job `lighthouse`؛ اجرای GitHub پس از push تأیید می‌شود |
@@ -591,3 +591,57 @@
     تغییر `data_protection_application_name` یا حذف/غیرفعال‌کردن EFS/KMS ردیف‌های
     رمزنگاری‌شده‌ی قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند.
   - CI روی HEAD فعلی اجرا نشده و سایر اقلام باز G0/G1 بدون تغییر است.
+
+## به‌روزرسانی تکمیلی — آداپتور S3 رسانه (۲۰۲۶-۱۲-۲۳)
+
+> این به‌روزرسانی فقط لایه‌ی کد/تست محلی/استاتیک آداپتور S3 را ثبت می‌کند. هیچ‌یک از اقلام ⛔/◑
+> G1 (از جمله apply ابری، runtime S3/CloudFront، Docker compose/MinIO، Redis/Hangfire، PITR،
+> ZAP روی staging) بسته نمی‌شود و وضعیت G0–G5 تغییر نمی‌کند.
+
+- **✅ پیاده‌سازی و تأیید محلی:**
+  - **آداپتور S3:** `Media:Provider` (`Local` پیش‌فرض توسعه/تست، `S3` تولید) با گزینه‌های غیرحساس
+    `Media:S3:Bucket/Region/ServiceUrl/ForcePathStyle/Prefix/PublicBaseUrl` (بدون credential در
+    configuration؛ زنجیره‌ی پیش‌فرض AWS SDK و ECS task role در AWS). `S3MediaFileStore` با
+    `AWSSDK.S3 4.1.100.2`: quarantine با `Cache-Control: private, no-store`، processed با
+    `public, max-age=31536000, immutable`، `GetProcessedPublicUrl` از PublicBaseUrl/CloudFront،
+    `ReadAsync` با `NoSuchKey` → `null`، `DeleteAsync` idempotent، مسیرها فقط
+    `quarantine/`/`processed/` یا نام ساده (بدون traversal).
+  - **انتخاب backend و ثبت DI:** ثبت `IMediaFileStore` تنبل (lazy) بر اساس `IConfiguration`
+    نهایی است تا overrideهای تست/محیط درست اعمال شوند؛ در حالت S3، مسیر استاتیک
+    `/media/processed` در API ثبت نمی‌شود و URL ذخیره‌شده در DB مطلق (PublicBaseUrl) است؛ در
+    حالت Local قرارداد قبلی `/media/processed/{name}` حفظ شده است.
+  - **guard تولیدی:** `StartupConfigurationGuard` در محیط غیر Development الزام می‌کند
+    `Media:Provider=S3`، `Media:S3:Bucket` غیرخالی و `Media:S3:PublicBaseUrl` مطلق https و
+    غیر-localhost/`.local`.
+  - **Terraform (static/validate بدون apply):** سیاست bucket فقط به CloudFront اجازه‌ی خواندن
+    `<prefix>/processed/*` را می‌دهد (quarantine هرگز) و درخواست‌های بدون TLS را deny می‌کند؛
+    task role فقط `s3:GetObject/PutObject/DeleteObject` روی `<prefix>/quarantine/*` و
+    `<prefix>/processed/*` دارد؛ API task متغیرهای `Media__Provider=S3` و `Media__S3__*`
+    (با PublicBaseUrl برابر دامنه‌ی CloudFront) را می‌گیرد؛ قاعده‌ی ALB برای `/media/*` حذف شد؛
+    متغیر `media_key_prefix` (پیش‌فرض `velora-media`) و output `media_public_base_url` اضافه شدند؛
+    tfvars نمونه‌ها به‌روزرسانی شدند.
+  - **گیت‌های استاتیک:** `tools/security/lib/terraform-media.mjs` + `check-terraform-media.mjs` +
+    تست‌ها (**۳/۳**)؛ `security:terraform` در `package.json` و job `infra` در CI به media check
+    وصل شدند؛ `check-terraform-data-protection.mjs` و `terraform-media` هر دو سبز و
+    `quality:test` **۵۲/۵۲** سبز؛ `terraform fmt -check -recursive`، `validate` root و bootstrap
+    (Terraform 1.17.3) سبز؛ `lint:forbidden`، `lint:i18n` و `link-check` سبز.
+  - **تست‌های backend:** `S3MediaStorageTests` (fake S3 loopback با `HttpListener` و کلاینت واقعی
+    AWS SDK: PUT/GET/HEAD/DELETE، متادیتا، NoSuchKey، traversal، اعتبارسنجی options/provider،
+    قرارداد Local) + تست‌های guard تولیدی؛ unit **۴۲۲/۴۲۲** و architecture **۸/۸** (Release) سبز؛
+    تست integration `CatalogVehicleMediaS3ApiTests` (upload → quarantine خصوصی → process →
+    processed عمومی از PublicBaseUrl → نبود `/media/processed` در S3 mode) و تست‌های
+    media محلی و `HostAllowlistPipelineTests` (۸/۸ گروهی) سبز؛ کل suite integration روی
+    PostgreSQL پرتابل محلی (`127.0.0.1:55432`, `velora_test`) **۱۱۴/۱۱۴** (۰ failed، ۰ skipped،
+    31m38s) سبز.
+- **◑ تأییدنشده/محدود/باز:**
+  - **runtime ابری:** هیچ apply روی حساب AWS انجام نشده؛ IAM task role، bucket policy
+    processed-only، CloudFront/OAC، CORS/CSP/`Cross-Origin-Resource-Policy` هنگام بارگذاری
+    تصاویر از CDN و رفتار واقعی S3/CloudFront باید در اولین استقرار staging تأیید شوند.
+  - **compose/MinIO:** سرویس MinIO در compose هنوز به API وصل نیست (init bucket و
+    `Media__Provider=S3` محلی اضافه نشده)؛ Docker/WSL در دسترس نیست و این runtime تأیید نشده.
+  - **CI روی HEAD فعلی:** اجرای مجدد CI روی GitHub پس از این commit انجام نشده؛ job `e2e`
+    همچنان روی GitHub اجرا نشده است.
+  - **مستندات:** `infra/README.md`، `docs/security/secrets-management.md`،
+    `docs/adr/ADR-028-media-pipeline.md`، `docs/adr/ADR-009-hosting-budget.md`،
+    `docs/operations/P5-P6-Deployment-Launch.md`، `docs/operations/runbooks/cloud-deploy.md`،
+    `docs/engineering/tech-debt.md` و `docs/roadmap/development-plan.md` به‌روزرسانی شدند.

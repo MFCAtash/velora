@@ -35,7 +35,7 @@
   MVP-0 با تیم ۴ نفره). گزینه‌های B (۱۲ هفته) و C (۲۴ هفته) در
   [`docs/discovery/g0-decision-pack.md`](../discovery/g0-decision-pack.md) آمده‌اند.
 - **محدودیت‌های صادقانه:** Terraform فقط `fmt`/`validate` و static check شده و **apply نشده**؛
-  adapter S3 برای رسانه و Redis برای سبد هنوز در کد نیستند؛ معافیت `/health/*` از
+  adapter S3 برای رسانه پیاده‌شده (در کد و static check) و Redis برای سبد هنوز در کد نیست؛ معافیت `/health/*` از
   `HostAllowlist:AllowedHosts` پیاده شده اما روی ALB واقعی آزموده نشده؛ OTel collector/بک‌اند
   پایش در Terraform نیست؛ EFS/KMS key ring Data Protection تعریف شده اما mount واقعی Fargate،
   رمزگشایی متقابل چند task و restore از backup هنوز روی AWS تأیید نشده‌اند (هزینه‌ی EFS/KMS CMK

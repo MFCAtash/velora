@@ -40,6 +40,11 @@ public sealed class HostAllowlistPipelineTests : IAsyncDisposable
             ["Email:PublicBaseUrl"] = "https://velora.example",
             ["DataProtection:KeysPath"] = keyRing,
             ["DataProtection:ApplicationName"] = "Velora-HostAllowlist-Test",
+            // ADR-028: production-like hosts must use the S3 media backend, not local storage.
+            ["Media:Provider"] = "S3",
+            ["Media:S3:Bucket"] = "velora-hostallowlist-media",
+            ["Media:S3:Region"] = "eu-central-1",
+            ["Media:S3:PublicBaseUrl"] = "https://media.velora.example",
         };
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
@@ -58,8 +63,6 @@ public sealed class HostAllowlistPipelineTests : IAsyncDisposable
                     ["ConnectionStrings:Identity"] = connectionString,
                     ["Outbox:Enabled"] = "false",
                     ["Email:Delivery:Enabled"] = "false",
-                    ["Media:StorePath"] = Path.Combine(
-                        Path.GetTempPath(), "velora-media-tests", nameof(HostAllowlistPipelineTests)),
                 }));
         });
     }

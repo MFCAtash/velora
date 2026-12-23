@@ -32,14 +32,17 @@ public interface IMediaImageProcessor
 
 /// <summary>
 /// Binary storage port for uploads (B-06). Paths are store-relative
-/// (<c>quarantine/…</c> / <c>processed/…</c>); production swaps the local implementation
-/// for object storage without changing callers.
+/// (<c>quarantine/…</c> / <c>processed/…</c>); production uses S3/CloudFront behind the
+/// same port without changing callers.
 /// </summary>
 public interface IMediaFileStore
 {
     Task<string> SaveQuarantineAsync(byte[] bytes, string extension, CancellationToken cancellationToken = default);
 
     Task<string> SaveProcessedAsync(byte[] webpBytes, CancellationToken cancellationToken = default);
+
+    /// <summary>Public URL stored on the media row for a processed derivative.</summary>
+    string GetProcessedPublicUrl(string storedName);
 
     /// <summary>Reads a stored file by its <c>/media/…</c> public path or store-relative path.</summary>
     Task<byte[]?> ReadAsync(string file, CancellationToken cancellationToken = default);

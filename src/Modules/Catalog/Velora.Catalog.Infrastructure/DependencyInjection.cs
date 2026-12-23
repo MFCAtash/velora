@@ -1,3 +1,4 @@
+using Amazon.S3;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -63,7 +64,7 @@ public static class DependencyInjection
         services.AddScoped<IVehicleMediaRepository, VehicleMediaRepository>();
         services.AddScoped<IVehicleImportService, VehicleImportService>();
         services.AddScoped<IVehicleSearchIndexer, VehicleSearchIndexer>();
-        services.AddSingleton<IMediaFileStore, LocalMediaFileStore>();
+        AddMediaFileStore(services);
         services.AddSingleton<IMediaImageProcessor, SkiaSharpMediaProcessor>();
         services.AddSingleton<IMediaScanner, ClamAvMediaScanner>();
         services.AddScoped<IEngagementEventStore, EfEngagementEventStore>();
@@ -86,5 +87,39 @@ public static class DependencyInjection
         }
 
         return services;
+    }
+
+    private static void AddMediaFileStore(IServiceCollection services)
+    {
+        // The backend is resolved lazily from the final IConfiguration. Registration may run
+        // before late-bound configuration (integration tests inject Media:* overrides this way),
+        // so the provider switch cannot be decided at registration time.
+        services.AddSingleton<IMediaFileStore>(serviceProvider =>
+        {
+            var storeConfiguration = serviceProvider.GetService<IConfiguration>();
+            if (storeConfiguration is null || !MediaStorage.UsesS3(storeConfiguration))
+            {
+                return new LocalMediaFileStore(storeConfiguration!);
+            }
+
+            var options = S3MediaOptions.FromConfiguration(storeConfiguration);
+            options.EnsureValid();
+            var s3 = serviceProvider.GetRequiredService<IAmazonS3>();
+            return new S3MediaFileStore(s3, options);
+        });
+
+        services.AddSingleton<IAmazonS3>(serviceProvider =>
+        {
+            var storeConfiguration = serviceProvider.GetRequiredService<IConfiguration>();
+            if (!MediaStorage.UsesS3(storeConfiguration))
+            {
+                throw new InvalidOperationException(
+                    "IAmazonS3 requested but Media:Provider is not S3.");
+            }
+
+            var options = S3MediaOptions.FromConfiguration(storeConfiguration);
+            options.EnsureValid();
+            return S3MediaClientFactory.Create(options);
+        });
     }
 }

@@ -52,9 +52,9 @@ resource "aws_iam_role_policy" "execution_secrets" {
   policy = data.aws_iam_policy_document.execution_secrets.json
 }
 
-# The task role only has the EFS client permissions needed to mount the Data Protection
-# key ring access point over IAM-authorized TLS. S3 media uploads will get a separate scoped
-# policy when the object-storage adapter replaces the local media store (ADR-028 follow-up).
+# The task role has the EFS client permissions needed to mount the Data Protection key ring
+# access point over IAM-authorized TLS, plus a scoped S3 policy for the media bucket
+# (quarantine stays private; processed is read through the CloudFront distribution).
 resource "aws_iam_role" "task" {
   name               = "${local.name}-ecs-task"
   assume_role_policy = data.aws_iam_policy_document.ecs_assume_role.json
@@ -77,6 +77,26 @@ resource "aws_iam_role_policy" "task_data_protection" {
   name   = "${local.name}-ecs-task-dp-keys"
   role   = aws_iam_role.task.id
   policy = data.aws_iam_policy_document.task_data_protection.json
+}
+
+# S3 media access: the API task reads quarantine objects (process/delete flows), writes
+# quarantine uploads and processed WebP derivatives. The prefix is scoped by the static
+# media guardrail check; no bucket-wide or wildcard permissions.
+data "aws_iam_policy_document" "task_media" {
+  statement {
+    sid     = "ReadWriteMediaObjects"
+    actions = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = [
+      "${aws_s3_bucket.media.arn}/${var.media_key_prefix}/quarantine/*",
+      "${aws_s3_bucket.media.arn}/${var.media_key_prefix}/processed/*",
+    ]
+  }
+}
+
+resource "aws_iam_role_policy" "task_media" {
+  name   = "${local.name}-ecs-task-media"
+  role   = aws_iam_role.task.id
+  policy = data.aws_iam_policy_document.task_media.json
 }
 
 resource "aws_ecs_cluster" "this" {
@@ -130,6 +150,14 @@ locals {
     # required by StartupConfigurationGuard in Production.
     { name = "DataProtection__KeysPath", value = var.data_protection_keys_path },
     { name = "DataProtection__ApplicationName", value = var.data_protection_application_name },
+    # S3 media backend (ADR-028): the API task writes/reads media objects with its task
+    # role; processed media is served by the CloudFront distribution at the configured
+    # public origin. The public origin is derived from the media CloudFront distribution.
+    { name = "Media__Provider", value = "S3" },
+    { name = "Media__S3__Bucket", value = aws_s3_bucket.media.bucket },
+    { name = "Media__S3__Region", value = var.aws_region },
+    { name = "Media__S3__Prefix", value = var.media_key_prefix },
+    { name = "Media__S3__PublicBaseUrl", value = "https://${aws_cloudfront_distribution.media.domain_name}" },
   ]
 
   api_environment_with_otel = concat(
@@ -406,24 +434,6 @@ resource "aws_lb_listener_rule" "health" {
   tags = { Name = "${local.name}-health-rule" }
 }
 
-resource "aws_lb_listener_rule" "media" {
-  listener_arn = local.active_listener_arn
-  priority     = 30
-
-  action {
-    type             = "forward"
-    target_group_arn = aws_lb_target_group.api.arn
-  }
-
-  condition {
-    path_pattern {
-      values = ["/media/*"]
-    }
-  }
-
-  tags = { Name = "${local.name}-media-rule" }
-}
-
 resource "aws_ecs_service" "api" {
   name                               = "${local.name}-api"
   cluster                            = aws_ecs_cluster.this.id
@@ -456,9 +466,9 @@ resource "aws_ecs_service" "api" {
   depends_on = [
     aws_lb_listener_rule.api,
     aws_lb_listener_rule.health,
-    aws_lb_listener_rule.media,
     aws_iam_role_policy.execution_secrets,
     aws_iam_role_policy.task_data_protection,
+    aws_iam_role_policy.task_media,
     aws_efs_file_system_policy.data_protection,
     aws_efs_mount_target.data_protection,
   ]

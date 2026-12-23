@@ -24,7 +24,8 @@
 | موضوع | تأثیر | وضعیت | مالک/اولویت |
 | --- | --- | --- | --- |
 | Terraform اکنون EFS/KMS/access point کلید Data Protection و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تعریف می‌کند و static check دارد، اما apply ابری انجام نشده؛ mount واقعی Fargate با IAM/TLS، نوشتن کلید توسط UID 1654، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup تأیید نشده است | چند instance ECS تا آزمون واقعی روی AWS «تأییدنشده» هستند؛ هزینه‌ی EFS/KMS CMK نیز باید در بودجه لحاظ شود؛ `StartupConfigurationGuard` در production با مقادیر Terraform pass می‌شود ولی این جای آزمون runtime را نمی‌گیرد | باز (فقط apply/آزمون ابری؛ کد و static/validate سبز) | DevOps / بالا |
-| Docker/WSL در این محیط در دسترس نیست؛ Redis/MinIO/Mailpit/Hangfire در compose تعریف/تصور شده‌اند اما API هیچ adapter واقعی برای Redis (سبد in-process)، MinIO (رسانه local) یا Hangfire (outbox خودنوشته روی PostgreSQL) ندارد | runtime این سرویس‌ها با اپ قابل تأیید نیست؛ فقط Mailpit به‌صورت native تأیید شد و Redis/MinIO/Hangfire بدون کد مصرف‌کننده باقی‌اند | باز/مسدود به محیط و تصمیم معماری | تیم بک‌اند / متوسط |
+| آداپتور S3 رسانه پیاده و با fake S3 محلی/static check Terraform تأیید شد، اما bucket/CloudFront/IAM task role روی AWS واقعی آزموده نشده؛ compose/MinIO هنوز به API وصل نیست (bucket init و env محلی ندارد) | runtime واقعی آپلود/quarantine/processed روی S3/CloudFront و رفتار CORP/CSP هنگام بارگذاری از CDN نامعلوم است؛ MinIO فقط در compose تعریف شده و مصرف‌کننده ندارد | باز (apply/آزمون ابری + wiring اختیاری compose) | DevOps/بک‌اند / بالا |
+| Docker/WSL در این محیط در دسترس نیست؛ Redis/MinIO/Mailpit/Hangfire در compose تعریف/تصور شده‌اند اما API هیچ adapter واقعی برای Redis (سبد in-process)، MinIO (آداپتور S3/MinIO-compatible اختیاری برای local) یا Hangfire (outbox خودنوشته روی PostgreSQL) ندارد | runtime این سرویس‌ها با اپ قابل تأیید نیست؛ فقط Mailpit به‌صورت native تأیید شد و Redis/MinIO/Hangfire بدون کد مصرف‌کننده باقی‌اند | باز/مسدود به محیط و تصمیم معماری | تیم بک‌اند / متوسط |
 | SMTP واقعی بیرونی، SPF/DKIM/DMARC، مدیریت bounce و رندر دستی Gmail/Outlook/Apple Mail تأیید نشده | فقط تحویل محلی به Mailpit اثبات شده، نه تحویل به mailbox واقعی | باز (خارجی) | تیم بک‌اند / بالا |
 | key ring محلی قدیمی در `bin/<Configuration>/net10.0/dp-keys` بوده؛ ردیف‌های pending/MFA قدیمی فقط با کپی همان کلیدها به `artifacts/dev/dp-keys` یا reset داده بازگشایی می‌شوند | جابه‌جایی مسیر کلید بدون مهاجرت، ردیف‌های pending را `email.payload_unreadable` می‌کند | مستندشده/کاهش‌یافته (`dev:up` مسیر پایدار را ست می‌کند) | تیم بک‌اند / پایین |
 | جاب‌های CI روی GitHub برای HEAD فعلی (از جمله جاب جدید `e2e`) اجرا نشده‌اند | سبز بودن CI برای HEAD فعلی نامعلوم است | در انتظار اجرا | DevOps / بالا |
@@ -42,3 +43,12 @@ KMS CMK و rotation، access point با UID/GID 1654 و مجوز 0700، SG با 
 TLS-only، backup خودکار، task role محدود به EFS، mount با TLS/IAM و تزریق دو متغیر
 Data Protection)؛ `node tools/security/check-terraform-data-protection.mjs` و تست‌های آن در
 `quality:test` اضافه شدند. apply/آزمون ابری همچنان باز است.
+
+کاهش بدهی در دور S3 رسانه (۲۰۲۶-۱۲-۲۳): ذخیره‌سازی محلی/ephemeral با آداپتور S3
+(`Media:Provider=S3`، `S3MediaFileStore`، URL عمومی processed از CloudFront) جایگزین‌پذیر شد؛
+سیاست bucket فقط CloudFront → `<prefix>/processed/*` با deny بدون TLS؛ task role فقط
+Get/Put/Delete روی `<prefix>/quarantine/*` و `<prefix>/processed/*`؛ تزریق `Media__S3__*` به API
+task؛ حذف قاعده‌ی ALB `/media/*`؛ static guard `check-terraform-media.mjs` و تست‌های fake S3.
+apply/runtime ابری و اتصال compose/MinIO همچنان باز است. هم‌چنین ردیف‌های رسانه‌ی
+`Referenced` قدیمی با مسیر `/media/...` در حالت S3 سرو نمی‌شوند و پیش از مهاجرت باید به
+processed/S3 منتقل شوند.

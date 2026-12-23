@@ -30,7 +30,7 @@ terraform apply <plan-file>
 
 خروجی‌های مهم: `api_ecr_repository_url`, `web_ecr_repository_url`, `db_endpoint`,
 `db_master_secret_arn`, `db_url_secret_arn`, `smtp_password_secret_arn`, `alb_dns_name`, `media_bucket_name`,
-`media_cdn_domain`, `data_protection_key_ring_efs_id`,
+`media_cdn_domain`, `media_public_base_url`, `data_protection_key_ring_efs_id`,
 `data_protection_key_ring_access_point_arn`, `data_protection_kms_key_arn`,
 `data_protection_keys_path`, `data_protection_application_name`.
 
@@ -133,8 +133,10 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
 - [ ] CloudWatch Logs API/Web دریافت می‌شود؛ اگر OTel فعال است، Collector/بک‌اند واقعی است
 - [ ] بکاپ/PITR RDS فعال؛ یک restore drill روی نمونه‌ی جدا انجام شد
 - [ ] smoke/k6 و تست rollback (deployment circuit breaker) مستند شد
-- [ ] Media: تا پیاده‌سازی adapter S3، ذخیره‌ی محلی Fargate **ephemeral** است — آپلودهای
-      واقعی را روی این معماری مبنای ماندگاری نگذارید (شکاف ثبت‌شده).
+- [ ] Media: آداپتور S3 پیاده‌سازی شده (`Media:Provider=S3`، task role scoped روی
+      `<prefix>/quarantine/*` و `<prefix>/processed/*`، bucket policy فقط اجازه‌ی CloudFront
+      برای `<prefix>/processed/*` را می‌دهد)؛ فقط پس از اولین apply واقعی روی حساب AWS
+      quarantine/private و serving processed از CloudFront تأیید شود.
 - [ ] Redis: تا مهاجرت سبد به Redis، سبد خرید in-process است (با چند task ناسازگار).
 - [ ] Data Protection: Terraform اکنون EFS/KMS/access point را provision و `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تزریق می‌کند؛ پس از اولین apply تأیید کنید: task API بدون خطای `DataProtection:KeysPath`/`ApplicationName` بالا می‌آید، `/var/velora/dp-keys/key-*.xml` با UID 1654 نوشته می‌شود، یک task دوم همان ردیف outbox/MFA را رمزگشایی می‌کند، سیاست TLS/IAM/SG برقرار است و یک recovery point در AWS Backup ساخته/بازیابی می‌شود. تا انجام این آزمون‌ها چند instance ECS تأییدنشده است (برای اولین staging یک API task کافی است).
 
@@ -144,7 +146,9 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
    رفع شوند (به‌ویژه IAM، ALB، ElastiCache، CloudFront).
 2. معافیت `/health/*` در کد پیاده و با تست واحد پوشش داده شده، اما روی ALB واقعی آزموده
    نشده است (apply هنوز انجام نشده).
-3. `IMediaFileStore` محلی است؛ adapter S3 پیاده نشده.
+3. `IMediaFileStore` محلی برای Development/تست؛ آداپتور S3 (`Media:Provider=S3`) پیاده
+   شده و با static check Terraform و کد پوشش داده شده، اما runtime واقعی S3/CloudFront
+   تا اولین apply روی حساب AWS تأیید نشده است.
 4. `CartSessionStore` in-process است؛ adapter Redis پیاده نشده.
 5. OTel collector/backend در Terraform نیست؛ `otel_endpoint` خالی = صادرات خاموش.
 6. admin BFF/allowlist/step-up/impersonation در کد نیست (در MVP-0 مدیریت از طریق CLI/DB

@@ -3,7 +3,8 @@
 زیرساخت به‌صورت **Infrastructure-as-Code** با **Terraform** برای AWS (پیشنهاد `eu-central-1`؛
 نیازمند تأیید کاربر + حساب ابری). **وضعیت صادقانه:** کد با `terraform fmt` و
 `terraform validate` (نسخه‌ی ۱.۱۷.۳؛ root و bootstrap) و بررسی ایستای
-`node tools/security/check-terraform-data-protection.mjs` بررسی شده و در CI گیت می‌شود، اما
+`node tools/security/check-terraform-data-protection.mjs` و
+`node tools/security/check-terraform-media.mjs` بررسی شده و در CI گیت می‌شود، اما
 **هیچ‌بار `plan`/`apply` روی حساب واقعی انجام نشده است**؛ نه cloud account در دسترس بود و نه
 credential.
 
@@ -39,13 +40,15 @@ infra/
 - **شبکه:** VPC با ۲ AZ؛ سابنت‌های public (فقط ALB/NAT)، private-app (ECS tasks)،
   private-data (RDS/Redis). یک NAT در dev/staging و یک NAT به‌ازای هر AZ در prod
   (`single_nat_gateway=false`). S3 Gateway Endpoint برای ترافیک ECR/S3.
-- **ورود ترافیک:** یک دامنه (`app_domain`) روی ALB: مسیرهای `/api/*`، `/health/*` و
-  `/media/*` → API (پورت 8080)؛ پیش‌فرض → Web (nginx، پورت 80). HTTPS با ACM
+- **ورود ترافیک:** یک دامنه (`app_domain`) روی ALB: مسیرهای `/api/*` و
+  `/health/*` → API (پورت 8080)؛ بقیه → Web (nginx، پورت 80)؛ `/media/*` دیگر به API نمی‌رود
+  (رسانهٔ processed از CloudFront و mediaهای استاتیک از Web سروی می‌شود). HTTPS با ACM
   (`acm_certificate_arn`)؛ بدون آن فقط dev/آزمایشی HTTP.
 - **API:** ایمیج `docker/Dockerfile` (پورت 8080، `curl` برای healthcheck). محیط:
   `ASPNETCORE_ENVIRONMENT=Production`, `HostAllowlist__AllowedHosts`, `Cors__AllowedOrigins__0`,
   `Seo__BaseUrl`, `Catalog__Visibility__RequirePublishedForPublicReads`,
-  `Commerce__DatabaseApplied`, `Outbox__Enabled`, `Otel__*`. رمز اتصال از Secrets Manager
+  `Commerce__DatabaseApplied`, `Outbox__Enabled`, `Otel__*`, `Media__Provider=S3` و
+  `Media__S3__*` (آداپتور S3، ADR-028). رمز اتصال از Secrets Manager
   با نام `VELORA_DB_URL` تزریق می‌شود (Program.cs آن را به `ConnectionStrings__*` همه‌ی
   ماژول‌ها map می‌کند).
 - **Web:** ایمیج `docker/web.Dockerfile` (nginx پورت 80، خروجی SSG ADR-003).
@@ -53,7 +56,9 @@ infra/
   توسط RDS در Secrets Manager؛ **رمز در state نیست**)، `rds.force_ssl=1`، بکاپ/PITR،
   deletion protection در prod. Redis 7.1 با رمزنگاری at-rest/in-transit (فقط cache).
 - **رسانه:** S3 خصوصی (Block Public Access، نسخه‌بندی، SSE-S3، lifecycle برای multipart
-  ناتمام) + CloudFront با OAC (`PriceClass_100` = US/EU) و سیاست هدرهای امنیتی.
+  ناتمام) + CloudFront با OAC (`PriceClass_100` = US/EU) و سیاست هدرهای امنیتی. قانون
+  bucket فقط اجازه‌ی CloudFront برای خواندن `<prefix>/processed/*` را می‌دهد؛
+  quarantine و هر کلید دیگری باقی می‌مانند (خواندن تنها روی processed).
 - **Secrets:** `aws_secretsmanager_secret.db_url` فقط ظرف است؛ مقدار connection string
   توسط اپراتور/CD با `put-secret-value` نوشته می‌شود (runbook). هیچ secret در repo/tfvars/state.
 - **Data Protection key ring:** یک EFS اختصاصی (`data_protection.tf`) با رمزنگاری at-rest توسط
@@ -111,7 +116,9 @@ terraform -chdir=infra/terraform validate
 terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
 terraform -chdir=infra/terraform/bootstrap validate
 node tools/security/check-terraform-data-protection.mjs
+node tools/security/check-terraform-media.mjs
 node --test tools/security/lib/terraform-data-protection.test.mjs
+node --test tools/security/lib/terraform-media.test.mjs
 ```
 
 همین مراحل در job `infra` در `.github/workflows/ci.yml` با `hashicorp/setup-terraform@v3`
@@ -128,8 +135,11 @@ scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین ح
    `HostAllowlistMiddleware` پیاده شده (تست واحد دارد) و target group API فقط `200` را
    موفق می‌شمارد؛ اما این رفتار روی ALB واقعی آزموده نشده است، چون `apply` انجام نشده
    (`docs/operations/runbooks/cloud-deploy.md`).
-3. **Media adapter:** کد فعلی `IMediaFileStore` محلی/ephemeral است؛ adapter S3 در کد
-   پیاده نشده. bucket/CDN ساخته می‌شوند اما API تا آن زمان از ذخیره‌ی محلی استفاده می‌کند.
+3. **Media adapter:** پیاده‌سازی آداپتور S3 در کد (`S3MediaFileStore` با AWS SDK 4.1.100.2،
+   تنظیم `Media:Provider=S3` و `Media__S3__*`) و static check جدا انجام شده؛
+   apply روی حساب واقعی هنوز انجام نشده است. bucket/CDN ساخته می‌شوند و API task
+   فقط روی `<prefix>/quarantine/*` و `<prefix>/processed/*` دسترسی S3 دارد. سرویس MinIO در
+   `compose.yaml` هنوز به API وصل نیست (عدم دسترسی Docker/WSL در این محیط).
 4. **Redis:** سبد خرید فعلاً in-process است؛ ElastiCache برای adapter آینده provision می‌شود.
 5. **OTel:** collector/backend و داشبورد/هشدار در Terraform نیست؛ `otel_endpoint` خالی
    یعنی صادرات خاموش (بدون ادعای پایش).

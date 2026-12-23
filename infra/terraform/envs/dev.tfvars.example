@@ -34,3 +34,6 @@ database_applied                     = false
 data_protection_application_name     = "Velora"
 data_protection_keys_path            = "/var/velora/dp-keys"
 data_protection_kms_deletion_window_days = 7
+
+# Media S3 adapter: key prefix inside the private media bucket (non-secret setting).
+media_key_prefix = "velora-media"

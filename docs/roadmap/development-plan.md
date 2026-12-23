@@ -406,3 +406,23 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   `key-*.xml` توسط UID 1654، رمزگشایی متقابل دو API task و restore از backup EFS/AWS Backup
   تأیید نشده؛ هزینه‌ی EFS/KMS CMK باید در بودجه لحاظ شود؛ تغییر `data_protection_application_name`
   یا حذف/غیرفعال‌کردن EFS/KMS ردیف‌های رمزنگاری‌شده‌ی قبلی را غیرقابل‌بازگشایی می‌کند.
+
+### پیشرفت زیرساخت و بک‌اند — آداپتور S3 رسانه (۲۰۲۶-۱۲-۲۳)
+- **کد:** `Media:Provider` (`Local` پیش‌فرض، `S3` تولید) + `Media:S3:*` بدون credential؛
+  `S3MediaFileStore` (AWS SDK 4.1.100.2) برای quarantine خصوصی و processed با URL عمومی
+  PublicBaseUrl/CloudFront؛ ثبت lazy در DI؛ عدم سرو استاتیک `/media/processed` در حالت S3؛
+  حفظ قرارداد `/media/processed/{name}` در حالت Local؛ `StartupConfigurationGuard` تولیدی
+  الزام `Media:Provider=S3`، bucket و PublicBaseUrl https عمومی را دارد.
+- **Terraform:** سیاست bucket فقط CloudFront → `<prefix>/processed/*` + deny بدون TLS؛ task role
+  فقط Get/Put/Delete روی `<prefix>/quarantine/*` و `<prefix>/processed/*`؛ تزریق
+  `Media__Provider=S3` و `Media__S3__*`؛ حذف قاعده‌ی ALB `/media/*`؛ متغیر `media_key_prefix` و
+  output `media_public_base_url`.
+- **گیت‌ها:** `terraform fmt -check -recursive`/`validate` (root+bootstrap) سبز؛
+  `check-terraform-data-protection.mjs` و `check-terraform-media.mjs` سبز؛
+  `tools/security/lib/terraform-media.test.mjs` **۳/۳** و `quality:test` **۵۲/۵۲**؛
+  `lint:forbidden`/`lint:i18n`/`link-check` سبز؛ build Release **۰ warning/۰ error**؛ unit
+  **۴۲۲/۴۲۲**؛ architecture **۸/۸**؛ تست‌های integration رسانه (Local/S3) و
+  `HostAllowlistPipelineTests` **۸/۸** و کل suite integration **۱۱۴/۱۱۴** (بدون skip)؛
+  جزئیات کامل در `docs/dod/g1-readiness.md`.
+- **تأییدنشده/باز:** apply ابری و runtime واقعی S3/CloudFront/IAM/OAC/CORP؛ اتصال compose/MinIO
+  به API؛ CI روی HEAD فعلی.

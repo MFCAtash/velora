@@ -1,0 +1,85 @@
+using System.IO;
+using System.Net;
+using System.Net.Http.Json;
+using Velora.Catalog.Application.Vehicles;
+using Velora.Identity.Domain;
+using Velora.IntegrationTests.Infrastructure;
+
+namespace Velora.IntegrationTests;
+
+[DatabaseReset]
+public sealed class CatalogVehicleMediaS3ApiTests : IAsyncDisposable
+{
+    private readonly FakeS3Server _s3 = new();
+    private readonly string _publicBaseUrl;
+    private readonly VeloraApiFactory _factory;
+
+    public CatalogVehicleMediaS3ApiTests()
+    {
+        _publicBaseUrl = $"{_s3.BaseUrl}/velora-test-media";
+        _factory = VeloraApiFactory.CreateWithS3Media(
+            typeof(CatalogVehicleMediaS3ApiTests),
+            "clean",
+            new S3MediaTestSettings(
+                "velora-test-media",
+                "eu-central-1",
+                _s3.BaseUrl,
+                "tenant-a",
+                _publicBaseUrl));
+    }
+
+    [DatabaseFact]
+    public async Task Upload_and_process_store_quarantine_and_processed_in_s3_with_public_processed_urls()
+    {
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
+
+        var uploadResponse = await CatalogVehicleMediaApiTests.PostUploadAsync(
+            auth, "bmw-m5-g90-2026", CatalogVehicleMediaApiTests.CreatePng(800, 450), "car.png");
+        Assert.Equal(HttpStatusCode.OK, uploadResponse.StatusCode);
+        var upload = await uploadResponse.Content.ReadFromJsonAsync<VehicleMediaUploadDto>();
+        Assert.NotNull(upload);
+
+        // Quarantine object is private: stored only under the S3 backend, never served locally.
+        var quarantineName = Path.GetFileName(upload!.File);
+        var quarantineKey = FakeS3Server.Key("velora-test-media", $"tenant-a/quarantine/{quarantineName}");
+        Assert.True(_s3.Objects.ContainsKey(quarantineKey));
+        var quarantineObject = _s3.Objects[quarantineKey];
+        Assert.Equal("image/png", quarantineObject.ContentType);
+        Assert.Equal("private, no-store", quarantineObject.CacheControl);
+        var quarantineFetch = await auth.Client.GetAsync(upload.File);
+        Assert.Equal(HttpStatusCode.NotFound, quarantineFetch.StatusCode);
+
+        var processResponse = await auth.PostJsonAsync(
+            $"/api/v1/catalog/vehicles/bmw-m5-g90-2026/media/{upload.Id}/process", new { });
+        Assert.Equal(HttpStatusCode.OK, processResponse.StatusCode);
+        var processed = await processResponse.Content.ReadFromJsonAsync<VehicleMediaUploadDto>();
+        Assert.NotNull(processed);
+
+        // Processed URL is built from the configured public CDN origin (the fake S3 endpoint here).
+        Assert.StartsWith($"{_publicBaseUrl}/tenant-a/processed/", processed!.File, StringComparison.Ordinal);
+        Assert.EndsWith(".webp", processed.File, StringComparison.Ordinal);
+        var processedName = Path.GetFileName(processed.File);
+        var processedKey = FakeS3Server.Key("velora-test-media", $"tenant-a/processed/{processedName}");
+        Assert.True(_s3.Objects.ContainsKey(processedKey));
+        Assert.Equal("image/webp", _s3.Objects[processedKey].ContentType);
+
+        // The public URL serves the processed derivative through the configured origin.
+        using var publicClient = new HttpClient();
+        using var publicResponse = await publicClient.GetAsync(processed.File);
+        Assert.Equal(HttpStatusCode.OK, publicResponse.StatusCode);
+        var servedBytes = await publicResponse.Content.ReadAsByteArrayAsync();
+        Assert.True(servedBytes.Length > 12);
+        Assert.Equal((byte)'R', servedBytes[0]);
+        Assert.Equal((byte)'W', servedBytes[8]);
+
+        // Relative /media/processed URLs are not served by the API in S3 mode.
+        var relativeFetch = await auth.Client.GetAsync($"/media/processed/{processedName}");
+        Assert.Equal(HttpStatusCode.NotFound, relativeFetch.StatusCode);
+
+        var beforeDetail = await auth.Client.GetFromJsonAsync<VehicleDetailDto>(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026");
+        Assert.Contains(beforeDetail!.Media, media => media.Src == processed.File);
+    }
+
+    public ValueTask DisposeAsync() => _factory.DisposeAsync();
+}

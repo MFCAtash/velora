@@ -132,6 +132,30 @@ public static class StartupConfigurationGuard
             problems.Add("DataProtection:ApplicationName must be set to the same explicit value on every API instance.");
         }
 
+        // Media uploads must outlive the container filesystem and be served from private object
+        // storage through the CDN (ADR-028). Local storage is Development/test only.
+        var mediaProvider = configuration["Media:Provider"]?.Trim();
+        if (!string.Equals(mediaProvider, "S3", StringComparison.OrdinalIgnoreCase))
+        {
+            problems.Add("Media:Provider must be S3 in non-development environments; local media storage is ephemeral.");
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(configuration["Media:S3:Bucket"]))
+            {
+                problems.Add("Media:S3:Bucket is required when Media:Provider is S3.");
+            }
+
+            var mediaPublicBaseUrl = configuration["Media:S3:PublicBaseUrl"];
+            if (!Uri.TryCreate(mediaPublicBaseUrl, UriKind.Absolute, out var mediaUri)
+                || mediaUri.Scheme != Uri.UriSchemeHttps
+                || mediaUri.Host is "localhost" or "127.0.0.1"
+                || mediaUri.Host.EndsWith(".local", StringComparison.OrdinalIgnoreCase))
+            {
+                problems.Add("Media:S3:PublicBaseUrl must be an absolute public https origin for processed media.");
+            }
+        }
+
         return problems;
     }
 

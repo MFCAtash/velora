@@ -164,14 +164,18 @@ app.UseVeloraAntiforgeryValidation();
 // Idempotency runs after authorization/CSRF so a rejected request never reserves a key (ADR-022).
 app.UseVeloraIdempotency();
 
-// Only processed derivatives are served; quarantine stays private (B-06).
-var processedMediaPath = MediaStorePath.ProcessedPath(builder.Configuration);
-Directory.CreateDirectory(processedMediaPath);
-app.UseStaticFiles(new StaticFileOptions
+// Local media backend: serve processed derivatives only; quarantine stays private (B-06).
+// The S3 backend serves processed files through CloudFront and serves no local media path.
+if (!MediaStorage.UsesS3(builder.Configuration))
 {
-    FileProvider = new PhysicalFileProvider(processedMediaPath),
-    RequestPath = "/media/processed",
-});
+    var processedMediaPath = MediaStorePath.ProcessedPath(builder.Configuration);
+    Directory.CreateDirectory(processedMediaPath);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(processedMediaPath),
+        RequestPath = "/media/processed",
+    });
+}
 
 // OpenAPI available in all environments (offline export possible without a DB).
 app.MapOpenApi();

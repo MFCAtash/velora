@@ -26,6 +26,10 @@ public sealed class StartupConfigurationGuardTests
         ("Email:PublicBaseUrl", "https://velora.example"),
         ("DataProtection:KeysPath", "/var/velora/dp-keys"),
         ("DataProtection:ApplicationName", "Velora"),
+        ("Media:Provider", "S3"),
+        ("Media:S3:Bucket", "velora-prod-media-123456789012"),
+        ("Media:S3:Region", "eu-central-1"),
+        ("Media:S3:PublicBaseUrl", "https://d111111abcdef8.cloudfront.net"),
     ];
 
     private static IConfiguration ValidProduction() => Build(ProductionValues());
@@ -183,6 +187,34 @@ public sealed class StartupConfigurationGuardTests
             isDevelopment: false);
 
         Assert.Contains(problems, p => p.Contains("DataProtection:ApplicationName", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Local_or_missing_media_provider_is_rejected_in_production()
+    {
+        var missing = StartupConfigurationGuard.Validate(
+            ProductionWith(("Media:Provider", "")),
+            isDevelopment: false);
+        var local = StartupConfigurationGuard.Validate(
+            ProductionWith(("Media:Provider", "Local")),
+            isDevelopment: false);
+
+        Assert.Contains(missing, p => p.Contains("Media:Provider", StringComparison.Ordinal));
+        Assert.Contains(local, p => p.Contains("Media:Provider", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void S3_media_bucket_and_public_https_origin_are_required_in_production()
+    {
+        var missingBucket = StartupConfigurationGuard.Validate(
+            ProductionWith(("Media:S3:Bucket", "")),
+            isDevelopment: false);
+        var httpOrigin = StartupConfigurationGuard.Validate(
+            ProductionWith(("Media:S3:PublicBaseUrl", "http://localhost:9000/velora-media")),
+            isDevelopment: false);
+
+        Assert.Contains(missingBucket, p => p.Contains("Media:S3:Bucket", StringComparison.Ordinal));
+        Assert.Contains(httpOrigin, p => p.Contains("Media:S3:PublicBaseUrl", StringComparison.Ordinal));
     }
 
     [Fact]

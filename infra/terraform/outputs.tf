@@ -59,6 +59,11 @@ output "media_cdn_domain" {
   value = aws_cloudfront_distribution.media.domain_name
 }
 
+output "media_public_base_url" {
+  description = "Public HTTPS origin that serves processed media objects (CloudFront)."
+  value       = "https://${aws_cloudfront_distribution.media.domain_name}"
+}
+
 output "data_protection_key_ring_efs_id" {
   description = "EFS file system ID backing the shared Data Protection key ring."
   value       = aws_efs_file_system.data_protection.id

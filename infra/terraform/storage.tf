@@ -136,11 +136,13 @@ resource "aws_cloudfront_distribution" "media" {
   tags = { Name = "${local.name}-media-cdn" }
 }
 
+# The media bucket is private. CloudFront may read processed objects only (quarantine
+# stays private and is read by the API task role); all access requires TLS.
 data "aws_iam_policy_document" "media_bucket" {
   statement {
-    sid       = "AllowCloudFrontServicePrincipalReadOnly"
+    sid       = "AllowCloudFrontServicePrincipalReadProcessedObjectsOnly"
     actions   = ["s3:GetObject"]
-    resources = ["${aws_s3_bucket.media.arn}/*"]
+    resources = ["${aws_s3_bucket.media.arn}/${var.media_key_prefix}/processed/*"]
 
     principals {
       type        = "Service"
@@ -151,6 +153,27 @@ data "aws_iam_policy_document" "media_bucket" {
       test     = "StringEquals"
       variable = "AWS:SourceArn"
       values   = [aws_cloudfront_distribution.media.arn]
+    }
+  }
+
+  statement {
+    sid     = "DenyS3WithoutTls"
+    effect  = "Deny"
+    actions = ["s3:*"]
+    resources = [
+      aws_s3_bucket.media.arn,
+      "${aws_s3_bucket.media.arn}/*",
+    ]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
     }
   }
 }

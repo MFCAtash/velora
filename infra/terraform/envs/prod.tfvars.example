@@ -34,6 +34,9 @@ data_protection_application_name     = "Velora"
 data_protection_keys_path            = "/var/velora/dp-keys"
 data_protection_kms_deletion_window_days = 30 # flip true only after migration + seed verification
 
+# Media S3 adapter: key prefix inside the private media bucket (non-secret setting).
+media_key_prefix = "velora-media"
+
 # Transactional email (not verified against a real relay yet). The password is never a
 # tfvars value: when smtp_username is non-empty the task reads it from the
 # "<project>-<environment>/api/smtp-password" Secrets Manager secret, populated out-of-band.

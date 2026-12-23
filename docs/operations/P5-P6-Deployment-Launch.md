@@ -42,6 +42,6 @@ TLS + WAF + CSP + rate limit + cache · DNS.
 5. staging domain؟ **نیازمند تصمیم دامنه/گواهی ACM (خارج از repo).**
 6. DBA/restore SLA؟ **پیشنهاد: RPO ≤۱۵ دقیقه، RTO ≤۶۰ دقیقه، drill فصلی (runbooks/database-restore.md)؛ نیازمند تأیید.**
 
-> **شکاف‌های صادقانه تا Go/No-Go:** adapter S3 رسانه و Redis سبد پیاده نشده؛ OTel
+> **شکاف‌های صادقانه تا Go/No-Go:** adapter S3 رسانه پیاده‌شده (در کد و static check) و Redis سبد پیاده نشده؛ OTel
 > collector/backend مستقر نیست؛ معافیت `/health/*` از `HostAllowlist:AllowedHosts` در کد پیاده شده اما
 > روی ALB واقعی آزموده نشده؛ Legal/PSP/داده‌ی واقعی هنوز بسته نشده‌اند.

@@ -58,8 +58,12 @@
   `smtp_password` در Terraform وجود ندارد تا رمز هرگز وارد state یا tfvars نشود.
 - IAM execution role فقط `secretsmanager:GetSecretValue` روی دو secret (`db-url` و
   `smtp-password`) را دارد؛ task role فقط `elasticfilesystem:ClientMount` و
-  `elasticfilesystem:ClientWrite` روی file system و access point کلید Data Protection را دارد
-  (بدون دسترسی S3/Secrets/KMS؛ adapter S3 آینده policy مجزا می‌گیرد).
+  `elasticfilesystem:ClientWrite` روی file system و access point کلید Data Protection را دارد،
+  و فقط `s3:GetObject`, `s3:PutObject`, `s3:DeleteObject` روی
+  `<prefix>/quarantine/*` و `<prefix>/processed/*` (آداپتور S3 پیاده شده)؛ credential کلید S3
+  هرگز در `Media:S3:*` نیست و AWS SDK آن را از زنجیره‌ی پیش‌فرض (در AWS: task role تسک ECS)
+  می‌گیرد. سیاست bucket فقط CloudFront را برای خواندن `<prefix>/processed/*` مجاز می‌کند و
+  درخواست بدون TLS را deny می‌کند.
 - **key ring Data Protection (Terraform `data_protection.tf`):** EFS اختصاصی با رمزنگاری at-rest
   توسط KMS CMK (rotation فعال؛ سیاست کلید فقط سرویس EFS را با `kms:ViaService` و
   `kms:CallerAccount` مجاز می‌کند و مدیریت کلید را به حساب محدود می‌کند)، mount target در

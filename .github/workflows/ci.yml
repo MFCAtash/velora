@@ -580,6 +580,8 @@ jobs:
           terraform validate -no-color
       - name: Static Data Protection key ring guardrails (no credentials)
         run: node tools/security/check-terraform-data-protection.mjs
+      - name: Static S3 media adapter guardrails (no credentials)
+        run: node tools/security/check-terraform-media.mjs
 
   perf-smoke:
     name: Perf smoke (k6, manual)
