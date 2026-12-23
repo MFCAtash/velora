@@ -80,15 +80,44 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 
 `tools/dev/up.ps1` does sections 2–3 for you (start the cluster, wait for it,
 export `VELORA_DB_URL`/`VELORA_DB`/`VELORA_TEST_DB`, prepend `pgsql\bin` to
-`PATH`) and then runs the API. The API applies migrations and seeds reference
-data automatically in Development, retrying briefly while the cluster is still
-starting (`57P03`) instead of crashing.
+`PATH`, set `DataProtection__KeysPath=artifacts\dev\dp-keys`) and then runs
+the API. The API applies migrations and seeds reference data automatically in
+Development, retrying briefly while the cluster is still starting (`57P03`)
+instead of crashing.
 
 ```powershell
 pnpm dev:up                      # start DB + export variables + run API on 127.0.0.1:5080
 pnpm dev:up -- -NoRun            # prepare the environment only
+pnpm dev:up -- -WithMailpit      # also start the native Mailpit SMTP sink (see section 3b)
 pnpm dev:up -- -ConnectionString 'Host=127.0.0.1;Port=55432;Database=velora;Username=velora;Password=velora_dev'
 ```
+
+### Native Mailpit (email outbox verification, no Docker)
+
+Mailpit is optional for the API to boot, but required to verify real SMTP
+delivery from `identity.email_outbox`. The portable scripts download a pinned
+release (`v1.35.1`), verify its pinned SHA-256 digest, and bind only to localhost:
+
+```powershell
+pnpm mailpit:setup               # download/extract to F:\mailpit (once)
+pnpm mailpit:start               # SMTP 127.0.0.1:1025, web/API http://127.0.0.1:8025
+pnpm mailpit:status
+pnpm mailpit:stop
+```
+
+`appsettings.Development.json` already targets `localhost:1025` without
+STARTTLS, and `Email:Delivery:Enabled` defaults to `true`. After registering a
+user, check `http://127.0.0.1:8025/api/v1/messages` (or the web UI) and confirm
+the outbox row has `sent_at` set and an empty `last_error`. The shared Data
+Protection key directory `artifacts\dev\dp-keys` is git-ignored; keep it across
+rebuilds so pending rows remain decryptable. See
+[`../email-delivery.md`](../email-delivery.md) for the key-ring/application-name
+migration caveats.
+
+> Docker/Redis/MinIO/Hangfire are not required for this native path. The API
+> currently has no Redis, MinIO, or Hangfire adapter (cart is in-process, media
+> is local, email outbox is the PostgreSQL-backed worker), so those compose
+> services cannot be meaningfully exercised by the application yet.
 
 ---
 
@@ -175,6 +204,9 @@ This destroys all local data. Never run it against a shared environment.
 | connection refused | `tools\db\pg.ps1 status` then `start` |
 | authentication failed | `pg_hba.conf` uses `scram-sha-256`; use the configured password |
 | extension missing | rerun the setup script without `-SkipExtensions` |
+| `Email outbox ... failed` / `email.payload_unreadable` | Mailpit is not running (`pnpm mailpit:status`), or the pending row was encrypted with a key ring not present in `artifacts\dev\dp-keys`; copy the old `bin\<Configuration>\net10.0\dp-keys\key-*.xml` files or reset local dev data. Check `pnpm mailpit:log`. |
+| Mailpit `readyz` connection refused right after `start` | the script waits up to 10s; check `pnpm mailpit:log` and that ports 1025/8025 are free |
+| `DataProtection:KeysPath` startup error in production | set an absolute path on shared persistent storage (and the same `DataProtection:ApplicationName` on every instance); the local `artifacts\dev\dp-keys` path is Development-only |
 
 ---
 

@@ -42,6 +42,11 @@ pnpm web:dev
 - راهنمای کامل کلاستر پرتابل: [`docs/operations/runbooks/local-postgres-native.md`](docs/operations/runbooks/local-postgres-native.md)
 - پورت پیش‌فرض کلاستر محلی همین مخزن `55432` است (روی برخی ماشین‌ها سرویس
   ویندوزی `postgresql-x64-*` پورت `5432` را اشغال می‌کند).
+- Mailpit پرتابل (بدون Docker) برای تأیید واقعی SMTP/outbox: `pnpm mailpit:setup` و سپس
+  `pnpm mailpit:start` (SMTP `127.0.0.1:1025`، UI/API `http://127.0.0.1:8025`) یا
+  `pnpm dev:up -- -WithMailpit`؛ `dev:up` مسیر پایدار key ring را در
+  `artifacts\dev\dp-keys` ست می‌کند تا ردیف‌های outbox بین rebuildها خوانا بمانند. جزئیات:
+  [`docs/operations/email-delivery.md`](docs/operations/email-delivery.md).
 
 ### مسیر Docker (اختیاری)
 
@@ -65,7 +70,7 @@ docker compose --profile app up --build
 - API: `http://localhost:5080` — OpenAPI در `/openapi/v1.json`، سلامت در `/health/live` و `/health/ready`
 - وب: `http://localhost:5173`
 - PostgreSQL: مسیر پرتابل `127.0.0.1:55432`، مسیر Docker `localhost:5432` / دیتابیس `velora` / کاربر `velora` / رمز `velora_dev`
-- Redis: `localhost:6379`
+- Redis: `localhost:6379` (فقط سرویس compose؛ سبد خرید هنوز in-process است و adapter Redis در کد نیست)
 
 > دیتابیس با locale غیر-C (`C.UTF-8`) و extensionهای `pg_trgm`/`unaccent`/`citext`/`pgcrypto`
 > و schemaهای `infra/catalog/identity/media/commerce/reporting` bootstrap می‌شود

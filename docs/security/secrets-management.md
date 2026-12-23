@@ -30,6 +30,8 @@
 | `Email__PublicBaseUrl` | prod | خیر | مبدأ عمومی SPA برای ساخت لینک تأیید/بازیابی؛ باید `https` عمومی باشد (نه localhost/`.local`). |
 | `Email__Smtp__UserName` | prod | خیر | نام کاربری رله (در صورت نیاز)؛ اگر خالی باشد secret رمز به task تزریق نمی‌شود. |
 | `Email__Smtp__Password` | prod | بله | فقط از Secrets Manager (`.../api/smtp-password`) و تنها وقتی `smtp_username` تنظیم شده باشد تزریق می‌شود؛ هرگز در tfvars/state/`environment` ساده نیست. |
+| `DataProtection__KeysPath` | همه | خیر | مسیر مطلق یک دایرکتوری پایدار و مشترک برای key ring؛ در production اجباری است و نباید داخل `bin/` یا فایل‌سیستم ephemeral باشد. compose محلی volume نام‌دار `dpkeys` را در `/var/velora/dp-keys` mount می‌کند؛ `dev:up` محلی `artifacts\dev\dp-keys` (git-ignored) را ست می‌کند. |
+| `DataProtection__ApplicationName` | prod | خیر | discriminator کاربرد رمزنگاری (بخشی از purpose)؛ در production اجباری و باید روی همه‌ی instanceها یکسان باشد. تغییر آن یا گم‌شدن key ring، ردیف‌های قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند. در Development خالی می‌ماند تا payloadهای محلی قدیمی (content root پیش‌فرض) خوانا بمانند. |
 
 ## Fail-fast در startup
 `StartupConfigurationGuard.ThrowIfInvalid(configuration, isDevelopment)` پیش از ساخت Host اجرا
@@ -40,6 +42,7 @@
 - `HostAllowlist:AllowedHosts=*`
 - فعال بودن OTel بدون `Otel:Endpoint`
 - نبودن/نامعتبر بودن پیکربندی ایمیل تراکنشی: `Email:Smtp:Host`، `Email:FromAddress` معتبر و غیر `.local`/localhost، `Email:PublicBaseUrl` از نوع `https` عمومی، `Email:Smtp:Port` معتبر، جفت‌بودن نام کاربری/رمز و اجباری‌بودن `Email:Smtp:UseStartTls` هنگام وجود اعتبارنامه
+- نبودن/نسبی‌بودن `DataProtection:KeysPath` یا خالی‌بودن `DataProtection:ApplicationName` (برای جلوگیری از key ring ephemeral یا purpose ناهمگون بین instanceها)
 
 خطاها **aggregate** می‌شوند تا یک deploy همه‌ی مشکلات را نشان دهد (تست: `StartupConfigurationGuardTests`).
 

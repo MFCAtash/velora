@@ -58,7 +58,7 @@
 | 10 | Health: live/ready + outbox lag | ◑ | `/health/live`, `/health/ready` JSON |
 | 11 | Observability: OTel SDK + OTLP + metrics + correlation | ✅ | runtime اثبات شد (۲۰۲۶-۱۲-۱۲): ‏`otelcol-contrib 0.114.0` به‌صورت native (همان نسخهٔ pin در compose؛ SHA256 در برابر checksums رسمی `MATCH=True`) با کانفیگ loopback از `docker/otel/config.yaml`؛ API با `Otel__Enabled=true` رو به `127.0.0.1:4317`؛ ترافیک واقعی (brands/openapi/root، همه 200) رسید: collector ‏traces با `resource spans=1, spans=5` و metrics دوره‌ای (34 metrics/52 datapoints هر 5s) با `service.name=velora-api` ثبت کرد؛ خطای exporter در لاگ API نیست. Docker محلی خراب است پس collector مستقل native اجرا شد |
 | 12 | Serilog no-PII + request correlation | ✅ | `Program.cs`, `CorrelationIdMiddleware` |
-| 13 | Production config fail-fast | ✅ | `StartupConfigurationGuard` + 8 unit test |
+| 13 | Production config fail-fast | ✅ | `StartupConfigurationGuard` + 13 unit test (شامل الزام `DataProtection:KeysPath` مطلق و `DataProtection:ApplicationName`) |
 | 14 | Backup / restore / verify tools | ✅ | `tools/db/*` روی PG واقعی اجراشده: backup (dump+SHA256) → restore در `velora_restore_check` → `verify --strict` سبز؛ و restore کامل دامپ در بازسازی کلاستر en-US (بند ۶) |
 | 15 | CI: build/test/format/vulnerable/gitleaks/SBOM/CodeQL | ✅ | روی GitHub سبز (run ‏`48981884915` روی ‏`c5f12d2`، ۲۰۲۶-۱۲-۱۲): build/test/format/security (vuln+gitleaks+SBOM)/data/link-check/openapi/docker/lighthouse/migrations همه success؛ CodeQL روی private بدون GHAS ‏skip شد (gate ‏public-only در workflow؛ NetAnalyzers با warnings-as-errors در job ‏backend فعال است) |
 | 16 | CI: integration با PG17 + locale غیر-C | ✅ | job ‏`backend` روی GitHub با سرویس PostgreSQL 17 ‏(‏`C.UTF-8`) سبز: کل suite ‏integration (48 تست) روی Linux runner پاس شد (run ‏`48981884915`) |
@@ -69,7 +69,7 @@
 | 21 | Secret Manager + IaC apply | ⛔ | تصمیم cloud/region و بودجه باز است |
 | 22 | PITR / WAL archiving | ⛔ | نیازمند object storage + pgBackRest؛ طراحی در runbook |
 | 23 | DAST (ZAP) روی staging | ⛔ (DAST-lite ✅) | staging وجود ندارد؛ در عوض `tools/security/dast-lite.mjs` + `check-headers.mjs` در CI روی API و preview اجرا می‌شوند (`docs/security/quality-gates.md`) — جایگزین کامل ZAP نیست |
-| 24 | Redis/MinIO/Mailpit/Hangfire runtime | ⛔ | compose config موجود؛ runtime تأیید نشده |
+| 24 | Redis/MinIO/Mailpit/Hangfire runtime | ◑ | Mailpit پرتابل native در ۲۰۲۶-۱۲-۲۳ با تحویل واقعی outbox→SMTP و restart تأیید شد؛ Redis/MinIO/Hangfire در کد اپ adapter/مصرف‌کننده ندارند و compose به‌دلیل نبود Docker/WSL اجرا نشد (جزئیات در بخش پایانی) |
 | 25 | PoCهای P0 نهایی + ADR-003/005 | ✅ | PoC جستجو انجام و تکمیل شد (اصلاح سقف کاندیدا/رتبه‌بندی + منحنی مقیاس ۱۰k–۱M در `docs/poc/results/search-scale-curve.json`)؛ ADR-005 **پذیرفته‌شده با پوشش مقیاس**. ADR-003 **پذیرفته‌شده (گزینه A: Prerender ایستا)** با گزارش `docs/poc/results/seo-ssr-poc-report.md`؛ محدودیت‌های شناخته‌شده (زبان `?lang=en`، صفحهٔ آگهی، دادهٔ ایستا) ثبت شده |
 | 26 | گیت پوشش تست (Phase 0 hardening) | ✅ | ادغام Unit + Architecture + Integration و آستانهٔ خط/شاخه در job `backend`؛ `tools/quality/coverage-gate.mjs` + تست‌های `quality:test` (`docs/security/quality-gates.md`) |
 | 27 | گیت هدرهای امنیتی + DAST-lite | ✅ (محلی) | `tools/security/check-headers.mjs` و `dast-lite.mjs` روی API و preview؛ اتصال CI در job `lighthouse`؛ اجرای GitHub پس از push تأیید می‌شود |
@@ -489,3 +489,60 @@
   دستی صفحه‌خوان/کیبورد و Firefox/Safari انجام نشده؛ همهٔ اقلام باز G0/G1 (از جمله
   Docker compose، Secret/IaC apply، PITR، ZAP روی staging، runtime Redis/MinIO/Mailpit/Hangfire،
   SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI) بدون تغییر باقی است.
+
+## به‌روزرسانی تکمیلی — بک‌اند و اجرای محلی: Mailpit پرتابل و key ring مشترک Data Protection (۲۰۲۶-۱۲-۲۳)
+
+> این به‌روزرسانی فقط بخش محلی/کدی بک‌اند را ثبت می‌کند. هیچ‌یک از اقلام ⛔ G1 (Docker compose،
+> Secret/IaC apply، PITR، ZAP روی staging، runtime Redis/MinIO/Hangfire، SMTP بیرونی/کلید ابری)
+> بسته نمی‌شود و وضعیت G0–G5 تغییر نمی‌کند.
+
+- **✅ پیاده‌سازی و تأیید محلی:**
+  - **key ring قابل‌پیکربندی:** `IdentityDataProtection` مسیر `DataProtection:KeysPath` (پیش‌فرض
+    توسعه: `<AppContext.BaseDirectory>/dp-keys`) و `DataProtection:ApplicationName` (خالی =
+    discriminator پیش‌فرض framework/content root برای حفظ خوانایی payloadهای محلی قدیمی) را
+    می‌خواند. `AddIdentityModule` از همین extension استفاده می‌کند.
+  - **guard تولیدی:** `StartupConfigurationGuard` حالا `DataProtection:KeysPath` مطلق و
+    `DataProtection:ApplicationName` غیرخالی را در محیط غیر Development الزامی می‌کند؛ تست‌های
+    واحد موارد missing/relative/missing-name را پوشش می‌دهند. `ProductionValues()` به‌روز شد.
+  - **compose محلی:** `compose.yaml` یک volume نام‌دار `dpkeys` را در `/var/velora/dp-keys`
+    mount و `DataProtection__KeysPath`/`DataProtection__ApplicationName=Velora` را ست می‌کند
+    (اجرای واقعی compose هنوز به‌دلیل نبود Docker/WSL تأیید نشده).
+  - **Mailpit پرتابل بدون Docker:** `tools/dev/setup-native-mailpit.ps1` (دانلود v1.35.1،
+    بررسی SHA-256 pinشده: `9d2c3cff…d708d27`؛ release فایل `checksums.txt` ندارد و digest از
+    خود asset دانلودشده محاسبه و pin شد، استخراج `F:\mailpit`) و
+    `tools/dev/mailpit.ps1` (`start`/`stop`/`status`/`log`، فقط `127.0.0.1:1025` و
+    `127.0.0.1:8025`)؛ اسکریپت‌های `pnpm mailpit:*` در `package.json` و گزینهٔ `-WithMailpit`
+    در `tools/dev/up.ps1` که `DataProtection__KeysPath=artifacts\dev\dp-keys` (git-ignored) را
+    هم ست می‌کند.
+  - **اثبات واقعی outbox→SMTP:** API محلی (Release، Development) ثبت‌نام کرد؛ ردیف
+    `identity.email_outbox` با `attempts=0` و بدون `last_error` به `sent` رسید و Mailpit پیام
+    را با لینک `/verify-email?token=…` (در متن و HTML؛ توکن در گزارش redact شد) دریافت کرد.
+    در آزمون دوم، ردیف با `Email__Delivery__Enabled=false` در حالت `pending` صف شد، API متوقف و
+    با همان مسیر key ring دوباره اجرا شد و process دوم ردیف را رمزگشایی و ارسال کرد (`sent`،
+    Mailpit total=2) — یعنی key ring پایدار بین processها کار می‌کند.
+  - **مستندات:** `docs/operations/email-delivery.md`،
+    `docs/operations/runbooks/local-postgres-native.md`،
+    `docs/operations/runbooks/cloud-deploy.md`، `docs/security/secrets-management.md`،
+    `docs/engineering/tech-debt.md` و همین بخش.
+  - **اصلاح دو تست integration هم‌راستا با قرارداد فعلی:** `HostAllowlistPipelineTests` در محیط
+    Production تنظیمات جدید guard (SMTP/PublicBaseUrl و `DataProtection:KeysPath`/`ApplicationName`)
+    را تزریق می‌کند؛ در `CatalogVehicleImportApiTests` تغییر فیلدهای CSV از DB خوانده می‌شود و
+    خواندن عمومی پس از اتصال کاور بررسی می‌شود (apply ایمپورت CSV فهرست media را با snapshot
+    خالی جایگزین می‌کند و طبق ADR-027 خواندن عمومی کاور می‌خواهد).
+  - **گیت‌های اجراشده:** build ‏Release بدون هشدار/خطا؛ unit tests **۴۱۳/۴۱۳** (شامل
+    `IdentityDataProtectionTests` و تست‌های جدید guard)؛ architecture tests **۸/۸**؛ integration
+    tests روی PostgreSQL پرتابل محلی (`127.0.0.1:55432`, `velora_test`) **۱۱۳/۱۱۳** (بدون
+    skip، ۱۹m31s)؛ `pnpm lint:forbidden`، `pnpm lint:i18n` و `pnpm link-check` سبز.
+- **◑ تأییدنشده/محدود/باز:**
+  - **Redis/MinIO/Hangfire:** کد اپ هیچ adapter/مصرف‌کننده‌ای برای آن‌ها ندارد (سبد in-process،
+    رسانه local، outbox خودنوشته روی PostgreSQL)؛ بنابراین runtime آن‌ها با اپ قابل تأیید
+    معنادار نیست و Docker/WSL هم در این محیط در دسترس نبود. compose فقط سرویس‌های آن‌ها را
+    تعریف می‌کند.
+  - **key ring ابری/چند instance:** Terraform نه storage مشترک (EFS/KMS) را provision می‌کند و
+    نه `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تزریق می‌کند؛
+    `StartupConfigurationGuard` در production تا تنظیم آن‌ها fail-fast می‌کند. volume محلی
+    compose جایگزین storage مشترک ECS نیست.
+  - **SMTP بیرونی:** relay واقعی، SPF/DKIM/DMARC، مدیریت bounce و رندر دستی Gmail/Outlook/Apple
+    Mail تأیید نشده است.
+  - CI روی HEAD فعلی (از جمله جاب `e2e`) هنوز اجرا نشده؛ سایر اقلام باز G0/G1 بدون تغییر
+    باقی است.

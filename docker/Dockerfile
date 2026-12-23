@@ -50,6 +50,7 @@ COPY --from=build /app ./
 # Reference data for idempotent seeders (Catalog vehicles + Commerce listings)
 # and the DB-apply marker directory read by Commerce publish gating (ADR-006).
 COPY --from=build /src/data /app/data
-RUN mkdir -p /app/artifacts
+RUN mkdir -p /app/artifacts /var/velora/dp-keys \
+    && chown -R $APP_UID /var/velora
 USER $APP_UID
 ENTRYPOINT ["dotnet", "Velora.Api.dll"]

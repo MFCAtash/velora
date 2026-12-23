@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Velora.Catalog.Application.Vehicles;
+using Velora.Catalog.Domain.Vehicles;
+using Velora.Catalog.Infrastructure;
 using Velora.Identity.Domain;
 using Velora.IntegrationTests.Infrastructure;
 
@@ -57,6 +61,29 @@ public sealed class CatalogVehicleImportApiTests : IAsyncDisposable
         var appliedPreview = await applied.Content.ReadFromJsonAsync<VehicleImportPreviewDto>();
         Assert.Equal("Applied", appliedPreview!.Status);
 
+        // CSV never carries media, so the unchanged check runs before a cover is attached.
+        var unchangedPreview = await PreviewAsync(auth, Header + "\n" + Row("test-import-car-2026", powerHp: "400"));
+        Assert.Equal(1, unchangedPreview.UnchangedCount);
+        Assert.Equal(0, unchangedPreview.UpdateCount);
+
+        // CSV never carries media and a CSV apply replaces the vehicle's media with the
+        // snapshot's (empty) list, so field assertions read the stored vehicle directly.
+        var updatePreview = await PreviewAsync(auth, Header + "\n" + Row("test-import-car-2026", powerHp: "450"));
+        Assert.Equal(1, updatePreview.UpdateCount);
+        Assert.Contains(updatePreview.Rows[0].ChangedFields, f => f == "PowerHp");
+
+        var updateApplied = await PostActionAsync(auth, updatePreview.BatchId, "apply");
+        Assert.Equal(HttpStatusCode.OK, updateApplied.StatusCode);
+        Assert.Equal(450, await ReadStoredPowerHpAsync("test-import-car-2026"));
+
+        var rolledBack = await PostActionAsync(auth, updatePreview.BatchId, "rollback");
+        Assert.Equal(HttpStatusCode.OK, rolledBack.StatusCode);
+        Assert.Equal(400, await ReadStoredPowerHpAsync("test-import-car-2026"));
+
+        // Public detail/specification reads only expose vehicles with a usable cover image
+        // (ADR-027 media visibility); the CSV import itself never attaches media.
+        await AttachCoverImageAsync("test-import-car-2026");
+
         var detail = await client.GetFromJsonAsync<VehicleDetailDto>(
             "/api/v1/catalog/vehicles/test-import-car-2026");
         Assert.Equal(400, detail!.Card.PowerHp);
@@ -64,26 +91,6 @@ public sealed class CatalogVehicleImportApiTests : IAsyncDisposable
         var specs = await client.GetFromJsonAsync<IReadOnlyList<VehicleSpecificationDto>>(
             "/api/v1/catalog/vehicles/test-import-car-2026/specifications");
         Assert.Contains(specs!, s => s.DefinitionCode == "performance.power_hp" && s.NumericValue == 400m);
-
-        var unchangedPreview = await PreviewAsync(auth, Header + "\n" + Row("test-import-car-2026", powerHp: "400"));
-        Assert.Equal(1, unchangedPreview.UnchangedCount);
-        Assert.Equal(0, unchangedPreview.UpdateCount);
-
-        var updatePreview = await PreviewAsync(auth, Header + "\n" + Row("test-import-car-2026", powerHp: "450"));
-        Assert.Equal(1, updatePreview.UpdateCount);
-        Assert.Contains(updatePreview.Rows[0].ChangedFields, f => f == "PowerHp");
-
-        var updateApplied = await PostActionAsync(auth, updatePreview.BatchId, "apply");
-        Assert.Equal(HttpStatusCode.OK, updateApplied.StatusCode);
-        var updatedDetail = await client.GetFromJsonAsync<VehicleDetailDto>(
-            "/api/v1/catalog/vehicles/test-import-car-2026");
-        Assert.Equal(450, updatedDetail!.Card.PowerHp);
-
-        var rolledBack = await PostActionAsync(auth, updatePreview.BatchId, "rollback");
-        Assert.Equal(HttpStatusCode.OK, rolledBack.StatusCode);
-        var restoredDetail = await client.GetFromJsonAsync<VehicleDetailDto>(
-            "/api/v1/catalog/vehicles/test-import-car-2026");
-        Assert.Equal(400, restoredDetail!.Card.PowerHp);
 
         var insertRolledBack = await PostActionAsync(auth, preview.BatchId, "rollback");
         Assert.Equal(HttpStatusCode.OK, insertRolledBack.StatusCode);
@@ -113,6 +120,34 @@ public sealed class CatalogVehicleImportApiTests : IAsyncDisposable
         await using var reviewer = await TestAuth.SignInAsync(_factory, Roles.DataReviewer);
         var rollback = await PostActionAsync(reviewer, preview.BatchId, "rollback");
         Assert.Equal(HttpStatusCode.Forbidden, rollback.StatusCode);
+    }
+
+    private async Task<int?> ReadStoredPowerHpAsync(string vehicleId)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        return await db.Vehicles.AsNoTracking()
+            .Where(v => v.Id == vehicleId)
+            .Select(v => v.PowerHp)
+            .FirstOrDefaultAsync();
+    }
+
+    private async Task AttachCoverImageAsync(string vehicleId)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        db.VehicleMedia.Add(new VehicleMedia(
+            vehicleId,
+            "image",
+            "front",
+            $"/media/{vehicleId}/cover.webp",
+            "Cover",
+            null,
+            null,
+            null,
+            verified: false,
+            verifiedBy: null));
+        await db.SaveChangesAsync();
     }
 
     private static string Row(

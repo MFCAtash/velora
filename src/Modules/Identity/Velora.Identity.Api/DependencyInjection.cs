@@ -28,8 +28,9 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordPolicy, PasswordPolicy>();
         services.AddHttpClient("hibp");
         services.AddSingleton<IBreachChecker, HibpBreachChecker>(); // P4-4 HIBP k-anonymity; offline no-op
-        // P4-3: ASP.NET Core Data Protection key ring; production persist shared store + KMS + key_version + rotation.
-        services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(AppContext.BaseDirectory, "dp-keys")));
+        // P4-3: ASP.NET Core Data Protection key ring. Production must point DataProtection:KeysPath
+        // at a persistent directory shared by every API instance (validated by StartupConfigurationGuard).
+        services.AddDataProtection().ConfigureIdentityDataProtection(configuration);
         services.AddSingleton<ISecretProtector, DataProtectionSecretProtector>();
         services.AddSingleton<IOneTimeTokenService, OneTimeTokenService>();
         services.AddSingleton<IAuthorizationService, AuthorizationService>();

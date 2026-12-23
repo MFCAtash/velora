@@ -106,6 +106,7 @@ aws secretsmanager put-secret-value --secret-id <smtp_password_secret_arn> --sec
 - [ ] Media: تا پیاده‌سازی adapter S3، ذخیره‌ی محلی Fargate **ephemeral** است — آپلودهای
       واقعی را روی این معماری مبنای ماندگاری نگذارید (شکاف ثبت‌شده).
 - [ ] Redis: تا مهاجرت سبد به Redis، سبد خرید in-process است (با چند task ناسازگار).
+- [ ] Data Protection: پیش از بالا آوردن بیش از یک API task، یک key ring پایدار مشترک (مثلاً EFS mount در `/var/velora/dp-keys`) provision کنید و `DataProtection__KeysPath` (مطلق) و `DataProtection__ApplicationName` یکسان را به task بدهید. در حال حاضر Terraform این دو را تزریق نمی‌کند و `StartupConfigurationGuard` در production بدون آن‌ها fail-fast می‌کند؛ volume محلی compose جایگزین storage مشترک ابری نیست.
 
 ## ۷. محدودیت‌ها و بدهی‌های شناخته‌شده
 
@@ -120,6 +121,7 @@ aws secretsmanager put-secret-value --secret-id <smtp_password_secret_arn> --sec
    با کنترل عملیاتی انجام می‌شود و باید محدود بماند).
 7. هیچ WAF/rate-limit لبه‌ای، image signing، cost alarm یا policy-as-code اضافه نشده است.
 8. locale/افزونه‌های PG 17 در ایجاد دیتابیس واقعی باید تأیید شوند.
+9. key ring مشترک Data Protection (EFS/KMS) و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` در Terraform نیست؛ چند instance ECS تا provision آن قابل اتکا نیستند.
 
 ## ۸. تکمیل/به‌روزرسانی
 

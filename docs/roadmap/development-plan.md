@@ -353,3 +353,34 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   `fa`/`rtl` است (صفحه‌های prerenderشده مستثنا هستند)؛ جاب `e2e` در CI هنوز روی GitHub اجرا
   نشده و CI روی HEAD فعلی تأییدنشده است؛ بازبینی دستی صفحه‌خوان/کیبورد و Firefox/Safari
   انجام نشده؛ G0/G1/backend/cloud بدون تغییر باز است.
+
+### پیشرفت بک‌اند و اجرای محلی — Mailpit پرتابل و key ring مشترک Data Protection (۲۰۲۶-۱۲-۲۳)
+- **key ring مشترک:** `IdentityDataProtection` مسیر `DataProtection:KeysPath` و نام
+  `DataProtection:ApplicationName` را از configuration می‌خواند؛ `AddIdentityModule` از آن
+  استفاده می‌کند. پیش‌فرض توسعه همان `bin/dp-keys` است تا داده‌های محلی قدیمی نخوانده نشوند،
+  ولی `dev:up` مسیر پایدار `artifacts/dev/dp-keys` (git-ignored) را ست می‌کند و compose حجم
+  نام‌دار `dpkeys` را در `/var/velora/dp-keys` mount می‌کند.
+- **guard تولیدی:** `StartupConfigurationGuard` مسیر مطلق `DataProtection:KeysPath` و
+  `DataProtection:ApplicationName` غیرخالی را در production الزامی می‌کند؛ تست‌های واحد
+  `StartupConfigurationGuardTests` و `IdentityDataProtectionTests` (پایداری key ring بین دو
+  provider و جداسازی purpose با نام متفاوت) اضافه شدند.
+- **Mailpit بدون Docker:** `tools/dev/setup-native-mailpit.ps1` (نسخهٔ pin `v1.35.1` با بررسی
+  SHA-256 pinشده؛ release فایل checksums ندارد) و `tools/dev/mailpit.ps1` (`start`/`stop`/`status`/`log` روی localhost)؛
+  `pnpm mailpit:setup|start|stop|status` و `pnpm dev:up -- -WithMailpit`.
+- **تأیید runtime محلی:** ثبت‌نام از API محلی یک ردیف outbox ساخت که با `attempts=0` به
+  `sent` رسید و Mailpit پیام دارای لینک `/verify-email?token=…` را دریافت کرد؛ در آزمون
+  restart، ردیف `pending` ساخته‌شده توسط process اول با delivery خاموش، توسط process دوم با
+  همان key ring رمزگشایی و ارسال شد (`sent`، Mailpit total=2).
+- **اصلاح دو تست integration هم‌راستا با قرارداد فعلی:** `HostAllowlistPipelineTests` در محیط
+  Production تنظیمات جدید guard (SMTP/PublicBaseUrl و `DataProtection:KeysPath`/`ApplicationName`)
+  را هم تزریق می‌کند؛ `CatalogVehicleImportApiTests` تغییر فیلدهای CSV را از DB می‌خواند و
+  خواندن عمومی را پس از اتصال تصویر کاور بررسی می‌کند، چون apply ایمپورت CSV فهرست media را با
+  snapshot خالی جایگزین می‌کند و خواندن عمومی طبق ADR-027 کاور می‌خواهد.
+- **گیت‌ها (این محیط):** build ‏Release 0 warning/0 error؛ unit tests ‏**۴۱۳/۴۱۳**؛
+  architecture **۸/۸**؛ integration tests روی PostgreSQL پرتابل ۱۷.۱۲ (`127.0.0.1:55432`,
+  `velora_test`) **۱۱۳/۱۱۳** (۱۹m31s، بدون skip)؛ `pnpm lint:forbidden`/`lint:i18n` و
+  `link-check` سبز.
+- **تأییدنشده/محدود:** Docker/WSL در دسترس نیست و compose اجرا نشده؛ Redis/MinIO/Hangfire در
+  کد اپ adapter/مصرف‌کننده ندارند و runtime آن‌ها تأیید نشد؛ Terraform storage مشترک/key ring
+  ابری و متغیرهای Data Protection را provision/تزریق نمی‌کند؛ SMTP بیرونی/SPF/DKIM/DMARC و
+  رندر کلاینت‌های واقعی تأیید نشده؛ CI روی HEAD فعلی اجرا نشده و G0/G1/cloud باز است.

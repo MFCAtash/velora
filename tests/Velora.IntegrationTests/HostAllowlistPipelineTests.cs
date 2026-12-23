@@ -21,28 +21,43 @@ public sealed class HostAllowlistPipelineTests : IAsyncDisposable
     public HostAllowlistPipelineTests()
     {
         var connectionString = "Host=127.0.0.1;Port=5432;Database=velora_test_host;Username=velora;Password=not_the_dev_password";
+        var keyRing = Path.Combine(Path.GetTempPath(), "velora-dp-tests", nameof(HostAllowlistPipelineTests));
+        // StartupConfigurationGuard runs inside Program before WebApplicationFactory's
+        // app-configuration callbacks are visible, so every guard-relevant value is supplied
+        // as a host setting too (and added to app configuration for the modules).
+        var guardSettings = new Dictionary<string, string?>
+        {
+            ["ConnectionStrings:Catalog"] = connectionString,
+            ["Cors:AllowedOrigins:0"] = "https://velora.example",
+            ["HostAllowlist:AllowedHosts"] = AllowedHost,
+            ["Otel:Enabled"] = "false",
+            ["Email:Smtp:Host"] = "smtp.example.com",
+            ["Email:Smtp:Port"] = "587",
+            ["Email:Smtp:UseStartTls"] = "true",
+            ["Email:Smtp:UserName"] = "velora",
+            ["Email:Smtp:Password"] = "not-a-real-secret",
+            ["Email:FromAddress"] = "no-reply@velora.example",
+            ["Email:PublicBaseUrl"] = "https://velora.example",
+            ["DataProtection:KeysPath"] = keyRing,
+            ["DataProtection:ApplicationName"] = "Velora-HostAllowlist-Test",
+        };
+
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Production");
-            // StartupConfigurationGuard runs inside Program before WebApplicationFactory's
-            // app-configuration callbacks are visible, so the guard-relevant values are
-            // supplied as host settings too (they are also added to app configuration for
-            // the modules).
-            builder.UseSetting("ConnectionStrings:Catalog", connectionString);
-            builder.UseSetting("Cors:AllowedOrigins:0", "https://velora.example");
-            builder.UseSetting("HostAllowlist:AllowedHosts", AllowedHost);
-            builder.UseSetting("Otel:Enabled", "false");
+            foreach (var setting in guardSettings)
+            {
+                builder.UseSetting(setting.Key, setting.Value);
+            }
+
             builder.ConfigureAppConfiguration((_, configuration) => configuration.AddInMemoryCollection(
-                new Dictionary<string, string?>
+                new Dictionary<string, string?>(guardSettings)
                 {
-                    ["ConnectionStrings:Catalog"] = connectionString,
                     ["ConnectionStrings:Commerce"] = connectionString,
                     ["ConnectionStrings:Inventory"] = connectionString,
                     ["ConnectionStrings:Identity"] = connectionString,
-                    ["Cors:AllowedOrigins:0"] = "https://velora.example",
-                    ["HostAllowlist:AllowedHosts"] = AllowedHost,
-                    ["Otel:Enabled"] = "false",
                     ["Outbox:Enabled"] = "false",
+                    ["Email:Delivery:Enabled"] = "false",
                     ["Media:StorePath"] = Path.Combine(
                         Path.GetTempPath(), "velora-media-tests", nameof(HostAllowlistPipelineTests)),
                 }));

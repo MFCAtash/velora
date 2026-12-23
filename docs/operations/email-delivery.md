@@ -1,12 +1,20 @@
 # Transactional email delivery (Identity)
 
-Status: **implemented; unit tests and the API-level integration tests pass. SMTP delivery itself is
-not runtime-verified in this environment.** The local Mailpit container is defined in `compose.yaml`,
-but the Docker daemon was unavailable on the development machine, and no real relay was contacted.
-`TransactionalEmailApiTests` passed **3/3** against the local portable PostgreSQL
-(`127.0.0.1:55432`, `velora_test`), covering queued registration verification, queued reset +
-uniform resend, and removal of the unsafe route. Do not read this document as proof that a
-production relay works.
+Status: **implemented; unit tests, API-level integration tests, and local SMTP delivery through
+portable Mailpit pass (2026-12-23).** The Docker daemon was still unavailable on the development
+machine, so Mailpit v1.35.1 was run as a native Windows binary (SMTP `127.0.0.1:1025`, web/API
+`http://127.0.0.1:8025`; see `tools/dev/setup-native-mailpit.ps1` and `tools/dev/mailpit.ps1`).
+`TransactionalEmailApiTests` covers queued registration verification, queued reset + uniform
+resend, and removal of the unsafe route. The local runtime check confirmed:
+- registration queued a row and the hosted outbox processor delivered it to Mailpit (`sent`,
+  `attempts=0`, no `last_error`); the captured message contained the
+  `/verify-email?token=…` link (redacted here) in both text and HTML parts;
+- a second row queued by one API process with delivery disabled (`pending`) was decrypted and
+  delivered by a **new API process** pointed at the same shared key directory (`sent`,
+  Mailpit total 2), proving the key ring survives process restarts.
+
+No real external relay was contacted; production relay/SPF/DKIM/DMARC and multi-instance cloud
+storage remain unverified. Do not read this document as proof that a production relay works.
 
 ## What the slice does
 
@@ -54,18 +62,44 @@ Development.
 | `Email:Delivery:BaseRetryDelay` / `MaxRetryDelay` | Backoff bounds | `10s` / `10m` |
 | `Email:Delivery:PollInterval` | Worker tick | `10s` |
 | `Email:Delivery:LeaseDuration` | Claim lease | `2m` |
+| `DataProtection:KeysPath` | Persistent directory for the Data Protection key ring shared by every API instance; empty = `<AppContext.BaseDirectory>/dp-keys` (dev only) | empty (`dev:up` sets `artifacts/dev/dp-keys`); `/var/velora/dp-keys` in compose |
+| `DataProtection:ApplicationName` | Purpose discriminator for protected outbox/MFA payloads; must be identical on every instance that shares the database/key ring. Empty preserves the framework default (content root path) so existing local payloads stay readable | empty in native Development; `Velora` in compose |
 
 Production startup (`StartupConfigurationGuard`) fails fast when the SMTP host, sender address,
 public HTTPS base URL, or port is missing/invalid, when the sender is a `.local`/localhost address,
-when only one of username/password is set, or when credentials are configured without STARTTLS.
+when only one of username/password is set, when credentials are configured without STARTTLS, or
+when `DataProtection:KeysPath` is missing/not absolute, or `DataProtection:ApplicationName` is
+missing. **Key-ring/application-name migration:** changing `ApplicationName` or losing the key ring
+makes previously protected payloads unreadable (pending outbox rows fail with
+`email.payload_unreadable` and eventually dead-letter; enrolled MFA factors cannot be verified and
+must be re-enrolled). Set `ApplicationName` explicitly in a fresh environment and never change it
+after data exists.
 
 ## Local development
 
-1. `docker compose up -d mailpit` (SMTP `localhost:1025`, UI <http://localhost:8025>).
-2. `dotnet run --project src/Host/Velora.Api` with `ASPNETCORE_ENVIRONMENT=Development`.
+### Native Windows (no Docker; verified 2026-12-23)
+
+1. `pnpm mailpit:setup` downloads the pinned Mailpit v1.35.1 Windows x64 archive into
+   `%TEMP%`, verifies it against the pinned SHA-256 digest (the release publishes no
+   `checksums.txt`; the digest was computed from the downloaded asset once and pinned in the
+   script), and extracts `mailpit.exe` to `F:\mailpit`.
+2. `pnpm mailpit:start` (or `pnpm dev:up -- -WithMailpit`) starts Mailpit on
+   `127.0.0.1:1025` (SMTP) and `http://127.0.0.1:8025` (web/API). Use `pnpm mailpit:status` /
+   `pnpm mailpit:log` / `pnpm mailpit:stop` to manage it.
+3. `pnpm dev:up` exports `DataProtection__KeysPath=artifacts\dev\dp-keys` (git-ignored) before
+   starting the API, so outbox rows queued before a rebuild stay decryptable. Existing local data
+   created with the old per-bin key directory can be migrated by copying
+   `src\Host\Velora.Api\bin\<Configuration>\net10.0\dp-keys\key-*.xml` into
+   `artifacts\dev\dp-keys` before starting the API (do not set `DataProtection:ApplicationName`
+   locally on such a database, or old MFA/outbox payloads will no longer decrypt).
+4. `dotnet run --project src/Host/Velora.Api` with `ASPNETCORE_ENVIRONMENT=Development`.
    `appsettings.Development.json` points the relay at `localhost:1025` for a host-run API;
    `compose.yaml` overrides `Email__Smtp__Host=mailpit` for the container network.
-3. Registration still works with the dev token route for browser end-to-end tests even when the
+5. Verify delivery: register a user through the API/UI, then inspect
+   `http://127.0.0.1:8025/api/v1/messages` (or the web UI) and `identity.email_outbox`
+   (`sent_at` set, `last_error` empty). In this environment, the first check delivered in under
+   one poll interval with `attempts=0`, and a restart check moved a row from `pending` to `sent`.
+6. Registration still works with the dev token route for browser end-to-end tests even when the
    relay is down; the email row remains pending (honest, not dropped).
 
 ## Production checklist (not yet verified here)
@@ -80,12 +114,17 @@ when only one of username/password is set, or when credentials are configured wi
   `docs/security/secrets-management.md`.
 - SPF, DKIM and DMARC configured for the sending domain; bounce/complaint handling agreed.
 - `Email:PublicBaseUrl` is the public HTTPS origin; links must not point at localhost.
-- Data Protection key ring: the current implementation persists keys under the application
-  directory. Multi-instance ECS deployments **must** mount a shared key ring (or run a single API
-  instance) before enabling email delivery, otherwise an instance cannot decrypt rows queued by
-  another instance. This is an open production gap, not a solved item.
+- Data Protection key ring: the code now reads `DataProtection:KeysPath` (absolute, shared) and
+  `DataProtection:ApplicationName`; `compose.yaml` mounts a named volume at `/var/velora/dp-keys`
+  and sets the application name. **Open production gap:** Terraform does not yet provision shared
+  persistent storage (e.g. EFS or a Secrets Manager-backed key ring) or inject these variables.
+  Multi-instance ECS deployments must mount one shared persistent key ring and set the same
+  application name on every task (or run a single API task) before enabling email delivery/MFA;
+  the production guard fails fast until both variables are supplied. This is not solved by the
+  local volume alone.
 - Monitor the `identity-email` readiness check and the dead-letter index
   `ix_email_outbox_dead_lettered`; a dead-letter means a token-bearing message was dropped after the
   retry budget.
-- Real SMTP delivery, Mailpit end-to-end, and bounce handling remain unverified until a relay is
-  available.
+- Local SMTP delivery through portable Mailpit is verified (see status above). A real external
+  relay, SPF/DKIM/DMARC, bounce/complaint handling, and manual rendering in Gmail/Outlook/Apple Mail
+  remain unverified until a real relay/mailbox is available.

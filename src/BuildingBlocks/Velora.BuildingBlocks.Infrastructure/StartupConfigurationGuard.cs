@@ -118,6 +118,20 @@ public static class StartupConfigurationGuard
             problems.Add("Email:Smtp:UseStartTls must be true when SMTP credentials are configured.");
         }
 
+        // Outbox rows and MFA secrets are protected with Data Protection. Every API instance must
+        // share one persistent key ring and one explicit application name (part of the purpose);
+        // the per-process directory under the app base is dev-only.
+        var dataProtectionKeysPath = configuration["DataProtection:KeysPath"];
+        if (string.IsNullOrWhiteSpace(dataProtectionKeysPath) || !Path.IsPathRooted(dataProtectionKeysPath))
+        {
+            problems.Add("DataProtection:KeysPath must be an absolute path to the shared persistent key ring.");
+        }
+
+        if (string.IsNullOrWhiteSpace(configuration["DataProtection:ApplicationName"]))
+        {
+            problems.Add("DataProtection:ApplicationName must be set to the same explicit value on every API instance.");
+        }
+
         return problems;
     }
 

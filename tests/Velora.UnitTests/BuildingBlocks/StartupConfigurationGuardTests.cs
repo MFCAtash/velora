@@ -24,6 +24,8 @@ public sealed class StartupConfigurationGuardTests
         ("Email:Smtp:Password", "secret"),
         ("Email:FromAddress", "no-reply@velora.example"),
         ("Email:PublicBaseUrl", "https://velora.example"),
+        ("DataProtection:KeysPath", "/var/velora/dp-keys"),
+        ("DataProtection:ApplicationName", "Velora"),
     ];
 
     private static IConfiguration ValidProduction() => Build(ProductionValues());
@@ -157,6 +159,30 @@ public sealed class StartupConfigurationGuardTests
         Assert.Contains(problems, p => p.Contains("Email:Smtp:Host", StringComparison.Ordinal));
         Assert.Contains(problems, p => p.Contains("Email:PublicBaseUrl", StringComparison.Ordinal));
         Assert.Contains(problems, p => p.Contains("Email:Smtp:Port", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Missing_or_relative_data_protection_key_path_is_rejected_in_production()
+    {
+        var missing = StartupConfigurationGuard.Validate(
+            ProductionWith(("DataProtection:KeysPath", "")),
+            isDevelopment: false);
+        var relative = StartupConfigurationGuard.Validate(
+            ProductionWith(("DataProtection:KeysPath", "dp-keys")),
+            isDevelopment: false);
+
+        Assert.Contains(missing, p => p.Contains("DataProtection:KeysPath", StringComparison.Ordinal));
+        Assert.Contains(relative, p => p.Contains("DataProtection:KeysPath", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Missing_data_protection_application_name_is_rejected_in_production()
+    {
+        var problems = StartupConfigurationGuard.Validate(
+            ProductionWith(("DataProtection:ApplicationName", "")),
+            isDevelopment: false);
+
+        Assert.Contains(problems, p => p.Contains("DataProtection:ApplicationName", StringComparison.Ordinal));
     }
 
     [Fact]
