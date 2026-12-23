@@ -212,3 +212,77 @@ test('accessibility, storybook and E2E coverage keep their documented routes and
   assert.match(ci, /pnpm --dir src\/Clients\/web run test:e2e/);
   assert.match(ci, /e2e-artifacts/);
 });
+
+test('expanded axe, keyboard and Storybook gates cover every app route, locale and palette', () => {
+  const app = read('src/App.tsx');
+  const appRoutes = [...app.matchAll(/path: '([^']+)'/g)].map((match) => match[1]);
+  assert.ok(appRoutes.length >= 21, `expected at least 21 app routes, found ${appRoutes.length}`);
+
+  const axe = read('quality-tests/route-a11y.spec.ts');
+  for (const route of appRoutes) {
+    if (route === '/') {
+      assert.ok(axe.includes("path: '/en'"), 'missing axe English home route');
+      assert.ok(axe.includes("faPath: '/'"), 'missing axe Persian home route');
+    } else if (route.includes(':')) {
+      const prefix = route.split(':')[0];
+      assert.ok(axe.includes(`path: '/en${prefix}`), `missing axe English route prefix ${prefix}`);
+      assert.ok(axe.includes(`faPath: '${prefix}`), `missing axe Persian route prefix ${prefix}`);
+    } else {
+      assert.ok(axe.includes(`path: '/en${route}'`), `missing axe English route ${route}`);
+      assert.ok(axe.includes(`faPath: '${route}'`), `missing axe Persian route ${route}`);
+    }
+  }
+
+  // Every documented route runs in both locales, both light palettes and 320px reflow.
+  assert.match(axe, /const locales = \[[\s\S]*?id: 'en'[\s\S]*?id: 'fa'[\s\S]*?\] as const;/);
+  assert.match(axe, /const lightThemes:[\s\S]*?'pearl-daylight'[\s\S]*?'ivory-sand'/);
+  assert.match(axe, /viewport: \{ width: 320, height: 640 \}/);
+  assert.match(axe, /scrollWidth/);
+
+  const keyboard = read('quality-tests/keyboard-a11y.spec.ts');
+  for (const marker of [
+    '.skip-link',
+    '.header-command',
+    '.command-palette',
+    '.command-input',
+    '.command-empty',
+    '.step-up-dialog',
+    'aria-modal',
+    'aria-activedescendant',
+    'Shift+Tab',
+    'Escape',
+    'AxeBuilder'
+  ]) {
+    assert.ok(keyboard.includes(marker), `keyboard-a11y.spec.ts is missing ${marker}`);
+  }
+
+  const config = read('playwright.quality.config.ts');
+  assert.match(config, /keyboard-a11y/);
+  const ci = readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
+  assert.match(ci, /route-a11y keyboard-a11y print view-transition contrast/);
+
+  const storybook = read('quality-tests/storybook-a11y.spec.ts');
+  for (const marker of [
+    'obsidian',
+    'pearl-daylight',
+    'ivory-sand',
+    "locale: 'fa'",
+    "locale: 'en'",
+    'dataset.theme',
+    'document.documentElement.lang',
+    'document.documentElement.dir'
+  ]) {
+    assert.ok(storybook.includes(marker), `storybook-a11y.spec.ts is missing ${marker}`);
+  }
+  assert.match(storybook, /globals/);
+  assert.match(storybook, /entries/);
+
+  const storyFiles = sourceFiles('src').filter((file) => file.endsWith('.stories.tsx'));
+  assert.ok(storyFiles.length >= 10, `expected at least 10 story files, found ${storyFiles.length}`);
+  assert.ok(storyFiles.some((file) => file.endsWith('CommandPalette.stories.tsx')));
+  const storyCount = storyFiles.reduce((total, file) => {
+    const source = readFileSync(path.join(webRoot, file), 'utf8');
+    return total + (source.match(/meta\.story\(/g)?.length ?? 0);
+  }, 0);
+  assert.ok(storyCount >= 23, `expected at least 23 stories, found ${storyCount}`);
+});

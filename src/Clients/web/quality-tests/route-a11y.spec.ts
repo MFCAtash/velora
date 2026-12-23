@@ -1,60 +1,65 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { applyFixedTheme, waitForStablePage } from './support';
 
 /**
  * Automated accessibility checks for key routes with mock data. Automated
  * rules cannot prove accessibility (manual keyboard, screen-reader and content
  * review still required); the gate is zero serious/critical violations.
- * Light palettes run the same routes because their surfaces, borders and
- * accents use a different token set from the dark catalogue.
+ * Every route runs in English/LTR and Persian/RTL. Light palettes run the same
+ * routes because their surfaces, borders and accents use a different token set
+ * from the dark catalogue. Mobile reflow checks run key routes at 320 CSS px
+ * (WCAG 1.4.10 equivalent of a 1280 px viewport at 400% zoom).
  */
-const routes: Array<{ name: string; path: string }> = [
+interface RouteDefinition {
+  name: string;
+  path: string;
+  faPath: string;
+}
+
+const routes: RouteDefinition[] = [
   // Public discovery and commerce routes.
-  { name: 'home', path: '/en' },
-  { name: 'catalog', path: '/en/catalog' },
-  { name: 'vehicle detail', path: '/en/vehicles/bmw-m5-2026' },
-  { name: 'listing detail', path: '/en/listings/lst_bmw-m5-g90-2026' },
-  { name: 'about', path: '/en/about' },
-  { name: 'style guide', path: '/en/styleguide' },
-  { name: 'cart', path: '/en/cart' },
-  { name: 'compare', path: '/en/compare' },
-  { name: 'favorites', path: '/en/favorites' },
+  { name: 'home', path: '/en', faPath: '/' },
+  { name: 'catalog', path: '/en/catalog', faPath: '/catalog' },
+  { name: 'vehicle detail', path: '/en/vehicles/bmw-m5-2026', faPath: '/vehicles/bmw-m5-2026' },
+  { name: 'listing detail', path: '/en/listings/lst_bmw-m5-g90-2026', faPath: '/listings/lst_bmw-m5-g90-2026' },
+  { name: 'about', path: '/en/about', faPath: '/about' },
+  { name: 'style guide', path: '/en/styleguide', faPath: '/styleguide' },
+  { name: 'cart', path: '/en/cart', faPath: '/cart' },
+  { name: 'compare', path: '/en/compare', faPath: '/compare' },
+  { name: 'favorites', path: '/en/favorites', faPath: '/favorites' },
   // Utility routes.
-  { name: 'not found', path: '/en/does-not-exist' },
+  { name: 'not found', path: '/en/does-not-exist', faPath: '/does-not-exist' },
   // Auth routes.
-  { name: 'login', path: '/en/login' },
-  { name: 'register', path: '/en/register' },
-  { name: 'forgot password', path: '/en/forgot-password' },
-  { name: 'reset password', path: '/en/reset-password' },
-  { name: 'verify email', path: '/en/verify-email' },
-  { name: 'mfa', path: '/en/mfa' },
+  { name: 'login', path: '/en/login', faPath: '/login' },
+  { name: 'register', path: '/en/register', faPath: '/register' },
+  { name: 'forgot password', path: '/en/forgot-password', faPath: '/forgot-password' },
+  { name: 'reset password', path: '/en/reset-password', faPath: '/reset-password' },
+  { name: 'verify email', path: '/en/verify-email', faPath: '/verify-email' },
+  { name: 'mfa', path: '/en/mfa', faPath: '/mfa' },
   // Private routes in their signed-out (login-required) state under MSW.
-  { name: 'garage (signed out)', path: '/en/garage' },
-  { name: 'alerts (signed out)', path: '/en/alerts' },
-  { name: 'orders (signed out)', path: '/en/orders' },
-  { name: 'admin (signed out)', path: '/en/admin' },
-  { name: 'crm (signed out)', path: '/en/crm' },
-  { name: 'sales (signed out)', path: '/en/sales' }
+  { name: 'garage (signed out)', path: '/en/garage', faPath: '/garage' },
+  { name: 'alerts (signed out)', path: '/en/alerts', faPath: '/alerts' },
+  { name: 'orders (signed out)', path: '/en/orders', faPath: '/orders' },
+  { name: 'admin (signed out)', path: '/en/admin', faPath: '/admin' },
+  { name: 'crm (signed out)', path: '/en/crm', faPath: '/crm' },
+  { name: 'sales (signed out)', path: '/en/sales', faPath: '/sales' }
 ];
+
+const locales = [
+  { id: 'en', path: (route: RouteDefinition) => route.path },
+  { id: 'fa', path: (route: RouteDefinition) => route.faPath }
+] as const;
 
 const lightThemes: Array<{ id: 'pearl-daylight' | 'ivory-sand'; name: string }> = [
   { id: 'pearl-daylight', name: 'pearl-daylight' },
   { id: 'ivory-sand', name: 'ivory-sand' }
 ];
 
-async function checkRoute(
-  page: Parameters<typeof applyFixedTheme>[0],
-  route: { path: string },
-  theme?: 'pearl-daylight' | 'ivory-sand'
-): Promise<void> {
-  await applyFixedTheme(page, theme ? { theme } : {});
-  await page.goto(route.path);
-  await waitForStablePage(page);
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-  const results = await new AxeBuilder({ page })
-    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-    .analyze();
+async function analyze(page: Page, routePath: string, label: string): Promise<void> {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
 
   const blocking = results.violations.filter(
     (violation) => violation.impact === 'serious' || violation.impact === 'critical'
@@ -69,20 +74,65 @@ async function checkRoute(
         summary: node.failureSummary
       }))
     })),
-    `serious/critical violations on ${route.path}${theme ? ` (${theme})` : ''}`
+    `serious/critical violations on ${routePath} (${label})`
   ).toEqual([]);
 }
 
-for (const route of routes) {
-  test(`no serious/critical axe violations: ${route.name}`, async ({ page }) => {
-    await checkRoute(page, route);
-  });
+async function checkRoute(
+  page: Page,
+  routePath: string,
+  label: string,
+  theme?: 'pearl-daylight' | 'ivory-sand'
+): Promise<void> {
+  await applyFixedTheme(page, theme ? { theme } : {});
+  await page.goto(routePath);
+  await waitForStablePage(page);
+  await analyze(page, routePath, label);
 }
 
-for (const theme of lightThemes) {
+for (const locale of locales) {
   for (const route of routes) {
-    test(`no serious/critical axe violations: ${route.name} (${theme.name})`, async ({ page }) => {
-      await checkRoute(page, route, theme.id);
+    test(`no serious/critical axe violations: ${route.name} (${locale.id})`, async ({ page }) => {
+      await checkRoute(page, locale.path(route), locale.id);
     });
   }
 }
+
+for (const theme of lightThemes) {
+  for (const locale of locales) {
+    for (const route of routes) {
+      test(`no serious/critical axe violations: ${route.name} (${theme.name}, ${locale.id})`, async ({ page }) => {
+        await checkRoute(page, locale.path(route), `${theme.name}, ${locale.id}`, theme.id);
+      });
+    }
+  }
+}
+
+const reflowRoutes = routes.filter((route) =>
+  ['home', 'catalog', 'vehicle detail', 'listing detail', 'cart', 'login'].includes(route.name)
+);
+
+test.describe('mobile reflow at 320 CSS px', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+
+  for (const locale of locales) {
+    for (const route of reflowRoutes) {
+      test(`no horizontal page overflow or serious/critical axe violations: ${route.name} (${locale.id})`, async ({ page }) => {
+        await applyFixedTheme(page);
+        await page.goto(locale.path(route));
+        await waitForStablePage(page);
+
+        const viewport = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth
+        }));
+        expect(
+          viewport.scrollWidth,
+          `horizontal overflow on ${locale.path(route)} at 320px (document ${viewport.scrollWidth}px vs viewport ${viewport.clientWidth}px)`
+        ).toBeLessThanOrEqual(viewport.clientWidth + 1);
+
+        await analyze(page, locale.path(route), '320px');
+      });
+    }
+  }
+});

@@ -7,9 +7,10 @@
 ## ۱) Storybook با Vite
 
 - پیکربندی: `src/Clients/web/.storybook/main.ts` و `.storybook/preview.tsx`.
-- استوری‌ها: `src/**/*.stories.tsx` — **۹ فایل و ۲۰ استوری**: `src/StyleGuidePage.stories.tsx`،
+- استوری‌ها: `src/**/*.stories.tsx` — **۱۰ فایل و ۲۳ استوری**: `src/StyleGuidePage.stories.tsx`،
   `src/components/ui/Primitives.stories.tsx` (دکمه، نشان، سطح شیشه‌ای، پله‌ها، KPI، Sparkline،
-  DataGrid، StepUpDialog، TextPromptDialog، FocusField، CurrencySwitcher و UploadDropzone)،
+  DataGrid با حالت خالی، StepUpDialog، TextPromptDialog، FocusField، CurrencySwitcher و UploadDropzone)،
+  `src/components/ui/CommandPalette.stories.tsx` (پالت باز و حالت خالی)،
   `src/components/BrandMark.stories.tsx` (لاک‌آپ افقی و عمودی/تک‌رنگ)،
   `src/components/OrderTimeline.stories.tsx` (سفارش در آماده‌سازی و تأییدشدهٔ بدون رزرو)،
   `src/components/NotFound.stories.tsx`، `src/components/ui/ErrorFallback.stories.tsx`،
@@ -72,14 +73,19 @@
   درباره، Style Guide، سبد خرید، مقایسه، علاقه‌مندی‌ها و ۴۰۴)، احراز هویت (ورود، ثبت‌نام،
   فراموشی رمز، بازنشانی رمز، تأیید ایمیل و MFA) و مسیرهای خصوصی در حالت کاربر خارج‌شده
   (گاراژ، هشدارها، سفارش‌ها، پنل مدیریت، CRM و فروش). هر مسیر با هر سه تم `obsidian`،
-  `pearl-daylight` و `ivory-sand` اجرا می‌شود (**۶۶ تست axe**).
+  `pearl-daylight` و `ivory-sand` و در **هر دو زبان `en`/LTR و `fa`/RTL** اجرا می‌شود
+  (**۱۳۲ تست axe** = ۲۲ × ۳ × ۲)؛ گارد ایستای `tools/quality/lib/frontend.test.mjs` همهٔ
+  مسیرهای `App.tsx` را با این فهرست تطبیق می‌دهد.
+- **reflow موبایل:** شش مسیر کلیدی (خانه، کاتالوگ، جزئیات خودرو، جزئیات آگهی، سبد خرید و ورود)
+  در هر دو زبان در ویوپورت ۳۲۰×۶۴۰ CSS px بررسی می‌شوند؛ نبود سرریز افقی
+  (`scrollWidth <= clientWidth + 1`) و صفر نقض serious/critical axe (**۱۲ تست**).
 - **تم‌های روشن:** همان مسیرها برای `pearl-daylight` و `ivory-sand` هم اجرا می‌شوند. اجرای اولیه
   روی شش مسیر یک نقض واقعی `color-contrast` را در فوتر تم‌های روشن پیدا
   کرد (متن تیرهٔ `--footer-text` روی پس‌زمینهٔ تیرهٔ `--brand-900`، نسبت ۲٫۲۴:۱)؛ مقدار
   `--footer-text` برای این دو تم به رنگ روشن (`#c8ced8` و `#d6c8b4`) اصلاح شد و گارد ایستا هم
   جفت `--footer-text`/`--brand-900` را بررسی می‌کند.
 - قاعدهٔ گیت: **صفر نقض serious/critical** با تگ‌های `wcag2a`, `wcag2aa`,
-  `wcag21a`, `wcag21aa`؛ پیام شکست شامل selector و خلاصهٔ رنگ/نسبت هر گره است.
+  `wcag21a`, `wcag21aa`, `wcag22aa`؛ پیام شکست شامل selector و خلاصهٔ رنگ/نسبت هر گره است.
 - **ممیزی کنتراست محاسبه‌شده در مرورگر:** `quality-tests/contrast.spec.ts` صفحهٔ
   `/en/styleguide` را باز می‌کند، `data-theme` را روی ۳۵ تم می‌چرخاند و مقادیر محاسبه‌شدهٔ
   توکن‌ها را با `getComputedStyle` می‌خواند؛ هر شش جفت معنایی و همهٔ توقف‌های CTA باید ≥ ۴٫۵:۱
@@ -89,7 +95,7 @@
     اکسنت روی سطح ۶٫۳۰، فوتر ۱۱٫۴۴ و ضعیف‌ترین توقف CTA ۵٫۷۸.
   - `ivory-sand`: متن اصلی ۱۵٫۳۹، متن ثانویه ۹٫۲۳، متن روی سطح ۱۳٫۶۳، متن کم‌رنگ ۵٫۹۱،
     اکسنت روی سطح ۷٫۴۵، فوتر ۱۱٫۲۶ و ضعیف‌ترین توقف CTA ۶٫۵۶.
-- اجرا: `pnpm --dir src/Clients/web run test:quality` (همراه visual، view-transition و contrast).
+- اجرا: `pnpm --dir src/Clients/web run test:quality` (همراه visual، keyboard، view-transition، contrast و print).
 
 > axe فقط بخشی از WCAG را به‌صورت خودکار بررسی می‌کند. ناوبری با کیبورد، screen reader،
 > ترتیب فوکوس، متن جایگزین محتوایی و درک متن همچنان نیاز به بازبینی دستی دارند.
@@ -100,6 +106,13 @@
 - تست: `quality-tests/storybook-a11y.spec.ts`
 - ابتدا `build-storybook` اجرا می‌شود، سپس `index.json` خوانده و هر استوری در
   `iframe.html?id=…&viewMode=story` با axe بررسی می‌شود (صفر serious/critical).
+- **سه سناریوی تم/زبان:** همهٔ ۲۳ استوری در «فارسی/Obsidian (پیش‌فرض)»، «انگلیسی/Pearl Daylight»
+  و «فارسی/Ivory Sand» اجرا می‌شوند و تست وجود واقعی `data-theme`، `lang` و `dir` را روی
+  `<html>` هم بررسی می‌کند (**۳ تست، ۶۹ بررسی استوری×سناریو**).
+- استوری‌های جدید `CommandPalette` (باز و خالی) و `DataGrid` خالی در همین اجرا یک نقض واقعی
+  پیدا کرد: در حالت خالی، `aria-controls` ورودی جست‌وجو به listbox رندرنشده اشاره می‌کرد
+  (`aria-valid-attr-value`). `CommandPalette.tsx` اصلاح شد تا در حالت خالی `aria-expanded=false`
+  باشد و `aria-controls`/`aria-activedescendant` حذف شوند؛ تست کیبورد هم این را گارد می‌کند.
 - دستور: `pnpm --dir src/Clients/web run test:storybook`
 
 > این تست فقط استوری‌های موجود را پوشش می‌دهد؛ استوری جدید بدون اجرای این دستور
@@ -187,7 +200,7 @@
   `afterprint`، پیش‌نمایش/چاپ مستقل سه برگهٔ `[data-brand-exhibition-kit]` در `/styleguide`،
   پیش‌نمایش/چاپ کیت `[data-brand-print-kit]` و دست‌نخورده‌ماندن صفحه‌های بدون برگه را می‌سنجد.
   `playwright.quality.config.ts` الگوی `print` را شامل می‌شود؛ بنابراین `test:quality` در مجموع
-  **۹۵ تست** (۱۹ visual، ۶۶ axe، ۲ contrast، ۳ View Transitions و ۵ print) اجرا می‌کند و جاب
+  **۱۸۰ تست** (۱۹ visual، ۱۴۴ axe/reflow، ۷ keyboard، ۲ contrast، ۳ View Transitions و ۵ print) اجرا می‌کند و جاب
   CI `web-quality` نیز فیلتر `print` را دارد.
 - **گارد ایستا:** `tools/quality/lib/print.test.mjs` (۳ تست) وجود `@page` A4 با حاشیهٔ
   `14mm 12mm 16mm`، صفحه‌های نام‌دار `@page label` (A5) و `@page card` (۸۵×۴۸mm)، انتساب
@@ -235,9 +248,10 @@
   - `tools/quality/lib/frontend.test.mjs`: گاردهای ایستا برای `id="main-content"` روی همهٔ
     `<main>`ها، رندر `SkipLink` در هر دو لایه، کلیدهای fa/en، دوزبانگی و نبود اسکریپت در
     `offline.html`، وجود `formatDate`/`formatDateTime`، نبود `toLocale*` بدون زبان و
-    `window.prompt` در `src`، حداقل ۲۰ استوری در ۹ فایل، دوزبانگی پوسته/مانیفست، تنظیم
-    `lang`/`dir` پیش از هیدریشن در `theme-init.js`، مسیرهای axe و جاب `e2e` در CI.
-  - `quality-tests/route-a11y.spec.ts`: ۲۲ مسیر × ۳ تم (۶۶ تست).
+    `window.prompt` در `src`، حداقل ۲۳ استوری در ۱۰ فایل، دوزبانگی پوسته/مانیفست، تنظیم
+    `lang`/`dir` پیش از هیدریشن در `theme-init.js`، پوشش همهٔ مسیرهای `App.tsx` در axe در هر دو
+    زبان/پالت روشن/reflow، تست کیبورد، سه سناریوی Storybook و جاب `e2e` در CI.
+  - `quality-tests/route-a11y.spec.ts`: ۲۲ مسیر × ۳ تم × ۲ زبان (۱۳۲ تست) + ۱۲ تست reflow ۳۲۰px.
   - `e2e/a11y.spec.ts` (نیازمند API واقعی): اسکیپ‌لینک اولین توقف Tab، ظاهرشدن با فوکوس،
     انتقال فوکوس به `main` در لایهٔ اصلی و لایهٔ احراز هویت (`/en/login` با نشانگر
     `data-hydrated`)، تنظیم `lang`/`dir` پوستهٔ ایستا پیش از هیدریشن (با مسدودکردن موقت
@@ -260,12 +274,35 @@
   اجرای `theme-init.js` پیش از رنگ‌آمیزی انگلیسی می‌شوند؛ بدون JavaScript، سند ایستای
   `index.html` برای هر مسیر `fa`/`rtl` می‌ماند (صفحه‌های prerenderشده مستثنا هستند).
 
-## ۱۰) CI و محدودیت‌های تأییدنشده
+## ۱۰) کیبورد، فوکوس و لایه‌های بازشو (mock)
+
+- تست: `quality-tests/keyboard-a11y.spec.ts` (۷ تست، بدون API/PostgreSQL، در `test:quality` و
+  گام «Accessibility + keyboard…» جاب `web-quality` CI).
+- **اسکیپ‌لینک:** در `/en` و `/` اولین توقف `Tab` است، با فوکوس دیده می‌شود، متن انگلیسی/فارسی
+  دارد و با `Enter` فوکوس را به `#main-content` منتقل می‌کند (همین رفتار در `e2e/a11y.spec.ts`
+  روی API واقعی هم پوشش دارد).
+- **پالت فرمان:** باز شدن با `Ctrl+K`، فوکوس اولیه روی ورودی، تلهٔ فوکوس دوکنترلی بین ورودی و
+  دکمهٔ بستن با `Tab`/`Shift+Tab`، جابه‌جایی `aria-activedescendant` با `ArrowDown`/`Home`/`End`،
+  حالت خالی با `role="status"` و نبود `aria-controls` معلق، بستن با `Escape`، بازگشت فوکوس به
+  دکمهٔ هدر و بازگشت `overflow` بدنه؛ پالت باز در دو سناریوی `en`/`pearl-daylight` و
+  `fa`/`ivory-sand` هم با axe بدون نقض serious/critical است.
+- **StepUpDialog:** در `/en/styleguide` با پالت روشن باز می‌شود، `role="dialog"`/`aria-modal`/
+  `aria-describedby` دارد، فوکوس اولیه روی دکمهٔ تأیید است، `Tab`/`Shift+Tab` بین تأیید و لغو
+  گیر می‌کند، در حالت باز axe را پاس می‌کند و با `Escape` بسته و فوکوس به دکمهٔ بازکننده
+  برمی‌گردد.
+- **گارد ایستا:** تست جدید در `frontend.test.mjs` پوشش همهٔ مسیرهای `App.tsx` در axe، هر دو زبان،
+  دو پالت روشن، reflow ۳۲۰px، مارکرهای تست کیبورد، سه سناریوی Storybook، ۱۰ فایل/۲۳ استوری و
+  گام CI را تضمین می‌کند.
+- **محدودیت:** این تست‌ها رفتار کیبورد و ARIA را در Chromium/Playwright تأیید می‌کنند؛ جای
+  بازبینی دستی صفحه‌خوان و Firefox/Safari را نمی‌گیرند.
+
+## ۱۱) CI و محدودیت‌های تأییدنشده
 
 - در `.github/workflows/ci.yml`:
   - جاب `web`: `lint`، `lint:css`، `quality:test`، `typecheck`، `build` و `web:size`.
-  - جاب `web-quality`: axe مسیرها (شامل دو تم روشن) + تست‌های چاپ + View Transitions +
-    ممیزی کنتراست محاسبه‌شده (mock)، axe استوری‌ها و PWA روی build تولیدی.
+  - جاب `web-quality`: axe مسیرها (۲۲ مسیر × ۳ تم × ۲ زبان + ۱۲ reflow)، تست‌های کیبورد/پالت/
+    دیالوگ، تست‌های چاپ، View Transitions و ممیزی کنتراست محاسبه‌شده (mock)، axe استوری‌ها
+    (۳ سناریو تم/زبان) و PWA روی build تولیدی.
   - جاب `e2e`: سرویس `postgres:17`، بوت API روی `localhost:5080` با همان الگوی
     single-shell جاب lighthouse و انتظار `/health/live`، نصب Chromium و اجرای
     `pnpm --dir src/Clients/web run test:e2e` با `VITE_ENABLE_MOCKS=false`؛ خروجی‌های

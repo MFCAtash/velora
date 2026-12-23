@@ -469,3 +469,25 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   `pgbackrest.mjs --execute` و restore drill واقعی انجام نشده؛ auth token/RBAC الستیکی در صورت
   نیاز سیم‌کشی نشده؛ scrape/firing واقعی و نام متریک‌ها تأیید نشده و Alertmanager receiver
   واقعی ندارد؛ alert اختصاصی برای `Degraded` cart نیست؛ CI روی HEAD فعلی اجرا نشده است.
+
+### پیشرفت — پوشش E2E/دسترس‌پذیری فرانت‌اند (۲۰۲۶-۱۲-۲۳)
+
+- **axe مسیرها:** ۲۲ مسیر × ۳ تم × ۲ زبان (**۱۳۲ تست**) + ۱۲ تست reflow موبایل ۳۲۰px؛ گارد
+  ایستا همهٔ مسیرهای `App.tsx` را با فهرست axe تطبیق می‌دهد.
+- **axe استوری‌ها:** سه سناریوی تم/زبان (فارسی/Obsidian، انگلیسی/Pearl Daylight، فارسی/Ivory Sand)
+  روی ۲۳ استوری در ۱۰ فایل (**۳ تست، ۶۹ بررسی استوری×سناریو**). استوری‌های جدید
+  `CommandPalette` (باز/خالی) و `DataGrid` خالی یک نقض واقعی ARIA (`aria-controls` معلق در حالت
+  خالی) را آشکار کردند که در `CommandPalette.tsx` رفع شد.
+- **کیبورد/فوکوس/دیالوگ:** `quality-tests/keyboard-a11y.spec.ts` (**۷ تست**، mock) برای اسکیپ‌لینک
+  `en`/`fa`، پالت فرمان (`Ctrl+K`، تلهٔ فوکوس، `aria-activedescendant`، حالت خالی، `Escape` و
+  بازگشت فوکوس)، axe روی پالت باز در دو پالت روشن/زبان و `StepUpDialog` (تلهٔ فوکوس، axe،
+  `Escape` و بازگشت فوکوس)؛ به `test:quality` و گام `web-quality` CI اضافه شد.
+- **گیت‌ها/مستندات:** `frontend.test.mjs` گسترش یافت (پوشش مسیرها/زبان/پالت/reflow/کیبورد/
+  Storybook/CI)؛ `frontend-quality.md`، `tech-debt.md` و `g1-readiness.md` به‌روز شدند.
+- **اجراهای محلی:** `quality:test` **۶۰/۶۰**؛ `test:quality` **۱۸۰/۱۸۰** (۱۹ visual بدون تغییر،
+  ۱۴۴ axe/reflow، ۷ keyboard، ۲ contrast، ۳ View Transitions، ۵ print)؛ `test:storybook` **۳/۳**
+  (۲۳ استوری × ۳ سناریو)؛ E2E کامل روی API محلی + PostgreSQL پرتابل **۶۲/۶۲** (۳۸٫۸s)؛
+  `typecheck`/`lint`/`lint:css`/`build`/`web:size` و `lint:i18n`/`lint:forbidden`/`link-check` سبز.
+- **تأییدنشده/باز:** CI روی HEAD فعلی و جاب `e2e` روی GitHub اجرا نشده؛ بازبینی دستی
+  صفحه‌خوان/Firefox/Safari و پوشش کامل همهٔ صفحات/حالت‌ها در Storybook باز است؛ سایر اقلام باز
+  دورهای قبل بدون تغییر.

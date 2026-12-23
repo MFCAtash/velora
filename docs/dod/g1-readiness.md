@@ -731,3 +731,50 @@
   - **باقی موارد باز:** SMTP بیرونی/SPF/DKIM/DMARC، ZAP روی staging، PSP/Escrow/Legal/KYC،
     داده/عکاسی دارای مجوز، تصمیم‌های G0 و استقرار ابری بدون تغییر باز هستند. alert/Degraded
     cart و auth token الستیکی به‌عنوان بدهی در `docs/engineering/tech-debt.md` ثبت شدند.
+
+## به‌روزرسانی تکمیلی — پوشش E2E/دسترس‌پذیری فرانت‌اند (۲۰۲۶-۱۲-۲۳)
+
+> این به‌روزرسانی فقط لایهٔ وب/تست‌های فرانت‌اند را ثبت می‌کند؛ هیچ‌یک از اقلام ⛔/◑ G0–G5
+> (از جمله اجرای CI روی HEAD، Docker compose، apply ابری، PITR، ZAP، SMTP/PSP/حقوقی/KPI) را
+> نمی‌بندد.
+
+- **✅ پیاده‌سازی و تأیید محلی:**
+  - **axe مسیرها (گسترش‌یافته):** `quality-tests/route-a11y.spec.ts` حالا ۲۲ مسیر را در هر سه تم
+    (`obsidian`، `pearl-daylight`، `ivory-sand`) و در **هر دو زبان `en`/LTR و `fa`/RTL** اجرا
+    می‌کند (**۱۳۲ تست**)؛ به‌علاوه ۱۲ تست reflow موبایل در ۳۲۰×۶۴۰ CSS px برای شش مسیر کلیدی
+    (نبود سرریز افقی + صفر نقض serious/critical). قواعد axe با تگ `wcag22aa` هم اجرا می‌شوند.
+  - **axe استوری‌ها (سه سناریو):** `quality-tests/storybook-a11y.spec.ts` همهٔ استوری‌های
+    `index.json` را در سه سناریوی «فارسی/Obsidian»، «انگلیسی/Pearl Daylight» و «فارسی/Ivory Sand»
+    بررسی می‌کند و تنظیم واقعی `data-theme`/`lang`/`dir` را روی `<html>` تأیید می‌کند
+    (**۳ تست، ۲۳ استوری × ۳ سناریو**).
+  - **Storybook گسترش‌یافته:** `CommandPalette.stories.tsx` (حالت باز با آیتم‌ها و حالت خالی) و
+    استوری `EmptyGrid` در `Primitives.stories.tsx` اضافه شد؛ مجموع **۱۰ فایل و ۲۳ استوری**.
+    همین استوری خالی یک نقض واقعی ARIA پیدا کرد: در حالت بدون نتیجه، `aria-controls` ورودی
+    جست‌وجو به listbox رندرنشده اشاره می‌کرد (`aria-valid-attr-value`). `CommandPalette.tsx`
+    اصلاح شد تا در حالت خالی `aria-expanded=false` باشد و `aria-controls`/`aria-activedescendant`
+    حذف شوند.
+  - **تست‌های کیبورد/فوکوس/لایه‌های بازشو:** فایل جدید `quality-tests/keyboard-a11y.spec.ts`
+    (**۷ تست**، mock/MSW، بدون API/PostgreSQL): اسکیپ‌لینک به‌عنوان اولین توقف `Tab` و انتقال
+    فوکوس به `#main-content` در `en` و `fa`؛ پالت فرمان با `Ctrl+K` (فوکوس اولیه، تلهٔ فوکوس
+    `Tab`/`Shift+Tab`، `aria-activedescendant` با `ArrowDown`/`Home`/`End`، حالت خالی با
+    `role="status"` و نبود `aria-controls`، بستن با `Escape` و بازگشت فوکوس/`overflow`)؛ axe روی
+    پالت باز در `en`/`pearl-daylight` و `fa`/`ivory-sand`؛ و `StepUpDialog` در `/en/styleguide`
+    (فوکوس اولیه روی تأیید، تلهٔ فوکوس، axe در حالت باز، بستن با `Escape` و بازگشت فوکوس).
+  - **اتصال به CI و گارد ایستا:** `keyboard-a11y` به `playwright.quality.config.ts` و گام
+    `web-quality` در `.github/workflows/ci.yml` اضافه شد؛ تست جدید در
+    `tools/quality/lib/frontend.test.mjs` همهٔ مسیرهای `App.tsx` را با فهرست axe تطبیق می‌دهد و
+    پوشش دو زبان/دو پالت روشن/reflow ۳۲۰px، مارکرهای تست کیبورد، سه سناریوی Storybook،
+    ۱۰ فایل/۲۳ استوری و گام CI را تضمین می‌کند. مستندات `frontend-quality.md` و `tech-debt.md`
+    به‌روز شدند.
+- **✅ اجراهای محلی این محیط (۲۰۲۶-۱۲-۲۳):** `pnpm run quality:test` **۶۰/۶۰**؛
+  `test:quality` **۱۸۰/۱۸۰** (۱۹ visual با بیس‌لاین‌های بدون تغییر، ۱۴۴ axe/reflow، ۷ keyboard،
+  ۲ contrast، ۳ View Transitions، ۵ print؛ ۱٫۲m)؛ `test:storybook` **۳/۳** (۲۳ استوری × ۳ سناریو؛
+  ۱٫۵m)؛ E2E کامل روی API محلی + PostgreSQL پرتابل **۶۲/۶۲** (۳۸٫۸s)؛ `typecheck`، `lint`،
+  `lint:css`، `build` و `web:size` (JS 206.1/380 kB، CSS 26.8/60 kB) سبز؛ `lint:i18n`،
+  `lint:forbidden` و `link-check` (۱۰۱ فایل) سبز.
+- **◑ تأییدنشده/محدود/باز:** جاب‌های CI روی GitHub برای HEAD فعلی (از جمله `e2e`) اجرا نشده‌اند؛
+  بیس‌لاین‌های تصویری فقط Windows/Chromium هستند؛ بازبینی دستی صفحه‌خوان/کیبورد و
+  Firefox/Safari انجام نشده؛ همهٔ صفحات/حالت‌ها در Storybook پوشش ندارند؛ بدون JavaScript سند
+  ایستای `index.html` برای `/en` همچنان `fa`/`rtl` است؛ و همهٔ اقلام باز G0/G1 (Docker compose،
+  Secret/IaC apply، PITR، ZAP روی staging، SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI) بدون تغییر
+  باقی است.

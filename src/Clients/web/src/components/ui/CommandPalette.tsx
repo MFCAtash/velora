@@ -163,10 +163,12 @@ export function CommandPalette({
             className="command-input"
             type="text"
             role="combobox"
-            aria-expanded="true"
-            aria-controls={listId}
+            aria-expanded={filtered.length > 0}
+            aria-controls={filtered.length > 0 ? listId : undefined}
             aria-autocomplete="list"
-            aria-activedescendant={optionId(activeItem, Math.min(active, Math.max(0, filtered.length - 1)))}
+            aria-activedescendant={
+              filtered.length > 0 ? optionId(activeItem, Math.min(active, Math.max(0, filtered.length - 1))) : undefined
+            }
             placeholder={placeholder}
             autoComplete="off"
             spellCheck={false}

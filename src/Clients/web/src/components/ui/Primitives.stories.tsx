@@ -99,6 +99,21 @@ export const SortableGrid = meta.story({
   )
 });
 
+const emptyGridRows: GridRow[] = [];
+
+export const EmptyGrid = meta.story({
+  render: () => (
+    <DataGrid
+      rows={emptyGridRows}
+      columns={gridColumns}
+      rowKey={(row) => row.name}
+      caption="Listings by status"
+      captionVisible
+      empty="No listings match this filter."
+    />
+  )
+});
+
 export const ConfirmDialog = meta.story({
   render: () => (
     <StepUpDialog

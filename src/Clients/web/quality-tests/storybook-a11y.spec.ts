@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 
 interface StorybookEntry {
   id: string;
@@ -12,31 +12,74 @@ interface StorybookIndex {
   entries: Record<string, StorybookEntry>;
 }
 
-test('every story has no serious/critical axe violations', async ({ page, request }) => {
-  const response = await request.get('/index.json');
-  expect(response.ok()).toBeTruthy();
-  const index = (await response.json()) as StorybookIndex;
-  const stories = Object.values(index.entries).filter((entry) => entry.type !== 'docs');
-  expect(stories.length).toBeGreaterThan(0);
+interface StorybookScenario {
+  name: string;
+  theme: string;
+  locale: 'fa' | 'en';
+  dir: 'rtl' | 'ltr';
+}
 
-  for (const story of stories) {
-    await test.step(`${story.title} / ${story.name}`, async () => {
-      await page.goto(`/iframe.html?id=${encodeURIComponent(story.id)}&viewMode=story`);
-      await page.waitForSelector('#storybook-root', { state: 'attached', timeout: 30_000 });
-      await page.waitForTimeout(400);
+/**
+ * The default Storybook globals are Persian/RTL + Obsidian Gold. These scenarios prove the
+ * same stories also pass axe in English/LTR and in both light palettes; the decorator reads
+ * the same toolbar globals from the iframe URL, so the assertions below catch a silently
+ * ignored `globals` parameter.
+ */
+const scenarios: StorybookScenario[] = [
+  { name: 'Persian, Obsidian (default)', theme: 'obsidian', locale: 'fa', dir: 'rtl' },
+  { name: 'English, Pearl Daylight (light)', theme: 'pearl-daylight', locale: 'en', dir: 'ltr' },
+  { name: 'Persian, Ivory Sand (light)', theme: 'ivory-sand', locale: 'fa', dir: 'rtl' }
+];
 
-      const results = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
-        .analyze();
+const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-      const blocking = results.violations.filter(
-        (violation) => violation.impact === 'serious' || violation.impact === 'critical'
-      );
-
-      expect(
-        blocking.map((violation) => ({ id: violation.id, impact: violation.impact, nodes: violation.nodes.length })),
-        `serious/critical violations in story ${story.id}`
-      ).toEqual([]);
-    });
+async function storyUrl(page: Page, storyId: string, scenario: StorybookScenario): Promise<string> {
+  const params = new URLSearchParams({ id: storyId, viewMode: 'story' });
+  if (scenario.theme !== 'obsidian' || scenario.locale !== 'fa') {
+    params.set('globals', `theme:${scenario.theme};locale:${scenario.locale}`);
   }
-});
+  return `/iframe.html?${params.toString()}`;
+}
+
+for (const scenario of scenarios) {
+  test(`every story has no serious/critical axe violations — ${scenario.name}`, async ({ page, request }) => {
+    const response = await request.get('/index.json');
+    expect(response.ok()).toBeTruthy();
+    const index = (await response.json()) as StorybookIndex;
+    const stories = Object.values(index.entries).filter((entry) => entry.type !== 'docs');
+    expect(stories.length).toBeGreaterThan(0);
+
+    for (const story of stories) {
+      await test.step(`${story.title} / ${story.name}`, async () => {
+        await page.goto(await storyUrl(page, story.id, scenario));
+        await page.waitForSelector('#storybook-root', { state: 'attached', timeout: 30_000 });
+        await page.waitForTimeout(400);
+
+        await expect
+          .poll(() =>
+            page.evaluate(() => ({
+              theme: document.documentElement.dataset.theme,
+              lang: document.documentElement.lang,
+              dir: document.documentElement.dir
+            }))
+          )
+          .toEqual({ theme: scenario.theme, lang: scenario.locale, dir: scenario.dir });
+
+        const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+
+        const blocking = results.violations.filter(
+          (violation) => violation.impact === 'serious' || violation.impact === 'critical'
+        );
+
+        expect(
+          blocking.map((violation) => ({
+            id: violation.id,
+            impact: violation.impact,
+            nodes: violation.nodes.map((node) => ({ target: node.target.join(' '), summary: node.failureSummary }))
+          })),
+          `serious/critical violations in story ${story.id} (${scenario.name})`
+        ).toEqual([]);
+      });
+    }
+  });
+}
