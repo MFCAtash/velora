@@ -491,3 +491,51 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
 - **تأییدنشده/باز:** CI روی HEAD فعلی و جاب `e2e` روی GitHub اجرا نشده؛ بازبینی دستی
   صفحه‌خوان/Firefox/Safari و پوشش کامل همهٔ صفحات/حالت‌ها در Storybook باز است؛ سایر اقلام باز
   دورهای قبل بدون تغییر.
+
+### پیشرفت — آداپتور Hangfire برای Outbox (۲۰۲۶-۱۲-۲۴)
+
+- **کد:** `Outbox:RelayMode` (`HostedService` پیش‌فرض، `Hangfire`) با `Outbox:RelayMode=Hangfire`
+  یک job تکرارشونده‌ی واحد `outbox-dispatcher` (cron پنج‌فیلدی UTC، پیش‌فرض `* * * * *`) روی
+  صف اختصاصی `outbox` با storage پستگرس (`Hangfire.PostgreSql`، schema `hangfire`) ثبت می‌کند؛
+  هیچ job به‌ازای هر پیام outbox ساخته نمی‌شود. `OutboxRelayRunner` مشترک با تایمر in-process هر
+  batch را در scope تازه با همان claim اتمیک (`FOR UPDATE SKIP LOCKED` + lease) پردازش می‌کند؛
+  `WorkerCount=1`، `MaxBatchesPerPass=100` (کلامپ ۱–۱۰۰۰)، `[AutomaticRetry(Attempts = 3)]`،
+  بدون dashboard؛ `Outbox:Enabled=false` هر دو حالت را خاموش می‌کند و حالت/صف/schema نامعتبر
+  خطا می‌دهد.
+- **رفع باگ و health:** health check `hangfire` (tagهای `ready`/`hangfire`،
+  `MinimumAvailableServers=1`) به readiness اضافه شد؛ برای رفع ناسازگاری
+  `Hangfire.PostgreSql 1.21.1`، هم صف صریح job و هم `RecurringJobOptions.QueueName` تنظیم
+  می‌شود تا فیلد `Queue` hash تکرارشونده به‌جای `default` مقدار `outbox` بگیرد.
+- **Wiring:** `appsettings.json` پیش‌فرض Development/legacy را حفظ می‌کند؛ `compose.yaml` و API
+  task در `infra/terraform/compute.tf` مقدار `Outbox__RelayMode=Hangfire` را تزریق می‌کنند؛
+  `tools/security/lib/runtime-wiring.mjs` (چک دهم) + تست منفی آن (**۸/۸** در
+  `runtime-wiring.test.mjs`) و `tools/db/reset-test-db.ps1` (drop schema `hangfire`) اضافه/به‌روز
+  شدند.
+- **اجرای محلی API:** API با `ASPNETCORE_ENVIRONMENT=Development`، دیتابیس محلی `velora` و
+  `Outbox__RelayMode=Hangfire` اجرا شد؛ schema `hangfire` ساخته شد، سرور روی صف `outbox` بالا
+  آمد، hash شغل تکرارشونده `Queue=outbox` داشت و یک اجرا با وضعیت `Succeeded` ثبت شد؛
+  `/health/ready` پاسخ ۲۰۰ با checkهای سالم `hangfire`/`outbox` داد (وضعیت کلی به‌دلیل
+  dead-letterهای قبلی صندوق ایمیل `Degraded` بود)؛ Docker/compose دخیل نبود.
+- **گیت‌ها/اجراهای محلی:** build Release **۰ warning/۰ error**؛ unit **۴۵۱/۴۵۱** (شامل
+  `OutboxHangfireTests`)؛ architecture **۸/۸**؛ `HangfireOutboxRelayTests` روی PostgreSQL
+  پرتابل ۱۷.۱۲ واقعی **۱/۱**؛ کل suite integration **۱۱۶/۱۱۶** (۰ failed، ۰ skipped؛ شامل
+  ساخت schema، تک‌شغل تکرارشونده، drain پنج ردیف واقعی بدون job به‌ازای هر پیام، terminal شدن
+  ردیف‌ها و readiness سالم با `hangfire`؛ ۳۲m۵۸s)؛ `pnpm quality:test` **۶۱/۶۱**؛
+  `check-runtime-wiring.mjs`/`check-terraform-data-protection.mjs`/`check-terraform-media.mjs`/
+  `check-sql.mjs` سبز؛ `terraform fmt -check -recursive`/`validate` (root+bootstrap، Terraform
+  1.17.3، AWS 6.75.0) سبز؛ `lint:forbidden`/`lint:i18n`/`link-check` سبز؛
+  `dotnet format --verify-no-changes` روی فایل‌های تغییر‌یافته/جدید این دور سبز است (چک کل
+  solution روی Windows روی ۲۴ فایل خارج از این دور از دورهای قبلی پس از آخرین CI سبز fail
+  می‌شود: `WHITESPACE` در ۳ فایل تست، `CHARSET`/`ENDOFLINE` در migrationها و `FINALNEWLINE` در
+  ۱۰ فایل؛ پاکسازی جداگانه باز است).
+- **مستندات:** `docs/operations/runbooks/outbox-relay.md`،
+  `docs/operations/runbooks/local-postgres-native.md`، `docs/adr/ADR-017-centralized-outbox.md`،
+  `docs/discovery/decisions.md`، `infra/README.md`، `docs/dod/g1-readiness.md` و
+  `docs/engineering/tech-debt.md` به‌روزرسانی شدند.
+- **تأییدنشده/باز:** Docker/WSL در این محیط نیست و `compose up`/runtime واقعی
+  Redis/MinIO/observability/Hangfire در compose و ECS تأیید نشده؛ schema `hangfire` توسط
+  `Hangfire.PostgreSql` در runtime ساخته می‌شود (آماده‌سازی/مجوز `CREATE` در ops باز است)؛
+  worker جدا، dashboard، retention/purge تاریخچه‌ی job و alert عملیاتی Hangfire وجود ندارد؛
+  apply ابری، PITR واقعی، ZAP روی staging، CI روی HEAD فعلی (آخرین run سبز
+  `48981884915` روی `c5f12d2`، job `e2e` اجرا نشده) و بقیهٔ اقلام باز G0–G5 بدون تغییر
+  باقی است.

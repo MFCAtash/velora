@@ -114,14 +114,18 @@ rebuilds so pending rows remain decryptable. See
 [`../email-delivery.md`](../email-delivery.md) for the key-ring/application-name
 migration caveats.
 
-> Docker/Redis/MinIO/Hangfire are not required for this native path. Development
-> defaults still use the in-process cart (`Cart:Provider=Memory`) and local media
-> (`Media:Provider=Local`); the email outbox is the PostgreSQL-backed worker.
-> Code adapters now exist for Redis carts (`Cart:Provider=Redis`, with degraded
-> in-process fallback and `Cart:Health` readiness status) and S3-compatible media
-> (`Media:Provider=S3`); the compose stack wires them to `cache` and `minio`, but
-> that path is not exercised by the native runbook and its runtime is not verified
-> on this host (no Docker/WSL). Hangfire still has no adapter/consumer.
+> Docker/Redis/MinIO are not required for this native path. Development
+> defaults still use the in-process cart (`Cart:Provider=Memory`), local media
+> (`Media:Provider=Local`) and the in-process outbox timer
+> (`Outbox:RelayMode=HostedService`); the email outbox is the PostgreSQL-backed
+> worker. Code adapters now exist for Redis carts (`Cart:Provider=Redis`, with
+> degraded in-process fallback and `Cart:Health` readiness status),
+> S3-compatible media (`Media:Provider=S3`) and the Hangfire outbox dispatcher
+> (`Outbox:RelayMode=Hangfire`, PostgreSQL storage in the `hangfire` schema).
+> The compose stack wires them to `cache`, `minio` and Hangfire, but that path is
+> not exercised by the native runbook and its runtime is not verified on this
+> host (no Docker/WSL). The Hangfire adapter itself is verified against the
+> native PostgreSQL in `HangfireOutboxRelayTests` when `VELORA_TEST_DB` is set.
 
 ---
 
@@ -169,6 +173,20 @@ default unbounded parallelism: dozens of concurrent migration databases make
 `reset-test-db` time out. Two threads keeps the suite green without slowing it
 noticeably on CI.
 
+`tools/db/reset-test-db.ps1` drops the `catalog`, `commerce`, `inventory`,
+`identity`, `infra` and `hangfire` schemas before each `[DatabaseReset]` test
+class. The `hangfire` schema is owned by `Hangfire.PostgreSql` (created on first
+start of the Hangfire outbox adapter, not by EF migrations); dropping it keeps
+the Hangfire integration test (`HangfireOutboxRelayTests`) reproducible.
+
+To run the API locally with the Hangfire outbox adapter instead of the default
+in-process timer, set `Outbox__RelayMode=Hangfire` (compose and the Terraform API
+task already set it). On first startup Hangfire creates its tables in the
+`hangfire` schema of the Catalog database; verify with
+`select count(*) from hangfire.server` and
+`select * from hangfire.hash where key = 'recurring-job:outbox-dispatcher'`.
+Without `Outbox__RelayMode` the legacy `HostedService` timer stays active.
+
 ---
 
 ## 6. Restore drill
@@ -211,6 +229,8 @@ This destroys all local data. Never run it against a shared environment.
 | `Email outbox ... failed` / `email.payload_unreadable` | Mailpit is not running (`pnpm mailpit:status`), or the pending row was encrypted with a key ring not present in `artifacts\dev\dp-keys`; copy the old `bin\<Configuration>\net10.0\dp-keys\key-*.xml` files or reset local dev data. Check `pnpm mailpit:log`. |
 | Mailpit `readyz` connection refused right after `start` | the script waits up to 10s; check `pnpm mailpit:log` and that ports 1025/8025 are free |
 | `DataProtection:KeysPath` startup error in production | set an absolute path on shared persistent storage (and the same `DataProtection:ApplicationName` on every instance); the local `artifacts\dev\dp-keys` path is Development-only |
+| `/health/ready` fails on `hangfire` in Hangfire mode | the isolated Hangfire server heartbeat is missing (`select count(*) from hangfire.server` must be ≥ 1; `MinimumAvailableServers = 1`); check `Outbox__RelayMode=Hangfire` and startup logs for the `outbox-dispatcher` recurring job registration |
+| `Outbox:RelayMode` startup error | only `HostedService` (default) and `Hangfire` are valid; invalid values or unsafe `Outbox:Hangfire:QueueName`/`SchemaName` fail fast by design |
 
 ---
 

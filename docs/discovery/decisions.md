@@ -89,9 +89,9 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 |---|---|---|
 | Outbox | جدول مشترک `infra.outbox_messages`، claim اتمیک `SKIP LOCKED` + lease، dead-letter | ADR-017 |
 | Inbox | `infra.inbox_messages` یکتا برای `(consumer, message_id)`؛ `ON CONFLICT DO NOTHING` | ADR-017 |
-| Relay | `OutboxRelayHostedService` با `Outbox:Enabled` (قابل جدا شدن به worker اختصاصی) | runbook |
+| Relay | `OutboxRelayHostedService` با `Outbox:Enabled` (پیش‌فرض) یا آداپتور Hangfire با `Outbox:RelayMode=Hangfire` (یک job تکرارشونده‌ی `outbox-dispatcher`، صف `outbox`، storage پستگرس)؛ `Outbox:Enabled=false` هر دو را خاموش می‌کند | ADR-017 + runbook |
 | Config | `StartupConfigurationGuard` در production، aggregate errors، قبل از ساخت Host | secrets-management.md |
-| Health | `/health/live` بدون dependency؛ `/health/ready` با tag `ready` (DB + outbox) | observability.md |
+| Health | `/health/live` بدون dependency؛ `/health/ready` با tag `ready` (DB + outbox + check `hangfire` در حالت Hangfire) | observability.md |
 | Telemetry | OTel 1.21 + OTLP؛ در Development خاموش؛ exporter واقعی در G4 | observability.md |
 | DB locale | `C.UTF-8` + extensions + schemaها؛ init fail-fast اگر locale نادرست باشد | search-poc-report.md |
 | Backup | logical `pg_dump` + sha256 + manifest؛ PITR در فاز hosting | runbooks/database-restore.md |

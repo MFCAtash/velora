@@ -31,7 +31,14 @@
 - یک Dispatcher و یک Dashboard مشاهده‌پذیری برای همه‌ی ماژول‌ها.
 - `module` از اختلاط پیام‌ها و Poison Message جلوگیری می‌کند.
 - تغییر Schema مشترک نیازمند هماهنگی همه‌ی ماژول‌ها و یک migration در ماژول مالک است.
+- زمان‌بندی relay با `Outbox:RelayMode` انتخاب می‌شود: `HostedService` (تایمر in-process، پیش‌فرض و
+  حفظ رفتار قبلی) یا `Hangfire` (یک job تکرارشونده‌ی `outbox-dispatcher` روی صف اختصاصی
+  `outbox` با storage پستگرس در schema `hangfire`). در حالت Hangfire هم فقط همین یک job
+  زمان‌بندی می‌شود و به‌ازای هر پیام outbox هیچ job جداگانه‌ای ساخته نمی‌شود؛ claim/lease/retry
+  همان مسیر `EfOutboxRelaySource`/`OutboxProcessor` است. `Outbox:Enabled=false` هر دو حالت را
+  خاموش می‌کند.
 - عملیات: runbook در [`docs/operations/runbooks/outbox-relay.md`](../operations/runbooks/outbox-relay.md)؛
   replay دستی dead-letterها فعلاً SQL-only است (Admin UI در فاز ۷).
-- محدودیت فعلی: هر registration ماژول یک hosted relay اضافه می‌کند؛ چون claim اتمیک است
-  مشکل صحت ندارد اما در آینده به یک worker اختصاصی (`Outbox:Enabled=false` در API) منتقل می‌شود.
+- محدودیت فعلی: `AddDurableMessaging` فقط یک‌بار در هر host (توسط ماژول Catalog) ثبت می‌شود و
+  چون claim اتمیک است چند replica هم‌زمان امن است؛ اما هنوز یک deployment جدا برای worker
+  (`Outbox:Enabled=false` در API + worker host) و dashboard/Hangfire job retention وجود ندارد.

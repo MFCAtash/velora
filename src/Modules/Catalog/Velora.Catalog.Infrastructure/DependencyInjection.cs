@@ -83,7 +83,7 @@ public static class DependencyInjection
         // Durable outbox/inbox (ADR-017). Optional so design-time and narrow test hosts can opt out.
         if (configuration is not null)
         {
-            services.AddDurableMessaging<CatalogDbContext>(configuration);
+            services.AddDurableMessaging<CatalogDbContext>(configuration, connectionStringFactory);
         }
 
         return services;

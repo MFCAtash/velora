@@ -100,6 +100,19 @@ test('rejects Redis cart credentials in Terraform and unencrypted cache', () => 
   assert.match(failures, /in-transit encryption/);
 });
 
+test('rejects wiring that leaves the Hangfire outbox relay unconfigured or back on the timer', () => {
+  const files = actualFiles();
+  files.compose = files.compose.replace('Outbox__RelayMode: "Hangfire"', 'Outbox__RelayMode: "HostedService"');
+  files.compute = files.compute
+    .replace('{ name = "Outbox__Enabled", value = "true" },', '{ name = "Outbox__Enabled", value = "false" },')
+    .replace('{ name = "Outbox__RelayMode", value = "Hangfire" },', '');
+  const failures = runtimeWiringFailures(files).join('\n');
+  assert.match(failures, /Hangfire outbox relay adapter in compose/);
+  assert.match(failures, /compose must not keep the in-process timer relay active/);
+  assert.match(failures, /API task must keep the outbox enabled/);
+  assert.match(failures, /API task must use the Hangfire outbox relay adapter/);
+});
+
 test('rejects PITR regressions and secrets in the pgBackRest template', () => {
   const files = actualFiles();
   files.database = files.database

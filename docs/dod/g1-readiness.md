@@ -3,7 +3,13 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت) و ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit، Terraform Data Protection، آداپتور S3 رسانه و آماده‌سازی runtime محلی/ابری) در ادامه و پایان سند آمده‌اند.
+آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت)، ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit، Terraform Data Protection، آداپتور S3 رسانه، آماده‌سازی runtime محلی/ابری و پوشش E2E/دسترس‌پذیری) و ۲۰۲۶-۱۲-۲۴ (آداپتور Hangfire برای outbox) در ادامه و پایان سند آمده‌اند.
+
+> **به‌روزرسانی تکمیلی ۲۰۲۶-۱۲-۲۴:** آداپتور Hangfire برای outbox (یک job تکرارشونده‌ی
+> `outbox-dispatcher` روی صف اختصاصی `outbox` با storage پستگرس در schema `hangfire` و health
+> check آمادگی) پیاده و با PostgreSQL واقعی محلی تست شد؛ compose و Terraform API task هم روی
+> همین حالت تنظیم شدند. Docker/WSL و apply ابری همچنان تأییدنشده‌اند و این تغییر هیچ‌یک از
+> اقلام ⛔/◑ G1 را نمی‌بندد؛ جزئیات در بخش پایانی آمده است.
 
 > **به‌روزرسانی تکمیلی ۲۰۲۶-۱۲-۲۳:** key ring Data Protection در بک‌اند قابل‌پیکربندی و
 > محلی تأیید شد و Terraform هم EFS/KMS/access point و تزریق `DataProtection__*` را تعریف
@@ -74,7 +80,7 @@
 | 21 | Secret Manager + IaC apply | ⛔ (کد آماده) | Terraform شامل EFS/KMS/access point و تزریق `DataProtection__*` است؛ `fmt`/`validate`/static check سبز، اما apply/حساب/بودجه/آزمون runtime ابری باز است (بخش پایانی) |
 | 22 | PITR / WAL archiving | ◑ (کد/ابزار؛ بدون apply/drill) | `database.tf` رترنشن ۱–۳۵ روزه (اعتبارسنجی)، `storage_encrypted=true` و `delete_automated_backups=false` فقط در prod را دارد؛ ابزار `tools/db/restore-pitr.mjs` (dry-run پیش‌فرض، `--execute`) و wrapper/قالب بدون credential ‏pgBackRest اضافه شدند و unit-tested‌اند؛ اما apply ابری، WAL archiving واقعی، restore روی نمونه‌ی جدا و اندازه‌گیری RTO/RPO انجام نشده است (بخش پایانی) |
 | 23 | DAST (ZAP) روی staging | ⛔ (DAST-lite ✅) | staging وجود ندارد؛ در عوض `tools/security/dast-lite.mjs` + `check-headers.mjs` در CI روی API و preview اجرا می‌شوند (`docs/security/quality-gates.md`) — جایگزین کامل ZAP نیست |
-| 24 | Redis/MinIO/Mailpit/Hangfire runtime | ◑ | Mailpit پرتابل native در ۲۰۲۶-۱۲-۲۳ با تحویل واقعی outbox→SMTP و restart تأیید شد؛ آداپتور S3 رسانه و آداپتور Redis سبد خرید (با fallback in-process و health `Degraded`) پیاده و تست شدند و compose (MinIO init/سیاست processed-only/پروکسی nginx، Redis، Prometheus/Alertmanager/blackbox) سیم‌کشی و static تأیید شد؛ اما Docker/WSL اجرای compose را ممکن نکرد، runtime واقعی Redis/MinIO/observability تأیید نشده و Hangfire هنوز adapter/مصرف‌کننده ندارد (بخش پایانی) |
+| 24 | Redis/MinIO/Mailpit/Hangfire runtime | ◑ | Mailpit پرتابل native در ۲۰۲۶-۱۲-۲۳ با تحویل واقعی outbox→SMTP و restart تأیید شد؛ آداپتور S3 رسانه، آداپتور Redis سبد خرید (با fallback in-process و health `Degraded`) و آداپتور Hangfire برای outbox (یک job تکرارشونده روی صف اختصاصی، schema `hangfire`، health check `hangfire`) پیاده و تست شدند؛ compose (MinIO init/سیاست processed-only/پروکسی nginx، Redis، Prometheus/Alertmanager/blackbox، `Outbox__RelayMode=Hangfire`) و Terraform (`Outbox__RelayMode=Hangfire`) سیم‌کشی و static تأیید شد؛ آداپتور Hangfire روی PostgreSQL پرتابل محلی با تست integration واقعی تأیید شد؛ اما Docker/WSL اجرای compose را ممکن نکرد و runtime واقعی Redis/MinIO/observability/Hangfire در compose و apply/runtime ابری تأیید نشده است (بخش پایانی) |
 | 25 | PoCهای P0 نهایی + ADR-003/005 | ✅ | PoC جستجو انجام و تکمیل شد (اصلاح سقف کاندیدا/رتبه‌بندی + منحنی مقیاس ۱۰k–۱M در `docs/poc/results/search-scale-curve.json`)؛ ADR-005 **پذیرفته‌شده با پوشش مقیاس**. ADR-003 **پذیرفته‌شده (گزینه A: Prerender ایستا)** با گزارش `docs/poc/results/seo-ssr-poc-report.md`؛ محدودیت‌های شناخته‌شده (زبان `?lang=en`، صفحهٔ آگهی، دادهٔ ایستا) ثبت شده |
 | 26 | گیت پوشش تست (Phase 0 hardening) | ✅ | ادغام Unit + Architecture + Integration و آستانهٔ خط/شاخه در job `backend`؛ `tools/quality/coverage-gate.mjs` + تست‌های `quality:test` (`docs/security/quality-gates.md`) |
 | 27 | گیت هدرهای امنیتی + DAST-lite | ✅ (محلی) | `tools/security/check-headers.mjs` و `dast-lite.mjs` روی API و preview؛ اتصال CI در job `lighthouse`؛ اجرای GitHub پس از push تأیید می‌شود |
@@ -539,8 +545,9 @@
     tests روی PostgreSQL پرتابل محلی (`127.0.0.1:55432`, `velora_test`) **۱۱۳/۱۱۳** (بدون
     skip، ۱۹m31s)؛ `pnpm lint:forbidden`، `pnpm lint:i18n` و `pnpm link-check` سبز.
 - **◑ تأییدنشده/محدود/باز:**
-  - **Redis/MinIO/Hangfire:** (وضعیت این بخش در دور «آماده‌سازی runtime» پایین به‌روز شد:
-    آداپتورهای Redis cart و S3 media اضافه شدند؛ Hangfire همچنان adapter/مصرف‌کننده ندارد.)
+  - **Redis/MinIO/Hangfire:** (وضعیت این بخش در دورهای «آماده‌سازی runtime» و «آداپتور Hangfire
+    برای Outbox» پایین به‌روز شد: آداپتورهای Redis cart، S3 media و Hangfire outbox اضافه شدند؛
+    runtime واقعی compose و ابری همچنان تأیید نشده است.)
     در آن مقطع کد اپ adapter/مصرف‌کننده‌ای برای آن‌ها نداشت (سبد in-process،
     رسانه local، outbox خودنوشته روی PostgreSQL)؛ runtime آن‌ها با اپ قابل تأیید
     معنادار نبود و Docker/WSL هم در این محیط در دسترس نبود. compose فقط سرویس‌های آن‌ها را
@@ -778,3 +785,83 @@
   ایستای `index.html` برای `/en` همچنان `fa`/`rtl` است؛ و همهٔ اقلام باز G0/G1 (Docker compose،
   Secret/IaC apply، PITR، ZAP روی staging، SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI) بدون تغییر
   باقی است.
+
+## به‌روزرسانی تکمیلی — آداپتور Hangfire برای Outbox (۲۰۲۶-۱۲-۲۴)
+
+> این به‌روزرسانی فقط لایه‌ی کد/تست محلی/static آداپتور Hangfire و wiring آن را ثبت می‌کند.
+> هیچ‌یک از اقلام ⛔/◑ G1 (از جمله اجرای CI روی HEAD، Docker compose، apply ابری، PITR، ZAP،
+> runtime واقعی Redis/MinIO/observability/Hangfire در compose یا ECS، SMTP بیرونی و PSP/حقوقی/
+> داده/عکاسی/KPI) بسته نمی‌شود و وضعیت G0–G5 تغییر نمی‌کند.
+
+- **✅ پیاده‌سازی و تأیید محلی:**
+  - **حالت relay و پیاده‌سازی:** `OutboxRelayConfiguration` حالت `HostedService` (پیش‌فرض و حفظ
+    رفتار Development/تست) و `Hangfire` را تعریف می‌کند؛ هر مقدار دیگر در registration خطا
+    می‌دهد. در حالت Hangfire فقط **یک** job تکرارشونده‌ی `outbox-dispatcher`
+    (`OutboxHangfireJob.ExecuteAsync`، cron پنج‌فیلدی UTC با پیش‌فرض `* * * * *`) روی صف
+    اختصاصی `outbox` با `Hangfire.PostgreSql` در schema `hangfire` ثبت/به‌روزرسانی می‌شود؛
+    هیچ job به‌ازای هر پیام outbox ساخته نمی‌شود. `OutboxRelayRunner` مشترک بین تایمر
+    in-process و Hangfire است و هر batch را در یک scope تازه با همان claim اتمیک
+    (`FOR UPDATE SKIP LOCKED` + lease) و processor قبلی پردازش می‌کند.
+  - **گزینه‌ها و محدودیت‌ها:** `OutboxHangfireOptions` مقادیر `Cron`، `QueueName` (پیش‌فرض
+    `outbox`، الگوی امن `^[a-z0-9_-]+$`)، `SchemaName` (پیش‌فرض `hangfire`، الگوی
+    `^[A-Za-z_][A-Za-z0-9_]*$`)، `WorkerCount` (کلامپ ۱–۲۰) و `MaxBatchesPerPass` (کلامپ
+    ۱–۱۰۰۰، پیش‌فرض ۱۰۰) را نرمال/اعتبارسنجی می‌کند. سرور Hangfire با `WorkerCount = 1`،
+    `Queues = [QueueName]` و `SchedulePollingInterval = 5s` اجرا می‌شود؛ dashboard نقشه
+    نمی‌شود؛ متد job دارای `[AutomaticRetry(Attempts = 3)]` است و `Outbox:Enabled` را در زمان
+    اجرا دوباره بررسی می‌کند؛ `Outbox:Enabled=false` هر دو حالت را خاموش می‌کند.
+  - **رفع باگ صف شغل تکرارشونده:** در `Hangfire.PostgreSql 1.21.1` فیلد `Queue` در hash
+    شغل تکرارشونده از `RecurringJobOptions.QueueName` (منسوخ در Hangfire.Core 1.8.25) پر
+    می‌شد و مقدار پیش‌فرض `default` ذخیره می‌شد؛ registrar اکنون هم صف صریح
+    `AddOrUpdate(..., queue, ...)` و هم `RecurringJobOptions.QueueName` را روی صف تنظیم‌شده
+    قرار می‌دهد تا hash ذخیره‌شده، job فعال‌شده و سرور isolated روی یک صف توافق داشته باشند.
+  - **Health/آمادگی:** `AspNetCore.HealthChecks.Hangfire` با `MinimumAvailableServers = 1`،
+    نام `hangfire` و tagهای `ready`/`hangfire` ثبت شد؛ `/health/ready` در حالت Hangfire
+    علاوه بر `outbox` (lag/dead-letter) سالم بودن heartbeat سرور Hangfire را هم می‌سنجد.
+  - **Wiring:** `appsettings.json` پیش‌فرض `RelayMode=HostedService` را نگه می‌دارد؛
+    `compose.yaml` و API task در `infra/terraform/compute.tf` مقدار
+    `Outbox__RelayMode=Hangfire` را تزریق می‌کنند؛ `tools/security/lib/runtime-wiring.mjs`
+    (چک دهم) و تست منفی آن در `runtime-wiring.test.mjs` این wiring را تضمین می‌کنند؛
+    `tools/db/reset-test-db.ps1` schema `hangfire` را نیز drop می‌کند تا تست integration
+    تکرارپذیر باشد.
+  - **اجرای محلی API در حالت Hangfire:** API با `ASPNETCORE_ENVIRONMENT=Development`، دیتابیس
+    محلی `velora` و `Outbox__RelayMode=Hangfire` اجرا شد؛ schema `hangfire` ساخته شد، سرور روی
+    صف `outbox` بالا آمد، شغل تکرارشونده با `Queue=outbox` در `hangfire.hash` ثبت شد و یک اجرای
+    آن با وضعیت `Succeeded` در `hangfire.job`/`hangfire.state` ثبت گردید؛ `/health/ready` پاسخ
+    ۲۰۰ داد و checkهای `hangfire` و `outbox` سالم بودند (وضعیت کلی به‌دلیل dead-letterهای قبلی
+    صندوق ایمیل در دیتابیس dev برابر `Degraded` بود). Docker/compose در این اجرا دخیل نبود.
+  - **تست‌ها و گیت‌های اجراشده در این محیط:** build ‏Release **۰ warning/۰ error**؛
+    `dotnet test` unit **۴۵۱/۴۵۱** (شامل `OutboxHangfireTests`: پارس/رد حالت نامعتبر،
+    defaults/کلامپ/شناسه‌های ناامن، ثبت درست timer در برابر Hangfire، health check، ثبت
+    تک‌شغل تکرارشونده، drain از runner مشترک، no-op هنگام خاموشی و کران batch)؛
+    architecture **۸/۸**؛ `HangfireOutboxRelayTests` روی PostgreSQL پرتابل ۱۷.۱۲ واقعی
+    (`127.0.0.1:55432`, `velora_test`) **۱/۱** (ساخت جدول‌های `hangfire`، وجود job تکرارشونده
+    و نبود job به‌ازای هر پیام، drain پنج ردیف واقعی با یک اجرا، terminal شدن ردیف‌ها و
+    سالم بودن readiness شامل `hangfire`؛ ۱m۰۸s) و کل suite integration **۱۱۶/۱۱۶**
+    (۰ failed، ۰ skipped؛ شامل مسیر جدید؛ ۳۲m۵۸s)؛ `pnpm quality:test` **۶۱/۶۱** (شامل
+    `runtime-wiring.test.mjs` **۸/۸**)؛ `node tools/security/check-runtime-wiring.mjs`،
+    `check-terraform-data-protection.mjs`، `check-terraform-media.mjs` و
+    `node tools/db/check-sql.mjs` سبز؛ `terraform fmt -check -recursive` و `validate` root و
+    bootstrap (Terraform 1.17.3، AWS provider 6.75.0) سبز؛ `lint:forbidden`، `lint:i18n` و
+    `link-check` سبز؛ `git diff --check` سبز. `dotnet format --verify-no-changes` روی
+    فایل‌های تغییر‌یافته/جدید این دور سبز است؛ چک کل solution روی Windows روی ۲۴ فایل خارج از
+    این دور (از دورهای قبلی پس از آخرین CI سبز: ۳ فایل تست با ۷۳ خطای `WHITESPACE`،
+    migrationها با `CHARSET`/`ENDOFLINE` و ۱۰ فایل با `FINALNEWLINE`) fail می‌شود؛ پاکسازی فرمت
+    این فایل‌ها جداگانه باز است و CI روی HEAD فعلی اجرا نشده است.
+  - **مستندات:** `docs/operations/runbooks/outbox-relay.md`،
+    `docs/operations/runbooks/local-postgres-native.md`، `docs/adr/ADR-017-centralized-outbox.md`،
+    `docs/discovery/decisions.md`، `infra/README.md`، `docs/engineering/tech-debt.md` و
+    `docs/roadmap/development-plan.md` به‌روزرسانی شدند.
+- **◑ تأییدنشده/محدود/باز:**
+  - **runtime compose/ECS:** Docker/WSL در این محیط در دسترس نیست؛ `compose up` با API در
+    حالت Hangfire، Redis/MinIO/Prometheus/Alertmanager/blackbox اجرا نشده و apply/آزمون ابری
+    ECS انجام نشده است؛ schema `hangfire` در محیط واقعی باید توسط کاربر DB با مجوز `CREATE`
+    ساخته شود یا در گام ops آماده شود؛ جداسازی worker (API با `Outbox:Enabled=false` + worker
+    host)، dashboard، retention/purge تاریخچه‌ی job و alert عملیاتی مخصوص Hangfire وجود ندارد.
+  - **CI روی HEAD فعلی:** اجرای مجدد CI روی GitHub پس از این commit انجام نشده؛ آخرین CI
+    سبز ثبت‌شده run ‏`48981884915` روی ‏`c5f12d2` است و job `e2e` هنوز روی GitHub اجرا نشده
+    است. jobهای `format`/`backend`/`infra` در صورت push باید آداپتور جدید، تست Hangfire و
+    wiring آن را روی لینوکس تأیید کنند؛ job `format` پیش از آن به پاکسازی ۲۴ فایل فرمت‌نشده‌ی
+    دورهای قبلی هم نیاز دارد.
+  - **باقی موارد باز:** سایر اقلام ⛔/◑ G0–G5 (Docker compose، Secret/IaC apply، PITR، ZAP
+    روی staging، runtime Redis/MinIO/observability، SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI و
+    Soft Launch) بدون تغییر باز هستند.

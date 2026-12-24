@@ -135,6 +135,8 @@ locals {
     { name = "Otel__Enabled", value = var.otel_endpoint == "" ? "false" : "true" },
     { name = "Otel__ServiceName", value = "velora-api" },
     { name = "Outbox__Enabled", value = "true" },
+    # Hangfire schedules only the single recurring outbox dispatcher (PostgreSQL `hangfire` schema).
+    { name = "Outbox__RelayMode", value = "Hangfire" },
     # Transactional email (registration verification + password reset). Non-secret relay
     # settings come from tfvars; the password is a Secrets Manager reference below and is
     # never a Terraform variable. The production startup guard fails fast until a real relay,

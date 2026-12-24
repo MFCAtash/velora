@@ -12,12 +12,15 @@ namespace Velora.BuildingBlocks.Infrastructure;
 /// <summary>
 /// Registers the durable messaging stack (ADR-017) for a module DbContext:
 /// PostgreSQL outbox relay (lease + SKIP LOCKED), durable inbox, and the relay health check.
+/// The relay runs as an in-process timer by default or as a Hangfire recurring dispatcher when
+/// <c>Outbox:RelayMode=Hangfire</c>; <c>Outbox:Enabled=false</c> disables both modes.
 /// </summary>
 public static class DurableMessagingExtensions
 {
     public static IServiceCollection AddDurableMessaging<TContext>(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        Func<string>? connectionStringFactory = null)
         where TContext : DbContext, IOutboxDbContext, IInboxDbContext
     {
         ArgumentNullException.ThrowIfNull(configuration);
@@ -42,11 +45,21 @@ public static class DurableMessagingExtensions
         services.AddScoped<IOutboxRelaySource, EfOutboxRelaySource<TContext>>();
         services.AddScoped<IInboxStore, EfInboxStore<TContext>>();
         services.AddScoped<InboxConsumer>();
+        services.AddSingleton<OutboxRelayRunner>();
 
         // The relay can be disabled when it runs as a dedicated worker (or in tests that claim manually).
-        if (!bool.TryParse(configuration["Outbox:Enabled"], out var relayEnabled) || relayEnabled)
+        // Exactly one relay mode is registered: HostedService (default) or the Hangfire adapter.
+        var relayMode = OutboxRelayConfiguration.ReadMode(configuration);
+        if (OutboxRelayConfiguration.IsEnabled(configuration))
         {
-            services.AddHostedService<OutboxRelayHostedService>();
+            if (relayMode == OutboxRelayConfiguration.HangfireMode)
+            {
+                services.AddOutboxHangfire(configuration, connectionStringFactory);
+            }
+            else
+            {
+                services.AddHostedService<OutboxRelayHostedService>();
+            }
         }
 
         services.AddHealthChecks()

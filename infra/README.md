@@ -58,7 +58,9 @@ wiring محلی/ابری مرتبط بیرون از `infra/terraform` اینجا
 - **API:** ایمیج `docker/Dockerfile` (پورت 8080، `curl` برای healthcheck). محیط:
   `ASPNETCORE_ENVIRONMENT=Production`, `HostAllowlist__AllowedHosts`, `Cors__AllowedOrigins__0`,
   `Seo__BaseUrl`, `Catalog__Visibility__RequirePublishedForPublicReads`,
-  `Commerce__DatabaseApplied`, `Outbox__Enabled`, `Otel__*`, `Media__Provider=S3` و
+  `Commerce__DatabaseApplied`, `Outbox__Enabled`, `Outbox__RelayMode=Hangfire` (یک job
+  تکرارشونده‌ی `outbox-dispatcher` روی صف اختصاصی با schema `hangfire`؛ بدون dashboard)،
+  `Otel__*`, `Media__Provider=S3` و
   `Media__S3__*` (آداپتور S3، ADR-028)، `Cart__Provider=Redis` و
   `Cart__Redis__ConnectionString` (TLS به endpoint الستیکی؛ بدون secret در state).
   رمز اتصال از Secrets Manager با نام `VELORA_DB_URL` تزریق می‌شود (Program.cs آن را به

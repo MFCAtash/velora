@@ -33,4 +33,4 @@ if (failures.length > 0) {
   console.error(`security-runtime-wiring: FAIL (${failures.length} problem(s))`);
   process.exit(1);
 }
-console.log('security-runtime-wiring: OK (compose, media policy/nginx, observability, Redis cart, PITR)');
+console.log('security-runtime-wiring: OK (compose, media policy/nginx, observability, Redis cart, Hangfire outbox, PITR)');

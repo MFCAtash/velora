@@ -34,11 +34,13 @@
 | --- | --- | --- | --- |
 | Terraform اکنون EFS/KMS/access point کلید Data Protection و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تعریف می‌کند و static check دارد، اما apply ابری انجام نشده؛ mount واقعی Fargate با IAM/TLS، نوشتن کلید توسط UID 1654، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup تأیید نشده است | چند instance ECS تا آزمون واقعی روی AWS «تأییدنشده» هستند؛ هزینه‌ی EFS/KMS CMK نیز باید در بودجه لحاظ شود؛ `StartupConfigurationGuard` در production با مقادیر Terraform pass می‌شود ولی این جای آزمون runtime را نمی‌گیرد | باز (فقط apply/آزمون ابری؛ کد و static/validate سبز) | DevOps / بالا |
 | آداپتور S3 رسانه پیاده و با fake S3 محلی/static check Terraform تأیید شد، اما bucket/CloudFront/IAM task role روی AWS واقعی آزموده نشده؛ compose/MinIO اکنون init bucket/سیاست processed-only/تزریق `Media__S3__*`/پروکسی nginx دارد ولی Docker/WSL اجرای آن را ممکن نکرده | runtime واقعی آپلود/quarantine/processed روی S3/CloudFront و MinIO/nginx و رفتار CORP/CSP هنگام بارگذاری از CDN نامعلوم است | باز (apply/آزمون ابری + runtime compose) | DevOps/بک‌اند / بالا |
-| Docker/WSL در این محیط در دسترس نیست؛ استک compose (PostgreSQL/Redis/MinIO/minio-init/Prometheus/Alertmanager/blackbox/otel-collector) فقط از نظر config و static بررسی شده است | runtime واقعی Redis cart، MinIO media، scrape/firing alertها و tag ایمیج `minio/mc` (بررسی‌نشده از registry) تأیید نشده؛ Mailpit فقط native تأیید شد؛ Hangfire هنوز adapter/مصرف‌کننده ندارد (outbox خودنوشته PostgreSQL) | باز/مسدود به محیط (Docker/WSL) | DevOps/بک‌اند / بالا |
+| Docker/WSL در این محیط در دسترس نیست؛ استک compose (PostgreSQL/Redis/MinIO/minio-init/Prometheus/Alertmanager/blackbox/otel-collector و API با `Outbox__RelayMode=Hangfire`) فقط از نظر config و static بررسی شده است | runtime واقعی Redis cart، MinIO media، scrape/firing alertها و tag ایمیج `minio/mc` (بررسی‌نشده از registry) تأیید نشده؛ Mailpit فقط native تأیید شد؛ آداپتور Hangfire روی PostgreSQL پرتابل محلی با integration واقعی تست شد، اما runtime آن در compose/ECS و جداسازی worker تأیید نشده است | باز/مسدود به محیط (Docker/WSL) | DevOps/بک‌اند / بالا |
+| Hangfire outbox: schema `hangfire` توسط `Hangfire.PostgreSql` در runtime ساخته می‌شود (در EF migrations نیست)؛ dashboard، retention/purge تاریخچه‌ی job و worker جدا وجود ندارد | کاربر DB در محیط واقعی باید مجوز `CREATE` روی database داشته باشد یا schema در گام ops آماده شود؛ رشد جدول‌های `hangfire.job`/`state` بدون purge مدیریت نمی‌شود؛ dispatcher در همان process API اجرا می‌شود و مدل مقیاس worker جدا آزموده نشده | باز (عملیاتی/استقرار) | DevOps/بک‌اند / متوسط |
 | PITR/RDS و Redis ابری: Terraform retention/backup را تنظیم و ابزار `restore-pitr.mjs`/pgBackRest را اضافه کرده، اما apply/restore drill واقعی انجام نشده؛ auth token/RBAC الستیکی (در صورت نیاز) سیم‌کشی نشده و alert اختصاصی برای cartِ `Degraded` وجود ندارد | RTO/RPO واقعی و اشتراک cart بین چند task تأیید نشده؛ در قطعی Redis سبد بین instanceها مشترک نیست و فقط health/لاگ آن را نشان می‌دهد (probe روی HTTP 200 alert نمی‌دهد) | باز (apply/آزمون ابری + تصمیم auth token + متریک/alert cart) | DevOps/بک‌اند / بالا |
 | SMTP واقعی بیرونی، SPF/DKIM/DMARC، مدیریت bounce و رندر دستی Gmail/Outlook/Apple Mail تأیید نشده | فقط تحویل محلی به Mailpit اثبات شده، نه تحویل به mailbox واقعی | باز (خارجی) | تیم بک‌اند / بالا |
 | key ring محلی قدیمی در `bin/<Configuration>/net10.0/dp-keys` بوده؛ ردیف‌های pending/MFA قدیمی فقط با کپی همان کلیدها به `artifacts/dev/dp-keys` یا reset داده بازگشایی می‌شوند | جابه‌جایی مسیر کلید بدون مهاجرت، ردیف‌های pending را `email.payload_unreadable` می‌کند | مستندشده/کاهش‌یافته (`dev:up` مسیر پایدار را ست می‌کند) | تیم بک‌اند / پایین |
 | جاب‌های CI روی GitHub برای HEAD فعلی (از جمله جاب جدید `e2e`) اجرا نشده‌اند | سبز بودن CI برای HEAD فعلی نامعلوم است | در انتظار اجرا | DevOps / بالا |
+| پاکسازی فرمت ۲۴ فایل از دورهای قبلی پس از آخرین CI سبز: ۳ فایل تست با `WHITESPACE`، migrationها با `CHARSET`/`ENDOFLINE` و ۱۰ فایل با `FINALNEWLINE` | `dotnet format --verify-no-changes` کل solution روی HEAD محلی روی Windows fail می‌شود؛ در صورت push، جاب `format` CI بدون این پاکسازی سبز نخواهد شد (فایل‌های این دور Hangfire فرمت‌شده‌اند) | باز (پاکسازی جداگانه پیش از CI) | تیم بک‌اند / بالا |
 
 بدهی‌های کاهش‌یافته/رفع‌شده در دور بک‌اند (۲۰۲۶-۱۲-۲۳): مسیر و نام key ring داده‌محافظت
 قابل‌پیکربندی شد (`DataProtection:KeysPath`/`DataProtection:ApplicationName`) و guard تولیدی
@@ -73,3 +75,15 @@ blackbox و ruleهای واقعی) سیم‌کشی و `check-runtime-wiring.mjs`
 (بدون secret در state) را گرفت و ابزارهای `restore-pitr.mjs`/`pgbackrest.mjs` + قالب بدون
 credential اضافه شدند. runtime واقعی این سرویس‌ها، apply ابری، restore drill و alert cart
 همچنان باز است.
+
+کاهش بدهی در دور آداپتور Hangfire (۲۰۲۶-۱۲-۲۴): به‌جای نبود آداپتور Hangfire، اکنون
+`Outbox:RelayMode=Hangfire` یک job تکرارشونده‌ی واحد `outbox-dispatcher` را روی صف اختصاصی
+`outbox` با storage پستگرس (`Hangfire.PostgreSql`، schema `hangfire`) زمان‌بندی می‌کند؛ هر
+پیام outbox یک job جدا نمی‌شود و همان `OutboxRelayRunner` با claim اتمیک (`FOR UPDATE SKIP
+LOCKED` + lease) اجرا می‌شود. health check `hangfire` با `MinimumAvailableServers = 1` به
+آمادگی اضافه شد، باگ `Queue=default` شغل تکرارشونده در تثبیت روی `Hangfire.PostgreSql 1.21.1`
+رفع شد (تنظیم هم‌زمان صف صریح و `RecurringJobOptions.QueueName`)، compose و Terraform API task
+روی `Outbox__RelayMode=Hangfire` تنظیم شدند و گیت `check-runtime-wiring.mjs` آن را تضمین می‌کند.
+تست‌های unit/architecture و integration واقعی PostgreSQL (ساخت schema، تک‌بودن شغل تکرارشونده،
+drain شدن ردیف‌های واقعی و سالم بودن readiness شامل `hangfire`) سبز شدند؛ runtime compose/ECS،
+worker جدا، dashboard/retention و آماده‌سازی schema توسط ops همچنان باز است (ردیف‌های جدول بالا).

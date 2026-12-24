@@ -1,9 +1,11 @@
 // Static guardrails for the local/cloud runtime wiring (compose + observability +
-// Redis cart + database PITR). Text-level checks: no Docker, Terraform CLI or cloud
-// credentials required. These assert the wiring that runtime verification still depends on:
-// compose MinIO bootstrap and API S3/Redis settings, processed-only anonymous read policy,
-// nginx processed media proxy, OTel -> Prometheus -> Alertmanager/blackbox, Redis cart
-// injection/encryption, RDS PITR retention, and no credentials in the pgBackRest template.
+// Redis cart + Hangfire outbox + database PITR). Text-level checks: no Docker,
+// Terraform CLI or cloud credentials required. These assert the wiring that runtime
+// verification still depends on: compose MinIO bootstrap and API S3/Redis settings,
+// processed-only anonymous read policy, nginx processed media proxy,
+// OTel -> Prometheus -> Alertmanager/blackbox, Redis cart injection/encryption,
+// Hangfire outbox relay mode injection, RDS PITR retention, and no credentials in
+// the pgBackRest template.
 
 function requirePattern(failures, label, text, pattern, message) {
   if (text === null || text === undefined || !pattern.test(text)) failures.push(`${label}: ${message}`);
@@ -168,6 +170,14 @@ export function runtimeWiringFailures(files = {}) {
   requireAbsent(failures, 'infra/backup/pgbackrest.conf.example', pgbackrest, /^\s*repo1-s3-key\s*=/m, 'pgBackRest template must not contain static S3 access keys');
   requireAbsent(failures, 'infra/backup/pgbackrest.conf.example', pgbackrest, /^\s*repo1-s3-key-secret\s*=/m, 'pgBackRest template must not contain static S3 secret keys');
   requireAbsent(failures, 'infra/backup/pgbackrest.conf.example', pgbackrest, /^\s*repo1-cipher-pass\s*=/m, 'pgBackRest template must not contain repository cipher passwords');
+
+  // 10. Hangfire outbox adapter: local compose and the cloud API task schedule the single
+  // recurring dispatcher instead of the in-process timer (PostgreSQL storage in the `hangfire` schema).
+  requirePattern(failures, 'compose.yaml', compose, /Outbox__RelayMode:\s*"Hangfire"/, 'api must use the Hangfire outbox relay adapter in compose');
+  requireAbsent(failures, 'compose.yaml', compose, /Outbox__RelayMode:\s*"HostedService"/, 'compose must not keep the in-process timer relay active');
+  requirePattern(failures, 'infra/terraform/compute.tf', compute, /\{\s*name\s*=\s*"Outbox__Enabled",\s*value\s*=\s*"true"\s*\}/, 'API task must keep the outbox enabled');
+  requirePattern(failures, 'infra/terraform/compute.tf', compute, /\{\s*name\s*=\s*"Outbox__RelayMode",\s*value\s*=\s*"Hangfire"\s*\}/, 'API task must use the Hangfire outbox relay adapter');
+  requireAbsent(failures, 'infra/terraform/compute.tf', compute, /"Outbox__RelayMode"[^\n]*"HostedService"/, 'API task must not keep the in-process timer relay active');
 
   return failures;
 }
