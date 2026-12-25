@@ -5,6 +5,7 @@
 | [نقشه راه v4.2](roadmap/VELORA-Roadmap-v4.2.txt) | سند مرجع محصول، معماری و فازبندی (اصلاح‌شده) |
 | [تحلیل و ارتقای تجربه‌ی وب پریمیوم](roadmap/premium-web-experience-upgrade.md) | تحلیل ۱۲۷ قابلیت سند Premium Web Experience، تطبیق با VELORA، کاتالوگ اولویت‌دار، ایده‌های تکمیلی و نقشه راه E0–E9 |
 | [نقشه راه جامع توسعه و زیباسازی](roadmap/premium-web-experience-master-roadmap.md) | نقشه راه اجرایی F0–F7 بر مبنای ۱۲۷ قابلیت + ۲۰ ایده: MVP+، ماتریس کامل تخصیص، معماری/API، کیفیت، ریسک و توالی اجرا |
+| [راهنمای پیاده‌سازی تجربه‌ی وب پریمیوم](roadmap/premium-web-experience-implementation-guide.md) | جزئیات فنی پیاده‌سازی: معماری، الگوهای مشترک، فاز F0–F7، اقدام فنی و تست همه‌ی بخش‌های الف/ب/و/ح و ۲۰ ایده، داده/API/امنیت |
 | [تحلیل پروژه](analysis/VELORA-01-Project-Analysis.md) | ضعف‌های ساختاری نسخه‌ی اول و اصلاحات |
 | [پلی‌بوک فاز ۰ و ۱](analysis/VELORA-02-Phase-0-1-Playbook.md) | جزئیات اسکافولد و ترتیب کار |
 | [ADRها](adr/README.md) | تصمیم‌های معماری و وضعیت آن‌ها |
