@@ -70,6 +70,8 @@ export function runtimeWiringFailures(files = {}) {
     alertRules = '',
     diagnostics = '',
     cartStore = '',
+    emailProcessor = '',
+    emailHealthCheck = '',
     compute = '',
     cache = '',
     database = '',
@@ -152,6 +154,34 @@ export function runtimeWiringFailures(files = {}) {
   requirePattern(failures, 'VeloraDiagnostics.cs', diagnostics, /"velora\.cart\.redis_fallback_active"/, 'cart fallback gauge must be defined on the Velora meter');
   requirePattern(failures, 'RedisCartSessionStore.cs', cartStore, /VeloraDiagnostics\.SetCartRedisFallbackActive\(/, 'Redis cart store must update the cart fallback gauge');
   requireAbsent(failures, 'infra/observability/alert-rules.yaml', alertRules, /up\{job="velora-api"\}/, 'no rule may depend on a velora-api job that Prometheus does not scrape');
+
+  // 6b. Email outbox observability: counters/gauges -> instrumentation -> alert rules.
+  for (const metric of [
+    'velora.email.outbox.sent',
+    'velora.email.outbox.failed',
+    'velora.email.outbox.dead_lettered',
+    'velora.email.outbox.not_configured',
+    'velora.email.outbox.pending',
+    'velora.email.outbox.oldest_pending_age',
+  ]) {
+    const escaped = metric.replace(/\./g, '\\.');
+    requirePattern(
+      failures,
+      'VeloraDiagnostics.cs',
+      diagnostics,
+      new RegExp(`"${escaped}"`),
+      `email metric ${metric} must be defined on the Velora meter`);
+  }
+  requirePattern(failures, 'EmailOutboxProcessor.cs', emailProcessor, /VeloraDiagnostics\.EmailOutboxSent\.Add\(/, 'email outbox processor must increment the sent counter');
+  requirePattern(failures, 'EmailOutboxProcessor.cs', emailProcessor, /VeloraDiagnostics\.EmailOutboxFailed\.Add\(/, 'email outbox processor must increment the failed counter');
+  requirePattern(failures, 'EmailOutboxProcessor.cs', emailProcessor, /VeloraDiagnostics\.EmailOutboxDeadLettered\.Add\(/, 'email outbox processor must increment the dead-lettered counter');
+  requirePattern(failures, 'EmailOutboxProcessor.cs', emailProcessor, /VeloraDiagnostics\.EmailOutboxNotConfigured\.Add\(/, 'email outbox processor must increment the not-configured counter');
+  requirePattern(failures, 'EmailOutboxHealthCheck.cs', emailHealthCheck, /VeloraDiagnostics\.SetEmailOutboxBacklog\(/, 'email outbox health check must update the backlog gauges');
+  requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*name:\s*velora-slo-email\s*\n\s*rules:/, 'velora-slo-email alert group is missing');
+  requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*alert:\s*VeloraEmailOutboxDeadLettered\s*\n\s*expr:[^\n]*velora_email_outbox_dead_lettered_total[^\n]*velora_email_outbox_dead_lettered\b/, 'VeloraEmailOutboxDeadLettered must alert on the dead-letter counter and backlog gauge');
+  requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*alert:\s*VeloraEmailOutboxFailureRateHigh\s*\n\s*expr:[^\n]*velora_email_outbox_failed_total/, 'VeloraEmailOutboxFailureRateHigh must watch the failed counter');
+  requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*alert:\s*VeloraEmailOutboxNotConfigured\s*\n\s*expr:[^\n]*velora_email_outbox_not_configured_total/, 'VeloraEmailOutboxNotConfigured must watch the not-configured counter');
+  requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*alert:\s*VeloraEmailOutboxBacklogOld\s*\n\s*expr:[^\n]*velora_email_outbox_oldest_pending_age_seconds/, 'VeloraEmailOutboxBacklogOld must watch the oldest-pending-age gauge');
 
   // 7. Terraform: Redis cart injection (TLS, no embedded secret) + ElastiCache encryption.
   requirePattern(failures, 'infra/terraform/compute.tf', compute, /\{\s*name\s*=\s*"Cart__Provider",\s*value\s*=\s*"Redis"\s*\}/, 'task must inject Cart__Provider=Redis');

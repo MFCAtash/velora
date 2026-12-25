@@ -16,6 +16,9 @@ public static class VeloraDiagnostics
     public static readonly Meter Meter = new(Name, "1.0.0");
 
     private static int cartRedisFallbackActive;
+    private static int emailOutboxPending;
+    private static int emailOutboxDeadLettered;
+    private static long emailOutboxOldestPendingAgeMilliseconds;
 
     // No unit on purpose: the Prometheus exporter appends a unit suffix when one is present,
     // and the alert expression uses the exact name velora_cart_redis_fallback_active.
@@ -30,6 +33,57 @@ public static class VeloraDiagnostics
     /// </summary>
     public static void SetCartRedisFallbackActive(bool active) =>
         Volatile.Write(ref cartRedisFallbackActive, active ? 1 : 0);
+
+    public static readonly Counter<long> EmailOutboxSent = Meter.CreateCounter<long>(
+        "velora.email.outbox.sent",
+        unit: "{message}",
+        description: "Email outbox messages delivered through the configured sender.");
+
+    public static readonly Counter<long> EmailOutboxFailed = Meter.CreateCounter<long>(
+        "velora.email.outbox.failed",
+        unit: "{message}",
+        description: "Email outbox delivery attempts that failed and will be retried or dead-lettered.");
+
+    public static readonly Counter<long> EmailOutboxDeadLettered = Meter.CreateCounter<long>(
+        "velora.email.outbox.dead_lettered",
+        unit: "{message}",
+        description: "Email outbox messages that exhausted their retry budget.");
+
+    public static readonly Counter<long> EmailOutboxNotConfigured = Meter.CreateCounter<long>(
+        "velora.email.outbox.not_configured",
+        unit: "{message}",
+        description: "Email outbox messages left pending because no SMTP relay is configured.");
+
+    public static readonly ObservableGauge<int> EmailOutboxPending = Meter.CreateObservableGauge(
+        "velora.email.outbox.pending",
+        () => Volatile.Read(ref emailOutboxPending),
+        description: "Email outbox rows waiting for delivery (sent_at and dead_lettered_at are null).");
+
+    public static readonly ObservableGauge<int> EmailOutboxDeadLetteredRows = Meter.CreateObservableGauge(
+        "velora.email.outbox.dead_lettered",
+        () => Volatile.Read(ref emailOutboxDeadLettered),
+        description: "Email outbox rows currently dead-lettered.");
+
+    // Unit "s" makes Prometheus export velora_email_outbox_oldest_pending_age_seconds (0 when empty).
+    public static readonly ObservableGauge<double> EmailOutboxOldestPendingAge = Meter.CreateObservableGauge(
+        "velora.email.outbox.oldest_pending_age",
+        () => Volatile.Read(ref emailOutboxOldestPendingAgeMilliseconds) / 1000.0,
+        unit: "s",
+        description: "Age of the oldest pending email outbox row in seconds; 0 when none are pending.");
+
+    /// <summary>
+    /// Updates the email-outbox backlog gauges from the latest readiness check. The values are a
+    /// snapshot until the next check runs, matching the cart fallback gauge's process-wide pattern.
+    /// </summary>
+    public static void SetEmailOutboxBacklog(int pending, int deadLettered, TimeSpan oldestPendingAge)
+    {
+        var ageMilliseconds = oldestPendingAge > TimeSpan.Zero
+            ? (long)oldestPendingAge.TotalMilliseconds
+            : 0L;
+        Volatile.Write(ref emailOutboxPending, Math.Max(0, pending));
+        Volatile.Write(ref emailOutboxDeadLettered, Math.Max(0, deadLettered));
+        Volatile.Write(ref emailOutboxOldestPendingAgeMilliseconds, ageMilliseconds);
+    }
 
     public static readonly Counter<long> OutboxProcessed = Meter.CreateCounter<long>(
         "velora.outbox.processed",

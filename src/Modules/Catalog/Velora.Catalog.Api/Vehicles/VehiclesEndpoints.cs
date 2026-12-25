@@ -101,17 +101,40 @@ public static class VehiclesEndpoints
             .Produces<IReadOnlyList<VehicleFeatureDto>>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapGet("/publication-queue", async (
+                ListVehiclePublicationQueueHandler handler,
+                IResourceAuthorization authorization,
+                int page = 1,
+                int pageSize = 50,
+                CancellationToken cancellationToken = default) =>
+            {
+                authorization.RequireAccess("Catalog", "read");
+                var result = await handler.HandleAsync(
+                    new ListVehiclePublicationQueueQuery(page, pageSize),
+                    cancellationToken);
+                return TypedResults.Ok(result);
+            })
+            .RequireAuthorization()
+            .WithName("ListVehiclePublicationQueue")
+            .WithSummary("Staff queue of every vehicle with publication status and blocker/warning counts (B-05).")
+            .Produces<PagedResult<VehiclePublicationQueueItemDto>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
         group.MapGet("/{id}/publication-checklist", async (
                 string id,
                 GetVehiclePublicationChecklistHandler handler,
+                IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
+                authorization.RequireAccess("Catalog", "read");
                 var result = await handler.HandleAsync(new GetVehiclePublicationChecklistQuery(id), cancellationToken);
                 return result.ToHttpResult(TypedResults.Ok);
             })
+            .RequireAuthorization()
             .WithName("GetVehiclePublicationChecklist")
-            .WithSummary("Computed publication checklist with blockers and warnings (B-05).")
+            .WithSummary("Computed publication checklist with blockers and warnings (staff, B-05).")
             .Produces<VehiclePublicationChecklistDto>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/{id}/submit-review", async Task<IResult> (

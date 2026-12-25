@@ -21,6 +21,24 @@ public sealed class GetVehiclePublicationChecklistHandler(IVehiclePublicationRep
     }
 }
 
+public sealed record ListVehiclePublicationQueueQuery(int Page = 1, int PageSize = 50)
+    : IQuery<PagedResult<VehiclePublicationQueueItemDto>>;
+
+public sealed class ListVehiclePublicationQueueHandler(IVehiclePublicationRepository repository)
+    : IQueryHandler<ListVehiclePublicationQueueQuery, PagedResult<VehiclePublicationQueueItemDto>>
+{
+    private const int MaxPageSize = 100;
+
+    public Task<PagedResult<VehiclePublicationQueueItemDto>> HandleAsync(
+        ListVehiclePublicationQueueQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var page = Math.Max(1, query.Page);
+        var pageSize = Math.Clamp(query.PageSize, 1, MaxPageSize);
+        return repository.ListQueueAsync(page, pageSize, cancellationToken);
+    }
+}
+
 public sealed record SubmitVehicleForReviewCommand(string VehicleId) : ICommand<Result>;
 
 public sealed class SubmitVehicleForReviewHandler(

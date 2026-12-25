@@ -15,7 +15,10 @@
 # s -> "_seconds" and ms -> "_milliseconds". Source instruments in code:
 #   - src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs
 #     (velora.outbox.processed/.failed/.dead_lettered, velora.outbox.batch.duration,
-#      velora.cart.redis_fallback_active gauge updated by RedisCartSessionStore)
+#      velora.cart.redis_fallback_active gauge updated by RedisCartSessionStore,
+#      velora.email.outbox.sent/.failed/.dead_lettered/.not_configured counters,
+#      velora.email.outbox.pending/.dead_lettered/.oldest_pending_age gauges updated by
+#      EmailOutboxHealthCheck)
 #   - src/Host/Velora.Api/Infrastructure/Observability.cs
 #     (AspNetCore + Runtime instrumentation -> http.server.request.duration etc.)
 # Prerequisites for the probe-based rules: the blackbox job in
@@ -194,3 +197,55 @@ groups:
         annotations:
           summary: "VELORA outbox relay batch duration p95 above 5s"
           description: "Relay passes are slow; backlog lag may follow. Check DB locks/pool and handler latency. Runbook: docs/operations/slo.md"
+
+  - name: velora-slo-email
+    rules:
+      # Email outbox dead letters page immediately: a token-bearing verification/reset
+      # message exhausted its retry budget. The counter catches new dead letters; the
+      # gauge from EmailOutboxHealthCheck keeps firing while any dead-lettered row exists.
+      - alert: VeloraEmailOutboxDeadLettered
+        expr: increase(velora_email_outbox_dead_lettered_total[5m]) > 0 or max(velora_email_outbox_dead_lettered) > 0
+        for: 1m
+        labels:
+          severity: page
+          slo: email
+        annotations:
+          summary: "VELORA email outbox message dead-lettered"
+          description: "A verification/reset email exhausted its retry budget and its protected body was dropped. Inspect identity.email_outbox (dead_lettered_at) and SMTP relay logs. Runbook: docs/operations/slo.md"
+
+      # Leading indicator: sustained delivery failures (each failure is retried with
+      # backoff and dead-letters after Email:Delivery:MaxAttempts).
+      - alert: VeloraEmailOutboxFailureRateHigh
+        expr: sum(rate(velora_email_outbox_failed_total[5m])) > 0.1
+        for: 10m
+        labels:
+          severity: ticket
+          slo: email
+        annotations:
+          summary: "VELORA email outbox delivery failures elevated"
+          description: "Email delivery failure rate above ~6/min for 10m. Check SMTP relay connectivity/credentials and the Email outbox logs (no bodies or tokens are logged). Runbook: docs/operations/slo.md"
+
+      # Rows are claimed but the relay is unconfigured: emails stay pending and links
+      # never reach users. Production startup guard should prevent this; alert anyway.
+      - alert: VeloraEmailOutboxNotConfigured
+        expr: increase(velora_email_outbox_not_configured_total[5m]) > 0
+        for: 5m
+        labels:
+          severity: ticket
+          slo: email
+        annotations:
+          summary: "VELORA email outbox is leaving rows pending without an SMTP relay"
+          description: "Rows were claimed but no SMTP host is configured; emails remain pending and links are never delivered. Configure Email:Smtp:Host and credentials. Runbook: docs/operations/slo.md"
+
+      # Backlog age comes from the readiness check snapshot (identity-email becomes
+      # Degraded at Email:Health:PendingWarningAfter, default 300s). Ticket-level page
+      # at 600s mirrors the outbox readiness gate.
+      - alert: VeloraEmailOutboxBacklogOld
+        expr: max(velora_email_outbox_oldest_pending_age_seconds) > 600 and max(velora_email_outbox_pending) > 0
+        for: 5m
+        labels:
+          severity: ticket
+          slo: email
+        annotations:
+          summary: "VELORA email outbox has an old pending backlog"
+          description: "The oldest pending email is older than 600s. Check the SMTP relay and Email outbox processor, and inspect identity.email_outbox pending rows. Runbook: docs/operations/slo.md"

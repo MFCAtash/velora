@@ -91,6 +91,68 @@ function vehicleHaystack(vehicle: VehicleCard): string {
 // Mock session cart (dev-only MSW mode). The real app stores it server-side with a cookie.
 const cartIds = new Set<string>();
 
+// Mock staff session used only by the quality suite in MSW mode. The real API ignores this cookie;
+// a production build never enables MSW (`VITE_ENABLE_MOCKS` is DEV-only).
+const MOCK_STAFF_COOKIE = 'velora_mock_staff';
+
+interface MockPublicationItem {
+  id: string;
+  brandName: string;
+  modelName: string;
+  trimName: string | null;
+  modelYear: number;
+  publicationStatus: string;
+  canPublish: boolean;
+  blockerCount: number;
+  warningCount: number;
+  unsatisfiedBlockers: string[];
+}
+
+const publicationQueue: MockPublicationItem[] = [
+  {
+    id: 'bmw-m5-g90-2026',
+    brandName: 'BMW',
+    modelName: 'M5',
+    trimName: 'Competition',
+    modelYear: 2026,
+    publicationStatus: 'Draft',
+    canPublish: true,
+    blockerCount: 0,
+    warningCount: 2,
+    unsatisfiedBlockers: []
+  },
+  {
+    id: 'mercedes-benz-eqe-2026',
+    brandName: 'Mercedes-Benz',
+    modelName: 'EQE',
+    trimName: null,
+    modelYear: 2026,
+    publicationStatus: 'InReview',
+    canPublish: false,
+    blockerCount: 1,
+    warningCount: 3,
+    unsatisfiedBlockers: ['taxonomy_linked']
+  }
+];
+
+function publicationChecklistFor(item: MockPublicationItem) {
+  const hasTaxonomy = item.id !== 'mercedes-benz-eqe-2026';
+  return {
+    vehicleId: item.id,
+    publicationStatus: item.publicationStatus,
+    canPublish: item.canPublish,
+    items: [
+      { code: 'taxonomy_linked', isBlocker: true, satisfied: hasTaxonomy, detail: hasTaxonomy ? 'Vehicle is linked to a normalized trim-year.' : 'Vehicle has no trim-year link; resolvable taxonomy is required before publishing.' },
+      { code: 'specifications_present', isBlocker: true, satisfied: true, detail: 'Typed specifications: 12.' },
+      { code: 'specifications_verified', isBlocker: false, satisfied: false, detail: 'Verified specifications: 0 of 12.' },
+      { code: 'features_present', isBlocker: false, satisfied: true, detail: 'Typed features: 18.' },
+      { code: 'media_present', isBlocker: false, satisfied: true, detail: 'Media items: 6.' },
+      { code: 'media_verified', isBlocker: false, satisfied: false, detail: 'Verified media: 0 of 6.' },
+      { code: 'brand_published', isBlocker: false, satisfied: true, detail: 'Brand is published.' }
+    ]
+  };
+}
+
 function cartPayload() {
   const items = [...cartIds].map((vehicleId) => ({ vehicleId, quantity: 1 }));
   return { items, count: items.length };
@@ -196,6 +258,56 @@ export const handlers = [
     return HttpResponse.json(results.slice(0, limit));
   }),
 
+  http.get('/api/v1/catalog/vehicles/publication-queue', () => {
+    return HttpResponse.json({
+      items: publicationQueue,
+      page: 1,
+      pageSize: 100,
+      totalCount: publicationQueue.length,
+      totalPages: 1,
+      hasPrevious: false,
+      hasNext: false,
+      totalCapped: false
+    });
+  }),
+
+  http.get('/api/v1/catalog/vehicles/:id/publication-checklist', ({ params }) => {
+    const item = publicationQueue.find((entry) => entry.id === params.id);
+    return item
+      ? HttpResponse.json(publicationChecklistFor(item))
+      : HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
+  }),
+
+  http.post('/api/v1/catalog/vehicles/:id/:action', async ({ params }) => {
+    const item = publicationQueue.find((entry) => entry.id === params.id);
+    const action = String(params.action);
+    if (!item) return HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
+    if (action === 'submit-review') {
+      item.publicationStatus = 'InReview';
+      return new HttpResponse(null, { status: 204 });
+    }
+    if (action === 'publish') {
+      item.publicationStatus = 'Published';
+      item.canPublish = true;
+      item.blockerCount = 0;
+      item.unsatisfiedBlockers = [];
+      return new HttpResponse(null, { status: 204 });
+    }
+    if (action === 'reject') {
+      item.publicationStatus = 'Rejected';
+      return new HttpResponse(null, { status: 204 });
+    }
+    if (action === 'archive') {
+      item.publicationStatus = 'Archived';
+      return new HttpResponse(null, { status: 204 });
+    }
+    return HttpResponse.json({ title: 'vehicle.publication.invalid_transition' }, { status: 400 });
+  }),
+
+  http.get('/api/v1/commerce/sales/leads', () => HttpResponse.json([])),
+  http.get('/api/v1/commerce/sales/quotations', () => HttpResponse.json([])),
+  http.get('/api/v1/commerce/sales/orders', () => HttpResponse.json([])),
+
   http.get('/api/v1/catalog/vehicles/by-slug/:slug', async ({ params }) => {
     await delay(160);
     const vehicle = vehicles.find((item) => item.id === params.slug || item.seo.slug === params.slug);
@@ -280,10 +392,20 @@ export const handlers = [
       : HttpResponse.json({ title: 'listing.not_found' }, { status: 404 });
   }),
 
-  // Anonymous session probe: the real API answers 401 until a user signs in.
-  http.get('/api/v1/auth/me', () =>
-    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
-  ),
+  // Anonymous session probe: the real API answers 401 until a user signs in. The mock staff
+  // cookie exists only for the MSW quality suite.
+  http.get('/api/v1/auth/me', ({ cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] === '1') {
+      return HttpResponse.json({
+        userId: '00000000-0000-0000-0000-000000000001',
+        email: 'staff@velora.test',
+        roles: ['Admin'],
+        mfaEnabled: true,
+        emailVerified: true
+      });
+    }
+    return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+  }),
 
   http.get('/api/v1/auth/antiforgery', () =>
     HttpResponse.json({ headerName: 'X-CSRF-TOKEN', token: 'mock-antiforgery-token' })

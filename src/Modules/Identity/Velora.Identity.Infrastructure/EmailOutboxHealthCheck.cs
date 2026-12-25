@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Options;
+using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 
 namespace Velora.Identity.Infrastructure;
@@ -29,6 +30,12 @@ public sealed class EmailOutboxHealthCheck(
             .MinAsync(x => (DateTimeOffset?)x.CreatedAt, cancellationToken)
             .ConfigureAwait(false);
 
+        var now = clock.UtcNow;
+        var oldestPendingAge = oldestPending is { } oldestRow && now > oldestRow
+            ? now - oldestRow
+            : TimeSpan.Zero;
+        VeloraDiagnostics.SetEmailOutboxBacklog(pending, deadLettered, oldestPendingAge);
+
         var data = new Dictionary<string, object>
         {
             ["pending"] = pending,
@@ -40,7 +47,7 @@ public sealed class EmailOutboxHealthCheck(
             ? options.Value.Health.PendingWarningAfter
             : TimeSpan.FromMinutes(5);
         var deadLetterWarning = Math.Max(1, options.Value.Health.DeadLetterWarningCount);
-        var backlogTooOld = oldestPending is { } oldest && clock.UtcNow - oldest > warningAfter;
+        var backlogTooOld = oldestPending is { } oldest && now - oldest > warningAfter;
 
         if (deadLettered >= deadLetterWarning || backlogTooOld)
         {

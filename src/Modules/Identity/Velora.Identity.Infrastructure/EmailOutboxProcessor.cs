@@ -107,6 +107,7 @@ public sealed class EmailOutboxProcessor(
                     .ConfigureAwait(false);
 
                 sent++;
+                VeloraDiagnostics.EmailOutboxSent.Add(1);
                 if (logger.IsEnabled(LogLevel.Debug))
                 {
                     logger.LogDebug("Email outbox message {MessageId} sent.", row.Id);
@@ -128,6 +129,7 @@ public sealed class EmailOutboxProcessor(
                         .SetProperty(x => x.NextAttemptAt, notBefore), cancellationToken)
                     .ConfigureAwait(false);
                 notConfigured++;
+                VeloraDiagnostics.EmailOutboxNotConfigured.Add(1);
                 if (logger.IsEnabled(LogLevel.Debug))
                 {
                     logger.LogDebug("Email outbox message {MessageId} left pending because SMTP is not configured.", row.Id);
@@ -162,9 +164,11 @@ public sealed class EmailOutboxProcessor(
             }
 
             failed++;
+            VeloraDiagnostics.EmailOutboxFailed.Add(1);
             if (deadLetter)
             {
                 deadLettered++;
+                VeloraDiagnostics.EmailOutboxDeadLettered.Add(1);
             }
 
             logger.LogWarning(

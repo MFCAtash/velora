@@ -23,6 +23,22 @@ export function adminHasRole(roles: string[]): boolean {
   return roles.some((role) => (STAFF_ROLES as readonly string[]).includes(role));
 }
 
+/**
+ * Role hints for the publication workflow, mirroring Identity `AuthorizationService`:
+ * `Catalog:update` (submit/reject) and `Catalog:publish` (publish/archive). The server still
+ * enforces every call; these only avoid rendering actions that are certain to be refused.
+ */
+const CATALOG_UPDATE_ROLES = ['ContentEditor', 'ContentManager', 'Admin', 'DataReviewer', 'SalesManager'] as const;
+const CATALOG_PUBLISH_ROLES = ['ContentEditor', 'ContentManager', 'Admin'] as const;
+
+export function adminCanUpdateCatalog(roles: string[]): boolean {
+  return roles.some((role) => (CATALOG_UPDATE_ROLES as readonly string[]).includes(role));
+}
+
+export function adminCanPublishCatalog(roles: string[]): boolean {
+  return roles.some((role) => (CATALOG_PUBLISH_ROLES as readonly string[]).includes(role));
+}
+
 const DAY_MS = 86_400_000;
 
 export interface WeeklyBucket {

@@ -22,6 +22,8 @@ const failures = runtimeWiringFailures({
   alertRules: read('infra/observability/alert-rules.yaml'),
   diagnostics: read('src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs'),
   cartStore: read('src/Modules/Commerce/Velora.Commerce.Api/Cart/RedisCartSessionStore.cs'),
+  emailProcessor: read('src/Modules/Identity/Velora.Identity.Infrastructure/EmailOutboxProcessor.cs'),
+  emailHealthCheck: read('src/Modules/Identity/Velora.Identity.Infrastructure/EmailOutboxHealthCheck.cs'),
   compute: read('infra/terraform/compute.tf'),
   cache: read('infra/terraform/cache.tf'),
   database: read('infra/terraform/database.tf'),
@@ -35,4 +37,4 @@ if (failures.length > 0) {
   console.error(`security-runtime-wiring: FAIL (${failures.length} problem(s))`);
   process.exit(1);
 }
-console.log('security-runtime-wiring: OK (compose, media policy/nginx, observability, Redis cart, Hangfire outbox, PITR)');
+console.log('security-runtime-wiring: OK (compose, media policy/nginx, observability, Redis cart, email outbox, Hangfire outbox, PITR)');

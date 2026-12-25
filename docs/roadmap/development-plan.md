@@ -595,3 +595,45 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   `preview:ssg` در این دور اجرا نشد؛ SBOM action محلی اجرا نشد؛ CodeQL فقط public. CI روی GitHub
   برای HEAD فعلی اجرا نشده (آخرین run سبز `48981884915` روی `c5f12d2`، job `e2e` هرگز روی
   GitHub اجرا نشده) و بقیهٔ اقلام باز G0–G5 بدون تغییر باز است.
+
+### پیشرفت — داده/انتشار/ایمیل/مشاهده‌پذیری (۲۰۲۶-۱۲-۲۵)
+
+- **ایمیل/مشاهده‌پذیری:** در `VeloraDiagnostics` شمارنده‌های
+  `velora.email.outbox.sent/.failed/.dead_lettered/.not_configured` و gaugeهای
+  `velora.email.outbox.pending`، `velora.email.outbox.dead_lettered` و
+  `velora.email.outbox.oldest_pending_age` (ثانیه) اضافه شدند. `EmailOutboxProcessor` شمارنده‌ها را
+  در هر پیامد تحویل افزایش می‌دهد و `EmailOutboxHealthCheck` با یک snapshot واحد و یک `now`،
+  gaugeها را از طریق `VeloraDiagnostics.SetEmailOutboxBacklog` به‌روزرسانی می‌کند و همان
+  snapshot نتیجهٔ readiness را می‌سازد. گروه هشدار `velora-slo-email` در
+  `infra/observability/alert-rules.yaml` شامل `VeloraEmailOutboxDeadLettered` (page)،
+  `VeloraEmailOutboxFailureRateHigh`، `VeloraEmailOutboxNotConfigured` و
+  `VeloraEmailOutboxBacklogOld` (ticket) است؛ wiring در `runtime-wiring.mjs`/تست منفی آن
+  تضمین می‌شود.
+- **انتشار خودرو (ADR-027):** چک‌لیست انتشار از دسترس ناشناس خارج شد و اکنون
+  `RequireAuthorization()` + `RequireAccess("Catalog","read")` دارد (ناشناس ۴۰۱، نقش بدون
+  `Catalog:read` مانند مشتری/پشتیبانی ۴۰۳). endpoint جدید کارکنان
+  `GET /api/v1/catalog/vehicles/publication-queue` همهٔ وضعیت‌های انتشار را با
+  `canPublish`/تعداد بلاکر و هشدار/`unsatisfiedBlockers` برمی‌گرداند و قواعد بلاکر/هشدار آن
+  دقیقاً همان `GetChecklistAsync` است (کوئری دسته‌ای واحد؛ تست برابری صف/چک‌لیست). UI پنل ادمین
+  بخش `#admin-publication` با جدول صف، پنل چک‌لیست ۷ قلمی و دکمه‌های گذار بر اساس وضعیت/نقش
+  اضافه شد؛ نوشتن‌ها از `api.post` با CSRF/`Idempotency-Key` عبور می‌کنند و خطای ۴۰۰/۴۰۳/۴۰۹
+  به‌صورت پیام محلی نشان داده می‌شود.
+- **کارایی/داده:** `ListListingsHandler` به `IVehicleInfoLookup.GetManyAsync` دسته‌ای
+  (یک `WHERE id IN (...)`) منتقل شد؛ ۱۲ درخواست هم‌زمان listing در محلی همه ۲۰۰ برگرداندند.
+- **گیت‌ها/اجراهای محلی:** build ‏Release **۰ warning/۰ error**؛ unit **۴۵۴/۴۵۴** (شامل
+  `EmailOutboxMetricsTests` ۲ تست)؛ architecture **۸/۸**؛ integration هدفمند
+  `TransactionalEmailApiTests` + `CatalogVehiclePublicationApiTests` **۱۱/۱۱** (۲m۱۹s)؛
+  `dotnet format --verify-no-changes --no-restore` سبز؛ `quality:test` **۶۳/۶۳** (شامل `runtime-wiring.test.mjs` ۱۰/۱۰ و
+  `frontend.test.mjs` ۱۰/۱۰)؛ `check-runtime-wiring.mjs`/`lint:i18n`/`lint:forbidden` سبز؛
+  `web` ‏`typecheck`/`lint`/`lint:css` سبز؛ تست MSW جدید
+  `quality-tests/admin-publication.spec.ts` **۲/۲** (۶٫۷s، شامل axe روی بخش)؛ OpenAPI بدون
+  drift (**۹۹ path**)؛ E2E کامل روی دیتابیس تازه **۶۲/۶۲** (۳۲٫۴s) و `admin-console` جدا
+  **۲/۲** (۱۰٫۴s)؛ تحویل ایمیل E2E از outbox به Mailpit محلی تأیید شد (`sent=8`،
+  `pending=0`، `dead=0`؛ مجموع Mailpit ۱۰).
+- **تأییدنشده/باز:** scrape/firing واقعی هشدارهای ایمیل/`velora-slo-email` روی
+  Prometheus/Alertmanager (Docker/WSL در این محیط نیست) و تأیید نام خروجی هم‌خانواده‌ی
+  `dead_lettered` (counter/gauge) در اولین scrape؛ تست E2E واقعی جریان انتشار با نقش کارمند
+  ممکن نشد چون مسیر bootstrap نقش کارمند در E2E وجود ندارد (نقش‌دهی نیازمند Admin + StepUp
+  است) و پوشش آن در سطح integration + تست MSW است؛ CI روی GitHub برای HEAD فعلی اجرا نشده
+  (آخرین run سبز `48981884915` روی `c5f12d2`، job `e2e` هرگز روی GitHub اجرا نشده) و بقیهٔ
+  اقلام باز G0–G5 بدون تغییر است.

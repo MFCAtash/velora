@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Velora.BuildingBlocks.Application;
 using Velora.Catalog.Application.Vehicles;
 using Velora.Identity.Domain;
 using Velora.IntegrationTests.Infrastructure;
@@ -15,9 +16,9 @@ public sealed class CatalogVehiclePublicationApiTests : IAsyncDisposable
     [DatabaseFact]
     public async Task Checklist_reports_blockers_and_honest_warnings()
     {
-        using var client = _factory.CreateSecureClient();
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
 
-        var checklist = await client.GetFromJsonAsync<VehiclePublicationChecklistDto>(
+        var checklist = await auth.Client.GetFromJsonAsync<VehiclePublicationChecklistDto>(
             "/api/v1/catalog/vehicles/bmw-m5-g90-2026/publication-checklist");
 
         Assert.NotNull(checklist);
@@ -43,12 +44,64 @@ public sealed class CatalogVehiclePublicationApiTests : IAsyncDisposable
     [DatabaseFact]
     public async Task Checklist_404s_for_unknown_vehicle()
     {
-        using var client = _factory.CreateSecureClient();
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
 
-        var response = await client.GetAsync("/api/v1/catalog/vehicles/no-such-vehicle/publication-checklist");
+        var response = await auth.Client.GetAsync("/api/v1/catalog/vehicles/no-such-vehicle/publication-checklist");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    [DatabaseFact]
+    public async Task Anonymous_and_customer_cannot_read_publication_checklist_or_queue()
+    {
+        using (var anonymous = _factory.CreateSecureClient())
+        {
+            var checklist = await anonymous.GetAsync("/api/v1/catalog/vehicles/bmw-m5-g90-2026/publication-checklist");
+            Assert.Equal(HttpStatusCode.Unauthorized, checklist.StatusCode);
+
+            var queue = await anonymous.GetAsync("/api/v1/catalog/vehicles/publication-queue");
+            Assert.Equal(HttpStatusCode.Unauthorized, queue.StatusCode);
+        }
+
+        await using var customer = await TestAuth.SignInAsync(_factory);
+        var customerChecklist = await customer.Client.GetAsync(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026/publication-checklist");
+        Assert.Equal(HttpStatusCode.Forbidden, customerChecklist.StatusCode);
+
+        var customerQueue = await customer.Client.GetAsync("/api/v1/catalog/vehicles/publication-queue");
+        Assert.Equal(HttpStatusCode.Forbidden, customerQueue.StatusCode);
+
+        // Staff without Catalog:read (Support) are refused too; this is not merely "any staff role".
+        await using var support = await TestAuth.SignInAsync(_factory, Roles.Support);
+        var supportQueue = await support.Client.GetAsync("/api/v1/catalog/vehicles/publication-queue");
+        Assert.Equal(HttpStatusCode.Forbidden, supportQueue.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Publication_queue_matches_checklist_rules_for_staff()
+    {
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
+
+        var queue = await auth.Client.GetFromJsonAsync<PagedResult<VehiclePublicationQueueItemDto>>(
+            "/api/v1/catalog/vehicles/publication-queue?page=1&pageSize=100");
+
+        Assert.NotNull(queue);
+        Assert.Equal(29, queue!.TotalCount);
+        Assert.Equal(29, queue.Items.Count);
+
+        var bmw = Assert.Single(queue.Items, item => item.Id == "bmw-m5-g90-2026");
+        Assert.Equal("Draft", bmw.PublicationStatus);
+        Assert.True(bmw.CanPublish);
+        Assert.Equal(0, bmw.BlockerCount);
+        Assert.Empty(bmw.UnsatisfiedBlockers);
+
+        var checklist = await auth.Client.GetFromJsonAsync<VehiclePublicationChecklistDto>(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026/publication-checklist");
+        Assert.NotNull(checklist);
+        Assert.Equal(checklist!.CanPublish, bmw.CanPublish);
+        Assert.Equal(checklist.Items.Count(item => item.IsBlocker && !item.Satisfied), bmw.BlockerCount);
+        Assert.Equal(checklist.Items.Count(item => !item.IsBlocker && !item.Satisfied), bmw.WarningCount);
     }
 
     [DatabaseFact]

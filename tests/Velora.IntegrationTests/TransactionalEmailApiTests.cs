@@ -1,7 +1,12 @@
+using System.Diagnostics.Metrics;
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
+using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Domain;
 using Velora.Identity.Infrastructure;
 using Velora.IntegrationTests.Infrastructure;
 
@@ -83,6 +88,76 @@ public sealed class TransactionalEmailApiTests : IAsyncDisposable
         Assert.Equal(3, rows.Count); // register verification + reset + resend verification
         Assert.Equal(2, rows.Count(x => x.Subject.Contains("Verify", StringComparison.Ordinal)));
         Assert.Single(rows, x => x.Subject.Contains("Reset", StringComparison.Ordinal));
+    }
+
+    [DatabaseFact]
+    public async Task Processor_and_health_check_expose_email_outbox_metrics()
+    {
+        using var client = _factory.CreateSecureClient();
+        var csrf = await GetCsrfAsync(client);
+
+        var firstEmail = $"metrics-sent-{Guid.NewGuid():N}@example.com";
+        var first = await PostJsonAsync(client, "/api/v1/auth/register",
+            new { email = firstEmail, password = Password }, csrf, expectSuccess: true);
+        Assert.True(first.IsSuccessStatusCode);
+
+        using var listener = new MeterListener();
+        var counters = new Dictionary<string, long>(StringComparer.Ordinal);
+        var gauges = new Dictionary<string, double>(StringComparer.Ordinal);
+        listener.InstrumentPublished = (instrument, meterListener) =>
+        {
+            if (instrument.Meter.Name == VeloraDiagnostics.Name
+                && instrument.Name.StartsWith("velora.email.outbox.", StringComparison.Ordinal))
+            {
+                meterListener.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<long>((instrument, measurement, _, _) =>
+            counters[instrument.Name] = counters.GetValueOrDefault(instrument.Name) + measurement);
+        listener.SetMeasurementEventCallback<int>((instrument, measurement, _, _) =>
+            gauges[instrument.Name] = measurement);
+        listener.SetMeasurementEventCallback<double>((instrument, measurement, _, _) =>
+            gauges[instrument.Name] = measurement);
+        listener.Start();
+
+        EmailOutboxProcessResult result;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var processor = scope.ServiceProvider.GetRequiredService<EmailOutboxProcessor>();
+            result = await processor.ProcessBatchAsync();
+        }
+
+        Assert.Equal(1, result.Claimed);
+        Assert.Equal(1, result.Sent);
+        Assert.Equal(1L, counters.GetValueOrDefault("velora.email.outbox.sent"));
+        Assert.Equal(0L, counters.GetValueOrDefault("velora.email.outbox.failed"));
+        Assert.Equal(0L, counters.GetValueOrDefault("velora.email.outbox.dead_lettered"));
+        Assert.Equal(0L, counters.GetValueOrDefault("velora.email.outbox.not_configured"));
+
+        // Queue one more row and leave it pending, then run the readiness check so the gauges
+        // publish a real backlog snapshot instead of zeroes.
+        var pendingEmail = $"metrics-pending-{Guid.NewGuid():N}@example.com";
+        var second = await PostJsonAsync(client, "/api/v1/auth/register",
+            new { email = pendingEmail, password = Password }, csrf, expectSuccess: true);
+        Assert.True(second.IsSuccessStatusCode);
+
+        HealthCheckResult health;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IdentityDbContext>();
+            var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+            var options = scope.ServiceProvider.GetRequiredService<IOptions<EmailOptions>>();
+            var check = new EmailOutboxHealthCheck(db, clock, options);
+            health = await check.CheckHealthAsync(new HealthCheckContext());
+        }
+
+        Assert.Equal(HealthStatus.Healthy, health.Status);
+        listener.RecordObservableInstruments();
+
+        Assert.Equal(1d, gauges["velora.email.outbox.pending"]);
+        Assert.Equal(0d, gauges["velora.email.outbox.dead_lettered"]);
+        var age = gauges["velora.email.outbox.oldest_pending_age"];
+        Assert.InRange(age, 0d, 60d);
     }
 
     [DatabaseFact]

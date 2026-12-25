@@ -6366,6 +6366,112 @@ img {
   font-size: 13px;
 }
 
+.admin-publication-detail {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.admin-publication-detail h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.admin-publication-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+
+.admin-checklist {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.admin-checklist li.is-met {
+  border-color: color-mix(in srgb, var(--cta-bg) 35%, var(--line));
+}
+
+.admin-checklist li.is-blocker {
+  border-color: color-mix(in srgb, var(--danger) 55%, var(--line));
+}
+
+.admin-checklist li.is-warning {
+  border-color: color-mix(in srgb, var(--warning-text) 45%, var(--line));
+}
+
+.admin-checklist-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.admin-checklist li.is-met .admin-checklist-mark {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+}
+
+.admin-checklist li.is-blocker .admin-checklist-mark {
+  background: color-mix(in srgb, var(--danger) 20%, transparent);
+  color: var(--danger);
+}
+
+.admin-checklist-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  font-size: 12.5px;
+}
+
+.admin-checklist-body small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.admin-checklist-body span {
+  color: var(--ink-soft);
+  font-size: 11.5px;
+}
+
+.admin-publication-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.admin-publication-actions .button {
+  padding: 7px 14px;
+  font-size: 12px;
+}
+
+.admin-publication-error {
+  margin: 10px 0 0;
+  color: var(--danger);
+  font-size: 12px;
+}
+
 /* ---------- CRM pipeline ---------- */
 .crm-page {
   padding-top: 40px;

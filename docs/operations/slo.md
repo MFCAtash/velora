@@ -13,6 +13,10 @@
 > در ۲۰۲۶-۱۲-۲۵ هشدار `VeloraCartRedisFallback` بر پایهٔ gauge
 > `velora.cart.redis_fallback_active` اضافه شد؛ metric با unit/integration محلی و alert با
 > static check تأیید شده‌اند، اما firing واقعی آن هم تا اجرای compose تأییدنشده است.
+> در همان تاریخ گروه `velora-slo-email` (چهار alert برای dead-letter، نرخ شکست، relay
+> پیکربندی‌نشده و backlog قدیمی) و متریک‌های `velora.email.outbox.*` اضافه شدند؛ metric با
+> unit/integration محلی و alertها با static check تأیید شده‌اند، اما scrape/firing واقعی آن‌ها
+> نیز تا اجرای compose تأییدنشده است.
 
 | سرویس | SLI | هدف SLO | پنجره |
 |---|---|---|---|
@@ -21,6 +25,7 @@
 | **Search** | P95 | **< 300ms** | 30d |
 | Catalog SSR/صفحه | TTFB/LCP | TTFB≤800ms / LCP≤2.5s | 30d |
 | **Outbox sync** | event→index lag P95 | **≤ 5s** | 30d |
+| **Email delivery** | dead-letter = 0 و سن قدیمی‌ترین pending | **< 300s** (readiness در ۳۰۰s `Degraded`؛ هشدار ticket در ۶۰۰s) | 30d |
 | Payment/Order | correctness | no lost/double | 30d |
 | Webhook | delivery success | ≥ 99% + retry/DLQ | 30d |
 | Restore | RTO/RPO | تمرین واقعی (G4) | quarterly |
@@ -35,6 +40,7 @@
 | Outbox lag ‏P95 ‏≤5s | **proxy فعلی:** قدیمی‌ترین پیام pending ‏(`oldestSeconds` در payload ‏`/health/ready`) | `OutboxHealthCheck`: ‏Degraded ‏≥60s، ‏Unhealthy ‏≥600s یا dead-letter ‏≥1 |
 | Outbox ‏سلامت ارسال | شمارنده‌های `velora.outbox.processed/.failed/.dead_lettered` و هیستوگرام `velora.outbox.batch.duration` ‏(ms) | `VeloraDiagnostics.cs` + ‏`OutboxProcessor.cs` ‏(activity: ‏`outbox.process_batch`) |
 | Cart fallback | gauge `velora.cart.redis_fallback_active` (۱ = fallback فعال، ۰ = سالم/بازیابی‌شده) | `VeloraDiagnostics.cs` + ‏`RedisCartSessionStore.cs`؛ alert `VeloraCartRedisFallback` در `infra/observability/alert-rules.yaml` |
+| Email delivery | counterهای `velora.email.outbox.sent/.failed/.dead_lettered/.not_configured` و gaugeهای `pending`، `dead_lettered` و `oldest_pending_age` (ثانیه) | `VeloraDiagnostics.cs` + ‏`EmailOutboxProcessor.cs` + `EmailOutboxHealthCheck.cs`؛ گروه `velora-slo-email` در `infra/observability/alert-rules.yaml` |
 | Runtime/DB | ‏`process.runtime.dotnet.*`؛ ‏`pg_stat_statements` ‏(DB) | `AddRuntimeInstrumentation`؛ extension در provisioning |
 
 **نکتهٔ صادقانهٔ outbox:** هدف ‏P95 ‏≤5s به‌معنای lag سرتاسری event→index است؛ امروز
@@ -46,7 +52,7 @@ gateهای readiness ‏(60s/600s) عمداً سست‌تر از SLO هستند 
 
 - بودجهٔ خطای 99.9% در 30 روز ≈ **43 دقیقه** downtime معادل.
 - alertها در `infra/observability/alert-rules.yaml` (گروه‌های `velora-slo-availability`،
-  ‏`velora-slo-latency`، ‏`velora-slo-outbox`) با روش multi-window/multi-burn-rate:
+  ‏`velora-slo-latency`، ‏`velora-slo-outbox`، ‏`velora-slo-email`) با روش multi-window/multi-burn-rate:
   ‏page سریع ‏14.4× ‏(1h+5m)، ‏page کند ‏6× ‏(6h+30m)، ‏ticket ‏3×/1× ‏(1d/3d).
 - نام metricها در فایل rules، ترجمهٔ Prometheus از نام‌های OTel است (نقطه→`_`، پسوند `_total`
   برای counter، واحد `s→_seconds` و `ms→_milliseconds`) — **قبل از فعال‌سازی روی اولین scrape
@@ -70,8 +76,8 @@ gateهای readiness ‏(60s/600s) عمداً سست‌تر از SLO هستند 
 
 | شدت | موارد | واکنش |
 |---|---|---|
-| **page** | burn-rate سریع/کند، dead-letter ‏>0، readiness probe ‏2m ناموفق، scrape ‏OTel collector ‏2m ناموفق | اقدام فوری (on-call: تعیین‌نشده — مالکیت فعلی یک‌نفرهٔ توسعه) |
-| **ticket** | latency ‏P95 ‏API/Search، نرخ شکست ارسال outbox، مدت batch ‏p95 ‏>5s، burn ‏3d ‏>1، scrape ‏blackbox-exporter ‏2m ناموفق، fallback فعال cart (Redis در دسترس نیست) | رسیدگی در ساعات کاری، قبل از اتمام بودجه |
+| **page** | burn-rate سریع/کند، dead-letter ‏>0 (outbox/ایمیل)، readiness probe ‏2m ناموفق، scrape ‏OTel collector ‏2m ناموفق | اقدام فوری (on-call: تعیین‌نشده — مالکیت فعلی یک‌نفرهٔ توسعه) |
+| **ticket** | latency ‏P95 ‏API/Search، نرخ شکست ارسال outbox/ایمیل، relay ایمیل پیکربندی‌نشده، backlog قدیمی ایمیل (>600s)، مدت batch ‏p95 ‏>5s، burn ‏3d ‏>1، scrape ‏blackbox-exporter ‏2m ناموفق، fallback فعال cart (Redis در دسترس نیست) | رسیدگی در ساعات کاری، قبل از اتمام بودجه |
 
 ## SLIهای آینده (تعریف آماده، فعال‌سازی با فاز مربوطه)
 

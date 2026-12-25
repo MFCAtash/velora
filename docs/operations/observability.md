@@ -12,8 +12,12 @@
 - **Traces**: OTel `AddAspNetCoreInstrumentation` + `AddHttpClientInstrumentation` + source
   `Velora` (activity `outbox.process_batch`). health endpoints از tracing فیلتر می‌شوند.
 - **Metrics**: meter `Velora` → `velora.outbox.processed`, `velora.outbox.failed`,
-  `velora.outbox.dead_lettered`, `velora.outbox.batch.duration`؛ به‌همراه ASP.NET Core،
-  HttpClient و Runtime instrumentation.
+  `velora.outbox.dead_lettered`, `velora.outbox.batch.duration`؛ `velora.cart.redis_fallback_active`
+  (gauge)؛ و صندوق ایمیل: counterهای `velora.email.outbox.sent/.failed/.dead_lettered/.not_configured`
+  و gaugeهای `velora.email.outbox.pending`, `velora.email.outbox.dead_lettered` (تعداد ردیف‌های
+  فعلی dead-letter) و `velora.email.outbox.oldest_pending_age` (ثانیه)؛ به‌همراه ASP.NET Core،
+  HttpClient و Runtime instrumentation. gaugeهای ایمیل از snapshot واحد `EmailOutboxHealthCheck`
+  از طریق `VeloraDiagnostics.SetEmailOutboxBacklog` به‌روزرسانی می‌شوند (۲۰۲۶-۱۲-۲۵).
 - **Export**: OTLP (gRPC) فقط وقتی `Otel:Enabled=true` و `Otel:Endpoint` معتبر باشد؛ در
   Development خاموش است تا local بدون collector کار کند. `docker/otel/config.yaml` برای
   collector محلی علاوه بر `debug`، متریک‌ها را با exporter `prometheus` روی `0.0.0.0:8889`
@@ -21,9 +25,11 @@
   به‌صورت label) ارائه می‌دهد؛ traces/logs همچنان فقط `debug` هستند.
 - **Health**:
   - `/health/live` — بدون dependency (liveness).
-  - `/health/ready` — checks با tag `ready`: `catalog-db`، `outbox` (pending/oldestSeconds/deadLetters)
-    و `cart` (`provider`، `redisAvailable`، `fallbackActive`). خروجی JSON است و در Development
-    جزئیات را نشان می‌دهد؛ در production فقط status/duration.
+  - `/health/ready` — checks با tag `ready`: `catalog-db`، `commerce-db`، `inventory-db`،
+    `identity-db`، `identity-email` (pending/deadLettered/oldestPendingAt؛ در dead-letter یا
+    pending قدیمی‌تر از آستانه `Degraded`)، `outbox` (pending/oldestSeconds/deadLetters)، `hangfire`
+    (در حالت Hangfire) و `cart` (`provider`، `redisAvailable`، `fallbackActive`). خروجی JSON است
+    و در Development جزئیات را نشان می‌دهد؛ در production فقط status/duration.
   - **Cart:** در Development/test پیش‌فرض `Cart:Provider=Memory` (Healthy، تک‌instance)؛ در compose
     و production `Redis` الزامی است. قطعی Redis باعث fallback in-process می‌شود و `cart` /
     کل `/health/ready` را `Degraded` می‌کند (نه Unhealthy؛ درخواست‌ها ادامه دارند ولی cart بین
@@ -55,6 +61,11 @@
   واقعی on-call باید پیش از production اضافه/تأیید شوند.
 - **بک‌اند ابری:** Terraform هنوز Prometheus/Alertmanager/collector را provision نمی‌کند؛
   `otel_endpoint` خالی یعنی صادرات OTLP خاموش و CloudWatch Logs تنها مسیر ابری است.
+- **ایمیل (۲۰۲۶-۱۲-۲۵):** گروه هشدار `velora-slo-email` شامل `VeloraEmailOutboxDeadLettered`
+  (page)، `VeloraEmailOutboxFailureRateHigh`، `VeloraEmailOutboxNotConfigured` و
+  `VeloraEmailOutboxBacklogOld` (ticket) است؛ static wiring با `check-runtime-wiring.mjs` و تست
+  منفی آن تأیید شده، اما scrape/firing واقعی روی Prometheus/Alertmanager هنوز تأییدنشده است.
+  جزئیات در `docs/operations/email-delivery.md`.
 
 ## محدودیت صادقانه
 - **OTLP export در این محیط اجرا نشده** (Docker daemon در دسترس نیست)؛ فقط wiring + collector

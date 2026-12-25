@@ -993,3 +993,62 @@
   - **باقی موارد باز:** سایر اقلام ⛔/◑ G0–G5 (Docker compose، apply/PITR، ZAP روی staging،
     runtime واقعی Redis/MinIO/observability/Hangfire، SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI و
     Soft Launch) بدون تغییر باز هستند.
+
+## به‌روزرسانی تکمیلی — داده/انتشار/ایمیل/مشاهده‌پذیری (۲۰۲۶-۱۲-۲۵)
+
+> این به‌روزرسانی لایهٔ کد/تست محلی/static مشاهده‌پذیری ایمیل، گیت کارکنان و صف/چک‌لیست
+> انتشار و UI ادمین و اصلاح lookup دسته‌ای listing را ثبت می‌کند. CI روی GitHub برای HEAD
+> فعلی اجرا نشده (آخرین run سبز `48981884915` روی `c5f12d2`؛ job `e2e` هرگز روی GitHub اجرا
+> نشده) و هیچ‌یک از اقلام ⛔/◑ G1 (Docker compose، apply/PITR، ZAP روی staging، runtime واقعی
+> Redis/MinIO/observability/Hangfire، SMTP بیرونی و PSP/حقوقی/داده/عکاسی/KPI) را نمی‌بندد؛
+> وضعیت G0–G5 تغییر نمی‌کند.
+
+- **✅ پیاده‌سازی و تأیید محلی:**
+  - **ایمیل/مشاهده‌پذیری:** شمارنده‌های `velora.email.outbox.sent`، `.failed`،
+    `.dead_lettered` و `.not_configured` و gaugeهای `velora.email.outbox.pending`،
+    `velora.email.outbox.dead_lettered` و `velora.email.outbox.oldest_pending_age` (ثانیه) روی
+    meter ‏`Velora` اضافه شدند. `EmailOutboxProcessor` شمارنده‌ها را در پیامدهای تحویل افزایش
+    می‌دهد و `EmailOutboxHealthCheck` با یک snapshot و یک `now` مشترک، gaugeها را از طریق
+    `VeloraDiagnostics.SetEmailOutboxBacklog` به‌روزرسانی می‌کند و نتیجهٔ readiness را می‌سازد.
+    گروه `velora-slo-email` با چهار alert (`VeloraEmailOutboxDeadLettered` page؛
+    `VeloraEmailOutboxFailureRateHigh`/`VeloraEmailOutboxNotConfigured`/
+    `VeloraEmailOutboxBacklogOld` ticket) به `infra/observability/alert-rules.yaml` اضافه شد.
+    تست‌ها: `EmailOutboxMetricsTests` **۲/۲**،
+    `TransactionalEmailApiTests.Processor_and_health_check_expose_email_outbox_metrics`،
+    `runtime-wiring.test.mjs` **۱۰/۱۰** و `check-runtime-wiring.mjs` سبز.
+  - **انتشار خودرو:** `GET .../publication-checklist` اکنون احراز هویت + `Catalog:read` می‌خواهد
+    (۴۰۱ ناشناس، ۴۰۳ مشتری/پشتیبانی) و `GET .../publication-queue` (کارکنان، `Catalog:read`)
+    همهٔ وضعیت‌های انتشار را با `canPublish`/شمارش بلاکر و هشدار/`unsatisfiedBlockers` برمی‌گرداند؛
+    قواعد آن با `GetChecklistAsync` یکسان و با تست برابری صف/چک‌لیست تأیید شده است. UI بخش
+    `#admin-publication` در `AdminConsolePage` (صف، چک‌لیست ۷ قلمی fa/en، دکمه‌های گذار بر اساس
+    وضعیت/نقش، خطای ۴۰۰/۴۰۳/۴۰۹، حالت بدون دسترسی) اضافه شد؛ نوشتن‌ها با CSRF/`Idempotency-Key`
+    از `api.post` عبور می‌کنند.
+  - **کارایی/داده:** `ListListingsHandler` از lookup تک‌تک به `IVehicleInfoLookup.GetManyAsync`
+    دسته‌ای (یک `WHERE id IN (...)`) منتقل شد؛ ۱۲ درخواست هم‌زمان listing در اجرای محلی همه ۲۰۰
+    برگرداندند.
+  - **گیت‌های محلی:** build ‏Release **۰ warning/۰ error**؛ unit **۴۵۴/۴۵۴**؛ architecture
+    **۸/۸**؛ integration هدفمند `TransactionalEmailApiTests` +
+    `CatalogVehiclePublicationApiTests` **۱۱/۱۱** (۲m۱۹s)؛
+    `dotnet format Velora.slnx --verify-no-changes --no-restore` سبز؛
+    `typecheck`/`lint`/`lint:css`/`lint:i18n`/`lint:forbidden` سبز؛ `quality:test` **۶۳/۶۳**؛
+    تست MSW جدید `quality-tests/admin-publication.spec.ts` **۲/۲** (۶٫۷s، شامل axe)؛
+    OpenAPI بدون drift (**۹۹ path**)؛ E2E کامل روی دیتابیس تازه **۶۲/۶۲** (۳۲٫۴s) و
+    `admin-console` جدا **۲/۲** (۱۰٫۴s)؛ تحویل ایمیل E2E از outbox به Mailpit محلی تأیید شد
+    (`sent=8`، `pending=0`، `dead=0`؛ مجموع Mailpit ۱۰).
+  - **مستندات:** `docs/adr/ADR-027-vehicle-publication.md`،
+    `docs/operations/email-delivery.md`، `docs/operations/observability.md`،
+    `docs/operations/slo.md`، `docs/api/openapi.json`، `docs/roadmap/development-plan.md` و
+    `docs/engineering/tech-debt.md` به‌روزرسانی شدند.
+- **◑ تأییدنشده/محدود/باز:**
+  - **مشاهده‌پذیری واقعی:** Docker/WSL در این محیط نیست؛ scrape/firing واقعی alertهای
+    `velora-slo-email` روی Prometheus/Alertmanager و تأیید نام خروجی هم‌خانواده‌ی
+    `velora.email.outbox.dead_lettered` (counter با پسوند `_total` و gauge بدون پسوند) در اولین
+    scrape تأییدنشده است؛ Alertmanager فقط sink محلی دارد.
+  - **تست E2E انتشار:** E2E واقعی جریان انتشار با نقش کارمند اضافه نشد چون مسیر bootstrap نقش
+    کارمند در E2E وجود ندارد (نقش‌دهی نیازمند Admin + StepUp است)؛ پوشش در سطح integration و
+    تست MSW است، نه E2E واقعی.
+  - **CI روی GitHub:** HEAD فعلی push/CI نشده؛ jobهای `e2e`/lighthouse و runnerهای Linux فقط با
+    push تأیید می‌شوند.
+  - **باقی موارد باز:** سایر اقلام ⛔/◑ G0–G5 (Docker compose، apply/PITR، ZAP روی staging،
+    runtime واقعی Redis/MinIO/observability/Hangfire، SMTP بیرونی، PSP/حقوقی/داده/عکاسی/KPI و
+    Soft Launch) بدون تغییر باز هستند.

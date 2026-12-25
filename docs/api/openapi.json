@@ -621,12 +621,71 @@
         }
       }
     },
+    "/api/v1/catalog/vehicles/publication-queue": {
+      "get": {
+        "tags": [
+          "Catalog · Vehicles"
+        ],
+        "summary": "Staff queue of every vehicle with publication status and blocker/warning counts (B-05).",
+        "operationId": "ListVehiclePublicationQueue",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 1
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfVehiclePublicationQueueItemDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/vehicles/{id}/publication-checklist": {
       "get": {
         "tags": [
           "Catalog · Vehicles"
         ],
-        "summary": "Computed publication checklist with blockers and warnings (B-05).",
+        "summary": "Computed publication checklist with blockers and warnings (staff, B-05).",
         "operationId": "GetVehiclePublicationChecklist",
         "parameters": [
           {
@@ -645,6 +704,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VehiclePublicationChecklistDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -6624,6 +6693,65 @@
           }
         }
       },
+      "PagedResultOfVehiclePublicationQueueItemDto": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VehiclePublicationQueueItemDto"
+            }
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int64"
+          },
+          "totalCapped": {
+            "type": "boolean",
+            "default": false
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "hasPrevious": {
+            "type": "boolean"
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
       "PriceBookEntryDto": {
         "required": [
           "id",
@@ -8518,6 +8646,74 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PublicationChecklistItemDto"
+            }
+          }
+        }
+      },
+      "VehiclePublicationQueueItemDto": {
+        "required": [
+          "id",
+          "brandName",
+          "modelName",
+          "trimName",
+          "modelYear",
+          "publicationStatus",
+          "canPublish",
+          "blockerCount",
+          "warningCount",
+          "unsatisfiedBlockers"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "brandName": {
+            "type": "string"
+          },
+          "modelName": {
+            "type": "string"
+          },
+          "trimName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "modelYear": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "publicationStatus": {
+            "type": "string"
+          },
+          "canPublish": {
+            "type": "boolean"
+          },
+          "blockerCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "warningCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "unsatisfiedBlockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
             }
           }
         }

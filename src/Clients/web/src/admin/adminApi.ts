@@ -1,4 +1,4 @@
-import { api, type PagedResultOfListingDto } from '../api/sdk';
+import { api, type Paged, type PagedResultOfListingDto } from '../api/sdk';
 import type { OrderDto } from '../orders/ordersApi';
 
 /**
@@ -93,4 +93,69 @@ export function createLeadQuotation(
   signal?: AbortSignal,
 ): Promise<unknown> {
   return api.post(`${salesBase}/leads/${encodeURIComponent(leadId)}/quotations`, input, signal);
+}
+
+/**
+ * Staff publication workflow (B-05). Reads require `Catalog:read`; transitions require
+ * `Catalog:update` (submit/reject) or `Catalog:publish` (publish/archive). The API enforces
+ * both RBAC and the domain state machine; the console mirrors the allowed transitions as
+ * a convenience and surfaces 403/409/400 responses honestly.
+ */
+const catalogBase = '/api/v1/catalog/vehicles';
+
+export interface PublicationQueueItemDto {
+  id: string;
+  brandName: string;
+  modelName: string;
+  trimName: string | null;
+  modelYear: number;
+  publicationStatus: string;
+  canPublish: boolean;
+  blockerCount: number;
+  warningCount: number;
+  unsatisfiedBlockers: string[];
+}
+
+export interface PublicationChecklistItemDto {
+  code: string;
+  isBlocker: boolean;
+  satisfied: boolean;
+  detail: string;
+}
+
+export interface VehiclePublicationChecklistDto {
+  vehicleId: string;
+  publicationStatus: string;
+  canPublish: boolean;
+  items: PublicationChecklistItemDto[];
+}
+
+export function fetchPublicationQueue(signal?: AbortSignal): Promise<Paged<PublicationQueueItemDto>> {
+  return api.get<Paged<PublicationQueueItemDto>>(`${catalogBase}/publication-queue?page=1&pageSize=100`, signal);
+}
+
+export function fetchPublicationChecklist(
+  vehicleId: string,
+  signal?: AbortSignal,
+): Promise<VehiclePublicationChecklistDto> {
+  return api.get<VehiclePublicationChecklistDto>(
+    `${catalogBase}/${encodeURIComponent(vehicleId)}/publication-checklist`,
+    signal,
+  );
+}
+
+export function submitVehicleForReview(vehicleId: string, signal?: AbortSignal): Promise<void> {
+  return api.post<void>(`${catalogBase}/${encodeURIComponent(vehicleId)}/submit-review`, undefined, signal);
+}
+
+export function publishVehicle(vehicleId: string, signal?: AbortSignal): Promise<void> {
+  return api.post<void>(`${catalogBase}/${encodeURIComponent(vehicleId)}/publish`, undefined, signal);
+}
+
+export function rejectVehicle(vehicleId: string, signal?: AbortSignal): Promise<void> {
+  return api.post<void>(`${catalogBase}/${encodeURIComponent(vehicleId)}/reject`, undefined, signal);
+}
+
+export function archiveVehicle(vehicleId: string, signal?: AbortSignal): Promise<void> {
+  return api.post<void>(`${catalogBase}/${encodeURIComponent(vehicleId)}/archive`, undefined, signal);
 }

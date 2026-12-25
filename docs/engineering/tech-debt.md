@@ -107,3 +107,13 @@ encoding/newline/whitespace اصلاح شدند و `dotnet format Velora.slnx --
 migrate+seed+strict verify+backup/restore و smoke سبز بود. CI روی GitHub برای HEAD فعلی همچنان
 اجرا نشده (ردیف ۴۲) و job `e2e` هنوز روی GitHub اجرا نشده است (ردیف ۱۲)؛ jobهای lighthouse/e2e
 و سطح وب هدر/DAST در این دور محلی دوباره اجرا نشدند.
+
+کاهش بدهی در دور داده/انتشار/ایمیل/مشاهده‌پذیری (۲۰۲۶-۱۲-۲۵): چک‌لیست انتشار خودرو از
+دسترس ناشناس خارج و پشت `Catalog:read` قرار گرفت و endpoint کارکنان `publication-queue` با
+قواعد هم‌سان چک‌لیست اضافه شد؛ UI پنل ادمین (`#admin-publication`) صف/چک‌لیست/گذارها را با
+تست MSW و axe پوشش می‌دهد. شمارنده‌ها و gaugeهای صندوق ایمیل (`velora.email.outbox.*`) و
+گروه هشدار `velora-slo-email` اضافه شدند و با unit/integration/static wiring تأیید شدند؛
+`ListListingsHandler` هم به lookup دسته‌ای منتقل شد. شکاف‌های باقی‌مانده: scrape/firing واقعی
+هشدارهای ایمیل روی Prometheus/Alertmanager و تأیید نام هم‌خانواده‌ی `dead_lettered` در اولین
+scrape؛ نبود تست E2E واقعی جریان انتشار کارکنان (نبود مسیر bootstrap نقش در E2E)؛
+اجرانشده‌بودن CI روی HEAD فعلی و job `e2e` روی GitHub.

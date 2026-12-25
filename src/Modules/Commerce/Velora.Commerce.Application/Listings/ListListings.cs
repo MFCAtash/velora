@@ -46,14 +46,16 @@ public sealed class ListListingsHandler(
 
         var listings = items.Select(listing => ListingDto.FromDomain(listing, databaseApplyPolicy.IsApplied)).ToList();
 
-        // Read-only Catalog join for brand/model/year; never invents data. (Sequential for clarity;
-        // a later step can batch. N+1 is acceptable for a paged list.)
-        var joined = new List<ListingDto>(listings.Count);
-        foreach (var listing in listings)
-        {
-            var vehicle = await vehicles.GetAsync(listing.VehicleId, cancellationToken);
-            joined.Add(ListingDto.WithVehicleInfo(listing, vehicle));
-        }
+        // Read-only Catalog join for brand/model/year; never invents data. Batched so a page of
+        // listings costs one Catalog round-trip instead of one query per card.
+        var vehicleInfos = await vehicles.GetManyAsync(
+            listings.Select(listing => listing.VehicleId).ToArray(),
+            cancellationToken);
+        var joined = listings
+            .Select(listing => ListingDto.WithVehicleInfo(
+                listing,
+                vehicleInfos.TryGetValue(listing.VehicleId, out var vehicle) ? vehicle : null))
+            .ToList();
 
         return new PagedResult<ListingDto>(joined, page, pageSize, total);
     }

@@ -20,6 +20,8 @@ function actualFiles() {
     alertRules: read('infra/observability/alert-rules.yaml'),
     diagnostics: read('src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs'),
     cartStore: read('src/Modules/Commerce/Velora.Commerce.Api/Cart/RedisCartSessionStore.cs'),
+    emailProcessor: read('src/Modules/Identity/Velora.Identity.Infrastructure/EmailOutboxProcessor.cs'),
+    emailHealthCheck: read('src/Modules/Identity/Velora.Identity.Infrastructure/EmailOutboxHealthCheck.cs'),
     compute: read('infra/terraform/compute.tf'),
     cache: read('infra/terraform/cache.tf'),
     database: read('infra/terraform/database.tf'),
@@ -102,6 +104,36 @@ test('rejects a missing cart fallback alert or gauge wiring', () => {
   assert.match(failures, /VeloraCartRedisFallback must alert on the cart Redis fallback gauge/);
   assert.match(failures, /cart fallback gauge must be defined on the Velora meter/);
   assert.match(failures, /Redis cart store must update the cart fallback gauge/);
+});
+
+test('rejects missing email outbox metrics, instrumentation, or alerts', () => {
+  const files = actualFiles();
+  files.alertRules = files.alertRules
+    .replace('alert: VeloraEmailOutboxDeadLettered', 'alert: VeloraEmailAlert')
+    .replace('expr: increase(velora_email_outbox_dead_lettered_total[5m]) > 0 or max(velora_email_outbox_dead_lettered) > 0', 'expr: up == 0')
+    .replace('expr: sum(rate(velora_email_outbox_failed_total[5m])) > 0.1', 'expr: up == 0')
+    .replace('expr: increase(velora_email_outbox_not_configured_total[5m]) > 0', 'expr: up == 0')
+    .replace('expr: max(velora_email_outbox_oldest_pending_age_seconds) > 600 and max(velora_email_outbox_pending) > 0', 'expr: up == 0');
+  files.diagnostics = files.diagnostics
+    .replace('"velora.email.outbox.sent"', '"velora.email.sent"')
+    .replace('"velora.email.outbox.oldest_pending_age"', '"velora.email.oldest_age"');
+  files.emailProcessor = files.emailProcessor
+    .replace('VeloraDiagnostics.EmailOutboxSent.Add(1);', '')
+    .replace('VeloraDiagnostics.EmailOutboxFailed.Add(1);', '')
+    .replace('VeloraDiagnostics.EmailOutboxNotConfigured.Add(1);', '');
+  files.emailHealthCheck = files.emailHealthCheck
+    .replace('VeloraDiagnostics.SetEmailOutboxBacklog(', 'VeloraDiagnostics.SetEmailBacklog(');
+  const failures = runtimeWiringFailures(files).join('\n');
+  assert.match(failures, /email metric velora\.email\.outbox\.sent must be defined/);
+  assert.match(failures, /email metric velora\.email\.outbox\.oldest_pending_age must be defined/);
+  assert.match(failures, /email outbox processor must increment the sent counter/);
+  assert.match(failures, /email outbox processor must increment the failed counter/);
+  assert.match(failures, /email outbox processor must increment the not-configured counter/);
+  assert.match(failures, /email outbox health check must update the backlog gauges/);
+  assert.match(failures, /VeloraEmailOutboxDeadLettered must alert/);
+  assert.match(failures, /VeloraEmailOutboxFailureRateHigh must watch/);
+  assert.match(failures, /VeloraEmailOutboxNotConfigured must watch/);
+  assert.match(failures, /VeloraEmailOutboxBacklogOld must watch/);
 });
 
 test('rejects Redis cart credentials in Terraform and unencrypted cache', () => {

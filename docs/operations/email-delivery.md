@@ -1,7 +1,7 @@
 # Transactional email delivery (Identity)
 
-Status: **implemented; unit tests, API-level integration tests, and local SMTP delivery through
-portable Mailpit pass (2026-12-23).** The Docker daemon was still unavailable on the development
+Status: **implemented; unit tests, API-level integration tests, local SMTP delivery through
+portable Mailpit, and email-outbox metrics/alerts pass (2026-12-23 / updated 2026-12-25).** The Docker daemon was still unavailable on the development
 machine, so Mailpit v1.35.1 was run as a native Windows binary (SMTP `127.0.0.1:1025`, web/API
 `http://127.0.0.1:8025`; see `tools/dev/setup-native-mailpit.ps1` and `tools/dev/mailpit.ps1`).
 `TransactionalEmailApiTests` covers queued registration verification, queued reset + uniform
@@ -74,6 +74,41 @@ makes previously protected payloads unreadable (pending outbox rows fail with
 `email.payload_unreadable` and eventually dead-letter; enrolled MFA factors cannot be verified and
 must be re-enrolled). Set `ApplicationName` explicitly in a fresh environment and never change it
 after data exists.
+
+## Metrics and alerts (added 2026-12-25)
+
+- **Counters** on meter `Velora`: `velora.email.outbox.sent`,
+  `velora.email.outbox.failed`, `velora.email.outbox.dead_lettered`, and
+  `velora.email.outbox.not_configured` (unit `{message}`). `EmailOutboxProcessor` increments
+  them at the matching delivery outcomes; an SMTP-not-configured claim leaves the row pending
+  and increments only `not_configured`.
+- **Observable gauges**: `velora.email.outbox.pending` (rows with `sent_at` and
+  `dead_lettered_at` null), `velora.email.outbox.dead_lettered` (rows with `dead_lettered_at`
+  set), and `velora.email.outbox.oldest_pending_age` (unit `s`, 0 when empty). They are updated
+  from one consistent snapshot by `EmailOutboxHealthCheck` via
+  `VeloraDiagnostics.SetEmailOutboxBacklog`; the same snapshot drives the `identity-email`
+  readiness result.
+- **Prometheus names** expected from the OTel collector exporter: `_total` suffix on counters,
+  `_seconds` suffix on the age gauge (see the alert file header). Because the counter and the
+  row-count gauge intentionally share the base name `velora.email.outbox.dead_lettered`, the
+  first real scrape must confirm the exported names (`..._total` vs plain) and that the
+  collector does not reject the same-family name; this is static/wired only until then.
+- **Alerts**: group `velora-slo-email` in `infra/observability/alert-rules.yaml`:
+  `VeloraEmailOutboxDeadLettered` (page; new dead letter in 5m or any current dead-lettered
+  row), `VeloraEmailOutboxFailureRateHigh` (ticket; >0.1 failures/s for 10m, with a comment
+  noting retries/backoff), `VeloraEmailOutboxNotConfigured` (ticket; any claimed row without a
+  relay in 5m), and `VeloraEmailOutboxBacklogOld` (ticket; oldest pending >600s with pending
+  rows >0 for 5m). The readiness check degrades at `Email:Health:PendingWarningAfter` (default
+  300s); the ticket alert at 600s mirrors the outbox readiness gate.
+- **Verified locally**: unit `EmailOutboxMetricsTests` (2 tests: instrument names/units and
+  gauge snapshot), integration
+  `TransactionalEmailApiTests.Processor_and_health_check_expose_email_outbox_metrics` (real
+  PostgreSQL, `RecordingEmailSender`, processor counters and readiness-updated gauges), and
+  `tools/security/check-runtime-wiring.mjs` plus the negative mutation test in
+  `runtime-wiring.test.mjs`. The 2026-12-25 fresh-database local E2E run delivered 8 outbox
+  rows to native Mailpit through the outbox path (`sent=8`, `pending=0`, `dead=0`; Mailpit
+  total 10). Real Prometheus scrape/firing of these alerts remains unverified because
+  Docker/WSL is unavailable on this host.
 
 ## Local development
 
