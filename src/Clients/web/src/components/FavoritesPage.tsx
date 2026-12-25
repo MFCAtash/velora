@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from '../i18n/LocalizedLink';
 import { fetchVehicle, type VehicleCard as Vehicle, type VehicleDetail } from '../api/catalog';
-import { clearFavorites, useDiscovery } from '../discovery/discoveryStore';
+import { useDiscovery } from '../discovery/discoveryStore';
+import { clearFavoritesWithToast } from '../discovery/discoveryToasts';
 import { useI18n } from '../i18n/useI18n';
 import { VehicleCard } from './VehicleCard';
 
 export function FavoritesPage() {
-  const { t } = useI18n();
+  const { t, formatNumber } = useI18n();
   const { favoriteIds } = useDiscovery();
   const [result, setResult] = useState<{ key: string; vehicles: Vehicle[]; failed: boolean }>({
     key: '',
@@ -55,7 +56,7 @@ export function FavoritesPage() {
           <p>{t('compare.subtitle')}</p>
         </div>
         {favoriteIds.length > 0 ? (
-          <button type="button" className="button button-ghost" onClick={clearFavorites}>{t('discovery.clearFavorites')}</button>
+          <button type="button" className="button button-ghost" onClick={() => clearFavoritesWithToast(formatNumber)}>{t('discovery.clearFavorites')}</button>
         ) : null}
       </div>
 

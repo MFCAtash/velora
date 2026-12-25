@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from '../i18n/LocalizedLink';
 import { fetchVehicle, type VehicleCard as Vehicle, type VehicleDetail } from '../api/catalog';
 import { specNumber } from '../api/specs';
-import { clearCompare, removeCompare, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { clearCompareWithToast, removeCompareWithToast } from '../discovery/discoveryToasts';
 import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
 import { enumLabel } from '../i18n/enumLabels';
@@ -146,7 +147,7 @@ export function ComparePage() {
         {empty ? (
           <Link className="button button-primary" to="/#catalog">{t('hero.cta.catalog')}</Link>
         ) : (
-          <button type="button" className="button button-ghost" onClick={clearCompare}>{t('compare.clear')}</button>
+          <button type="button" className="button button-ghost" onClick={() => clearCompareWithToast(formatNumber)}>{t('compare.clear')}</button>
         )}
       </div>
 
@@ -194,7 +195,7 @@ export function ComparePage() {
                                 <span>{formatNumber(card(detail).modelYear)}</span>
                                 {reference ? <span className="compare-ref-chip">{t('compare.reference')}</span> : null}
                               </span>
-                              <button type="button" className="link-button danger-link" onClick={() => removeCompare(card(detail).id)}>{t('compare.remove')}</button>
+                              <button type="button" className="link-button danger-link" onClick={() => removeCompareWithToast(card(detail).id, vehicleLabel(detail))}>{t('compare.remove')}</button>
                               <Link className="link-button" to={`/vehicles/${card(detail).seo.slug}`}>{t('vehicle.view')}</Link>
                             </div>
                           </th>

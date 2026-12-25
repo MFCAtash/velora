@@ -95,6 +95,18 @@ const cartIds = new Set<string>();
 // a production build never enables MSW (`VITE_ENABLE_MOCKS` is DEV-only).
 const MOCK_STAFF_COOKIE = 'velora_mock_staff';
 
+interface MockSavedSearch {
+  id: string;
+  name: string;
+  params: Record<string, string>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// Per-page in-memory server Garage fixtures for the quality suite; anonymous requests still get 401.
+const mockSavedSearches: MockSavedSearch[] = [];
+let mockSavedSearchSequence = 0;
+
 interface MockPublicationItem {
   id: string;
   brandName: string;
@@ -420,13 +432,47 @@ export const handlers = [
     HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
   ),
 
-  http.get('/api/v1/catalog/me/collections', () =>
-    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  http.get('/api/v1/catalog/me/collections', ({ cookies }) =>
+    cookies[MOCK_STAFF_COOKIE] === '1'
+      ? HttpResponse.json([])
+      : HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
   ),
 
-  http.get('/api/v1/catalog/me/saved-searches', () =>
-    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  http.get('/api/v1/catalog/me/saved-searches', ({ cookies }) =>
+    cookies[MOCK_STAFF_COOKIE] === '1'
+      ? HttpResponse.json(mockSavedSearches)
+      : HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
   ),
+
+  http.post('/api/v1/catalog/me/saved-searches', async ({ request, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') {
+      return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+    }
+    const body = (await request.json()) as { name?: string; params?: Record<string, string> };
+    const name = body.name?.trim();
+    if (!name) return HttpResponse.json({ title: 'validation.failed' }, { status: 400 });
+    mockSavedSearchSequence += 1;
+    const now = new Date().toISOString();
+    const created: MockSavedSearch = {
+      id: `mock-saved-search-${mockSavedSearchSequence}`,
+      name,
+      params: body.params ?? {},
+      createdAt: now,
+      updatedAt: now
+    };
+    mockSavedSearches.unshift(created);
+    return HttpResponse.json(created, { status: 201 });
+  }),
+
+  http.delete('/api/v1/catalog/me/saved-searches/:id', ({ params, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') {
+      return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+    }
+    const index = mockSavedSearches.findIndex((entry) => entry.id === params.id);
+    if (index < 0) return HttpResponse.json({ title: 'not_found' }, { status: 404 });
+    mockSavedSearches.splice(index, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
 
   http.get('/api/v1/commerce/cart', async () => {
     await delay(100);

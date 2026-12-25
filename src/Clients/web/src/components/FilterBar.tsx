@@ -6,12 +6,15 @@ import type { MessageKey } from '../i18n/messages';
 import {
   addRecentSearch,
   clearRecentSearches,
-  removeSavedSearch,
-  saveSearch,
   trackEngagement,
   useDiscovery,
   type SavedSearch,
 } from '../discovery/discoveryStore';
+import {
+  clearSavedSearchesWithToast,
+  removeSavedSearchWithToast,
+  saveSearchWithToast
+} from '../discovery/discoveryToasts';
 
 export type ViewMode = 'grid' | 'list';
 export type SortOrder = 'relevance' | 'brand' | 'model' | 'year' | 'power';
@@ -64,7 +67,7 @@ export function FilterBar({
   onRestoreSaved,
   onClearFilters,
 }: FilterBarProps) {
-  const { t } = useI18n();
+  const { t, formatNumber } = useI18n();
   const discovery = useDiscovery();
   const [saveName, setSaveName] = useState('');
   const [suggestions, setSuggestions] = useState<VehicleSuggestion[]>([]);
@@ -149,7 +152,7 @@ export function FilterBar({
 
   function handleSaveSearch(): void {
     const name = saveName.trim() || trimmedSearch || t('filter.saved.name');
-    saveSearch(name, currentParams);
+    saveSearchWithToast(name, currentParams);
     trackEngagement('SavedSearch');
     setSaveName('');
   }
@@ -323,6 +326,15 @@ export function FilterBar({
         <section className="saved-searches" aria-label={t('filter.saved')}>
           <div className="saved-header">
             <span>{t('filter.saved')}</span>
+            {discovery.savedSearches.length > 0 ? (
+              <button
+                type="button"
+                className="link-button"
+                onClick={() => clearSavedSearchesWithToast(formatNumber)}
+              >
+                {t('filter.saved.clear')}
+              </button>
+            ) : null}
           </div>
           <form
             className="save-search-form"
@@ -351,7 +363,7 @@ export function FilterBar({
                   <span className="saved-params">
                     {Object.entries(saved.params).map(([key, value]) => `${key}: ${value}`).join(' · ')}
                   </span>
-                  <button type="button" className="link-button danger-link" onClick={() => removeSavedSearch(saved.id)}>{t('filter.saved.remove')}</button>
+                  <button type="button" className="link-button danger-link" onClick={() => removeSavedSearchWithToast(saved.id)}>{t('filter.saved.remove')}</button>
                 </li>
               ))}
             </ul>

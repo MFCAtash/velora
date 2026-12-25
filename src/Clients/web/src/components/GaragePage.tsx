@@ -2,6 +2,10 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link } from '../i18n/LocalizedLink';
 import { fetchVehicles, type VehicleCard } from '../api/catalog';
 import { api } from '../api/sdk';
+import {
+  showServerSavedSearchRemovedToast,
+  showServerSavedSearchSavedToast
+} from '../discovery/discoveryToasts';
 import { useI18n } from '../i18n/useI18n';
 
 export interface GarageVehicle {
@@ -123,22 +127,35 @@ export function GaragePage() {
     if (savedSearchView !== 'grid') params.view = savedSearchView;
 
     try {
-      await api.post(meSavedSearches, { name, params });
+      const created = await api.post<ServerSavedSearch>(meSavedSearches, { name, params });
       setSavedSearchName('');
       setSavedSearchQuery('');
       setSavedSearchBrand('');
       setSavedSearchSort('relevance');
       setSavedSearchView('grid');
       reload();
+      if (created && typeof created.id === 'string') {
+        showServerSavedSearchSavedToast(created.name || name, async () => {
+          await api.delete(`${meSavedSearches}/${encodeURIComponent(created.id)}`);
+          reload();
+        });
+      }
     } catch {
       setFailed(true);
     }
   }
 
   async function removeSavedSearch(savedSearchId: string): Promise<void> {
+    const target = savedSearches.find((saved) => saved.id === savedSearchId);
     try {
       await api.delete(`${meSavedSearches}/${savedSearchId}`);
       reload();
+      if (target) {
+        showServerSavedSearchRemovedToast(target.name, async () => {
+          await api.post(meSavedSearches, { name: target.name, params: target.params });
+          reload();
+        });
+      }
     } catch {
       setFailed(true);
     }

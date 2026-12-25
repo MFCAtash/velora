@@ -3,7 +3,9 @@ import { Link } from '../i18n/LocalizedLink';
 import type { VehicleCard as Vehicle } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
-import { toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { vehicleTitle } from '../api/vehicleTitle';
+import { trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { toggleCompareWithToast, toggleFavoriteWithToast } from '../discovery/discoveryToasts';
 import { MAX_COMPARE } from '../discovery/discoveryStore';
 
 export function QuickView({ vehicle, onClose }: { vehicle: Vehicle; onClose: () => void }) {
@@ -11,6 +13,7 @@ export function QuickView({ vehicle, onClose }: { vehicle: Vehicle; onClose: () 
   const discovery = useDiscovery();
   const closeRef = useRef<HTMLButtonElement>(null);
   const title = `${vehicle.brandName} ${vehicle.modelName}`.trim();
+  const toastName = vehicleTitle([vehicle.brandName, vehicle.modelName, vehicle.trimName]);
   const image = vehicle.image ? responsiveImage(vehicle.image.src) : null;
 
   const favoriteActive = discovery.favoriteIds.includes(vehicle.id);
@@ -91,7 +94,7 @@ export function QuickView({ vehicle, onClose }: { vehicle: Vehicle; onClose: () 
             type="button"
             className={favoriteActive ? 'button is-pressed' : 'button'}
             aria-pressed={favoriteActive}
-            onClick={() => toggleFavorite(vehicle.id)}
+            onClick={() => toggleFavoriteWithToast(vehicle.id, toastName)}
           >
             {favoriteActive ? t('discovery.favoriteRemove') : t('discovery.favorite')}
           </button>
@@ -101,7 +104,7 @@ export function QuickView({ vehicle, onClose }: { vehicle: Vehicle; onClose: () 
             aria-pressed={compareActive}
             disabled={compareFull}
             title={compareFull ? t('discovery.compareMax') : undefined}
-            onClick={() => toggleCompare(vehicle.id)}
+            onClick={() => toggleCompareWithToast(vehicle.id, toastName)}
           >
             {compareActive ? t('discovery.compareRemove') : t('discovery.compare')}
           </button>

@@ -1,5 +1,6 @@
 import { Link } from '../i18n/LocalizedLink';
-import { MAX_COMPARE, clearCompare, removeCompare, useDiscovery } from '../discovery/discoveryStore';
+import { MAX_COMPARE, useDiscovery } from '../discovery/discoveryStore';
+import { clearCompareWithToast, removeCompareWithToast } from '../discovery/discoveryToasts';
 import { useVehicleSummaries } from '../discovery/useVehicleSummaries';
 import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
@@ -63,7 +64,7 @@ export function CompareDock() {
                 <button
                   type="button"
                   className="link-button danger-link compare-dock-remove"
-                  onClick={() => removeCompare(id)}
+                  onClick={() => removeCompareWithToast(id, summary?.label)}
                   aria-label={`${t('discovery.compareRemove')}: ${name}`}
                 >
                   {t('compare.remove')}
@@ -74,7 +75,7 @@ export function CompareDock() {
         </ul>
 
         <div className="compare-tray-actions">
-          <button type="button" className="button button-ghost" onClick={clearCompare}>
+          <button type="button" className="button button-ghost" onClick={() => clearCompareWithToast(formatNumber)}>
             {t('discovery.compareClear')}
           </button>
           <Link className="button button-primary" to="/compare">

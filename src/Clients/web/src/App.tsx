@@ -5,6 +5,7 @@ import { AuthProvider } from './auth/AuthProvider';
 import { CartProvider } from './cart/CartProvider';
 import { CartDrawer } from './components/CartDrawer';
 import { FocusModeController } from './components/experience/FocusModeController';
+import { ToastHost } from './components/experience/ToastHost';
 import { ReferencePriceProvider } from './reference/ReferencePriceProvider';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { useI18n } from './i18n/useI18n';
@@ -116,6 +117,7 @@ export default function App() {
             </Suspense>
             <CartDrawer />
             <FocusModeController />
+            <ToastHost />
           </ReferencePriceProvider>
         </CartProvider>
       </AuthProvider>

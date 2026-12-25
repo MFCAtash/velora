@@ -3,7 +3,8 @@ import { useParams } from 'react-router-dom';
 import { fetchVehicleBySlug, fetchVehicleSeo, type SeoAlternate, type VehicleDetail } from '../api/catalog';
 import { vehicleTitle } from '../api/vehicleTitle';
 import { useCart } from '../cart/useCart';
-import { MAX_COMPARE, markViewed, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { MAX_COMPARE, markViewed, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { toggleCompareWithToast, toggleFavoriteWithToast } from '../discovery/discoveryToasts';
 import { hasRotationSet } from '../discovery/rotationSets';
 import { enumLabel } from '../i18n/enumLabels';
 import { Link } from '../i18n/LocalizedLink';
@@ -332,6 +333,7 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
 function DetailActions({ detail, availabilityKey }: { detail: VehicleDetail; availabilityKey: MessageKey | undefined }) {
   const { t } = useI18n();
   const { card } = detail;
+  const cardName = vehicleTitle([card.brandName, card.modelName, card.trimName]);
   const discovery = useDiscovery();
   const { add, has, pendingId } = useCart();
   const [shared, setShared] = useState(false);
@@ -388,7 +390,7 @@ function DetailActions({ detail, availabilityKey }: { detail: VehicleDetail; ava
           aria-pressed={favoriteActive}
           onClick={() => {
             const adding = !favoriteActive;
-            toggleFavorite(card.id);
+            toggleFavoriteWithToast(card.id, cardName);
             trackEngagement(adding ? 'Favorite' : 'Unfavorite', card.id);
           }}
         >
@@ -402,7 +404,7 @@ function DetailActions({ detail, availabilityKey }: { detail: VehicleDetail; ava
           disabled={compareFull}
           title={compareFull ? t('discovery.compareMax') : t('discovery.compare')}
           onClick={() => {
-            toggleCompare(card.id);
+            toggleCompareWithToast(card.id, cardName);
             trackEngagement('Compare', card.id);
           }}
         >

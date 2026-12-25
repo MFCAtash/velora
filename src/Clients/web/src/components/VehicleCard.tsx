@@ -6,7 +6,9 @@ import type { MessageKey } from '../i18n/messages';
 import { responsiveImage } from '../media/media';
 import { useReferencePrice } from '../reference/useReferencePrice';
 import { MoneyText } from './ui/MoneyText';
-import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { vehicleTitle } from '../api/vehicleTitle';
+import { MAX_COMPARE, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { toggleCompareWithToast, toggleFavoriteWithToast } from '../discovery/discoveryToasts';
 
 const availabilityKeys: Record<string, MessageKey> = {
   InStock: 'vehicle.availability.InStock',
@@ -27,6 +29,7 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
   const showTrim = Boolean(trimName) && trimName?.toLowerCase() !== vehicle.modelName.toLowerCase();
   const availabilityKey = availabilityKeys[vehicle.availability];
   const reference = useReferencePrice(vehicle.id);
+  const vehicleName = vehicleTitle([vehicle.brandName, vehicle.modelName, vehicle.trimName]);
 
   const favoriteActive = discovery.favoriteIds.includes(vehicle.id);
   const compareActive = discovery.compareIds.includes(vehicle.id);
@@ -74,7 +77,7 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
             title={favoriteActive ? t('discovery.favoriteRemove') : t('discovery.favorite')}
             onClick={() => {
               const adding = !favoriteActive;
-              toggleFavorite(vehicle.id);
+              toggleFavoriteWithToast(vehicle.id, vehicleName);
               trackEngagement(adding ? 'Favorite' : 'Unfavorite', vehicle.id);
             }}
           >
@@ -88,7 +91,7 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
             disabled={compareFull}
             title={compareFull ? t('discovery.compareMax') : compareActive ? t('discovery.compareRemove') : t('discovery.compare')}
             onClick={() => {
-              toggleCompare(vehicle.id);
+              toggleCompareWithToast(vehicle.id, vehicleName);
               trackEngagement('Compare', vehicle.id);
             }}
           >

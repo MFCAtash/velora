@@ -5,7 +5,8 @@ import { fetchVehicle, type VehicleDetail } from '../api/catalog';
 import { specNumber } from '../api/specs';
 import { vehicleTitle } from '../api/vehicleTitle';
 import { useCart } from '../cart/useCart';
-import { MAX_COMPARE, toggleCompare, toggleFavorite, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { MAX_COMPARE, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { toggleCompareWithToast, toggleFavoriteWithToast } from '../discovery/discoveryToasts';
 import { enumLabel } from '../i18n/enumLabels';
 import { Link } from '../i18n/LocalizedLink';
 import { useI18n } from '../i18n/useI18n';
@@ -197,12 +198,12 @@ const heroImage = hero ? responsiveImage(hero.src) : null;
 
   function toggleFavoriteHere(): void {
     const addingFavorite = !favoriteActive;
-    toggleFavorite(listing.vehicleId);
+    toggleFavoriteWithToast(listing.vehicleId, title);
     trackEngagement(addingFavorite ? 'Favorite' : 'Unfavorite', listing.vehicleId);
   }
 
   function toggleCompareHere(): void {
-    toggleCompare(listing.vehicleId);
+    toggleCompareWithToast(listing.vehicleId, title);
     trackEngagement('Compare', listing.vehicleId);
   }
 

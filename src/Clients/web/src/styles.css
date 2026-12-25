@@ -9988,9 +9988,177 @@ html[data-focus-mode="on"] .hero::after {
   }
 }
 
+/* ToastHost + safe Undo (F2): bottom inline-end stack that clears the compare
+   dock and the Focus Mode exit. Calm removes the entrance animation; print
+   hides notifications entirely. */
+.toast-host {
+  position: fixed;
+  inset-block-end: calc(16px + env(safe-area-inset-bottom, 0px) + var(--toast-dock-offset, 0px));
+  inset-inline-end: calc(16px + env(safe-area-inset-right, 0px));
+  z-index: 105;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(420px, calc(100vw - 32px));
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+
+html[dir="rtl"] .toast-host {
+  inset-inline-end: calc(16px + env(safe-area-inset-left, 0px));
+}
+
+.toast-host:empty {
+  display: none;
+}
+
+.toast {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--gold) 34%, var(--line));
+  border-inline-start: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  pointer-events: auto;
+  animation: toast-in 220ms var(--ease-out) both;
+}
+
+.toast[data-toast-tone="alert"] {
+  border-color: color-mix(in srgb, var(--danger) 38%, var(--line));
+  border-inline-start-color: var(--danger);
+}
+
+.toast-host[data-toast-calm="true"] .toast {
+  animation: none;
+  transition: none;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.toast-message {
+  flex: 1 1 170px;
+  min-width: 0;
+  margin: 0;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.toast-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.toast-undo {
+  min-height: 30px;
+  padding: 4px 11px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+  border-radius: var(--radius-pill);
+  background: var(--gold-soft);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toast-undo:hover {
+  background: color-mix(in srgb, var(--gold) 26%, transparent);
+}
+
+.toast-close {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.toast-close:hover {
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  color: var(--ink);
+}
+
+.toast-undo:focus-visible,
+.toast-close:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+html[data-density="compact"] .toast-host {
+  gap: 8px;
+}
+
+html[data-density="compact"] .toast {
+  gap: 8px 10px;
+  padding: 9px 12px;
+}
+
+/* Focus Mode hides the dock, so lift notifications above the exit pill
+   (18px inset + control height, plus room for the entrance rise). */
+html[data-focus-mode="on"] .toast-host {
+  inset-block-end: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 560px) {
+  .toast-host {
+    inset-block-end: calc(12px + env(safe-area-inset-bottom, 0px) + var(--toast-dock-offset, 0px));
+    inset-inline-end: 12px;
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+  }
+
+  html[dir="rtl"] .toast-host {
+    inset-inline-end: 12px;
+  }
+
+  html[data-focus-mode="on"] .toast-host {
+    inset-block-end: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast {
+    padding: 10px 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+    transition: none;
+  }
+}
+
 @media print {
   .focus-exit,
-  .privacy-backdrop {
+  .privacy-backdrop,
+  .toast-host {
     display: none !important;
   }
 }
