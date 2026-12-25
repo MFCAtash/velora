@@ -433,7 +433,11 @@ test.describe('toast host UI', () => {
     await applyExperienceCookie(page, { preset: 'showcase', calm: false });
     await page.goto('/en');
     await waitForStablePage(page);
-    await page.clock.install();
+    // Freeze the fake clock so assertion/action latency never consumes part of
+    // the eight-second toast lifetime before the explicit fast-forward steps.
+    const start = new Date('2026-01-01T00:00:00Z');
+    await page.clock.install({ time: start });
+    await page.clock.pauseAt(new Date(start.getTime() + 1000));
 
     await cardTool(page, 0, 0).click();
     const toast = page.locator('.toast').first();
