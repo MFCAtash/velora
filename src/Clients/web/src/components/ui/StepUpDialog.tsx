@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef } from 'react';
+import { useRef } from 'react';
 import { useI18n } from '../../i18n/useI18n';
+import { Dialog } from './Dialog';
 
 interface StepUpDialogProps {
   open: boolean;
@@ -30,78 +31,34 @@ export function StepUpDialog({
   busy = false
 }: StepUpDialogProps) {
   const { t } = useI18n();
-  const titleId = useId();
-  const descriptionId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    confirmRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function onKeyDown(event: KeyboardEvent): void {
-      if (event.key === 'Escape' && !busy) {
-        event.preventDefault();
-        onCancel();
-        return;
-      }
-      if (event.key !== 'Tab' || !dialogRef.current) return;
-      const focusable = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previous?.focus();
-    };
-  }, [open, busy, onCancel]);
-
-  if (!open) return null;
-
   return (
-    <div
-      className="step-up-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget && !busy) onCancel();
-      }}
+    <Dialog
+      open={open}
+      title={title}
+      description={description}
+      detail={detail}
+      onClose={onCancel}
+      busy={busy}
+      state={busy ? 'loading' : 'idle'}
+      initialFocusRef={confirmRef}
     >
-      <div
-        ref={dialogRef}
-        className="step-up-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={descriptionId}
-      >
-        <h2 id={titleId}>{title}</h2>
-        <p id={descriptionId}>{description}</p>
-        {detail ? <p className="step-up-detail">{detail}</p> : null}
-        <p className="step-up-note">{t('stepUp.note')}</p>
-        <div className="step-up-actions">
-          <button type="button" className="button" onClick={onCancel} disabled={busy}>
-            {t('stepUp.cancel')}
-          </button>
-          <button ref={confirmRef} type="button" className="button button-primary" onClick={onConfirm} disabled={busy}>
-            {busy ? t('app.loading') : confirmLabel}
-          </button>
-        </div>
+      <p className="step-up-note">{t('stepUp.note')}</p>
+      <div className="step-up-actions">
+        <button type="button" className="button" onClick={onCancel} disabled={busy}>
+          {t('stepUp.cancel')}
+        </button>
+        <button
+          ref={confirmRef}
+          type="button"
+          className="button button-primary"
+          onClick={onConfirm}
+          disabled={busy}
+        >
+          {busy ? t('app.loading') : confirmLabel}
+        </button>
       </div>
-    </div>
+    </Dialog>
   );
 }

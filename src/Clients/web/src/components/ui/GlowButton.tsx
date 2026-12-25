@@ -9,7 +9,7 @@ export interface GlowButtonLabels {
   error: ReactNode;
 }
 
-interface GlowButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+export interface GlowButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   children?: ReactNode;
   /** `solid` = filled halo call-to-action, `outline` = gold outline action. */
   variant?: 'solid' | 'outline';
@@ -135,6 +135,7 @@ export function GlowButton({
           : {})}
         className={classes}
         data-action-status={status}
+        data-state={status !== 'idle' ? status : rest.disabled ? 'disabled' : 'idle'}
         aria-busy={status === 'loading' ? true : (rest['aria-busy'] ?? false)}
         aria-disabled={locked ? true : (rest['aria-disabled'] ?? false)}
         onClick={handleClick}

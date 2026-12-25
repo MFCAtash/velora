@@ -1194,7 +1194,10 @@ export const fa = {
   'form.draft.loadFailed': 'بازیابی پیش‌نویس ممکن نشد.',
   'form.draft.discard': 'دور انداختن پیش‌نویس',
   'form.draft.cookieHint': 'پیش‌نویس فقط در یک کوکی میزبان (بدون اطلاعات حساس) تا ۲۴ ساعت نگه داشته می‌شود.',
-  'form.draft.memoryHint': 'پیش‌نویس فقط در حافظه همین نشست مرورگر نگه داشته می‌شود و با بارگذاری دوباره صفحه پاک می‌شود؛ اطلاعات شخصی در کوکی ذخیره نمی‌شود.'
+  'form.draft.memoryHint': 'پیش‌نویس فقط در حافظه همین نشست مرورگر نگه داشته می‌شود و با بارگذاری دوباره صفحه پاک می‌شود؛ اطلاعات شخصی در کوکی ذخیره نمی‌شود.',
+  'form.required': 'الزامی',
+  'control.loading': 'در حال بارگذاری…',
+  'control.select.empty': 'گزینه‌ای در دسترس نیست'
 } as const;
 
 export type MessageKey = keyof typeof fa;
@@ -2394,7 +2397,10 @@ export const en: Record<MessageKey, string> = {
   'form.draft.loadFailed': 'The draft could not be restored.',
   'form.draft.discard': 'Discard draft',
   'form.draft.cookieHint': 'The draft is kept in a first-party cookie (no sensitive data) for up to 24 hours.',
-  'form.draft.memoryHint': 'The draft is kept only in this browser session’s memory and clears on reload; personal data is never written to a cookie.'
+  'form.draft.memoryHint': 'The draft is kept only in this browser session’s memory and clears on reload; personal data is never written to a cookie.',
+  'form.required': 'Required',
+  'control.loading': 'Loading…',
+  'control.select.empty': 'No options available'
 };
 
 export const messages = { fa, en } as const;

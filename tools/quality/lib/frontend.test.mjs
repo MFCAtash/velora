@@ -158,8 +158,10 @@ test('dates are formatted through the locale-aware i18n context and prompts avoi
 
   const sales = read('src/components/SalesPage.tsx');
   assert.match(sales, /<TextPromptDialog/);
-  assert.match(read('src/components/ui/TextPromptDialog.tsx'), /role="dialog"/);
-  assert.match(read('src/components/ui/TextPromptDialog.tsx'), /aria-modal="true"/);
+  assert.match(read('src/components/ui/TextPromptDialog.tsx'), /<Dialog/);
+  const dialog = read('src/components/ui/Dialog.tsx');
+  assert.match(dialog, /role="dialog"/);
+  assert.match(dialog, /aria-modal="true"/);
 });
 
 test('accessibility, storybook and E2E coverage keep their documented routes and stories', () => {

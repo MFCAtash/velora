@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useI18n } from '../../i18n/useI18n';
+import { Dialog } from './Dialog';
 
 interface TextPromptDialogProps {
   open: boolean;
@@ -30,52 +31,9 @@ export function TextPromptDialog({
   onCancel
 }: TextPromptDialogProps) {
   const { t } = useI18n();
-  const titleId = useId();
   const inputId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(initialValue);
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    inputRef.current?.focus();
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function onKeyDown(event: KeyboardEvent): void {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        onCancel();
-        return;
-      }
-      if (event.key !== 'Tab' || !dialogRef.current) return;
-      const focusable = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(
-          'button:not([disabled]), [href], input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-        )
-      );
-      if (focusable.length === 0) return;
-      const first = focusable[0]!;
-      const last = focusable[focusable.length - 1]!;
-      if (event.shiftKey && document.activeElement === first) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = previousOverflow;
-      previous?.focus();
-    };
-  }, [open, onCancel]);
-
-  if (!open) return null;
 
   function submit(event: FormEvent): void {
     event.preventDefault();
@@ -84,42 +42,33 @@ export function TextPromptDialog({
   }
 
   return (
-    <div
-      className="step-up-backdrop"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onCancel();
-      }}
+    <Dialog
+      open={open}
+      title={title}
+      onClose={onCancel}
+      initialFocusRef={inputRef}
     >
-      <div
-        ref={dialogRef}
-        className="step-up-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={titleId}
-      >
-        <h2 id={titleId}>{title}</h2>
-        <form className="auth-form" onSubmit={submit}>
-          <label htmlFor={inputId}>
-            <span>{label}</span>
-            <input
-              ref={inputRef}
-              id={inputId}
-              value={value}
-              maxLength={maxLength}
-              required={required}
-              onChange={(event) => setValue(event.target.value)}
-            />
-          </label>
-          <div className="step-up-actions">
-            <button type="button" className="button" onClick={onCancel}>
-              {t('stepUp.cancel')}
-            </button>
-            <button type="submit" className="button button-primary" disabled={required && !value.trim()}>
-              {confirmLabel}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+      <form className="auth-form" onSubmit={submit}>
+        <label htmlFor={inputId}>
+          <span>{label}</span>
+          <input
+            ref={inputRef}
+            id={inputId}
+            value={value}
+            maxLength={maxLength}
+            required={required}
+            onChange={(event) => setValue(event.target.value)}
+          />
+        </label>
+        <div className="step-up-actions">
+          <button type="button" className="button" onClick={onCancel}>
+            {t('stepUp.cancel')}
+          </button>
+          <button type="submit" className="button button-primary" disabled={required && !value.trim()}>
+            {confirmLabel}
+          </button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

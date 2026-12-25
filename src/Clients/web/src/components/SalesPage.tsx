@@ -4,7 +4,10 @@ import { fetchVehicles, type VehicleCard } from '../api/catalog';
 import { ApiError, api } from '../api/sdk';
 import { useAuth } from '../auth/useAuth';
 import { useI18n } from '../i18n/useI18n';
-import { GlowButton } from './ui/GlowButton';
+import { Button } from './ui/Button';
+import { Input } from './ui/Input';
+import { Select } from './ui/Select';
+import { Textarea } from './ui/Textarea';
 import { MoneyText } from './ui/MoneyText';
 import { useActionButton } from './ui/useActionButton';
 import { StepProgress } from './ui/StepProgress';
@@ -598,115 +601,63 @@ export function SalesPage() {
               formError={purchaseFormError}
               className="purchase-form-summary"
             />
-            <div className="form-field">
-              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'vehicleId')}>{t('sales.vehicle')}</label>
-              <select
-                id={formFieldId(PURCHASE_FORM_ID, 'vehicleId')}
-                value={purchaseValues.vehicleId}
-                required
-                aria-invalid={purchaseErrors.vehicleId ? true : undefined}
-                aria-describedby={
-                  purchaseErrors.vehicleId ? formErrorId(PURCHASE_FORM_ID, 'vehicleId') : undefined
-                }
-                onChange={(event) => updatePurchaseField('vehicleId', event.target.value)}
-              >
-                <option value="">{t('garage.chooseVehicle')}</option>
-                {vehicles.map((vehicle) => (
-                  <option key={vehicle.id} value={vehicle.id}>
-                    {vehicle.brandName} {vehicle.modelName} {vehicle.trimName ?? ''} ({vehicle.modelYear})
-                  </option>
-                ))}
-              </select>
-              {purchaseErrors.vehicleId ? (
-                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'vehicleId')}>
-                  <span className="field-error-icon" aria-hidden="true">!</span>
-                  {t(purchaseErrors.vehicleId)}
-                </p>
-              ) : null}
-            </div>
-            <div className="form-field">
-              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'customerName')}>{t('sales.name')}</label>
-              <input
-                id={formFieldId(PURCHASE_FORM_ID, 'customerName')}
-                type="text"
-                value={purchaseValues.customerName}
-                maxLength={120}
-                required
-                aria-invalid={purchaseErrors.customerName ? true : undefined}
-                aria-describedby={
-                  purchaseErrors.customerName ? formErrorId(PURCHASE_FORM_ID, 'customerName') : undefined
-                }
-                onChange={(event) => updatePurchaseField('customerName', event.target.value)}
-              />
-              {purchaseErrors.customerName ? (
-                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'customerName')}>
-                  <span className="field-error-icon" aria-hidden="true">!</span>
-                  {t(purchaseErrors.customerName)}
-                </p>
-              ) : null}
-            </div>
-            <div className="form-field">
-              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'customerEmail')}>{t('auth.email')}</label>
-              <input
-                id={formFieldId(PURCHASE_FORM_ID, 'customerEmail')}
-                type="email"
-                value={purchaseValues.customerEmail}
-                maxLength={320}
-                required
-                aria-invalid={purchaseErrors.customerEmail ? true : undefined}
-                aria-describedby={
-                  purchaseErrors.customerEmail ? formErrorId(PURCHASE_FORM_ID, 'customerEmail') : undefined
-                }
-                onChange={(event) => updatePurchaseField('customerEmail', event.target.value)}
-              />
-              {purchaseErrors.customerEmail ? (
-                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'customerEmail')}>
-                  <span className="field-error-icon" aria-hidden="true">!</span>
-                  {t(purchaseErrors.customerEmail)}
-                </p>
-              ) : null}
-            </div>
-            <div className="form-field">
-              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'customerPhone')}>{t('sales.phone')}</label>
-              <input
-                id={formFieldId(PURCHASE_FORM_ID, 'customerPhone')}
-                type="tel"
-                value={purchaseValues.customerPhone}
-                maxLength={32}
-                required
-                aria-invalid={purchaseErrors.customerPhone ? true : undefined}
-                aria-describedby={
-                  purchaseErrors.customerPhone ? formErrorId(PURCHASE_FORM_ID, 'customerPhone') : undefined
-                }
-                onChange={(event) => updatePurchaseField('customerPhone', event.target.value)}
-              />
-              {purchaseErrors.customerPhone ? (
-                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'customerPhone')}>
-                  <span className="field-error-icon" aria-hidden="true">!</span>
-                  {t(purchaseErrors.customerPhone)}
-                </p>
-              ) : null}
-            </div>
-            <div className="form-field">
-              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'note')}>{t('sales.note')}</label>
-              <textarea
-                id={formFieldId(PURCHASE_FORM_ID, 'note')}
-                value={purchaseValues.note}
-                maxLength={2000}
-                aria-invalid={purchaseErrors.note ? true : undefined}
-                aria-describedby={
-                  purchaseErrors.note ? formErrorId(PURCHASE_FORM_ID, 'note') : undefined
-                }
-                onChange={(event) => updatePurchaseField('note', event.target.value)}
-              />
-              {purchaseErrors.note ? (
-                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'note')}>
-                  <span className="field-error-icon" aria-hidden="true">!</span>
-                  {t(purchaseErrors.note)}
-                </p>
-              ) : null}
-            </div>
-            <GlowButton
+            <Select
+              id={formFieldId(PURCHASE_FORM_ID, 'vehicleId')}
+              label={t('sales.vehicle')}
+              value={purchaseValues.vehicleId}
+              required
+              placeholder={t('garage.chooseVehicle')}
+              options={vehicles.map((vehicle) => ({
+                value: vehicle.id,
+                label: `${vehicle.brandName} ${vehicle.modelName} ${vehicle.trimName ?? ''} (${vehicle.modelYear})`
+              }))}
+              error={purchaseErrors.vehicleId ? t(purchaseErrors.vehicleId) : undefined}
+              errorId={formErrorId(PURCHASE_FORM_ID, 'vehicleId')}
+              onChange={(event) => updatePurchaseField('vehicleId', event.target.value)}
+            />
+            <Input
+              id={formFieldId(PURCHASE_FORM_ID, 'customerName')}
+              type="text"
+              label={t('sales.name')}
+              value={purchaseValues.customerName}
+              maxLength={120}
+              required
+              error={purchaseErrors.customerName ? t(purchaseErrors.customerName) : undefined}
+              errorId={formErrorId(PURCHASE_FORM_ID, 'customerName')}
+              onChange={(event) => updatePurchaseField('customerName', event.target.value)}
+            />
+            <Input
+              id={formFieldId(PURCHASE_FORM_ID, 'customerEmail')}
+              type="email"
+              label={t('auth.email')}
+              value={purchaseValues.customerEmail}
+              maxLength={320}
+              required
+              error={purchaseErrors.customerEmail ? t(purchaseErrors.customerEmail) : undefined}
+              errorId={formErrorId(PURCHASE_FORM_ID, 'customerEmail')}
+              onChange={(event) => updatePurchaseField('customerEmail', event.target.value)}
+            />
+            <Input
+              id={formFieldId(PURCHASE_FORM_ID, 'customerPhone')}
+              type="tel"
+              label={t('sales.phone')}
+              value={purchaseValues.customerPhone}
+              maxLength={32}
+              required
+              error={purchaseErrors.customerPhone ? t(purchaseErrors.customerPhone) : undefined}
+              errorId={formErrorId(PURCHASE_FORM_ID, 'customerPhone')}
+              onChange={(event) => updatePurchaseField('customerPhone', event.target.value)}
+            />
+            <Textarea
+              id={formFieldId(PURCHASE_FORM_ID, 'note')}
+              label={t('sales.note')}
+              value={purchaseValues.note}
+              maxLength={2000}
+              error={purchaseErrors.note ? t(purchaseErrors.note) : undefined}
+              errorId={formErrorId(PURCHASE_FORM_ID, 'note')}
+              onChange={(event) => updatePurchaseField('note', event.target.value)}
+            />
+            <Button
               type="submit"
               appearance="classic"
               status={purchaseAction.status}
@@ -718,7 +669,7 @@ export function SalesPage() {
               suppressErrorAnnouncement
             >
               {t('sales.requestCta')}
-            </GlowButton>
+            </Button>
             <FormDraftBar
               status={purchaseDraft.status}
               messageKey={purchaseDraft.messageKey}

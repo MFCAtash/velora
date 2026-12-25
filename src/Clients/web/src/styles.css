@@ -11573,3 +11573,322 @@ html[data-experience="calm"] .ui-skeleton-content > * {
     grid-template-columns: 1fr;
   }
 }
+
+/* Shared form controls (F2 form-controls foundation): Field, Input, Select,
+   Textarea, Checkbox and Dialog states (idle/loading/empty/error/success/
+   disabled). Messages and icons carry the state so meaning never depends on
+   color alone; logical properties keep RTL/LTR aligned. */
+.ui-field-group {
+  min-width: 0;
+}
+
+.ui-field-group > label {
+  display: grid;
+  gap: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.ui-field-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ui-field-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ui-field-success-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border: 1px solid color-mix(in srgb, var(--success-text) 60%, var(--line));
+  border-radius: 999px;
+  background: var(--success-soft);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ui-control-wrap {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ui-control-wrap .ui-input,
+.ui-control-wrap .ui-select,
+.ui-control-wrap .ui-textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+
+.ui-control-wrap .ui-textarea {
+  min-height: 88px;
+  line-height: 1.7;
+  resize: vertical;
+}
+
+.ui-control-wrap .ui-select {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: 36px;
+}
+
+.ui-control-wrap[data-control="select"]::after {
+  content: '';
+  position: absolute;
+  inset-inline-end: 14px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.ui-control-wrap .ui-input:focus-visible,
+.ui-control-wrap .ui-select:focus-visible,
+.ui-control-wrap .ui-textarea:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+}
+
+.ui-control-wrap .ui-input[data-state="error"],
+.ui-control-wrap .ui-select[data-state="error"],
+.ui-control-wrap .ui-textarea[data-state="error"] {
+  border-color: color-mix(in srgb, var(--danger) 75%, var(--line));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--danger) 24%, transparent);
+}
+
+.ui-control-wrap .ui-input[data-state="success"],
+.ui-control-wrap .ui-select[data-state="success"],
+.ui-control-wrap .ui-textarea[data-state="success"] {
+  border-color: color-mix(in srgb, var(--success-text) 60%, var(--line));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--success-text) 18%, transparent);
+}
+
+.ui-control-wrap .ui-input[data-state="empty"],
+.ui-control-wrap .ui-select[data-state="empty"],
+.ui-control-wrap .ui-textarea[data-state="empty"] {
+  border-style: dashed;
+}
+
+.ui-control-wrap .ui-input:disabled,
+.ui-control-wrap .ui-select:disabled,
+.ui-control-wrap .ui-textarea:disabled {
+  background: color-mix(in srgb, var(--surface) 72%, var(--line));
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.ui-control-wrap .ui-input[data-state="loading"],
+.ui-control-wrap .ui-textarea[data-state="loading"] {
+  cursor: progress;
+  padding-inline-end: 38px;
+}
+
+.ui-control-wrap .ui-select[data-state="loading"] {
+  cursor: progress;
+  padding-inline-end: 58px;
+}
+
+.ui-control-wrap[data-control="select"][data-state="loading"]::after {
+  opacity: 0.35;
+}
+
+.ui-control-wrap[data-has-leading="true"] .ui-input {
+  padding-inline-start: 38px;
+}
+
+.ui-control-wrap[data-has-end="true"] .ui-input,
+.ui-control-wrap[data-has-end="true"] .ui-textarea {
+  padding-inline-end: 38px;
+}
+
+.ui-control-wrap[data-control="select"][data-has-end="true"] .ui-select {
+  padding-inline-end: 56px;
+}
+
+.ui-control-leading,
+.ui-control-end {
+  position: absolute;
+  top: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.ui-control-leading {
+  inset-inline-start: 12px;
+}
+
+.ui-control-end {
+  inset-inline-end: 12px;
+}
+
+.ui-control-wrap[data-control="select"] .ui-control-end {
+  inset-inline-end: 32px;
+}
+
+.ui-control-wrap[data-control="textarea"] .ui-control-end {
+  top: 14px;
+  transform: none;
+}
+
+.ui-control-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: ui-control-spin 0.8s linear infinite;
+}
+
+.ui-control-state-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--success-text) 60%, var(--line));
+  border-radius: 50%;
+  background: var(--success-soft);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+@keyframes ui-control-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Checkbox */
+.ui-checkbox {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.ui-checkbox .checkbox-field {
+  margin: 0;
+}
+
+.ui-checkbox .checkbox-field input[type="checkbox"] {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+.ui-checkbox .ui-checkbox-label {
+  color: var(--ink);
+  line-height: 1.5;
+}
+
+.ui-checkbox-spinner {
+  width: 14px;
+  height: 14px;
+  border-width: 1.5px;
+}
+
+.ui-checkbox[data-state="disabled"] .checkbox-field,
+.ui-checkbox[data-state="disabled"] .ui-checkbox-label {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.ui-checkbox[data-state="loading"] .checkbox-field {
+  cursor: progress;
+}
+
+.ui-checkbox .ui-field-hint,
+.ui-checkbox .field-error,
+.ui-checkbox .ui-field-success {
+  margin-inline-start: 2px;
+}
+
+/* Dialog state cues + status message (base modal styling lives in the
+   existing .step-up-backdrop / .step-up-dialog rules above). */
+.ui-dialog:focus {
+  outline: none;
+}
+
+.ui-dialog[data-state="error"] {
+  border-color: color-mix(in srgb, var(--danger) 65%, var(--line));
+}
+
+.ui-dialog[data-state="success"] {
+  border-color: color-mix(in srgb, var(--success-text) 55%, var(--line));
+}
+
+.ui-dialog .ui-dialog-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.ui-dialog .ui-dialog-status .field-error-icon,
+.ui-dialog .ui-dialog-status .ui-control-state-icon {
+  margin-top: 1px;
+}
+
+.ui-dialog-spinner {
+  margin-top: 2px;
+}
+
+html[data-experience="calm"] .ui-control-spinner {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-control-spinner {
+    animation: none;
+  }
+
+  .ui-control-wrap .ui-input,
+  .ui-control-wrap .ui-select,
+  .ui-control-wrap .ui-textarea {
+    transition: none;
+  }
+}

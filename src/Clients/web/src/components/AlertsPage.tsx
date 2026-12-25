@@ -4,7 +4,9 @@ import { ApiError, api } from '../api/sdk';
 import { useAuth } from '../auth/useAuth';
 import { useI18n } from '../i18n/useI18n';
 import { Skeleton } from './ui/Skeleton';
-import { GlowButton } from './ui/GlowButton';
+import { Button } from './ui/Button';
+import { Checkbox } from './ui/Checkbox';
+import { Input } from './ui/Input';
 import { useActionButton } from './ui/useActionButton';
 import { FormErrorSummary } from '../forms/FormErrorSummary';
 import { FormDraftBar } from '../forms/FormDraftBar';
@@ -328,28 +330,25 @@ export function AlertsPage() {
               const inputId = formFieldId(FORM_ID, field);
               const errorId = formErrorId(FORM_ID, field);
               return (
-                <div className="form-field" key={field}>
-                  <label htmlFor={inputId}>{t(ALERT_RULE_LABEL_KEYS[field])}</label>
-                  <input
-                    id={inputId}
-                    value={values[field]}
-                    maxLength={maxLength}
-                    required={required}
-                    aria-invalid={errorKey ? true : undefined}
-                    aria-describedby={errorKey ? errorId : undefined}
-                    onChange={(event) => updateField(field, event.target.value)}
-                  />
-                  {errorKey ? (
-                    <p className="field-error" id={errorId}>
-                      <span className="field-error-icon" aria-hidden="true">!</span>
-                      {t(errorKey)}
-                    </p>
-                  ) : null}
-                </div>
+                <Input
+                  key={field}
+                  id={inputId}
+                  label={t(ALERT_RULE_LABEL_KEYS[field])}
+                  value={values[field]}
+                  maxLength={maxLength}
+                  required={required}
+                  error={errorKey ? t(errorKey) : undefined}
+                  errorId={errorId}
+                  onChange={(event) => updateField(field, event.target.value)}
+                />
               );
             })}
-            <label className="checkbox-field"><input type="checkbox" checked={values.isActive} onChange={(event) => updateField('isActive', event.target.checked)} /><span>{t('alerts.active')}</span></label>
-            <GlowButton
+            <Checkbox
+              label={t('alerts.active')}
+              checked={values.isActive}
+              onChange={(event) => updateField('isActive', event.target.checked)}
+            />
+            <Button
               type="submit"
               appearance="classic"
               variant="outline"
@@ -362,7 +361,7 @@ export function AlertsPage() {
               suppressErrorAnnouncement
             >
               {t('alerts.createRule')}
-            </GlowButton>
+            </Button>
             <FormDraftBar
               status={draft.status}
               messageKey={draft.messageKey}
@@ -395,7 +394,11 @@ export function AlertsPage() {
             <div className="recent-header">
               <h3>{t('alerts.notifications')}</h3>
               <div className="garage-vehicle-actions">
-                <label className="checkbox-field"><input type="checkbox" checked={unreadOnly} onChange={(event) => setUnreadOnly(event.target.checked)} /><span>{t('alerts.unreadOnly')}</span></label>
+                <Checkbox
+                  label={t('alerts.unreadOnly')}
+                  checked={unreadOnly}
+                  onChange={(event) => setUnreadOnly(event.target.checked)}
+                />
                 <button type="button" className="link-button" disabled={unreadOnly && unreadCount === 0} onClick={() => void markAllRead()}>{t('alerts.readAll')}</button>
               </div>
             </div>
