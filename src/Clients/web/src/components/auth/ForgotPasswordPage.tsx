@@ -3,37 +3,38 @@ import { Link } from '../../i18n/LocalizedLink';
 import { api } from '../../api/sdk';
 import { useI18n } from '../../i18n/useI18n';
 import type { MessageKey } from '../../i18n/messages';
+import { GlowButton } from '../ui/GlowButton';
+import { useActionButton } from '../ui/useActionButton';
 import { AuthLayout } from './AuthLayout';
 
 export function ForgotPasswordPage() {
   const { t } = useI18n();
+  const action = useActionButton();
   const [email, setEmail] = useState('');
-  const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [devToken, setDevToken] = useState<string | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
-    if (busy) return;
-
-    setBusy(true);
-    setError(null);
-    try {
-      await api.forgotPassword(email.trim());
-      setSent(true);
-
+    await action.run(async () => {
+      setError(null);
       try {
-        const result = await api.devPasswordResetToken(email.trim());
-        setDevToken(result.token);
+        await api.forgotPassword(email.trim());
+        setSent(true);
+
+        try {
+          const result = await api.devPasswordResetToken(email.trim());
+          setDevToken(result.token);
+        } catch {
+          // No dev endpoint in production; the mail provider owns delivery.
+        }
+        return true;
       } catch {
-        // No dev endpoint in production; the mail provider owns delivery.
+        setError('auth.error.rateLimited');
+        return false;
       }
-    } catch {
-      setError('auth.error.rateLimited');
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   return (
@@ -66,9 +67,20 @@ export function ForgotPasswordPage() {
 
           {error ? <p className="auth-error" role="alert">{t(error)}</p> : null}
 
-          <button type="submit" className="button button-primary" disabled={busy || !email.trim()}>
-            {busy ? '…' : t('auth.forgot.submit')}
-          </button>
+          <GlowButton
+            type="submit"
+            appearance="classic"
+            disabled={!email.trim()}
+            status={action.status}
+            labels={{
+              loading: t('button.forgot.loading'),
+              success: t('button.forgot.success'),
+              error: t('button.forgot.error')
+            }}
+            suppressErrorAnnouncement
+          >
+            {t('auth.forgot.submit')}
+          </GlowButton>
         </form>
       )}
 

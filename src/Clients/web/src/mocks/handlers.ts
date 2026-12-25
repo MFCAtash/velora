@@ -94,6 +94,8 @@ const cartIds = new Set<string>();
 // Mock staff session used only by the quality suite in MSW mode. The real API ignores this cookie;
 // a production build never enables MSW (`VITE_ENABLE_MOCKS` is DEV-only).
 const MOCK_STAFF_COOKIE = 'velora_mock_staff';
+// Dev-only failure switch for deterministic button-state quality tests.
+const MOCK_FAIL_COOKIE = 'velora_mock_fail';
 
 interface MockSavedSearch {
   id: string;
@@ -319,6 +321,16 @@ export const handlers = [
   http.get('/api/v1/commerce/sales/leads', () => HttpResponse.json([])),
   http.get('/api/v1/commerce/sales/quotations', () => HttpResponse.json([])),
   http.get('/api/v1/commerce/sales/orders', () => HttpResponse.json([])),
+  http.get('/api/v1/commerce/sales/me/quotations', () => HttpResponse.json([])),
+  http.get('/api/v1/commerce/sales/me/orders', () => HttpResponse.json([])),
+  http.get('/api/v1/commerce/sales/finance-quotations', () => HttpResponse.json([])),
+  http.post('/api/v1/commerce/sales/purchase-requests', async ({ cookies }) => {
+    await delay(300);
+    if (cookies[MOCK_FAIL_COOKIE] === 'sales') {
+      return HttpResponse.json({ title: 'sales.failed', detail: 'Mock purchase request failure' }, { status: 500 });
+    }
+    return HttpResponse.json({ id: 'mock-purchase-request-1' }, { status: 201 });
+  }),
 
   http.get('/api/v1/catalog/vehicles/by-slug/:slug', async ({ params }) => {
     await delay(160);
@@ -423,6 +435,34 @@ export const handlers = [
     HttpResponse.json({ headerName: 'X-CSRF-TOKEN', token: 'mock-antiforgery-token' })
   ),
 
+  http.post('/api/v1/auth/login', async ({ request, cookies }) => {
+    await delay(300);
+    const body = (await request.json()) as { email?: string; password?: string; mfaCode?: string | null };
+    if (cookies[MOCK_FAIL_COOKIE] === 'login') {
+      return HttpResponse.json({ title: 'auth.invalid_credentials' }, { status: 401 });
+    }
+    const email = (body.email ?? '').trim().toLowerCase();
+    if (email === 'mfa@velora.test') {
+      if (!body.mfaCode || body.mfaCode.trim() !== '123456') {
+        return HttpResponse.json({ userId: 'mock-mfa-user', email, mfaRequired: true, roles: [] });
+      }
+      return HttpResponse.json({ userId: 'mock-mfa-user', email, mfaRequired: false, roles: ['Admin'] });
+    }
+    return HttpResponse.json({ userId: 'mock-user', email, mfaRequired: false, roles: ['Admin'] });
+  }),
+
+  http.post('/api/v1/auth/forgot-password', async ({ cookies }) => {
+    await delay(300);
+    if (cookies[MOCK_FAIL_COOKIE] === 'forgot') {
+      return HttpResponse.json({ title: 'auth.rate_limited' }, { status: 429 });
+    }
+    return HttpResponse.json({ status: 'sent' });
+  }),
+
+  http.post('/api/v1/auth/dev/password-reset-token', () =>
+    HttpResponse.json({ token: 'mock-reset-token' })
+  ),
+
   // Private per-user collections answer 401 while anonymous, like the real API.
   http.get('/api/v1/catalog/me/alerts/rules', () =>
     HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
@@ -479,7 +519,11 @@ export const handlers = [
     return HttpResponse.json(cartPayload());
   }),
 
-  http.post('/api/v1/commerce/cart/items', async ({ request }) => {
+  http.post('/api/v1/commerce/cart/items', async ({ request, cookies }) => {
+    await delay(300);
+    if (cookies[MOCK_FAIL_COOKIE] === 'cart') {
+      return HttpResponse.json({ title: 'cart.failed' }, { status: 500 });
+    }
     const body = (await request.json()) as { vehicleId?: string };
     const vehicleId = body.vehicleId?.trim();
     if (!vehicleId || !vehicles.some((vehicle) => vehicle.id === vehicleId)) {

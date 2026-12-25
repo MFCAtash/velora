@@ -5,15 +5,17 @@ import { Link } from '../../i18n/LocalizedLink';
 import { useI18n } from '../../i18n/useI18n';
 import { useLocalizedNavigate } from '../../i18n/useLocalizedNavigate';
 import type { MessageKey } from '../../i18n/messages';
+import { GlowButton } from '../ui/GlowButton';
+import { useActionButton } from '../ui/useActionButton';
 import { AuthLayout } from './AuthLayout';
 
 export function MfaPage() {
   const { t } = useI18n();
   const navigate = useLocalizedNavigate();
   const { pendingMfa, clearPendingMfa, completeSignIn } = useAuth();
+  const action = useActionButton();
 
   const [code, setCode] = useState('');
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
 
   if (!pendingMfa) {
@@ -27,24 +29,25 @@ export function MfaPage() {
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
-    if (busy || !pendingMfa) return;
+    const pending = pendingMfa;
+    if (!pending) return;
+    await action.run(async () => {
+      setError(null);
+      try {
+        const result = await api.login(pending.email, pending.password, code.trim());
+        if (result.mfaRequired) {
+          setError('auth.error.mfaInvalid');
+          return false;
+        }
 
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await api.login(pendingMfa.email, pendingMfa.password, code.trim());
-      if (result.mfaRequired) {
+        await completeSignIn();
+        navigate(pending.returnTo ?? '/garage', { replace: true });
+        return true;
+      } catch {
         setError('auth.error.mfaInvalid');
-        return;
+        return false;
       }
-
-      await completeSignIn();
-      navigate(pendingMfa.returnTo ?? '/garage', { replace: true });
-    } catch {
-      setError('auth.error.mfaInvalid');
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   return (
@@ -65,9 +68,20 @@ export function MfaPage() {
 
         {error ? <p className="auth-error" role="alert">{t(error)}</p> : null}
 
-        <button type="submit" className="button button-primary" disabled={busy || !code.trim()}>
-          {busy ? '…' : t('auth.mfa.submit')}
-        </button>
+        <GlowButton
+          type="submit"
+          appearance="classic"
+          disabled={!code.trim()}
+          status={action.status}
+          labels={{
+            loading: t('button.mfa.loading'),
+            success: t('button.mfa.success'),
+            error: t('button.mfa.error')
+          }}
+          suppressErrorAnnouncement
+        >
+          {t('auth.mfa.submit')}
+        </GlowButton>
       </form>
 
       <div className="auth-links">

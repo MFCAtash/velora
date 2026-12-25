@@ -16,7 +16,9 @@ import { mediaUrl, responsiveImage } from '../media/media';
 import { applySeoHead } from '../ssr/clientHead';
 import { buildListingSeoHead } from '../ssr/seo';
 import { useServerData } from '../ssr/serverData';
+import { GlowButton } from './ui/GlowButton';
 import { MoneyText } from './ui/MoneyText';
+import { useActionButton } from './ui/useActionButton';
 
 type State =
   | { key: string; kind: 'loading' }
@@ -165,7 +167,8 @@ export function ListingDetailPage() {
 function ListingView({ listing, vehicle }: { listing: ListingCard; vehicle: VehicleDetail | null }) {
   const { t, formatNumber } = useI18n();
   const navigate = useLocalizedNavigate();
-  const { add, has, pendingId } = useCart();
+  const { add, has } = useCart();
+  const addAction = useActionButton({ resetKey: listing.vehicleId });
   const discovery = useDiscovery();
   const [active, setActive] = useState(0);
 
@@ -191,7 +194,6 @@ const heroImage = hero ? responsiveImage(hero.src) : null;
   const hasSpecs = power != null || acceleration != null || fuel != null;
 
   const inCart = has(listing.vehicleId);
-  const adding = pendingId === listing.vehicleId;
   const favoriteActive = discovery.favoriteIds.includes(listing.vehicleId);
   const compareActive = discovery.compareIds.includes(listing.vehicleId);
   const compareFull = discovery.compareIds.length >= MAX_COMPARE && !compareActive;
@@ -359,15 +361,22 @@ const heroImage = hero ? responsiveImage(hero.src) : null;
             {listing.concept ? (
               <button type="button" className="button button-primary" disabled>{t('listing.conceptBlocked')}</button>
             ) : (
-              <button
+              <GlowButton
                 type="button"
-                className={inCart ? 'button button-primary is-added' : 'button button-primary'}
-                onClick={() => void add(listing.vehicleId)}
-                disabled={adding || inCart}
+                appearance="classic"
+                className={inCart ? 'is-added' : undefined}
+                disabled={inCart && addAction.status === 'idle'}
+                status={addAction.status}
+                labels={{
+                  loading: t('button.cart.loading'),
+                  success: t('button.cart.success'),
+                  error: t('button.cart.error')
+                }}
+                onClick={() => void addAction.run(() => add(listing.vehicleId))}
               >
                 <span aria-hidden="true">{inCart ? '✓' : '+'}</span>
-                {inCart ? t('cart.inCart') : adding ? t('cart.adding') : t('cart.add')}
-              </button>
+                {inCart ? t('cart.inCart') : t('cart.add')}
+              </GlowButton>
             )}
 
             <div className="listing-tools">

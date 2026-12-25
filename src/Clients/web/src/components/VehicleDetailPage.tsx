@@ -18,7 +18,9 @@ import { VehicleLabelSection } from './print/VehicleLabel';
 import { ColorStudio } from './ColorStudio';
 import { DiscoveryRails } from './DiscoveryRails';
 import { InspectionReport } from './InspectionReport';
+import { GlowButton } from './ui/GlowButton';
 import { MoneyText } from './ui/MoneyText';
+import { useActionButton } from './ui/useActionButton';
 import { ProvenanceBadge } from './ui/ProvenanceBadge';
 import { VehicleGalleryPro } from './ui/VehicleGalleryPro';
 import { Viewer360 } from './Viewer360';
@@ -335,7 +337,8 @@ function DetailActions({ detail, availabilityKey }: { detail: VehicleDetail; ava
   const { card } = detail;
   const cardName = vehicleTitle([card.brandName, card.modelName, card.trimName]);
   const discovery = useDiscovery();
-  const { add, has, pendingId } = useCart();
+  const { add, has } = useCart();
+  const addAction = useActionButton({ resetKey: card.id });
   const [shared, setShared] = useState(false);
 
   const inCart = has(card.id);
@@ -373,15 +376,22 @@ function DetailActions({ detail, availabilityKey }: { detail: VehicleDetail; ava
         ) : null}
       </div>
 
-      <button
+      <GlowButton
         type="button"
-        className={inCart ? 'button button-primary detail-add is-added' : 'button button-primary detail-add'}
-        onClick={() => void add(card.id)}
-        disabled={pendingId === card.id || inCart}
+        appearance="classic"
+        className={inCart ? 'detail-add is-added' : 'detail-add'}
+        disabled={inCart && addAction.status === 'idle'}
+        status={addAction.status}
+        labels={{
+          loading: t('button.cart.loading'),
+          success: t('button.cart.success'),
+          error: t('button.cart.error')
+        }}
+        onClick={() => void addAction.run(() => add(card.id))}
       >
         <span aria-hidden="true">{inCart ? '✓' : '+'}</span>
-        {inCart ? t('cart.inCart') : pendingId === card.id ? t('cart.adding') : t('cart.add')}
-      </button>
+        {inCart ? t('cart.inCart') : t('cart.add')}
+      </GlowButton>
 
       <div className="detail-tools">
         <button

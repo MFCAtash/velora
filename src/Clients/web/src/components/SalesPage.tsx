@@ -4,7 +4,9 @@ import { fetchVehicles, type VehicleCard } from '../api/catalog';
 import { api } from '../api/sdk';
 import { useAuth } from '../auth/useAuth';
 import { useI18n } from '../i18n/useI18n';
+import { GlowButton } from './ui/GlowButton';
 import { MoneyText } from './ui/MoneyText';
+import { useActionButton } from './ui/useActionButton';
 import { StepProgress } from './ui/StepProgress';
 import { StepUpDialog } from './ui/StepUpDialog';
 import { TextPromptDialog } from './ui/TextPromptDialog';
@@ -121,6 +123,7 @@ const salesBase = '/api/v1/commerce/sales';
 export function SalesPage() {
   const { t, formatNumber, formatDateTime } = useI18n();
   const { user } = useAuth();
+  const purchaseAction = useActionButton();
 
   const [vehicles, setVehicles] = useState<VehicleCard[]>([]);
   const [vehicleId, setVehicleId] = useState('');
@@ -242,22 +245,25 @@ export function SalesPage() {
 
   async function submitPurchaseRequest(event: FormEvent): Promise<void> {
     event.preventDefault();
-    setError(null);
-
-    try {
-      await api.post(`${salesBase}/purchase-requests`, {
-        vehicleId,
-        customerName,
-        customerEmail,
-        customerPhone,
-        note: note || null,
-      });
-      setRequestSent(true);
-      setNote('');
-      reload();
-    } catch (cause) {
-      setError(cause instanceof Error && cause.message ? cause.message : t('sales.failed'));
-    }
+    await purchaseAction.run(async () => {
+      setError(null);
+      try {
+        await api.post(`${salesBase}/purchase-requests`, {
+          vehicleId,
+          customerName,
+          customerEmail,
+          customerPhone,
+          note: note || null,
+        });
+        setRequestSent(true);
+        setNote('');
+        reload();
+        return true;
+      } catch (cause) {
+        setError(cause instanceof Error && cause.message ? cause.message : t('sales.failed'));
+        return false;
+      }
+    });
   }
 
   function requestFinanceConfirm(event: FormEvent): void {
@@ -501,7 +507,19 @@ export function SalesPage() {
             <label><span>{t('auth.email')}</span><input type="email" value={customerEmail} maxLength={320} required onChange={(event) => setCustomerEmail(event.target.value)} /></label>
             <label><span>{t('sales.phone')}</span><input type="tel" value={customerPhone} maxLength={32} required onChange={(event) => setCustomerPhone(event.target.value)} /></label>
             <label><span>{t('sales.note')}</span><textarea value={note} maxLength={2000} onChange={(event) => setNote(event.target.value)} /></label>
-            <button type="submit" className="button button-primary">{t('sales.requestCta')}</button>
+            <GlowButton
+              type="submit"
+              appearance="classic"
+              status={purchaseAction.status}
+              labels={{
+                loading: t('button.sales.loading'),
+                success: t('button.sales.success'),
+                error: t('button.sales.error')
+              }}
+              suppressErrorAnnouncement
+            >
+              {t('sales.requestCta')}
+            </GlowButton>
             {requestSent ? <p className="auth-success" role="status">{t('sales.requestSent')}</p> : null}
           </form>
 

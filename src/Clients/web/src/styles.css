@@ -10495,3 +10495,127 @@ html[data-focus-mode="on"] .toast-host {
     break-inside: avoid;
   }
 }
+
+/* Action button state machine (F2 capability 14): loading/success/error states
+   share the same icon + text contract. Success and error use full token
+   backgrounds with --paper foreground (AA across all themes); the one-shot
+   pulse/shake are fully disabled in calm and reduced-motion. */
+.action-btn[data-action-status="loading"],
+.action-btn[data-action-status="success"],
+.action-btn[data-action-status="error"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  max-width: 100%;
+  cursor: progress;
+}
+
+.action-btn[data-action-status="loading"]:hover,
+.action-btn[data-action-status="loading"]:active {
+  transform: none;
+}
+
+.action-btn[data-action-status="success"],
+.action-btn[data-action-status="success"]:hover,
+.action-btn[data-action-status="success"]:active {
+  background: var(--success-text);
+  border-color: var(--success-text);
+  color: var(--paper);
+  box-shadow: none;
+  transform: none;
+  cursor: default;
+}
+
+.action-btn[data-action-status="error"],
+.action-btn[data-action-status="error"]:hover,
+.action-btn[data-action-status="error"]:active {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--paper);
+  box-shadow: none;
+  transform: none;
+  cursor: pointer;
+}
+
+.action-btn[data-action-status="success"]::after,
+.action-btn[data-action-status="error"]::after {
+  opacity: 0;
+}
+
+.action-btn[data-action-status="success"] {
+  animation: action-btn-pulse 450ms var(--ease-out) 1;
+}
+
+.action-btn[data-action-status="error"] {
+  animation: action-btn-shake 360ms var(--ease-out) 1;
+}
+
+.action-btn-icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 1.05em;
+  height: 1.05em;
+}
+
+.action-btn-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.action-btn-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@keyframes action-btn-pulse {
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.035);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes action-btn-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  20% {
+    transform: translateX(-3px);
+  }
+
+  40% {
+    transform: translateX(3px);
+  }
+
+  60% {
+    transform: translateX(-2px);
+  }
+
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+html[data-experience="calm"] .action-btn[data-action-status="success"],
+html[data-experience="calm"] .action-btn[data-action-status="error"] {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-btn[data-action-status="success"],
+  .action-btn[data-action-status="error"] {
+    animation: none;
+  }
+}

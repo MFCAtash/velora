@@ -271,6 +271,13 @@ export const experiencePresets = {
 
 **تست/گیت:** کیبورد/فوکوس/بازگشت فوکوس/`aria-live`؛ Undo فقط مجاز؛ ارسال دوباره/شبکه کند/خطای سرور؛ بازیابی/پاک‌سازی پیش‌نویس؛ CLS/visual/axe؛ calm؛ بودجه.
 
+**تصمیم‌های تأییدشده و پیاده‌شده (۱۴۰۵/۱۰/۰۴ — ۲۰۲۶-۱۲-۲۵):**
+- Button state machine مشترک در `src/experience/actionButtonState.ts` (ماشین حالت خالص) و `src/components/ui/useActionButton.ts` (قفل همگام با ref، پاک‌سازی تایمرها در unmount، `resetKey`) پیاده شد؛ `GlowButton` سازگار با مصرف‌کننده‌های قبلی ارتقا یافت و در افزودن به سبد (جزئیات خودرو و آگهی)، ورود، بازیابی رمز عبور، MFA و ثبت درخواست خرید فروش استفاده شد.
+- چرخه‌ی حالت: موفقیت ۲٫۴ ثانیه، خطا ۴ ثانیه و سپس بازگشت خودکار به idle؛ مقدار `0` یعنی ماندگاری تا `reset()` یا تغییر `resetKey`؛ خطا فوراً قابل تلاش مجدد است و موفقیت تا پایان مهلت قفل می‌کند. نتیجه‌ی `false` یا Promise ردشده خطاست و هر مقدار حل‌شده‌ی دیگر (`true`/`undefined`) موفقیت واقعی است.
+- دسترس‌پذیری: `aria-disabled` + قفل همگام (بدون `disabled` بومی مگر از سوی فراخوان)، حفظ فوکوس، ناحیه‌ی زنده‌ی داخلی (`role=status` برای بارگذاری/موفقیت و `role=alert` برای خطا) با امکان سرکوب اعلان تکراری وقتی فراخوان `role=alert` درون‌خطی دارد؛ همه‌ی متن‌ها در `messages.ts` با برابری fa/en.
+- ظاهر: پس‌زمینه‌ی کامل `var(--success-text)`/`var(--danger)` با متن `var(--paper)` (AA در همه‌ی ۳۵ تم)، آیکون + متن در همه‌ی حالت‌ها، پالس یک‌باره‌ی ۴۵۰ms و لرزش یک‌باره‌ی ۳۶۰ms که در calm و `prefers-reduced-motion` کاملاً خاموش‌اند.
+- Toast/Undo امن با `ToastHost` و allowlist فقط برای مقایسه، علاقه‌مندی‌ها و جست‌وجوهای ذخیره‌شده پیاده شده است؛ Undo برای سفارش، پرداخت، رزرو و پاک‌سازی Privacy Center ممنوع است.
+
 ### F3 — موتور حرکت، calm، سطح کیفیت، View Transition و Playground
 
 **کارهای فنی:** `experience` store/presets/tier کامل؛ Reveal/Stagger و تایپوگرافی فارسی‌ایمن (۲/۶)؛ View Transitions/shared element (۲۰)؛ Motion Director/Effect Registry (۸۷)؛ Effect Inspector (۸۸)؛ شبیه‌ساز دستگاه ضعیف (۸۲) با `?experience=low`/پنل debug و CPU/Network throttling در Playwright/Lighthouse؛ طلوع تم (۱۰۳)؛ Playground/Experiment Lab (I-19) با کنترل preset/tier؛ مستندسازی «افکت کجا مجاز است».

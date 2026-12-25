@@ -8,6 +8,8 @@ import { Link } from '../../i18n/LocalizedLink';
 import { useI18n } from '../../i18n/useI18n';
 import { useLocalizedNavigate } from '../../i18n/useLocalizedNavigate';
 import type { MessageKey } from '../../i18n/messages';
+import { GlowButton } from '../ui/GlowButton';
+import { useActionButton } from '../ui/useActionButton';
 import { AuthLayout } from './AuthLayout';
 
 export function LoginPage() {
@@ -15,35 +17,34 @@ export function LoginPage() {
   const navigate = useLocalizedNavigate();
   const [params] = useSearchParams();
   const { beginMfa, completeSignIn } = useAuth();
+  const action = useActionButton();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
 
   const returnTo = safeReturnTo(params.get('returnTo'), '/garage');
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
-    if (busy) return;
+    await action.run(async () => {
+      setError(null);
+      try {
+        const result = await api.login(email.trim(), password);
+        if (result.mfaRequired) {
+          beginMfa({ email: email.trim(), password, returnTo });
+          navigate('/mfa');
+          return true;
+        }
 
-    setBusy(true);
-    setError(null);
-    try {
-      const result = await api.login(email.trim(), password);
-      if (result.mfaRequired) {
-        beginMfa({ email: email.trim(), password, returnTo });
-        navigate('/mfa');
-        return;
+        await completeSignIn();
+        navigate(returnTo, { replace: true });
+        return true;
+      } catch (cause) {
+        setError(authErrorKey(cause));
+        throw cause;
       }
-
-      await completeSignIn();
-      navigate(returnTo, { replace: true });
-    } catch (cause) {
-      setError(authErrorKey(cause));
-    } finally {
-      setBusy(false);
-    }
+    });
   }
 
   return (
@@ -73,9 +74,20 @@ export function LoginPage() {
 
         {error ? <p className="auth-error" role="alert">{t(error)}</p> : null}
 
-        <button type="submit" className="button button-primary" disabled={busy || !email.trim() || !password}>
-          {busy ? '…' : t('auth.login.submit')}
-        </button>
+        <GlowButton
+          type="submit"
+          appearance="classic"
+          disabled={!email.trim() || !password}
+          status={action.status}
+          labels={{
+            loading: t('button.login.loading'),
+            success: t('button.login.success'),
+            error: t('button.login.error')
+          }}
+          suppressErrorAnnouncement
+        >
+          {t('auth.login.submit')}
+        </GlowButton>
       </form>
 
       <div className="auth-links">

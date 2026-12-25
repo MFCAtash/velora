@@ -9,7 +9,7 @@ import { defineConfig, devices } from '@playwright/test';
  */
 export default defineConfig({
   testDir: './quality-tests',
-  testMatch: /(visual|route-a11y|keyboard-a11y|view-transition|contrast|print|admin-publication|experience|toast)\.spec\.ts/,
+  testMatch: /(visual|route-a11y|keyboard-a11y|view-transition|contrast|print|admin-publication|experience|toast|button-state)\.spec\.ts/,
   timeout: 60_000,
   expect: {
     timeout: 10_000,
