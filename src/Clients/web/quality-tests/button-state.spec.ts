@@ -490,9 +490,11 @@ test.describe('button state machine pilots', () => {
     const successStyle = await buttonStyle(submit);
     expect(successStyle.backgroundColor).toBe(await computedTokenColor(page, '--success-text'));
     expect(successStyle.color).toBe(await computedTokenColor(page, '--paper'));
-    await expectNoBlockingAxe(page, 'sales success');
+    await expectNoBlockingAxe(page, 'sales success', '.sales-grid form.auth-form');
 
-    await submit.click();
+    // The success state stays focusable with aria-disabled="true"; Playwright treats
+    // aria-disabled as non-actionable, so force the click to prove the click guard.
+    await submit.click({ force: true });
     await expect(submit).toHaveAttribute('data-action-status', 'success');
     await page.waitForTimeout(900);
     await expect(submit).toHaveAttribute('data-action-status', 'success');

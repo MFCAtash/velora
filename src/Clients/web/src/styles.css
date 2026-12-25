@@ -4222,6 +4222,23 @@ img {
     padding-block: 8px;
   }
 
+  /* Signed-in controls (account chip + bell + command/theme/language) exceed a
+     320px viewport if kept on one line; wrap them and give the account chip its
+     own row instead of pushing the page into horizontal scroll. */
+  .header-controls {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .account-chip {
+    flex-basis: 100%;
+    justify-content: flex-end;
+    max-width: 100%;
+  }
+
   .account-login {
     display: none;
   }
@@ -6924,9 +6941,27 @@ img {
   color: var(--muted);
 }
 
+.alerts-create .form-field {
+  display: grid;
+  gap: 5px;
+  flex: 1 1 150px;
+  min-width: 150px;
+}
+
+.alerts-create .form-field label {
+  min-width: 0;
+  flex: none;
+}
+
+.alerts-create .form-error-summary,
+.alerts-create .form-draft-bar {
+  flex-basis: 100%;
+}
+
 .alerts-create input:not([type="checkbox"]),
 .alerts-create select {
   min-height: 38px;
+  width: 100%;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
@@ -6936,6 +6971,20 @@ img {
   padding: 6px 10px;
 }
 
+.alerts-create input:not([type="checkbox"]):focus-visible,
+.alerts-create select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.alerts-create input:not([type="checkbox"])[aria-invalid="true"],
+.alerts-create select[aria-invalid="true"],
+.auth-form input[aria-invalid="true"],
+.auth-form select[aria-invalid="true"],
+.auth-form textarea[aria-invalid="true"] {
+  border-color: color-mix(in srgb, var(--danger) 70%, var(--line));
+}
+
 .checkbox-field {
   display: inline-flex;
   align-items: center;
@@ -6943,6 +6992,11 @@ img {
   min-height: 38px;
   font-size: 12px;
   color: var(--muted);
+}
+
+.alerts-create .checkbox-field {
+  flex: 0 0 auto;
+  min-width: 0;
 }
 
 .alerts-rules,
@@ -7017,7 +7071,9 @@ img {
   color: var(--muted);
 }
 
-.auth-form input {
+.auth-form input,
+.auth-form select,
+.auth-form textarea {
   min-height: 44px;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
@@ -7029,7 +7085,14 @@ img {
   width: 100%;
 }
 
-.auth-form input:focus-visible {
+.auth-form textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.auth-form input:focus-visible,
+.auth-form select:focus-visible,
+.auth-form textarea:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 1px;
 }
@@ -7060,6 +7123,115 @@ img {
   border-radius: var(--radius-sm);
   padding: 10px 12px;
   font-size: 13px;
+}
+
+/* Shared advanced form states: field errors, error summary and draft status */
+.form-field {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.field-error-icon {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
+  border: 1px solid color-mix(in srgb, var(--danger) 60%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--danger) 22%, var(--surface));
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.form-error-summary {
+  display: grid;
+  gap: 8px;
+}
+
+.form-error-summary-title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.form-error-summary-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-inline-start: 18px;
+}
+
+.form-error-summary-list a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.form-error-summary-list a:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.form-error-summary-form {
+  margin: 0;
+}
+
+.form-draft-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--surface) 80%, transparent);
+  font-size: 12px;
+}
+
+.form-draft-copy {
+  display: grid;
+  flex: 1 1 200px;
+  gap: 3px;
+  min-width: 0;
+}
+
+.form-draft-status {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.form-draft-hint {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.form-draft-discard {
+  padding-block: 6px;
+  min-height: 32px;
+}
+
+.form-draft-discard:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .auth-links {

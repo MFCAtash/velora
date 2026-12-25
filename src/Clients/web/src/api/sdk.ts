@@ -226,12 +226,21 @@ const CSRF_HEADER = 'X-CSRF-TOKEN';
 const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 
 /** Client-generated idempotency key (ADR-022); no web storage, no secrets. */
-function newIdempotencyKey(): string {
+export function createIdempotencyKey(): string {
   const cryptoObj = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
   if (cryptoObj && typeof cryptoObj.randomUUID === 'function') {
     return cryptoObj.randomUUID();
   }
   return `idem-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+}
+
+export interface UnsafeRequestOptions {
+  /**
+   * Stable key for retrying the exact same payload (ADR-022). The server replays
+   * a completed response, rejects a different body with 409 and releases 5xx
+   * reservations so the same key can be retried safely.
+   */
+  idempotencyKey?: string;
 }
 
 function joinUrl(base: string, path: string): string {
@@ -272,7 +281,13 @@ export function createApiClient(options: ApiClientOptions = {}) {
   }
 
   /** Unsafe verb with CSRF: fetch `/api/v1/auth/antiforgery`, send `X-CSRF-TOKEN`. */
-  async function send<T>(method: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  async function send<T>(
+    method: string,
+    path: string,
+    body?: unknown,
+    signal?: AbortSignal,
+    options?: UnsafeRequestOptions,
+  ): Promise<T> {
     const tokenResponse = await fetchFn(joinUrl(baseUrl, '/api/v1/auth/antiforgery'), {
       method: 'GET',
       credentials: 'same-origin',
@@ -285,7 +300,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
     const headers = new Headers({ Accept: 'application/json', 'Content-Type': 'application/json' });
     headers.set(token.headerName ?? CSRF_HEADER, token.token);
     // Sent on every unsafe verb; the server enforces it only where idempotency is required (ADR-022).
-    headers.set(IDEMPOTENCY_HEADER, newIdempotencyKey());
+    headers.set(IDEMPOTENCY_HEADER, options?.idempotencyKey ?? createIdempotencyKey());
 
     return request<T>(path, {
       method,
@@ -425,17 +440,17 @@ export function createApiClient(options: ApiClientOptions = {}) {
     get<T>(path: string, signal?: AbortSignal): Promise<T> {
       return get<T>(path, signal);
     },
-    post<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-      return send<T>('POST', path, body, signal);
+    post<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
+      return send<T>('POST', path, body, signal, options);
     },
     postForm<T>(path: string, formData: FormData, signal?: AbortSignal): Promise<T> {
       return postForm<T>(path, formData, signal);
     },
-    put<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
-      return send<T>('PUT', path, body, signal);
+    put<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
+      return send<T>('PUT', path, body, signal, options);
     },
-    delete<T>(path: string, signal?: AbortSignal): Promise<T> {
-      return send<T>('DELETE', path, undefined, signal);
+    delete<T>(path: string, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
+      return send<T>('DELETE', path, undefined, signal, options);
     },
   };
 

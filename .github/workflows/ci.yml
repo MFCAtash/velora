@@ -161,7 +161,7 @@ jobs:
       # computed-token contrast, Storybook stories and the production PWA build are
       # platform-independent.
       - name: Accessibility + keyboard + print + view transitions + contrast (mock data)
-        run: pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts route-a11y keyboard-a11y print view-transition contrast experience toast button-state skeleton
+        run: pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts route-a11y keyboard-a11y print view-transition contrast experience toast button-state skeleton forms
       - name: Storybook accessibility
         run: pnpm --dir src/Clients/web run test:storybook
       - name: PWA shell (production build + preview)

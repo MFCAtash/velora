@@ -1,8 +1,32 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from '../i18n/LocalizedLink';
-import { api } from '../api/sdk';
+import { ApiError, api } from '../api/sdk';
+import { useAuth } from '../auth/useAuth';
 import { useI18n } from '../i18n/useI18n';
 import { Skeleton } from './ui/Skeleton';
+import { GlowButton } from './ui/GlowButton';
+import { useActionButton } from './ui/useActionButton';
+import { FormErrorSummary } from '../forms/FormErrorSummary';
+import { FormDraftBar } from '../forms/FormDraftBar';
+import { ALERT_RULE_DRAFT_KEY, alertRuleDraftStore, sameDraftFields } from '../forms/formDraft';
+import {
+  ALERT_RULE_EMPTY,
+  ALERT_RULE_FIELDS,
+  ALERT_RULE_FIELD_ORDER,
+  ALERT_RULE_LABEL_KEYS,
+  buildAlertRulePayload,
+  focusFirstErrorField,
+  formErrorId,
+  formFieldId,
+  hasProhibitedAlertContent,
+  parseAlertRuleProblem,
+  validateAlertRule,
+  type AlertRuleFormValues,
+  type AlertRuleTextField,
+  type FieldErrors
+} from '../forms/formValidation';
+import { useFormDraft } from '../forms/useFormDraft';
+import { clearSubmissionKey, stableIdempotencyKey, type SubmissionKeyRef } from '../forms/formSubmission';
 
 export interface AlertRule {
   id: string;
@@ -27,9 +51,23 @@ export interface AlertNotification {
 
 const rulesPath = '/api/v1/catalog/me/alerts/rules';
 const notificationsPath = '/api/v1/catalog/me/alerts/notifications';
+const FORM_ID = 'alert-rule';
+
+const ALERT_RULE_INPUTS: ReadonlyArray<{
+  field: AlertRuleTextField;
+  maxLength: number;
+  required?: boolean;
+}> = [
+  { field: 'name', maxLength: 80, required: true },
+  { field: 'query', maxLength: 120 },
+  { field: 'brand', maxLength: 120 },
+  { field: 'bodyType', maxLength: 120 },
+  { field: 'fuelType', maxLength: 120 }
+];
 
 export function AlertsPage() {
   const { t, formatDateTime } = useI18n();
+  const { user } = useAuth();
   const [rules, setRules] = useState<AlertRule[]>([]);
   const [notifications, setNotifications] = useState<AlertNotification[]>([]);
   const [loading, setLoading] = useState(true);
@@ -37,13 +75,36 @@ export function AlertsPage() {
   const [loginRequired, setLoginRequired] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [unreadOnly, setUnreadOnly] = useState(false);
-  const [name, setName] = useState('');
-  const [query, setQuery] = useState('');
-  const [brand, setBrand] = useState('');
-  const [bodyType, setBodyType] = useState('');
-  const [fuelType, setFuelType] = useState('');
-  const [isActive, setIsActive] = useState(true);
+  const [values, setValues] = useState<AlertRuleFormValues>(ALERT_RULE_EMPTY);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
+  const createAction = useActionButton();
+  const submissionKeyRef = useRef<SubmissionKeyRef['current']>(null);
+
+  const restoreValues = useCallback(
+    (next: AlertRuleFormValues): void => {
+      setValues(next);
+      setFieldErrors({});
+      setFormError(null);
+      createAction.reset();
+    },
+    [createAction]
+  );
+
+  const draft = useFormDraft<AlertRuleFormValues>({
+    draftKey: ALERT_RULE_DRAFT_KEY,
+    owner: user?.userId ?? 'guest',
+    fields: ALERT_RULE_FIELDS,
+    values,
+    initialValues: ALERT_RULE_EMPTY,
+    onRestore: restoreValues,
+    store: alertRuleDraftStore,
+    enabled: Boolean(user),
+    hasSensitiveContent: hasProhibitedAlertContent
+  });
+
+  const hasDraftContent = !sameDraftFields(values, ALERT_RULE_EMPTY, ALERT_RULE_FIELDS);
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
@@ -74,29 +135,65 @@ export function AlertsPage() {
     return () => controller.abort();
   }, [reloadKey, unreadOnly]);
 
+  function updateField<K extends keyof AlertRuleFormValues>(
+    field: K,
+    value: AlertRuleFormValues[K]
+  ): void {
+    setValues((current) => ({ ...current, [field]: value }));
+    setFormError(null);
+    setFieldErrors((current) => {
+      const key = field as string;
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  }
+
   async function createRule(event: FormEvent): Promise<void> {
     event.preventDefault();
-    const cleanName = name.trim();
-    if (!cleanName) return;
-
-    const params: Record<string, string> = {};
-    if (query.trim()) params.search = query.trim();
-    if (brand.trim()) params.brand = brand.trim();
-    if (bodyType.trim()) params.bodyType = bodyType.trim();
-    if (fuelType.trim()) params.fuelType = fuelType.trim();
-
-    try {
-      await api.post(rulesPath, { name: cleanName, params, isActive });
-      setName('');
-      setQuery('');
-      setBrand('');
-      setBodyType('');
-      setFuelType('');
-      setIsActive(true);
-      reload();
-    } catch {
-      setFailed(true);
+    if (createAction.locked) return;
+    const clientErrors = validateAlertRule(values);
+    if (Object.keys(clientErrors).length > 0) {
+      setFieldErrors(clientErrors);
+      setFormError(null);
+      focusFirstErrorField(FORM_ID, clientErrors, ALERT_RULE_FIELD_ORDER);
+      return;
     }
+
+    await createAction.run(async () => {
+      setFieldErrors({});
+      setFormError(null);
+      await draft.flush();
+      const payload = buildAlertRulePayload(values);
+      const signature = JSON.stringify(payload);
+      const idempotencyKey = stableIdempotencyKey(submissionKeyRef, signature);
+      try {
+        await api.post(rulesPath, payload, undefined, { idempotencyKey });
+        clearSubmissionKey(submissionKeyRef);
+        draft.clear();
+        setValues(ALERT_RULE_EMPTY);
+        reload();
+        return true;
+      } catch (cause) {
+        if (cause instanceof ApiError) {
+          const parsed = parseAlertRuleProblem(cause.problem);
+          if (Object.keys(parsed.fieldErrors).length > 0) {
+            setFieldErrors(parsed.fieldErrors);
+            focusFirstErrorField(FORM_ID, parsed.fieldErrors, ALERT_RULE_FIELD_ORDER);
+          }
+          if (parsed.formError) setFormError(t(parsed.formError));
+          else if (Object.keys(parsed.fieldErrors).length === 0) {
+            setFormError(
+              cause.problem?.detail || cause.problem?.title || cause.message || t('alerts.failed')
+            );
+          }
+        } else {
+          setFormError(t('alerts.failed'));
+        }
+        return false;
+      }
+    });
   }
 
   async function checkRule(ruleId?: string): Promise<void> {
@@ -217,14 +314,62 @@ export function AlertsPage() {
         </Skeleton>
       ) : (
         <>
-          <form className="alerts-create" onSubmit={(event) => void createRule(event)}>
-            <label><span>{t('alerts.ruleName')}</span><input value={name} maxLength={80} onChange={(event) => setName(event.target.value)} /></label>
-            <label><span>{t('filter.search.label')}</span><input value={query} maxLength={120} onChange={(event) => setQuery(event.target.value)} /></label>
-            <label><span>{t('filter.suggestion.brand')}</span><input value={brand} maxLength={120} onChange={(event) => setBrand(event.target.value)} /></label>
-            <label><span>{t('filter.bodyType')}</span><input value={bodyType} maxLength={120} onChange={(event) => setBodyType(event.target.value)} /></label>
-            <label><span>{t('filter.fuelType')}</span><input value={fuelType} maxLength={120} onChange={(event) => setFuelType(event.target.value)} /></label>
-            <label className="checkbox-field"><input type="checkbox" checked={isActive} onChange={(event) => setIsActive(event.target.checked)} /><span>{t('alerts.active')}</span></label>
-            <button type="submit" className="button" disabled={!name.trim()}>{t('alerts.createRule')}</button>
+          <form className="alerts-create" noValidate onSubmit={(event) => void createRule(event)}>
+            <FormErrorSummary
+              idPrefix={FORM_ID}
+              fieldErrors={fieldErrors}
+              order={ALERT_RULE_FIELD_ORDER}
+              labels={ALERT_RULE_LABEL_KEYS}
+              formError={formError}
+              className="alerts-create-summary"
+            />
+            {ALERT_RULE_INPUTS.map(({ field, maxLength, required }) => {
+              const errorKey = fieldErrors[field];
+              const inputId = formFieldId(FORM_ID, field);
+              const errorId = formErrorId(FORM_ID, field);
+              return (
+                <div className="form-field" key={field}>
+                  <label htmlFor={inputId}>{t(ALERT_RULE_LABEL_KEYS[field])}</label>
+                  <input
+                    id={inputId}
+                    value={values[field]}
+                    maxLength={maxLength}
+                    required={required}
+                    aria-invalid={errorKey ? true : undefined}
+                    aria-describedby={errorKey ? errorId : undefined}
+                    onChange={(event) => updateField(field, event.target.value)}
+                  />
+                  {errorKey ? (
+                    <p className="field-error" id={errorId}>
+                      <span className="field-error-icon" aria-hidden="true">!</span>
+                      {t(errorKey)}
+                    </p>
+                  ) : null}
+                </div>
+              );
+            })}
+            <label className="checkbox-field"><input type="checkbox" checked={values.isActive} onChange={(event) => updateField('isActive', event.target.checked)} /><span>{t('alerts.active')}</span></label>
+            <GlowButton
+              type="submit"
+              appearance="classic"
+              variant="outline"
+              status={createAction.status}
+              labels={{
+                loading: t('alerts.creating'),
+                success: t('alerts.created'),
+                error: t('alerts.createFailed')
+              }}
+              suppressErrorAnnouncement
+            >
+              {t('alerts.createRule')}
+            </GlowButton>
+            <FormDraftBar
+              status={draft.status}
+              messageKey={draft.messageKey}
+              hintKey="form.draft.cookieHint"
+              canDiscard={hasDraftContent}
+              onDiscard={draft.discard}
+            />
           </form>
 
           <section className="alerts-rules" aria-label={t('alerts.rules')}>

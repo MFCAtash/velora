@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from '../i18n/LocalizedLink';
 import { fetchVehicles, type VehicleCard } from '../api/catalog';
-import { api } from '../api/sdk';
+import { ApiError, api } from '../api/sdk';
 import { useAuth } from '../auth/useAuth';
 import { useI18n } from '../i18n/useI18n';
 import { GlowButton } from './ui/GlowButton';
@@ -11,6 +11,31 @@ import { StepProgress } from './ui/StepProgress';
 import { StepUpDialog } from './ui/StepUpDialog';
 import { TextPromptDialog } from './ui/TextPromptDialog';
 import { UploadDropzone } from './ui/UploadDropzone';
+import { FormErrorSummary } from '../forms/FormErrorSummary';
+import { FormDraftBar } from '../forms/FormDraftBar';
+import {
+  PURCHASE_REQUEST_DRAFT_KEY,
+  memoryDraftStore,
+  sameDraftFields
+} from '../forms/formDraft';
+import {
+  PURCHASE_REQUEST_EMPTY,
+  PURCHASE_REQUEST_FIELDS,
+  PURCHASE_REQUEST_FIELD_ORDER,
+  PURCHASE_REQUEST_LABEL_KEYS,
+  buildPurchaseRequestPayload,
+  focusFirstErrorField,
+  formErrorId,
+  formFieldId,
+  hasSensitiveSalesContent,
+  parsePurchaseRequestProblem,
+  validatePurchaseRequest,
+  type FieldErrors,
+  type PurchaseRequestField,
+  type PurchaseRequestFormValues
+} from '../forms/formValidation';
+import { useFormDraft } from '../forms/useFormDraft';
+import { clearSubmissionKey, stableIdempotencyKey, type SubmissionKeyRef } from '../forms/formSubmission';
 
 export interface QuotationSnapshotDto {
   vehicleId: string;
@@ -119,6 +144,7 @@ export interface OrderDeliveryDto {
 }
 
 const salesBase = '/api/v1/commerce/sales';
+const PURCHASE_FORM_ID = 'purchase-request';
 
 export function SalesPage() {
   const { t, formatNumber, formatDateTime } = useI18n();
@@ -126,13 +152,53 @@ export function SalesPage() {
   const purchaseAction = useActionButton();
 
   const [vehicles, setVehicles] = useState<VehicleCard[]>([]);
-  const [vehicleId, setVehicleId] = useState('');
-  const [customerName, setCustomerName] = useState('');
-  const [customerEmail, setCustomerEmail] = useState('');
-  const [customerPhone, setCustomerPhone] = useState('');
-  const [note, setNote] = useState('');
+  const [purchaseValues, setPurchaseValues] = useState<PurchaseRequestFormValues>(PURCHASE_REQUEST_EMPTY);
+  const [purchaseErrors, setPurchaseErrors] = useState<FieldErrors>({});
+  const [purchaseFormError, setPurchaseFormError] = useState<string | null>(null);
   const [requestSent, setRequestSent] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const purchaseKeyRef = useRef<SubmissionKeyRef['current']>(null);
+
+  const restorePurchaseValues = useCallback(
+    (next: PurchaseRequestFormValues): void => {
+      setPurchaseValues(next);
+      setPurchaseErrors({});
+      setPurchaseFormError(null);
+      purchaseAction.reset();
+    },
+    [purchaseAction]
+  );
+
+  // Purchase requests contain PII, so the draft lives only in memory (never a cookie)
+  // and is cleared on success or discard.
+  const purchaseDraft = useFormDraft<PurchaseRequestFormValues>({
+    draftKey: PURCHASE_REQUEST_DRAFT_KEY,
+    owner: user?.userId ?? 'guest',
+    fields: PURCHASE_REQUEST_FIELDS,
+    values: purchaseValues,
+    initialValues: PURCHASE_REQUEST_EMPTY,
+    onRestore: restorePurchaseValues,
+    store: memoryDraftStore,
+    enabled: Boolean(user),
+    hasSensitiveContent: hasSensitiveSalesContent
+  });
+  const hasPurchaseDraftContent = !sameDraftFields(
+    purchaseValues,
+    PURCHASE_REQUEST_EMPTY,
+    PURCHASE_REQUEST_FIELDS
+  );
+
+  function updatePurchaseField(field: PurchaseRequestField, value: string): void {
+    setPurchaseValues((current) => ({ ...current, [field]: value }));
+    setPurchaseFormError(null);
+    setPurchaseErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
+
   const [myQuotations, setMyQuotations] = useState<QuotationDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [reloadKey, setReloadKey] = useState(0);
@@ -245,22 +311,49 @@ export function SalesPage() {
 
   async function submitPurchaseRequest(event: FormEvent): Promise<void> {
     event.preventDefault();
+    if (purchaseAction.locked) return;
+    setError(null);
+    const clientErrors = validatePurchaseRequest(purchaseValues);
+    if (Object.keys(clientErrors).length > 0) {
+      setPurchaseErrors(clientErrors);
+      setPurchaseFormError(null);
+      focusFirstErrorField(PURCHASE_FORM_ID, clientErrors, PURCHASE_REQUEST_FIELD_ORDER);
+      return;
+    }
+
     await purchaseAction.run(async () => {
-      setError(null);
+      setPurchaseErrors({});
+      setPurchaseFormError(null);
+      setRequestSent(false);
+      await purchaseDraft.flush();
+      const payload = buildPurchaseRequestPayload(purchaseValues);
+      const signature = JSON.stringify(payload);
+      const idempotencyKey = stableIdempotencyKey(purchaseKeyRef, signature);
       try {
-        await api.post(`${salesBase}/purchase-requests`, {
-          vehicleId,
-          customerName,
-          customerEmail,
-          customerPhone,
-          note: note || null,
-        });
+        await api.post(`${salesBase}/purchase-requests`, payload, undefined, { idempotencyKey });
+        clearSubmissionKey(purchaseKeyRef);
+        purchaseDraft.clear();
+        setPurchaseValues(PURCHASE_REQUEST_EMPTY);
         setRequestSent(true);
-        setNote('');
         reload();
         return true;
       } catch (cause) {
-        setError(cause instanceof Error && cause.message ? cause.message : t('sales.failed'));
+        if (cause instanceof ApiError) {
+          const parsed = parsePurchaseRequestProblem(cause.problem, purchaseValues);
+          if (Object.keys(parsed.fieldErrors).length > 0) {
+            setPurchaseErrors(parsed.fieldErrors);
+            focusFirstErrorField(PURCHASE_FORM_ID, parsed.fieldErrors, PURCHASE_REQUEST_FIELD_ORDER);
+          }
+          if (parsed.formError) {
+            setPurchaseFormError(t(parsed.formError));
+          } else if (Object.keys(parsed.fieldErrors).length === 0) {
+            setPurchaseFormError(
+              cause.problem?.detail || cause.problem?.title || cause.message || t('sales.failed')
+            );
+          }
+          return false;
+        }
+        setPurchaseFormError(t('sales.failed'));
         return false;
       }
     });
@@ -491,10 +584,32 @@ export function SalesPage() {
         {error ? <p className="auth-error" role="alert">{error}</p> : null}
 
         <div className="sales-grid">
-          <form className="auth-form" onSubmit={(event) => void submitPurchaseRequest(event)}>
+          <form
+            className="auth-form purchase-form"
+            noValidate
+            onSubmit={(event) => void submitPurchaseRequest(event)}
+          >
             <h3>{t('sales.requestTitle')}</h3>
-            <label><span>{t('sales.vehicle')}</span>
-              <select value={vehicleId} required onChange={(event) => setVehicleId(event.target.value)}>
+            <FormErrorSummary
+              idPrefix={PURCHASE_FORM_ID}
+              fieldErrors={purchaseErrors}
+              order={PURCHASE_REQUEST_FIELD_ORDER}
+              labels={PURCHASE_REQUEST_LABEL_KEYS}
+              formError={purchaseFormError}
+              className="purchase-form-summary"
+            />
+            <div className="form-field">
+              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'vehicleId')}>{t('sales.vehicle')}</label>
+              <select
+                id={formFieldId(PURCHASE_FORM_ID, 'vehicleId')}
+                value={purchaseValues.vehicleId}
+                required
+                aria-invalid={purchaseErrors.vehicleId ? true : undefined}
+                aria-describedby={
+                  purchaseErrors.vehicleId ? formErrorId(PURCHASE_FORM_ID, 'vehicleId') : undefined
+                }
+                onChange={(event) => updatePurchaseField('vehicleId', event.target.value)}
+              >
                 <option value="">{t('garage.chooseVehicle')}</option>
                 {vehicles.map((vehicle) => (
                   <option key={vehicle.id} value={vehicle.id}>
@@ -502,11 +617,95 @@ export function SalesPage() {
                   </option>
                 ))}
               </select>
-            </label>
-            <label><span>{t('sales.name')}</span><input type="text" value={customerName} maxLength={120} required onChange={(event) => setCustomerName(event.target.value)} /></label>
-            <label><span>{t('auth.email')}</span><input type="email" value={customerEmail} maxLength={320} required onChange={(event) => setCustomerEmail(event.target.value)} /></label>
-            <label><span>{t('sales.phone')}</span><input type="tel" value={customerPhone} maxLength={32} required onChange={(event) => setCustomerPhone(event.target.value)} /></label>
-            <label><span>{t('sales.note')}</span><textarea value={note} maxLength={2000} onChange={(event) => setNote(event.target.value)} /></label>
+              {purchaseErrors.vehicleId ? (
+                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'vehicleId')}>
+                  <span className="field-error-icon" aria-hidden="true">!</span>
+                  {t(purchaseErrors.vehicleId)}
+                </p>
+              ) : null}
+            </div>
+            <div className="form-field">
+              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'customerName')}>{t('sales.name')}</label>
+              <input
+                id={formFieldId(PURCHASE_FORM_ID, 'customerName')}
+                type="text"
+                value={purchaseValues.customerName}
+                maxLength={120}
+                required
+                aria-invalid={purchaseErrors.customerName ? true : undefined}
+                aria-describedby={
+                  purchaseErrors.customerName ? formErrorId(PURCHASE_FORM_ID, 'customerName') : undefined
+                }
+                onChange={(event) => updatePurchaseField('customerName', event.target.value)}
+              />
+              {purchaseErrors.customerName ? (
+                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'customerName')}>
+                  <span className="field-error-icon" aria-hidden="true">!</span>
+                  {t(purchaseErrors.customerName)}
+                </p>
+              ) : null}
+            </div>
+            <div className="form-field">
+              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'customerEmail')}>{t('auth.email')}</label>
+              <input
+                id={formFieldId(PURCHASE_FORM_ID, 'customerEmail')}
+                type="email"
+                value={purchaseValues.customerEmail}
+                maxLength={320}
+                required
+                aria-invalid={purchaseErrors.customerEmail ? true : undefined}
+                aria-describedby={
+                  purchaseErrors.customerEmail ? formErrorId(PURCHASE_FORM_ID, 'customerEmail') : undefined
+                }
+                onChange={(event) => updatePurchaseField('customerEmail', event.target.value)}
+              />
+              {purchaseErrors.customerEmail ? (
+                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'customerEmail')}>
+                  <span className="field-error-icon" aria-hidden="true">!</span>
+                  {t(purchaseErrors.customerEmail)}
+                </p>
+              ) : null}
+            </div>
+            <div className="form-field">
+              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'customerPhone')}>{t('sales.phone')}</label>
+              <input
+                id={formFieldId(PURCHASE_FORM_ID, 'customerPhone')}
+                type="tel"
+                value={purchaseValues.customerPhone}
+                maxLength={32}
+                required
+                aria-invalid={purchaseErrors.customerPhone ? true : undefined}
+                aria-describedby={
+                  purchaseErrors.customerPhone ? formErrorId(PURCHASE_FORM_ID, 'customerPhone') : undefined
+                }
+                onChange={(event) => updatePurchaseField('customerPhone', event.target.value)}
+              />
+              {purchaseErrors.customerPhone ? (
+                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'customerPhone')}>
+                  <span className="field-error-icon" aria-hidden="true">!</span>
+                  {t(purchaseErrors.customerPhone)}
+                </p>
+              ) : null}
+            </div>
+            <div className="form-field">
+              <label htmlFor={formFieldId(PURCHASE_FORM_ID, 'note')}>{t('sales.note')}</label>
+              <textarea
+                id={formFieldId(PURCHASE_FORM_ID, 'note')}
+                value={purchaseValues.note}
+                maxLength={2000}
+                aria-invalid={purchaseErrors.note ? true : undefined}
+                aria-describedby={
+                  purchaseErrors.note ? formErrorId(PURCHASE_FORM_ID, 'note') : undefined
+                }
+                onChange={(event) => updatePurchaseField('note', event.target.value)}
+              />
+              {purchaseErrors.note ? (
+                <p className="field-error" id={formErrorId(PURCHASE_FORM_ID, 'note')}>
+                  <span className="field-error-icon" aria-hidden="true">!</span>
+                  {t(purchaseErrors.note)}
+                </p>
+              ) : null}
+            </div>
             <GlowButton
               type="submit"
               appearance="classic"
@@ -520,6 +719,13 @@ export function SalesPage() {
             >
               {t('sales.requestCta')}
             </GlowButton>
+            <FormDraftBar
+              status={purchaseDraft.status}
+              messageKey={purchaseDraft.messageKey}
+              hintKey="form.draft.memoryHint"
+              canDiscard={hasPurchaseDraftContent}
+              onDiscard={purchaseDraft.discard}
+            />
             {requestSent ? <p className="auth-success" role="status">{t('sales.requestSent')}</p> : null}
           </form>
 

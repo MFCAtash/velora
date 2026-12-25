@@ -16,6 +16,7 @@ import {
   focusModeCookieName
 } from './experienceConfig';
 import { resetExperiencePreferences } from './experienceStore';
+import { ALERT_RULE_DRAFT_COOKIE, resetDraftPreferences } from '../forms/formDraft';
 
 export type PreferenceCategoryId =
   | 'appearance'
@@ -24,7 +25,8 @@ export type PreferenceCategoryId =
   | 'favorites'
   | 'recentViews'
   | 'recentSearches'
-  | 'savedSearches';
+  | 'savedSearches'
+  | 'drafts';
 
 export interface PreferenceCategory {
   id: PreferenceCategoryId;
@@ -93,6 +95,12 @@ export const preferenceCategories: readonly PreferenceCategory[] = [
     cookieNames: [discoveryCookieNames.savedSearches],
     labelKey: 'privacy.category.savedSearches',
     descriptionKey: 'privacy.category.savedSearchesHint'
+  },
+  {
+    id: 'drafts',
+    cookieNames: [ALERT_RULE_DRAFT_COOKIE],
+    labelKey: 'privacy.category.drafts',
+    descriptionKey: 'privacy.category.draftsHint'
   }
 ];
 
@@ -118,7 +126,8 @@ const categoryResets: Record<PreferenceCategoryId, () => void> = {
   favorites: () => resetDiscoverySlices(['favoriteIds']),
   recentViews: () => resetDiscoverySlices(['recentIds']),
   recentSearches: () => resetDiscoverySlices(['recentSearches']),
-  savedSearches: () => resetDiscoverySlices(['savedSearches'])
+  savedSearches: () => resetDiscoverySlices(['savedSearches']),
+  drafts: () => resetDraftPreferences()
 };
 
 export function clearPreferenceCategory(id: PreferenceCategoryId): void {

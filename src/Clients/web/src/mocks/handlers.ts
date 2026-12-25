@@ -6,6 +6,7 @@ import listingsFixture from './fixtures/listings.json';
 import specsFixture from './fixtures/specs.json';
 import type { Brand, VehicleCard, VehicleDetail, VehicleSuggestion } from '../api/catalog';
 import type { ListingCard } from '../api/listings';
+import { containsProhibitedAlertContent } from '../forms/formValidation';
 
 const brands = brandsFixture as Brand[];
 const vehicles = vehiclesFixture as VehicleCard[];
@@ -108,6 +109,36 @@ interface MockSavedSearch {
 // Per-page in-memory server Garage fixtures for the quality suite; anonymous requests still get 401.
 const mockSavedSearches: MockSavedSearch[] = [];
 let mockSavedSearchSequence = 0;
+
+interface MockAlertRule {
+  id: string;
+  name: string;
+  params: Record<string, string>;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface MockAlertNotification {
+  id: string;
+  ruleId: string;
+  vehicleId: string;
+  title: string;
+  body: string;
+  eventType: string;
+  createdAt: string;
+  isRead: boolean;
+  readAt: string | null;
+}
+
+const mockAlertRules: MockAlertRule[] = [];
+const mockAlertNotifications: MockAlertNotification[] = [];
+let mockAlertSequence = 0;
+const mockAlertParamKeys = new Set(['brand', 'search', 'bodyType', 'fuelType', 'sort', 'view']);
+
+function alertsUnauthorized() {
+  return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+}
 
 interface MockPublicationItem {
   id: string;
@@ -326,8 +357,39 @@ export const handlers = [
   http.get('/api/v1/commerce/sales/finance-quotations', () => HttpResponse.json([])),
   http.post('/api/v1/commerce/sales/purchase-requests', async ({ cookies }) => {
     await delay(300);
-    if (cookies[MOCK_FAIL_COOKIE] === 'sales') {
+    const failMode = cookies[MOCK_FAIL_COOKIE];
+    if (failMode === 'sales') {
       return HttpResponse.json({ title: 'sales.failed', detail: 'Mock purchase request failure' }, { status: 500 });
+    }
+    if (failMode === 'sales-email') {
+      return HttpResponse.json(
+        {
+          title: 'A valid customer email is required.',
+          code: 'purchase_request.email_invalid',
+          status: 400
+        },
+        { status: 400 }
+      );
+    }
+    if (failMode === 'sales-card') {
+      return HttpResponse.json(
+        {
+          title: 'Card-like number sequences are not accepted.',
+          code: 'purchase_request.card_data_rejected',
+          status: 400
+        },
+        { status: 400 }
+      );
+    }
+    if (failMode === 'sales-vehicle') {
+      return HttpResponse.json(
+        {
+          title: 'No catalog vehicle with this id.',
+          code: 'purchase_request.vehicle_not_found',
+          status: 404
+        },
+        { status: 404 }
+      );
     }
     return HttpResponse.json({ id: 'mock-purchase-request-1' }, { status: 201 });
   }),
@@ -464,13 +526,160 @@ export const handlers = [
   ),
 
   // Private per-user collections answer 401 while anonymous, like the real API.
-  http.get('/api/v1/catalog/me/alerts/rules', () =>
-    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
-  ),
+  http.get('/api/v1/catalog/me/alerts/rules', async ({ cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    await delay(120);
+    return HttpResponse.json(mockAlertRules);
+  }),
 
-  http.get('/api/v1/catalog/me/alerts/notifications', () =>
-    HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
-  ),
+  http.get('/api/v1/catalog/me/alerts/notifications', async ({ cookies, request }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    await delay(120);
+    const url = new URL(request.url);
+    const unreadOnly = url.searchParams.get('unreadOnly') === 'true';
+    return HttpResponse.json(
+      unreadOnly ? mockAlertNotifications.filter((item) => !item.isRead) : mockAlertNotifications
+    );
+  }),
+
+  http.post('/api/v1/catalog/me/alerts/rules', async ({ cookies, request }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    await delay(250);
+    const failMode = cookies[MOCK_FAIL_COOKIE];
+    if (failMode === 'alerts') {
+      return HttpResponse.json({ title: 'alerts.failed', detail: 'Mock alert rule failure' }, { status: 500 });
+    }
+    if (failMode === 'alerts-toomany') {
+      return HttpResponse.json(
+        { title: 'validation.failed', status: 400, errors: { value: ['alerts.tooManyRules'] } },
+        { status: 400 }
+      );
+    }
+    if (failMode === 'alerts-name-prohibited') {
+      return HttpResponse.json(
+        { title: 'validation.failed', status: 400, errors: { value: ['name.prohibitedContent'] } },
+        { status: 400 }
+      );
+    }
+    if (failMode === 'alerts-brand-prohibited') {
+      return HttpResponse.json(
+        {
+          title: 'validation.failed',
+          status: 400,
+          errors: { value: ['params.brand.prohibitedContent'] }
+        },
+        { status: 400 }
+      );
+    }
+
+    const body = (await request.json()) as {
+      name?: string;
+      params?: Record<string, string>;
+      isActive?: boolean;
+    };
+    const name = (body.name ?? '').trim();
+    const serverErrors: string[] = [];
+    if (!name) serverErrors.push('name.empty');
+    else if (name.length > 80) serverErrors.push('name.tooLong');
+    else if (containsProhibitedAlertContent(name)) serverErrors.push('name.prohibitedContent');
+
+    const params: Record<string, string> = {};
+    for (const [key, rawValue] of Object.entries(body.params ?? {})) {
+      if (!mockAlertParamKeys.has(key)) continue;
+      const value = (rawValue ?? '').trim().slice(0, 120);
+      if (!value) continue;
+      if (containsProhibitedAlertContent(value)) {
+        serverErrors.push(`params.${key}.prohibitedContent`);
+        continue;
+      }
+      params[key] = value;
+    }
+    if (serverErrors.length > 0) {
+      return HttpResponse.json({ title: 'validation.failed', status: 400, errors: { value: serverErrors } }, { status: 400 });
+    }
+    if (mockAlertRules.length >= 50) {
+      return HttpResponse.json(
+        { title: 'validation.failed', status: 400, errors: { value: ['alerts.tooManyRules'] } },
+        { status: 400 }
+      );
+    }
+
+    mockAlertSequence += 1;
+    const now = new Date().toISOString();
+    const created: MockAlertRule = {
+      id: `mock-alert-rule-${mockAlertSequence}`,
+      name,
+      params,
+      isActive: body.isActive ?? true,
+      createdAt: now,
+      updatedAt: now
+    };
+    mockAlertRules.unshift(created);
+    return HttpResponse.json(created, { status: 201 });
+  }),
+
+  http.post('/api/v1/catalog/me/alerts/rules/:id/check', async ({ params, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    await delay(120);
+    if (!mockAlertRules.some((rule) => rule.id === params.id)) {
+      return HttpResponse.json({ title: 'not_found' }, { status: 404 });
+    }
+    return HttpResponse.json(0);
+  }),
+
+  http.put('/api/v1/catalog/me/alerts/rules/:id/active', async ({ params, cookies, request }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    const body = (await request.json()) as { isActive?: boolean };
+    const rule = mockAlertRules.find((item) => item.id === params.id);
+    if (!rule) return HttpResponse.json({ title: 'not_found' }, { status: 404 });
+    rule.isActive = body.isActive ?? rule.isActive;
+    rule.updatedAt = new Date().toISOString();
+    return HttpResponse.json(rule);
+  }),
+
+  http.delete('/api/v1/catalog/me/alerts/rules/:id', ({ params, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    const index = mockAlertRules.findIndex((rule) => rule.id === params.id);
+    if (index < 0) return HttpResponse.json({ title: 'not_found' }, { status: 404 });
+    mockAlertRules.splice(index, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post('/api/v1/catalog/me/alerts/check', async ({ cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    await delay(120);
+    return HttpResponse.json(0);
+  }),
+
+  http.post('/api/v1/catalog/me/alerts/notifications/read-all', ({ cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    let changed = 0;
+    for (const item of mockAlertNotifications) {
+      if (!item.isRead) {
+        item.isRead = true;
+        item.readAt = new Date().toISOString();
+        changed += 1;
+      }
+    }
+    return HttpResponse.json(changed);
+  }),
+
+  http.post('/api/v1/catalog/me/alerts/notifications/:id/read', ({ params, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    const item = mockAlertNotifications.find((notification) => notification.id === params.id);
+    if (!item) return HttpResponse.json({ title: 'not_found' }, { status: 404 });
+    item.isRead = true;
+    item.readAt = new Date().toISOString();
+    return HttpResponse.json(item);
+  }),
+
+  http.delete('/api/v1/catalog/me/alerts/notifications/:id', ({ params, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    const index = mockAlertNotifications.findIndex((notification) => notification.id === params.id);
+    if (index < 0) return HttpResponse.json({ title: 'not_found' }, { status: 404 });
+    mockAlertNotifications.splice(index, 1);
+    return new HttpResponse(null, { status: 204 });
+  }),
 
   http.get('/api/v1/catalog/me/collections', ({ cookies }) =>
     cookies[MOCK_STAFF_COOKIE] === '1'

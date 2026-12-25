@@ -15,6 +15,7 @@ import {
 import { resolveDeviceTier, TierHysteresis } from '../src/experience/deviceTier';
 import { discoveryCookieNames } from '../src/discovery/discoveryStore';
 import { currencyCookieName } from '../src/currency/currencyStore';
+import { ALERT_RULE_DRAFT_COOKIE } from '../src/forms/formDraft';
 import {
   autoThemeCookieName,
   contrastCookieName,
@@ -45,7 +46,8 @@ const allowlistedCookies = [
   currencyCookieName,
   'velora_experience',
   'velora_focus_mode',
-  ...Object.values(discoveryCookieNames)
+  ...Object.values(discoveryCookieNames),
+  ALERT_RULE_DRAFT_COOKIE
 ];
 
 function encodedJson(value: unknown): string {
@@ -429,6 +431,18 @@ test.describe('privacy center', () => {
       { name: discoveryCookieNames.recentIds, value: encodedJson(['lst_d']), url: BASE_URL },
       { name: discoveryCookieNames.recentSearches, value: encodedJson(['bmw']), url: BASE_URL },
       { name: discoveryCookieNames.savedSearches, value: encodedJson([]), url: BASE_URL },
+      {
+        name: ALERT_RULE_DRAFT_COOKIE,
+        value: encodedJson({
+          version: 1,
+          key: 'alert-rule',
+          owner: 'guest',
+          updatedAt: 1_700_000_000_000,
+          expiresAt: 1_700_086_400_000,
+          data: { name: 'Weekend', query: 'm5', brand: '', bodyType: '', fuelType: '', isActive: true }
+        }),
+        url: BASE_URL
+      },
       { name: 'velora_unrelated', value: 'keep', url: BASE_URL },
       { name: 'velora_session', value: 'secret', url: BASE_URL, httpOnly: true }
     ]);
