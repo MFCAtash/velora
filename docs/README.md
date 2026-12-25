@@ -3,6 +3,7 @@
 | سند | توضیح |
 |---|---|
 | [نقشه راه v4.2](roadmap/VELORA-Roadmap-v4.2.txt) | سند مرجع محصول، معماری و فازبندی (اصلاح‌شده) |
+| [تحلیل و ارتقای تجربه‌ی وب پریمیوم](roadmap/premium-web-experience-upgrade.md) | تحلیل ۱۲۷ قابلیت سند Premium Web Experience، تطبیق با VELORA، کاتالوگ اولویت‌دار، ایده‌های تکمیلی و نقشه راه E0–E9 |
 | [تحلیل پروژه](analysis/VELORA-01-Project-Analysis.md) | ضعف‌های ساختاری نسخه‌ی اول و اصلاحات |
 | [پلی‌بوک فاز ۰ و ۱](analysis/VELORA-02-Phase-0-1-Playbook.md) | جزئیات اسکافولد و ترتیب کار |
 | [ADRها](adr/README.md) | تصمیم‌های معماری و وضعیت آن‌ها |
