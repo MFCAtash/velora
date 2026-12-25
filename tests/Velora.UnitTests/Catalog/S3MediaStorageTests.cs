@@ -236,44 +236,44 @@ public sealed class S3MediaStorageTests
                 switch (request.HttpMethod)
                 {
                     case "PUT":
-                    {
-                        using var memory = new MemoryStream();
-                        await request.InputStream.CopyToAsync(memory);
-                        Objects[path] = new StoredObject(
-                            memory.ToArray(),
-                            request.ContentType ?? string.Empty,
-                            request.Headers["Cache-Control"] ?? string.Empty);
-                        response.StatusCode = 200;
-                        response.Headers["ETag"] = "\"fake-s3-etag\"";
-                        break;
-                    }
+                        {
+                            using var memory = new MemoryStream();
+                            await request.InputStream.CopyToAsync(memory);
+                            Objects[path] = new StoredObject(
+                                memory.ToArray(),
+                                request.ContentType ?? string.Empty,
+                                request.Headers["Cache-Control"] ?? string.Empty);
+                            response.StatusCode = 200;
+                            response.Headers["ETag"] = "\"fake-s3-etag\"";
+                            break;
+                        }
                     case "GET":
                     case "HEAD":
-                    {
-                        if (!Objects.TryGetValue(path, out var stored))
                         {
-                            await WriteNotFoundAsync(response, path);
-                            return;
-                        }
+                            if (!Objects.TryGetValue(path, out var stored))
+                            {
+                                await WriteNotFoundAsync(response, path);
+                                return;
+                            }
 
-                        response.StatusCode = 200;
-                        response.ContentType = stored.ContentType;
-                        response.Headers["Cache-Control"] = stored.CacheControl;
-                        response.Headers["ETag"] = "\"fake-s3-etag\"";
-                        response.ContentLength64 = stored.Body.Length;
-                        if (request.HttpMethod == "GET")
-                        {
-                            await response.OutputStream.WriteAsync(stored.Body);
-                        }
+                            response.StatusCode = 200;
+                            response.ContentType = stored.ContentType;
+                            response.Headers["Cache-Control"] = stored.CacheControl;
+                            response.Headers["ETag"] = "\"fake-s3-etag\"";
+                            response.ContentLength64 = stored.Body.Length;
+                            if (request.HttpMethod == "GET")
+                            {
+                                await response.OutputStream.WriteAsync(stored.Body);
+                            }
 
-                        break;
-                    }
+                            break;
+                        }
                     case "DELETE":
-                    {
-                        Objects.TryRemove(path, out _);
-                        response.StatusCode = 204;
-                        break;
-                    }
+                        {
+                            Objects.TryRemove(path, out _);
+                            response.StatusCode = 204;
+                            break;
+                        }
                     default:
                         response.StatusCode = 405;
                         break;

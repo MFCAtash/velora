@@ -165,11 +165,12 @@ export function structuralProblems(report) {
  * human input and may legitimately be empty. Vehicles/media/listings are seeded from committed data.
  */
 export function dataProblems(report, expectations = {}) {
+  // Must match the committed seed/listings data; inspect.test.mjs guards this against drift.
   const expected = {
-    'catalog.vehicles': 30,
-    'catalog.vehicle_media': 84,
-    'commerce.listings': 30,
-    'commerce.listing_images': 84,
+    'catalog.vehicles': 29,
+    'catalog.vehicle_media': 105,
+    'commerce.listings': 29,
+    'commerce.listing_images': 105,
     ...expectations,
   };
 

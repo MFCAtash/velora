@@ -173,13 +173,13 @@ public sealed class InventoryVehicleInspectionApiTests : IAsyncDisposable
         string? inspectedOn = "2026-11-23",
         string? note = null,
         object[]? items = null) => new
-    {
-        score,
-        inspectorName,
-        inspectedOn,
-        note,
-        items = items ?? [new { code = "tires", status = "Ok", detail = (string?)null }],
-    };
+        {
+            score,
+            inspectorName,
+            inspectedOn,
+            note,
+            items = items ?? [new { code = "tires", status = "Ok", detail = (string?)null }],
+        };
 
     private static async Task AssertValidationAsync(TestAuth auth, object body, string expectedCode)
     {

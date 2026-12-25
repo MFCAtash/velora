@@ -568,3 +568,30 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   تاریخچه‌ی job ‏Hangfire، dashboard، جداسازی worker و اجرای اسکریپت schema روی محیط واقعی باز
   است؛ CI روی HEAD فعلی (آخرین run سبز `48981884915` روی `c5f12d2`، job `e2e` اجرا نشده) و
   بقیهٔ اقلام باز G0–G5 بدون تغییر باقی است.
+
+### پیشرفت — پاک‌سازی فرمت و هم‌ترازی محلی CI (۲۰۲۶-۱۲-۲۵)
+
+- **فرمت:** ۲۴ فایل C# باقی‌مانده با `dotnet format Velora.slnx` تمیز شدند (۱۲ migration با حذف
+  BOM، ۹ فایل با newline پایانی و ۳ فایل تست با اصلاح تورفتگی)؛ diff فقط encoding/newline/whitespace
+  است (`+۹۳/−۹۳`) و `dotnet format Velora.slnx --verify-no-changes --no-restore` کل solution
+  اکنون exit 0 است.
+- **رفع drift مهاجرت/داده:** انتظارهای strict verify در `tools/db/lib/inspect.mjs` از ۳۰/۸۴/۳۰/۸۴
+  به ۲۹/۱۰۵/۲۹/۱۰۵ (مطابق seed/listings فعلی از commit ‏`03711f7`) اصلاح شد؛ تست جدید
+  `tools/db/lib/inspect.test.mjs` (۳ تست) drift را نسبت به داده‌ی commit‌شده می‌گیرد،
+  `smoke.ps1 -RequireSeed` و مثال counts در runbook مهاجرت به‌روز شدند. بدون این رفع، اجرای
+  محلی `verify.mjs --strict` با ۴ اختلاف شکست می‌خورد.
+- **اجرای محلی CI:** build ‏Release ۰/۰؛ unit ۴۵۲/۴۵۲؛ architecture ۸/۸؛ integration ۱۱۶/۱۱۶
+  (۱۴m۲۰s)؛ coverage gate ۸۱٫۷۵٪ خط/۶۵٫۵۵٪ شاخه با سه گزارش تازه (سبز)؛ `web` (lint/lint:css/
+  typecheck/build/web:size/lint:i18n/lint:forbidden/quality:test ۶۲/۶۲/link-check ۱۰۱ فایل)
+  سبز؛ `web-quality` (۱۶۱ + Storybook ۳ + PWA ۳) سبز؛ `data` (validate/normalize/build) سبز؛
+  `infra` (Terraform 1.17.3 fmt/validate root+bootstrap با AWS 6.75.0 و static checkها) سبز؛
+  security (vulnerable ندارد، gitleaks 8.30.1 تمیز روی ۱۵۸ commit)؛ migrations معادل PowerShell
+  شامل apply+seed+strict verify+marker (۲۹ خودرو/۲۹ listing/۱۰۵ رسانه و Catalog 16/Commerce 4/
+  Inventory 3/Identity 5 migration)، backup/restore با checksum OK و strict verify روی
+  `velora_ci_restore` و smoke ‏`-RequireSeed` سبز؛ OpenAPI بدون drift (۹۸ path)؛ هدر/DAST سطح
+  API سبز؛ `docker compose config -q` سبز. دیتابیس‌های scratch حذف شدند.
+- **تأییدنشده/باز:** Docker daemon/WSL/Git Bash در این محیط نیست (`nginx -t`/docker build و
+  اجرای `apply-migrations.sh` محلی تأیید نشد)؛ jobهای lighthouse/e2e و بررسی هدر/DAST وب با
+  `preview:ssg` در این دور اجرا نشد؛ SBOM action محلی اجرا نشد؛ CodeQL فقط public. CI روی GitHub
+  برای HEAD فعلی اجرا نشده (آخرین run سبز `48981884915` روی `c5f12d2`، job `e2e` هرگز روی
+  GitHub اجرا نشده) و بقیهٔ اقلام باز G0–G5 بدون تغییر باز است.

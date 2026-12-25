@@ -57,7 +57,7 @@ if (-not ($brands.totalCount -ge 3)) { throw "brands totalCount=$($brands.totalC
 
 $vehicles = Get-Json '/api/v1/catalog/vehicles?page=1&pageSize=30'
 Write-Host "    vehicles total=$($vehicles.totalCount)"
-if ($RequireSeed -and $vehicles.totalCount -ne 30) { throw "vehicles totalCount=$($vehicles.totalCount) (expected 30)" }
+if ($RequireSeed -and $vehicles.totalCount -ne 29) { throw "vehicles totalCount=$($vehicles.totalCount) (expected 29)" }
 
 if ($vehicles.items -and $vehicles.items.Count -gt 0) {
     $slug = $vehicles.items[0].slug
@@ -78,7 +78,7 @@ if ($RequireSeed) {
     $verified = Get-Content $verifyPath -Raw | ConvertFrom-Json
     $listingsCountProperty = $verified.counts.PSObject.Properties['commerce.listings']
     $listingsCount = if ($null -eq $listingsCountProperty) { $null } else { $listingsCountProperty.Value }
-    if ($listingsCount -ne 30) { throw "commerce.listings verified count=$listingsCount (expected 30)" }
+    if ($listingsCount -ne 29) { throw "commerce.listings verified count=$listingsCount (expected 29)" }
 }
 
 Write-Host '==> database apply marker'

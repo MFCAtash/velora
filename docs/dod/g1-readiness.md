@@ -3,7 +3,7 @@
 وضعیت‌ها: **✅ انجام و تأییدشده در این محیط** · **◑ کد کامل، اجرای runtime تأیید نشده** ·
 **⛔ مسدود به محیط/تأمین خارجی** · **▶ شروع نشده**.
 
-آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت)، ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit، Terraform Data Protection، آداپتور S3 رسانه، آماده‌سازی runtime محلی/ابری و پوشش E2E/دسترس‌پذیری) و ۲۰۲۶-۱۲-۲۴ (آداپتور Hangfire برای outbox) در ادامه و پایان سند آمده‌اند.
+آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت)، ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit، Terraform Data Protection، آداپتور S3 رسانه، آماده‌سازی runtime محلی/ابری و پوشش E2E/دسترس‌پذیری)، ۲۰۲۶-۱۲-۲۴ (آداپتور Hangfire برای outbox) و ۲۰۲۶-۱۲-۲۵ (پاک‌سازی فرمت و هم‌ترازی محلی CI) در ادامه و پایان سند آمده‌اند.
 
 > **به‌روزرسانی تکمیلی ۲۰۲۶-۱۲-۲۴:** آداپتور Hangfire برای outbox (یک job تکرارشونده‌ی
 > `outbox-dispatcher` روی صف اختصاصی `outbox` با storage پستگرس در schema `hangfire` و health
@@ -925,3 +925,71 @@
   - **باقی موارد باز:** سایر اقلام ⛔/◑ G0–G5 (Docker compose، apply/PITR، ZAP روی staging،
     runtime واقعی Redis/MinIO/observability/Hangfire، SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI
     و Soft Launch) بدون تغییر باز هستند.
+
+## به‌روزرسانی تکمیلی — پاک‌سازی فرمت و هم‌ترازی محلی CI (۲۰۲۶-۱۲-۲۵)
+
+> این به‌روزرسانی پاک‌سازی بدهی فرمت ۲۴ فایل C#، رفع drift آستانه‌های `verify.mjs --strict`
+> پس از کاهش کاتالوگ به ۲۹ خودرو/۱۰۵ رسانه و هم‌ترازی محلی jobهای CI را ثبت می‌کند. اجرای CI
+> روی GitHub برای HEAD فعلی انجام نشده و job `e2e` هنوز روی GitHub اجرا نشده است؛ این تغییر
+> هیچ‌یک از اقلام ⛔/◑ G1 (Docker compose، apply ابری، PITR، ZAP روی staging، runtime واقعی
+> Redis/MinIO/observability/Hangfire، SMTP بیرونی و PSP/حقوقی/داده/عکاسی/KPI) را نمی‌بندد و
+> وضعیت G0–G5 تغییر نمی‌کند.
+
+- **✅ پیاده‌سازی و تأیید محلی:**
+  - **پاک‌سازی فرمت ۲۴ فایل:** با `dotnet format Velora.slnx --no-restore` کل بدهی فرمت باقی‌مانده
+    رفع شد: ۱۲ migration (۱۰ فایل Catalog + migrationهای Identity و Inventory) با حذف BOM
+    ابتدای فایل، ۹ فایل C# با افزودن newline پایانی و ۳ فایل تست
+    (`FakeS3Server.cs`، `InventoryVehicleInspectionApiTests.cs`، `S3MediaStorageTests.cs`) با
+    اصلاح تورفتگی/فاصله. diff فقط encoding/newline/whitespace است (`+۹۳/−۹۳`؛ با
+    `git diff -w` فقط ۱۲ تغییر BOM می‌ماند). `dotnet format Velora.slnx --verify-no-changes
+    --no-restore` کل solution اکنون در این محیط **exit 0** است.
+  - **رفع drift تأیید داده در job مهاجرت:** `dataProblems` در `tools/db/lib/inspect.mjs` هنوز
+    اعداد قدیمی ۳۰ خودرو/۸۴ رسانه/۳۰ listing/۸۴ تصویر را انتظار داشت، در حالی که از commit
+    `03711f7` کاتالوگ ۲۹ خودرو/۱۰۵ رسانه/۲۹ listing/۱۰۵ تصویر است؛ strict verify محلی روی
+    دیتابیس تازه با ۴ اختلاف شکست می‌خورد. انتظارها به ۲۹/۱۰۵/۲۹/۱۰۵ اصلاح شد، تست
+    `tools/db/lib/inspect.test.mjs` (۳ تست) اضافه شد که انتظارها را با `data/seed/vehicles.sample.json`
+    و `data/listings/veloxia-30.listings.json` می‌سنجد و drift را می‌گیرد، `smoke.ps1` برای
+    `-RequireSeed` عدد ۲۹ را چک می‌کند و `docs/operations/runbooks/migration-job.md` هم به‌روز شد.
+  - **اجرای معادل jobهای CI در این محیط:**
+    - backend/build: build ‏Release **۰ warning/۰ error**؛ unit **۴۵۲/۴۵۲**؛ architecture **۸/۸**؛
+      integration کامل **۱۱۶/۱۱۶** (۰ failed، ۰ skipped؛ ۱۴m۲۰s) با collect پوشش؛ coverage gate
+      با سه گزارش تازه Cobertura سبز: **۸۱٫۷۵٪** خط (۱۲۲۰۷/۱۴۹۳۳، آستانه ۸۱٪) و **۶۵٫۵۵٪**
+      شاخه (۳۰۷۸/۴۶۹۶، آستانه ۶۲٪).
+    - migrations (معادل PowerShell چون Git Bash/WSL نیست): `node --test "tools/db/lib/*.test.mjs"`
+      **۲۷/۲۷**؛ `check-sql.mjs` سبز؛ `apply-migrations.ps1 -SkipBuild -Seed` روی PostgreSQL
+      پرتابل ۱۷٫۱۲ و دیتابیس scratch ‏`velora_ci_mig` سبز و marker با `applied=true`/`seed=true`،
+      ۲۹ خودرو/۲۹ listing/۱۰۵ رسانه و ۴ ماژول (Catalog 16، Commerce 4، Inventory 3، Identity 5)
+      نوشته شد؛ `verify.mjs --strict` سبز؛ backup گرفته شد و restore به `velora_ci_restore` با
+      checksum OK و strict verify سبز بود؛ smoke ‏API محلی با `-RequireSeed` سبز (۲۹ خودرو/۲۹
+      listing). دیتابیس‌های scratch پس از تأیید حذف شدند.
+    - web: ‏`lint`، `lint:css`، `typecheck`، `build`، `web:size` (JS ۲۰۶٫۱/۳۸۰kB، CSS ۲۶٫۸/۶۰kB،
+      bootstrap ۱۳۴٫۵/۲۲۰kB)، `lint:i18n`، `lint:forbidden`، `quality:test` **۶۲/۶۲** و
+      `link-check` (۱۰۱ فایل Markdown) سبز.
+    - web-quality: ‏Playwright ‏Chromium **۱۶۱/۱۶۱** (`route-a11y`/`keyboard-a11y`/`print`/
+      `view-transition`/`contrast`؛ ۴٫۹m)، Storybook ‏**۳/۳** (۱٫۵m) و PWA ‏**۳/۳** (۱۵٫۶s) سبز.
+    - data: ‏`data:validate` (۲۹ intake)، `data:normalize` (۱۳ برند/۲۹ مدل/۲۹ خودرو)، `data:build`
+      (۱۳ برند/۲۹ مدل/۲۹ trim/۲۹ خودرو/۲۹ تصویر/۲۹ قیمت، verified=۰) سبز و بدون تغییر tracked.
+    - infra: ‏Terraform 1.17.3 با AWS provider 6.75.0: ‏`fmt -check -recursive` و
+      `init -backend=false` + `validate` root و bootstrap سبز؛ `check-terraform-data-protection.mjs`،
+      `check-terraform-media.mjs`، `check-runtime-wiring.mjs`، `check-sql.mjs` سبز.
+    - security: ‏`dotnet list Velora.slnx package --vulnerable --include-transitive` هیچ بسته
+      آسیب‌پذیری نداشت؛ `gitleaks git .` (8.30.1) روی ۱۵۸ commit/حدود ۲۱٫۱۱MB تمیز بود. SBOM
+      action به‌صورت محلی اجرا نشد و CodeQL طبق workflow فقط روی مخزن public اجرا می‌شود.
+    - openapi/headers/DAST: ‏`node tools/openapi/export.mjs --check` روی API محلی بدون drift
+      (۹۸ path) سبز؛ `check-headers.mjs --no-web --api-env development` و `dast-lite.mjs --no-web`
+      برای سطح API سبز؛ سطح وب/پیش‌نمایش SSG در این دور اجرا نشد.
+    - docker: فقط `docker compose config -q` سبز؛ daemon در این محیط در دسترس نیست.
+  - **مستندات:** `docs/operations/runbooks/migration-job.md`، `docs/engineering/tech-debt.md`،
+    `docs/security/quality-gates.md`، `docs/dod/g1-readiness.md` و
+    `docs/roadmap/development-plan.md` به‌روزرسانی شدند.
+- **◑ تأییدنشده/محدود/باز:**
+  - **CI روی GitHub:** HEAD فعلی هنوز push/CI نشده؛ آخرین CI سبز ثبت‌شده run ‏`48981884915` روی
+    `c5f12d2` است و job `e2e` هرگز روی GitHub اجرا نشده. اجرای اسکریپت bash مهاجرت،
+    `nginx -t`/docker build، `anchore/sbom-action` و runnerهای Linux فقط در صورت push تأیید
+    می‌شوند.
+  - **jobهای lighthouse/e2e/وب:** `build:ssg`/`check-ssr`/`verify-ssr`/lhci و job `e2e` در این
+    دور محلی دوباره اجرا نشدند؛ بررسی هدر/DAST سطح وب با `preview:ssg` هم اجرا نشد. Docker/WSL
+    در دسترس نیست و `compose up`/nginx/build image تأیید نشده.
+  - **باقی موارد باز:** سایر اقلام ⛔/◑ G0–G5 (Docker compose، apply/PITR، ZAP روی staging،
+    runtime واقعی Redis/MinIO/observability/Hangfire، SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI و
+    Soft Launch) بدون تغییر باز هستند.

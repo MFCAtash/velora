@@ -40,7 +40,7 @@
 | SMTP واقعی بیرونی، SPF/DKIM/DMARC، مدیریت bounce و رندر دستی Gmail/Outlook/Apple Mail تأیید نشده | فقط تحویل محلی به Mailpit اثبات شده، نه تحویل به mailbox واقعی | باز (خارجی) | تیم بک‌اند / بالا |
 | key ring محلی قدیمی در `bin/<Configuration>/net10.0/dp-keys` بوده؛ ردیف‌های pending/MFA قدیمی فقط با کپی همان کلیدها به `artifacts/dev/dp-keys` یا reset داده بازگشایی می‌شوند | جابه‌جایی مسیر کلید بدون مهاجرت، ردیف‌های pending را `email.payload_unreadable` می‌کند | مستندشده/کاهش‌یافته (`dev:up` مسیر پایدار را ست می‌کند) | تیم بک‌اند / پایین |
 | جاب‌های CI روی GitHub برای HEAD فعلی (از جمله جاب جدید `e2e`) اجرا نشده‌اند | سبز بودن CI برای HEAD فعلی نامعلوم است | در انتظار اجرا | DevOps / بالا |
-| پاکسازی فرمت ۲۴ فایل از دورهای قبلی پس از آخرین CI سبز: ۳ فایل تست با `WHITESPACE`، migrationها با `CHARSET`/`ENDOFLINE` و ۱۰ فایل با `FINALNEWLINE` | `dotnet format --verify-no-changes` کل solution روی HEAD محلی روی Windows fail می‌شود؛ در صورت push، جاب `format` CI بدون این پاکسازی سبز نخواهد شد (فایل‌های این دور Hangfire فرمت‌شده‌اند) | باز (پاکسازی جداگانه پیش از CI) | تیم بک‌اند / بالا |
+| ~~پاک‌سازی فرمت ۲۴ فایل از دورهای قبلی پس از آخرین CI سبز: ۳ فایل تست با `WHITESPACE`، migrationها با `CHARSET`/`ENDOFLINE` و ۱۰ فایل با `FINALNEWLINE`~~ | ~~`dotnet format --verify-no-changes` کل solution روی HEAD محلی روی Windows fail می‌شود~~؛ در دور ۲۰۲۶-۱۲-۲۵ با `dotnet format Velora.slnx` رفع شد (diff فقط encoding/newline/whitespace) و `dotnet format --verify-no-changes --no-restore` کل solution محلی exit 0 است؛ اجرای GitHub CI همچنان تأییدنشده (ردیف ۴۲) | رفع‌شده (۲۰۲۶-۱۲-۲۵؛ تأیید نهایی با اجرای CI روی GitHub) | تیم بک‌اند / بالا |
 
 بدهی‌های کاهش‌یافته/رفع‌شده در دور بک‌اند (۲۰۲۶-۱۲-۲۳): مسیر و نام key ring داده‌محافظت
 قابل‌پیکربندی شد (`DataProtection:KeysPath`/`DataProtection:ApplicationName`) و guard تولیدی
@@ -97,3 +97,13 @@ wiring را تضمین می‌کنند. اسکریپت `tools/db/prepare-hangfir
 schema ‏`hangfire` توسط نقش ops اضافه و روی PostgreSQL پرتابل محلی تست شد. metric با
 unit/integration واقعی تأیید شد؛ firing واقعی alert، scrape Prometheus و اجرای اسکریپت روی
 محیط واقعی همچنان باز است.
+
+کاهش بدهی در دور پاک‌سازی فرمت و CI (۲۰۲۶-۱۲-۲۵): ۲۴ فایل فرمت‌نشده (۱۲ migration با BOM
+ناسازگار، ۹ فایل بدون newline پایانی و ۳ فایل تست با تورفتگی) فقط از نظر
+encoding/newline/whitespace اصلاح شدند و `dotnet format Velora.slnx --verify-no-changes
+--no-restore` کل solution اکنون محلی exit 0 است. drift انتظارهای `verify.mjs --strict` هم با
+اصلاح `tools/db/lib/inspect.mjs` به ۲۹ خودرو/۱۰۵ رسانه/۲۹ listing/۱۰۵ تصویر و افزودن
+`tools/db/lib/inspect.test.mjs` و به‌روزرسانی `smoke.ps1`/runbook مهاجرت رفع شد؛ drill محلی
+migrate+seed+strict verify+backup/restore و smoke سبز بود. CI روی GitHub برای HEAD فعلی همچنان
+اجرا نشده (ردیف ۴۲) و job `e2e` هنوز روی GitHub اجرا نشده است (ردیف ۱۲)؛ jobهای lighthouse/e2e
+و سطح وب هدر/DAST در این دور محلی دوباره اجرا نشدند.

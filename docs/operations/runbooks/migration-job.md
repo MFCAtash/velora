@@ -60,8 +60,8 @@ export VELORA_DB_URL='Host=localhost;Port=5432;Database=velora;Username=velora;P
 6. Runs `node tools/db/check-migrations.mjs`: all four schemas exist, every required table is
    readable, and each module has at least one applied migration. Writes `artifacts/db-verify.json`.
 7. With `--seed`: starts the API with `Velora:SeedOnly=true` (seeds Catalog + Commerce, exits
-   without binding a port), then runs `verify.mjs --strict` (30 vehicles, 84 vehicle media,
-   30 listings, 84 listing images).
+   without binding a port), then runs `verify.mjs --strict` (29 vehicles, 105 vehicle media,
+   29 listings, 105 listing images — the counts committed in `data/seed` and `data/listings`).
 8. Writes `artifacts/db-apply.json` **only if** step 6 (and step 7 when seeding) passed.
 
 ## The marker
@@ -78,9 +78,9 @@ export VELORA_DB_URL='Host=localhost;Port=5432;Database=velora;Username=velora;P
   "seed": true,
   "order": ["catalog", "commerce", "inventory", "identity"],
   "modules": {
-    "catalog": { "schema": "catalog", "migrations": 3, "migrationIds": ["…"], "tables": { "vehicles": 30 } }
+    "catalog": { "schema": "catalog", "migrations": 16, "migrationIds": ["…"], "tables": { "vehicles": 29 } }
   },
-  "counts": { "catalog.vehicles": 30, "commerce.listings": 30 }
+  "counts": { "catalog.vehicles": 29, "commerce.listings": 29 }
 }
 ```
 
