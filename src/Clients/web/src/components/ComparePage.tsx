@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
 import { enumLabel } from '../i18n/enumLabels';
 import type { MessageKey } from '../i18n/messages';
+import { Skeleton } from './ui/Skeleton';
 
 interface CellContext {
   formatNumber: (value: number) => string;
@@ -156,7 +157,15 @@ export function ComparePage() {
           <p>{t('compare.empty')}</p>
         </div>
       ) : loading ? (
-        <div className="state-box" role="status">{t('compare.loading')}</div>
+        <div className="compare-table-wrap">
+          <Skeleton
+            preset="table"
+            count={12}
+            columns={Math.min(5, compareIds.length + 1)}
+            label={t('compare.loading')}
+            className="compare-skeleton"
+          />
+        </div>
       ) : (
         <>
           {failed ? (

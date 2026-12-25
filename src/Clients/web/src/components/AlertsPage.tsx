@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react
 import { Link } from '../i18n/LocalizedLink';
 import { api } from '../api/sdk';
 import { useI18n } from '../i18n/useI18n';
+import { Skeleton } from './ui/Skeleton';
 
 export interface AlertRule {
   id: string;
@@ -191,7 +192,29 @@ export function AlertsPage() {
       ) : null}
 
       {loading ? (
-        <div className="state-box" role="status">{t('alerts.loading')}</div>
+        <Skeleton label={t('alerts.loading')} className="alerts-skeleton">
+          <Skeleton decorative preset="form" variant="inline" count={5} className="alerts-create" />
+          <Skeleton decorative className="alerts-rules">
+            <Skeleton decorative preset="text" count={1} className="alerts-skeleton-heading" />
+            <Skeleton
+              decorative
+              preset="card"
+              variant="compact"
+              count={3}
+              className="saved-list alerts-skeleton-list"
+            />
+          </Skeleton>
+          <Skeleton decorative className="alerts-inbox">
+            <Skeleton decorative preset="text" count={2} className="alerts-skeleton-heading" />
+            <Skeleton
+              decorative
+              preset="card"
+              variant="compact"
+              count={3}
+              className="saved-list alerts-skeleton-list"
+            />
+          </Skeleton>
+        </Skeleton>
       ) : (
         <>
           <form className="alerts-create" onSubmit={(event) => void createRule(event)}>

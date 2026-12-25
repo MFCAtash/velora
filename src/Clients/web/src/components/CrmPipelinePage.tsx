@@ -23,6 +23,7 @@ import {
 import { useAuth } from '../auth/useAuth';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
+import { Skeleton } from './ui/Skeleton';
 
 const COLUMN_KEYS: Record<CrmStage, MessageKey> = {
   received: 'crm.col.received',
@@ -62,6 +63,25 @@ interface QuoteForm {
 }
 
 const EMPTY_QUOTE: QuoteForm = { currency: 'USD', basePrice: '', additionalPrice: '0', tax: '0', notes: '' };
+
+function CrmBoardSkeleton() {
+  return (
+    <>
+      {CRM_STAGES.map((stage) => (
+        <Skeleton key={stage} decorative className="crm-column crm-column--skeleton">
+          <Skeleton decorative preset="text" count={2} className="crm-column-head crm-column-head--skeleton" />
+          <Skeleton
+            decorative
+            preset="card"
+            variant="compact"
+            count={2}
+            className="crm-cards crm-cards--skeleton"
+          />
+        </Skeleton>
+      ))}
+    </>
+  );
+}
 
 /**
  * CRM sales pipeline: real leads laid out in the four stages of the Commerce state machine.
@@ -208,7 +228,12 @@ export function CrmPipelinePage() {
   if (authLoading) {
     return (
       <main id="main-content" tabIndex={-1} className="shell crm-page">
-        <div className="state-box" role="status">{t('crm.loading')}</div>
+        <Skeleton label={t('crm.loading')} className="crm-page-skeleton">
+          <Skeleton decorative preset="text" count={2} className="crm-heading-skeleton" />
+          <Skeleton decorative className="crm-board">
+            <CrmBoardSkeleton />
+          </Skeleton>
+        </Skeleton>
       </main>
     );
   }
@@ -255,6 +280,23 @@ export function CrmPipelinePage() {
           <p>{t('crm.failed')}</p>
           <button type="button" className="button" onClick={reload}>{t('crm.retry')}</button>
         </div>
+      </main>
+    );
+  }
+
+  if (phase === 'loading') {
+    return (
+      <main id="main-content" tabIndex={-1} className="shell crm-page" aria-labelledby="crm-title">
+        <div className="section-heading">
+          <div>
+            <h2 id="crm-title">{t('crm.title')}</h2>
+            <p>{t('crm.subtitle')}</p>
+          </div>
+          <span className="crm-hint">{t('crm.dragHint')}</span>
+        </div>
+        <Skeleton label={t('crm.loading')} className="crm-board">
+          <CrmBoardSkeleton />
+        </Skeleton>
       </main>
     );
   }

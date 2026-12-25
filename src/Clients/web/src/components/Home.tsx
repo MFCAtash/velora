@@ -5,6 +5,7 @@ import { FilterBar, type SortOrder, type ViewMode } from './FilterBar';
 import { Marketplace } from './Marketplace';
 import { QuickView } from './QuickView';
 import { VehicleCard } from './VehicleCard';
+import { Skeleton } from './ui/Skeleton';
 import { mocksEnabled } from '../config/env';
 import { addRecentSearch, trackEngagement } from '../discovery/discoveryStore';
 import { useI18n } from '../i18n/useI18n';
@@ -231,16 +232,12 @@ export function Home() {
               </button>
             </div>
           ) : loading ? (
-            <div className={viewMode === 'list' ? 'vehicle-grid is-list' : 'vehicle-grid'} aria-busy="true" aria-live="polite">
-              {Array.from({ length: 6 }, (_, index) => (
-                <div className="vehicle-card skeleton" key={index}>
-                  <div className="skeleton-media" />
-                  <div className="skeleton-line" />
-                  <div className="skeleton-line short" />
-                  <div className="skeleton-line" />
-                </div>
-              ))}
-            </div>
+            <Skeleton
+              preset="card"
+              count={6}
+              label={t('skeleton.vehicles')}
+              className={viewMode === 'list' ? 'vehicle-grid is-list' : 'vehicle-grid'}
+            />
           ) : vehicles.length === 0 ? (
             <div className="state-box">
               <p>{t('catalog.empty')}</p>

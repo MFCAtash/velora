@@ -34,6 +34,7 @@ import type { OrderDto } from '../orders/ordersApi';
 import { DataGrid, type DataGridColumn } from './ui/DataGrid';
 import { KpiCard } from './ui/KpiCard';
 import { MoneyText } from './ui/MoneyText';
+import { Skeleton } from './ui/Skeleton';
 
 /** Mirrors Commerce `Listing.MinimumImagesForActivation`; the activation gate asks for eight. */
 const REQUIRED_IMAGES = 8;
@@ -126,6 +127,23 @@ function publicationActionError(error: unknown): MessageKey {
     }
   }
   return 'admin.publication.action.failed';
+}
+
+function AdminConsoleSkeleton({ label }: { label: string }) {
+  return (
+    <main id="main-content" tabIndex={-1} className="shell admin-console admin-console--loading">
+      <Skeleton label={label} className="admin-skeleton">
+        <Skeleton decorative className="admin-side admin-skeleton-side" preset="text" count={8} />
+        <Skeleton decorative className="admin-main admin-skeleton-main">
+          <Skeleton decorative preset="text" count={2} className="admin-skeleton-head" />
+          <Skeleton decorative preset="card" variant="kpi" count={4} className="admin-kpis" />
+          <Skeleton decorative preset="chart" count={8} className="admin-chart admin-skeleton-panel" />
+          <Skeleton decorative preset="table" count={5} columns={5} className="admin-table-card admin-skeleton-panel" />
+          <Skeleton decorative preset="table" count={4} columns={5} className="admin-table-card admin-skeleton-panel" />
+        </Skeleton>
+      </Skeleton>
+    </main>
+  );
 }
 
 /**
@@ -243,11 +261,7 @@ export function AdminConsolePage() {
   );
 
   if (authLoading) {
-    return (
-      <main id="main-content" tabIndex={-1} className="shell admin-console">
-        <div className="state-box" role="status">{t('admin.loading')}</div>
-      </main>
-    );
+    return <AdminConsoleSkeleton label={t('admin.loading')} />;
   }
 
   if (!user) {
@@ -287,11 +301,7 @@ export function AdminConsolePage() {
   }
 
   if (phase === 'loading' || !snapshot) {
-    return (
-      <main id="main-content" tabIndex={-1} className="shell admin-console">
-        <div className="state-box" role="status">{t('admin.loading')}</div>
-      </main>
-    );
+    return <AdminConsoleSkeleton label={t('admin.loading')} />;
   }
 
   const items = snapshot.listings.value?.items ?? [];
@@ -622,7 +632,12 @@ export function AdminConsolePage() {
               {checklistPhase === 'failed' ? (
                 <p className="admin-empty" role="alert">{t('admin.publication.failed')}</p>
               ) : checklistPhase === 'loading' || !activeChecklist ? (
-                <p className="admin-empty" role="status">{t('admin.publication.loading')}</p>
+                <Skeleton
+                  preset="text"
+                  count={5}
+                  label={t('admin.publication.loading')}
+                  className="admin-checklist-skeleton"
+                />
               ) : (
                 <>
                   <p className="admin-publication-summary">

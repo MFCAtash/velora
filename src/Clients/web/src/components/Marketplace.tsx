@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { fetchListings, type ListingCard as Listing } from '../api/listings';
 import { ListingCard } from './ListingCard';
+import { Skeleton } from './ui/Skeleton';
 import { mocksEnabled } from '../config/env';
 import { useI18n } from '../i18n/useI18n';
 
@@ -56,16 +57,12 @@ export function Marketplace() {
           </button>
         </div>
       ) : loading ? (
-        <div className="vehicle-grid" aria-busy="true" aria-live="polite">
-          {Array.from({ length: 3 }, (_, index) => (
-            <div className="vehicle-card skeleton" key={index}>
-              <div className="skeleton-media" />
-              <div className="skeleton-line" />
-              <div className="skeleton-line short" />
-              <div className="skeleton-line" />
-            </div>
-          ))}
-        </div>
+        <Skeleton
+          preset="card"
+          count={3}
+          label={t('skeleton.listings')}
+          className="vehicle-grid"
+        />
       ) : listings.length === 0 ? (
         <div className="state-box">
           <p>{t('marketplace.empty')}</p>

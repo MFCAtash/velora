@@ -5,6 +5,7 @@ import { useDiscovery } from '../discovery/discoveryStore';
 import { clearFavoritesWithToast } from '../discovery/discoveryToasts';
 import { useI18n } from '../i18n/useI18n';
 import { VehicleCard } from './VehicleCard';
+import { Skeleton } from './ui/Skeleton';
 
 export function FavoritesPage() {
   const { t, formatNumber } = useI18n();
@@ -66,14 +67,12 @@ export function FavoritesPage() {
           <Link className="button" to="/#catalog">{t('hero.cta.catalog')}</Link>
         </div>
       ) : loading ? (
-        <div className="vehicle-grid" aria-busy="true">
-          {favoriteIds.slice(0, 6).map((id) => (
-            <div className="vehicle-card skeleton" key={id}>
-              <div className="skeleton-media" />
-              <div className="skeleton-line" />
-            </div>
-          ))}
-        </div>
+        <Skeleton
+          preset="card"
+          count={Math.min(favoriteIds.length, 6)}
+          label={t('skeleton.favorites')}
+          className="vehicle-grid"
+        />
       ) : (
         <>
           {failed ? (

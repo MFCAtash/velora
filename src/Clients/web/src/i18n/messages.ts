@@ -1158,7 +1158,11 @@ export const fa = {
   'error.body': 'مشکلی پیش آمد. لطفاً دوباره تلاش کنید.',
   'error.retry': 'تلاش دوباره',
   'sales.lostPromptTitle': 'ثبت علت از دست رفتن سرنخ',
-  'sales.assignPromptTitle': 'تخصیص سرنخ به کارشناس'
+  'sales.assignPromptTitle': 'تخصیص سرنخ به کارشناس',
+  'skeleton.loading': 'در حال بارگذاری…',
+  'skeleton.vehicles': 'در حال بارگذاری خودروها…',
+  'skeleton.listings': 'در حال بارگذاری آگهی‌ها…',
+  'skeleton.favorites': 'در حال بارگذاری علاقه‌مندی‌ها…'
 } as const;
 
 export type MessageKey = keyof typeof fa;
@@ -2322,7 +2326,11 @@ export const en: Record<MessageKey, string> = {
   'error.body': 'An unexpected error occurred. Please try again.',
   'error.retry': 'Retry',
   'sales.lostPromptTitle': 'Record lost reason',
-  'sales.assignPromptTitle': 'Assign lead'
+  'sales.assignPromptTitle': 'Assign lead',
+  'skeleton.loading': 'Loading…',
+  'skeleton.vehicles': 'Loading vehicles…',
+  'skeleton.listings': 'Loading listings…',
+  'skeleton.favorites': 'Loading favorites…'
 };
 
 export const messages = { fa, en } as const;

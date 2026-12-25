@@ -18,6 +18,7 @@ import { buildListingSeoHead } from '../ssr/seo';
 import { useServerData } from '../ssr/serverData';
 import { GlowButton } from './ui/GlowButton';
 import { MoneyText } from './ui/MoneyText';
+import { Skeleton } from './ui/Skeleton';
 import { useActionButton } from './ui/useActionButton';
 
 type State =
@@ -53,6 +54,33 @@ const angleKeys: Record<string, MessageKey> = {
 
 function vehicleLabel(listing: ListingCard, vehicle: VehicleDetail | null): string {
   return vehicleTitle([listing.brandName, listing.modelName, vehicle?.card.trimName, vehicle?.card.generation]);
+}
+
+function ListingDetailSkeleton({ label }: { label: string }) {
+  return (
+    <Skeleton label={label} className="listing-skeleton">
+      <Skeleton decorative className="listing-ad">
+        <Skeleton decorative className="listing-media" preset="gallery" count={4} />
+        <Skeleton decorative className="listing-panel">
+          <Skeleton decorative preset="text" count={2} className="listing-skeleton-chips" />
+          <Skeleton decorative preset="text" count={1} className="listing-skeleton-title" />
+          <Skeleton decorative preset="text" count={1} className="listing-skeleton-sub" />
+          <Skeleton decorative preset="text" count={2} className="listing-skeleton-price" />
+          <Skeleton decorative preset="text" count={1} className="listing-skeleton-note" />
+          <Skeleton decorative preset="card" variant="kpi" count={3} className="listing-skeleton-specs" />
+          <Skeleton decorative preset="text" count={1} className="listing-skeleton-trust" />
+          <Skeleton decorative preset="text" count={1} className="listing-skeleton-primary" />
+          <Skeleton decorative preset="text" count={3} className="listing-skeleton-tools" />
+          <Skeleton decorative preset="text" count={1} className="listing-skeleton-note-small" />
+          <Skeleton decorative preset="text" count={1} className="listing-skeleton-link" />
+        </Skeleton>
+      </Skeleton>
+      <Skeleton decorative className="listing-facts">
+        <Skeleton decorative preset="text" count={1} className="listing-skeleton-facts-title" />
+        <Skeleton decorative preset="text" count={6} className="listing-skeleton-facts-grid" />
+      </Skeleton>
+    </Skeleton>
+  );
 }
 
 export function ListingDetailPage() {
@@ -145,7 +173,7 @@ export function ListingDetailPage() {
       </p>
 
       {current.kind === 'loading' ? (
-        <div className="state-box" role="status">{t('listing.loading')}</div>
+        <ListingDetailSkeleton label={t('listing.loading')} />
       ) : current.kind === 'notfound' ? (
         <div className="state-box" role="alert">
           <p>{t('listing.notFound')}</p>

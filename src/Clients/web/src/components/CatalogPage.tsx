@@ -4,6 +4,7 @@ import { Link } from '../i18n/LocalizedLink';
 import { useI18n } from '../i18n/useI18n';
 import { useServerData } from '../ssr/serverData';
 import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
+import { Skeleton } from './ui/Skeleton';
 
 export function CatalogPage() {
   const { t, formatNumber } = useI18n();
@@ -85,14 +86,13 @@ export function CatalogPage() {
             </button>
           </div>
         ) : loading ? (
-          <div className="brand-grid" aria-busy="true">
-            {Array.from({ length: 8 }, (_, index) => (
-              <div className="brand-tile skeleton" key={index}>
-                <div className="skeleton-line short" />
-                <div className="skeleton-line" />
-              </div>
-            ))}
-          </div>
+          <Skeleton
+            preset="card"
+            variant="brand"
+            count={8}
+            label={t('catalogPage.loading')}
+            className="brand-grid"
+          />
         ) : (
           <ul className="brand-grid">
             {ordered.map((brand) => (

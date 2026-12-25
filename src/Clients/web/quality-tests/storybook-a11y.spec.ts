@@ -46,6 +46,21 @@ async function waitForStorybookAxeIdle(page: Page): Promise<void> {
   );
 }
 
+async function analyzeStory(page: Page) {
+  // The addon's auto-run can start just after our idle check and before the
+  // explicit run; axe rejects a concurrent run, so retry that transient race.
+  for (let attempt = 0; ; attempt += 1) {
+    await waitForStorybookAxeIdle(page);
+    try {
+      return await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (!message.includes('Axe is already running') || attempt >= 5) throw error;
+      await page.waitForTimeout(250 * (attempt + 1));
+    }
+  }
+}
+
 async function storyUrl(page: Page, storyId: string, scenario: StorybookScenario): Promise<string> {
   const params = new URLSearchParams({ id: storyId, viewMode: 'story' });
   if (scenario.theme !== 'obsidian' || scenario.locale !== 'fa') {
@@ -78,8 +93,7 @@ for (const scenario of scenarios) {
           )
           .toEqual({ theme: scenario.theme, lang: scenario.locale, dir: scenario.dir });
 
-        await waitForStorybookAxeIdle(page);
-        const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+        const results = await analyzeStory(page);
 
         const blocking = results.violations.filter(
           (violation) => violation.impact === 'serious' || violation.impact === 'critical'
