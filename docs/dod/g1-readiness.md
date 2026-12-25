@@ -865,3 +865,63 @@
   - **باقی موارد باز:** سایر اقلام ⛔/◑ G0–G5 (Docker compose، Secret/IaC apply، PITR، ZAP
     روی staging، runtime Redis/MinIO/observability، SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI و
     Soft Launch) بدون تغییر باز هستند.
+
+## به‌روزرسانی تکمیلی — مشاهده‌پذیری fallback سبد و آماده‌سازی schema ‏Hangfire (۲۰۲۶-۱۲-۲۵)
+
+> این به‌روزرسانی فقط gauge/alert سبد خرید در Redis fallback، static wiring آن و اسکریپت
+> آماده‌سازی schema ‏Hangfire را ثبت می‌کند. هیچ‌یک از اقلام ⛔/◑ G1 (از جمله اجرای CI روی
+> HEAD، Docker compose، apply ابری، PITR، ZAP، runtime واقعی Redis/MinIO/observability/Hangfire
+> در compose یا ECS، SMTP بیرونی و PSP/حقوقی/داده/عکاسی/KPI) بسته نمی‌شود و وضعیت G0–G5
+> تغییر نمی‌کند.
+
+- **✅ پیاده‌سازی و تأیید محلی:**
+  - **Gauge وضعیت fallback سبد:** `VeloraDiagnostics.CartRedisFallbackActive` یک
+    `ObservableGauge<int>` با نام `velora.cart.redis_fallback_active` (بدون unit تا exporter
+    ‏Prometheus پسوند واحد اضافه نکند) روی meter ‏`Velora` است. `RedisCartSessionStore` در
+    constructor و هر گذار fallback/بازیابی (`SetFallbackActive` در `MarkFallback`، عملیات
+    موفق و `CheckHealthAsync`) مقدار آن را به‌روزرسانی می‌کند؛ در هر process یک cart store
+    ثبت می‌شود و آخرین وضعیت گزارش‌شده مقدار gauge است.
+  - **Alert:** `VeloraCartRedisFallback` در گروه `velora-slo-availability` با
+    `expr: max(velora_cart_redis_fallback_active) == 1`، `for: 1m`، شدت `ticket` و
+    `slo: availability` اضافه شد تا حالت `Degraded` (که probe روی HTTP 200 نمی‌بیند) هشدار
+    بدهد. توضیح هشدار به بررسی اتصال/TLS Redis و لاگ‌های fallback ارجاع می‌دهد.
+  - **Static wiring:** `tools/security/check-runtime-wiring.mjs` فایل‌های diagnostics/cartStore
+    را می‌خواند و `runtime-wiring.mjs` وجود gauge در `VeloraDiagnostics.cs`، فراخوانی
+    `SetCartRedisFallbackActive` در `RedisCartSessionStore.cs` و alert/expr را تضمین می‌کند؛
+    تست منفی جدید در `runtime-wiring.test.mjs` حذف/تغییر هر سه را رد می‌کند.
+  - **آماده‌سازی schema ‏Hangfire:** اسکریپت idempotent ‏`tools/db/prepare-hangfire-schema.sql`
+    (با پارامترهای psql ‏`schema_name` پیش‌فرض `hangfire` و `app_role`) schema را می‌سازد و
+    owner آن را به نقش app تغییر می‌دهد تا نقش app بدون `CREATE` روی database بتواند جدول‌های
+    Hangfire را بسازد؛ روی PostgreSQL پرتابل محلی دو بار اجرا شد (بار دوم با NOTICE
+    «already exists»)، مالکیت `velora` تأیید و schema آزمایشی حذف شد. runbookهای
+    `outbox-relay.md` و `local-postgres-native.md` به آن ارجاع می‌دهند؛ این اسکریپت بخشی از
+    EF migrations نیست و Hangfire همچنان جدول‌ها را در runtime می‌سازد/migrate می‌کند.
+  - **تست‌ها و گیت‌های اجراشده در این محیط:** build ‏Release **۰ warning/۰ error**؛
+    `dotnet test` unit **۴۵۲/۴۵۲** (شامل تست جدید `CartStoreTests` برای گذارهای gauge:
+    ۰ اولیه → ۱ در fallback → ۰ پس از بازیابی)؛ architecture **۸/۸**؛
+    `CartRedisFallbackTests` روی PostgreSQL پرتابل ۱۷.۱۲ واقعی (`127.0.0.1:55432`,
+    `velora_test`) **۱/۱** (fallback واقعاً فعال، readiness با HTTP 200 و `Degraded`، و مقدار
+    gauge برابر ۱؛ ۲۶s)؛ `pnpm quality:test` **۶۲/۶۲** (شامل `runtime-wiring.test.mjs` **۹/۹**)؛
+    `check-runtime-wiring.mjs`، `check-terraform-data-protection.mjs`،
+    `check-terraform-media.mjs`، `check-sql.mjs`، `lint:forbidden`، `lint:i18n` و
+    `link-check` (۱۰۱ فایل Markdown) سبز؛ `git diff --check` سبز؛
+    `dotnet format --verify-no-changes` روی چهار فایل تغییر‌یافته‌ی C# سبز. کل suite
+    integration در این دور دوباره اجرا نشد (آخرین اجرای کامل روی commit قبلی
+    `3f5fe49`: ۱۱۶/۱۱۶)؛ فقط تست هدفمند cart fallback اجرا شد.
+  - **مستندات:** `docs/operations/slo.md`، `infra/observability/alert-rules.yaml`،
+    `docs/operations/runbooks/outbox-relay.md`،
+    `docs/operations/runbooks/local-postgres-native.md`، `docs/engineering/tech-debt.md` و
+    `docs/roadmap/development-plan.md` به‌روزرسانی شدند.
+- **◑ تأییدنشده/محدود/باز:**
+  - **runtime observability:** Docker/WSL در این محیط در دسترس نیست؛ collector/Prometheus/
+    Alertmanager اجرا نشده و scrape واقعی، نام خروجی gauge و firing `VeloraCartRedisFallback`
+    مشاهده نشده‌اند؛ آستانه `1m` و شدت `ticket` نیز با baseline واقعی تیون نشده‌اند.
+  - **Hangfire:** retention/purge تاریخچه‌ی job، dashboard، جداسازی worker و اجرای اسکریپت
+    آماده‌سازی schema روی محیط واقعی/کم‌دسترسی همچنان باز است؛ runtime compose/ECS تأیید
+    نشده.
+  - **CI روی HEAD فعلی:** اجرای مجدد CI روی GitHub پس از این تغییرات انجام نشده؛ آخرین CI
+    سبز ثبت‌شده run ‏`48981884915` روی ‏`c5f12d2` است و job `e2e` هنوز روی GitHub اجرا نشده؛
+    پاکسازی ۲۴ فایل فرمت‌نشده‌ی دورهای قبلی هم باز است.
+  - **باقی موارد باز:** سایر اقلام ⛔/◑ G0–G5 (Docker compose، apply/PITR، ZAP روی staging،
+    runtime واقعی Redis/MinIO/observability/Hangfire، SMTP/key ring، PSP/حقوقی/داده/عکاسی/KPI
+    و Soft Launch) بدون تغییر باز هستند.

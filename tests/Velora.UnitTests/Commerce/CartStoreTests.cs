@@ -1,6 +1,8 @@
+using System.Diagnostics.Metrics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging.Abstractions;
+using Velora.BuildingBlocks.Application;
 using Velora.Commerce.Api.Cart;
 
 namespace Velora.UnitTests.Commerce;
@@ -142,6 +144,48 @@ public sealed class CartStoreTests
         Assert.False(store.IsFallbackActive);
         Assert.Equal(["v1"], await store.AddAsync("s1", "v1"));
         Assert.Equal(["v1"], backend.Items);
+    }
+
+    [Fact]
+    public async Task Redis_fallback_transitions_are_exported_on_the_cart_fallback_gauge()
+    {
+        var backend = new FakeRedisBackend { Fail = true };
+        var store = new RedisCartSessionStore(
+            backend,
+            new InMemoryCartSessionStore(),
+            NullLogger<RedisCartSessionStore>.Instance);
+
+        Assert.Equal(0, ObserveCartFallbackGauge());
+        Assert.Equal(["v1"], await store.AddAsync("s1", "v1"));
+        Assert.Equal(1, ObserveCartFallbackGauge());
+
+        backend.Fail = false;
+        Assert.Empty(await store.GetAsync("s1"));
+        Assert.Equal(0, ObserveCartFallbackGauge());
+    }
+
+    private static int ObserveCartFallbackGauge()
+    {
+        using var listener = new MeterListener();
+        var observed = -1;
+        listener.InstrumentPublished = (instrument, meterListener) =>
+        {
+            if (instrument.Meter.Name == VeloraDiagnostics.Name
+                && instrument.Name == "velora.cart.redis_fallback_active")
+            {
+                meterListener.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<int>((instrument, measurement, _, _) =>
+        {
+            if (instrument.Name == "velora.cart.redis_fallback_active")
+            {
+                observed = measurement;
+            }
+        });
+        listener.Start();
+        listener.RecordObservableInstruments();
+        return observed;
     }
 
     private sealed class FakeRedisBackend : ICartRedisBackend

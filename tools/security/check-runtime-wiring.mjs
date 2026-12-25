@@ -20,6 +20,8 @@ const failures = runtimeWiringFailures({
   blackbox: read('docker/blackbox/blackbox.yml'),
   minioPolicy: readOptional('docker/minio/processed-anonymous.json'),
   alertRules: read('infra/observability/alert-rules.yaml'),
+  diagnostics: read('src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs'),
+  cartStore: read('src/Modules/Commerce/Velora.Commerce.Api/Cart/RedisCartSessionStore.cs'),
   compute: read('infra/terraform/compute.tf'),
   cache: read('infra/terraform/cache.tf'),
   database: read('infra/terraform/database.tf'),

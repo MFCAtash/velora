@@ -68,6 +68,8 @@ export function runtimeWiringFailures(files = {}) {
     blackbox = '',
     minioPolicy = '',
     alertRules = '',
+    diagnostics = '',
+    cartStore = '',
     compute = '',
     cache = '',
     database = '',
@@ -146,6 +148,9 @@ export function runtimeWiringFailures(files = {}) {
   }
   requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*alert:\s*VeloraTelemetryPipelineDown[\s\S]*?expr:\s*up\{job="otel-collector"\}\s*==\s*0/, 'VeloraTelemetryPipelineDown must watch the otel-collector scrape');
   requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*alert:\s*VeloraProbeExporterDown[\s\S]*?expr:\s*up\{job="blackbox-exporter"\}\s*==\s*0/, 'VeloraProbeExporterDown must watch the blackbox exporter scrape');
+  requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*alert:\s*VeloraCartRedisFallback[\s\S]*?expr:\s*max\(velora_cart_redis_fallback_active\)\s*==\s*1/, 'VeloraCartRedisFallback must alert on the cart Redis fallback gauge');
+  requirePattern(failures, 'VeloraDiagnostics.cs', diagnostics, /"velora\.cart\.redis_fallback_active"/, 'cart fallback gauge must be defined on the Velora meter');
+  requirePattern(failures, 'RedisCartSessionStore.cs', cartStore, /VeloraDiagnostics\.SetCartRedisFallbackActive\(/, 'Redis cart store must update the cart fallback gauge');
   requireAbsent(failures, 'infra/observability/alert-rules.yaml', alertRules, /up\{job="velora-api"\}/, 'no rule may depend on a velora-api job that Prometheus does not scrape');
 
   // 7. Terraform: Redis cart injection (TLS, no embedded secret) + ElastiCache encryption.

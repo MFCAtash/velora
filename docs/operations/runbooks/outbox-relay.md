@@ -58,7 +58,16 @@ for deployments that do not set the key.
 
 - **Storage:** `Hangfire.PostgreSql` on the same database as `ConnectionStrings:Catalog` (or the
   Catalog connection string factory), schema `hangfire`. The storage callback reads the
-  connection string lazily; schema preparation runs on first storage use.
+  connection string lazily; schema preparation runs on first storage use. When the application
+  role cannot create schemas, an operator can prepare the schema first and make the app role its
+  owner (the app role can then create Hangfire's tables without `CREATE` on the database):
+  ```bash
+  psql "$VELORA_DB_URL" -v ON_ERROR_STOP=1 -v app_role=<app_role> \
+    -f tools/db/prepare-hangfire-schema.sql
+  ```
+  Pass `-v schema_name=<name>` if `Outbox:Hangfire:SchemaName` is not the default `hangfire`.
+  The script only creates/assigns the schema; Hangfire still creates and migrates its own tables
+  at runtime.
 - **Server:** `AddHangfireServer` with `Queues = [QueueName]` and `SchedulePollingInterval = 5s`.
   No Hangfire dashboard is mapped.
 - **Recurring job:** id `outbox-dispatcher`, registered/updated on host start (idempotent across
@@ -129,7 +138,9 @@ for deployments that do not set the key.
      and that only the outbox Hangfire server consumes it (no other Hangfire server in the process
      polls other queues).
    - `hangfire` schema tables are created by `Hangfire.PostgreSql` on first start; if the DB user
-     lacks `CREATE` on the database, prepare the schema in a migration/ops step for that user.
+     lacks `CREATE` on the database, prepare the schema with
+     `tools/db/prepare-hangfire-schema.sql` (see the Hangfire adapter section) before starting
+     the API.
 
 ## Events without an in-process consumer (by design)
 `sales.purchase_request.created`, `sales.quotation.sent`, `sales.quotation.accepted` and
@@ -148,8 +159,10 @@ consumer appears, register a `TypedOutboxHandler<TEvent>` and run its side effec
   Hangfire server runs per API process. Claiming is atomic across replicas, so scaling out is safe;
   a dedicated worker deployment (API with `Outbox:Enabled=false` plus a worker host) is not set up yet.
 - In Hangfire mode the scheduler and the outbox live in the same PostgreSQL database and the same
-  process as the API; there is no separate worker service, dashboard, or job retention policy, and
-  the `hangfire` schema is not part of the EF migrations (created at runtime by Hangfire.PostgreSql).
+  process as the API; there is no separate worker service, dashboard, or explicit job retention
+  policy, and the `hangfire` schema is not part of the EF migrations (created at runtime by
+  Hangfire.PostgreSql, or prepared first with `tools/db/prepare-hangfire-schema.sql` for a
+  least-privilege role).
 - Docker compose runtime with the Hangfire adapter and cloud ECS apply have not been executed in
   this environment; only local unit and PostgreSQL integration tests verify the adapter.
 - Dead-letter inspection is SQL-only; an admin endpoint/UI is a later Admin-phase item.

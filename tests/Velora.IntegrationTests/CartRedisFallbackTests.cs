@@ -1,6 +1,8 @@
+using System.Diagnostics.Metrics;
 using System.Net;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Velora.BuildingBlocks.Application;
 using Velora.Commerce.Api.Cart;
 using Velora.IntegrationTests.Infrastructure;
 
@@ -43,7 +45,32 @@ public sealed class CartRedisFallbackTests : IAsyncDisposable
         Assert.Equal("redis", data.GetProperty("provider").GetString());
         Assert.False(data.GetProperty("redisAvailable").GetBoolean());
         Assert.True(data.GetProperty("fallbackActive").GetBoolean());
+        Assert.Equal(1, ObserveCartFallbackGauge());
     }
 
     public ValueTask DisposeAsync() => _factory.DisposeAsync();
+
+    private static int ObserveCartFallbackGauge()
+    {
+        using var listener = new MeterListener();
+        var observed = -1;
+        listener.InstrumentPublished = (instrument, meterListener) =>
+        {
+            if (instrument.Meter.Name == VeloraDiagnostics.Name
+                && instrument.Name == "velora.cart.redis_fallback_active")
+            {
+                meterListener.EnableMeasurementEvents(instrument);
+            }
+        };
+        listener.SetMeasurementEventCallback<int>((instrument, measurement, _, _) =>
+        {
+            if (instrument.Name == "velora.cart.redis_fallback_active")
+            {
+                observed = measurement;
+            }
+        });
+        listener.Start();
+        listener.RecordObservableInstruments();
+        return observed;
+    }
 }

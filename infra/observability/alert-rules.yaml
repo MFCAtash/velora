@@ -14,7 +14,8 @@
 # dots -> underscores, counters gain a "_total" suffix, histogram units
 # s -> "_seconds" and ms -> "_milliseconds". Source instruments in code:
 #   - src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs
-#     (velora.outbox.processed/.failed/.dead_lettered, velora.outbox.batch.duration)
+#     (velora.outbox.processed/.failed/.dead_lettered, velora.outbox.batch.duration,
+#      velora.cart.redis_fallback_active gauge updated by RedisCartSessionStore)
 #   - src/Host/Velora.Api/Infrastructure/Observability.cs
 #     (AspNetCore + Runtime instrumentation -> http.server.request.duration etc.)
 # Prerequisites for the probe-based rules: the blackbox job in
@@ -88,6 +89,20 @@ groups:
         annotations:
           summary: "VELORA readiness probe failing ({{ $labels.instance }})"
           description: "/health/ready is not succeeding for 2m. Likely DB unreachable or outbox saturated (lag>=600s/dead letters). Runbook: docs/operations/slo.md"
+
+      # The blackbox probe only sees non-200 responses, so the Degraded cart
+      # fallback (still HTTP 200) has its own gauge from VeloraDiagnostics.
+      # Runtime firing is unverified until the compose stack runs on a
+      # Docker-capable host; verify the exported metric name on the first scrape.
+      - alert: VeloraCartRedisFallback
+        expr: max(velora_cart_redis_fallback_active) == 1
+        for: 1m
+        labels:
+          severity: ticket
+          slo: availability
+        annotations:
+          summary: "VELORA cart is using the in-process Redis fallback"
+          description: "Redis is unreachable and carts are per-instance (lost on restart, not shared across replicas) for 1m. Check Redis/ElastiCache connectivity, TLS settings and cart fallback logs. Runbook: docs/operations/slo.md"
 
       # The collector job scrapes the OTel prometheus exporter (:8889).
       - alert: VeloraTelemetryPipelineDown

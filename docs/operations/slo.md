@@ -1,6 +1,6 @@
 # سیاست SLO + گزارش ماهانه (§۴۱.۹ + §۲۹ + §۳۴.۱۰)
 
-> **وضعیت (۲۰۲۶-۱۲-۲۳):** اهداف و alert ruleها تعریف شده‌اند و wiring محلی آن‌ها در compose
+> **وضعیت (۲۰۲۶-۱۲-۲۵):** اهداف و alert ruleها تعریف شده‌اند و wiring محلی آن‌ها در compose
 > اضافه شد: collector متریک‌ها را روی `:8889` expose می‌کند، Prometheus همان‌جا + probe
 > `/health/ready` را scrape و `infra/observability/alert-rules.yaml` را load می‌کند و به
 > Alertmanager می‌فرستد (`docker/otel/config.yaml`، `docker/prometheus/prometheus.yml`،
@@ -10,6 +10,9 @@
 > (`tools/security/check-runtime-wiring.mjs`). Alertmanager فقط sink محلی دارد (بدون paging/email)
 > و بک‌اند ابری Prometheus/Alertmanager در Terraform نیست (کار P5/G4). export واقعی OTLP با
 > exporter debug در collector مستقل native اثبات شده بود (قلم ۱۱ G1)، نه scrape Prometheus.
+> در ۲۰۲۶-۱۲-۲۵ هشدار `VeloraCartRedisFallback` بر پایهٔ gauge
+> `velora.cart.redis_fallback_active` اضافه شد؛ metric با unit/integration محلی و alert با
+> static check تأیید شده‌اند، اما firing واقعی آن هم تا اجرای compose تأییدنشده است.
 
 | سرویس | SLI | هدف SLO | پنجره |
 |---|---|---|---|
@@ -31,6 +34,7 @@
 | Search ‏P95 ‏<300ms | همان هیستوگرام روی routeهای `/api/v1/catalog/vehicles` و `.../search/suggestions` | قرارداد OpenAPI ‏(72 path)؛ route label در متریک با `/` انتهایی هم می‌آید |
 | Outbox lag ‏P95 ‏≤5s | **proxy فعلی:** قدیمی‌ترین پیام pending ‏(`oldestSeconds` در payload ‏`/health/ready`) | `OutboxHealthCheck`: ‏Degraded ‏≥60s، ‏Unhealthy ‏≥600s یا dead-letter ‏≥1 |
 | Outbox ‏سلامت ارسال | شمارنده‌های `velora.outbox.processed/.failed/.dead_lettered` و هیستوگرام `velora.outbox.batch.duration` ‏(ms) | `VeloraDiagnostics.cs` + ‏`OutboxProcessor.cs` ‏(activity: ‏`outbox.process_batch`) |
+| Cart fallback | gauge `velora.cart.redis_fallback_active` (۱ = fallback فعال، ۰ = سالم/بازیابی‌شده) | `VeloraDiagnostics.cs` + ‏`RedisCartSessionStore.cs`؛ alert `VeloraCartRedisFallback` در `infra/observability/alert-rules.yaml` |
 | Runtime/DB | ‏`process.runtime.dotnet.*`؛ ‏`pg_stat_statements` ‏(DB) | `AddRuntimeInstrumentation`؛ extension در provisioning |
 
 **نکتهٔ صادقانهٔ outbox:** هدف ‏P95 ‏≤5s به‌معنای lag سرتاسری event→index است؛ امروز
@@ -55,15 +59,19 @@ gateهای readiness ‏(60s/600s) عمداً سست‌تر از SLO هستند 
 - ‏`VeloraTelemetryPipelineDown` و `VeloraProbeExporterDown` جای `VeloraApiInstanceDown` (job
   ناموجود `velora-api`) را گرفتند و `VeloraReadinessUnhealthy` روی
   `probe_success{instance=~".*/health/ready.*"} == 0` است. probe فقط status غیر‌200 را
-  می‌بیند؛ `Degraded` بودن cart (fallback در قطعی Redis، همچنان HTTP 200) alert جدا ندارد
-  و فقط در payload سلامت/لاگ دیده می‌شود — بدهی مستند تا افزودن متریک/alert اختصاصی cart.
+  می‌بیند و `Degraded` بودن cart (fallback در قطعی Redis، همچنان HTTP 200) را نمی‌بیند؛
+  برای همین gauge `velora.cart.redis_fallback_active` (بدون unit تا Prometheus پسوند واحد
+  اضافه نکند و نام `velora_cart_redis_fallback_active` بماند) و alert
+  `VeloraCartRedisFallback` (ticket، ‏`max(...) == 1` به‌مدت 1m) اضافه شد. نام gauge باید
+  روی اولین scrape واقعی تأیید شود و firing واقعی این alert هنوز runtime تأییدنشده است
+  (Docker/WSL در دسترس نیست).
 
 ## شدت‌بندی alert
 
 | شدت | موارد | واکنش |
 |---|---|---|
 | **page** | burn-rate سریع/کند، dead-letter ‏>0، readiness probe ‏2m ناموفق، scrape ‏OTel collector ‏2m ناموفق | اقدام فوری (on-call: تعیین‌نشده — مالکیت فعلی یک‌نفرهٔ توسعه) |
-| **ticket** | latency ‏P95 ‏API/Search، نرخ شکست ارسال outbox، مدت batch ‏p95 ‏>5s، burn ‏3d ‏>1، scrape ‏blackbox-exporter ‏2m ناموفق | رسیدگی در ساعات کاری، قبل از اتمام بودجه |
+| **ticket** | latency ‏P95 ‏API/Search، نرخ شکست ارسال outbox، مدت batch ‏p95 ‏>5s، burn ‏3d ‏>1، scrape ‏blackbox-exporter ‏2m ناموفق، fallback فعال cart (Redis در دسترس نیست) | رسیدگی در ساعات کاری، قبل از اتمام بودجه |
 
 ## SLIهای آینده (تعریف آماده، فعال‌سازی با فاز مربوطه)
 

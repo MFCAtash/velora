@@ -539,3 +539,32 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   apply ابری، PITR واقعی، ZAP روی staging، CI روی HEAD فعلی (آخرین run سبز
   `48981884915` روی `c5f12d2`، job `e2e` اجرا نشده) و بقیهٔ اقلام باز G0–G5 بدون تغییر
   باقی است.
+
+### پیشرفت — مشاهده‌پذیری fallback سبد و آماده‌سازی schema Hangfire (۲۰۲۶-۱۲-۲۵)
+
+- **کد:** gauge ‏`velora.cart.redis_fallback_active` (بدون unit تا نام Prometheus بدون پسوند
+  واحد بماند) روی meter ‏`Velora` اضافه شد و `RedisCartSessionStore` آن را در constructor،
+  `MarkFallback`، عملیات موفق Redis و `CheckHealthAsync` به‌روزرسانی می‌کند؛ مقدار ۱ یعنی
+  سبد از fallback درون‌processی استفاده می‌کند و ۰ یعنی Redis سالم/بازیابی‌شده است.
+- **Alert/static wiring:** alert ‏`VeloraCartRedisFallback` (گروه `velora-slo-availability`،
+  `max(velora_cart_redis_fallback_active) == 1`، `for: 1m`، شدت `ticket`) به
+  `infra/observability/alert-rules.yaml` اضافه شد؛ `check-runtime-wiring.mjs`/`runtime-wiring.mjs`
+  وجود gauge، به‌روزرسانی آن و rule را تضمین می‌کنند و تست منفی جدید در
+  `runtime-wiring.test.mjs` اضافه شد.
+- **Hangfire ops:** اسکریپت idempotent ‏`tools/db/prepare-hangfire-schema.sql` برای ساخت
+  schema ‏`hangfire` و انتقال مالکیت به نقش app اضافه شد تا نقش app بدون `CREATE` روی
+  database بتواند جدول‌های Hangfire را بسازد؛ روی PostgreSQL پرتابل محلی دو بار اجرا و تأیید
+  شد و runbookهای `outbox-relay.md` و `local-postgres-native.md` به آن ارجاع می‌دهند.
+- **گیت‌ها/اجراهای محلی:** build ‏Release **۰ warning/۰ error**؛ unit **۴۵۲/۴۵۲** (شامل تست
+  جدید gauge در `CartStoreTests`)؛ architecture **۸/۸**؛ `CartRedisFallbackTests` روی
+  PostgreSQL پرتابل ۱۷.۱۲ واقعی **۱/۱** (readiness با HTTP 200/`Degraded` و gauge برابر ۱)؛
+  `pnpm quality:test` **۶۲/۶۲** (شامل `runtime-wiring.test.mjs` **۹/۹**)؛
+  `check-runtime-wiring.mjs`/`check-terraform-data-protection.mjs`/`check-terraform-media.mjs`/
+  `check-sql.mjs` سبز؛ `lint:forbidden`/`lint:i18n`/`link-check` (۱۰۱ فایل) سبز؛
+  `git diff --check` و `dotnet format --verify-no-changes` روی چهار فایل C# تغییر‌یافته سبز.
+  کل suite integration دوباره اجرا نشد (آخرین اجرای کامل روی `3f5fe49`: ۱۱۶/۱۱۶).
+- **تأییدنشده/باز:** Docker/WSL در این محیط نیست؛ scrape واقعی Prometheus، نام خروجی gauge و
+  firing ‏`VeloraCartRedisFallback` (و تیون آستانه با baseline) تأییدنشده است؛ retention/purge
+  تاریخچه‌ی job ‏Hangfire، dashboard، جداسازی worker و اجرای اسکریپت schema روی محیط واقعی باز
+  است؛ CI روی HEAD فعلی (آخرین run سبز `48981884915` روی `c5f12d2`، job `e2e` اجرا نشده) و
+  بقیهٔ اقلام باز G0–G5 بدون تغییر باقی است.

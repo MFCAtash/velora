@@ -18,6 +18,8 @@ function actualFiles() {
     blackbox: read('docker/blackbox/blackbox.yml'),
     minioPolicy: read('docker/minio/processed-anonymous.json'),
     alertRules: read('infra/observability/alert-rules.yaml'),
+    diagnostics: read('src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs'),
+    cartStore: read('src/Modules/Commerce/Velora.Commerce.Api/Cart/RedisCartSessionStore.cs'),
     compute: read('infra/terraform/compute.tf'),
     cache: read('infra/terraform/cache.tf'),
     database: read('infra/terraform/database.tf'),
@@ -85,6 +87,21 @@ test('rejects observability wiring that misses the collector scrape or probe-bas
   assert.match(failures, /VeloraReadinessUnhealthy must be driven by probe_success/);
   assert.match(failures, /no rule may depend on a velora-api job/);
   assert.match(failures, /VeloraTelemetryPipelineDown must watch the otel-collector scrape/);
+});
+
+test('rejects a missing cart fallback alert or gauge wiring', () => {
+  const files = actualFiles();
+  files.alertRules = files.alertRules
+    .replace('alert: VeloraCartRedisFallback', 'alert: VeloraCartAlert')
+    .replace('expr: max(velora_cart_redis_fallback_active) == 1', 'expr: up == 0');
+  files.diagnostics = files.diagnostics.replace('"velora.cart.redis_fallback_active"', '"velora.cart.fallback"');
+  files.cartStore = files.cartStore.replace(
+    'VeloraDiagnostics.SetCartRedisFallbackActive(',
+    'VeloraDiagnostics.SetFallback(');
+  const failures = runtimeWiringFailures(files).join('\n');
+  assert.match(failures, /VeloraCartRedisFallback must alert on the cart Redis fallback gauge/);
+  assert.match(failures, /cart fallback gauge must be defined on the Velora meter/);
+  assert.match(failures, /Redis cart store must update the cart fallback gauge/);
 });
 
 test('rejects Redis cart credentials in Terraform and unencrypted cache', () => {

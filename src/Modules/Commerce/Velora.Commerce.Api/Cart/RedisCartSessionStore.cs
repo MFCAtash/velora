@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
+using Velora.BuildingBlocks.Application;
 
 namespace Velora.Commerce.Api.Cart;
 
@@ -170,13 +171,24 @@ public sealed class StackExchangeRedisCartBackend : ICartRedisBackend, IDisposab
 /// when Redis is unreachable. The fallback keeps a single instance usable; state is not shared
 /// across instances and is lost on restart, which the readiness check reports as Degraded.
 /// </summary>
-public sealed partial class RedisCartSessionStore(
-    ICartRedisBackend backend,
-    InMemoryCartSessionStore fallback,
-    ILogger<RedisCartSessionStore> logger) : ICartSessionStore
+public sealed partial class RedisCartSessionStore : ICartSessionStore
 {
+    private readonly ICartRedisBackend backend;
+    private readonly InMemoryCartSessionStore fallback;
+    private readonly ILogger<RedisCartSessionStore> logger;
     private int fallbackActive;
     private long lastFallbackLogTicks;
+
+    public RedisCartSessionStore(
+        ICartRedisBackend backend,
+        InMemoryCartSessionStore fallback,
+        ILogger<RedisCartSessionStore> logger)
+    {
+        this.backend = backend;
+        this.fallback = fallback;
+        this.logger = logger;
+        SetFallbackActive(false);
+    }
 
     public bool IsFallbackActive => Volatile.Read(ref fallbackActive) == 1;
 
@@ -203,7 +215,7 @@ public sealed partial class RedisCartSessionStore(
         try
         {
             await backend.ClearAsync(sessionId, cancellationToken).ConfigureAwait(false);
-            Volatile.Write(ref fallbackActive, 0);
+            SetFallbackActive(false);
         }
         catch (Exception exception) when (!IsCancellation(exception, cancellationToken))
         {
@@ -217,7 +229,7 @@ public sealed partial class RedisCartSessionStore(
         try
         {
             await backend.PingAsync(cancellationToken).ConfigureAwait(false);
-            Volatile.Write(ref fallbackActive, 0);
+            SetFallbackActive(false);
             return new CartStoreHealth(CartStorageProvider.Redis, RedisAvailable: true, FallbackActive: false);
         }
         catch (Exception exception) when (!IsCancellation(exception, cancellationToken))
@@ -235,7 +247,7 @@ public sealed partial class RedisCartSessionStore(
         try
         {
             var result = await redisOperation().ConfigureAwait(false);
-            Volatile.Write(ref fallbackActive, 0);
+            SetFallbackActive(false);
             return result;
         }
         catch (Exception exception) when (!IsCancellation(exception, cancellationToken))
@@ -248,9 +260,15 @@ public sealed partial class RedisCartSessionStore(
     private static bool IsCancellation(Exception exception, CancellationToken cancellationToken) =>
         exception is OperationCanceledException && cancellationToken.IsCancellationRequested;
 
+    private void SetFallbackActive(bool active)
+    {
+        Volatile.Write(ref fallbackActive, active ? 1 : 0);
+        VeloraDiagnostics.SetCartRedisFallbackActive(active);
+    }
+
     private void MarkFallback(Exception exception)
     {
-        Volatile.Write(ref fallbackActive, 1);
+        SetFallbackActive(true);
 
         // Redis outages can fail every request; log at most once every 30 seconds to keep the
         // warning visible without flooding the log pipeline. No connection string/secret here.

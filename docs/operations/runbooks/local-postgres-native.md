@@ -185,6 +185,10 @@ task already set it). On first startup Hangfire creates its tables in the
 `hangfire` schema of the Catalog database; verify with
 `select count(*) from hangfire.server` and
 `select * from hangfire.hash where key = 'recurring-job:outbox-dispatcher'`.
+If the application role must not create schemas, an operator can pre-create
+`hangfire` and make the app role its owner with
+`psql "$VELORA_DB_URL" -v ON_ERROR_STOP=1 -v app_role=<app_role> -f tools/db/prepare-hangfire-schema.sql`
+(the script is idempotent; see `docs/operations/runbooks/outbox-relay.md`).
 Without `Outbox__RelayMode` the legacy `HostedService` timer stays active.
 
 ---
