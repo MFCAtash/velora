@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
 import { BrandMark } from './BrandMark';
+import { Input } from './ui/Input';
+import { Select } from './ui/Select';
 import {
   contrastPairs,
   measureContrast,
@@ -12,7 +14,7 @@ import {
 } from '../theme/contrast';
 import { isLightTheme, isThemeId, themeIds, type ThemeId } from '../theme/themes';
 import { themeLabelKeys } from '../theme/themeLabels';
-import { useTheme } from '../theme/themeStore';
+import { themeOriginFromElement, useTheme } from '../theme/themeStore';
 
 interface PreviewPaneProps {
   id: ThemeId;
@@ -161,26 +163,28 @@ export function ThemeStudio() {
       </div>
 
       <div className="card theme-studio-controls">
-        <label className="theme-studio-field">
-          <span>{t('themeStudio.paletteA')}</span>
-          <select
-            value={paletteA}
-            data-studio-palette="a"
-            onChange={(event) => choose('a', event.currentTarget.value as ThemeId)}
-          >
-            {renderOptions()}
-          </select>
-        </label>
-        <label className="theme-studio-field">
-          <span>{t('themeStudio.paletteB')}</span>
-          <select
-            value={paletteB}
-            data-studio-palette="b"
-            onChange={(event) => choose('b', event.currentTarget.value as ThemeId)}
-          >
-            {renderOptions()}
-          </select>
-        </label>
+        <Select
+          id="theme-studio-palette-a"
+          label={t('themeStudio.paletteA')}
+          labelClassName="theme-studio-label"
+          fieldClassName="theme-studio-field"
+          value={paletteA}
+          data-studio-palette="a"
+          onChange={(event) => choose('a', event.currentTarget.value as ThemeId)}
+        >
+          {renderOptions()}
+        </Select>
+        <Select
+          id="theme-studio-palette-b"
+          label={t('themeStudio.paletteB')}
+          labelClassName="theme-studio-label"
+          fieldClassName="theme-studio-field"
+          value={paletteB}
+          data-studio-palette="b"
+          onChange={(event) => choose('b', event.currentTarget.value as ThemeId)}
+        >
+          {renderOptions()}
+        </Select>
         <div className="theme-studio-actions">
           <button type="button" data-studio-action="swap" onClick={swap}>
             {t('themeStudio.swap')}
@@ -188,7 +192,7 @@ export function ThemeStudio() {
           <button
             type="button"
             data-studio-action="apply"
-            onClick={() => setTheme(paletteA)}
+            onClick={(event) => setTheme(paletteA, themeOriginFromElement(event.currentTarget))}
           >
             {t('themeStudio.apply')}
           </button>
@@ -310,12 +314,15 @@ export function ThemeStudio() {
 
           <h3 className="theme-studio-subtitle">{t('themeStudio.share')}</h3>
           <div className="theme-studio-share">
-            <input
+            <Input
+              id="theme-studio-share-link"
+              label={t('themeStudio.share')}
+              hideLabel
+              fieldClassName="theme-studio-share-field"
               className="theme-studio-input"
               type="text"
               readOnly
               value={shareLink}
-              aria-label={t('themeStudio.share')}
               onFocus={(event) => event.currentTarget.select()}
             />
             <div className="theme-studio-actions">

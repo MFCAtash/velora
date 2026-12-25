@@ -3,7 +3,8 @@ import { Link } from '../../i18n/LocalizedLink';
 import { api } from '../../api/sdk';
 import { useI18n } from '../../i18n/useI18n';
 import type { MessageKey } from '../../i18n/messages';
-import { GlowButton } from '../ui/GlowButton';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
 import { useActionButton } from '../ui/useActionButton';
 import { AuthLayout } from './AuthLayout';
 
@@ -53,21 +54,20 @@ export function ForgotPasswordPage() {
         </div>
       ) : (
         <form className="auth-form" onSubmit={(event) => void submit(event)} noValidate>
-          <label>
-            <span>{t('auth.email')}</span>
-            <input
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              placeholder={t('auth.emailPlaceholder')}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
+          <Input
+            id="forgot-email"
+            type="email"
+            label={t('auth.email')}
+            autoComplete="email"
+            required
+            value={email}
+            placeholder={t('auth.emailPlaceholder')}
+            onChange={(event) => setEmail(event.target.value)}
+          />
 
           {error ? <p className="auth-error" role="alert">{t(error)}</p> : null}
 
-          <GlowButton
+          <Button
             type="submit"
             appearance="classic"
             disabled={!email.trim()}
@@ -80,7 +80,7 @@ export function ForgotPasswordPage() {
             suppressErrorAnnouncement
           >
             {t('auth.forgot.submit')}
-          </GlowButton>
+          </Button>
         </form>
       )}
 

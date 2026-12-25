@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from 'react';
 import { Link } from '../i18n/LocalizedLink';
 import { fetchVehicles, type VehicleCard } from '../api/catalog';
 import { api } from '../api/sdk';
@@ -7,6 +7,9 @@ import {
   showServerSavedSearchSavedToast
 } from '../discovery/discoveryToasts';
 import { useI18n } from '../i18n/useI18n';
+import { Input } from './ui/Input';
+import { Select } from './ui/Select';
+import { Textarea } from './ui/Textarea';
 
 export interface GarageVehicle {
   vehicleId: string;
@@ -199,10 +202,14 @@ export function GaragePage() {
       ) : (
         <>
           <form className="save-search-form garage-create" onSubmit={(event) => void createCollection(event)}>
-            <label>
-              <span>{t('garage.collectionName')}</span>
-              <input value={newCollectionName} placeholder={t('garage.collectionNamePlaceholder')} onChange={(event) => setNewCollectionName(event.target.value)} maxLength={80} />
-            </label>
+            <Input
+              id="garage-collection-name"
+              label={t('garage.collectionName')}
+              value={newCollectionName}
+              placeholder={t('garage.collectionNamePlaceholder')}
+              onChange={(event) => setNewCollectionName(event.target.value)}
+              maxLength={80}
+            />
             <button type="submit" className="button">{t('garage.createCollection')}</button>
           </form>
 
@@ -217,24 +224,50 @@ export function GaragePage() {
           <section className="saved-searches server-saved-searches" aria-label={t('garage.savedSearches')}>
             <h3>{t('garage.savedSearches')}</h3>
             <form className="save-search-form" onSubmit={(event) => void createSavedSearch(event)}>
-              <label><span>{t('filter.saved.name')}</span><input value={savedSearchName} maxLength={80} onChange={(event) => setSavedSearchName(event.target.value)} /></label>
-              <label><span>{t('filter.search.label')}</span><input value={savedSearchQuery} maxLength={120} onChange={(event) => setSavedSearchQuery(event.target.value)} /></label>
-              <label><span>{t('filter.suggestion.brand')}</span><input value={savedSearchBrand} maxLength={120} onChange={(event) => setSavedSearchBrand(event.target.value)} /></label>
-              <label><span>{t('filter.sort')}</span>
-                <select value={savedSearchSort} onChange={(event) => setSavedSearchSort(event.target.value)}>
-                  <option value="relevance">{t('filter.sort.relevance')}</option>
-                  <option value="brand">{t('filter.sort.brand')}</option>
-                  <option value="model">{t('filter.sort.model')}</option>
-                  <option value="year">{t('filter.sort.year')}</option>
-                  <option value="power">{t('filter.sort.power')}</option>
-                </select>
-              </label>
-              <label><span>{t('filter.view')}</span>
-                <select value={savedSearchView} onChange={(event) => setSavedSearchView(event.target.value)}>
-                  <option value="grid">{t('filter.view.grid')}</option>
-                  <option value="list">{t('filter.view.list')}</option>
-                </select>
-              </label>
+              <Input
+                id="garage-saved-name"
+                label={t('filter.saved.name')}
+                value={savedSearchName}
+                maxLength={80}
+                onChange={(event) => setSavedSearchName(event.target.value)}
+              />
+              <Input
+                id="garage-saved-query"
+                label={t('filter.search.label')}
+                value={savedSearchQuery}
+                maxLength={120}
+                onChange={(event) => setSavedSearchQuery(event.target.value)}
+              />
+              <Input
+                id="garage-saved-brand"
+                label={t('filter.suggestion.brand')}
+                value={savedSearchBrand}
+                maxLength={120}
+                onChange={(event) => setSavedSearchBrand(event.target.value)}
+              />
+              <Select
+                id="garage-saved-sort"
+                label={t('filter.sort')}
+                value={savedSearchSort}
+                onChange={(event) => setSavedSearchSort(event.target.value)}
+                options={[
+                  { value: 'relevance', label: t('filter.sort.relevance') },
+                  { value: 'brand', label: t('filter.sort.brand') },
+                  { value: 'model', label: t('filter.sort.model') },
+                  { value: 'year', label: t('filter.sort.year') },
+                  { value: 'power', label: t('filter.sort.power') }
+                ]}
+              />
+              <Select
+                id="garage-saved-view"
+                label={t('filter.view')}
+                value={savedSearchView}
+                onChange={(event) => setSavedSearchView(event.target.value)}
+                options={[
+                  { value: 'grid', label: t('filter.view.grid') },
+                  { value: 'list', label: t('filter.view.list') }
+                ]}
+              />
               <button type="submit" className="button" disabled={!savedSearchName.trim()}>{t('filter.saved.save')}</button>
             </form>
 
@@ -271,6 +304,7 @@ function CollectionCard({
   onDelete: () => void;
 }) {
   const { t } = useI18n();
+  const fieldPrefix = useId();
   const [vehicleId, setVehicleId] = useState('');
   const [note, setNote] = useState('');
   const [editNotes, setEditNotes] = useState<Record<string, string>>({});
@@ -319,21 +353,21 @@ function CollectionCard({
       {collection.vehicles.length === 0 ? <p className="muted-note">{t('garage.collectionEmpty')}</p> : null}
 
       <ul className="garage-vehicle-list">
-        {collection.vehicles.map((vehicle) => {
+        {collection.vehicles.map((vehicle, index) => {
           const key = `${collection.id}:${vehicle.vehicleId}`;
           const draftNote = editNotes[key] ?? vehicle.note ?? '';
           return (
             <li key={vehicle.vehicleId} className="garage-vehicle">
               <Link className="link-button" to={`/vehicles/${encodeURIComponent(vehicle.vehicleId)}`}>{vehicle.vehicleId}</Link>
-              <label>
-                <span className="visually-hidden">{t('garage.note')}</span>
-                <textarea
-                  value={draftNote}
-                  placeholder={t('garage.notePlaceholder')}
-                  maxLength={2000}
-                  onChange={(event) => setEditNotes((notes) => ({ ...notes, [key]: event.target.value }))}
-                />
-              </label>
+              <Textarea
+                id={`${fieldPrefix}-note-${index}`}
+                label={t('garage.note')}
+                hideLabel
+                value={draftNote}
+                placeholder={t('garage.notePlaceholder')}
+                maxLength={2000}
+                onChange={(event) => setEditNotes((notes) => ({ ...notes, [key]: event.target.value }))}
+              />
               <div className="garage-vehicle-actions">
                 <button type="button" className="button" onClick={() => void saveNote(vehicle.vehicleId, draftNote)}>{t('garage.saveNote')}</button>
                 <button type="button" className="link-button danger-link" onClick={() => void removeVehicle(vehicle.vehicleId)}>{t('compare.remove')}</button>
@@ -344,21 +378,28 @@ function CollectionCard({
       </ul>
 
       <form className="garage-add-vehicle" onSubmit={(event) => void addVehicle(event)}>
-        <label>
-          <span>{t('garage.addVehicle')}</span>
-          <select value={vehicleId} onChange={(event) => setVehicleId(event.target.value)}>
-            <option value="">{t('garage.chooseVehicle')}</option>
-            {vehicleOptions.map((vehicle) => (
-              <option key={vehicle.id} value={vehicle.id} disabled={addedIds.has(vehicle.id)}>
-                {vehicle.brandName} {vehicle.modelName} {vehicle.trimName ?? ''} ({vehicle.modelYear})
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span>{t('garage.note')}</span>
-          <input value={note} placeholder={t('garage.notePlaceholder')} maxLength={2000} onChange={(event) => setNote(event.target.value)} />
-        </label>
+        <Select
+          id={`${fieldPrefix}-add-vehicle`}
+          label={t('garage.addVehicle')}
+          value={vehicleId}
+          onChange={(event) => setVehicleId(event.target.value)}
+          options={[
+            { value: '', label: t('garage.chooseVehicle') },
+            ...vehicleOptions.map((vehicle) => ({
+              value: vehicle.id,
+              disabled: addedIds.has(vehicle.id),
+              label: `${vehicle.brandName} ${vehicle.modelName} ${vehicle.trimName ?? ''} (${vehicle.modelYear})`
+            }))
+          ]}
+        />
+        <Input
+          id={`${fieldPrefix}-add-note`}
+          label={t('garage.note')}
+          value={note}
+          placeholder={t('garage.notePlaceholder')}
+          maxLength={2000}
+          onChange={(event) => setNote(event.target.value)}
+        />
         <button type="submit" className="button" disabled={!vehicleId}>{t('garage.add')}</button>
       </form>
     </article>

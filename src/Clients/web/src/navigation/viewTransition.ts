@@ -30,6 +30,28 @@ export function canUseViewTransitions(): boolean {
 
 type NavigateFunction = (to: To, options?: NavigateOptions) => void | Promise<void>;
 
+function safeTransitionToken(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'item';
+}
+
+/**
+ * Stable shared-element names for the card -> detail transition. Both screens
+ * derive the names from the same vehicle slug, so the browser pairs the card
+ * media/title with the detail gallery/title while every card on a grid keeps a
+ * unique name.
+ */
+export function vehicleTransitionNames(slug: string): { media: string; title: string } {
+  const token = safeTransitionToken(slug);
+  return {
+    media: `vehicle-media-${token}`,
+    title: `vehicle-title-${token}`
+  };
+}
+
 /**
  * Navigates with a cross-fade when the browser supports View Transitions and
  * motion is allowed. The safe fallback is a plain navigation.

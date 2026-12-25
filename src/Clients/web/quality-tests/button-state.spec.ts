@@ -347,12 +347,28 @@ test.describe('button state machine pilots', () => {
 
     await submit.click();
     await expect(submit).toHaveAttribute('data-action-status', 'loading');
-    await expect(submit).toHaveAttribute('aria-busy', 'true');
-    await expect(submit).toHaveAttribute('aria-disabled', 'true');
-    await expect(submit).toHaveJSProperty('disabled', false);
-    await expect(submit).toBeFocused();
-    await expect(page.locator('.visually-hidden[role="status"]')).toContainText('Signing in');
-    await expect(page.locator('[role="alert"]')).toHaveCount(0);
+    // Capture every transient loading assertion in one round trip so a fast
+    // mock response (300ms) cannot move the form to the error state mid-check.
+    const loadingSnapshot = await page.evaluate(() => {
+      const button = document.querySelector<HTMLButtonElement>('form.auth-form button[type="submit"]');
+      const live = document.querySelector<HTMLElement>('.visually-hidden[role="status"]');
+      return {
+        ariaBusy: button?.getAttribute('aria-busy'),
+        ariaDisabled: button?.getAttribute('aria-disabled'),
+        disabled: button ? button.disabled : null,
+        focused: document.activeElement === button,
+        liveText: live?.textContent ?? '',
+        alerts: document.querySelectorAll('[role="alert"]').length
+      };
+    });
+    expect(loadingSnapshot).toMatchObject({
+      ariaBusy: 'true',
+      ariaDisabled: 'true',
+      disabled: false,
+      focused: true,
+      alerts: 0
+    });
+    expect(loadingSnapshot.liveText).toContain('Signing in');
 
     await expect(submit).toHaveAttribute('data-action-status', 'error');
     await expect(submit).toContainText('Sign-in failed');
@@ -490,8 +506,9 @@ test.describe('button state machine pilots', () => {
     const successStyle = await buttonStyle(submit);
     expect(successStyle.backgroundColor).toBe(await computedTokenColor(page, '--success-text'));
     expect(successStyle.color).toBe(await computedTokenColor(page, '--paper'));
-    await expectNoBlockingAxe(page, 'sales success', '.sales-grid form.auth-form');
 
+    // Check the 2.4s success lifetime before running axe so the scan time does
+    // not consume the timer window being asserted.
     // The success state stays focusable with aria-disabled="true"; Playwright treats
     // aria-disabled as non-actionable, so force the click to prove the click guard.
     await submit.click({ force: true });
@@ -500,6 +517,7 @@ test.describe('button state machine pilots', () => {
     await expect(submit).toHaveAttribute('data-action-status', 'success');
     await expect(submit).toHaveAttribute('data-action-status', 'idle', { timeout: 2500 });
     await expect(page.locator('.auth-success[role="status"]')).toBeVisible();
+    await expectNoBlockingAxe(page, 'sales success', '.sales-grid form.auth-form');
   });
 });
 

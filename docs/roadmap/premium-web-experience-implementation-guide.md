@@ -298,11 +298,23 @@ export const experiencePresets = {
 - تست و استوری کنترل‌ها: `FormControls.stories.tsx` (ماتریس حالت Button/Input/Select/Textarea/Checkbox/Dialog + harness دیالوگ و calm) و `quality-tests/storybook-controls.spec.ts` (ARIA/پیام‌ها/غیرفعال‌بودن، تله‌ی فوکوس و Escape و بازگشت فوکوس، axe، calm و ۳۲۰px در RTL/LTR) اضافه شد و `storybook-controls` به testMatch استوری‌بوک افزوده شد.
 - محدودیت صادقانه: این کنترل‌ها فعلاً در پایلوت‌های Alerts/Sales استفاده شده‌اند و مهاجرت کامل سایر فرم‌ها (auth/MFA/CRM/Admin) انجام نشده است؛ `TextPromptDialog` برای حفظ رفتار فعلی همچنان از ورودی ساده‌ی داخل `.auth-form` استفاده می‌کند.
 
+**تصمیم‌های تأییدشده و پیاده‌شده (۱۴۰۵/۱۰/۰۵ — ۲۰۲۶-۱۲-۲۶، تکمیل F2):**
+- مهاجرت کامل کنترل‌های بومی باقی‌مانده به کنترل‌های مشترک انجام شد: پنج صفحه‌ی احراز هویت (ورود، ثبت‌نام، فراموشی رمز، بازیابی و MFA)، `TextPromptDialog`، `PreferencePanel` (اسلایدر زاویه‌ی بازتاب روی `Range` مشترک)، `GaragePage`، `FilterBar`، `ThemeStudio`، مودال پیش‌فاکتور `CrmPipelinePage` روی `Dialog` مشترک، فرم‌های تحویل/مالی/پیش‌فاکتور `SalesPage`، انتخاب tier در `ExperimentLab`، `FocusField` و ورودی `CommandPalette`. تنها ورودی بومی باقی‌مانده، `input[type=file]` مخفی در `UploadDropzone` است که قرارداد e2e (`.upload-input`) را حفظ می‌کند.
+- اجزای جدید `Range` (خروجی `<output>`، `aria-valuetext`، غیرفعال در loading)، `PeekPreview` (پورتال ثابت، بازشدن با hover/focus، pin با کلیک، بستن با Escape/بیرون/blur، بدون fetch اضافه)، `BeforeAfter` (اسلایدر مشترک + ورودی عددی، کیبورد Arrow/Home/End، جهت‌آگاه RTL، clip-path، fallback `<noscript>`) و `ImageReveal` (دکمه‌ی مشترک، `aria-expanded`/`aria-controls`/status، fallback `<noscript>`) اضافه شدند و `PeekPreview` در کارت خودرو (`.vehicle-peek-trigger`) با همان داده‌ها/تصویر کارت یکپارچه شد.
+- استوری‌های `ui/ExperiencePrimitives.stories.tsx` و تست‌های `quality-tests/experience-primitives.spec.ts` و `quality-tests/storybook-experience-primitives.spec.ts` (کیبورد/RTL/axe/۳۲۰px/calm) اضافه و در `testMatch` کیفیت و Storybook ثبت شدند.
+
 ### F3 — موتور حرکت، calm، سطح کیفیت، View Transition و Playground
 
 **کارهای فنی:** `experience` store/presets/tier کامل؛ Reveal/Stagger و تایپوگرافی فارسی‌ایمن (۲/۶)؛ View Transitions/shared element (۲۰)؛ Motion Director/Effect Registry (۸۷)؛ Effect Inspector (۸۸)؛ شبیه‌ساز دستگاه ضعیف (۸۲) با `?experience=low`/پنل debug و CPU/Network throttling در Playwright/Lighthouse؛ طلوع تم (۱۰۳)؛ Playground/Experiment Lab (I-19) با کنترل preset/tier؛ مستندسازی «افکت کجا مجاز است».
 
 **تست/گیت:** کاهش حرکت کامل (calm/reduced-motion)؛ حداکثر یک افکت سنگین؛ توقف خارج از دید/تب پنهان؛ CLS صفر/عدم hydration mismatch؛ بودجه؛ visual/axe/RTL؛ تست CPU/Network throttle.
+
+**تصمیم‌های تأییدشده و پیاده‌شده (۱۴۰۵/۱۰/۰۵ — ۲۰۲۶-۱۲-۲۶):**
+- `Reveal`/`Stagger` در `components/experience/Reveal.tsx` با variantهای word/line/mask، متن کامل در DOM، IntersectionObserver یک‌باره، فقط transform/clip (بدون `opacity: 0`)، سقف stagger ۴۰–۸۰ms و حالت استاتیک در calm/reduced-motion/Save-Data؛ برای تگ‌های غیرقابل‌برچسب (`p/span/div`) `aria-label` حذف شد تا axe (`aria-prohibited-attr`) پاک بماند.
+- `MotionDirector` در `experience/motionDirector.ts` با حل context از experience store/سیگنال‌های دستگاه، احترام به `canRunEffect`، mount/unmount از طریق `EffectRegistry`، توقف در تب پنهان/pause، سقف «حداکثر یک افکت سنگین mountشده» (تست واحد در `experience.spec.ts`) و پل debug فقط در DEV یا `?motionDebug=1`. `EffectInspector` (dev/QA) با جدول افکت‌ها/context و کنترل pause/resume/refresh اضافه شد و جدول در ۳۲۰px بدون سرریز است.
+- View Transition اشتراکی: نام‌های `vehicleTransitionNames(slug)` در `navigation/viewTransition.ts`؛ رسانه/عنوان کارت خودرو، صحنه‌ی گالری و عنوان صفحه‌ی جزئیات همین نام‌ها را دارند (fixtures بدون شناسه‌ی تکراری) و در calm/reduced-motion غیرفعال‌اند.
+- طلوع تم در `themeStore.ts`: `setTheme(next, origin?)` + `themeOriginFromElement()` با `document.startViewTransition` و clip-path دایره‌ی ۳۶۰ms، فقط خارج از calm/reduced-motion؛ `ThemeSwitcher`/`ThemeStudio`/`SiteCommandPalette` از آن استفاده می‌کنند و fallback جابجایی ساده حفظ شده است.
+- تست‌ها: گسترش `quality-tests/view-transition.spec.ts` (نام‌های یکتای کارت/جزئیات و اجرای طلوع فقط خارج از calm) و `storybook-experience-primitives.spec.ts` (Reveal/Stagger/calm/EffectInspector/۳۲۰px)؛ هر دو محلی پاس شدند.
 
 ### F4 — هویت بصری و زیباسازی کنترل‌شده
 
@@ -315,6 +327,13 @@ export const experiencePresets = {
 
 **تست/گیت:** موبایل ضعیف/CPU throttle؛ calm/Save-Data؛ سقف یک افکت سنگین؛ بودجه/visual/axe؛ کنتراست روی پس‌زمینه متحرک/شیشه؛ RTL/کیبورد؛ fallback بدون JS/WebGL.
 
+**تصمیم‌های تأییدشده و پیاده‌شده (۱۴۰۵/۱۰/۰۵ — ۲۰۲۶-۱۲-۲۶، بخش سبک/کم‌ریسک F4):**
+- `ParticleField` (غبار طلایی Canvas، قابلیت ۱/۱۹) با DPR سقف ۱٫۵، حداکثر ۱۸ ذره با seed قطعی، `aria-hidden`، `pointer-events: none`، ResizeObserver/IntersectionObserver، توقف در تب پنهان/خارج از دید و آزادسازی کامل منابع؛ فقط از طریق `effectRegistry`/`motionDirector` به‌عنوان افکت heavy با نیازمندی motion+visibility mount می‌شود و در calm/reduced-motion/Save-Data/tier محدود خاموش است.
+- `OrosiLight` (۴۸، پس‌زمینه‌ی CSS با گرادیان توکن‌محور) و `GirihDivider` (۵۱، SVG تزئینی `aria-hidden`) اضافه و در Hero/فاصله‌ی پس از Hero صفحه‌ی خانه یکپارچه شدند؛ در calm/reduced-motion/Focus Mode پنهان‌اند و چون visual baselineها در calm اجرا می‌شوند تغییری در اسنپ‌شات‌ها ایجاد نمی‌کنند.
+- `SeasonAccent` (۵۰) به‌صورت opt-in با کوکی first-party `velora_season` در `theme/seasonStore.ts`، اعمال `data-season` روی `<html>` (از جمله پیش‌پینت در `public/theme-init.js`)، انتخاب پنج‌حالته در `PreferencePanel` با کلیدهای fa/en و پاک‌سازی در دسته‌ی `appearance` مرکز حریم خصوصی؛ فقط تزئینات را رنگ می‌کند و رنگ متن/کنتراست دست‌نخورده است.
+- تست‌ها: `identity.spec.ts` (نمایش تزئینات در showcase، سقف DPR، `aria-hidden`/`pointer-events`، ذخیره/پاک‌سازی کوکی فصل، خاموشی کامل در calm/reduced-motion/Save-Data، axe) و استوری `IdentityOrnaments`.
+- محدودیت صادقانه: F4 به‌صورت کامل بسته نشده است؛ Tilt/Magnetic/Parallax/Horizontal Scroll، Haptic/Device Tilt، Immersive Viewer/Viewer360، خوشنویسی زنده و گره‌چینی مولد همچنان باز هستند و نیازمند بررسی جداگانه‌ی بودجه/دسترس‌پذیری/مجوز داده‌اند.
+
 ### F5 — کشف، جست‌وجو، ناوبری + پلتفرم بک‌اند
 
 **5A — فرانت تجربه:**
@@ -324,6 +343,14 @@ export const experiencePresets = {
 4. جست‌وجوی ساخت‌یافته فارسی (I-13): چیپ‌های فیلتر/ویرایش/حذف/پیشنهاد/fallback؛ بدون LLM.
 5. Smart Paste (۶۲)، میان‌برها (۶۵)، آنبوردینگ/تور سبک (۲۷/۴۴/۹۵) با skip/replay/کوکی/سرور، Mega Menu (۷) فقط با نیاز واقعی، Drag&Drop (۳۶) با جایگزین کیبورد (WCAG 2.5.7) و `aria-live`.
 6. دستیار آگهی فروشنده (I-20) و اتاق وضعیت staff (I-14) با APIهای staff-only/audit/فیلتر/جدول.
+
+**تصمیم‌های تأییدشده و پیاده‌شده (۱۴۰۵/۱۰/۰۵ — ۲۰۲۶-۱۲-۲۶، F5A):**
+- نرمال‌ساز جست‌وجوی فارسی/عربی در `src/search/searchText.ts` (`normalizeSearchText`، `sanitizeSearchQuery`، `searchTokens`، `matchesSearchText`، `hasFoldableSearchCharacters`) اضافه شد: یکسان‌سازی ی/ك عربی، ارقام فارسی/عربی، اعراب، ZWNJ/ZWJ و فاصله‌ها؛ `normalizeQuery` mock نیز به همان واگذار شد.
+- `CommandPalette` مشترک با `onQueryChange`، وضعیت‌های `idle/loading/error`، برچسب‌های بارگذاری/خطا/راهنمای خالی و `CommandItem.serverMatched` بازنویسی شد و قرارداد دسترس‌پذیری آن حفظ شد (فقط input و close قابل فوکوس، حالت خالی `role=status`، `aria-expanded=false` و بدون `aria-controls` در نبود نتیجه).
+- `SiteCommandPalette` با Ctrl/Cmd+K، debounce ۱۸۰ms، `AbortController` روی `fetchVehicleSuggestions` برای پرس‌وجوی نرمال‌شده‌ی ≥۲ نویسه، وضعیت loading/error/empty، پیشنهاد برند/خودرو از سرور، جست‌وجوهای اخیر کوکی، مسیرها و اقدام‌های تم/زبان/calm و مسیر admin فقط با `adminHasRole(user.roles)` بازنویسی شد.
+- صفحه‌ی خانه بدون نتیجه: `search` پاک‌سازی‌شده در URL، پیام `catalog.empty` + راهنمای پرس‌وجو، راهنمای تاشدن حروف فارسی، دکمه‌های پاک‌کردن جست‌وجو/فیلترها، چیپ‌های برند پیشنهادی و جست‌وجوهای اخیر؛ ورودی جست‌وجوی `FilterBar` با `dir="auto"` و `spellCheck={false}`.
+- تست `quality-tests/search-command.spec.ts` (تطبیق مسیر فارسی/عربی، پیشنهاد برند سرور، debounce/abort/loading/error/empty، URL/Back/Forward، اخیرها، حالت بدون نتیجه و ورودی فارسی/عربی) به `testMatch` کیفیت اضافه شد و همراه `keyboard-a11y.spec.ts` محلی پاس شد.
+- محدودیت صادقانه: بررسی نقش/محتوای جست‌وجوی سرور فقط تا حد APIهای موجود کاتالوگ است؛ endpoint تازه‌ی backend در این محدوده ساخته نشد.
 
 **5B — پلتفرم:**
 7. Feature Flags (۸۴) کامل؛ Outbox/DLQ (۱۰۸) retention/purge/replay/متریک/failure injection؛ Media Pipeline (۱۰۹/۱۱۶) EXIF/واریانت/رنگ/blurhash/پردازش پس‌زمینه/حفظ گاردها.

@@ -7,6 +7,7 @@ import specsFixture from './fixtures/specs.json';
 import type { Brand, VehicleCard, VehicleDetail, VehicleSuggestion } from '../api/catalog';
 import type { ListingCard } from '../api/listings';
 import { containsProhibitedAlertContent } from '../forms/formValidation';
+import { normalizeSearchText } from '../search/searchText';
 
 const brands = brandsFixture as Brand[];
 const vehicles = vehiclesFixture as VehicleCard[];
@@ -59,14 +60,9 @@ const brandAliasEntries: [string, string][] = [
   ['\u0647\u06cc\u0648\u0646\u062f\u0627\u06cc', 'hyundai']
 ];
 
+// Dev mock mirrors the server normalizer (Arabic/Persian letters, digits, ZWNJ, diacritics).
 function normalizeQuery(value: string): string {
-  return value
-    .replace(/\u200c/g, ' ')
-    .replace(/\u064a/g, '\u06cc')
-    .replace(/\u0643/g, '\u06a9')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
+  return normalizeSearchText(value);
 }
 
 /** Expands known brand aliases inside a query to their canonical slug. */

@@ -5,6 +5,9 @@ import { api } from '../../api/sdk';
 import { authErrorKey } from '../../auth/errors';
 import { useI18n } from '../../i18n/useI18n';
 import type { MessageKey } from '../../i18n/messages';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
+import { useActionButton } from '../ui/useActionButton';
 import { AuthLayout } from './AuthLayout';
 
 export function ResetPasswordPage() {
@@ -12,31 +15,31 @@ export function ResetPasswordPage() {
   const [params] = useSearchParams();
   const tokenFromUrl = params.get('token') ?? '';
 
+  const action = useActionButton();
   const [token, setToken] = useState(tokenFromUrl);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
-  const [busy, setBusy] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState<MessageKey | null>(null);
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();
-    if (busy) return;
     if (password !== confirm) {
       setError('auth.error.mismatch');
       return;
     }
 
-    setBusy(true);
     setError(null);
-    try {
-      await api.resetPassword(token.trim(), password);
-      setDone(true);
-    } catch (cause) {
-      setError(authErrorKey(cause));
-    } finally {
-      setBusy(false);
-    }
+    await action.run(async () => {
+      try {
+        await api.resetPassword(token.trim(), password);
+        setDone(true);
+        return true;
+      } catch (cause) {
+        setError(authErrorKey(cause));
+        return false;
+      }
+    });
   }
 
   if (done) {
@@ -60,39 +63,52 @@ export function ResetPasswordPage() {
   return (
     <AuthLayout title={t('auth.reset.title')} subtitle={t('auth.reset.subtitle')}>
       <form className="auth-form" onSubmit={(event) => void submit(event)} noValidate>
-        <label>
-          <span>{t('auth.dev.tokenLabel')}</span>
-          <input value={token} onChange={(event) => setToken(event.target.value)} required maxLength={512} />
-        </label>
-        <label>
-          <span>{t('auth.password')}</span>
-          <input
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={12}
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          <small className="auth-hint">{t('auth.passwordHint')}</small>
-        </label>
-        <label>
-          <span>{t('auth.passwordConfirm')}</span>
-          <input
-            type="password"
-            autoComplete="new-password"
-            required
-            minLength={12}
-            value={confirm}
-            onChange={(event) => setConfirm(event.target.value)}
-          />
-        </label>
+        <Input
+          id="reset-token"
+          label={t('auth.dev.tokenLabel')}
+          value={token}
+          onChange={(event) => setToken(event.target.value)}
+          required
+          maxLength={512}
+        />
+        <Input
+          id="reset-password"
+          type="password"
+          label={t('auth.password')}
+          autoComplete="new-password"
+          required
+          minLength={12}
+          value={password}
+          hint={t('auth.passwordHint')}
+          onChange={(event) => setPassword(event.target.value)}
+        />
+        <Input
+          id="reset-confirm"
+          type="password"
+          label={t('auth.passwordConfirm')}
+          autoComplete="new-password"
+          required
+          minLength={12}
+          value={confirm}
+          onChange={(event) => setConfirm(event.target.value)}
+        />
 
         {error ? <p className="auth-error" role="alert">{t(error)}</p> : null}
 
-        <button type="submit" className="button button-primary" disabled={busy || !token.trim() || !password || !confirm}>
-          {busy ? '…' : t('auth.reset.submit')}
-        </button>
+        <Button
+          type="submit"
+          appearance="classic"
+          disabled={!token.trim() || !password || !confirm}
+          status={action.status}
+          labels={{
+            loading: t('button.reset.loading'),
+            success: t('button.reset.success'),
+            error: t('button.reset.error')
+          }}
+          suppressErrorAnnouncement
+        >
+          {t('auth.reset.submit')}
+        </Button>
       </form>
 
       <div className="auth-links">

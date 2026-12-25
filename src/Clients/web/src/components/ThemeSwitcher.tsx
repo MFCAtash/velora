@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import { themeIds, themeSwatches, type ThemeId } from '../theme/themes';
 import { themeLabelKeys } from '../theme/themeLabels';
-import { useTheme } from '../theme/themeStore';
+import { themeOriginFromElement, useTheme } from '../theme/themeStore';
 
 const labelKeys = themeLabelKeys;
 
@@ -49,7 +49,7 @@ export function ThemeSwitcher() {
                 }
               }}
               onClick={(event) => {
-                setTheme(id);
+                setTheme(id, themeOriginFromElement(event.currentTarget));
                 event.currentTarget.closest('details')?.removeAttribute('open');
               }}
             >

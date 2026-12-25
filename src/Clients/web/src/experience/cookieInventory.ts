@@ -11,6 +11,7 @@ import {
   themeCookieName
 } from '../theme/themes';
 import { resetThemePreferences } from '../theme/themeStore';
+import { resetSeasonPreference, seasonCookieName } from '../theme/seasonStore';
 import {
   experienceCookieName,
   focusModeCookieName
@@ -43,6 +44,7 @@ const appearanceCookies = [
   haloCookieName,
   reflectAngleCookieName,
   contrastCookieName,
+  seasonCookieName,
   currencyCookieName
 ] as const;
 
@@ -117,6 +119,7 @@ function deleteCookie(name: string): void {
 const categoryResets: Record<PreferenceCategoryId, () => void> = {
   appearance: () => {
     resetThemePreferences();
+    resetSeasonPreference();
     resetDisplayCurrency();
   },
   experience: () => {

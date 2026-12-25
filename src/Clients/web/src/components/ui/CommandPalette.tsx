@@ -1,4 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { matchesSearchText } from '../../search/searchText';
+import { Input } from './Input';
 
 export interface CommandItem {
   id: string;
@@ -8,8 +10,12 @@ export interface CommandItem {
   keywords?: string[];
   group?: string;
   icon?: ReactNode;
+  /** The server already matched this item (for example a product suggestion). */
+  serverMatched?: boolean;
   run: () => void;
 }
+
+export type CommandStatus = 'idle' | 'loading' | 'error';
 
 interface CommandPaletteProps {
   open: boolean;
@@ -20,18 +26,23 @@ interface CommandPaletteProps {
   empty: string;
   closeLabel: string;
   groupLabel?: string;
+  /** Called on every query edit so the owner can run a debounced server search. */
+  onQueryChange?: (query: string) => void;
+  /** Async product/content search state; route items stay usable in every state. */
+  status?: CommandStatus;
+  loadingLabel?: string;
+  errorLabel?: string;
+  /** Short, non-focusable guidance shown under the empty state. */
+  emptyHint?: string;
 }
 
 function matches(item: CommandItem, query: string): boolean {
   if (!query) return true;
-  const haystack = [item.label, item.hint ?? '', item.group ?? '', ...(item.keywords ?? [])]
-    .join(' ')
-    .toLocaleLowerCase();
-  return query
-    .toLocaleLowerCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .every((term) => haystack.includes(term));
+  if (item.serverMatched) return true;
+  return matchesSearchText(
+    [item.label, item.hint ?? '', item.group ?? '', ...(item.keywords ?? [])].join(' '),
+    query
+  );
 }
 
 /**
@@ -47,7 +58,12 @@ export function CommandPalette({
   placeholder,
   empty,
   closeLabel,
-  groupLabel
+  groupLabel,
+  onQueryChange,
+  status = 'idle',
+  loadingLabel,
+  errorLabel,
+  emptyHint
 }: CommandPaletteProps) {
   const uid = useId().replace(/:/g, '');
   const listId = `${uid}-list`;
@@ -74,6 +90,8 @@ export function CommandPalette({
   const activeItem = filtered[Math.min(active, Math.max(0, filtered.length - 1))];
   const optionId = (item: CommandItem | undefined, index: number) =>
     item ? `${uid}-option-${index}` : undefined;
+  const loading = status === 'loading' && Boolean(loadingLabel);
+  const failed = status === 'error' && Boolean(errorLabel);
 
   useEffect(() => {
     if (!open) return;
@@ -152,20 +170,25 @@ export function CommandPalette({
         aria-label={label}
       >
         <div className="command-search">
-          <label className="visually-hidden" htmlFor={inputId}>{label}</label>
           <svg className="command-search-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.5" />
             <path d="m15.5 15.5 4.5 4.5" />
           </svg>
-          <input
+          <Input
             ref={inputRef}
             id={inputId}
+            label={label}
+            hideLabel
+            fieldClassName="command-field"
             className="command-input"
             type="text"
+            dir="auto"
             role="combobox"
+            aria-label={label}
             aria-expanded={filtered.length > 0}
             aria-controls={filtered.length > 0 ? listId : undefined}
             aria-autocomplete="list"
+            aria-busy={loading}
             aria-activedescendant={
               filtered.length > 0 ? optionId(activeItem, Math.min(active, Math.max(0, filtered.length - 1))) : undefined
             }
@@ -174,8 +197,10 @@ export function CommandPalette({
             spellCheck={false}
             value={query}
             onChange={(event) => {
-              setQuery(event.target.value);
+              const next = event.target.value;
+              setQuery(next);
               setActive(0);
+              onQueryChange?.(next);
             }}
             onKeyDown={onInputKeyDown}
           />
@@ -184,8 +209,20 @@ export function CommandPalette({
           </button>
         </div>
 
+        {loading ? (
+          <p className="command-status" role="status">{loadingLabel}</p>
+        ) : null}
+        {failed && filtered.length > 0 ? (
+          <p className="command-status is-error" role="status">{errorLabel}</p>
+        ) : null}
+
         {filtered.length === 0 ? (
-          <p className="command-empty" role="status">{empty}</p>
+          loading ? null : (
+            <div className="command-empty" role="status">
+              <p>{failed ? errorLabel : empty}</p>
+              {emptyHint ? <p className="command-empty-hint">{emptyHint}</p> : null}
+            </div>
+          )
         ) : (
           <ul id={listId} className="command-list" role="listbox" aria-label={label}>
             {filtered.map((item, index) => {

@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { fetchVehicleSuggestions, type VehicleSuggestion } from '../api/catalog';
 import type { Brand } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
+import { Input } from './ui/Input';
+import { Select } from './ui/Select';
 import {
   addRecentSearch,
   clearRecentSearches,
@@ -69,6 +71,7 @@ export function FilterBar({
 }: FilterBarProps) {
   const { t, formatNumber } = useI18n();
   const discovery = useDiscovery();
+  const fieldPrefix = useId();
   const [saveName, setSaveName] = useState('');
   const [suggestions, setSuggestions] = useState<VehicleSuggestion[]>([]);
   const [suggestionsQuery, setSuggestionsQuery] = useState('');
@@ -183,58 +186,64 @@ export function FilterBar({
         </div>
 
         <div className="search-wrap">
-          <label className="search-field">
-            <span className="visually-hidden">{t('filter.search.label')}</span>
-            <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
-              <path
-                d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25 1.42-1.42-4.25-4.24A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"
-                fill="currentColor"
-              />
-            </svg>
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={search}
-              placeholder={t('filter.search.placeholder')}
-              onChange={(event) => onSearchChange(event.target.value)}
-              onFocus={() => suggestionItems.length > 0 && setSuggestionsOpen(true)}
-              onBlur={() => {
-                rememberSearch(trimmedSearch);
-              }}
-              onKeyDown={(event) => {
-                if (event.key === 'Escape') {
-                  if (suggestionsOpen) {
-                    // Dismiss the list without letting the browser clear the search field.
-                    event.preventDefault();
-                  }
-                  setSuggestionsOpen(false);
-                  setActiveSuggestion(-1);
-                  return;
-                }
-                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-                  if (suggestionItems.length === 0) return;
+          <Input
+            ref={searchInputRef}
+            id={`${fieldPrefix}-search`}
+            type="search"
+            hideLabel
+            label={t('filter.search.label')}
+            fieldClassName="search-field"
+            className="search-input"
+            leading={
+              <svg viewBox="0 0 24 24" aria-hidden="true" width="18" height="18">
+                <path
+                  d="M10.5 3a7.5 7.5 0 1 0 4.55 13.46l4.24 4.25 1.42-1.42-4.25-4.24A7.5 7.5 0 0 0 10.5 3Zm0 2a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Z"
+                  fill="currentColor"
+                />
+              </svg>
+            }
+            value={search}
+            placeholder={t('filter.search.placeholder')}
+            onChange={(event) => onSearchChange(event.target.value)}
+            onFocus={() => suggestionItems.length > 0 && setSuggestionsOpen(true)}
+            onBlur={() => {
+              rememberSearch(trimmedSearch);
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                if (suggestionsOpen) {
+                  // Dismiss the list without letting the browser clear the search field.
                   event.preventDefault();
-                  moveActiveSuggestion(event.key === 'ArrowDown' ? 1 : -1);
-                  return;
                 }
-                if (event.key === 'Enter' && suggestionsOpen && activeIndex >= 0) {
-                  const suggestion = suggestionItems[activeIndex];
-                  if (suggestion) {
-                    event.preventDefault();
-                    applySuggestion(suggestion);
-                  }
-                }
-              }}
-              aria-label={t('filter.search.label')}
-              aria-expanded={suggestionsOpen}
-              aria-controls="vehicle-search-suggestions"
-              aria-activedescendant={
-                suggestionsOpen && activeIndex >= 0 ? `vehicle-search-suggestion-${activeIndex}` : undefined
+                setSuggestionsOpen(false);
+                setActiveSuggestion(-1);
+                return;
               }
-              role="combobox"
-              autoComplete="off"
-            />
-          </label>
+              if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                if (suggestionItems.length === 0) return;
+                event.preventDefault();
+                moveActiveSuggestion(event.key === 'ArrowDown' ? 1 : -1);
+                return;
+              }
+              if (event.key === 'Enter' && suggestionsOpen && activeIndex >= 0) {
+                const suggestion = suggestionItems[activeIndex];
+                if (suggestion) {
+                  event.preventDefault();
+                  applySuggestion(suggestion);
+                }
+              }
+            }}
+            aria-label={t('filter.search.label')}
+            aria-expanded={suggestionsOpen}
+            aria-controls="vehicle-search-suggestions"
+            aria-activedescendant={
+              suggestionsOpen && activeIndex >= 0 ? `vehicle-search-suggestion-${activeIndex}` : undefined
+            }
+            role="combobox"
+            dir="auto"
+            autoComplete="off"
+            spellCheck={false}
+          />
 
           {suggestionsOpen && suggestionItems.length > 0 ? (
             <ul className="suggestion-list" id="vehicle-search-suggestions" role="listbox" aria-label={t('filter.autocomplete.aria')}>
@@ -264,36 +273,44 @@ export function FilterBar({
       </div>
 
       <div className="filter-row filter-row-advanced">
-        <label className="select-field">
-          <span>{t('filter.bodyType')}</span>
-          <select value={bodyType} onChange={(event) => onBodyTypeChange(event.target.value)}>
-            <option value="">{t('filter.allBodyTypes')}</option>
-            {bodyTypeOptions.map((option) => (
-              <option key={option} value={option}>{option}</option>
-            ))}
-          </select>
-        </label>
+        <Select
+          id={`${fieldPrefix}-body-type`}
+          label={t('filter.bodyType')}
+          fieldClassName="select-field"
+          value={bodyType}
+          options={[
+            { value: '', label: t('filter.allBodyTypes') },
+            ...bodyTypeOptions.map((option) => ({ value: option, label: option }))
+          ]}
+          onChange={(event) => onBodyTypeChange(event.target.value)}
+        />
 
-        <label className="select-field">
-          <span>{t('filter.fuelType')}</span>
-          <select value={fuelType} onChange={(event) => onFuelTypeChange(event.target.value)}>
-            <option value="">{t('filter.allFuelTypes')}</option>
-            {fuelTypeOptions.map((option) => (
-              <option key={option} value={option}>{option}</option>
-            ))}
-          </select>
-        </label>
+        <Select
+          id={`${fieldPrefix}-fuel-type`}
+          label={t('filter.fuelType')}
+          fieldClassName="select-field"
+          value={fuelType}
+          options={[
+            { value: '', label: t('filter.allFuelTypes') },
+            ...fuelTypeOptions.map((option) => ({ value: option, label: option }))
+          ]}
+          onChange={(event) => onFuelTypeChange(event.target.value)}
+        />
 
-        <label className="select-field">
-          <span>{t('filter.sort')}</span>
-          <select value={sort} onChange={(event) => onSortChange(event.target.value as SortOrder)}>
-            <option value="relevance">{t('filter.sort.relevance')}</option>
-            <option value="brand">{t('filter.sort.brand')}</option>
-            <option value="model">{t('filter.sort.model')}</option>
-            <option value="year">{t('filter.sort.year')}</option>
-            <option value="power">{t('filter.sort.power')}</option>
-          </select>
-        </label>
+        <Select
+          id={`${fieldPrefix}-sort`}
+          label={t('filter.sort')}
+          fieldClassName="select-field"
+          value={sort}
+          options={[
+            { value: 'relevance', label: t('filter.sort.relevance') },
+            { value: 'brand', label: t('filter.sort.brand') },
+            { value: 'model', label: t('filter.sort.model') },
+            { value: 'year', label: t('filter.sort.year') },
+            { value: 'power', label: t('filter.sort.power') }
+          ]}
+          onChange={(event) => onSortChange(event.target.value as SortOrder)}
+        />
 
         <div className="view-toggle" role="group" aria-label={t('filter.view')}>
           <span className="view-toggle-label">{t('filter.view')}</span>
@@ -340,14 +357,14 @@ export function FilterBar({
             className="save-search-form"
             onSubmit={(event) => { event.preventDefault(); handleSaveSearch(); }}
           >
-            <label>
-              <span className="visually-hidden">{t('filter.saved.name')}</span>
-              <input
-                value={saveName}
-                placeholder={t('filter.saved.namePlaceholder')}
-                onChange={(event) => setSaveName(event.target.value)}
-              />
-            </label>
+            <Input
+              id={`${fieldPrefix}-save-name`}
+              label={t('filter.saved.name')}
+              hideLabel
+              value={saveName}
+              placeholder={t('filter.saved.namePlaceholder')}
+              onChange={(event) => setSaveName(event.target.value)}
+            />
             <button type="submit" className="button" disabled={!trimmedSearch && !saveName.trim()}>{t('filter.saved.save')}</button>
           </form>
 

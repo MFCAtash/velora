@@ -1,6 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from 'react';
+import { Input } from './Input';
 
-interface FocusFieldProps extends InputHTMLAttributes<HTMLInputElement> {
+interface FocusFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   /** Visually hidden label so the field keeps an accessible name. */
   label?: string;
   /** Optional leading glyph (for example a search icon). */
@@ -8,13 +9,20 @@ interface FocusFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   ref?: Ref<HTMLInputElement>;
 }
 
-/** Text input wrapped in a label that grows a gold halo on focus. */
+/**
+ * Legacy gallery wrapper kept for the style guide: a text input inside the
+ * `.ui-field` halo surface, now backed by the shared `Input` control so states,
+ * labels and described-by wiring follow the same contract as every other form.
+ */
 export function FocusField({ label, leading, className, ref, ...rest }: FocusFieldProps) {
   return (
-    <label className={className ? `ui-field ${className}` : 'ui-field'}>
-      {label ? <span className="visually-hidden">{label}</span> : null}
-      {leading ? <span className="ui-field-leading" aria-hidden="true">{leading}</span> : null}
-      <input ref={ref} {...rest} />
-    </label>
+    <Input
+      ref={ref}
+      label={label}
+      hideLabel={Boolean(label)}
+      leading={leading}
+      fieldClassName={className ? `ui-field ${className}` : 'ui-field'}
+      {...rest}
+    />
   );
 }

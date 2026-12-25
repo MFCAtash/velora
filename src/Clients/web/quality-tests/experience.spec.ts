@@ -7,11 +7,13 @@ import {
   serializeStoredExperience
 } from '../src/experience/experienceConfig';
 import {
+  EffectRegistry,
   canRunEffect,
   selectRunnableEffects,
   type EffectContext,
   type EffectDefinition
 } from '../src/experience/effectRegistry';
+import { MotionDirector } from '../src/experience/motionDirector';
 import { resolveDeviceTier, TierHysteresis } from '../src/experience/deviceTier';
 import { discoveryCookieNames } from '../src/discovery/discoveryStore';
 import { currencyCookieName } from '../src/currency/currencyStore';
@@ -25,6 +27,7 @@ import {
   reflectAngleCookieName,
   themeCookieName
 } from '../src/theme/themes';
+import { seasonCookieName } from '../src/theme/seasonStore';
 import {
   BASE_URL,
   applyExperienceCookie,
@@ -43,6 +46,7 @@ const allowlistedCookies = [
   haloCookieName,
   reflectAngleCookieName,
   contrastCookieName,
+  seasonCookieName,
   currencyCookieName,
   'velora_experience',
   'velora_focus_mode',
@@ -211,6 +215,42 @@ test.describe('experience pure policy', () => {
     expect(canRunEffect(heavyA, { ...context, preset: 'balanced', tier: 'low' })).toBe(false);
     expect(canRunEffect(medium, { ...context, preset: 'balanced', tier: 'low' })).toBe(true);
     expect(canRunEffect(light, { ...context, preset: 'balanced', tier: 'static' })).toBe(true);
+  });
+
+  test('motion director enforces at most one mounted heavy effect', () => {
+    const registry = new EffectRegistry();
+    const director = new MotionDirector(registry);
+    const mounted: string[] = [];
+    const heavy = (id: string): EffectDefinition => ({
+      id,
+      priority: 1,
+      cost: 'heavy',
+      requires: ['motion', 'visibility'],
+      mount: () => {
+        mounted.push(id);
+        return () => {
+          const index = mounted.indexOf(id);
+          if (index >= 0) mounted.splice(index, 1);
+        };
+      }
+    });
+    registry.register(heavy('heavy-one'));
+    registry.register(heavy('heavy-two'));
+
+    const target = {} as HTMLElement;
+    expect(director.mount('heavy-one', target)).toBe(true);
+    expect(director.mount('heavy-two', target)).toBe(false);
+    expect(director.snapshot().mountedIds).toEqual(['heavy-one']);
+    expect(mounted).toEqual(['heavy-one']);
+
+    director.unmount('heavy-one');
+    expect(director.mount('heavy-two', target)).toBe(true);
+    expect(mounted).toEqual(['heavy-two']);
+
+    director.pause();
+    expect(mounted).toEqual([]);
+    expect(director.snapshot().paused).toBe(true);
+    director.unmountAll();
   });
 });
 

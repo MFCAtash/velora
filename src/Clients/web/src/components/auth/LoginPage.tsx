@@ -8,7 +8,8 @@ import { Link } from '../../i18n/LocalizedLink';
 import { useI18n } from '../../i18n/useI18n';
 import { useLocalizedNavigate } from '../../i18n/useLocalizedNavigate';
 import type { MessageKey } from '../../i18n/messages';
-import { GlowButton } from '../ui/GlowButton';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
 import { useActionButton } from '../ui/useActionButton';
 import { AuthLayout } from './AuthLayout';
 
@@ -50,31 +51,29 @@ export function LoginPage() {
   return (
     <AuthLayout title={t('auth.login.title')} subtitle={t('auth.login.subtitle')}>
       <form className="auth-form" onSubmit={(event) => void submit(event)} noValidate>
-        <label>
-          <span>{t('auth.email')}</span>
-          <input
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            placeholder={t('auth.emailPlaceholder')}
-            onChange={(event) => setEmail(event.target.value)}
-          />
-        </label>
-        <label>
-          <span>{t('auth.password')}</span>
-          <input
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </label>
+        <Input
+          id="login-email"
+          type="email"
+          label={t('auth.email')}
+          autoComplete="email"
+          required
+          value={email}
+          placeholder={t('auth.emailPlaceholder')}
+          onChange={(event) => setEmail(event.target.value)}
+        />
+        <Input
+          id="login-password"
+          type="password"
+          label={t('auth.password')}
+          autoComplete="current-password"
+          required
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+        />
 
         {error ? <p className="auth-error" role="alert">{t(error)}</p> : null}
 
-        <GlowButton
+        <Button
           type="submit"
           appearance="classic"
           disabled={!email.trim() || !password}
@@ -87,7 +86,7 @@ export function LoginPage() {
           suppressErrorAnnouncement
         >
           {t('auth.login.submit')}
-        </GlowButton>
+        </Button>
       </form>
 
       <div className="auth-links">

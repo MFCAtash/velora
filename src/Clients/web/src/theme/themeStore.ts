@@ -209,15 +209,63 @@ export function getHighContrast(): boolean {
   return highContrast;
 }
 
-export function setTheme(next: ThemeId): void {
-  const changed = next !== currentTheme || autoTheme || systemTheme;
-  autoTheme = false;
-  systemTheme = false;
-  deleteCookie(autoThemeCookieName);
-  persistTheme(next);
-  currentTheme = next;
-  applyTheme(next);
-  if (changed) notify();
+export interface ThemeOrigin {
+  x: number;
+  y: number;
+}
+
+/** Centre of the triggering control, used as the sunrise transition origin. */
+export function themeOriginFromElement(element: Element | null): ThemeOrigin | undefined {
+  if (!element) return undefined;
+  const rect = element.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return undefined;
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
+function canUseThemeSunrise(): boolean {
+  if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') return false;
+  if (document.documentElement.dataset.experience === 'calm') return false;
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+  }
+  return true;
+}
+
+export function setTheme(next: ThemeId, origin?: ThemeOrigin | null): void {
+  const apply = () => {
+    const changed = next !== currentTheme || autoTheme || systemTheme;
+    autoTheme = false;
+    systemTheme = false;
+    deleteCookie(autoThemeCookieName);
+    persistTheme(next);
+    currentTheme = next;
+    applyTheme(next);
+    if (changed) notify();
+  };
+
+  if (!origin || !canUseThemeSunrise()) {
+    apply();
+    return;
+  }
+
+  const root = document.documentElement;
+  root.style.setProperty('--theme-origin-x', `${Math.round(origin.x)}px`);
+  root.style.setProperty('--theme-origin-y', `${Math.round(origin.y)}px`);
+  root.dataset.themeTransition = 'sunrise';
+  const cleanup = () => {
+    delete root.dataset.themeTransition;
+    root.style.removeProperty('--theme-origin-x');
+    root.style.removeProperty('--theme-origin-y');
+  };
+  try {
+    const transition = document.startViewTransition(() => {
+      apply();
+    });
+    transition.finished.then(cleanup, cleanup);
+  } catch {
+    cleanup();
+    apply();
+  }
 }
 
 export function setLightIntensity(next: LightIntensity): void {

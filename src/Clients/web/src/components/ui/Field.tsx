@@ -43,6 +43,8 @@ export interface FieldProps extends FieldMessageProps {
   /** ID of the control this field labels. */
   id: string;
   label?: ReactNode;
+  /** Optional class for the label element (for example compact panel labels). */
+  labelClassName?: string;
   /** Keep the label available to assistive tech without showing it. */
   hideLabel?: boolean;
   required?: boolean;
@@ -59,6 +61,7 @@ export interface FieldProps extends FieldMessageProps {
 export function Field({
   id,
   label,
+  labelClassName,
   hideLabel = false,
   hint,
   error,
@@ -78,7 +81,12 @@ export function Field({
       data-required={required ? 'true' : undefined}
     >
       {label ? (
-        <label htmlFor={id} className={hideLabel ? 'visually-hidden' : undefined}>
+        <label
+          htmlFor={id}
+          className={
+            hideLabel ? 'visually-hidden' : labelClassName
+          }
+        >
           {label}
         </label>
       ) : null}

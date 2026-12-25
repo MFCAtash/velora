@@ -15,7 +15,14 @@ export interface GalleryMedia {
  * Keyboard: arrows change image, Home/End jump, Enter opens the viewer on the
  * focused stage, Escape closes it and restores focus to the opener.
  */
-export function VehicleGalleryPro({ media }: { media: GalleryMedia[] }) {
+export function VehicleGalleryPro({
+  media,
+  viewTransitionName
+}: {
+  media: GalleryMedia[];
+  /** Shared-element name paired with the vehicle card media. */
+  viewTransitionName?: string;
+}) {
   const { t, formatNumber } = useI18n();
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
@@ -113,7 +120,7 @@ export function VehicleGalleryPro({ media }: { media: GalleryMedia[] }) {
       data-gallery-index={index}
       onKeyDown={onSectionKeyDown}
     >
-      <div className="gallery-stage">
+      <div className="gallery-stage" style={viewTransitionName ? { viewTransitionName } : undefined}>
         <button
           ref={openerRef}
           type="button"

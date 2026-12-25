@@ -6,13 +6,18 @@ import { Marketplace } from './Marketplace';
 import { QuickView } from './QuickView';
 import { VehicleCard } from './VehicleCard';
 import { Skeleton } from './ui/Skeleton';
+import { GirihDivider } from './identity/GirihDivider';
+import { OrosiLight } from './identity/OrosiLight';
+import { ParticleField } from './identity/ParticleField';
 import { mocksEnabled } from '../config/env';
-import { addRecentSearch, trackEngagement } from '../discovery/discoveryStore';
+import { addRecentSearch, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { useI18n } from '../i18n/useI18n';
+import { hasFoldableSearchCharacters, sanitizeSearchQuery } from '../search/searchText';
 import { useServerData } from '../ssr/serverData';
 import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
 export function Home() {
   const { t, formatNumber } = useI18n();
+  const discovery = useDiscovery();
   useStaticSeoHead();
   const [params, setParams] = useSearchParams();
 
@@ -41,7 +46,7 @@ export function Home() {
   const [quickView, setQuickView] = useState<Vehicle | null>(null);
 
   const activeBrand = params.get('brand') ?? '';
-  const search = params.get('search') ?? '';
+  const search = sanitizeSearchQuery(params.get('search') ?? '');
   const bodyType = params.get('bodyType') ?? '';
   const fuelType = params.get('fuelType') ?? '';
   const rawSort = params.get('sort') ?? 'relevance';
@@ -164,6 +169,8 @@ export function Home() {
     <>
       <main id="main-content" tabIndex={-1}>
         <section className="hero" aria-labelledby="hero-title">
+          <OrosiLight />
+          <ParticleField className="hero-particles" />
           <div className="shell hero-inner">
             <p className="hero-kicker">{t('hero.kicker')}</p>
             <h1 id="hero-title">
@@ -191,6 +198,8 @@ export function Home() {
             </ul>
           </div>
         </section>
+
+        <GirihDivider className="home-girih" />
 
         <section id="catalog" className="catalog shell" aria-labelledby="catalog-title">
           <div className="section-heading">
@@ -241,7 +250,62 @@ export function Home() {
           ) : vehicles.length === 0 ? (
             <div className="state-box">
               <p>{t('catalog.empty')}</p>
-              <button type="button" className="button" onClick={clearFilters}>{t('catalog.clearFilters')}</button>
+              {search.trim() ? (
+                <p className="state-box-hint">
+                  {t('catalog.empty.searchHint', { query: search.trim() })}
+                </p>
+              ) : null}
+              {search.trim() && hasFoldableSearchCharacters(search) ? (
+                <p className="state-box-hint">{t('catalog.empty.foldHint')}</p>
+              ) : null}
+              <div className="state-box-actions">
+                {search.trim() ? (
+                  <button
+                    type="button"
+                    className="button"
+                    onClick={() => updateParams({ search: null })}
+                  >
+                    {t('catalog.results.clearSearch')}
+                  </button>
+                ) : null}
+                <button type="button" className="button" onClick={clearFilters}>
+                  {t('catalog.clearFilters')}
+                </button>
+              </div>
+              {brands.length > 0 ? (
+                <div className="state-box-suggestions">
+                  <p className="state-box-suggestions-title">{t('catalog.empty.suggestedBrands')}</p>
+                  <div className="state-box-chips">
+                    {brands.slice(0, 5).map((brand) => (
+                      <button
+                        key={brand.slug}
+                        type="button"
+                        className="chip"
+                        onClick={() => updateParams({ brand: brand.slug, search: null })}
+                      >
+                        {brand.name}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              {discovery.recentSearches.length > 0 ? (
+                <div className="state-box-suggestions">
+                  <p className="state-box-suggestions-title">{t('catalog.empty.recent')}</p>
+                  <div className="state-box-chips">
+                    {discovery.recentSearches.slice(0, 5).map((recent) => (
+                      <button
+                        key={recent}
+                        type="button"
+                        className="chip"
+                        onClick={() => updateParams({ search: recent })}
+                      >
+                        {recent}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
           ) : (
             <>

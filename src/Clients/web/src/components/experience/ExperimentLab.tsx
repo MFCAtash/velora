@@ -16,6 +16,7 @@ import {
   validateContrast,
   type ContrastResult
 } from '../../theme/contrast';
+import { Select } from '../ui/Select';
 import { FocusModeController } from './FocusModeController';
 
 export interface ExperimentLabProps {
@@ -192,11 +193,11 @@ export function ExperimentLab({
           </button>
         </div>
 
-        <label className="pref-label" htmlFor={`${titleId}-tier`}>
-          {t('experimentLab.tier')}
-        </label>
-        <select
+        <Select
           id={`${titleId}-tier`}
+          label={t('experimentLab.tier')}
+          labelClassName="pref-label"
+          fieldClassName="experiment-field"
           className="experiment-select"
           data-lab-tier="true"
           value={explicitTier ?? ''}
@@ -204,14 +205,11 @@ export function ExperimentLab({
             const value = event.currentTarget.value;
             setTier(value === '' ? null : (value as ExperienceTier));
           }}
-        >
-          <option value="">{t('experimentLab.tierAuto')}</option>
-          {experienceTierIds.map((id) => (
-            <option key={id} value={id}>
-              {t(tierKeys[id])}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: '', label: t('experimentLab.tierAuto') },
+            ...experienceTierIds.map((id) => ({ value: id, label: t(tierKeys[id]) }))
+          ]}
+        />
         <p className="experiment-state">{t('experimentLab.tierHint')}</p>
 
         <p className="experiment-state" role="status" aria-live="polite" data-lab-state="true">

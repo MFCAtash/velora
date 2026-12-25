@@ -23,6 +23,9 @@ import {
 import { useAuth } from '../auth/useAuth';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
+import { Dialog } from './ui/Dialog';
+import { Input } from './ui/Input';
+import { Textarea } from './ui/Textarea';
 import { Skeleton } from './ui/Skeleton';
 
 const COLUMN_KEYS: Record<CrmStage, MessageKey> = {
@@ -154,6 +157,7 @@ export function CrmPipelinePage() {
 
   async function runAction(lead: LeadDto, action: CrmAction | 'lost'): Promise<void> {
     if (action === 'quoted') {
+      setErrorKey(null);
       setQuoteForm(EMPTY_QUOTE);
       setQuotingLead(lead);
       return;
@@ -391,66 +395,77 @@ export function CrmPipelinePage() {
         })}
       </div>
 
-      {quotingLead ? (
-        <div className="crm-modal" role="dialog" aria-modal="true" aria-labelledby="crm-quote-title">
-          <form className="crm-modal-card" onSubmit={(event) => void submitQuotation(event)}>
-            <h3 id="crm-quote-title">{t('crm.quote.title')}</h3>
-            <p className="crm-modal-for">{t('crm.quote.for')} {quotingLead.customerName} — {vehicleLabel(quotingLead)}</p>
-
+      <Dialog
+        open={Boolean(quotingLead)}
+        title={t('crm.quote.title')}
+        description={
+          quotingLead
+            ? `${t('crm.quote.for')} ${quotingLead.customerName} — ${vehicleLabel(quotingLead)}`
+            : undefined
+        }
+        state={errorKey ? 'error' : 'idle'}
+        status={quotingLead && errorKey ? t(errorKey) : undefined}
+        busy={Boolean(quotingLead && busyLeadId === quotingLead.id)}
+        onClose={() => {
+          if (quotingLead && busyLeadId === quotingLead.id) return;
+          setQuotingLead(null);
+        }}
+      >
+        {quotingLead ? (
+          <form className="crm-quote-form" onSubmit={(event) => void submitQuotation(event)}>
             <div className="crm-quote-grid">
-              <label>
-                <span>{t('crm.quote.currency')}</span>
-                <input
-                  value={quoteForm.currency}
-                  onChange={(event) => setQuoteForm({ ...quoteForm, currency: event.target.value })}
-                  required
-                />
-              </label>
-              <label>
-                <span>{t('crm.quote.basePrice')}</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={quoteForm.basePrice}
-                  onChange={(event) => setQuoteForm({ ...quoteForm, basePrice: event.target.value })}
-                  required
-                />
-              </label>
-              <label>
-                <span>{t('crm.quote.additional')}</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={quoteForm.additionalPrice}
-                  onChange={(event) => setQuoteForm({ ...quoteForm, additionalPrice: event.target.value })}
-                />
-              </label>
-              <label>
-                <span>{t('crm.quote.tax')}</span>
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  value={quoteForm.tax}
-                  onChange={(event) => setQuoteForm({ ...quoteForm, tax: event.target.value })}
-                />
-              </label>
-            </div>
-            <label className="crm-quote-notes">
-              <span>{t('crm.quote.notes')}</span>
-              <textarea
-                rows={3}
-                value={quoteForm.notes}
-                onChange={(event) => setQuoteForm({ ...quoteForm, notes: event.target.value })}
+              <Input
+                id="crm-quote-currency"
+                label={t('crm.quote.currency')}
+                value={quoteForm.currency}
+                onChange={(event) => setQuoteForm({ ...quoteForm, currency: event.target.value })}
+                required
               />
-            </label>
-
-            {errorKey ? <p className="crm-error" role="alert">{t(errorKey)}</p> : null}
+              <Input
+                id="crm-quote-base-price"
+                type="number"
+                min="0"
+                step="any"
+                label={t('crm.quote.basePrice')}
+                value={quoteForm.basePrice}
+                onChange={(event) => setQuoteForm({ ...quoteForm, basePrice: event.target.value })}
+                required
+              />
+              <Input
+                id="crm-quote-additional"
+                type="number"
+                min="0"
+                step="any"
+                label={t('crm.quote.additional')}
+                value={quoteForm.additionalPrice}
+                onChange={(event) => setQuoteForm({ ...quoteForm, additionalPrice: event.target.value })}
+              />
+              <Input
+                id="crm-quote-tax"
+                type="number"
+                min="0"
+                step="any"
+                label={t('crm.quote.tax')}
+                value={quoteForm.tax}
+                onChange={(event) => setQuoteForm({ ...quoteForm, tax: event.target.value })}
+              />
+            </div>
+            <Textarea
+              id="crm-quote-notes"
+              label={t('crm.quote.notes')}
+              fieldClassName="crm-quote-notes"
+              rows={3}
+              value={quoteForm.notes}
+              onChange={(event) => setQuoteForm({ ...quoteForm, notes: event.target.value })}
+            />
 
             <div className="crm-modal-actions">
-              <button type="button" className="button button-ghost" onClick={() => setQuotingLead(null)}>
+              <button
+                type="button"
+                className="button button-ghost"
+                disabled={busyLeadId === quotingLead.id}
+                onClick={() => setQuotingLead(null)}
+              >
                 {t('crm.quote.cancel')}
               </button>
               <button type="submit" className="button button-primary" disabled={busyLeadId === quotingLead.id}>
@@ -458,8 +473,8 @@ export function CrmPipelinePage() {
               </button>
             </div>
           </form>
-        </div>
-      ) : null}
+        ) : null}
+      </Dialog>
     </main>
   );
 }

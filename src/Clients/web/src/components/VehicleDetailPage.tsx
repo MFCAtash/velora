@@ -9,6 +9,7 @@ import { hasRotationSet } from '../discovery/rotationSets';
 import { enumLabel } from '../i18n/enumLabels';
 import { Link } from '../i18n/LocalizedLink';
 import { localizePath } from '../i18n/locale';
+import { vehicleTransitionNames } from '../navigation/viewTransition';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { useReferencePrice } from '../reference/useReferencePrice';
@@ -218,6 +219,7 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
   const price =
     amount == null ? t('vehicle.priceOnRequest') : `${formatNumber(amount)} ${currency}`;
 
+  const transitionNames = vehicleTransitionNames(card.seo.slug);
   const brochureTitle = `${vehicleTitle([card.brandName, card.modelName, card.trimName])} ${formatNumber(card.modelYear)}`.trim();
   const brochureImage = media[0]?.src ?? card.image?.src ?? null;
   const sharePath = localizePath(`/vehicles/${card.seo.slug}`, language);
@@ -250,7 +252,7 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       </nav>
 
       <div className="detail-layout">
-        <VehicleGalleryPro media={media} />
+        <VehicleGalleryPro media={media} viewTransitionName={transitionNames.media} />
 
         <aside className="detail-summary">
           <p className="detail-eyebrow">
@@ -258,7 +260,7 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
             <span aria-hidden="true">·</span>
             {card.bodyType}
           </p>
-          <h1 className="detail-title">
+          <h1 className="detail-title" style={{ viewTransitionName: transitionNames.title }}>
             {card.modelName}
             {showTrim ? <span>{trimName}</span> : null}
           </h1>

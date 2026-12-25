@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 /** axe-core checks against the built Storybook (`pnpm run build-storybook`). */
 export default defineConfig({
   testDir: './quality-tests',
-  testMatch: /[\\/]storybook-(a11y|button|skeleton|forms|controls)\.spec\.ts$/,
+  testMatch: /[\\/]storybook-(a11y|button|skeleton|forms|controls|experience-primitives)\.spec\.ts$/,
   timeout: 90_000,
   expect: { timeout: 10_000 },
   fullyParallel: true,

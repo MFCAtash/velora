@@ -5,6 +5,7 @@ import { Field } from './Field';
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: ReactNode;
+  labelClassName?: string;
   hint?: ReactNode;
   error?: ReactNode;
   success?: ReactNode;
@@ -22,6 +23,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 export function Textarea({
   id,
   label,
+  labelClassName,
   hint,
   error,
   success,
@@ -105,6 +107,7 @@ export function Textarea({
     <Field
       id={controlId}
       label={label}
+      labelClassName={labelClassName}
       hideLabel={hideLabel}
       hint={effectiveHint}
       error={error}

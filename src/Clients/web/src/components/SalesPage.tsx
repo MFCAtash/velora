@@ -772,10 +772,34 @@ export function SalesPage() {
               {canManageOrders ? (
                 <form className="auth-form" onSubmit={(event) => void submitDelivery(event)}>
                   <h4>{t('orders.delivery')}</h4>
-                  <label><span>{t('orders.deliveryCity')}</span><input value={deliveryCity} maxLength={120} onChange={(event) => setDeliveryCity(event.target.value)} /></label>
-                  <label><span>{t('orders.deliveryAddress')}</span><input value={deliveryAddress} maxLength={500} onChange={(event) => setDeliveryAddress(event.target.value)} /></label>
-                  <label><span>{t('orders.deliveryScheduledAt')}</span><input type="datetime-local" value={deliveryScheduledAt} onChange={(event) => setDeliveryScheduledAt(event.target.value)} /></label>
-                  <label><span>{t('orders.deliveryNotes')}</span><textarea value={deliveryNotes} maxLength={1000} onChange={(event) => setDeliveryNotes(event.target.value)} /></label>
+                  <Input
+                    id="order-delivery-city"
+                    label={t('orders.deliveryCity')}
+                    value={deliveryCity}
+                    maxLength={120}
+                    onChange={(event) => setDeliveryCity(event.target.value)}
+                  />
+                  <Input
+                    id="order-delivery-address"
+                    label={t('orders.deliveryAddress')}
+                    value={deliveryAddress}
+                    maxLength={500}
+                    onChange={(event) => setDeliveryAddress(event.target.value)}
+                  />
+                  <Input
+                    id="order-delivery-scheduled"
+                    type="datetime-local"
+                    label={t('orders.deliveryScheduledAt')}
+                    value={deliveryScheduledAt}
+                    onChange={(event) => setDeliveryScheduledAt(event.target.value)}
+                  />
+                  <Textarea
+                    id="order-delivery-notes"
+                    label={t('orders.deliveryNotes')}
+                    value={deliveryNotes}
+                    maxLength={1000}
+                    onChange={(event) => setDeliveryNotes(event.target.value)}
+                  />
                   <button type="submit" className="button button-primary">{t('orders.saveDelivery')}</button>
                   {savedDelivery ? (
                     <p className="auth-success" role="status">
@@ -795,42 +819,106 @@ export function SalesPage() {
 
             <form className="auth-form" onSubmit={requestFinanceConfirm}>
               <h4>{t('sales.confirmFinance')}</h4>
-              <label><span>{t('sales.quotation')}</span>
-                <select
-                  value={financeQuotationId}
-                  required
-                  onChange={(event) => {
-                    const id = event.target.value;
-                    setFinanceQuotationId(id);
-                    const selected = staffQuotations.find((q) => q.id === id);
-                    if (selected) {
-                      setFinanceAmount(String(selected.snapshot.total));
-                      setFinanceCurrency(selected.snapshot.currency || 'USD');
-                    }
-                  }}
-                >
-                  <option value="">{t('garage.chooseVehicle')}</option>
-                  {staffQuotations.filter((q) => !q.financeConfirmedAt && (q.status === 'Sent' || q.status === 'Accepted')).map((q) => (
-                    <option key={q.id} value={q.id}>
-                      {q.reference} — {q.snapshot.brandName} {q.snapshot.modelName} — {q.snapshot.currency} {formatNumber(q.snapshot.total)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label><span>{t('sales.bankTransferReference')}</span><input value={financeReference} maxLength={200} required onChange={(event) => setFinanceReference(event.target.value)} /></label>
-              <label><span>{t('sales.amount')}</span><input type="number" min={0} step="0.01" value={financeAmount} required onChange={(event) => setFinanceAmount(event.target.value)} /></label>
-              <label><span>{t('sales.currency')}</span><input value={financeCurrency} maxLength={3} required onChange={(event) => setFinanceCurrency(event.target.value.toUpperCase())} /></label>
-              <label><span>{t('sales.paidAt')}</span><input type="datetime-local" value={financePaidAt} required onChange={(event) => setFinancePaidAt(event.target.value)} /></label>
-              <label><span>{t('sales.bankName')}</span><input value={financeBankName} maxLength={200} onChange={(event) => setFinanceBankName(event.target.value)} /></label>
-              <label><span>{t('sales.senderName')}</span><input value={financeSenderName} maxLength={200} onChange={(event) => setFinanceSenderName(event.target.value)} /></label>
+              <Select
+                id="finance-quotation"
+                label={t('sales.quotation')}
+                value={financeQuotationId}
+                required
+                options={[
+                  { value: '', label: t('garage.chooseVehicle') },
+                  ...staffQuotations
+                    .filter((q) => !q.financeConfirmedAt && (q.status === 'Sent' || q.status === 'Accepted'))
+                    .map((q) => ({
+                      value: q.id,
+                      label: `${q.reference} — ${q.snapshot.brandName} ${q.snapshot.modelName} — ${q.snapshot.currency} ${formatNumber(q.snapshot.total)}`
+                    }))
+                ]}
+                onChange={(event) => {
+                  const id = event.target.value;
+                  setFinanceQuotationId(id);
+                  const selected = staffQuotations.find((q) => q.id === id);
+                  if (selected) {
+                    setFinanceAmount(String(selected.snapshot.total));
+                    setFinanceCurrency(selected.snapshot.currency || 'USD');
+                  }
+                }}
+              />
+              <Input
+                id="finance-reference"
+                label={t('sales.bankTransferReference')}
+                value={financeReference}
+                maxLength={200}
+                required
+                onChange={(event) => setFinanceReference(event.target.value)}
+              />
+              <Input
+                id="finance-amount"
+                type="number"
+                min={0}
+                step="0.01"
+                label={t('sales.amount')}
+                value={financeAmount}
+                required
+                onChange={(event) => setFinanceAmount(event.target.value)}
+              />
+              <Input
+                id="finance-currency"
+                label={t('sales.currency')}
+                value={financeCurrency}
+                maxLength={3}
+                required
+                onChange={(event) => setFinanceCurrency(event.target.value.toUpperCase())}
+              />
+              <Input
+                id="finance-paid-at"
+                type="datetime-local"
+                label={t('sales.paidAt')}
+                value={financePaidAt}
+                required
+                onChange={(event) => setFinancePaidAt(event.target.value)}
+              />
+              <Input
+                id="finance-bank-name"
+                label={t('sales.bankName')}
+                value={financeBankName}
+                maxLength={200}
+                onChange={(event) => setFinanceBankName(event.target.value)}
+              />
+              <Input
+                id="finance-sender-name"
+                label={t('sales.senderName')}
+                value={financeSenderName}
+                maxLength={200}
+                onChange={(event) => setFinanceSenderName(event.target.value)}
+              />
               <UploadDropzone
                 file={financeProofFile}
                 onFile={setFinanceProofFile}
                 label={t('upload.financeHint')}
               />
-              <label><span>{t('sales.proofAssetId')}</span><input value={financeProofAssetId} maxLength={200} onChange={(event) => setFinanceProofAssetId(event.target.value)} /></label>
-              <label><span>{t('sales.proofUrl')}</span><input type="url" value={financeProofUrl} maxLength={2048} placeholder="https://" onChange={(event) => setFinanceProofUrl(event.target.value)} /></label>
-              <label><span>{t('sales.financeNotes')}</span><textarea value={financeNotes} maxLength={2000} onChange={(event) => setFinanceNotes(event.target.value)} /></label>
+              <Input
+                id="finance-proof-asset"
+                label={t('sales.proofAssetId')}
+                value={financeProofAssetId}
+                maxLength={200}
+                onChange={(event) => setFinanceProofAssetId(event.target.value)}
+              />
+              <Input
+                id="finance-proof-url"
+                type="url"
+                label={t('sales.proofUrl')}
+                value={financeProofUrl}
+                maxLength={2048}
+                placeholder="https://"
+                onChange={(event) => setFinanceProofUrl(event.target.value)}
+              />
+              <Textarea
+                id="finance-notes"
+                label={t('sales.financeNotes')}
+                value={financeNotes}
+                maxLength={2000}
+                onChange={(event) => setFinanceNotes(event.target.value)}
+              />
               <button type="submit" className="button button-primary">{t('sales.confirmFinance')}</button>
             </form>
           </section>
@@ -845,20 +933,70 @@ export function SalesPage() {
             <div className="sales-grid">
               <form className="auth-form" onSubmit={(event) => void submitQuotation(event)}>
                 <h4>{t('sales.createQuotation')}</h4>
-                <label><span>{t('sales.lead')}</span>
-                  <select value={quoteLeadId} required onChange={(event) => setQuoteLeadId(event.target.value)}>
-                    <option value="">{t('garage.chooseVehicle')}</option>
-                    {leads.map((lead) => (
-                      <option key={lead.id} value={lead.id}>{lead.customerName} — {lead.vehicleId} — {lead.status}</option>
-                    ))}
-                  </select>
-                </label>
-                <label><span>{t('sales.currency')}</span><input value={quoteCurrency} maxLength={3} required onChange={(event) => setQuoteCurrency(event.target.value.toUpperCase())} /></label>
-                <label><span>{t('sales.basePrice')}</span><input type="number" min={0} step="0.01" value={quoteBase} required onChange={(event) => setQuoteBase(event.target.value)} /></label>
-                <label><span>{t('sales.additionalPrice')}</span><input type="number" min={0} step="0.01" value={quoteAdditional} onChange={(event) => setQuoteAdditional(event.target.value)} /></label>
-                <label><span>{t('sales.tax')}</span><input type="number" min={0} step="0.01" value={quoteTax} onChange={(event) => setQuoteTax(event.target.value)} /></label>
-                <label><span>{t('sales.trim')}</span><input value={quoteTrim} maxLength={120} onChange={(event) => setQuoteTrim(event.target.value)} /></label>
-                <label><span>{t('sales.notes')}</span><textarea value={quoteNotes} maxLength={2000} onChange={(event) => setQuoteNotes(event.target.value)} /></label>
+                <Select
+                  id="quotation-lead"
+                  label={t('sales.lead')}
+                  value={quoteLeadId}
+                  required
+                  options={[
+                    { value: '', label: t('garage.chooseVehicle') },
+                    ...leads.map((lead) => ({
+                      value: lead.id,
+                      label: `${lead.customerName} — ${lead.vehicleId} — ${lead.status}`
+                    }))
+                  ]}
+                  onChange={(event) => setQuoteLeadId(event.target.value)}
+                />
+                <Input
+                  id="quotation-currency"
+                  label={t('sales.currency')}
+                  value={quoteCurrency}
+                  maxLength={3}
+                  required
+                  onChange={(event) => setQuoteCurrency(event.target.value.toUpperCase())}
+                />
+                <Input
+                  id="quotation-base-price"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  label={t('sales.basePrice')}
+                  value={quoteBase}
+                  required
+                  onChange={(event) => setQuoteBase(event.target.value)}
+                />
+                <Input
+                  id="quotation-additional-price"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  label={t('sales.additionalPrice')}
+                  value={quoteAdditional}
+                  onChange={(event) => setQuoteAdditional(event.target.value)}
+                />
+                <Input
+                  id="quotation-tax"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  label={t('sales.tax')}
+                  value={quoteTax}
+                  onChange={(event) => setQuoteTax(event.target.value)}
+                />
+                <Input
+                  id="quotation-trim"
+                  label={t('sales.trim')}
+                  value={quoteTrim}
+                  maxLength={120}
+                  onChange={(event) => setQuoteTrim(event.target.value)}
+                />
+                <Textarea
+                  id="quotation-notes"
+                  label={t('sales.notes')}
+                  value={quoteNotes}
+                  maxLength={2000}
+                  onChange={(event) => setQuoteNotes(event.target.value)}
+                />
                 <button type="submit" className="button">{t('sales.createQuotation')}</button>
               </form>
 

@@ -5,6 +5,7 @@ import { Field } from './Field';
 
 export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: ReactNode;
+  labelClassName?: string;
   hint?: ReactNode;
   error?: ReactNode;
   success?: ReactNode;
@@ -29,6 +30,7 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
 export function Input({
   id,
   label,
+  labelClassName,
   hint,
   error,
   success,
@@ -122,6 +124,7 @@ export function Input({
     <Field
       id={controlId}
       label={label}
+      labelClassName={labelClassName}
       hideLabel={hideLabel}
       hint={effectiveHint}
       error={error}

@@ -6,7 +6,9 @@ import type { MessageKey } from '../i18n/messages';
 import { responsiveImage } from '../media/media';
 import { useReferencePrice } from '../reference/useReferencePrice';
 import { MoneyText } from './ui/MoneyText';
+import { PeekPreview } from './ui/PeekPreview';
 import { vehicleTitle } from '../api/vehicleTitle';
+import { vehicleTransitionNames } from '../navigation/viewTransition';
 import { MAX_COMPARE, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { toggleCompareWithToast, toggleFavoriteWithToast } from '../discovery/discoveryToasts';
 
@@ -30,6 +32,7 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
   const availabilityKey = availabilityKeys[vehicle.availability];
   const reference = useReferencePrice(vehicle.id);
   const vehicleName = vehicleTitle([vehicle.brandName, vehicle.modelName, vehicle.trimName]);
+  const transitionNames = vehicleTransitionNames(vehicle.seo.slug);
 
   const favoriteActive = discovery.favoriteIds.includes(vehicle.id);
   const compareActive = discovery.compareIds.includes(vehicle.id);
@@ -42,7 +45,7 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
 
   return (
     <article className="vehicle-card">
-      <div className="vehicle-media">
+      <div className="vehicle-media" style={{ viewTransitionName: transitionNames.media }}>
         {showImage && image ? (
           <img
             src={image.src}
@@ -104,6 +107,57 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
               <span className="visually-hidden">{t('discovery.quickView')}</span>
             </button>
           ) : null}
+          <PeekPreview
+            label={t('peek.region', { name: vehicleName })}
+            triggerLabel={t('peek.trigger')}
+            triggerClassName="icon-chip vehicle-peek-trigger"
+            triggerContent={<span aria-hidden="true">◎</span>}
+          >
+            <div className="peek-media">
+              {showImage && image ? (
+                <img
+                  src={image.src}
+                  srcSet={image.srcSet}
+                  sizes="320px"
+                  alt={vehicle.image?.alt ?? ''}
+                  loading="lazy"
+                  decoding="async"
+                  width={640}
+                  height={420}
+                />
+              ) : (
+                <div className="vehicle-media-fallback" aria-hidden="true">
+                  <span>{vehicle.brandName}</span>
+                  <strong>{vehicle.modelName}</strong>
+                </div>
+              )}
+            </div>
+            <p className="peek-eyebrow">
+              {vehicle.brandName} · {vehicle.bodyType} · {vehicle.modelYear}
+            </p>
+            <h4 className="peek-title">{vehicleName}</h4>
+            <dl className="peek-specs">
+              <div>
+                <dt>{t('vehicle.spec.power')}</dt>
+                <dd>{vehicle.powerHp ? `${formatNumber(vehicle.powerHp)} ${t('vehicle.powerUnit')}` : '—'}</dd>
+              </div>
+              <div>
+                <dt>{t('vehicle.spec.fuel')}</dt>
+                <dd>{vehicle.fuelType || '—'}</dd>
+              </div>
+              <div>
+                <dt>{t('vehicle.spec.drivetrain')}</dt>
+                <dd>{vehicle.drivetrain || '—'}</dd>
+              </div>
+            </dl>
+            <div className="peek-price">
+              <span>{availabilityKey ? t(availabilityKey) : vehicle.availability}</span>
+              <strong>
+                <MoneyText amount={amount} currency={currency} fallback={t('vehicle.priceOnRequest')} />
+              </strong>
+            </div>
+            <p className="peek-hint">{t('peek.hint')}</p>
+          </PeekPreview>
         </div>
       </div>
 
@@ -115,7 +169,7 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
           <span aria-hidden="true">·</span>
           {vehicle.modelYear}
         </p>
-        <h3>
+        <h3 style={{ viewTransitionName: transitionNames.title }}>
           {vehicle.modelName}
           {showTrim ? <span>{trimName}</span> : null}
         </h3>

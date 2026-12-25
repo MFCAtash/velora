@@ -11,6 +11,7 @@ export interface SelectOption {
 
 export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   label?: ReactNode;
+  labelClassName?: string;
   hint?: ReactNode;
   error?: ReactNode;
   success?: ReactNode;
@@ -35,6 +36,7 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 export function Select({
   id,
   label,
+  labelClassName,
   hint,
   error,
   success,
@@ -140,6 +142,7 @@ export function Select({
     <Field
       id={controlId}
       label={label}
+      labelClassName={labelClassName}
       hideLabel={hideLabel}
       hint={effectiveHint}
       error={error}

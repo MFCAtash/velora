@@ -71,6 +71,10 @@ async function storyUrl(page: Page, storyId: string, scenario: StorybookScenario
 
 for (const scenario of scenarios) {
   test(`every story has no serious/critical axe violations — ${scenario.name}`, async ({ page, request }) => {
+    // Every story in the index is visited sequentially in this scenario, so the
+    // per-test budget scales with the Storybook surface rather than the 90s
+    // default meant for a single story.
+    test.setTimeout(300_000);
     const response = await request.get('/index.json');
     expect(response.ok()).toBeTruthy();
     const index = (await response.json()) as StorybookIndex;

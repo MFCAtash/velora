@@ -18,8 +18,10 @@ import {
   type LightIntensity
 } from '../../theme/themes';
 import { useTheme } from '../../theme/themeStore';
+import { seasonIds, useSeason, type SeasonId } from '../../theme/seasonStore';
 import { PrivacyCenter } from '../experience/PrivacyCenter';
 import { CurrencySwitcher } from './CurrencySwitcher';
+import { Range } from './Range';
 
 interface PreferencePanelProps {
   initialOpen?: boolean;
@@ -61,6 +63,21 @@ const densityKey: Record<Density, 'experience.density.comfortable' | 'experience
   compact: 'experience.density.compact'
 };
 
+const seasonKey: Record<
+  SeasonId,
+  | 'preference.season.off'
+  | 'preference.season.spring'
+  | 'preference.season.summer'
+  | 'preference.season.autumn'
+  | 'preference.season.winter'
+> = {
+  off: 'preference.season.off',
+  spring: 'preference.season.spring',
+  summer: 'preference.season.summer',
+  autumn: 'preference.season.autumn',
+  winter: 'preference.season.winter'
+};
+
 /**
  * Compact display preferences popover. Everything here is a local-only
  * preference (cookie or media query); no profile or analytics event is created.
@@ -93,6 +110,7 @@ export function PreferencePanel({ initialOpen = false }: PreferencePanelProps = 
     setDensity,
     setFocusMode
   } = useExperience();
+  const { season, setSeason } = useSeason();
   const [open, setOpen] = useState(initialOpen);
   const [privacyOpen, setPrivacyOpen] = useState(false);
 
@@ -238,24 +256,38 @@ export function PreferencePanel({ initialOpen = false }: PreferencePanelProps = 
             </div>
 
             <div className="pref-block">
-              <label className="pref-label" htmlFor="pref-reflect-angle">
-                {t('preference.angle')}
-              </label>
-              <div className="pref-range-row">
-                <input
-                  id="pref-reflect-angle"
-                  className="pref-range"
-                  type="range"
-                  min={0}
-                  max={345}
-                  step={reflectAngleStep}
-                  value={reflectAngle}
-                  onChange={(event) => setReflectAngle(Number(event.currentTarget.value))}
-                />
-                <output className="pref-range-value" htmlFor="pref-reflect-angle">
-                  {t('preference.angleValue', { value: reflectAngle })}
-                </output>
+              <Range
+                id="pref-reflect-angle"
+                label={t('preference.angle')}
+                labelClassName="pref-label"
+                fieldClassName="pref-range-field"
+                className="pref-range"
+                min={0}
+                max={345}
+                step={reflectAngleStep}
+                value={reflectAngle}
+                valueText={t('preference.angleValue', { value: reflectAngle })}
+                onChange={(event) => setReflectAngle(Number(event.currentTarget.value))}
+              />
+            </div>
+
+            <div className="pref-block">
+              <span className="pref-label">{t('preference.season')}</span>
+              <div className="pref-segment is-five" role="group" aria-label={t('preference.season')}>
+                {seasonIds.map((id) => (
+                  <button
+                    key={id}
+                    type="button"
+                    data-season-option={id}
+                    className={season === id ? 'is-active' : undefined}
+                    aria-pressed={season === id}
+                    onClick={() => setSeason(id)}
+                  >
+                    {t(seasonKey[id])}
+                  </button>
+                ))}
               </div>
+              <p className="pref-hint">{t('preference.seasonHint')}</p>
             </div>
 
             <div className="pref-block">

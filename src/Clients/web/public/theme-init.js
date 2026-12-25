@@ -132,6 +132,12 @@
     if (focusMatch && decodeURIComponent(focusMatch[1]) === '1') {
       root.setAttribute('data-focus-mode', 'on');
     }
+
+    var seasonMatch = document.cookie.match(/(?:^|;\s*)velora_season=([^;]+)/);
+    var season = seasonMatch ? decodeURIComponent(seasonMatch[1]) : 'off';
+    if (['spring', 'summer', 'autumn', 'winter'].indexOf(season) !== -1) {
+      root.setAttribute('data-season', season);
+    }
   } catch (error) {
     /* A blocked cookie must never break rendering. */
   }

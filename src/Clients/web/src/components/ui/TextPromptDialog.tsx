@@ -1,6 +1,8 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { useI18n } from '../../i18n/useI18n';
+import { Button } from './Button';
 import { Dialog } from './Dialog';
+import { Input } from './Input';
 
 interface TextPromptDialogProps {
   open: boolean;
@@ -49,24 +51,26 @@ export function TextPromptDialog({
       initialFocusRef={inputRef}
     >
       <form className="auth-form" onSubmit={submit}>
-        <label htmlFor={inputId}>
-          <span>{label}</span>
-          <input
-            ref={inputRef}
-            id={inputId}
-            value={value}
-            maxLength={maxLength}
-            required={required}
-            onChange={(event) => setValue(event.target.value)}
-          />
-        </label>
+        <Input
+          ref={inputRef}
+          id={inputId}
+          label={label}
+          value={value}
+          maxLength={maxLength}
+          required={required}
+          onChange={(event) => setValue(event.target.value)}
+        />
         <div className="step-up-actions">
-          <button type="button" className="button" onClick={onCancel}>
+          <Button type="button" appearance="classic" variant="outline" onClick={onCancel}>
             {t('stepUp.cancel')}
-          </button>
-          <button type="submit" className="button button-primary" disabled={required && !value.trim()}>
+          </Button>
+          <Button
+            type="submit"
+            appearance="classic"
+            disabled={required && !value.trim()}
+          >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </form>
     </Dialog>

@@ -5,7 +5,8 @@ import { Link } from '../../i18n/LocalizedLink';
 import { useI18n } from '../../i18n/useI18n';
 import { useLocalizedNavigate } from '../../i18n/useLocalizedNavigate';
 import type { MessageKey } from '../../i18n/messages';
-import { GlowButton } from '../ui/GlowButton';
+import { Button } from '../ui/Button';
+import { Input } from '../ui/Input';
 import { useActionButton } from '../ui/useActionButton';
 import { AuthLayout } from './AuthLayout';
 
@@ -53,22 +54,21 @@ export function MfaPage() {
   return (
     <AuthLayout title={t('auth.mfa.title')} subtitle={t('auth.mfa.subtitle')}>
       <form className="auth-form" onSubmit={(event) => void submit(event)}>
-        <label>
-          <span>{t('auth.mfaCode')}</span>
-          <input
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9A-Za-z-]*"
-            required
-            maxLength={64}
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-          />
-        </label>
+        <Input
+          id="mfa-code"
+          label={t('auth.mfaCode')}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9A-Za-z-]*"
+          required
+          maxLength={64}
+          value={code}
+          onChange={(event) => setCode(event.target.value)}
+        />
 
         {error ? <p className="auth-error" role="alert">{t(error)}</p> : null}
 
-        <GlowButton
+        <Button
           type="submit"
           appearance="classic"
           disabled={!code.trim()}
@@ -81,7 +81,7 @@ export function MfaPage() {
           suppressErrorAnnouncement
         >
           {t('auth.mfa.submit')}
-        </GlowButton>
+        </Button>
       </form>
 
       <div className="auth-links">

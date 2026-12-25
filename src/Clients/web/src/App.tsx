@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { SiteLayout } from './components/SiteLayout';
 import { AuthProvider } from './auth/AuthProvider';
@@ -6,6 +6,7 @@ import { CartProvider } from './cart/CartProvider';
 import { CartDrawer } from './components/CartDrawer';
 import { FocusModeController } from './components/experience/FocusModeController';
 import { ToastHost } from './components/experience/ToastHost';
+import { installMotionDirectorDebug } from './experience/motionDirector';
 import { ReferencePriceProvider } from './reference/ReferencePriceProvider';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { useI18n } from './i18n/useI18n';
@@ -104,6 +105,7 @@ function LoadingFallback() {
 }
 
 export default function App() {
+  useEffect(() => installMotionDirectorDebug(), []);
   return (
     <ThemeProvider>
       <AuthProvider>
