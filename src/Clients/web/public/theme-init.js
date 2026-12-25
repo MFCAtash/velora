@@ -91,6 +91,47 @@
     if (contrastMatch && decodeURIComponent(contrastMatch[1]) === '1') {
       root.setAttribute('data-contrast', 'more');
     }
+
+    // Experience defaults are showcase/comfortable, with reduced motion and
+    // Save-Data still forcing calm. The cookie is a versioned JSON payload;
+    // malformed or unknown values fall back to those defaults.
+    var experiencePreset = 'showcase';
+    var experienceCalm = false;
+    var experienceDensity = 'comfortable';
+    var experienceMatch = document.cookie.match(/(?:^|;\s*)velora_experience=([^;]+)/);
+    if (experienceMatch) {
+      try {
+        var experience = JSON.parse(decodeURIComponent(experienceMatch[1]));
+        if (
+          experience &&
+          experience.version === 1 &&
+          ['calm', 'balanced', 'showcase'].indexOf(experience.preset) !== -1 &&
+          ['comfortable', 'compact'].indexOf(experience.density) !== -1
+        ) {
+          experiencePreset = experience.preset;
+          experienceCalm =
+            typeof experience.calm === 'boolean'
+              ? experience.calm
+              : experience.preset === 'calm';
+          experienceDensity = experience.density;
+        }
+      } catch (experienceError) {
+        /* Keep showcase/comfortable defaults. */
+      }
+    }
+    var reducedMotion =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    root.setAttribute(
+      'data-experience',
+      experienceCalm || reducedMotion ? 'calm' : experiencePreset
+    );
+    root.setAttribute('data-density', experienceDensity);
+
+    var focusMatch = document.cookie.match(/(?:^|;\s*)velora_focus_mode=([^;]+)/);
+    if (focusMatch && decodeURIComponent(focusMatch[1]) === '1') {
+      root.setAttribute('data-focus-mode', 'on');
+    }
   } catch (error) {
     /* A blocked cookie must never break rendering. */
   }

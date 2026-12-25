@@ -9,3 +9,8 @@ const meta = preview.meta({
 export const Collapsed = meta.story({
   render: () => <PreferencePanel />
 });
+
+export const Expanded = meta.story({
+  parameters: { layout: 'padded' },
+  render: () => <PreferencePanel initialOpen />
+});

@@ -7,6 +7,7 @@ import {
   contrastPairs,
   measureContrast,
   readTokenBlock,
+  validateContrast,
   type ContrastResult
 } from '../theme/contrast';
 import { isLightTheme, isThemeId, themeIds, type ThemeId } from '../theme/themes';
@@ -125,6 +126,8 @@ export function ThemeStudio() {
     }
   }
 
+  const validation = validateContrast(results);
+  const guardFailed = !validation.ok;
   const light = themeIds.filter((id) => isLightTheme(id));
   const dark = themeIds.filter((id) => !isLightTheme(id));
 
@@ -197,7 +200,7 @@ export function ThemeStudio() {
           id={paletteA}
           label={`${t('themeStudio.paletteA')} — ${t(paletteLabel(paletteA))}`}
           reduceEffects={reduceEffects}
-          highContrast={highContrast}
+          highContrast={highContrast || guardFailed}
         />
         <PreviewPane
           id={paletteB}
@@ -236,6 +239,18 @@ export function ThemeStudio() {
           <h3 className="theme-studio-subtitle">
             {t('themeStudio.contrast')} — {t(paletteLabel(paletteA))}
           </h3>
+          <p
+            className={guardFailed ? 'theme-studio-warning' : 'theme-studio-ok'}
+            role="status"
+            aria-live="polite"
+            data-contrast-guard={guardFailed ? 'fail' : 'pass'}
+          >
+            {guardFailed
+              ? t('themeStudio.contrastWarning', {
+                  count: validation.failures.length
+                })
+              : t('themeStudio.contrastAllPass')}
+          </p>
           <table className="theme-studio-table">
             <thead>
               <tr>

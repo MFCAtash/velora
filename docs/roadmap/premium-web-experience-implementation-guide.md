@@ -157,6 +157,11 @@ export const experiencePresets = {
 
 **تست‌ها:** واحد برای store/کوکی/هیسترزیس/اولویت؛ Playwright برای calm واقعی (توقف انیمیشن/ویدئو/ذرات)، reduced-motion، Save-Data (شبیه‌سازی)، عدم hydration mismatch/CLS؛ بررسی نبود Web Storage در build/lint.
 
+**تصمیم‌های تأییدشده‌ی پیاده‌سازی (۱۴۰۵/۰۹/۲۵ — ۲۰۲۶-۱۲-۲۵):**
+- پیش‌فرض تجربه‌ی حرکت `showcase` و تراکم `comfortable` است؛ `prefers-reduced-motion` و `Save-Data` همیشه پیش‌تنظیم مؤثر را به `calm` تبدیل می‌کنند.
+- در preset `showcase` سقف سطح دستگاه نادیده گرفته می‌شود و افکت‌ها فعال می‌مانند؛ در `balanced` سطح `static/low` همچنان محدودیت اعمال می‌کند. اسنپ‌شات SSR برای tier همچنان محافظه‌کارانه `static` است.
+- تراکم `compact` در کل چیدمان (فاصله‌ها، هدر، کارت‌ها، گرید، جدول و تنظیمات) اثر می‌کند؛ Focus Mode، Privacy Center، نگهبان کنتراست و Experiment Lab با دامنه‌ی پیاده‌شده‌ی فعلی حفظ می‌شوند.
+
 ### ۳.۲ حرکت، Reveal و View Transition
 
 - **توکن‌های حرکت:** `--ease-out: cubic-bezier(0.22, 0.61, 0.36, 1)`، `--ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1)` موجود؛ مدت‌ها: button ۱۲۰–۲۲۰ms، tooltip ۱۵۰–۲۵۰ms، card hover ۱۸۰–۳۰۰ms، modal ۲۰۰–۳۵۰ms، section reveal ۳۵۰–۷۰۰ms، hero ۶۰۰–۱۲۰۰ms؛ در calm فوری.

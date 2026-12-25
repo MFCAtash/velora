@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { applyFixedTheme, waitForStablePage } from './support';
+import { applyExperienceCookie, applyFixedTheme, waitForStablePage } from './support';
 
 interface TransitionSpyWindow extends Window {
   __vtCalls?: number;
@@ -19,17 +19,33 @@ function spyOnViewTransitions() {
 test.describe('view transitions enabled', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('SPA navigation starts a view transition', async ({ page }) => {
+  test('SPA navigation starts a view transition by default (showcase)', async ({ page }) => {
     await page.addInitScript(spyOnViewTransitions);
     await applyFixedTheme(page);
     await page.goto('/en');
     await waitForStablePage(page);
+    await expect(page.locator('html')).toHaveAttribute('data-experience', 'showcase');
 
     await page.locator('nav.site-nav a[href="/en/catalog"]').first().click();
     await page.waitForURL('**/en/catalog');
 
     const calls = await page.evaluate(() => (window as TransitionSpyWindow).__vtCalls ?? 0);
     expect(calls).toBeGreaterThan(0);
+  });
+
+  test('explicit calm suppresses view transitions even without reduced motion', async ({ page }) => {
+    await page.addInitScript(spyOnViewTransitions);
+    await applyFixedTheme(page);
+    await applyExperienceCookie(page, { preset: 'calm', calm: true });
+    await page.goto('/en');
+    await waitForStablePage(page);
+    await expect(page.locator('html')).toHaveAttribute('data-experience', 'calm');
+
+    await page.locator('nav.site-nav a[href="/en/catalog"]').first().click();
+    await page.waitForURL('**/en/catalog');
+
+    const calls = await page.evaluate(() => (window as TransitionSpyWindow).__vtCalls ?? 0);
+    expect(calls).toBe(0);
   });
 });
 

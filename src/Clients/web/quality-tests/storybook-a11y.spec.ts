@@ -33,6 +33,19 @@ const scenarios: StorybookScenario[] = [
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
+async function waitForStorybookAxeIdle(page: Page): Promise<void> {
+  // The Storybook a11y addon auto-runs axe inside the preview iframe. Wait for
+  // that run to finish so our explicit AxeBuilder pass does not collide with it.
+  await page.waitForFunction(
+    () => {
+      const axe = (window as unknown as { axe?: { _running?: boolean } }).axe;
+      return !axe || axe._running !== true;
+    },
+    undefined,
+    { timeout: 30_000 }
+  );
+}
+
 async function storyUrl(page: Page, storyId: string, scenario: StorybookScenario): Promise<string> {
   const params = new URLSearchParams({ id: storyId, viewMode: 'story' });
   if (scenario.theme !== 'obsidian' || scenario.locale !== 'fa') {
@@ -65,6 +78,7 @@ for (const scenario of scenarios) {
           )
           .toEqual({ theme: scenario.theme, lang: scenario.locale, dir: scenario.dir });
 
+        await waitForStorybookAxeIdle(page);
         const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
 
         const blocking = results.violations.filter(

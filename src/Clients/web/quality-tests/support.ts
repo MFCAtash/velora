@@ -1,10 +1,43 @@
 import { expect, type Page } from '@playwright/test';
+import type { Density, ExperiencePreset, ExperienceTier } from '../src/experience/experienceConfig';
 import type { ThemeId } from '../src/theme/themes';
 
 export const BASE_URL = 'http://127.0.0.1:5175';
 
 export interface FixedThemeOptions {
   theme?: ThemeId;
+}
+
+export interface ExperienceCookieOptions {
+  preset?: ExperiencePreset;
+  calm?: boolean;
+  density?: Density;
+  tier?: ExperienceTier;
+}
+
+/** Encoded `velora_experience` payload matching the production cookie schema. */
+export function experienceCookieValue(options: ExperienceCookieOptions = {}): string {
+  const preset = options.preset ?? 'calm';
+  return encodeURIComponent(
+    JSON.stringify({
+      preset,
+      calm: options.calm ?? preset === 'calm',
+      density: options.density ?? 'comfortable',
+      ...(options.tier ? { tier: options.tier } : {}),
+      updatedAt: 1_700_000_000_000,
+      version: 1
+    })
+  );
+}
+
+/** Seed the versioned experience cookie before the app boots. */
+export async function applyExperienceCookie(
+  page: Page,
+  options: ExperienceCookieOptions = {}
+): Promise<void> {
+  await page.context().addCookies([
+    { name: 'velora_experience', value: experienceCookieValue(options), url: BASE_URL }
+  ]);
 }
 
 /**

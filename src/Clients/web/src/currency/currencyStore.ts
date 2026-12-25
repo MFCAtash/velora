@@ -38,6 +38,12 @@ function writeCookie(name: string, value: string, maxAge: number): void {
   document.cookie = `${name}=${encodeURIComponent(value)}; Path=/; Max-Age=${maxAge}; SameSite=Lax${secure}`;
 }
 
+function deleteCookie(name: string): void {
+  if (typeof document === 'undefined') return;
+  const secure = window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
+}
+
 if (typeof document !== 'undefined') {
   const stored = readCookie(currencyCookieName);
   current = isDisplayCurrency(stored) ? stored : defaultDisplayCurrency;
@@ -66,6 +72,14 @@ export function setDisplayCurrency(next: DisplayCurrency): void {
   if (!isDisplayCurrency(next) || next === current) return;
   current = next;
   writeCookie(currencyCookieName, next, 31_536_000);
+  for (const listener of listeners) listener();
+}
+
+/** Remove the currency display cookie and restore the source-currency default. */
+export function resetDisplayCurrency(): void {
+  deleteCookie(currencyCookieName);
+  if (current === defaultDisplayCurrency) return;
+  current = defaultDisplayCurrency;
   for (const listener of listeners) listener();
 }
 

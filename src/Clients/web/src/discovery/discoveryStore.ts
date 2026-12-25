@@ -38,6 +38,9 @@ const cookieNames: Record<DiscoverySlice, string> = {
   savedSearches: 'velora_saved_searches',
 };
 
+/** Read-only cookie names for the local Privacy Center inventory. */
+export const discoveryCookieNames: Readonly<Record<DiscoverySlice, string>> = cookieNames;
+
 const emptyState: DiscoveryState = {
   compareIds: [],
   favoriteIds: [],
@@ -56,6 +59,12 @@ function writeCookie(name: string, value: string): void {
   if (typeof document === 'undefined') return;
   const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
   document.cookie = `${name}=${value}; Path=/; Max-Age=31536000; SameSite=Lax${secure}`;
+}
+
+function deleteCookie(name: string): void {
+  if (typeof document === 'undefined') return;
+  const secure = typeof window !== 'undefined' && window.location.protocol === 'https:' ? '; Secure' : '';
+  document.cookie = `${name}=; Path=/; Max-Age=0; SameSite=Lax${secure}`;
 }
 
 function readJson<T>(name: string, fallback: T, isValid: (value: unknown) => value is T): T {
@@ -230,6 +239,37 @@ export function removeSavedSearch(id: string): void {
 
 export function clearSavedSearches(): void {
   setSlice('savedSearches', []);
+}
+
+/**
+ * Privacy Center reset: delete the selected discovery cookies and clear the
+ * matching in-memory slices in one emit. Other slices are left untouched.
+ */
+export function resetDiscoverySlices(slices: readonly DiscoverySlice[]): void {
+  if (slices.length === 0) return;
+  const next: DiscoveryState = { ...state };
+  for (const slice of slices) {
+    deleteCookie(cookieNames[slice]);
+    switch (slice) {
+      case 'compareIds':
+        next.compareIds = [];
+        break;
+      case 'favoriteIds':
+        next.favoriteIds = [];
+        break;
+      case 'recentIds':
+        next.recentIds = [];
+        break;
+      case 'recentSearches':
+        next.recentSearches = [];
+        break;
+      case 'savedSearches':
+        next.savedSearches = [];
+        break;
+    }
+  }
+  state = next;
+  emit();
 }
 
 /** Fire-and-forget anonymous engagement event; never breaks UI; no PII/query content. */

@@ -274,6 +274,58 @@ html {
   }
 }
 
+/* Global calm mode (feature 86): a real stop for decorative loops, shimmers,
+   transitions and autoplay media. JS pauses autoplay media in experienceStore;
+   reduced-motion users resolve to the same calm attribute. */
+html[data-experience="calm"] {
+  --reflect-strength: 0;
+  --glow-strength: 0.2;
+}
+
+html[data-experience="calm"],
+html[data-experience="calm"] body {
+  scroll-behavior: auto !important;
+}
+
+html[data-experience="calm"] *,
+html[data-experience="calm"] *::before,
+html[data-experience="calm"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+html[data-experience="calm"]::view-transition-old(root),
+html[data-experience="calm"]::view-transition-new(root) {
+  animation: none !important;
+}
+
+/* Reduced-transparency preference: never rely on backdrop blur for contrast. */
+@media (prefers-reduced-transparency: reduce) {
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+  }
+
+  html[data-finish] {
+    --finish-blur: 0px;
+    --finish-saturate: 100%;
+  }
+
+  .site-header,
+  .theme-panel,
+  .pref-pop,
+  .ui-glass {
+    background: var(--surface);
+  }
+
+  .step-up-backdrop,
+  .command-backdrop,
+  .privacy-backdrop {
+    background: var(--overlay-base-deep);
+  }
+}
+
 :where(section[id], div[id]) {
   scroll-margin-top: 92px;
 }
@@ -2486,7 +2538,10 @@ img {
   inset-inline-end: 0;
   top: calc(100% + 8px);
   z-index: 41;
-  width: 268px;
+  width: min(268px, calc(100vw - 24px));
+  max-height: min(78vh, 720px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 12px;
   border: 1px solid color-mix(in srgb, var(--line) 70%, var(--gold) 18%);
   border-radius: 18px;
@@ -2537,6 +2592,10 @@ img {
   font-weight: 700;
 }
 
+.pref-segment.is-two {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .pref-segment.is-four {
   grid-template-columns: repeat(4, 1fr);
 }
@@ -2567,9 +2626,34 @@ img {
 }
 
 .pref-segment button:focus-visible,
-.pref-toggle:focus-visible {
+.pref-toggle:focus-visible,
+.pref-privacy-trigger:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+.pref-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.pref-privacy-trigger {
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 11.5px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pref-privacy-trigger:hover {
+  border-color: color-mix(in srgb, var(--gold) 50%, var(--line));
+  color: var(--ink);
 }
 
 .pref-toggle {
@@ -8684,6 +8768,29 @@ img {
   font-weight: 600;
 }
 
+.theme-studio-ok,
+.theme-studio-warning {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.theme-studio-ok {
+  border-color: color-mix(in srgb, var(--success-text) 45%, var(--line));
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.theme-studio-warning {
+  border-color: color-mix(in srgb, var(--danger) 50%, var(--line));
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+  font-weight: 600;
+}
+
 .theme-studio-share {
   display: flex;
   flex-wrap: wrap;
@@ -9423,6 +9530,468 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .theme-preview::before {
     display: none;
+  }
+}
+
+/* ---------- Experience, density, focus mode, privacy center, experiment lab ---------- */
+
+html[data-density="compact"] {
+  --space-4: 12px;
+  --space-5: 18px;
+  --space-6: 24px;
+  --space-7: 34px;
+  --space-8: 46px;
+}
+
+html[data-density="compact"] .header-inner {
+  padding-block: 8px;
+}
+
+html[data-density="compact"] .catalog {
+  padding-block: 36px 56px;
+}
+
+html[data-density="compact"] .page-head {
+  padding-block: 34px 20px;
+}
+
+html[data-density="compact"] .section-heading {
+  margin-bottom: 18px;
+}
+
+html[data-density="compact"] .vehicle-grid {
+  gap: 16px;
+}
+
+html[data-density="compact"] .vehicle-body {
+  gap: 8px;
+  padding: 12px 14px 14px;
+}
+
+html[data-density="compact"] .ui-glass {
+  padding: var(--space-4);
+}
+
+html[data-density="compact"] .ui-gallery {
+  gap: var(--space-4);
+  margin-block: 6px var(--space-4);
+}
+
+html[data-density="compact"] .pref-block {
+  padding-block: 6px;
+}
+
+html[data-density="compact"] .data-grid th,
+html[data-density="compact"] .data-grid td {
+  padding-block: 6px;
+}
+
+/* Focus mode (feature 63): keeps the task surface and the preferences control,
+   hides navigation/footer/compare chrome and decorative hero overlays. */
+html[data-focus-mode="on"] {
+  --reflect-strength: 0.35;
+  --glow-strength: 0.35;
+}
+
+html[data-focus-mode="on"] .site-nav,
+html[data-focus-mode="on"] .site-footer,
+html[data-focus-mode="on"] .compare-dock,
+html[data-focus-mode="on"] .header-command,
+html[data-focus-mode="on"] .theme-switch,
+html[data-focus-mode="on"] .hero::before,
+html[data-focus-mode="on"] .hero::after {
+  display: none !important;
+}
+
+.focus-exit {
+  position: fixed;
+  inset-block-end: 18px;
+  inset-inline-start: 50%;
+  z-index: 45;
+  transform: translateX(-50%);
+  min-height: 36px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line));
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.focus-exit:hover,
+.focus-exit:focus-visible {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+
+.focus-exit:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Privacy Center (I-15): accessible local cookie transparency dialog. */
+.privacy-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 140;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--overlay-base-deep) 68%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.privacy-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(620px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: hidden;
+  padding: 24px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, var(--gold) 18%);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  animation: velora-pop-in 0.18s var(--ease-out);
+}
+
+.privacy-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.privacy-head h2 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.privacy-intro {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.privacy-close {
+  flex: 0 0 auto;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.privacy-close:hover,
+.privacy-close:focus-visible {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+  color: var(--ink);
+}
+
+.privacy-list {
+  display: grid;
+  gap: 10px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+}
+
+.privacy-list:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+.privacy-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 8px 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+}
+
+.privacy-item-copy {
+  display: grid;
+  gap: 4px;
+}
+
+.privacy-item h3 {
+  margin: 0;
+  font-size: 13px;
+}
+
+.privacy-item p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.privacy-cookie-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.privacy-cookie-list code {
+  display: inline-block;
+  padding: 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.privacy-item button,
+.privacy-actions button {
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+.privacy-item button:hover,
+.privacy-item button:focus-visible,
+.privacy-actions button:hover,
+.privacy-actions button:focus-visible {
+  border-color: color-mix(in srgb, var(--gold) 55%, var(--line));
+  color: var(--ink);
+}
+
+.privacy-close:focus-visible,
+.privacy-item button:focus-visible,
+.privacy-actions button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.privacy-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.privacy-actions button {
+  background: transparent;
+}
+
+.privacy-status {
+  margin: 0;
+  min-height: 1.5em;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* Experiment Lab (I-19): Storybook-only exploration surfaces. */
+.experiment-lab {
+  display: grid;
+  gap: 18px;
+  width: min(920px, 100%);
+  color: var(--ink);
+}
+
+.experiment-lab-head h2 {
+  margin: 6px 0 8px;
+  font-size: 24px;
+}
+
+.experiment-lab-head p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.experiment-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.experiment-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.experiment-card h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.experiment-card p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.experiment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-block: 4px;
+}
+
+.experiment-actions button {
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.experiment-actions button.is-active {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
+  font-weight: 700;
+}
+
+.experiment-actions button:disabled {
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.experiment-probe {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+
+.experiment-actions button:focus-visible,
+.experiment-select:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.experiment-select {
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+}
+
+.experiment-state {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+
+.experiment-preview {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    linear-gradient(155deg, color-mix(in srgb, var(--surface-2) 88%, var(--gold) 6%), var(--surface));
+}
+
+.experiment-preview h3 {
+  margin: 0;
+  font-size: 17px;
+}
+
+.experiment-preview p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.experiment-vin {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+
+.experiment-contrast-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.experiment-contrast-table th,
+.experiment-contrast-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+
+.experiment-contrast-pass {
+  color: var(--success-text);
+}
+
+.experiment-contrast-fail {
+  color: var(--danger);
+}
+
+@media (max-width: 560px) {
+  .privacy-item {
+    grid-template-columns: 1fr;
+  }
+
+  .privacy-item button {
+    justify-self: start;
+  }
+}
+
+@media print {
+  .focus-exit,
+  .privacy-backdrop {
+    display: none !important;
   }
 }
 

@@ -343,6 +343,36 @@ export function applyStoredTheme(): void {
   applyHighContrast(highContrast);
 }
 
+/** Remove every theme/display cookie and return to the default palette settings. */
+export function resetThemePreferences(): void {
+  for (const name of [
+    themeCookieName,
+    autoThemeCookieName,
+    lightCookieName,
+    finishCookieName,
+    haloCookieName,
+    reflectAngleCookieName,
+    contrastCookieName
+  ]) {
+    deleteCookie(name);
+  }
+  autoTheme = false;
+  systemTheme = false;
+  currentTheme = defaultTheme;
+  currentIntensity = defaultLightIntensity;
+  currentFinish = defaultFinish;
+  currentHalo = defaultHaloSpeed;
+  currentAngle = defaultReflectAngle;
+  highContrast = false;
+  applyTheme(currentTheme);
+  applyIntensity(currentIntensity);
+  applyFinish(currentFinish);
+  applyHaloSpeed(currentHalo);
+  applyReflectAngle(currentAngle);
+  applyHighContrast(highContrast);
+  notify();
+}
+
 /** Theme state lives in an external store, so no setState-in-effect is needed. */
 export function useTheme() {
   const theme = useSyncExternalStore(subscribe, getTheme, () => defaultTheme);

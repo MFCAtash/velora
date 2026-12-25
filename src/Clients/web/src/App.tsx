@@ -4,6 +4,7 @@ import { SiteLayout } from './components/SiteLayout';
 import { AuthProvider } from './auth/AuthProvider';
 import { CartProvider } from './cart/CartProvider';
 import { CartDrawer } from './components/CartDrawer';
+import { FocusModeController } from './components/experience/FocusModeController';
 import { ReferencePriceProvider } from './reference/ReferencePriceProvider';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { useI18n } from './i18n/useI18n';
@@ -114,6 +115,7 @@ export default function App() {
               </Routes>
             </Suspense>
             <CartDrawer />
+            <FocusModeController />
           </ReferencePriceProvider>
         </CartProvider>
       </AuthProvider>

@@ -24,6 +24,7 @@ export function prefersReducedMotion(): boolean {
  */
 export function canUseViewTransitions(): boolean {
   if (typeof document === 'undefined' || typeof document.startViewTransition !== 'function') return false;
+  if (document.documentElement.dataset.experience === 'calm') return false;
   return !prefersReducedMotion();
 }
 
