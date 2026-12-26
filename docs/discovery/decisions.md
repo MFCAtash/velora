@@ -46,7 +46,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | PoCها | §۳ همه ۶ | **همه انتخاب** (جستجو/SEO/بازار/۲ پرداخت/لجستیک/PoC داده ۳ سناریو) |
 | پرداخت | ADR-007 | **MVP-0 حواله+اثبات+تأیید دستی / MVP-1 Hosted Checkout+بیعانه / C1 Escrow + حواله بانکی دستی + کدام PSP؟ ۲ گزینه بررسی** (ADR-007) |
 | حواله/Escrow | مدل | **حواله بانکی دستی** baseline + PSP + Escrow |
-| حقوقی | Legal Gate | **هنوز نمی‌دانم + G4** |
+| حقوقی | Legal Gate | **هنوز نمی‌دانم + G4**؛ **انتخاب ۲۰۲۶-۱۲-۲۶: Legal Gate باز بماند و کارهای غیروابسته ادامه یابد؛ Go/No-Go/Soft Launch تا نظر حقوقی مجاز نیست** |
 | KPI | عدد | **پیشنهاد من + عدد من + G5** (docs/discovery/kpi.md)؛ **تعیین/بازنگری پس از دادهٔ واقعی و ۹۰ روز Soft Launch (انتخاب ۲۰۲۶-۱۲-۲۶؛ اعداد فعلی مقدماتی)** |
 | Docker | runtime | **بدون Docker این محیط + Compose کامل + روی CI** |
 | Compose | سرویس | **همه db/cache/minio/mailpit/nginx/otel/api** |
@@ -80,7 +80,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | داده/عکاسی/مجوز | برنامه‌ی پیشنهادی + رجیستر | ADR-011 + [`media-licensing.md`](../data/media-licensing.md) |
 | LLM/3D | پیشنهادی: تعویق تا پس از MVP | ADR-010 + ADR-011 |
 | میزبانی AWS `eu-central-1` + Terraform | پیشنهادی؛ `fmt`/`validate` شده، **apply نشده** | ADR-009 + [`infra/README.md`](../../infra/README.md) |
-| Legal Gate (G4) | ⛔ باز — بریف آماده، مشاوره انجام نشده | [`legal-gate-brief.md`](../compliance/legal-gate-brief.md) |
+| Legal Gate (G4) | ⛔ باز — مشاوره انجام نشده؛ انتخاب کاربر (۲۰۲۶-۱۲-۲۶): باز بماند و کارهای غیروابسته ادامه یابد؛ Go/No-Go/Soft Launch تا نظر حقوقی مجاز نیست | [`legal-gate-brief.md`](../compliance/legal-gate-brief.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 
 > **هیچ ردیف «پیشنهادی» در این جدول تأییدشده نیست.** پس از تأیید صریح شما، وضعیت همان ردیف
 > به «تأییدشده» تغییر می‌کند و در صورت لزوم ADR مربوطه «پذیرفته‌شده» می‌شود.

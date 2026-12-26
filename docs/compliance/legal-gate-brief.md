@@ -4,6 +4,10 @@
 حقوقی» نیست. طبق [`compliance-checklist.md`](compliance-checklist.md) و تصمیم G0
 (`docs/discovery/decisions.md`)، پرچم «حقوقی = هنوز نمی‌دانم + G4» ثبت شده است.
 
+> **به‌روزرسانی ۲۰۲۶-۱۲-۲۶ (G0-OD-06):** کاربر انتخاب کرد Legal Gate باز بماند و توسعهٔ
+> بخش‌های غیروابسته ادامه یابد؛ Go/No-Go و Soft Launch تا دریافت نظر مکتوب مشاور حقوقی مجاز
+> نیست. جزئیات در [`open-decisions.md`](../governance/open-decisions.md).
+
 ## ۱. واقعیت‌های محصول (برای مشاور)
 
 - **مدل کسب‌وکار:** Direct Sales + مالکیت موجودی (ADR-006)؛ خودروهای **نو** (ADR-014).
