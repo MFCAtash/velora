@@ -29,6 +29,8 @@ public static class DependencyInjection
         services.AddScoped<PublishVehicleHandler>();
         services.AddScoped<RejectVehicleHandler>();
         services.AddScoped<ArchiveVehicleHandler>();
+        services.AddScoped<ScheduleVehiclePublishHandler>();
+        services.AddScoped<CancelScheduledVehiclePublishHandler>();
         services.AddScoped<UploadVehicleMediaHandler>();
         services.AddScoped<ProcessVehicleMediaHandler>();
         services.AddScoped<PreviewVehicleImportHandler>();

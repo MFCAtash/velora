@@ -69,6 +69,7 @@ public sealed class AuthorizationService : IAuthorizationService
             ["Catalog"] = ["*"],
             ["Media"] = ["*"],
             ["Cms"] = ["*"],
+            ["Content"] = ["read", "write", "submit"],
             ["Listing"] = ["read"],
         },
         [Roles.DataReviewer] = new(StringComparer.OrdinalIgnoreCase)
@@ -83,6 +84,8 @@ public sealed class AuthorizationService : IAuthorizationService
             ["Media"] = ["*"],
             ["Cms"] = ["*"],
             ["Journal"] = ["*"],
+            ["Content"] = ["*"],
+            ["FeatureFlag"] = ["read", "update"],
             ["Listing"] = ["read"],
         },
         [Roles.Finance] = new(StringComparer.OrdinalIgnoreCase)
@@ -100,6 +103,7 @@ public sealed class AuthorizationService : IAuthorizationService
             ["Order"] = ["read"],
             ["Kb"] = ["read", "update"],
             ["Dispute"] = ["*"],
+            ["Outbox"] = ["read"],
             ["Listing"] = ["read"],
         },
         [Roles.Admin] = new(StringComparer.OrdinalIgnoreCase) { ["*"] = ["*"] },

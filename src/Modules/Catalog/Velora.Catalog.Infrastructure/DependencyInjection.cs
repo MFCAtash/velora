@@ -69,6 +69,8 @@ public static class DependencyInjection
         services.AddSingleton<IMediaScanner, ClamAvMediaScanner>();
         services.AddScoped<IEngagementEventStore, EfEngagementEventStore>();
         services.AddScoped<IUserDiscoveryStore, EfUserDiscoveryStore>();
+        services.AddScoped<VehicleScheduledPublishOutboxHandler>();
+        services.AddScoped<IOutboxHandler>(provider => provider.GetRequiredService<VehicleScheduledPublishOutboxHandler>());
         services.AddScoped<IUnitOfWork, CatalogUnitOfWork>();
         services.AddScoped<IOutbox>(provider => new OutboxStore(
             provider.GetRequiredService<CatalogDbContext>(),

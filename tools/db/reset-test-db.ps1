@@ -90,6 +90,8 @@ DROP SCHEMA IF EXISTS catalog CASCADE;
 DROP SCHEMA IF EXISTS commerce CASCADE;
 DROP SCHEMA IF EXISTS inventory CASCADE;
 DROP SCHEMA IF EXISTS identity CASCADE;
+DROP SCHEMA IF EXISTS platform CASCADE;
+DROP SCHEMA IF EXISTS content CASCADE;
 DROP SCHEMA IF EXISTS infra CASCADE;
 DROP SCHEMA IF EXISTS hangfire CASCADE;
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
@@ -109,13 +111,15 @@ try {
 finally { Remove-Item $sqlFile -Force -ErrorAction SilentlyContinue }
 
 # ---------------- ordered migration ----------------
-foreach ($module in @('Catalog', 'Commerce', 'Inventory', 'Identity')) {
+foreach ($module in @('Catalog', 'Commerce', 'Inventory', 'Identity', 'Platform', 'Content')) {
     $project = "src/Modules/$module/Velora.$module.Infrastructure"
     $prefix = switch ($module) {
         'Catalog' { 'VELORA_CATALOG_CONNECTION' }
         'Commerce' { 'VELORA_COMMERCE_CONNECTION' }
         'Inventory' { 'VELORA_INVENTORY_CONNECTION' }
         'Identity' { 'VELORA_IDENTITY_CONNECTION' }
+        'Platform' { 'VELORA_PLATFORM_CONNECTION' }
+        'Content' { 'VELORA_CONTENT_CONNECTION' }
     }
 
     Set-Item -Path "Env:$prefix" -Value $ConnectionString
@@ -133,10 +137,14 @@ if ($Seed) {
     $env:ConnectionStrings__Commerce = $ConnectionString
     $env:ConnectionStrings__Inventory = $ConnectionString
     $env:ConnectionStrings__Identity = $ConnectionString
+    $env:ConnectionStrings__Platform = $ConnectionString
+    $env:ConnectionStrings__Content = $ConnectionString
     $env:VELORA_CATALOG_CONNECTION = $ConnectionString
     $env:VELORA_COMMERCE_CONNECTION = $ConnectionString
     $env:VELORA_INVENTORY_CONNECTION = $ConnectionString
     $env:VELORA_IDENTITY_CONNECTION = $ConnectionString
+    $env:VELORA_PLATFORM_CONNECTION = $ConnectionString
+    $env:VELORA_CONTENT_CONNECTION = $ConnectionString
     & dotnet run --project src/Host/Velora.Api -c Release --no-build --no-launch-profile
     if ($LASTEXITCODE -ne 0) { throw "seed failed (exit $LASTEXITCODE)" }
     Remove-Item Env:\Velora__SeedOnly -ErrorAction SilentlyContinue
@@ -153,7 +161,7 @@ if ($Check) {
 
 Write-Host 'reset-test-db: OK' -ForegroundColor Green
 Write-Host "  database=$($env:PGDATABASE)" 
-Write-Host '  order=Catalog,Commerce,Inventory,Identity'
+Write-Host '  order=Catalog,Commerce,Inventory,Identity,Platform,Content'
 if ($Seed) { Write-Host '  seed=true' }
 
 exit 0

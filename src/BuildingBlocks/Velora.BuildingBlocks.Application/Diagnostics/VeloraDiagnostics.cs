@@ -19,6 +19,9 @@ public static class VeloraDiagnostics
     private static int emailOutboxPending;
     private static int emailOutboxDeadLettered;
     private static long emailOutboxOldestPendingAgeMilliseconds;
+    private static long outboxPending;
+    private static long outboxDeadLettered;
+    private static long outboxOldestPendingAgeMilliseconds;
 
     // No unit on purpose: the Prometheus exporter appends a unit suffix when one is present,
     // and the alert expression uses the exact name velora_cart_redis_fallback_active.
@@ -104,4 +107,35 @@ public static class VeloraDiagnostics
         "velora.outbox.batch.duration",
         unit: "ms",
         description: "Duration of one outbox relay pass.");
+
+    public static readonly ObservableGauge<long> OutboxPending = Meter.CreateObservableGauge(
+        "velora.outbox.pending",
+        () => Volatile.Read(ref outboxPending),
+        description: "Outbox rows waiting for dispatch (processed_at and dead_lettered_at are null).");
+
+    public static readonly ObservableGauge<long> OutboxDeadLetteredRows = Meter.CreateObservableGauge(
+        "velora.outbox.dead_lettered",
+        () => Volatile.Read(ref outboxDeadLettered),
+        description: "Outbox rows currently dead-lettered.");
+
+    // Unit "s" exports velora_outbox_oldest_pending_age_seconds (0 when empty).
+    public static readonly ObservableGauge<double> OutboxOldestPendingAge = Meter.CreateObservableGauge(
+        "velora.outbox.oldest_pending_age",
+        () => Volatile.Read(ref outboxOldestPendingAgeMilliseconds) / 1000.0,
+        unit: "s",
+        description: "Age of the oldest pending outbox row in seconds; 0 when none are pending.");
+
+    /// <summary>
+    /// Updates outbox backlog gauges from the latest readiness check or admin stats query.
+    /// Values are a process-wide snapshot until refreshed, matching the email/cart gauge pattern.
+    /// </summary>
+    public static void SetOutboxBacklog(long pending, long deadLettered, TimeSpan oldestPendingAge)
+    {
+        var ageMilliseconds = oldestPendingAge > TimeSpan.Zero
+            ? (long)oldestPendingAge.TotalMilliseconds
+            : 0L;
+        Volatile.Write(ref outboxPending, Math.Max(0, pending));
+        Volatile.Write(ref outboxDeadLettered, Math.Max(0, deadLettered));
+        Volatile.Write(ref outboxOldestPendingAgeMilliseconds, ageMilliseconds);
+    }
 }

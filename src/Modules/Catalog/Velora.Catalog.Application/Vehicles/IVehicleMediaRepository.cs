@@ -13,6 +13,8 @@ public interface IVehicleMediaRepository
     void Add(VehicleMedia media);
 }
 
+public sealed record VehicleMediaVariantDto(string Src, int Width, int Height);
+
 public sealed record VehicleMediaUploadDto(
     long Id,
     string VehicleId,
@@ -21,4 +23,8 @@ public sealed record VehicleMediaUploadDto(
     string? ContentType,
     long? SizeBytes,
     int? Width,
-    int? Height);
+    int? Height,
+    string? AccentColor = null,
+    string? Blurhash = null,
+    IReadOnlyDictionary<string, VehicleMediaVariantDto>? Variants = null,
+    bool ExifRemoved = false);

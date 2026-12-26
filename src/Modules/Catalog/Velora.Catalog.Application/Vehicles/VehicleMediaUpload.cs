@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
+using System.Text.Json;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.Catalog.Domain.Vehicles;
@@ -110,6 +111,8 @@ public sealed class UploadVehicleMediaHandler(
         return Result.Success(ToDto(upload));
     }
 
+    internal static readonly JsonSerializerOptions VariantSerializerOptions = new(JsonSerializerDefaults.Web);
+
     internal static VehicleMediaUploadDto ToDto(VehicleMedia media) => new(
         media.Id,
         media.VehicleId,
@@ -118,7 +121,30 @@ public sealed class UploadVehicleMediaHandler(
         media.ContentType,
         media.SizeBytes,
         media.Width,
-        media.Height);
+        media.Height,
+        media.AccentColor,
+        media.Blurhash,
+        ParseVariants(media.VariantsJson),
+        media.ExifRemoved);
+
+    internal static IReadOnlyDictionary<string, VehicleMediaVariantDto> ParseVariants(string? variantsJson)
+    {
+        if (string.IsNullOrWhiteSpace(variantsJson) || variantsJson == "{}")
+        {
+            return new Dictionary<string, VehicleMediaVariantDto>();
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<Dictionary<string, VehicleMediaVariantDto>>(
+                    variantsJson, VariantSerializerOptions)
+                ?? new Dictionary<string, VehicleMediaVariantDto>();
+        }
+        catch (JsonException)
+        {
+            return new Dictionary<string, VehicleMediaVariantDto>();
+        }
+    }
 
     public static (string ContentType, string Extension)? DetectImage(byte[] bytes)
     {
@@ -221,7 +247,34 @@ public sealed class ProcessVehicleMediaHandler(
 
         var processed = await imageProcessor.ProcessAsync(bytes, cancellationToken);
         var storedName = await fileStore.SaveProcessedAsync(processed.WebPBytes, cancellationToken);
-        upload.MarkProcessed(fileStore.GetProcessedPublicUrl(storedName), processed.Width, processed.Height);
+        var heroUrl = fileStore.GetProcessedPublicUrl(storedName);
+        var variants = new Dictionary<string, VehicleMediaVariantDto>(StringComparer.Ordinal)
+        {
+            ["hero"] = new(heroUrl, processed.Width, processed.Height),
+        };
+
+        foreach (var variant in processed.Variants)
+        {
+            if (string.IsNullOrWhiteSpace(variant.Name)
+                || string.Equals(variant.Name, "hero", StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            var variantStoredName = await fileStore.SaveProcessedAsync(variant.WebPBytes, cancellationToken);
+            variants[variant.Name] = new(
+                fileStore.GetProcessedPublicUrl(variantStoredName), variant.Width, variant.Height);
+        }
+
+        var variantsJson = JsonSerializer.Serialize(variants, UploadVehicleMediaHandler.VariantSerializerOptions);
+        upload.MarkProcessed(
+            heroUrl,
+            processed.Width,
+            processed.Height,
+            processed.AccentColor,
+            processed.Blurhash,
+            variantsJson,
+            processed.ExifRemoved);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(UploadVehicleMediaHandler.ToDto(upload));
     }

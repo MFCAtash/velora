@@ -40,6 +40,20 @@
     <Project Path="src/Modules/Inventory/Velora.Inventory.Domain/Velora.Inventory.Domain.csproj" />
     <Project Path="src/Modules/Inventory/Velora.Inventory.Infrastructure/Velora.Inventory.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Platform/">
+    <Project Path="src/Modules/Platform/Velora.Platform.Api/Velora.Platform.Api.csproj" />
+    <Project Path="src/Modules/Platform/Velora.Platform.Application/Velora.Platform.Application.csproj" />
+    <Project Path="src/Modules/Platform/Velora.Platform.Contracts/Velora.Platform.Contracts.csproj" />
+    <Project Path="src/Modules/Platform/Velora.Platform.Domain/Velora.Platform.Domain.csproj" />
+    <Project Path="src/Modules/Platform/Velora.Platform.Infrastructure/Velora.Platform.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Content/">
+    <Project Path="src/Modules/Content/Velora.Content.Api/Velora.Content.Api.csproj" />
+    <Project Path="src/Modules/Content/Velora.Content.Application/Velora.Content.Application.csproj" />
+    <Project Path="src/Modules/Content/Velora.Content.Contracts/Velora.Content.Contracts.csproj" />
+    <Project Path="src/Modules/Content/Velora.Content.Domain/Velora.Content.Domain.csproj" />
+    <Project Path="src/Modules/Content/Velora.Content.Infrastructure/Velora.Content.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Velora.Architecture.Tests/Velora.Architecture.Tests.csproj" />
     <Project Path="tests/Velora.IntegrationTests/Velora.IntegrationTests.csproj" />

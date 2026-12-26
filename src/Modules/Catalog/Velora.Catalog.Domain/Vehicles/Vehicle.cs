@@ -1,4 +1,5 @@
 using Velora.BuildingBlocks.Domain;
+using Velora.Catalog.Domain.Vehicles.Events;
 
 namespace Velora.Catalog.Domain.Vehicles;
 
@@ -88,6 +89,12 @@ public sealed class Vehicle : AggregateRoot<string>
 
     /// <summary>Editorial publication state (B-05). Import never changes it.</summary>
     public PublicationStatus PublicationStatus { get; private set; } = PublicationStatus.Draft;
+
+    /// <summary>When set, the in-review vehicle publishes automatically at this UTC instant (F5B).</summary>
+    public DateTimeOffset? ScheduledPublishAt { get; private set; }
+
+    /// <summary>Optimistic concurrency version used for strong ETags / If-Match (F5B).</summary>
+    public int Version { get; private set; } = 1;
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -189,8 +196,70 @@ public sealed class Vehicle : AggregateRoot<string>
         TransitionTo(PublicationStatus.InReview, clock, PublicationStatus.Draft, PublicationStatus.Rejected);
 
     /// <summary>InReview → Published. Publication blockers are enforced by the application handler (B-05).</summary>
-    public Result Publish(IClock clock) =>
-        TransitionTo(PublicationStatus.Published, clock, PublicationStatus.InReview);
+    public Result Publish(IClock clock)
+    {
+        var result = TransitionTo(PublicationStatus.Published, clock, PublicationStatus.InReview);
+        if (result.IsSuccess && ScheduledPublishAt is not null)
+        {
+            ScheduledPublishAt = null;
+            UpdatedAt = clock.UtcNow;
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Schedules automatic publication from InReview (F5B). The scheduled instant must be in the
+    /// future; blockers are checked by the application handler before calling this method.
+    /// </summary>
+    public Result SchedulePublish(DateTimeOffset scheduledAt, IClock clock)
+    {
+        var now = clock.UtcNow;
+        var scheduledUtc = scheduledAt.ToUniversalTime();
+        if (scheduledUtc <= now)
+        {
+            return Result.Failure(Error.Validation(
+                "vehicle.publication.schedule_in_future",
+                "Scheduled publication time must be in the future."));
+        }
+
+        if (PublicationStatus != PublicationStatus.InReview)
+        {
+            return Result.Failure(Error.Validation(
+                "vehicle.publication.invalid_transition",
+                $"Vehicle cannot be scheduled from {PublicationStatus}; submit it for review first."));
+        }
+
+        ScheduledPublishAt = scheduledUtc;
+        UpdatedAt = now;
+        RaiseDomainEvent(new VehiclePublishScheduled(Id, scheduledUtc, now));
+        return Result.Success();
+    }
+
+    /// <summary>Cancels a pending scheduled publication, leaving the vehicle InReview (F5B).</summary>
+    public Result CancelScheduledPublish(IClock clock)
+    {
+        if (PublicationStatus != PublicationStatus.InReview)
+        {
+            return Result.Failure(Error.Validation(
+                "vehicle.publication.invalid_transition",
+                $"Vehicle cannot cancel a schedule from {PublicationStatus}."));
+        }
+
+        if (ScheduledPublishAt is null)
+        {
+            return Result.Failure(Error.Validation(
+                "vehicle.publication.not_scheduled",
+                "Vehicle has no scheduled publication to cancel."));
+        }
+
+        ScheduledPublishAt = null;
+        UpdatedAt = clock.UtcNow;
+        return Result.Success();
+    }
+
+    /// <summary>Increments the optimistic concurrency token; called by persistence on modification.</summary>
+    public void BumpVersion() => Version++;
 
     /// <summary>InReview → Rejected, so the editor can fix and resubmit.</summary>
     public Result Reject(IClock clock) =>
@@ -221,6 +290,11 @@ public sealed class Vehicle : AggregateRoot<string>
         }
 
         PublicationStatus = target;
+        if (target is PublicationStatus.Archived or PublicationStatus.Rejected or PublicationStatus.Draft)
+        {
+            ScheduledPublishAt = null;
+        }
+
         UpdatedAt = clock.UtcNow;
         return Result.Success();
     }

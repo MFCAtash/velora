@@ -84,6 +84,18 @@ public sealed class VehicleMedia
 
     public DateTimeOffset? LicenseExpiresAt { get; private set; }
 
+    /// <summary>Dominant colour extracted server-side (#RRGGBB), F5B. Null for referenced rows.</summary>
+    public string? AccentColor { get; private set; }
+
+    /// <summary>BlurHash placeholder for progressive loading (F5B). Null for referenced rows.</summary>
+    public string? Blurhash { get; private set; }
+
+    /// <summary>Responsive derivative URLs as JSON: <c>{ thumb, card, hero }</c> (F5B).</summary>
+    public string VariantsJson { get; private set; } = "{}";
+
+    /// <summary>True when served derivatives were re-encoded with EXIF/GPS metadata stripped (F5B).</summary>
+    public bool ExifRemoved { get; private set; }
+
     /// <summary>Creates an uploaded media record in quarantine (B-06). Never verified by upload alone.</summary>
     public static VehicleMedia ForUpload(
         string vehicleId,
@@ -116,11 +128,26 @@ public sealed class VehicleMedia
     }
 
     /// <summary>Marks a quarantined upload as scanned-clean and processed; the file now points at the served derivative.</summary>
-    public void MarkProcessed(string processedFile, int width, int height)
+    public void MarkProcessed(string processedFile, int width, int height) =>
+        MarkProcessed(processedFile, width, height, null, null, "{}", false);
+
+    /// <summary>Marks processed with F5B metadata: variants, accent colour, BlurHash and EXIF stripping.</summary>
+    public void MarkProcessed(
+        string processedFile,
+        int width,
+        int height,
+        string? accentColor,
+        string? blurhash,
+        string variantsJson,
+        bool exifRemoved)
     {
         File = processedFile;
         Width = width;
         Height = height;
+        AccentColor = accentColor;
+        Blurhash = blurhash;
+        VariantsJson = string.IsNullOrWhiteSpace(variantsJson) ? "{}" : variantsJson;
+        ExifRemoved = exifRemoved;
         Status = MediaStatus.Processed;
     }
 

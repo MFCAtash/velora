@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Routing;
 using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
 using Velora.Catalog.Application.Vehicles;
+using Velora.Catalog.Domain.Vehicles;
 
 namespace Velora.Catalog.Api.Vehicles;
 
@@ -122,28 +123,43 @@ public static class VehiclesEndpoints
 
         group.MapGet("/{id}/publication-checklist", async (
                 string id,
+                HttpContext httpContext,
                 GetVehiclePublicationChecklistHandler handler,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Catalog", "read");
                 var result = await handler.HandleAsync(new GetVehiclePublicationChecklistQuery(id), cancellationToken);
+                if (result.IsSuccess)
+                {
+                    httpContext.Response.Headers.ETag =
+                        Preconditions.StrongETag($"vehicle-{id}-{result.Value.Version}");
+                }
+
                 return result.ToHttpResult(TypedResults.Ok);
             })
             .RequireAuthorization()
             .WithName("GetVehiclePublicationChecklist")
-            .WithSummary("Computed publication checklist with blockers and warnings (staff, B-05).")
+            .WithSummary("Computed publication checklist with blockers, warnings, version and ETag (staff, B-05/F5B).")
             .Produces<VehiclePublicationChecklistDto>()
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/{id}/submit-review", async Task<IResult> (
                 string id,
+                HttpContext httpContext,
                 SubmitVehicleForReviewHandler handler,
+                IVehicleRepository vehicles,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Catalog", "update");
+                var precondition = await EvaluateOptionalIfMatchAsync(id, httpContext, vehicles, cancellationToken);
+                if (precondition is not null)
+                {
+                    return precondition;
+                }
+
                 var result = await handler.HandleAsync(new SubmitVehicleForReviewCommand(id), cancellationToken);
                 return result.ToHttpResult();
             })
@@ -159,11 +175,19 @@ public static class VehiclesEndpoints
 
         group.MapPost("/{id}/publish", async Task<IResult> (
                 string id,
+                HttpContext httpContext,
                 PublishVehicleHandler handler,
+                IVehicleRepository vehicles,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Catalog", "publish");
+                var precondition = await EvaluateOptionalIfMatchAsync(id, httpContext, vehicles, cancellationToken);
+                if (precondition is not null)
+                {
+                    return precondition;
+                }
+
                 var result = await handler.HandleAsync(new PublishVehicleCommand(id), cancellationToken);
                 return result.ToHttpResult();
             })
@@ -171,19 +195,28 @@ public static class VehiclesEndpoints
             .RequireAuthorization()
             .RequireIdempotencyKey()
             .WithName("PublishVehicle")
-            .WithSummary("Publishes a vehicle from review when checklist blockers pass (B-05).")
+            .WithSummary("Publishes a vehicle from review when checklist blockers pass; honours If-Match when sent (B-05/F5B).")
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status412PreconditionFailed);
 
         group.MapPost("/{id}/reject", async Task<IResult> (
                 string id,
+                HttpContext httpContext,
                 RejectVehicleHandler handler,
+                IVehicleRepository vehicles,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Catalog", "update");
+                var precondition = await EvaluateOptionalIfMatchAsync(id, httpContext, vehicles, cancellationToken);
+                if (precondition is not null)
+                {
+                    return precondition;
+                }
+
                 var result = await handler.HandleAsync(new RejectVehicleCommand(id), cancellationToken);
                 return result.ToHttpResult();
             })
@@ -195,15 +228,24 @@ public static class VehiclesEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status412PreconditionFailed);
 
         group.MapPost("/{id}/archive", async Task<IResult> (
                 string id,
+                HttpContext httpContext,
                 ArchiveVehicleHandler handler,
+                IVehicleRepository vehicles,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Catalog", "publish");
+                var precondition = await EvaluateOptionalIfMatchAsync(id, httpContext, vehicles, cancellationToken);
+                if (precondition is not null)
+                {
+                    return precondition;
+                }
+
                 var result = await handler.HandleAsync(new ArchiveVehicleCommand(id), cancellationToken);
                 return result.ToHttpResult();
             })
@@ -215,7 +257,73 @@ public static class VehiclesEndpoints
             .Produces(StatusCodes.Status204NoContent)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status412PreconditionFailed);
+
+        group.MapPost("/{id}/schedule", async Task<IResult> (
+                string id,
+                ScheduleVehiclePublishRequest request,
+                HttpContext httpContext,
+                ScheduleVehiclePublishHandler handler,
+                IVehicleRepository vehicles,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Catalog", "publish");
+                var precondition = await EvaluateRequiredIfMatchAsync(id, httpContext, vehicles, cancellationToken);
+                if (precondition is not null)
+                {
+                    return precondition;
+                }
+
+                var result = await handler.HandleAsync(
+                    new ScheduleVehiclePublishCommand(id, request.ScheduledAt),
+                    cancellationToken);
+                return result.ToHttpResult();
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("ScheduleVehiclePublish")
+            .WithSummary("Schedules automatic publication from InReview; requires If-Match with the current ETag (F5B).")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status412PreconditionFailed)
+            .ProducesProblem(StatusCodes.Status428PreconditionRequired);
+
+        group.MapPost("/{id}/schedule/cancel", async Task<IResult> (
+                string id,
+                HttpContext httpContext,
+                CancelScheduledVehiclePublishHandler handler,
+                IVehicleRepository vehicles,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Catalog", "publish");
+                var precondition = await EvaluateRequiredIfMatchAsync(id, httpContext, vehicles, cancellationToken);
+                if (precondition is not null)
+                {
+                    return precondition;
+                }
+
+                var result = await handler.HandleAsync(
+                    new CancelScheduledVehiclePublishCommand(id),
+                    cancellationToken);
+                return result.ToHttpResult();
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("CancelScheduledVehiclePublish")
+            .WithSummary("Cancels a pending scheduled publication; requires If-Match with the current ETag (F5B).")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status412PreconditionFailed)
+            .ProducesProblem(StatusCodes.Status428PreconditionRequired);
 
         group.MapPost("/{id}/media", async Task<IResult> (
                 string id,
@@ -339,4 +447,53 @@ public static class VehiclesEndpoints
 
         return app;
     }
+
+    private static async Task<IResult?> EvaluateOptionalIfMatchAsync(
+        string vehicleId,
+        HttpContext httpContext,
+        IVehicleRepository vehicles,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(httpContext.Request.Headers.IfMatch.ToString()))
+        {
+            return null;
+        }
+
+        var vehicle = await vehicles.GetByIdAsync(vehicleId, cancellationToken);
+        if (vehicle is null)
+        {
+            return null;
+        }
+
+        return Preconditions.EvaluateIfMatch(httpContext.Request, VehicleConcurrency.ETag(vehicle))
+            == PreconditionOutcome.Matched
+            ? null
+            : Preconditions.PreconditionFailed();
+    }
+
+    private static async Task<IResult?> EvaluateRequiredIfMatchAsync(
+        string vehicleId,
+        HttpContext httpContext,
+        IVehicleRepository vehicles,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(httpContext.Request.Headers.IfMatch.ToString()))
+        {
+            return Preconditions.PreconditionRequired();
+        }
+
+        var vehicle = await vehicles.GetByIdAsync(vehicleId, cancellationToken);
+        if (vehicle is null)
+        {
+            return null;
+        }
+
+        return Preconditions.EvaluateIfMatch(httpContext.Request, VehicleConcurrency.ETag(vehicle))
+            == PreconditionOutcome.Matched
+            ? null
+            : Preconditions.PreconditionFailed();
+    }
 }
+
+/// <summary>Body for scheduling a vehicle publication (F5B).</summary>
+public sealed record ScheduleVehiclePublishRequest(DateTimeOffset ScheduledAt);

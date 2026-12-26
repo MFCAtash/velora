@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Velora.Content.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Velora.BuildingBlocks.Api\Velora.BuildingBlocks.Api.csproj" />
+    <ProjectReference Include="..\Velora.Content.Application\Velora.Content.Application.csproj" />
+    <ProjectReference Include="..\Velora.Content.Contracts\Velora.Content.Contracts.csproj" />
+    <ProjectReference Include="..\Velora.Content.Infrastructure\Velora.Content.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+  </ItemGroup>
+</Project>

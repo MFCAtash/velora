@@ -38,7 +38,8 @@ public sealed class OutboxRelayRunner(
                 scope.ServiceProvider.GetRequiredService<IOutboxDispatcher>(),
                 scope.ServiceProvider.GetRequiredService<IClock>(),
                 scope.ServiceProvider.GetRequiredService<ILogger<OutboxProcessor>>(),
-                options);
+                options,
+                scope.ServiceProvider.GetService<IOutboxFailureInjector>());
 
             var result = await processor.ProcessBatchAsync(cancellationToken).ConfigureAwait(false);
             totalClaimed += result.Claimed;

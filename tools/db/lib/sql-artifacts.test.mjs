@@ -22,7 +22,7 @@ test('the committed SQL artifacts match the committed migrations', () => {
   const report = checkSqlArtifacts(repoRoot);
   assert.deepEqual(report.errors, []);
   assert.equal(report.ok, true);
-  assert.equal(report.modules.length, 4);
+  assert.equal(report.modules.length, 6);
 });
 
 test('detects the default-schema history table regression', () => {

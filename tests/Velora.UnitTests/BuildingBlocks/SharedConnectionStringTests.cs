@@ -26,11 +26,11 @@ public sealed class SharedConnectionStringTests
     }
 
     [Fact]
-    public void Shared_variable_overrides_all_four_modules()
+    public void Shared_variable_overrides_all_modules()
     {
         var overrides = SharedConnectionString.ResolveOverrides(Env(("VELORA_DB_URL", Shared)));
 
-        Assert.Equal(4, overrides.Count);
+        Assert.Equal(SharedConnectionString.Modules.Length, overrides.Count);
         foreach (var module in SharedConnectionString.Modules)
         {
             Assert.Equal(Shared, overrides[$"ConnectionStrings:{module}"]);

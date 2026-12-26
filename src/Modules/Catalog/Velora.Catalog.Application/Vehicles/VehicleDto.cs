@@ -34,7 +34,14 @@ public sealed record ReferencePriceDto(
     bool Verified,
     string Source);
 
-public sealed record VehicleImageDto(string Src, string Alt, bool Verified);
+public sealed record VehicleImageDto(
+    string Src,
+    string Alt,
+    bool Verified,
+    string? AccentColor = null,
+    string? Blurhash = null,
+    IReadOnlyDictionary<string, VehicleMediaVariantDto>? Variants = null,
+    bool ExifRemoved = false);
 
 public sealed record SeoDto(string Title, string Description, string Slug);
 

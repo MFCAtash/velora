@@ -28,6 +28,11 @@ public static class StartupConfigurationGuard
             return problems;
         }
 
+        if (Outbox.ConfigurableOutboxFailureInjector.IsEnabled(configuration))
+        {
+            problems.Add("Outbox:FailureInjection:Enabled must be false outside Development; it is a test/development hook.");
+        }
+
         if (catalog?.Contains(DevPasswordMarker, StringComparison.OrdinalIgnoreCase) == true)
         {
             problems.Add("ConnectionStrings:Catalog still uses the development password; inject it from the secret manager.");

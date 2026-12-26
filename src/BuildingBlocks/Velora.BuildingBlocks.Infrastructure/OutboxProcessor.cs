@@ -16,7 +16,8 @@ public sealed class OutboxProcessor(
     IOutboxDispatcher dispatcher,
     IClock clock,
     ILogger<OutboxProcessor> logger,
-    OutboxProcessorOptions options)
+    OutboxProcessorOptions options,
+    IOutboxFailureInjector? failureInjector = null)
 {
     public async Task<OutboxProcessResult> ProcessBatchAsync(CancellationToken cancellationToken = default)
     {
@@ -37,6 +38,12 @@ public sealed class OutboxProcessor(
 
             try
             {
+                if (failureInjector?.ShouldFail(message) == true)
+                {
+                    throw new InvalidOperationException(
+                        $"Injected outbox failure for {message.Type} (attempt {message.Attempts + 1}).");
+                }
+
                 await dispatcher.DispatchAsync(message, cancellationToken).ConfigureAwait(false);
                 await source.MarkProcessedAsync(message.Id, clock.UtcNow, cancellationToken).ConfigureAwait(false);
                 processed++;

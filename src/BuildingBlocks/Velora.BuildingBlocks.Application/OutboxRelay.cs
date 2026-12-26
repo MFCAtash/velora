@@ -64,3 +64,84 @@ public sealed record OutboxProcessorOptions
 
 /// <summary>Result of one relay pass.</summary>
 public sealed record OutboxProcessResult(int Claimed, int Processed, int Failed, int DeadLettered);
+
+/// <summary>Aggregate outbox counts for operations and readiness (no payloads, safe to log).</summary>
+public sealed record OutboxStats(
+    long Pending,
+    long Retrying,
+    long DeadLettered,
+    long Processed,
+    DateTimeOffset? OldestPendingAt);
+
+/// <summary>Operator view of one outbox row. Payloads are only exposed to authorized staff endpoints.</summary>
+public sealed record OutboxMessageView(
+    Guid Id,
+    string Module,
+    string Type,
+    string Payload,
+    DateTimeOffset OccurredAt,
+    int Attempts,
+    DateTimeOffset? NextAttemptAt,
+    DateTimeOffset? DeadLetteredAt,
+    DateTimeOffset? ProcessedAt,
+    string? LastError,
+    Guid? CorrelationId,
+    Guid? CausationId);
+
+/// <summary>Result of a retention purge pass (bounded by batch size).</summary>
+public sealed record OutboxPurgeResult(int ProcessedDeleted, int DeadLetterDeleted);
+
+/// <summary>
+/// Staff-only outbox operations (F5B): inspect dead letters, replay them with a fresh retry
+/// budget, and purge old terminal rows according to retention policy.
+/// </summary>
+public interface IOutboxAdminStore
+{
+    Task<OutboxStats> GetStatsAsync(CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<OutboxMessageView>> ListDeadLettersAsync(int take = 50, CancellationToken cancellationToken = default);
+
+    Task<OutboxMessageView?> GetAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>Returns a dead-lettered row to the pending queue with attempts reset; false when not found/not dead-lettered.</summary>
+    Task<bool> ReplayAsync(Guid id, DateTimeOffset now, CancellationToken cancellationToken = default);
+
+    Task<OutboxPurgeResult> PurgeAsync(
+        DateTimeOffset processedBefore,
+        DateTimeOffset deadLetteredBefore,
+        int batchSize,
+        CancellationToken cancellationToken = default);
+}
+
+/// <summary>Retention policy for terminal outbox rows (processed and dead-lettered).</summary>
+public sealed record OutboxRetentionOptions
+{
+    public bool Enabled { get; init; } = true;
+
+    /// <summary>Processed rows older than this many days are purged.</summary>
+    public int ProcessedRetentionDays { get; init; } = 30;
+
+    /// <summary>Dead-lettered rows older than this many days are purged (after operator review).</summary>
+    public int DeadLetterRetentionDays { get; init; } = 90;
+
+    /// <summary>Maximum rows deleted per category per pass.</summary>
+    public int BatchSize { get; init; } = 500;
+
+    /// <summary>How often the retention background service runs.</summary>
+    public TimeSpan Interval { get; init; } = TimeSpan.FromHours(1);
+}
+
+/// <summary>
+/// Test/development-only failure hook for the outbox relay (F5B). Never enabled in production:
+/// <c>StartupConfigurationGuard</c> refuses a non-development host with injection enabled.
+/// </summary>
+public interface IOutboxFailureInjector
+{
+    bool ShouldFail(OutboxRelayItem message);
+}
+
+/// <summary>Default no-op failure injector.</summary>
+public sealed class NullOutboxFailureInjector : IOutboxFailureInjector
+{
+    public bool ShouldFail(OutboxRelayItem message) => false;
+}

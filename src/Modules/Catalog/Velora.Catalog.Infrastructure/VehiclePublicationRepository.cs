@@ -34,7 +34,9 @@ public sealed class VehiclePublicationRepository(CatalogDbContext dbContext) : I
                 v.ModelYear,
                 v.PublicationStatus,
                 v.TrimYearId,
-                v.BrandSlug
+                v.BrandSlug,
+                v.Version,
+                v.ScheduledPublishAt
             })
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -168,7 +170,9 @@ public sealed class VehiclePublicationRepository(CatalogDbContext dbContext) : I
                 unsatisfiedBlockers.Count == 0,
                 unsatisfiedBlockers.Count,
                 warnings,
-                unsatisfiedBlockers));
+                unsatisfiedBlockers,
+                vehicle.Version,
+                vehicle.ScheduledPublishAt));
         }
 
         return new PagedResult<VehiclePublicationQueueItemDto>(items, page, pageSize, total);
@@ -265,6 +269,8 @@ public sealed class VehiclePublicationRepository(CatalogDbContext dbContext) : I
             vehicle.Id,
             vehicle.PublicationStatus.ToString(),
             items.Where(item => item.IsBlocker).All(item => item.Satisfied),
-            items);
+            items,
+            vehicle.Version,
+            vehicle.ScheduledPublishAt);
     }
 }

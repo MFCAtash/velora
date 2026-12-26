@@ -114,7 +114,7 @@ public sealed class TestAuth : IAsyncDisposable
         return await Client.SendAsync(request);
     }
 
-    public async Task<HttpResponseMessage> PutJsonAsync<T>(string path, T body)
+    public async Task<HttpResponseMessage> PutJsonAsync<T>(string path, T body, string? ifMatch = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Put, path)
         {
@@ -122,6 +122,11 @@ public sealed class TestAuth : IAsyncDisposable
         };
         request.Headers.Add(CsrfHeader, await RefreshCsrfAsync());
         request.Headers.Add(IdempotencyHeader, Guid.NewGuid().ToString("N"));
+        if (ifMatch is not null)
+        {
+            request.Headers.TryAddWithoutValidation("If-Match", ifMatch);
+        }
+
         return await Client.SendAsync(request);
     }
 

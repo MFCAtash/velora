@@ -134,6 +134,7 @@ export async function collectReport(connectionString, options = {}) {
     'identity.users',
     'identity.sessions',
     'identity.user_mfa_factors',
+    'platform.feature_flags',
     'infra.audit_events',
     'infra.outbox_messages',
   ]) {

@@ -29,7 +29,9 @@ public sealed record VehiclePublicationQueueItemDto(
     bool CanPublish,
     int BlockerCount,
     int WarningCount,
-    IReadOnlyList<string> UnsatisfiedBlockers);
+    IReadOnlyList<string> UnsatisfiedBlockers,
+    int Version = 0,
+    DateTimeOffset? ScheduledPublishAt = null);
 
 public sealed record PublicationChecklistItemDto(
     string Code,
@@ -41,4 +43,6 @@ public sealed record VehiclePublicationChecklistDto(
     string VehicleId,
     string PublicationStatus,
     bool CanPublish,
-    IReadOnlyList<PublicationChecklistItemDto> Items);
+    IReadOnlyList<PublicationChecklistItemDto> Items,
+    int Version = 0,
+    DateTimeOffset? ScheduledPublishAt = null);

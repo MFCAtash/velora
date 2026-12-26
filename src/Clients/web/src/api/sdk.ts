@@ -194,6 +194,65 @@ export interface ListingDto {
 
 export type PagedResultOfListingDto = Paged<ListingDto>;
 
+/** Public feature flags (allowlisted keys only; evaluated server-side for the caller). */
+export interface PublicFeatureFlagsDto {
+  flags: Record<string, boolean>;
+}
+
+export interface ArticleBlockDto {
+  type: string;
+  text: string | null;
+  items: string[] | null;
+  level: number | null;
+  mediaUrl: string | null;
+  mediaAlt: string | null;
+  caption: string | null;
+  source: string | null;
+  label: string | null;
+}
+
+export interface PublicArticleSummaryDto {
+  id: string;
+  locale: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  wordCount: number;
+  readingMinutes: number;
+  readingDepth: string;
+  availableLocales: string[];
+  publishedAt: string;
+  updatedAt: string;
+  version: number;
+}
+
+export interface PublicArticleDto {
+  id: string;
+  locale: string;
+  slug: string;
+  title: string;
+  summary: string | null;
+  blocks: ArticleBlockDto[];
+  wordCount: number;
+  readingMinutes: number;
+  readingDepth: string;
+  availableLocales: string[];
+  publishedAt: string;
+  updatedAt: string;
+  version: number;
+  authorId: string | null;
+}
+
+export interface OfflinePackDto {
+  version: string;
+  locale: string;
+  generatedAt: string;
+  expiresAt: string;
+  articles: PublicArticleDto[];
+}
+
+export type PagedResultOfPublicArticleSummaryDto = Paged<PublicArticleSummaryDto>;
+
 /**
  * Server-side session summary (Identity). The browser never sees the HttpOnly session cookie;
  * `GET /api/v1/auth/me` is the only source of truth for who is signed in.
@@ -392,6 +451,31 @@ export function createApiClient(options: ApiClientOptions = {}) {
     },
     getListingByReference(reference: string, signal?: AbortSignal): Promise<ListingDto> {
       return get(`/api/v1/commerce/listings/by-reference/${encodeURIComponent(reference)}`, signal);
+    },
+
+    // Platform (public allowlist only; private/6C flags are never exposed).
+    getPublicFeatureFlags(signal?: AbortSignal): Promise<PublicFeatureFlagsDto> {
+      return get('/api/v1/platform/feature-flags', signal);
+    },
+
+    // Content (published public reading only; offline pack is cached only after explicit opt-in).
+    listPublicArticles(
+      query: { locale?: string; page?: number; pageSize?: number } = {},
+      signal?: AbortSignal,
+    ): Promise<PagedResultOfPublicArticleSummaryDto> {
+      const params = new URLSearchParams();
+      if (query.locale) params.set('locale', query.locale);
+      params.set('page', String(query.page ?? 1));
+      params.set('pageSize', String(query.pageSize ?? 20));
+      return get(`/api/v1/content/articles?${params.toString()}`, signal);
+    },
+    getPublicArticle(slug: string, locale?: string, signal?: AbortSignal): Promise<PublicArticleDto> {
+      const query = locale ? `?locale=${encodeURIComponent(locale)}` : '';
+      return get(`/api/v1/content/articles/${encodeURIComponent(slug)}${query}`, signal);
+    },
+    getOfflinePack(locale?: string, signal?: AbortSignal): Promise<OfflinePackDto> {
+      const query = locale ? `?locale=${encodeURIComponent(locale)}` : '';
+      return get(`/api/v1/content/offline-pack${query}`, signal);
     },
 
     // Identity (cookie session; CSRF on every unsafe verb; uniform error bodies).

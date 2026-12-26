@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 
 namespace Velora.BuildingBlocks.Infrastructure.HealthChecks;
@@ -48,6 +49,7 @@ public sealed class OutboxHealthCheck<TContext>(TContext dbContext, IClock clock
                 .ConfigureAwait(false);
 
             var lag = oldest is null ? TimeSpan.Zero : now - oldest.Value;
+            VeloraDiagnostics.SetOutboxBacklog(pendingCount, deadLetters, lag);
             var data = new Dictionary<string, object>
             {
                 ["pending"] = pendingCount,

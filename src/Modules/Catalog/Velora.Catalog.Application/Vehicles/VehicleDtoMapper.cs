@@ -9,7 +9,7 @@ public static class VehicleDtoMapper
     {
         var image = v.Media
             .Where(m => string.Equals(m.Type, "image", StringComparison.OrdinalIgnoreCase) && IsPubliclyVisible(m))
-            .Select(m => new VehicleImageDto(m.File, m.Alt, m.Verified))
+            .Select(ToImage)
             .FirstOrDefault();
 
         var title = VehicleTitle.Build(v.BrandName, v.ModelName, v.TrimName);
@@ -51,7 +51,7 @@ public static class VehicleDtoMapper
     {
         var media = v.Media
             .Where(m => string.Equals(m.Type, "image", StringComparison.OrdinalIgnoreCase) && IsPubliclyVisible(m))
-            .Select(m => new VehicleImageDto(m.File, m.Alt, m.Verified))
+            .Select(ToImage)
             .ToList();
 
         return new VehicleDetailDto(
@@ -60,6 +60,15 @@ public static class VehicleDtoMapper
             ParseJson(v.ProvenanceJson),
             media);
     }
+
+    private static VehicleImageDto ToImage(VehicleMedia media) => new(
+        media.File,
+        media.Alt,
+        media.Verified,
+        media.AccentColor,
+        media.Blurhash,
+        UploadVehicleMediaHandler.ParseVariants(media.VariantsJson),
+        media.ExifRemoved);
 
     private static bool IsPubliclyVisible(VehicleMedia media) =>
         media.Status is MediaStatus.Referenced or MediaStatus.Processed;

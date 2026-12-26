@@ -110,6 +110,89 @@ public sealed class RejectVehicleHandler(
             vehicles, unitOfWork, command.VehicleId, vehicle => vehicle.Reject(clock), cancellationToken);
 }
 
+public sealed record ScheduleVehiclePublishCommand(string VehicleId, DateTimeOffset ScheduledAt) : ICommand<Result>;
+
+public sealed class ScheduleVehiclePublishHandler(
+    IVehicleRepository vehicles,
+    IVehiclePublicationRepository publications,
+    IUnitOfWork unitOfWork,
+    IClock clock)
+    : ICommandHandler<ScheduleVehiclePublishCommand, Result>
+{
+    public async Task<Result> HandleAsync(
+        ScheduleVehiclePublishCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var vehicle = await vehicles.GetByIdForUpdateAsync(command.VehicleId, cancellationToken);
+        if (vehicle is null)
+        {
+            return Result.Failure(Error.NotFound("vehicle.not_found", "Vehicle was not found."));
+        }
+
+        if (command.ScheduledAt.ToUniversalTime() <= clock.UtcNow)
+        {
+            return Result.Failure(Error.Validation(
+                "vehicle.publication.schedule_in_future",
+                "Scheduled publication time must be in the future."));
+        }
+
+        if (vehicle.PublicationStatus == PublicationStatus.InReview)
+        {
+            var checklist = await publications.GetChecklistAsync(command.VehicleId, cancellationToken);
+            if (checklist is null || !checklist.CanPublish)
+            {
+                return Result.Failure(Error.Validation(
+                    "vehicle.publication.checklist_failed",
+                    "Vehicle does not satisfy the publication checklist blockers."));
+            }
+        }
+
+        var result = vehicle.SchedulePublish(command.ScheduledAt, clock);
+        if (result.IsFailure)
+        {
+            return result;
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
+}
+
+public sealed record CancelScheduledVehiclePublishCommand(string VehicleId) : ICommand<Result>;
+
+public sealed class CancelScheduledVehiclePublishHandler(
+    IVehicleRepository vehicles,
+    IUnitOfWork unitOfWork,
+    IClock clock)
+    : ICommandHandler<CancelScheduledVehiclePublishCommand, Result>
+{
+    public async Task<Result> HandleAsync(
+        CancelScheduledVehiclePublishCommand command,
+        CancellationToken cancellationToken = default)
+    {
+        var vehicle = await vehicles.GetByIdForUpdateAsync(command.VehicleId, cancellationToken);
+        if (vehicle is null)
+        {
+            return Result.Failure(Error.NotFound("vehicle.not_found", "Vehicle was not found."));
+        }
+
+        var result = vehicle.CancelScheduledPublish(clock);
+        if (result.IsFailure)
+        {
+            return result;
+        }
+
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Result.Success();
+    }
+}
+
+/// <summary>Strong ETag for a vehicle's optimistic concurrency version (F5B).</summary>
+public static class VehicleConcurrency
+{
+    public static string ETag(Vehicle vehicle) => $"\"vehicle-{vehicle.Id}-{vehicle.Version}\"";
+}
+
 public sealed record ArchiveVehicleCommand(string VehicleId) : ICommand<Result>;
 
 public sealed class ArchiveVehicleHandler(

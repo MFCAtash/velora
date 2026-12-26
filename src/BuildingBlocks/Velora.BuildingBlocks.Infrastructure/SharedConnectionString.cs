@@ -16,7 +16,7 @@ namespace Velora.BuildingBlocks.Infrastructure;
 public static class SharedConnectionString
 {
     /// <summary>Modules whose connection string participates in the shared override.</summary>
-    public static readonly string[] Modules = ["Catalog", "Commerce", "Inventory", "Identity"];
+    public static readonly string[] Modules = ["Catalog", "Commerce", "Inventory", "Identity", "Platform", "Content"];
 
     /// <summary>Operator variables, in precedence order (first non-blank wins).</summary>
     public static readonly string[] Variables = ["VELORA_DB_URL", "VELORA_DB"];

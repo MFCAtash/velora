@@ -56,6 +56,16 @@ export const MODULES = [
     schema: 'identity',
     required: ['users', 'sessions', 'one_time_tokens', 'user_mfa_factors'],
   },
+  {
+    module: 'Platform',
+    schema: 'platform',
+    required: ['feature_flags'],
+  },
+  {
+    module: 'Content',
+    schema: 'content',
+    required: ['articles', 'article_translations', 'article_revisions', 'article_publications'],
+  },
 ];
 
 const HISTORY_TABLE = '__ef_migrations_history';

@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <RootNamespace>Velora.Architecture.Tests</RootNamespace>
     <IsPackable>false</IsPackable>
@@ -14,6 +14,12 @@
     <ProjectReference Include="..\..\src\Modules\Commerce\Velora.Commerce.Application\Velora.Commerce.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Commerce\Velora.Commerce.Domain\Velora.Commerce.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Commerce\Velora.Commerce.Infrastructure\Velora.Commerce.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Content\Velora.Content.Domain\Velora.Content.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Content\Velora.Content.Application\Velora.Content.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Content\Velora.Content.Infrastructure\Velora.Content.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Platform\Velora.Platform.Domain\Velora.Platform.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Platform\Velora.Platform.Application\Velora.Platform.Application.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Platform\Velora.Platform.Infrastructure\Velora.Platform.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>

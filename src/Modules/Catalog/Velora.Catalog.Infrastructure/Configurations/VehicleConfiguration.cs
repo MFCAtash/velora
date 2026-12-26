@@ -38,6 +38,10 @@ public sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.Property(x => x.SpecsJson).HasColumnName("specs").HasColumnType("jsonb").IsRequired();
         builder.Property(x => x.ProvenanceJson).HasColumnName("provenance").HasColumnType("jsonb").IsRequired();
         builder.Property(x => x.VerificationStatus).HasColumnName("verification_status").HasMaxLength(64).IsRequired();
+        // optimistic concurrency version + scheduled publish (F5B)
+        builder.Property(x => x.Version).HasColumnName("version").HasDefaultValue(1).IsConcurrencyToken().IsRequired();
+        builder.Property(x => x.ScheduledPublishAt).HasColumnName("scheduled_publish_at").HasColumnType("timestamptz");
+        builder.HasIndex(x => x.ScheduledPublishAt).HasDatabaseName("ix_vehicles_scheduled_publish_at");
         builder.Property(x => x.PublicationStatus)
             .HasColumnName("publication_status")
             .HasConversion<string>()
@@ -98,6 +102,10 @@ public sealed class VehicleMediaConfiguration : IEntityTypeConfiguration<Vehicle
         builder.Property(x => x.OriginalFileName).HasColumnName("original_file_name").HasMaxLength(255);
         builder.Property(x => x.ChecksumSha256).HasColumnName("checksum_sha256").HasMaxLength(64);
         builder.Property(x => x.LicenseExpiresAt).HasColumnName("license_expires_at").HasColumnType("timestamptz");
+        builder.Property(x => x.AccentColor).HasColumnName("accent_color").HasMaxLength(7);
+        builder.Property(x => x.Blurhash).HasColumnName("blurhash").HasMaxLength(64);
+        builder.Property(x => x.VariantsJson).HasColumnName("variants_json").HasColumnType("jsonb").HasDefaultValue("{}").IsRequired();
+        builder.Property(x => x.ExifRemoved).HasColumnName("exif_removed").HasDefaultValue(false).IsRequired();
 
         builder.HasIndex(x => x.VehicleId).HasDatabaseName("ix_vehicle_media_vehicle_id");
     }

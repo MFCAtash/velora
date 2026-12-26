@@ -17,11 +17,15 @@ using Velora.Catalog.Infrastructure;
 using Velora.Commerce.Api;
 using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Infrastructure;
+using Velora.Content.Api;
+using Velora.Content.Infrastructure;
 using Velora.Identity.Api;
 using Velora.Identity.Api.Security;
 using Velora.Identity.Infrastructure;
 using Velora.Inventory.Api;
 using Velora.Inventory.Infrastructure;
+using Velora.Platform.Api;
+using Velora.Platform.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -86,6 +90,8 @@ builder.Services.AddScoped<IVehicleInfoLookup, CatalogVehicleInfoLookup>();
 // Public listing references for the Catalog sitemap endpoint; overrides NullPublicListingSitemapSource.
 builder.Services.AddScoped<IPublicListingSitemapSource, CommerceListingSitemapSource>();
 builder.Services.AddInventoryModule(builder.Configuration);
+builder.Services.AddPlatformModule(builder.Configuration);
+builder.Services.AddContentModule(builder.Configuration);
 builder.Services.AddIdentityModule(builder.Configuration, secureCookies: !builder.Environment.IsDevelopment());
 builder.Services.AddHealthChecks();
 builder.Services.AddVeloraObservability(builder.Configuration, builder.Environment);
@@ -110,6 +116,18 @@ app.UseExceptionHandler(handler => handler.Run(async context =>
                 StatusCodes.Status403Forbidden,
                 "auth.forbidden",
                 "You do not have permission to perform this action.",
+                exposeInternalDetail: false))
+            .ExecuteAsync(context);
+        return;
+    }
+
+    // Optimistic concurrency races surface as 409 (F5B): a stale writer never overwrites silently.
+    if (exception is Microsoft.EntityFrameworkCore.DbUpdateConcurrencyException)
+    {
+        await Results.Problem(VeloraProblems.Build(
+                StatusCodes.Status409Conflict,
+                "concurrency.conflict",
+                "The resource was modified by another writer. Reload it and retry.",
                 exposeInternalDetail: false))
             .ExecuteAsync(context);
         return;
@@ -199,6 +217,8 @@ app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.Health
 app.MapCatalogEndpoints();
 app.MapCommerceEndpoints();
 app.MapInventoryEndpoints();
+app.MapPlatformEndpoints();
+app.MapContentEndpoints();
 app.MapIdentityEndpoints(app.Environment, builder.Configuration);
 
 var openApiOnly = builder.Configuration.GetValue<bool>("Velora:OpenApiOnly");
@@ -211,6 +231,8 @@ if (seedOnly)
     // schema outside the reviewed migration step.
     await app.Services.InitializeCatalogAsync(applyMigrations: false);
     await app.Services.InitializeCommerceAsync(applyMigrations: false, builder.Configuration);
+    await app.Services.InitializePlatformAsync(applyMigrations: false, builder.Configuration);
+    await app.Services.InitializeContentAsync(applyMigrations: false);
     return;
 }
 
@@ -225,6 +247,8 @@ if (app.Environment.IsDevelopment() && !openApiOnly)
             await app.Services.InitializeCatalogAsync(applyMigrations: true, cancellationToken);
             await app.Services.InitializeCommerceAsync(applyMigrations: true, builder.Configuration, cancellationToken);
             await app.Services.InitializeInventoryAsync(applyMigrations: true, cancellationToken);
+            await app.Services.InitializePlatformAsync(applyMigrations: true, builder.Configuration, cancellationToken);
+            await app.Services.InitializeContentAsync(applyMigrations: true, cancellationToken);
             await app.Services.InitializeIdentityAsync(applyMigrations: true, cancellationToken);
         },
         app.Logger);

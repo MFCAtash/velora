@@ -26,6 +26,114 @@ public sealed class LayerDependencyTests
     private static readonly System.Reflection.Assembly CommerceInfrastructure =
         typeof(Velora.Commerce.Infrastructure.CommerceDbContext).Assembly;
 
+    private static readonly System.Reflection.Assembly ContentDomain =
+        typeof(Velora.Content.Domain.Articles.Article).Assembly;
+
+    private static readonly System.Reflection.Assembly ContentApplication =
+        typeof(Velora.Content.Application.Articles.CreateArticleCommand).Assembly;
+
+    private static readonly System.Reflection.Assembly ContentInfrastructure =
+        typeof(Velora.Content.Infrastructure.ContentDbContext).Assembly;
+
+    private static readonly System.Reflection.Assembly PlatformDomain =
+        typeof(Velora.Platform.Domain.FeatureFlags.FeatureFlag).Assembly;
+
+    private static readonly System.Reflection.Assembly PlatformApplication =
+        typeof(Velora.Platform.Application.FeatureFlags.UpdateFeatureFlagCommand).Assembly;
+
+    private static readonly System.Reflection.Assembly PlatformInfrastructure =
+        typeof(Velora.Platform.Infrastructure.PlatformDbContext).Assembly;
+
+    [Fact]
+    public void ContentDomain_DoesNotDependOnEfCoreOrOuterLayers()
+    {
+        var result = Types.InAssembly(ContentDomain)
+            .ShouldNot()
+            .HaveDependencyOnAny(
+                "Microsoft.EntityFrameworkCore",
+                "Velora.Content.Application",
+                "Velora.Content.Infrastructure",
+                "Velora.Content.Api")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
+    [Fact]
+    public void ContentApplication_DoesNotDependOnInfrastructureOrApi()
+    {
+        var result = Types.InAssembly(ContentApplication)
+            .ShouldNot()
+            .HaveDependencyOnAny("Velora.Content.Infrastructure", "Velora.Content.Api")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
+    [Fact]
+    public void ContentInfrastructure_DoesNotDependOnApi()
+    {
+        var result = Types.InAssembly(ContentInfrastructure)
+            .ShouldNot()
+            .HaveDependencyOn("Velora.Content.Api")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
+    [Fact]
+    public void ContentModule_DoesNotDependOnCatalogOrPlatform()
+    {
+        var result = Types.InAssembly(ContentInfrastructure)
+            .ShouldNot()
+            .HaveDependencyOnAny("Velora.Catalog", "Velora.Platform")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+        var application = Types.InAssembly(ContentApplication)
+            .ShouldNot()
+            .HaveDependencyOnAny("Velora.Catalog", "Velora.Platform")
+            .GetResult();
+        Assert.True(application.IsSuccessful, Describe(application));
+    }
+
+    [Fact]
+    public void PlatformDomain_DoesNotDependOnEfCoreOrOuterLayers()
+    {
+        var result = Types.InAssembly(PlatformDomain)
+            .ShouldNot()
+            .HaveDependencyOnAny(
+                "Microsoft.EntityFrameworkCore",
+                "Velora.Platform.Application",
+                "Velora.Platform.Infrastructure",
+                "Velora.Platform.Api")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
+    [Fact]
+    public void PlatformApplication_DoesNotDependOnInfrastructureOrApi()
+    {
+        var result = Types.InAssembly(PlatformApplication)
+            .ShouldNot()
+            .HaveDependencyOnAny("Velora.Platform.Infrastructure", "Velora.Platform.Api")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
+    [Fact]
+    public void PlatformInfrastructure_DoesNotDependOnApi()
+    {
+        var result = Types.InAssembly(PlatformInfrastructure)
+            .ShouldNot()
+            .HaveDependencyOn("Velora.Platform.Api")
+            .GetResult();
+
+        Assert.True(result.IsSuccessful, Describe(result));
+    }
+
     [Fact]
     public void CommerceDomain_DoesNotDependOnEfCoreOrOuterLayers()
     {

@@ -89,6 +89,11 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
         bool acceptAllChangesOnSuccess,
         CancellationToken cancellationToken)
     {
+        foreach (var entry in ChangeTracker.Entries<Vehicle>().Where(e => e.State == EntityState.Modified))
+        {
+            entry.Entity.BumpVersion();
+        }
+
         var changedVehicles = ChangeTracker.Entries<Vehicle>()
             .Where(entry => entry.State is EntityState.Added or EntityState.Modified)
             .Select(entry => entry.Entity)

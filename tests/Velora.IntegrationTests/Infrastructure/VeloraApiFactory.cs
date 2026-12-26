@@ -164,6 +164,8 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 ["ConnectionStrings:Commerce"] = _connectionString,
                 ["ConnectionStrings:Inventory"] = _connectionString,
                 ["ConnectionStrings:Identity"] = _connectionString,
+                ["ConnectionStrings:Platform"] = _connectionString,
+                ["ConnectionStrings:Content"] = _connectionString,
                 // The integration host claims manually; a background relay would race the assertions.
                 ["Outbox:Enabled"] = "false",
                 // Deterministic email tests: the outbox is drained manually; no background SMTP.

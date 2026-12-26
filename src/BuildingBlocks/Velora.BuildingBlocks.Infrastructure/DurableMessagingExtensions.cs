@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Infrastructure.HealthChecks;
@@ -46,6 +47,13 @@ public static class DurableMessagingExtensions
         services.AddScoped<IInboxStore, EfInboxStore<TContext>>();
         services.AddScoped<InboxConsumer>();
         services.AddSingleton<OutboxRelayRunner>();
+        // Staff outbox operations + retention (F5B). TryAdd keeps a module-provided store (if any) first.
+        services.TryAddScoped<IOutboxAdminStore, EfOutboxAdminStore<TContext>>();
+        services.TryAddSingleton<IOutboxFailureInjector>(provider =>
+            ConfigurableOutboxFailureInjector.IsEnabled(provider.GetRequiredService<IConfiguration>())
+                ? new ConfigurableOutboxFailureInjector(provider.GetRequiredService<IConfiguration>())
+                : new NullOutboxFailureInjector());
+        services.AddHostedService<OutboxRetentionHostedService>();
 
         // The relay can be disabled when it runs as a dedicated worker (or in tests that claim manually).
         // Exactly one relay mode is registered: HostedService (default) or the Hangfire adapter.

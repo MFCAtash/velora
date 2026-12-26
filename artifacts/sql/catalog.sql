@@ -1,4 +1,4 @@
-﻿DO $EF$
+DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM pg_namespace WHERE nspname = 'catalog') THEN
         CREATE SCHEMA catalog;
@@ -1709,6 +1709,66 @@ BEGIN
     IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261216064843_AddVehicleSearchReadModel') THEN
     INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
     VALUES ('20261216064843_AddVehicleSearchReadModel', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261226083831_F5BMediaMetadataAndScheduledPublication') THEN
+    ALTER TABLE catalog.vehicles ADD scheduled_publish_at timestamptz;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261226083831_F5BMediaMetadataAndScheduledPublication') THEN
+    ALTER TABLE catalog.vehicles ADD version integer NOT NULL DEFAULT 1;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261226083831_F5BMediaMetadataAndScheduledPublication') THEN
+    ALTER TABLE catalog.vehicle_media ADD accent_color character varying(7);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261226083831_F5BMediaMetadataAndScheduledPublication') THEN
+    ALTER TABLE catalog.vehicle_media ADD blurhash character varying(64);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261226083831_F5BMediaMetadataAndScheduledPublication') THEN
+    ALTER TABLE catalog.vehicle_media ADD exif_removed boolean NOT NULL DEFAULT FALSE;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261226083831_F5BMediaMetadataAndScheduledPublication') THEN
+    ALTER TABLE catalog.vehicle_media ADD variants_json jsonb NOT NULL DEFAULT '{}';
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261226083831_F5BMediaMetadataAndScheduledPublication') THEN
+    CREATE INDEX ix_vehicles_scheduled_publish_at ON catalog.vehicles (scheduled_publish_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261226083831_F5BMediaMetadataAndScheduledPublication') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261226083831_F5BMediaMetadataAndScheduledPublication', '10.0.15');
     END IF;
 END $EF$;
 COMMIT;

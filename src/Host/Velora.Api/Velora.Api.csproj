@@ -12,6 +12,10 @@
     <ProjectReference Include="..\..\Modules\Commerce\Velora.Commerce.Infrastructure\Velora.Commerce.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Inventory\Velora.Inventory.Api\Velora.Inventory.Api.csproj" />
     <ProjectReference Include="..\..\Modules\Inventory\Velora.Inventory.Infrastructure\Velora.Inventory.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Platform\Velora.Platform.Api\Velora.Platform.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Platform\Velora.Platform.Infrastructure\Velora.Platform.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\Modules\Content\Velora.Content.Api\Velora.Content.Api.csproj" />
+    <ProjectReference Include="..\..\Modules\Content\Velora.Content.Infrastructure\Velora.Content.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
