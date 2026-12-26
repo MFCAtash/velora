@@ -22,6 +22,7 @@
 | [گیت‌های کیفیت](security/quality-gates.md) | گیت پوشش تست، هدرهای امنیتی و DAST-lite |
 | [کیفیت فرانت‌اند](engineering/frontend-quality.md) | Storybook، Visual Regression، axe، View Transitions، PWA/آفلاین و تست‌های چاپ |
 | [بسته‌ی تصمیم‌های G0](discovery/g0-decision-pack.md) | گزینه‌ها، پیشنهاد عددی و وابستگی‌های تصمیم‌های باز G0 |
+| [رجیستر تصمیم‌های باز G0](governance/open-decisions.md) | لاگ زندهٔ ۱۱ تصمیم باز G0 با گزینه‌ها، مالک پیشنهادی، موعد، وابستگی، وضعیت و مرجع |
 | [بریف Legal Gate](compliance/legal-gate-brief.md) | پرسش‌های آماده برای مشاور حقوقی US/EU (مشاوره انجام نشده) |
 | [رجیستر مجوز رسانه](data/media-licensing.md) | قالب ثبت مجوز تصاویر/ویدئو و SLA داده |
 | [IaC (Terraform)](../infra/README.md) | زیرساخت AWS پیشنهادی، اجرای validate و محدودیت‌ها |

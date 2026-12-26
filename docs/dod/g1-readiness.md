@@ -5,6 +5,8 @@
 
 آخرین به‌روزرسانی جدول پایه: ۲۰۲۶-۱۲-۱۲ (بستن اقلام G1 ‏۶ و ۱۴: بازسازی کلاستر PostgreSQL با locale‏ ICU ‏en-US + ‏restore drill اجراشده + suite انتگرایی ۴۵/۴۵ روی locale غیر-C + اثبات runtime ‏OTLP + تعریف SLO/alert پایه + ‏CI سبز روی GitHub)؛ به‌روزرسانی‌های تکمیلی ۲۰۲۶-۱۲-۲۱ (فرانت‌اند/برند/کیفیت)، ۲۰۲۶-۱۲-۲۳ (بک‌اند/Mailpit، Terraform Data Protection، آداپتور S3 رسانه، آماده‌سازی runtime محلی/ابری و پوشش E2E/دسترس‌پذیری)، ۲۰۲۶-۱۲-۲۴ (آداپتور Hangfire برای outbox) و ۲۰۲۶-۱۲-۲۵ (پاک‌سازی فرمت و هم‌ترازی محلی CI) در ادامه و پایان سند آمده‌اند.
 
+> **تصمیم‌های باز G0:** [`docs/governance/open-decisions.md`](../governance/open-decisions.md) — رجیستر ۱۱ تصمیم باز با گزینه‌ها، مالک پیشنهادی، موعد، وابستگی و وضعیت (هیچ‌کدام تأییدشده فرض نشده‌اند).
+
 > **به‌روزرسانی تکمیلی ۲۰۲۶-۱۲-۲۴:** آداپتور Hangfire برای outbox (یک job تکرارشونده‌ی
 > `outbox-dispatcher` روی صف اختصاصی `outbox` با storage پستگرس در schema `hangfire` و health
 > check آمادگی) پیاده و با PostgreSQL واقعی محلی تست شد؛ compose و Terraform API task هم روی

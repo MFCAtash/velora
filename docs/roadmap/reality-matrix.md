@@ -65,7 +65,7 @@
 - بدهی فنی: [`docs/engineering/tech-debt.md`](../engineering/tech-debt.md)
 - Runbookهای مرتبط: [`outbox-relay.md`](../operations/runbooks/outbox-relay.md)، [`migration-job.md`](../operations/runbooks/migration-job.md)
 - مجوز رسانه: [`docs/data/media-licensing.md`](../data/media-licensing.md)
-- تصمیم‌های باز: [`docs/discovery/decisions.md`](../discovery/decisions.md)
+- تصمیم‌های باز: [`docs/governance/open-decisions.md`](../governance/open-decisions.md) (رجیستر باز) و [`docs/discovery/decisions.md`](../discovery/decisions.md) (تصمیم‌های ثبت‌شده)
 
 ### ۲.۵ محدودیت‌های اثبات
 
