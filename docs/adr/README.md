@@ -37,6 +37,13 @@
 | ۰۳۰ | SEO کاتالوگ: sitemap و JSON-LD بدون قیمت/VIN | پذیرفته‌شده | [ADR-030](ADR-030-catalog-seo.md) |
 | ۰۳۱ | گزارش بازرسی خودرو در Inventory (PDI/ورود؛ مکمل ADR-014 C1) | پذیرفته‌شده | [ADR-031](ADR-031-vehicle-inspection.md) |
 | ۰۳۲ | مدل خواندن جست‌وجوی کاتالوگ (PostgreSQL FTS + pg_trgm) | پذیرفته‌شده | [ADR-032](ADR-032-catalog-search-read-model.md) |
+| ۰۳۳ | Feature Flags (کاتالوگ کد-مالک، ارزیابی سرور، rollout) | پذیرفته‌شده (backend پیاده؛ اعمال/UI باقی) | [ADR-033](ADR-033-feature-flags.md) |
+| ۰۳۴ | ماژول مستقل Content، نسخه‌دهی و گردش انتشار مقاله | پذیرفته‌شده (backend پیاده؛ UI/SEO باقی) | [ADR-034](ADR-034-content-module-versioning.md) |
+| ۰۳۵ | Offline Public Pack (opt-in، نسخه/انقضا/حذف) | پذیرفته‌شده (backend پیاده؛ SW/UI باقی) | [ADR-035](ADR-035-offline-public-pack.md) |
+| ۰۳۶ | واریانت مدیا، رنگ غالب، BlurHash و حذف EXIF/GPS | پذیرفته‌شده (backend پیاده؛ UI/S3 تأییدنشده) | [ADR-036](ADR-036-media-variants-accent-blurhash-exif.md) |
+| ۰۳۷ | داده‌ی صادق، حریم تجمیع و حداقل k (k=5 عمومی، k=10 نبض بازار) | پذیرفته‌شده (سیاست داده/حریم F6A) | [ADR-037](ADR-037-data-honesty-privacy-k-anonymity.md) |
+| ۰۳۸ | Realtime/SSE احراز‌هویت‌شده | پیشنهادی (معوق تا F6C؛ پیش‌فرض خاموش) | [ADR-038](ADR-038-realtime-sse.md) |
+| ۰۳۹ | Passkey/WebAuthn | پیشنهادی (معوق تا F6C؛ پیش‌فرض خاموش) | [ADR-039](ADR-039-passkey-webauthn.md) |
 
 ## قواعد
 
