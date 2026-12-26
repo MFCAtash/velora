@@ -316,6 +316,10 @@
 - PWA روی HTTPS واقعی و دامنهٔ production تست نشده؛ تست‌ها روی `127.0.0.1` (secure
   context محلی) اجرا شده‌اند.
 - CI روی HEAD فعلی تأییدنشده است؛ آخرین اجرای موفق ثبت‌شده مربوط به `c5f12d2` است.
+- **گزارش‌های کیفیت:** قالب و گزارش‌های واقعی با فیلدهای `commit`/`environment`/`commands`/
+  `results`/`limitations`/`artifacts`/`decisions` در [`docs/quality/`](../quality/README.md)
+  نگهداری می‌شوند؛ گزارش نمونهٔ اجرای محلی کد محصول `a468200` در
+  [`reports/2026-12-26-a468200-local.md`](../quality/reports/2026-12-26-a468200-local.md) است.
 - **بازبینی محلی SSG/SSR (۲۰۲۶-۱۲-۲۳):** `build:ssg` روی API محلی با
   `Seo__BaseUrl=https://velora.example` اجرا شد (۱۲۲ مسیر prerender: ۶۱ صفحه × fa/en)،
   `ssr:check` سبز بود (۱۲۲ URL در sitemap، ۲۳۸ بلوک JSON-LD) و `verify-ssr.mjs` روی

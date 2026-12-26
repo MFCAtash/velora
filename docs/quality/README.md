@@ -1,0 +1,65 @@
+# گزارش‌های کیفیت (Quality Reports)
+
+این پوشه محل نگهداری **قالب** و **گزارش‌های واقعی** کیفیت VELORA است. هر گزارش فقط برای
+همان `commit`، محیط و دستورهایی معتبر است که در خود گزارش ثبت شده‌اند؛ «طراحی‌شده» با
+«پیاده‌شده»، «تست محلی»، «CI سبز» و «تأیید staging/production» یکی نیست.
+
+## ۱. ساختار پوشه
+
+| مسیر | کاربرد |
+|---|---|
+| [`quality-report-template.md`](quality-report-template.md) | قالب استاندارد گزارش؛ برای هر گزارش جدید کپی شود |
+| [`reports/`](reports/) | گزارش‌های واقعی با نام‌گذاری `YYYY-MM-DD-<shortsha>-<environment>.md` |
+| [`reports/2026-12-26-a468200-local.md`](reports/2026-12-26-a468200-local.md) | گزارش نمونهٔ واقعی اجرای محلی روی کد محصول `a468200` |
+
+قالب و فیلدهای اجباری بر اساس
+[`premium-web-experience-master-roadmap.md` §۸.۵](../roadmap/premium-web-experience-master-roadmap.md#۸۵-قالب-گزارش-کیفیت-quality-report)
+و
+[`premium-web-experience-implementation-guide.md` §۷.۳](../roadmap/premium-web-experience-implementation-guide.md)
+هستند.
+
+## ۲. فیلدهای اجباری هر گزارش
+
+| فیلد | حداقل محتوا |
+|---|---|
+| `commit` | هش کامل و کوتاه commit مورد سنجش؛ اگر commitهای مستندات پس از آن آمده‌اند، صریحاً تفکیک شوند |
+| `environment` | سیستم‌عامل، ابزارها/نسخه‌ها، سرویس‌های محلی (مثلاً PostgreSQL پرتابل)، و اینکه CI/staging/production بوده یا نه |
+| `commands` | دستورهای واقعی اجراشده با همان پرچم‌ها/متغیرهای محیطی مؤثر |
+| `results` | خروجی، تعداد موفق/ناموفق/ردشده، مدت در صورت ثبت، آستانه‌ها و مقایسه با آن‌ها |
+| `limitations` | چیزهایی که اجرا نشد یا در دسترس نبود (Docker/WSL، S3 واقعی، SMTP، CI، e2e، مرورگر/دستگاه، staging و…) |
+| `artifacts` | مسیر/لینک فایل‌های شاهد پایدار در repo (تست، بیس‌لاین، snapshot، سند) و توضیح دربارهٔ خروجی‌های خام کامیت‌نشده |
+| `decisions` | انحراف/استثنا با ADR، مالک و تاریخ بازبینی؛ در نبود استثنا صریحاً «بدون استثنا/بدون کاهش آستانه» |
+
+## ۳. قواعد صداقت و نگارش
+
+- هر ادعا فقط برای همان `commit`/محیط/سناریو نوشته می‌شود؛ نتیجهٔ CI قدیمی به `HEAD` جدید
+  نسبت داده نمی‌شود. آخرین CI سبز مستندشده `c5f12d2` (run `48981884915`) است و `e2e` هرگز
+  روی GitHub اجرا نشده است.
+- «موفق»، «ناموفق»، «ردشده» و «اجرا نشده» جدا ثبت می‌شوند؛ ردیف اجرانشده نباید در جمع
+  موفق‌ها بیاید.
+- آستانه‌ها (JS ≤۳۸۰KiB gzip، CSS ≤۶۰KiB gzip، بزرگ‌ترین asset ≤۲۲۰KiB، axe صفر
+  serious/critical، پوشش و Lighthouse) هرگز در گزارش کاهش نمی‌یابند؛ هر انحراف باید ADR/مالک/
+  تاریخ بازبینی داشته باشد.
+- در گزارش هیچ راز، توکن، رمز، PII، VIN یا خروجی خام حجیم/نشت‌دار کامیت نمی‌شود؛ به مسیر
+  فایل‌های شاهد در repo یا artifact محلی (با ذکر کامیت‌نشده بودن) ارجاع داده می‌شود.
+- ادعای CI/staging/production/cloud/PSP/Legal/KPI فقط با لینک اجرای واقعی همان commit/محیط
+  و مالک تأیید مجاز است؛ در غیر این صورت «تأییدنشده» یا «مسدود» ثبت می‌شود.
+- گزارش‌های گذشته بازنویسی نمی‌شوند؛ اصلاح فقط با یادداشت اصلاحیه و تاریخ در همان فایل یا
+  گزارش جدید انجام می‌شود.
+- فایل‌ها UTF-8 بدون BOM و با خط‌پایان LF نگهداری می‌شوند و پیش از commit باید
+  `pnpm link-check` و `git diff --check` تمیز باشند.
+
+## ۴. فهرست گزارش‌ها
+
+| گزارش | Commit مبنای محصول | محیط | تاریخ | وضعیت کلی | محدودیت کلیدی |
+|---|---|---|---|---|---|
+| [`2026-12-26-a468200-local.md`](reports/2026-12-26-a468200-local.md) | `a468200` | محلی — Windows + PostgreSQL 17 پرتابل | ۲۰۲۶-۱۲-۲۶ | قبول محلی با محدودیت‌های ثبت‌شده | بدون CI/staging، بدون Docker/S3 واقعی، بدون Lighthouse/k6/e2e در این دور |
+
+## ۵. پیوندهای مرتبط
+
+- [`docs/roadmap/premium-web-experience-master-roadmap.md`](../roadmap/premium-web-experience-master-roadmap.md) — §۸.۵ قالب و قواعد صداقت
+- [`docs/roadmap/premium-web-experience-implementation-guide.md`](../roadmap/premium-web-experience-implementation-guide.md) — §۷.۲ بودجه‌ها و §۷.۳ قالب
+- [`docs/roadmap/reality-matrix.md`](../roadmap/reality-matrix.md) — ماتریس واقعیت ۱۲۷ قابلیت و ۲۰ ایده
+- [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md) — ابزارهای کیفیت فرانت‌اند و محدودیت‌ها
+- [`docs/security/quality-gates.md`](../security/quality-gates.md) — گیت‌های پوشش، هدرها و DAST-lite
+- [`docs/adr/README.md`](../adr/README.md) — ADRهای حاکمیتی از جمله ADR-033 تا ADR-039

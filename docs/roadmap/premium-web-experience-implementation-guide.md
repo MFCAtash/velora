@@ -550,6 +550,8 @@ export const experiencePresets = {
 
 فیلدها: `commit`, `environment`, `commands`, `results`, `limitations`, `artifacts`, `decisions`. قواعد: تفکیک «طراحی/پیاده‌سازی/تست محلی/CI/staging/production»؛ CI سبز فقط برای run واقعی همان commit؛ آخرین CI سبز موجود `c5f12d2`/run `48981884915`؛ e2e روی GitHub اجرا نشده؛ HEAD تأییدنشده.
 
+پیاده‌سازی: [`قالب گزارش کیفیت`](../quality/quality-report-template.md) · [`قواعد و فهرست گزارش‌ها`](../quality/README.md) · [`گزارش نمونهٔ محلی a468200`](../quality/reports/2026-12-26-a468200-local.md).
+
 ---
 
 ## ۸. ترتیب اجرا، گام‌های فوری و تحویل

@@ -11,6 +11,10 @@
 مسدودکننده (fail-closed) وصل‌اند. این‌ها جای اسکن کامل ZAP روی staging را نمی‌گیرند؛
 محدودیت‌ها در بخش ۶ آمده است.
 
+> **گزارش کیفیت:** قالب و نمونهٔ واقعی گزارش کیفیت (با تفکیک «تست محلی» از «CI/staging» و
+> ثبت محدودیت‌ها/Artifacts) در [`docs/quality/`](../quality/README.md) و
+> [`reports/2026-12-26-a468200-local.md`](../quality/reports/2026-12-26-a468200-local.md) است.
+
 ## ۱) گیت پوشش تست (Coverage Gate)
 
 **منبع:** `tools/quality/coverage-gate.mjs` و منطق خالص/تست‌شده در
