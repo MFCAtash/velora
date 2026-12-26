@@ -34,7 +34,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | 3 | مدل تیم | **الف) تیم ۴ نفره** |
 | 4 | Direct Sales + مالکیت | **Direct Sales + مالکیت موجودی (ADR-006)** |
 | 5 | منبع داده + مجوز | **کاربر CSV/JSON + pipeline من + عکاسی اختصاصی + ≥۸ تصویر + ≥۱۶۰۰px + مجوز** + **~۵۰ Trim Verified** |
-| 6 | Soft Launch + بودجه | **Soft Launch: گزینه A — ۱۶ هفته از بستن G0/G1 (انتخاب ۲۰۲۶-۱۲-۲۶)؛ بودجه: هنوز تصمیم نگرفتم (ADR-009 باز)** |
+| 6 | Soft Launch + بودجه | **Soft Launch: گزینه A — ۱۶ هفته از بستن G0/G1 (انتخاب ۲۰۲۶-۱۲-۲۶)؛ بودجه: تعیین پس از Pricing Calculator رسمی (انتخاب روش ۲۰۲۶-۱۲-۲۶؛ تا آن زمان فقط Staging فعال؛ عدد باز)** |
 | 7 | سه‌ردیفه + 3D/AI | **تأیید سه‌ردیفه** (+ تعویق 3D/AI پیشنهاد؛ نهایی ثبت نشد) |
 | 8 | MVP-0/1 | **تأیید + معیار خروج (ADR-018)** |
 | 9 | SEO/SSR | **اجرای PoC جستجو + SEO + بستن ADR-003/005** → ADR-003 گزینه A (Prerender ایستا) و ADR-005 پذیرفته شدند |
@@ -73,7 +73,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | RACI تیم ۴ نفره | پیشنهادی — نیازمند تأیید شما | `g0-decision-pack.md` §۲.۴ |
 | کشور/ایالت عملیاتی اول (US/EU) | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): آلمان + یک ایالت آمریکا؛ باز و مشروط به Legal Gate و تعیین ایالت | `g0-decision-pack.md` §۲.۱ + [`legal-gate-brief.md`](../compliance/legal-gate-brief.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | Soft Launch | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): گزینه A — ۱۶ هفته از بستن G0/G1 (بدون تاریخ تقویمی قطعی) | ADR-009 + `g0-decision-pack.md` §۲.۲ + [`open-decisions.md`](../governance/open-decisions.md) |
-| بودجه‌ی ماهانه | پیشنهادی: ≤۵۰۰ دلار (Prod HA + Staging)؛ Staging ~۱۵۰ دلار | ADR-009 + `g0-decision-pack.md` §۲.۳ |
+| بودجه‌ی ماهانه | انتخاب روش کاربر (۲۰۲۶-۱۲-۲۶): تعیین پس از Pricing Calculator رسمی؛ تا آن زمان فقط Staging (~۱۱۰–۱۸۰ دلار) فعال؛ عدد نهایی باز | ADR-009 + `g0-decision-pack.md` §۲.۳ + [`open-decisions.md`](../governance/open-decisions.md) |
 | اهداف عددی KPI | پیشنهادی ۹۰ روزه | [`kpi.md`](kpi.md) |
 | PSP/Escrow (ADR-007) | پیشنهادی: ماتریس ارزیابی + دو گزینه‌ی بررسی؛ نیازمند Sandbox/نرخ‌نامه | ADR-007 |
 | داده/عکاسی/مجوز | برنامه‌ی پیشنهادی + رجیستر | ADR-011 + [`media-licensing.md`](../data/media-licensing.md) |
