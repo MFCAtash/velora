@@ -12,7 +12,7 @@
 | ۰۰۵ | موتور جستجو چندزبانه | پذیرفته‌شده (با پوشش مقیاس) | [ADR-005](ADR-005-search-engine.md) |
 | ۰۰۶ | مدل Vehicle/Listing/Inventory | پذیرفته‌شده | [ADR-006](ADR-006-domain-ownership.md) |
 | ۰۰۷ | پرداخت (روش‌ها، ارائه‌دهنده) | پیشنهادی (ماتریس ارزیابی + دو گزینه‌ی بررسی؛ PSP نهایی باز) | [ADR-007](ADR-007-payments.md) |
-| ۰۰۸ | بازار لانچ، ارزها، منبع نرخ | پذیرفته‌شده (US+EU/USD؛ Legal مشروط) | [ADR-008](ADR-008-market-currency.md) |
+| ۰۰۸ | بازار لانچ، ارزها، منبع نرخ | پذیرفته‌شده (US+EU/USD؛ بازار عملیاتی اول: آلمان + یک ایالت آمریکا — مشروط به Legal) | [ADR-008](ADR-008-market-currency.md) |
 | ۰۰۹ | میزبانی Production و بودجه | پیشنهادی (AWS eu-central-1 + Terraform؛ بودجه/Soft Launch پیشنهادی) | [ADR-009](ADR-009-hosting-budget.md) |
 | ۰۱۰ | ارائه‌دهنده‌ی LLM و حریم خصوصی | پیشنهادی (تعویق تا پس از MVP) | [ADR-010](ADR-010-llm-provider.md) |
 | ۰۱۱ | مجوز رسانه و تولید ۳D | پیشنهادی (رجیستر مجوز + تعویق 3D تا پس از MVP) | [ADR-011](ADR-011-media-licensing.md) |

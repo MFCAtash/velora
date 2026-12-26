@@ -30,6 +30,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | پایه | معماری + پشته | **Modular Monolith سه‌ردیفه (ADR-013) + Clean + DDD انتخابی + Dispatcher داخلی + .NET10/PG/Redis + React+TS+Vite + Python AI پس MVP + پیشنهادی کامل من** |
 | 1 | نو/کارکرده | **فقط نو MVP-0/1 (ADR-014)** |
 | 2 | بازار لانچ + ارز | **آمریکا + اروپا بر مبنای USD** (docs/discovery/market-selection.md + **ADR-008**) |
+| 2b | کشور/ایالت عملیاتی اول (G0-OD-01) | **آلمان + یک ایالت آمریکا به انتخاب مشاور حقوقی آمریکا** (انتخاب ۲۰۲۶-۱۲-۲۶؛ ترجیح ثبت‌شده، مشروط به Legal Gate و تعیین ایالت) |
 | 3 | مدل تیم | **الف) تیم ۴ نفره** |
 | 4 | Direct Sales + مالکیت | **Direct Sales + مالکیت موجودی (ADR-006)** |
 | 5 | منبع داده + مجوز | **کاربر CSV/JSON + pipeline من + عکاسی اختصاصی + ≥۸ تصویر + ≥۱۶۰۰px + مجوز** + **~۵۰ Trim Verified** |
@@ -70,7 +71,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | موضوع | وضعیت | مرجع |
 |---|---|---|
 | RACI تیم ۴ نفره | پیشنهادی — نیازمند تأیید شما | `g0-decision-pack.md` §۲.۴ |
-| کشور/ایالت عملیاتی اول (US/EU) | پیشنهادی (آلمان + یک ایالت آمریکا) — مشروط به Legal | `g0-decision-pack.md` §۲.۱ + [`legal-gate-brief.md`](../compliance/legal-gate-brief.md) |
+| کشور/ایالت عملیاتی اول (US/EU) | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): آلمان + یک ایالت آمریکا؛ باز و مشروط به Legal Gate و تعیین ایالت | `g0-decision-pack.md` §۲.۱ + [`legal-gate-brief.md`](../compliance/legal-gate-brief.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | Soft Launch | پیشنهادی: گزینه A — ۱۶ هفته | ADR-009 + `g0-decision-pack.md` §۲.۲ |
 | بودجه‌ی ماهانه | پیشنهادی: ≤۵۰۰ دلار (Prod HA + Staging)؛ Staging ~۱۵۰ دلار | ADR-009 + `g0-decision-pack.md` §۲.۳ |
 | اهداف عددی KPI | پیشنهادی ۹۰ روزه | [`kpi.md`](kpi.md) |
