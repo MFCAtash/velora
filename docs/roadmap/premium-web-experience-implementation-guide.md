@@ -1,11 +1,11 @@
 # VELORA — راهنمای پیاده‌سازی و توسعه‌ی تجربه‌ی وب پریمیوم
 
-> **نسخه:** ۱.۰ — ۲۰۲۶-۱۲-۲۵
+> **نسخه:** ۱.۱ — ۲۰۲۶-۱۲-۲۶
 > **نوع سند:** راهنمای فنی پیاده‌سازی (Implementation Guide) برای تیم محصول/فرانت‌اند/بک‌اند/QA/امنیت
 > **سند مبدأ:** `Premium_Web_Experience_System_FA_Final` — ۱۲۷ قابلیت/ایده در بخش‌های الف تا ح
-> **اسناد مکمل:** [`نقشه راه جامع F0–F7`](premium-web-experience-master-roadmap.md) · [`تحلیل و کاتالوگ ۱۲۷ قابلیت`](premium-web-experience-upgrade.md) · [`نقشه راه موجود`](development-plan.md) · [`کیفیت فرانت‌اند`](../engineering/frontend-quality.md) · [`آمادگی G1`](../dod/g1-readiness.md) · [`ADRها`](../adr/README.md)
-> **مبنای مخزن:** `main` در `96dc08e`؛ آخرین تغییر محصولی `5af7cbd`.
-> **محدوده‌ی این دور:** مستندسازی فنی/طراحی پیاده‌سازی؛ **هیچ کد محصولی تغییر نکرده و هیچ تست محصول/CI/ابر/PSP اجرا نشده است.** این سند ادعای «پیاده‌شده» یا «تأیید production» ندارد.
+> **اسناد مکمل:** [`نقشه راه جامع F0–F7`](premium-web-experience-master-roadmap.md) · [`تحلیل و کاتالوگ ۱۲۷ قابلیت`](premium-web-experience-upgrade.md) · [`ماتریس واقعیت ۱۲۷+۲۰`](reality-matrix.md) · [`نقشه راه موجود`](development-plan.md) · [`کیفیت فرانت‌اند`](../engineering/frontend-quality.md) · [`آمادگی G1`](../dod/g1-readiness.md) · [`ADRها`](../adr/README.md) · [`رجیستر تصمیم‌های باز G0`](../governance/open-decisions.md) · [`گزارش نهایی Step 1`](../governance/step1-closeout-report.md) · [`قالب/نمونهٔ Quality Report`](../quality/README.md)
+> **مبنای مخزن:** `main` پس از `f9bb2bf` (مستندات حاکمیت Step 1)؛ **مبنای کد محصول:** `a468200` (آخرین تغییر محصولی)؛ ADRهای F0 در `0868322`، ماتریس واقعیت در `b5335eb`، Quality Report در `29881a7`، ماتریس مجوز در `def18b3`.
+> **محدوده‌ی این دور:** راهنمای فنی/طراحی + به‌روزرسانی وضعیت خروجی‌های F0 در Step 1؛ **هیچ کد محصولی در Step 1 تغییر نکرده و هیچ تست محصول/CI/ابر/PSP جدیدی اجرا نشده است.** شواهد محلی محصول در [`گزارش نمونهٔ a468200`](../quality/reports/2026-12-26-a468200-local.md) آمده و CI/staging/production برای `HEAD` تأییدنشده است. این سند ادعای «پیاده‌شده» یا «تأیید production» برای اقلام تأییدنشده ندارد.
 
 ---
 
@@ -26,15 +26,15 @@
 
 ### ۱.۲ پیش‌نیازهای شروع (خروجی F0)
 
-| پیش‌نیاز | خروجی قابل‌قبول | مسئول |
-|---|---|---|
-| تأیید دامنه/MVP+ | بسته‌های M0–M4 و فهرست «خارج از MVP+» تأیید شده | مالک محصول |
-| ADRهای پایه | Experience Presets، Feature Flags، Privacy/Consent، Content (طراحی)، Realtime، Offline، Passkey، Media/Accent | معمار/تک‌لید |
-| ماتریس واقعیت | ۱۲۷ + ۲۰ ایده با شواهد/شکاف/فاز/گیت | محصول + فنی |
-| قالب Quality Report | commit/environment/commands/results/limitations/artifacts | QA |
-| خط پایه‌ی کیفیت | اجرای واقعی build/test/lint/size/link-check/axe/visual موجود و ثبت نتایج | QA + CI |
-| Experiment Lab | Storybook 11 + storyهای پایه calm/contrast + axe/visual | فرانت‌اند |
-| طرح Feature Flag | schema/endpoint allowlist/کش/audit/kill-switch | بک‌اند + امنیت |
+| پیش‌نیاز | خروجی قابل‌قبول | وضعیت در ۲۰۲۶-۱۲-۲۶ | مسئول |
+|---|---|---|---|
+| تأیید دامنه/MVP+ | بسته‌های M0–M4 و فهرست «خارج از MVP+» تأیید شده | جزئی — MVP-0/1 تأییدشده (ADR-018)؛ ۱۱ تصمیم باز G0 در [رجیستر](../governance/open-decisions.md) | مالک محصول |
+| ADRهای پایه | Experience Presets، Feature Flags، Privacy/Consent، Content (طراحی)، Realtime، Offline، Passkey، Media/Accent | پیاده‌شده (مستندات) — ADR-033..039؛ ۰۳۳–۰۳۶ پذیرفته با یادداشت وضعیت، ۰۳۷ سیاست داده/حریم F6A، ۰۳۸/۰۳۹ پیشنهادی/معوق تا F6C | معمار/تک‌لید |
+| ماتریس واقعیت | ۱۲۷ + ۲۰ ایده با شواهد/شکاف/فاز/گیت | پیاده‌شده (مستندات) — [ماتریس واقعیت](reality-matrix.md) با مبنای `a468200` | محصول + فنی |
+| قالب Quality Report | commit/environment/commands/results/limitations/artifacts | پیاده‌شده (مستندات) — [قالب/قواعد](../quality/README.md) + [گزارش نمونهٔ محلی a468200](../quality/reports/2026-12-26-a468200-local.md) | QA |
+| خط پایه‌ی کیفیت | اجرای واقعی build/test/lint/size/link-check/axe/visual موجود و ثبت نتایج | تأیید محلی (نمونهٔ `a468200`)؛ CI روی `HEAD` و اجرای Linux/Lighthouse/k6 تأییدنشده | QA + CI |
+| Experiment Lab | Storybook 11 + storyهای پایه calm/contrast + axe/visual | موجود (Storybook 11، استوری‌ها، axe/visual)؛ پوشش همهٔ صفحات/حالت‌ها باقی است | فرانت‌اند |
+| طرح Feature Flag | schema/endpoint allowlist/کش/audit/kill-switch | backend پیاده (ADR-033)؛ مصرف در فرانت‌اند/اعمال کامل پرچم‌ها باقی است | بک‌اند + امنیت |
 
 ### ۱.۳ Definition of Ready / Done
 
@@ -244,6 +244,12 @@ export const experiencePresets = {
 **خروجی/فایل:** ADRها در `docs/adr/`؛ قالب گزارش در `docs/`؛ storyها در Storybook؛ طرح flag در ADR/سند فنی؛ لاگ baseline در Quality Report.
 
 **تست/گیت:** سند/MVP/مدل داده/بودجه تأییدشده؛ هیچ آستانه‌ای کاهش نیافته؛ ADRها وضعیت مشخص؛ `git diff --check`/`link-check` تمیز؛ هیچ ادعای CI بدون run واقعی.
+
+**وضعیت خروجی‌های F0 (۲۰۲۶-۱۲-۲۶ — Step 1):**
+
+- **انجام‌شده (مستندات):** ADRهای [۰۳۳](../adr/ADR-033-feature-flags.md) تا [۰۳۹](../adr/ADR-039-passkey-webauthn.md) (`0868322`)؛ [ماتریس واقعیت ۱۲۷+۲۰](reality-matrix.md) (`b5335eb`)؛ [قالب/قواعد Quality Report](../quality/README.md) و [گزارش نمونهٔ محلی `a468200`](../quality/reports/2026-12-26-a468200-local.md) (`29881a7`)؛ [ماتریس مجوز هم‌تراز با کد](../security/permission-matrix.md) (`def18b3`)؛ [رجیستر ۱۱ تصمیم باز G0](../governance/open-decisions.md) (`f9bb2bf`)؛ [گزارش بستن Step 1](../governance/step1-closeout-report.md).
+- **باز/تأییدنشده:** بازبینی انسانی Step 1؛ CI روی `HEAD` (آخرین CI سبز مستند `c5f12d2`/run `48981884915`)؛ تصمیم‌های باز G0 (کشور/ایالت، Soft Launch، بودجه، RACI، KPI، Legal Gate، PSP/Escrow، داده/عکاسی، ابر/ریجن/apply، تعویق رسمی 3D/AI)؛ runtime واقعی compose/S3/SMTP/Terraform/PITR/DAST/staging.
+- **باقی‌ماندهٔ محصولی F0:** مصرف Feature Flags در UI/اعمال `content.articles` و `content.offline-pack`؛ UI/SEO مقاله و بستهٔ آفلاین opt-in؛ مصرف placeholder/accent مدیا؛ رفع شکاف‌های RBAC/StepUp/AdminBff (جزئیات در [`tech-debt.md`](../engineering/tech-debt.md)).
 
 ### F1 — پایه: توکن، RTL/i18n، a11y، کنتراست، calm، تراکم
 
