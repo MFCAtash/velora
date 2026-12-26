@@ -34,7 +34,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | 3 | مدل تیم | **الف) تیم ۴ نفره** |
 | 3b | RACI تیم ۴ نفره (G0-OD-04) | **تأیید RACI پیشنهادی §۲.۴ (۲۰۲۶-۱۲-۲۶)**: Product/PO + Data & Content؛ Tech Lead/Backend؛ Frontend/Full-stack؛ QA/DevOps/Platform + نقش‌های بیرونی |
 | 4 | Direct Sales + مالکیت | **Direct Sales + مالکیت موجودی (ADR-006)** |
-| 5 | منبع داده + مجوز | **کاربر CSV/JSON + pipeline من + عکاسی اختصاصی + ≥۸ تصویر + ≥۱۶۰۰px + مجوز** + **~۵۰ Trim Verified**؛ **انتخاب ۲۰۲۶-۱۲-۲۶ (G0-OD-08): تعویق برنامهٔ دقیق تا قرارداد تأمین‌کننده/عکاس** |
+| 5 | منبع داده + مجوز | **کاربر CSV/JSON + pipeline من + عکاسی اختصاصی + ≥۸ تصویر + ≥۱۶۰۰px + مجوز** + **~۵۰ Trim Verified**؛ **انتخاب ۲۰۲۶-۱۲-۲۶ (G0-OD-08): تعویق برنامهٔ دقیق تا قرارداد تأمین‌کننده/عکاس**؛ **انتخاب ۲۰۲۶-۱۲-۲۶ (G0-OD-09): تعویق/بازنگری ورود دادهٔ واقعی و هدف ≥۵۰ Trim Verified تا امضای قرارداد تأمین‌کننده و دادهٔ واقعی** |
 | 6 | Soft Launch + بودجه | **Soft Launch: گزینه A — ۱۶ هفته از بستن G0/G1 (انتخاب ۲۰۲۶-۱۲-۲۶)؛ بودجه: تعیین پس از Pricing Calculator رسمی (انتخاب روش ۲۰۲۶-۱۲-۲۶؛ تا آن زمان فقط Staging فعال؛ عدد باز)** |
 | 7 | سه‌ردیفه + 3D/AI | **تأیید سه‌ردیفه** (+ تعویق 3D/AI پیشنهاد؛ نهایی ثبت نشد) |
 | 8 | MVP-0/1 | **تأیید + معیار خروج (ADR-018)** |
@@ -78,6 +78,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | اهداف عددی KPI | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): تعیین پس از دادهٔ واقعی و ۹۰ روز Soft Launch؛ اهداف ۹۰ روزه فعلی مقدماتی | [`kpi.md`](kpi.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | PSP/Escrow (ADR-007) | انتخاب روش کاربر (۲۰۲۶-۱۲-۲۶): ارزیابی موازی دو گزینه + ماتریس وزن‌دار؛ نیازمند Sandbox/نرخ‌نامه از ≥۲ ارائه‌دهنده و انتخاب نهایی | ADR-007 + [`open-decisions.md`](../governance/open-decisions.md) |
 | داده/عکاسی/مجوز | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): تعویق برنامهٔ دقیق تا قرارداد تأمین‌کننده/عکاس؛ برنامهٔ پیشنهادی/رجیستر برای مرجع | ADR-011 + [`media-licensing.md`](../data/media-licensing.md) + [`open-decisions.md`](../governance/open-decisions.md) |
+| ورود دادهٔ واقعی/≥۵۰ Trim Verified (G0-OD-09) | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): تعویق/بازنگری هدف تا امضای قرارداد تأمین‌کننده و دادهٔ واقعی؛ دادهٔ فعلی نمونه است | [`readiness.md`](../data/readiness.md) + [`media-licensing.md`](../data/media-licensing.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | LLM/3D | پیشنهادی: تعویق تا پس از MVP | ADR-010 + ADR-011 |
 | میزبانی AWS `eu-central-1` + Terraform | پیشنهادی؛ `fmt`/`validate` شده، **apply نشده** | ADR-009 + [`infra/README.md`](../../infra/README.md) |
 | Legal Gate (G4) | ⛔ باز — مشاوره انجام نشده؛ انتخاب کاربر (۲۰۲۶-۱۲-۲۶): باز بماند و کارهای غیروابسته ادامه یابد؛ Go/No-Go/Soft Launch تا نظر حقوقی مجاز نیست | [`legal-gate-brief.md`](../compliance/legal-gate-brief.md) + [`open-decisions.md`](../governance/open-decisions.md) |
