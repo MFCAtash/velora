@@ -47,7 +47,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | پرداخت | ADR-007 | **MVP-0 حواله+اثبات+تأیید دستی / MVP-1 Hosted Checkout+بیعانه / C1 Escrow + حواله بانکی دستی + کدام PSP؟ ۲ گزینه بررسی** (ADR-007) |
 | حواله/Escrow | مدل | **حواله بانکی دستی** baseline + PSP + Escrow |
 | حقوقی | Legal Gate | **هنوز نمی‌دانم + G4** |
-| KPI | عدد | **پیشنهاد من + عدد من + G5** (docs/discovery/kpi.md) |
+| KPI | عدد | **پیشنهاد من + عدد من + G5** (docs/discovery/kpi.md)؛ **تعیین/بازنگری پس از دادهٔ واقعی و ۹۰ روز Soft Launch (انتخاب ۲۰۲۶-۱۲-۲۶؛ اعداد فعلی مقدماتی)** |
 | Docker | runtime | **بدون Docker این محیط + Compose کامل + روی CI** |
 | Compose | سرویس | **همه db/cache/minio/mailpit/nginx/otel/api** |
 | Hangfire | jobs | **Hangfire(PostgreSQL) + Redis** (+ outbox relay خودمان) |
@@ -75,7 +75,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | کشور/ایالت عملیاتی اول (US/EU) | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): آلمان + یک ایالت آمریکا؛ باز و مشروط به Legal Gate و تعیین ایالت | `g0-decision-pack.md` §۲.۱ + [`legal-gate-brief.md`](../compliance/legal-gate-brief.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | Soft Launch | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): گزینه A — ۱۶ هفته از بستن G0/G1 (بدون تاریخ تقویمی قطعی) | ADR-009 + `g0-decision-pack.md` §۲.۲ + [`open-decisions.md`](../governance/open-decisions.md) |
 | بودجه‌ی ماهانه | انتخاب روش کاربر (۲۰۲۶-۱۲-۲۶): تعیین پس از Pricing Calculator رسمی؛ تا آن زمان فقط Staging (~۱۱۰–۱۸۰ دلار) فعال؛ عدد نهایی باز | ADR-009 + `g0-decision-pack.md` §۲.۳ + [`open-decisions.md`](../governance/open-decisions.md) |
-| اهداف عددی KPI | پیشنهادی ۹۰ روزه | [`kpi.md`](kpi.md) |
+| اهداف عددی KPI | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): تعیین پس از دادهٔ واقعی و ۹۰ روز Soft Launch؛ اهداف ۹۰ روزه فعلی مقدماتی | [`kpi.md`](kpi.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | PSP/Escrow (ADR-007) | پیشنهادی: ماتریس ارزیابی + دو گزینه‌ی بررسی؛ نیازمند Sandbox/نرخ‌نامه | ADR-007 |
 | داده/عکاسی/مجوز | برنامه‌ی پیشنهادی + رجیستر | ADR-011 + [`media-licensing.md`](../data/media-licensing.md) |
 | LLM/3D | پیشنهادی: تعویق تا پس از MVP | ADR-010 + ADR-011 |
