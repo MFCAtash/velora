@@ -36,6 +36,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | 4 | Direct Sales + مالکیت | **Direct Sales + مالکیت موجودی (ADR-006)** |
 | 5 | منبع داده + مجوز | **کاربر CSV/JSON + pipeline من + عکاسی اختصاصی + ≥۸ تصویر + ≥۱۶۰۰px + مجوز** + **~۵۰ Trim Verified**؛ **انتخاب ۲۰۲۶-۱۲-۲۶ (G0-OD-08): تعویق برنامهٔ دقیق تا قرارداد تأمین‌کننده/عکاس**؛ **انتخاب ۲۰۲۶-۱۲-۲۶ (G0-OD-09): تعویق/بازنگری ورود دادهٔ واقعی و هدف ≥۵۰ Trim Verified تا امضای قرارداد تأمین‌کننده و دادهٔ واقعی** |
 | 6 | Soft Launch + بودجه | **Soft Launch: گزینه A — ۱۶ هفته از بستن G0/G1 (انتخاب ۲۰۲۶-۱۲-۲۶)؛ بودجه: تعیین پس از Pricing Calculator رسمی (انتخاب روش ۲۰۲۶-۱۲-۲۶؛ تا آن زمان فقط Staging فعال؛ عدد باز)** |
+| 6b | ابر/ریجن و اعمال IaC (G0-OD-10) | **تعویق انتخاب ابر/ریجن و apply تا تعیین بودجه (انتخاب ۲۰۲۶-۱۲-۲۶)؛ پیشنهاد مرجع AWS eu-central-1 + Terraform باز می‌ماند** |
 | 7 | سه‌ردیفه + 3D/AI | **تأیید سه‌ردیفه** (+ تعویق 3D/AI پیشنهاد؛ نهایی ثبت نشد) |
 | 8 | MVP-0/1 | **تأیید + معیار خروج (ADR-018)** |
 | 9 | SEO/SSR | **اجرای PoC جستجو + SEO + بستن ADR-003/005** → ADR-003 گزینه A (Prerender ایستا) و ADR-005 پذیرفته شدند |
@@ -80,7 +81,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | داده/عکاسی/مجوز | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): تعویق برنامهٔ دقیق تا قرارداد تأمین‌کننده/عکاس؛ برنامهٔ پیشنهادی/رجیستر برای مرجع | ADR-011 + [`media-licensing.md`](../data/media-licensing.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | ورود دادهٔ واقعی/≥۵۰ Trim Verified (G0-OD-09) | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): تعویق/بازنگری هدف تا امضای قرارداد تأمین‌کننده و دادهٔ واقعی؛ دادهٔ فعلی نمونه است | [`readiness.md`](../data/readiness.md) + [`media-licensing.md`](../data/media-licensing.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | LLM/3D | پیشنهادی: تعویق تا پس از MVP | ADR-010 + ADR-011 |
-| میزبانی AWS `eu-central-1` + Terraform | پیشنهادی؛ `fmt`/`validate` شده، **apply نشده** | ADR-009 + [`infra/README.md`](../../infra/README.md) |
+| میزبانی AWS `eu-central-1` + Terraform | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): تعویق انتخاب و apply تا تعیین بودجه؛ پیشنهاد مرجع باقی است؛ `fmt`/`validate` شده، **apply نشده** | ADR-009 + [`infra/README.md`](../../infra/README.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | Legal Gate (G4) | ⛔ باز — مشاوره انجام نشده؛ انتخاب کاربر (۲۰۲۶-۱۲-۲۶): باز بماند و کارهای غیروابسته ادامه یابد؛ Go/No-Go/Soft Launch تا نظر حقوقی مجاز نیست | [`legal-gate-brief.md`](../compliance/legal-gate-brief.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 
 > **هیچ ردیف «پیشنهادی» در این جدول تأییدشده نیست.** پس از تأیید صریح شما، وضعیت همان ردیف
