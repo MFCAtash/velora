@@ -32,6 +32,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | 2 | بازار لانچ + ارز | **آمریکا + اروپا بر مبنای USD** (docs/discovery/market-selection.md + **ADR-008**) |
 | 2b | کشور/ایالت عملیاتی اول (G0-OD-01) | **آلمان + یک ایالت آمریکا به انتخاب مشاور حقوقی آمریکا** (انتخاب ۲۰۲۶-۱۲-۲۶؛ ترجیح ثبت‌شده، مشروط به Legal Gate و تعیین ایالت) |
 | 3 | مدل تیم | **الف) تیم ۴ نفره** |
+| 3b | RACI تیم ۴ نفره (G0-OD-04) | **تأیید RACI پیشنهادی §۲.۴ (۲۰۲۶-۱۲-۲۶)**: Product/PO + Data & Content؛ Tech Lead/Backend؛ Frontend/Full-stack؛ QA/DevOps/Platform + نقش‌های بیرونی |
 | 4 | Direct Sales + مالکیت | **Direct Sales + مالکیت موجودی (ADR-006)** |
 | 5 | منبع داده + مجوز | **کاربر CSV/JSON + pipeline من + عکاسی اختصاصی + ≥۸ تصویر + ≥۱۶۰۰px + مجوز** + **~۵۰ Trim Verified** |
 | 6 | Soft Launch + بودجه | **Soft Launch: گزینه A — ۱۶ هفته از بستن G0/G1 (انتخاب ۲۰۲۶-۱۲-۲۶)؛ بودجه: تعیین پس از Pricing Calculator رسمی (انتخاب روش ۲۰۲۶-۱۲-۲۶؛ تا آن زمان فقط Staging فعال؛ عدد باز)** |
@@ -70,7 +71,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 
 | موضوع | وضعیت | مرجع |
 |---|---|---|
-| RACI تیم ۴ نفره | پیشنهادی — نیازمند تأیید شما | `g0-decision-pack.md` §۲.۴ |
+| RACI تیم ۴ نفره | تأیید کاربر (۲۰۲۶-۱۲-۲۶): RACI پیشنهادی §۲.۴ | `g0-decision-pack.md` §۲.۴ + [`open-decisions.md`](../governance/open-decisions.md) |
 | کشور/ایالت عملیاتی اول (US/EU) | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): آلمان + یک ایالت آمریکا؛ باز و مشروط به Legal Gate و تعیین ایالت | `g0-decision-pack.md` §۲.۱ + [`legal-gate-brief.md`](../compliance/legal-gate-brief.md) + [`open-decisions.md`](../governance/open-decisions.md) |
 | Soft Launch | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): گزینه A — ۱۶ هفته از بستن G0/G1 (بدون تاریخ تقویمی قطعی) | ADR-009 + `g0-decision-pack.md` §۲.۲ + [`open-decisions.md`](../governance/open-decisions.md) |
 | بودجه‌ی ماهانه | انتخاب روش کاربر (۲۰۲۶-۱۲-۲۶): تعیین پس از Pricing Calculator رسمی؛ تا آن زمان فقط Staging (~۱۱۰–۱۸۰ دلار) فعال؛ عدد نهایی باز | ADR-009 + `g0-decision-pack.md` §۲.۳ + [`open-decisions.md`](../governance/open-decisions.md) |
