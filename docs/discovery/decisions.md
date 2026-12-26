@@ -44,7 +44,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | 11 | Read Model | **Search + Reporting مستقل (ADR-016)** |
 | ADR P0 | بستن پیش G1 | **ADR-003✅/005✅/008/009/007/006-PoC** |
 | PoCها | §۳ همه ۶ | **همه انتخاب** (جستجو/SEO/بازار/۲ پرداخت/لجستیک/PoC داده ۳ سناریو) |
-| پرداخت | ADR-007 | **MVP-0 حواله+اثبات+تأیید دستی / MVP-1 Hosted Checkout+بیعانه / C1 Escrow + حواله بانکی دستی + کدام PSP؟ ۲ گزینه بررسی** (ADR-007) |
+| پرداخت | ADR-007 | **MVP-0 حواله+اثبات+تأیید دستی / MVP-1 Hosted Checkout+بیعانه / C1 Escrow + حواله بانکی دستی + کدام PSP؟ ۲ گزینه بررسی** (ADR-007)؛ **انتخاب ۲۰۲۶-۱۲-۲۶: ارزیابی موازی دو گزینه + درخواست Sandbox/نرخ‌نامه از ≥۲ ارائه‌دهنده + ماتریس وزن‌دار** |
 | حواله/Escrow | مدل | **حواله بانکی دستی** baseline + PSP + Escrow |
 | حقوقی | Legal Gate | **هنوز نمی‌دانم + G4**؛ **انتخاب ۲۰۲۶-۱۲-۲۶: Legal Gate باز بماند و کارهای غیروابسته ادامه یابد؛ Go/No-Go/Soft Launch تا نظر حقوقی مجاز نیست** |
 | KPI | عدد | **پیشنهاد من + عدد من + G5** (docs/discovery/kpi.md)؛ **تعیین/بازنگری پس از دادهٔ واقعی و ۹۰ روز Soft Launch (انتخاب ۲۰۲۶-۱۲-۲۶؛ اعداد فعلی مقدماتی)** |
@@ -76,7 +76,7 @@ ADR-001✅ ADR-002✅ **ADR-003✅** ADR-004✅ **ADR-005✅** ADR-006✅ **ADR-
 | Soft Launch | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): گزینه A — ۱۶ هفته از بستن G0/G1 (بدون تاریخ تقویمی قطعی) | ADR-009 + `g0-decision-pack.md` §۲.۲ + [`open-decisions.md`](../governance/open-decisions.md) |
 | بودجه‌ی ماهانه | انتخاب روش کاربر (۲۰۲۶-۱۲-۲۶): تعیین پس از Pricing Calculator رسمی؛ تا آن زمان فقط Staging (~۱۱۰–۱۸۰ دلار) فعال؛ عدد نهایی باز | ADR-009 + `g0-decision-pack.md` §۲.۳ + [`open-decisions.md`](../governance/open-decisions.md) |
 | اهداف عددی KPI | انتخاب کاربر (۲۰۲۶-۱۲-۲۶): تعیین پس از دادهٔ واقعی و ۹۰ روز Soft Launch؛ اهداف ۹۰ روزه فعلی مقدماتی | [`kpi.md`](kpi.md) + [`open-decisions.md`](../governance/open-decisions.md) |
-| PSP/Escrow (ADR-007) | پیشنهادی: ماتریس ارزیابی + دو گزینه‌ی بررسی؛ نیازمند Sandbox/نرخ‌نامه | ADR-007 |
+| PSP/Escrow (ADR-007) | انتخاب روش کاربر (۲۰۲۶-۱۲-۲۶): ارزیابی موازی دو گزینه + ماتریس وزن‌دار؛ نیازمند Sandbox/نرخ‌نامه از ≥۲ ارائه‌دهنده و انتخاب نهایی | ADR-007 + [`open-decisions.md`](../governance/open-decisions.md) |
 | داده/عکاسی/مجوز | برنامه‌ی پیشنهادی + رجیستر | ADR-011 + [`media-licensing.md`](../data/media-licensing.md) |
 | LLM/3D | پیشنهادی: تعویق تا پس از MVP | ADR-010 + ADR-011 |
 | میزبانی AWS `eu-central-1` + Terraform | پیشنهادی؛ `fmt`/`validate` شده، **apply نشده** | ADR-009 + [`infra/README.md`](../../infra/README.md) |
