@@ -246,7 +246,9 @@ function snapshot(): OfflinePackState {
   return state;
 }
 
-const serverState: OfflinePackState = { status: 'ready', meta: null };
+// Matches the client's pre-hydration state (`idle`, no metadata read yet) so server markup and
+// the first hydrated render agree; metadata is read from Cache Storage after mount.
+const serverState: OfflinePackState = { status: 'idle', meta: null };
 
 function serverSnapshot(): OfflinePackState {
   return serverState;

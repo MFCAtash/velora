@@ -11,6 +11,7 @@
 FROM nginx:1.27-alpine AS validate
 COPY src/Clients/web/dist /usr/share/nginx/html
 RUN test -f /usr/share/nginx/html/index.html \
+    && test -f /usr/share/nginx/html/app-shell.html \
     && test -f /usr/share/nginx/html/ssg-manifest.json \
     && test -f /usr/share/nginx/html/vehicles/bmw-m5-g90-2026/index.html \
     || (echo "dist is not prerendered: run 'pnpm --dir src/Clients/web run build:ssg' with a reachable Catalog API first" >&2 && exit 1)

@@ -29,6 +29,11 @@ const origin = (process.env.SITE_ORIGIN ?? 'https://velora.example').replace(/\/
 const apiOrigin = (process.env.API_ORIGIN ?? 'http://127.0.0.1:5080').replace(/\/+$/, '');
 
 const template = readFileSync(resolve(dist, 'index.html'), 'utf8');
+// Preserve the clean Vite SPA shell before the root route overwrites dist/index.html with
+// prerendered Persian home markup. Non-prerendered routes (compare, content, private pages)
+// must fall back to this empty-root shell; serving prerendered home HTML under another URL
+// makes React replace mismatched markup during hydration (CLS + hydration error #418).
+writeFileSync(resolve(dist, 'app-shell.html'), template);
 const { render } = await import(pathToFileURL(serverEntry).href);
 
 const initialTheme = /data-theme="([^"]+)"/.exec(template)?.[1] ?? 'obsidian';
@@ -106,15 +111,28 @@ function buildReferencePriceMap(page) {
   return map;
 }
 
-const [brandPage, homeVehicles, facets, vehicleList, listingPage] = await Promise.all([
+const [brandPage, homeVehicles, facets, vehicleList, listingPage, featureFlagsResponse] = await Promise.all([
   api('/api/v1/catalog/brands?page=1&pageSize=50'),
   api('/api/v1/catalog/vehicles?page=1&pageSize=24'),
   api('/api/v1/catalog/facets'),
   listAllVehicles(),
   api('/api/v1/commerce/listings/?page=1&pageSize=60'),
+  api('/api/v1/platform/feature-flags'),
 ]);
 
+const featureFlags = featureFlagsResponse?.flags ?? {};
 const referencePrices = buildReferencePriceMap(listingPage);
+
+async function fetchOptional(path, label) {
+  try {
+    return await api(path);
+  } catch (error) {
+    console.warn(
+      `prerender: skipping ${label} (${error instanceof Error ? error.message : 'API error'})`,
+    );
+    return null;
+  }
+}
 
 const vehicleRoutes = [];
 for (const vehicle of vehicleList) {
@@ -131,6 +149,66 @@ const listingRoutes = (listingPage.items ?? []).map((dto) => ({
   dto,
   vehicle: vehicleDetailById.get(dto.vehicleId) ?? null,
 }));
+
+// Public content routes (C1/C3) are prerendered only while their server-evaluated public
+// flags are enabled at build time and when the Content API succeeds for both locales. A
+// disabled or unavailable section is left to the clean SPA shell, which still fails closed
+// on the client flag gate; no gated content is baked into HTML when the flag is off.
+const contentRoutes = [];
+if (featureFlags['content.articles'] === true) {
+  const [faList, enList] = await Promise.all([
+    fetchOptional('/api/v1/content/articles?locale=fa&page=1&pageSize=20', 'Persian article index'),
+    fetchOptional('/api/v1/content/articles?locale=en&page=1&pageSize=20', 'English article index'),
+  ]);
+  if (faList && enList) {
+    const faItems = faList.items ?? [];
+    const enItems = enList.items ?? [];
+    contentRoutes.push({
+      path: '/articles',
+      data: (language) => ({
+        articles: { items: language === 'fa' ? faItems : enItems },
+        referencePrices,
+      }),
+    });
+    const enSlugs = new Set(enItems.map((item) => item.slug));
+    const sharedSlugs = faItems.map((item) => item.slug).filter((slug) => enSlugs.has(slug));
+    const detailRoutes = await Promise.all(
+      sharedSlugs.map(async (slug) => {
+        const encoded = encodeURIComponent(slug);
+        const [faArticle, enArticle] = await Promise.all([
+          fetchOptional(`/api/v1/content/articles/${encoded}?locale=fa`, `article ${slug} (fa)`),
+          fetchOptional(`/api/v1/content/articles/${encoded}?locale=en`, `article ${slug} (en)`),
+        ]);
+        if (!faArticle || !enArticle) return null;
+        return {
+          path: `/articles/${encoded}`,
+          data: (language) => ({
+            article: { article: language === 'fa' ? faArticle : enArticle },
+            referencePrices,
+          }),
+        };
+      }),
+    );
+    for (const route of detailRoutes) {
+      if (route) contentRoutes.push(route);
+    }
+  }
+}
+if (featureFlags['content.offline-pack'] === true) {
+  const [faPack, enPack] = await Promise.all([
+    fetchOptional('/api/v1/content/offline-pack?locale=fa', 'Persian offline pack'),
+    fetchOptional('/api/v1/content/offline-pack?locale=en', 'English offline pack'),
+  ]);
+  if (faPack && enPack) {
+    contentRoutes.push({
+      path: '/offline',
+      data: (language) => ({
+        offlinePack: { pack: language === 'fa' ? faPack : enPack },
+        referencePrices,
+      }),
+    });
+  }
+}
 
 // Logical (Persian/root) routes. Each is rendered in both locales: fa at the same path and
 // en under `/en` (the home page becomes `/en`). Vehicle payloads carry the language-specific
@@ -162,14 +240,20 @@ const logicalRoutes = [
     path: `/listings/${encodeURIComponent(listing.reference)}`,
     data: () => ({ listing: { dto: listing.dto, vehicle: listing.vehicle }, referencePrices }),
   })),
+  ...contentRoutes,
+  { path: '/compare', data: () => ({ referencePrices }) },
 ];
 
 const routes = logicalRoutes.flatMap((logical) => [
-  { path: logical.path, language: 'fa', data: logical.data('fa') },
+  {
+    path: logical.path,
+    language: 'fa',
+    data: { ...logical.data('fa'), featureFlags },
+  },
   {
     path: logical.path === '/' ? '/en' : `/en${logical.path}`,
     language: 'en',
-    data: logical.data('en'),
+    data: { ...logical.data('en'), featureFlags },
   },
 ]);
 
@@ -253,5 +337,5 @@ const manifest = {
 };
 writeFileSync(resolve(dist, 'ssg-manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 console.log(
-  `prerender complete: ${routes.length} routes (${logicalRoutes.length} pages x fa/en; ${vehicleRoutes.length} vehicles, ${listingRoutes.length} listings)`,
+  `prerender complete: ${routes.length} routes (${logicalRoutes.length} pages x fa/en; ${vehicleRoutes.length} vehicles, ${listingRoutes.length} listings, ${contentRoutes.length} content pages, compare)`,
 );

@@ -5312,6 +5312,33 @@ img {
   padding-bottom: 56px;
 }
 
+.compare-page .section-heading h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.compare-heading-action {
+  display: flex;
+  min-width: 176px;
+}
+
+/* Section headings sit directly under the page h1 (sequential heading order) while keeping
+   the original h3 visual scale. */
+.compare-summary h2,
+.compare-share h2 {
+  margin: 1em 0;
+  font-size: 1.17rem;
+}
+
+.compare-heading-action > .button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.compare-action-placeholder {
+  visibility: hidden;
+}
+
 .compare-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--line);

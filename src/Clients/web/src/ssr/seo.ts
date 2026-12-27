@@ -405,13 +405,40 @@ export function buildSeoHead(
     return buildArticlesSeoHead(origin, language);
   }
 
-  if (/^\/articles\/[^/]+\/?$/.test(logicalPath)) {
-    // Article bodies are fetched client-side; until they arrive the document uses the index
-    // metadata with noindex so a crawler never indexes a title invented before the fetch.
+  const articleMatch = /^\/articles\/([^/]+)\/?$/.exec(logicalPath);
+  if (articleMatch) {
+    const requestedSlug = decodeURIComponent(articleMatch[1] ?? '');
+    const article = data?.article?.article;
+    if (article && article.slug === requestedSlug) {
+      return buildArticleSeoHead(origin, language, article);
+    }
+    // Non-prerendered article paths (client-side fetch/unknown slug): until the article
+    // arrives the document uses the index metadata with noindex so a crawler never indexes
+    // a title invented before the fetch.
     return {
       ...buildArticlesSeoHead(origin, language),
       robots: 'noindex,follow'
     };
+  }
+
+  if (logicalPath === '/compare' || logicalPath === '/compare/') {
+    const canonical = `${origin}${localizePath('/compare', language)}`;
+    return staticHead(origin, '/compare', language, dict['seo.compare.title'], dict['seo.compare.description'], [
+      {
+        id: 'compare-breadcrumb-jsonld',
+        value: breadcrumbJsonLd(origin, language, dict['compare.title'], canonical)
+      }
+    ]);
+  }
+
+  if (logicalPath === '/offline' || logicalPath === '/offline/') {
+    const canonical = `${origin}${localizePath('/offline', language)}`;
+    return staticHead(origin, '/offline', language, dict['seo.offline.title'], dict['seo.offline.description'], [
+      {
+        id: 'offline-breadcrumb-jsonld',
+        value: breadcrumbJsonLd(origin, language, dict['offline.title'], canonical)
+      }
+    ]);
   }
 
   return {

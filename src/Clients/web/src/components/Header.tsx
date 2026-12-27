@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router-dom';
+import { useHydrated } from '../ssr/useHydrated';
 import { BrandMark } from './BrandMark';
 import { NotificationCenter } from './NotificationCenter';
 import { SiteCommandPalette } from './SiteCommandPalette';
@@ -31,6 +32,10 @@ export function Header() {
   const flags = useFeatureFlags().flags;
   const location = useLocation();
   const navigate = useLocalizedNavigate();
+  // The prerendered document is requested without the current query string; include it in
+  // the login return URL only after hydration so the first client render matches the server.
+  const hydrated = useHydrated();
+  const loginReturnTo = hydrated ? location.pathname + location.search : location.pathname;
 
   async function handleSignOut(): Promise<void> {
     await signOut();
@@ -108,7 +113,7 @@ export function Header() {
             // response can race the lazy route chunk and trigger a hydration mismatch (#418).
             <Link
               className="button button-ghost account-login"
-              to={`/login?returnTo=${encodeURIComponent(location.pathname + location.search)}`}
+              to={`/login?returnTo=${encodeURIComponent(loginReturnTo)}`}
             >
               {t('auth.login.submit')}
             </Link>

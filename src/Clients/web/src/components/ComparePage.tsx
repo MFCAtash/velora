@@ -10,6 +10,8 @@ import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
 import { enumLabel } from '../i18n/enumLabels';
 import type { MessageKey } from '../i18n/messages';
+import { useHydrated } from '../ssr/useHydrated';
+import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
 import { QrCode } from './print/QrCode';
 import { Skeleton } from './ui/Skeleton';
 
@@ -107,8 +109,13 @@ function parseSharedIds(raw: string | null): string[] {
 
 export function ComparePage() {
   const { t, formatNumber, language } = useI18n();
+  useStaticSeoHead();
   const { compareIds } = useDiscovery();
   const [params, setParams] = useSearchParams();
+  // The prerendered `/compare` document has no query string. Ignore query-driven ids until
+  // after hydration so the first hydrated render matches that static shell (LCP element is
+  // the static heading paragraph; the comparison loads immediately afterwards).
+  const hydrated = useHydrated();
   const [result, setResult] = useState<{ key: string; details: VehicleDetail[]; failed: boolean }>({
     key: '',
     details: [],
@@ -117,11 +124,17 @@ export function ComparePage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
-  const sharedIds = useMemo(() => parseSharedIds(params.get('ids')), [params]);
+  const sharedIds = useMemo(
+    () => (hydrated ? parseSharedIds(params.get('ids')) : []),
+    [params, hydrated]
+  );
   const fromLink = sharedIds.length > 0;
-  const diffOnly = params.get('diff') === '1';
-  const activeIds = fromLink ? sharedIds : compareIds;
-  const idsKey = useMemo(() => activeIds.join(','), [activeIds]);
+  const diffOnly = hydrated && params.get('diff') === '1';
+  const activeIds = useMemo(
+    () => (hydrated ? (fromLink ? sharedIds : compareIds) : []),
+    [hydrated, fromLink, sharedIds, compareIds]
+  );
+  const idsKey = activeIds.join(',');
   const requestKey = `${idsKey}#${reloadKey}`;
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
@@ -241,21 +254,38 @@ export function ComparePage() {
     <main id="main-content" tabIndex={-1} className="catalog shell compare-page" aria-labelledby="compare-title">
       <div className="section-heading">
         <div>
-          <h2 id="compare-title">{t('compare.title')}</h2>
+          <h1 id="compare-title">{t('compare.title')}</h1>
           <p>{t('compare.subtitle')}</p>
         </div>
-        {empty ? (
-          <Link className="button button-primary" to="/#catalog">{t('hero.cta.catalog')}</Link>
-        ) : (
-          <button type="button" className="button button-ghost" onClick={clearAll}>{t('compare.clear')}</button>
-        )}
+        <div className="compare-heading-action">
+          {!hydrated ? (
+            <span className="button button-ghost compare-action-placeholder" aria-hidden="true">
+              {t('compare.clear')}
+            </span>
+          ) : empty ? (
+            <Link className="button button-primary" to="/#catalog">{t('hero.cta.catalog')}</Link>
+          ) : (
+            <button type="button" className="button button-ghost" onClick={clearAll}>{t('compare.clear')}</button>
+          )}
+        </div>
       </div>
 
       {fromLink ? (
         <p className="compare-note" role="status">{t('compare.share.fromLink')}</p>
       ) : null}
 
-      {empty ? (
+      {!hydrated ? (
+        <div className="compare-table-wrap">
+          <Skeleton
+            preset="table"
+            count={12}
+            columns={3}
+            decorative
+            delay={0}
+            className="compare-skeleton"
+          />
+        </div>
+      ) : empty ? (
         <div className="state-box">
           <p>{t('compare.empty')}</p>
         </div>
@@ -297,7 +327,7 @@ export function ComparePage() {
                   </div>
 
                   <section className="compare-summary" aria-labelledby="compare-summary-title">
-                    <h3 id="compare-summary-title">{t('compare.summary.title')}</h3>
+                    <h2 id="compare-summary-title">{t('compare.summary.title')}</h2>
                     <p className="compare-summary-count">
                       {t('compare.summary.count', {
                         count: formatNumber(diffRows.length),
@@ -394,7 +424,7 @@ export function ComparePage() {
 
               <section className="compare-share" aria-labelledby="compare-share-title">
                 <div className="compare-share-copy">
-                  <h3 id="compare-share-title">{t('compare.share.title')}</h3>
+                  <h2 id="compare-share-title">{t('compare.share.title')}</h2>
                   <p className="compare-share-note">{t('compare.share.note')}</p>
                   <div className="compare-share-row">
                     <input

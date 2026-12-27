@@ -4,6 +4,7 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { mocksEnabled } from './config/env';
+import { seedFeatureFlagsFromServer } from './flags/featureFlags';
 import { I18nProvider } from './i18n/I18nProvider';
 import { preloadRoute } from './navigation/preloadRoute';
 import { registerServiceWorker } from './pwa/registerServiceWorker';
@@ -31,6 +32,9 @@ async function enableMocking(): Promise<void> {
 export async function bootstrap(container: HTMLElement): Promise<void> {
   // Prerendered HTML carries the data and language the server rendered with (ADR-003).
   const serverPayload = window.__VELORA_DATA__;
+  // Seed the public flag snapshot from the same payload before hydration so the first client
+  // render matches the server markup; the store revalidates against the API after mount.
+  seedFeatureFlagsFromServer(serverPayload?.data?.featureFlags);
 
   const tree: ReactNode = (
     <StrictMode>

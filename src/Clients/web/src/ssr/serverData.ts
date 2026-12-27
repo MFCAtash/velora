@@ -1,6 +1,12 @@
 import { createContext, useContext } from 'react';
 import type { Brand, VehicleCard, VehicleDetail, VehicleFacets, VehicleSeo } from '../api/catalog';
-import type { ListingDto } from '../api/sdk';
+import type {
+  ListingDto,
+  OfflinePackDto,
+  PublicArticleDto,
+  PublicArticleSummaryDto,
+} from '../api/sdk';
+import type { PublicFlagMap } from '../flags/featureFlags';
 import type { Language } from '../i18n/messages';
 import type { ReferencePriceMap } from '../reference/prices';
 
@@ -36,11 +42,32 @@ export interface ListingServerData {
   vehicle: VehicleDetail | null;
 }
 
+export interface ArticlesServerData {
+  items: PublicArticleSummaryDto[];
+}
+
+export interface ArticleServerData {
+  article: PublicArticleDto;
+}
+
+export interface OfflinePackServerData {
+  pack: OfflinePackDto;
+}
+
 export interface ServerData {
   home?: HomeServerData;
   catalog?: CatalogServerData;
   vehicle?: VehicleServerData;
   listing?: ListingServerData;
+  articles?: ArticlesServerData;
+  article?: ArticleServerData;
+  offlinePack?: OfflinePackServerData;
+  /**
+   * Public feature-flag snapshot fetched at build time. It seeds the client store for the
+   * first hydrated render (prerendered header nav and gated content pages), then is
+   * revalidated against the live endpoint by `FeatureFlagsBoot`.
+   */
+  featureFlags?: PublicFlagMap;
   /**
    * Reference-price index fetched at build time from public Commerce listings. When present
    * the app skips its client-side listings request on first load (cards, detail and cart

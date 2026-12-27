@@ -6,6 +6,7 @@ import { Link } from '../../i18n/LocalizedLink';
 import { readSavedArticle, type SavedOfflinePackMeta } from '../../offline/offlinePackStore';
 import { applySeoHead } from '../../ssr/clientHead';
 import { buildArticleSeoHead, buildSeoHead } from '../../ssr/seo';
+import { useServerData } from '../../ssr/serverData';
 import { ArticleBlocks } from './ArticleBlocks';
 
 type ReaderState =
@@ -23,12 +24,25 @@ type ReaderState =
 export function ArticleReaderPage() {
   const { slug = '' } = useParams();
   const { t, language, formatDate, formatNumber } = useI18n();
-  const [state, setState] = useState<ReaderState>({ kind: 'loading' });
+  const serverArticle = useServerData()?.article?.article;
+  const seededArticle =
+    serverArticle && serverArticle.slug === slug && serverArticle.locale === language
+      ? serverArticle
+      : null;
+  const skipInitialLoad = useRef(Boolean(seededArticle));
+  const [state, setState] = useState<ReaderState>(
+    seededArticle ? { kind: 'ready', article: seededArticle, offlineMeta: null } : { kind: 'loading' }
+  );
   const [reloadKey, setReloadKey] = useState(0);
   const [progress, setProgress] = useState(0);
   const articleRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (skipInitialLoad.current) {
+      skipInitialLoad.current = false;
+      return;
+    }
+
     const controller = new AbortController();
     let cancelled = false;
 

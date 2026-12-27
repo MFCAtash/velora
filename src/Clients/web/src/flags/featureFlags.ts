@@ -42,7 +42,12 @@ function emptyFlags(): PublicFlagMap {
   };
 }
 
-let state: FeatureFlagsState = { status: 'idle', flags: emptyFlags(), fetchedAt: 0 };
+function idleState(): FeatureFlagsState {
+  return { status: 'idle', flags: emptyFlags(), fetchedAt: 0 };
+}
+
+let state: FeatureFlagsState = idleState();
+let serverSnapshotState: FeatureFlagsState = idleState();
 let inFlight: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
@@ -55,13 +60,38 @@ function setState(next: FeatureFlagsState): void {
   emit();
 }
 
-function sanitizeFlags(payload: Record<string, boolean> | null | undefined): PublicFlagMap {
+function sanitizeFlags(payload: unknown): PublicFlagMap {
   const flags = emptyFlags();
   if (!payload || typeof payload !== 'object') return flags;
+  const record = payload as Record<string, unknown>;
   for (const key of PUBLIC_FLAG_KEYS) {
-    if (allowlist.has(key) && payload[key] === true) flags[key] = true;
+    if (allowlist.has(key) && record[key] === true) flags[key] = true;
   }
   return flags;
+}
+
+/**
+ * Seeds the in-memory store from the SSG payload so the first hydrated render matches the
+ * prerendered markup (including the feature-gated content pages and header nav). The seed is
+ * deliberately marked stale (`fetchedAt: 0`), so `FeatureFlagsBoot` revalidates it against
+ * the live endpoint right after hydration; a failed revalidation still fails closed.
+ */
+export function seedFeatureFlagsFromServer(flags: unknown): void {
+  if (!flags || typeof flags !== 'object') return;
+  const seeded: FeatureFlagsState = { status: 'ready', flags: sanitizeFlags(flags), fetchedAt: 0 };
+  state = seeded;
+  serverSnapshotState = seeded;
+}
+
+/**
+ * SSR only: sets the snapshot `useSyncExternalStore` reads while rendering a route on the
+ * server. Each render calls this with the flags included in that route's hydration payload.
+ */
+export function setServerFeatureFlagsSnapshot(flags: unknown): void {
+  serverSnapshotState =
+    flags && typeof flags === 'object'
+      ? { status: 'ready', flags: sanitizeFlags(flags), fetchedAt: 0 }
+      : idleState();
 }
 
 /** Loads flags if never loaded or the short in-memory TTL has elapsed. */
@@ -70,7 +100,9 @@ export function ensureFeatureFlags(): Promise<void> {
   if (state.status === 'ready' && Date.now() - state.fetchedAt < FLAG_TTL_MS) {
     return Promise.resolve();
   }
-  setState({ ...state, status: 'loading' });
+  // Keep an existing snapshot on screen while revalidating (stale-while-revalidate) so a
+  // runtime recheck never replaces prerendered content with a loading placeholder (CLS).
+  if (state.status !== 'ready') setState({ ...state, status: 'loading' });
   inFlight = api
     .getPublicFeatureFlags()
     .then((payload) => {
@@ -97,7 +129,8 @@ export function refreshFeatureFlags(): Promise<void> {
 /** Drops the cached snapshot so the next read/visit asks the server again. */
 export function invalidateFeatureFlags(): void {
   inFlight = null;
-  setState({ status: 'idle', flags: emptyFlags(), fetchedAt: 0 });
+  serverSnapshotState = idleState();
+  setState(idleState());
 }
 
 /** Test-only reset; no persistence is involved. */
@@ -116,10 +149,8 @@ function snapshot(): FeatureFlagsState {
   return state;
 }
 
-const serverState: FeatureFlagsState = { status: 'idle', flags: emptyFlags(), fetchedAt: 0 };
-
 function serverSnapshot(): FeatureFlagsState {
-  return serverState;
+  return serverSnapshotState;
 }
 
 export function useFeatureFlags(): FeatureFlagsState {

@@ -70,18 +70,40 @@ const routes = manifest.routes;
 const jsonLdCount = { total: 0 };
 let vehiclePages = 0;
 let listingPages = 0;
+let articlePages = 0;
+let contentPages = 0;
 
 function htmlPath(route) {
   return route === '/' ? resolve(dist, 'index.html') : resolve(dist, route.replace(/^\//, ''), 'index.html');
 }
 
-for (const required of ['/', '/catalog', '/about', '/en', '/en/catalog', '/en/about']) {
+// Non-prerendered routes must fall back to the clean empty-root SPA shell, not the
+// prerendered Persian home document at dist/index.html (hydration mismatch + layout shift).
+const shellPath = resolve(dist, 'app-shell.html');
+if (!existsSync(shellPath)) {
+  fail('dist/app-shell.html is missing (prerender must preserve the clean Vite SPA shell)');
+} else {
+  const shell = readFileSync(shellPath, 'utf8');
+  if (!shell.includes('<div id="root"></div>')) fail('app-shell.html must keep an empty #root for SPA routes');
+  if (!/<title>[^<]+<\/title>/.test(shell)) fail('app-shell.html has no fallback <title>');
+  if (shell.includes('__VELORA_DATA__') || /\bhreflang=/.test(shell)) {
+    fail('app-shell.html must not contain prerendered hydration data or route-specific head');
+  }
+}
+
+for (const required of ['/', '/catalog', '/about', '/compare', '/en', '/en/catalog', '/en/about', '/en/compare']) {
   if (!routes.includes(required)) fail(`manifest is missing required route ${required}`);
 }
 if (!routes.some((route) => route.startsWith('/vehicles/'))) fail('manifest has no Persian vehicle routes');
 if (!routes.some((route) => route.startsWith('/en/vehicles/'))) fail('manifest has no English vehicle routes');
 if (!routes.some((route) => route.startsWith('/listings/'))) fail('manifest has no Persian listing routes');
 if (!routes.some((route) => route.startsWith('/en/listings/'))) fail('manifest has no English listing routes');
+// Public content routes are prerendered only while their server flag is enabled; validate
+// their locale pairing here and their markup/payload strictly below whenever they exist.
+const articlesRoutes = routes.filter((route) => logicalPath(route) === '/articles');
+const offlineRoutes = routes.filter((route) => logicalPath(route) === '/offline');
+if (articlesRoutes.length > 0 && articlesRoutes.length !== 2) fail('manifest has unpaired /articles routes');
+if (offlineRoutes.length > 0 && offlineRoutes.length !== 2) fail('manifest has unpaired /offline routes');
 if (routes.length % 2 !== 0) fail(`manifest has an odd route count (${routes.length}); expected fa/en pairs`);
 for (const route of routes) {
   const logical = logicalPath(route);
@@ -105,6 +127,10 @@ for (const route of routes) {
   const isHome = logical === '/';
   const isCatalog = logical === '/catalog';
   const isAbout = logical === '/about';
+  const isArticles = logical === '/articles';
+  const isArticle = logical.startsWith('/articles/');
+  const isOffline = logical === '/offline';
+  const isCompare = logical === '/compare';
 
   if (new RegExp(`<html[^>]*lang="${language}"[^>]*dir="${expectedDir}"[^>]*>`).test(html) === false) {
     fail(`${route}: <html> is not lang="${language}" dir="${expectedDir}"`);
@@ -179,14 +205,17 @@ for (const route of routes) {
   }
   const localizedHome = language === 'en' ? `${origin}/en` : `${origin}/`;
   const localizedCatalog = language === 'en' ? `${origin}/en/catalog` : `${origin}/catalog`;
+  const localizedArticles = language === 'en' ? `${origin}/en/articles` : `${origin}/articles`;
   for (const block of parsedJsonLd) {
     if (block['@type'] !== 'BreadcrumbList') continue;
     const items = Array.isArray(block.itemListElement) ? block.itemListElement : [];
     if (items[0]?.item !== localizedHome) {
       fail(`${route}: breadcrumb home item ${items[0]?.item} !== ${localizedHome}`);
     }
-    if (items.length === 3 && items[1]?.item !== localizedCatalog) {
-      fail(`${route}: breadcrumb catalog item ${items[1]?.item} !== ${localizedCatalog}`);
+    if (items.length === 3 && items[1]?.item !== (isArticle ? localizedArticles : localizedCatalog)) {
+      fail(
+        `${route}: breadcrumb middle item ${items[1]?.item} !== ${isArticle ? localizedArticles : localizedCatalog}`,
+      );
     }
     const last = items[items.length - 1];
     if (last?.item !== expectedCanonical) {
@@ -250,6 +279,16 @@ for (const route of routes) {
           if (!referencePrices || Object.keys(referencePrices).length === 0) {
             fail(`${route}: payload has no referencePrices index`);
           }
+          const flags = payload.data?.featureFlags;
+          if (!flags || typeof flags !== 'object' || typeof flags['content.articles'] !== 'boolean') {
+            fail(`${route}: payload has no public featureFlags snapshot`);
+          }
+          if ((isArticles || isArticle) && flags?.['content.articles'] !== true) {
+            fail(`${route}: content route payload was emitted with content.articles disabled`);
+          }
+          if (isOffline && flags?.['content.offline-pack'] !== true) {
+            fail(`${route}: offline route payload was emitted with content.offline-pack disabled`);
+          }
           if (isHome) {
             const home = payload.data?.home;
             if (!home) fail(`${route}: payload has no home data`);
@@ -271,6 +310,74 @@ for (const route of routes) {
           }
           if (isAbout && !root.includes('<h1')) {
             fail(`${route}: about markup has no <h1>`);
+          }
+          if (isCompare) {
+            if (!root.includes('id="compare-title"')) fail(`${route}: compare markup has no heading`);
+            if (!html.includes('id="compare-breadcrumb-jsonld"')) fail(`${route}: compare JSON-LD id is missing`);
+          }
+          if (isArticles) {
+            const articles = payload.data?.articles;
+            if (!articles || !Array.isArray(articles.items)) fail(`${route}: payload has no articles list`);
+            else {
+              const firstTitle = articles.items[0]?.title;
+              if (firstTitle && !root.includes(firstTitle)) {
+                fail(`${route}: markup does not contain the first article title`);
+              }
+              if (articles.items.length === 0) fail(`${route}: articles payload is empty`);
+            }
+            if (!parsedJsonLd.some((block) => block['@type'] === 'CollectionPage')) {
+              fail(`${route}: no CollectionPage JSON-LD`);
+            }
+            if (!html.includes('id="articles-collection-jsonld"') || !html.includes('id="articles-breadcrumb-jsonld"')) {
+              fail(`${route}: articles JSON-LD script ids are missing`);
+            }
+          }
+          if (isArticle) {
+            const article = payload.data?.article?.article;
+            const requestedSlug = decodeURIComponent(logical.slice('/articles/'.length));
+            if (!article) fail(`${route}: payload has no article data`);
+            else {
+              if (article.slug !== requestedSlug) {
+                fail(`${route}: article payload slug ${article.slug} !== ${requestedSlug}`);
+              }
+              if (article.locale !== language) {
+                fail(`${route}: article payload locale ${article.locale} !== ${language}`);
+              }
+              if (!root.includes(article.title)) {
+                fail(`${route}: markup does not contain the article title`);
+              }
+              const articleLd = parsedJsonLd.find((block) => block['@type'] === 'Article');
+              if (!articleLd) fail(`${route}: no Article JSON-LD`);
+              else {
+                if (articleLd['@id'] !== expectedCanonical) {
+                  fail(`${route}: Article JSON-LD @id ${articleLd['@id']} !== ${expectedCanonical}`);
+                }
+                if (articleLd.headline !== article.title) {
+                  fail(`${route}: Article JSON-LD headline does not match the payload title`);
+                }
+              }
+              if (!html.includes('id="article-jsonld"') || !html.includes('id="article-breadcrumb-jsonld"')) {
+                fail(`${route}: article JSON-LD script ids are missing`);
+              }
+            }
+          }
+          if (isOffline) {
+            const pack = payload.data?.offlinePack?.pack;
+            if (!pack) fail(`${route}: payload has no offline pack data`);
+            else {
+              if (pack.locale !== language) {
+                fail(`${route}: offline pack locale ${pack.locale} !== ${language}`);
+              }
+              if (!Array.isArray(pack.articles) || pack.articles.length === 0) {
+                fail(`${route}: offline pack payload has no articles`);
+              }
+              if (!root.includes(pack.version)) {
+                fail(`${route}: markup does not contain the offline pack version`);
+              }
+            }
+            if (!html.includes('id="offline-breadcrumb-jsonld"')) {
+              fail(`${route}: offline JSON-LD id is missing`);
+            }
           }
           if (isVehicle) {
             const vehicle = payload.data?.vehicle;
@@ -354,6 +461,8 @@ for (const route of routes) {
 
   if (isVehicle) vehiclePages += 1;
   if (isListing) listingPages += 1;
+  if (isArticle) articlePages += 1;
+  if (isArticles || isArticle || isOffline || isCompare) contentPages += 1;
 }
 
 const sitemapPath = resolve(dist, 'sitemap.xml');
@@ -412,5 +521,5 @@ if (failures.length > 0) {
 }
 
 console.log(
-  `ssr-check: OK — ${routes.length} routes (${vehiclePages} vehicle pages, ${listingPages} listing pages across fa/en), ${jsonLdCount.total} JSON-LD blocks, hydration payload present.`,
+  `ssr-check: OK — ${routes.length} routes (${vehiclePages} vehicle pages, ${listingPages} listing pages, ${articlePages} article pages, ${contentPages} content/compare pages across fa/en), ${jsonLdCount.total} JSON-LD blocks, hydration payload present.`,
 );

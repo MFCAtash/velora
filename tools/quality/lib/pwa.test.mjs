@@ -14,6 +14,7 @@ function makeDist() {
   const root = mkdtempSync(path.join(tmpdir(), 'velora-sw-'));
   mkdirSync(path.join(root, 'assets'));
   writeFileSync(path.join(root, 'index.html'), '<!doctype html><div id="root"></div>');
+  writeFileSync(path.join(root, 'app-shell.html'), '<!doctype html><div id="root"></div>');
   writeFileSync(path.join(root, 'offline.html'), '<!doctype html><p>offline</p>');
   writeFileSync(path.join(root, 'manifest.webmanifest'), '{"name":"VELORA"}');
   writeFileSync(path.join(root, 'favicon.svg'), '<svg></svg>');
@@ -34,6 +35,7 @@ test('precache contains the app shell and hashed assets only', () => {
   const dist = makeDist();
   const urls = collectPrecacheUrls(dist);
   assert.ok(urls.includes('/index.html'));
+  assert.ok(urls.includes('/app-shell.html'));
   assert.ok(urls.includes('/offline.html'));
   assert.ok(urls.includes('/manifest.webmanifest'));
   assert.ok(urls.includes('/assets/app-abc123.js'));
@@ -60,7 +62,7 @@ test('generated worker never intercepts /api and falls back to the shell', () =>
   const source = buildServiceWorkerSource('abc123', ['/index.html', '/offline.html']);
   assert.match(source, /velora-shell-/);
   assert.match(source, /url\.pathname\.startsWith\('\/api\/'\)/);
-  assert.match(source, /caches\.match\('\/index\.html'\)/);
+  assert.match(source, /caches\.match\('\/app-shell\.html'\)\) \?\? \(await caches\.match\('\/index\.html'\)\)/);
   assert.match(source, /caches\.match\('\/offline\.html'\)/);
   assert.match(source, /caches\.keys\(\)/);
   assert.doesNotMatch(source, /mockServiceWorker/);

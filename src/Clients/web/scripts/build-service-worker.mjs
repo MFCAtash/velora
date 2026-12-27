@@ -10,6 +10,7 @@ const distDir = path.resolve(webRoot, 'dist');
 // Static shell URLs that must be precached so the app can start offline.
 const STATIC_URLS = [
   '/index.html',
+  '/app-shell.html',
   '/offline.html',
   '/manifest.webmanifest',
   '/favicon.svg',
@@ -131,7 +132,9 @@ self.addEventListener('fetch', (event) => {
           const offlineOnly = await caches.match('/offline.html');
           if (offlineOnly) return offlineOnly;
         }
-        const shell = await caches.match('/index.html');
+        // Prefer the clean SPA shell when the SSG build emitted one; prerendered
+        // dist/index.html is the Persian home page, not a generic fallback.
+        const shell = (await caches.match('/app-shell.html')) ?? (await caches.match('/index.html'));
         if (shell) return shell;
         const offline = await caches.match('/offline.html');
         if (offline) return offline;

@@ -4,8 +4,9 @@
  *
  * `vite preview` always falls back to the root `index.html`; this server resolves clean
  * URLs to the per-route `index.html` emitted by `scripts/prerender.mjs`, falls back to the
- * SPA shell for non-prerendered routes, proxies `/api` to the Catalog API, and gzips text
- * responses. Production hosting (ADR-009) must provide the same clean-URL mapping.
+ * clean `app-shell.html` (empty root) for non-prerendered routes, proxies `/api` to the
+ * Catalog API, and gzips text responses. Production hosting (ADR-009) must provide the same
+ * clean-URL mapping.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
@@ -151,7 +152,8 @@ const server = createServer((request, response) => {
     return;
   }
 
-  const file = resolveStatic(url.pathname) ?? resolve(dist, 'index.html');
+  const spaShell = resolve(dist, 'app-shell.html');
+  const file = resolveStatic(url.pathname) ?? (existsSync(spaShell) ? spaShell : resolve(dist, 'index.html'));
   sendStatic(request, response, file);
 });
 

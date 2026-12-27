@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, type OfflinePackDto } from '../../api/sdk';
 import { useI18n } from '../../i18n/useI18n';
 import type { MessageKey } from '../../i18n/messages';
@@ -12,6 +12,9 @@ import {
   saveOfflinePack,
   useOfflinePack,
 } from '../../offline/offlinePackStore';
+import { useHydrated } from '../../ssr/useHydrated';
+import { useServerData } from '../../ssr/serverData';
+import { useStaticSeoHead } from '../../ssr/useStaticSeoHead';
 
 type PackState =
   | { kind: 'loading' }
@@ -27,19 +30,33 @@ type PackState =
  */
 export function OfflinePackPage() {
   const { t, language, formatDate, formatDateTime, formatNumber } = useI18n();
+  useStaticSeoHead();
   const saved = useOfflinePack();
-  const [state, setState] = useState<PackState>({ kind: 'loading' });
+  const serverPack = useServerData()?.offlinePack?.pack;
+  const seededPack = serverPack && serverPack.locale === language ? serverPack : null;
+  const skipInitialFetch = useRef(Boolean(seededPack));
+  const [state, setState] = useState<PackState>(
+    seededPack ? { kind: 'ready', pack: seededPack } : { kind: 'loading' }
+  );
   const [reloadKey, setReloadKey] = useState(0);
   const [busy, setBusy] = useState<'save' | 'delete' | null>(null);
   const [notice, setNotice] = useState<MessageKey | null>(null);
   const [error, setError] = useState<MessageKey | null>(null);
-  const supported = isOfflinePackSupported();
+  // Capability detection only runs in the browser after hydration; `null` keeps the server
+  // markup and first client render identical (no false "unsupported" flash).
+  const hydrated = useHydrated();
+  const supported: boolean | null = hydrated ? isOfflinePackSupported() : null;
 
   useEffect(() => {
     void ensureOfflinePackLoaded();
   }, []);
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
+
     const controller = new AbortController();
     api
       .getOfflinePack(language, controller.signal)
@@ -58,7 +75,7 @@ export function OfflinePackPage() {
   };
 
   async function handleSave(): Promise<void> {
-    if (!supported) return;
+    if (supported !== true) return;
     setBusy('save');
     setNotice(null);
     setError(null);
@@ -102,7 +119,7 @@ export function OfflinePackPage() {
         <p className="page-lead">{t('offline.subtitle')}</p>
       </header>
 
-      {!supported ? (
+      {supported === false ? (
         <div className="state-box" role="alert">
           <p>{t('offline.unsupported')}</p>
         </div>
@@ -192,7 +209,7 @@ export function OfflinePackPage() {
           <button
             type="button"
             className="button button-primary"
-            disabled={!supported || busy !== null || state.kind !== 'ready'}
+            disabled={supported !== true || busy !== null || state.kind !== 'ready'}
             onClick={() => void handleSave()}
           >
             {savedMeta ? t('offline.refresh') : t('offline.optIn')}

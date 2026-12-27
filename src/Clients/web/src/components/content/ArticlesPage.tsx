@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, type PublicArticleSummaryDto } from '../../api/sdk';
 import { useI18n } from '../../i18n/useI18n';
 import { Link } from '../../i18n/LocalizedLink';
+import { useServerData } from '../../ssr/serverData';
 import { useStaticSeoHead } from '../../ssr/useStaticSeoHead';
 
 type ArticlesState =
@@ -16,10 +17,19 @@ type ArticlesState =
 export function ArticlesPage() {
   const { t, language, formatDate, formatNumber } = useI18n();
   useStaticSeoHead();
-  const [state, setState] = useState<ArticlesState>({ kind: 'loading' });
+  const serverArticles = useServerData()?.articles;
+  const skipInitialFetch = useRef(Boolean(serverArticles));
+  const [state, setState] = useState<ArticlesState>(
+    serverArticles ? { kind: 'ready', items: serverArticles.items } : { kind: 'loading' }
+  );
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+      return;
+    }
+
     const controller = new AbortController();
     api
       .listPublicArticles({ locale: language, page: 1, pageSize: 20 }, controller.signal)

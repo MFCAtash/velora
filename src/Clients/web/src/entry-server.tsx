@@ -1,6 +1,7 @@
 import { renderToReadableStream } from 'react-dom/server';
 import { StaticRouter } from 'react-router-dom';
 import App from './App';
+import { setServerFeatureFlagsSnapshot } from './flags/featureFlags';
 import { I18nProvider } from './i18n/I18nProvider';
 import { languageFromPath } from './i18n/locale';
 import { messages, type Language } from './i18n/messages';
@@ -48,6 +49,10 @@ export async function render(url: string, options: RenderOptions = {}): Promise<
   const origin = normalizeOrigin(options.origin);
   const data = options.data ?? null;
   const pathname = new URL(url, origin).pathname;
+
+  // Server render reads feature flags from the route's own hydration payload so gated
+  // pages and the shared header nav are part of the static markup.
+  setServerFeatureFlagsSnapshot(data?.featureFlags);
 
   const stream = await renderToReadableStream(
     <StaticRouter location={url}>

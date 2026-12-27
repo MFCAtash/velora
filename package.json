@@ -35,7 +35,7 @@
     "security:dast": "node tools/security/dast-lite.mjs",
     "security:terraform": "node tools/security/check-terraform-data-protection.mjs && node tools/security/check-terraform-media.mjs",
     "security:runtime": "node tools/security/check-runtime-wiring.mjs",
-    "web:lighthouse": "lhci autorun --config tools/perf/lighthouse/lighthouserc.json",
+    "web:lighthouse": "node tools/perf/lighthouse/run.mjs",
     "perf:smoke": "k6 run tools/perf/k6/smoke.js",
     "db:pg:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/db/setup-native-pg.ps1",
     "db:pg:start": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/db/pg.ps1 start",
