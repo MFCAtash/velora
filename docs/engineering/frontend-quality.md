@@ -345,22 +345,37 @@
     `test-results`/`playwright-report` به‌عنوان artifact آپلود می‌شوند. این جاب در همین دور
     اضافه شده ولی **هنوز روی GitHub اجرا نشده**؛ اجرای موفق محلی روی API واقعی + PostgreSQL
     پرتابل ۱۷.۱۲ در آخرین دور **۶۲/۶۲** بود.
+  - جاب `lighthouse`: سرویس `postgres:17`، بوت API روی `localhost:5080`، `build:ssg`،
+    `check-ssr`، `check-headers`/`dast-lite`، `verify-ssr` و سپس
+    `node tools/perf/lighthouse/run.mjs` (۷ مسیر عمومی × fa/en × mobile/desktop = ۲۸ اجرا با
+    آستانه‌های Performance ≥ 0.90، Accessibility ≥ 0.95، Best Practices ≥ 0.95، SEO ≥ 0.95 و
+    بودجه‌های LCP ≤ 2.5s، CLS ≤ 0.1، TBT ≤ 200ms)؛ artifact `.lighthouseci` آپلود می‌شود.
+    این جاب نیز روی GitHub اجرا نشده است.
 - Visual regression در CI لینوکس اجرا نمی‌شود؛ بیس‌لاین‌های فعلی روی Windows تولید
   شده‌اند.
 - اجرای واقعی روی مرورگرهای Firefox/Safari، دستگاه موبایل واقعی، صفحه‌خوان‌ها،
-  Lighthouse روی هاست واقعی و استقرار ابری در این دور انجام/تأیید نشده است.
+  Lighthouse روی هاست واقعی و استقرار ابری در این دور انجام/تأیید نشده است (Lighthouse محلی
+  روی پیش‌نمایش `127.0.0.1:4173` با دادهٔ محلی اجرا شد؛ جای CI/هاست واقعی را نمی‌گیرد).
 - PWA روی HTTPS واقعی و دامنهٔ production تست نشده؛ تست‌ها روی `127.0.0.1` (secure
   context محلی) اجرا شده‌اند.
 - CI روی HEAD فعلی تأییدنشده است؛ آخرین اجرای موفق ثبت‌شده مربوط به `c5f12d2` است.
 - **گزارش‌های کیفیت:** قالب و گزارش‌های واقعی با فیلدهای `commit`/`environment`/`commands`/
   `results`/`limitations`/`artifacts`/`decisions` در [`docs/quality/`](../quality/README.md)
   نگهداری می‌شوند؛ گزارش نمونهٔ اجرای محلی کد محصول `a468200` در
-  [`reports/2026-12-26-a468200-local.md`](../quality/reports/2026-12-26-a468200-local.md) و
-  آخرین گزارش محلی (بستهٔ D1/D2/D3/P1/P2/C1/C3) در
-  [`reports/2026-12-27-dccbff0-local.md`](../quality/reports/2026-12-27-dccbff0-local.md) است.
-- **بازبینی محلی SSG/SSR (۲۰۲۶-۱۲-۲۳):** `build:ssg` روی API محلی با
-  `Seo__BaseUrl=https://velora.example` اجرا شد (۱۲۲ مسیر prerender: ۶۱ صفحه × fa/en)،
-  `ssr:check` سبز بود (۱۲۲ URL در sitemap، ۲۳۸ بلوک JSON-LD) و `verify-ssr.mjs` روی
-  `preview:ssg` (پورت ۴۱۷۳) نتیجهٔ `verify-ssr: OK` داد (بدون خطای اسکریپت/هیدریشن، حفظ head
-  سرور پس از هیدریشن، ناوبری SPA و تغییر زبان). این اجرا محلی است و جای اجرای CI روی GitHub را
-  نمی‌گیرد؛ خروجی‌های بازتولیدشدهٔ `docs/poc/results` پس از تأیید به حالت قبل برگردانده شدند.
+  [`reports/2026-12-26-a468200-local.md`](../quality/reports/2026-12-26-a468200-local.md)،
+  [`reports/2026-12-27-dccbff0-local.md`](../quality/reports/2026-12-27-dccbff0-local.md)
+  (بستهٔ D1/D2/D3/P1/P2/C1/C3) و آخرین گزارش محلی
+  [`reports/2026-12-27-0216e69-local.md`](../quality/reports/2026-12-27-0216e69-local.md)
+  (فاز Lighthouse محلی) است.
+- **فاز Lighthouse محلی (۲۰۲۶-۱۲-۲۷، `0216e69`):** ۲۸ اجرا (۷ مسیر × fa/en × mobile/desktop)
+  روی `preview:ssg` و API محلی همگی **PASS** شدند: Performance ۹۹–۱۰۰ (موبایل/دسکتاپ)،
+  A11y ۱۰۰، BP ۹۶ (به‌خاطر ۴۰۱ عمدی `/api/v1/auth/me`)، SEO ۱۰۰؛ LCP ۲۴۲–۲۱۰۴ms،
+  CLS ۰٫۰۰۰–۰٫۰۳۵، TBT ۰–۱۱۱ms. جزئیات، تاریخچهٔ شکست‌ها/رفع آن‌ها (پوستهٔ تمیز
+  `app-shell.html`، پیش‌رندر محتوا/مقایسه/آفلاین، هیدریشن امن و `heading-order`) و محدودیت‌ها
+  در [`reports/2026-12-27-0216e69-local.md`](../quality/reports/2026-12-27-0216e69-local.md)
+  ثبت شده است.
+- **بازبینی محلی SSG/SSR (۲۰۲۶-۱۲-۲۷، `0216e69`):** `build:ssg` روی API محلی با
+  `Seo__BaseUrl=https://velora.example` اجرا شد (۱۳۴ مسیر prerender: ۶۷ صفحه × fa/en شامل
+  مسیرهای محتوا، `/offline` و `/compare`)، `ssr:check` سبز بود (۱۳۴ URL در sitemap، ۲۵۸ بلوک
+  JSON-LD، payload شامل `featureFlags`) و هیدریشن/ناوبری در بررسی‌های مرورگری محلی بدون خطای
+  hydration بود. این اجرا محلی است و جای اجرای CI روی GitHub را نمی‌گیرد.

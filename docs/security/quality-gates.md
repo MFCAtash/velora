@@ -109,6 +109,14 @@ node tools/security/check-headers.mjs --api http://127.0.0.1:5080 --web http://1
 `build:ssg` و پیش از `verify-ssr` اجرا می‌شود. بررسی وب برای `/` و `/en` و API برای
 `/health/live` و یک مسیر عمومی JSON انجام می‌شود.
 
+فاز Lighthouse همان جاب سپس `node tools/perf/lighthouse/run.mjs` را اجرا می‌کند: ۷ مسیر عمومی
+(خانه، کاتالوگ، جزئیات خودرو، مقایسه، فهرست مقالات، خوانندهٔ مقاله، بستهٔ آفلاین) × fa/en ×
+mobile/desktop = ۲۸ اجرا با آستانه‌های غیرقابل‌کاهش Performance ≥ 0.90، Accessibility ≥ 0.95،
+Best Practices ≥ 0.95، SEO ≥ 0.95 و بودجه‌های LCP ≤ 2.5s، CLS ≤ 0.1، TBT ≤ 200ms؛ آرتیفکت
+`.lighthouseci` آپلود می‌شود. اجرای محلی ۲۰۲۶-۱۲-۲۷ روی `0216e69` **۲۸/۲۸ PASS** بود
+([گزارش](../quality/reports/2026-12-27-0216e69-local.md))؛ این جاب روی GitHub هنوز اجرا نشده
+است.
+
 ## ۳) DAST-lite
 
 **منبع:** `tools/security/dast-lite.mjs`.
@@ -159,7 +167,8 @@ node tools/security/dast-lite.mjs --api http://127.0.0.1:5080 --web http://127.0
   شامل ۲۵ بیس‌لاین پنج تم روشن) در CI لینوکس اجرا نمی‌شود تا گیت با تفاوت رندر پلتفرم قرمز
   نشود.
 - `lighthouse`: اجرای `check-headers.mjs` و `dast-lite.mjs` پس از بالا آمدن API و
-  `preview:ssg` و پیش از `verify-ssr`.
+  `preview:ssg` و پیش از `verify-ssr`، سپس `build:ssg`/`ssr:check`، `verify-ssr` و فاز
+  ۲۸ اجرایی Lighthouse (`tools/perf/lighthouse/run.mjs`) با آستانه‌های بالا.
 
 جزئیات ابزارهای کیفیت فرانت‌اند در
 [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md) آمده است.

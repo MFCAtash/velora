@@ -56,6 +56,7 @@
 | [`2026-12-26-a468200-local.md`](reports/2026-12-26-a468200-local.md) | `a468200` | محلی — Windows + PostgreSQL 17 پرتابل | ۲۰۲۶-۱۲-۲۶ | قبول محلی با محدودیت‌های ثبت‌شده | بدون CI/staging، بدون Docker/S3 واقعی، بدون Lighthouse/k6/e2e در این دور |
 | [`2026-12-27-d03fbd6-local.md`](reports/2026-12-27-d03fbd6-local.md) | `d03fbd6` | محلی — Windows + PostgreSQL پرتابل ۱۷.۱۲ | ۲۰۲۶-۱۲-۲۷ | قبول محلی با محدودیت‌های ثبت‌شده (سخت‌سازی فاز ۲ امنیتی) | CI روی این commit تأییدنشده؛ بدون staging/Docker/S3 واقعی/Lighthouse/k6/e2e در این دور |
 | [`2026-12-27-dccbff0-local.md`](reports/2026-12-27-dccbff0-local.md) | `dccbff0` | محلی — Windows + PostgreSQL پرتابل ۱۷.۱۲ | ۲۰۲۶-۱۲-۲۷ | قبول محلی با محدودیت‌های ثبت‌شده (بستهٔ D1/D2/D3/P1/P2/C1/C3) | CI روی این commit تأییدنشده؛ بدون staging/Docker/S3 واقعی/Lighthouse/k6/e2e کامل در این دور؛ گیت پرچم Content در UI است |
+| [`2026-12-27-0216e69-local.md`](reports/2026-12-27-0216e69-local.md) | `0216e69` | محلی — Windows + Chrome 159 + Lighthouse 13.6.0 + LHCI 0.16.1 + PostgreSQL پرتابل ۱۷.۱۲ | ۲۰۲۶-۱۲-۲۷ | قبول محلی با محدودیت‌های ثبت‌شده (فاز Lighthouse محلی و اصلاح پوسته/هیدریشن) | Lighthouse محلی ۲۸/۲۸ PASS (۷ مسیر × fa/en × mobile/desktop)؛ CI روی این commit تأییدنشده؛ بدون staging/هاست واقعی/Docker/S3 واقعی/k6/e2e کامل در این دور؛ BP=96 به‌خاطر ۴۰۱ عمدی `/api/v1/auth/me` |
 
 ## ۵. پیوندهای مرتبط
 

@@ -4,7 +4,7 @@
 
 > وضعیت: **G1 (زیرساخت + CI + Observable + Backup) و بیشتر MVP-0 پیاده‌سازی شده‌اند**؛
 > کاتالوگ، جست‌وجو، مقایسه، علاقه‌مندی/گاراژ، درخواست خرید/سفارش، CRM/ادمین، Auth/MFA،
-> SEO/SSG دوزبانه (۱۲۲ مسیر) و Audit/Idempotency آماده‌اند. داده‌ی خودروها فعلاً **نمونه**
+> SEO/SSG دوزبانه (۱۳۴ مسیر) و Audit/Idempotency آماده‌اند. داده‌ی خودروها فعلاً **نمونه**
 > (۲۹ خودرو/۱۳ برند) است و باید با داده‌ی تأییدشده جایگزین شود؛ پرداخت PSP/Escrow (MVP-1)
 > و استقرار ابری/PITR واقعی (Terraform، ابزار PITR/pgBackRest و wiring محلی آماده‌اند اما
 > `apply`/آزمون runtime انجام نشده) در فازهای بعدی هستند. تصمیم‌های معماری در
@@ -107,7 +107,7 @@ pnpm web:build
 pnpm web:size          # بودجه‌ی gzip هر asset
 
 # SEO/SSR: نیازمند API در حال اجرا با Seo__BaseUrl = SITE_ORIGIN (پیش‌فرض https://velora.example)
-pnpm --dir src/Clients/web run build:ssg     # Prerender ۱۲۲ مسیر دوزبانه (۶۱ صفحه × fa/en) از داده‌ی واقعی API
+pnpm --dir src/Clients/web run build:ssg     # Prerender ۱۳۴ مسیر دوزبانه (۶۷ صفحه × fa/en) از داده‌ی واقعی API
 pnpm ssr:check                               # بازرسی HTML/Crawler، JSON-LD، payload، sitemap
 pnpm --dir src/Clients/web run preview:ssg   # پیش‌نمایش خروجی SSG روی http://127.0.0.1:4173
 node src/Clients/web/scripts/verify-ssr.mjs  # Hydration، ناوبری SPA، RTL/LTR (نیازمند preview:ssg)
@@ -154,23 +154,31 @@ facets و sitemap) همیشه `Archived` را پنهان می‌کنند و با
 ## SEO/SSR و Prerender (ADR-003)
 
 گزینهٔ پذیرفته‌شده **React Router + Vite SSR/Prerender ایستا** است: صفحات عمومی (`/`،
-`/catalog`، `/about`، هر `/vehicles/:id` و هر آگهی عمومی `/listings/:reference`) در زمان Build
-با دادهٔ واقعی API روی سرور رندر می‌شوند — **دوزبانه:** نسخهٔ فارسی در ریشهٔ مسیر (`/...`) و نسخهٔ
-انگلیسی زیر `/en/...` (جمعاً **۱۲۲ مسیر:** ۶۱ صفحه × ۲ زبان، **۲۳۸ بلوک JSON-LD**) — و خروجی،
-HTML کامل با title/description/canonical/hreflang/OG و JSON-LD (بدون `offers`/VIN) است. دادهٔ
+`/catalog`، `/about`، `/compare`، `/articles`، `/articles/:slug`، `/offline`، هر
+`/vehicles/:id` و هر آگهی عمومی `/listings/:reference`) در زمان Build با دادهٔ واقعی API روی
+سرور رندر می‌شوند — **دوزبانه:** نسخهٔ فارسی در ریشهٔ مسیر (`/...`) و نسخهٔ انگلیسی زیر
+`/en/...` (جمعاً **۱۳۴ مسیر:** ۶۷ صفحه × ۲ زبان، **۲۵۸ بلوک JSON-LD**؛ مسیرهای محتوا/آفلاین
+فقط وقتی پرچم عمومی متناظر روشن باشد پیش‌رندر می‌شوند) — و خروجی، HTML کامل با
+title/description/canonical/hreflang/OG و JSON-LD (بدون `offers`/VIN) است. دادهٔ
 Hydration در فایل هش‌دار بیرونی `/ssg-data/<route>.<hash>.js` با `defer` قرار می‌گیرد (سازگار با
 CSP `script-src 'self'`) و Entry کوچک `main.tsx` بارگذاری React را پس از LCP/تعامل کاربر انجام
-می‌دهد. `sitemap.xml` تولیدشده در Build، `public/sitemap.xml` و Endpoint API
-(`/api/v1/catalog/seo/sitemap.xml`) هر سه ۱۲۲ URL یکسان با `lst_...` و alternates
-`fa`/`en`/`x-default` دارند (آگهی‌های Draft/Archived در Prerender و sitemap نیستند). زبان از
+می‌دهد. پوستهٔ تمیز SPA در `dist/app-shell.html` نگهداری می‌شود و fallback مسیرهای غیرپیش‌رندر
+در preview/nginx/SW است. `sitemap.xml` تولیدشده در Build، `public/sitemap.xml` و Endpoint API
+(`/api/v1/catalog/seo/sitemap.xml`): `dist/sitemap.xml` از فهرست دقیق مسیرهای پیش‌رندر (۱۳۴ URL)
+ساخته می‌شود، اما `public/sitemap.xml` و Endpoint API کاتالوگ هم‌چنان ۱۲۲ URL کاتالوگ را برمی‌گردانند
+(هم‌راستاسازی آن‌ها با مسیرهای محتوا/مقایسه یک شکاف ثبت‌شده است)؛ همه با `fa`/`en`/`x-default` و
+`lst_...` برای آگهی‌ها هستند و آگهی‌های Draft/Archived در Prerender و sitemap نیستند. زبان از
 مسیر URL تعیین می‌شود؛ `?lang=` قدیمی به‌صورت کلاینتی به `/` یا `/en/...` عادی‌سازی می‌شود.
 Prerender فقط وقتی موفق می‌شود که `Seo:BaseUrl` API با `SITE_ORIGIN` برابر باشد.
 
 - پیش‌نمایش محلی: `node src/Clients/web/scripts/serve-ssg.mjs` (نگاشت Clean URL + gzip + پروکسی API)
-- Production: `docker/nginx/nginx.conf` (`try_files $uri $uri/index.html $uri/ /index.html`) و
+- Production: `docker/nginx/nginx.conf` (`try_files $uri $uri/index.html $uri/ /app-shell.html`) و
   `docker/web.Dockerfile` که فقط `dist` پیش‌رندر‌شده را می‌پذیرد (ابتدا `build:ssg` اجرا شود).
-- CI: job ‏`lighthouse` با PostgreSQL + API، `build:ssg`، `ssr:check`، `verify-ssr` و
-  Lighthouse موبایل روی خانه و صفحهٔ خودرو؛ job ‏`web` فقط Build ساده + بودجهٔ حجم را اجرا می‌کند.
+- CI: job ‏`lighthouse` با PostgreSQL + API، `build:ssg`، `ssr:check`، `verify-ssr` و فاز
+  Lighthouse محلی/CI با `node tools/perf/lighthouse/run.mjs` (۷ مسیر × fa/en × mobile/desktop =
+  ۲۸ اجرا با آستانه‌های Performance ≥ 0.90، A11y ≥ 0.95، BP ≥ 0.95، SEO ≥ 0.95 و LCP ≤ 2.5s،
+  CLS ≤ 0.1، TBT ≤ 200ms)؛ job ‏`web` فقط Build ساده + بودجهٔ حجم را اجرا می‌کند. گزارش اجرای
+  محلی ۲۸/۲۸ در [`docs/quality/reports/2026-12-27-0216e69-local.md`](docs/quality/reports/2026-12-27-0216e69-local.md).
 - نتیجه و محدودیت‌ها: [`docs/poc/results/seo-ssr-poc-report.md`](docs/poc/results/seo-ssr-poc-report.md)
   و [`ADR-003`](docs/adr/ADR-003-seo-ssr.md).
 
