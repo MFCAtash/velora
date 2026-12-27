@@ -59,12 +59,18 @@
   پالت روشن را با همان تثبیت‌ها اعمال می‌کند.
 - بیس‌لاین‌ها: `quality-tests/visual.spec.ts-snapshots/*-chromium-win32.png`.
 - دستورها:
-  - `pnpm --dir src/Clients/web run test:quality` (مقایسه)
-  - `pnpm --dir src/Clients/web run test:quality:update` (بازتولید بیس‌لاین)
+  - `pnpm --dir src/Clients/web run test:quality` (مقایسهٔ کل Quality Suite، شامل visual)
+  - `pnpm --dir src/Clients/web run test:quality:update` (بازتولید همهٔ بیس‌لاین‌ها)
+  - `pnpm web:quality:visual` یا `pnpm --dir src/Clients/web run test:quality:visual` (فقط visual؛ گیت محلی پلتفرم)
+  - `pnpm --dir src/Clients/web run test:quality:visual:update` (بازتولید فقط بیس‌لاین‌های visual)
 
-> بیس‌لاین‌ها **مخصوص پلتفرم** هستند (پسوند `-win32`). تغییر آگاهانهٔ UI یعنی بازتولید
-> بیس‌لاین در همان پلتفرم و بازبینی چشمی تصاویر؛ در CI لینوکس اجرا نمی‌شوند تا گیت
-> با تفاوت رندر فونت/پلتفرم اشتباهاً قرمز نشود.
+> بیس‌لاین‌ها **مخصوص پلتفرم** هستند (پسوند `-chromium-win32.png`). تفکیک پلتفرمی از
+> نام‌گذاری خودکار Playwright می‌آید؛ بیس‌لاین لینوکس/مک در صورت تولید نام جدا
+> (`-chromium-linux.png`/`-chromium-darwin.png`) می‌گیرد و روی بیس‌لاین‌های ویندوز بازنویسی
+> نمی‌شود. بیس‌لاین‌های فعلی ویندوزی‌اند و در CI لینوکس اجرا نمی‌شوند (گارد ایستای
+> `tools/quality/lib/frontend.test.mjs` هم پوشهٔ snapshot را بررسی می‌کند)؛ تغییر آگاهانهٔ UI
+> یعنی بازتولید بیس‌لاین در همان پلتفرم و بازبینی چشمی تصاویر. تولید بیس‌لاین لینوکس نیازمند
+> محیط Linux/CI است و تا آن زمان visual یک گیت محلی می‌ماند.
 
 ## ۴) axe-core روی مسیرها
 
@@ -233,9 +239,11 @@
   `playwright.quality.config.ts` الگوی `print` را شامل می‌شود؛ بنابراین `test:quality` در مجموع
   **۴۸۵ تست** (۳۴ visual، ۳۲۴ axe/reflow/پنل تم، ۷ keyboard، ۳ contrast، ۶ View Transitions،
   ۵ print و ۱۰۶ تست سایر specهای کیفیت شامل `search-command` 8، `compare-share` 7،
-  `content-flags` 8، `admin-publication` 2، `identity` 5 و…) اجرا می‌کند و جاب
-  CI `web-quality` نیز فیلتر `print` را دارد. این فهرست کامل در CI فعلی اجرا نمی‌شود (تکمیل
-  فیلترها در فاز Quality Suite انجام می‌شود).
+  `content-flags` 8، `admin-publication` 2، `identity` 5 و…) اجرا می‌کند. جاب CI
+  `web-quality` اکنون همهٔ ۱۶ spec مستقل از پلتفرم (از جمله `print`، `experience-primitives`،
+  `identity`، `search-command`، `compare-share`، `content-flags` و `admin-publication`) را
+  اجرا می‌کند؛ فقط `visual` به‌دلیل بیس‌لاین‌های Windows/Chromium گیت محلی است، و
+  `storybook-*` و `pwa` در گام‌های جداگانهٔ همان جاب اجرا می‌شوند.
 - **گارد ایستا:** `tools/quality/lib/print.test.mjs` (۳ تست) وجود `@page` A4 با حاشیهٔ
   `14mm 12mm 16mm`، صفحه‌های نام‌دار `@page label` (A5) و `@page card` (۸۵×۴۸mm)، انتساب
   نام صفحه به ریشهٔ `html[data-print-target]` (نه فقط برگه)، تنها بلوک `@media print`، جداسازی
@@ -335,16 +343,23 @@
 
 - در `.github/workflows/ci.yml`:
   - جاب `web`: `lint`، `lint:css`، `quality:test`، `typecheck`، `build` و `web:size`.
-  - جاب `web-quality`: axe مسیرها (۲۲ مسیر × ۶ تم × ۲ زبان + ۱۲ پنل تم + ۱۲ reflow)، تست‌های
-    کیبورد/پالت/دیالوگ، تست‌های چاپ، View Transitions و ممیزی کنتراست محاسبه‌شدهٔ ۴۲ تم و
-    Light Recipes (mock)، axe استوری‌ها
-    (۳ سناریو تم/زبان) و PWA روی build تولیدی.
+  - جاب `web-quality`: همهٔ ۱۶ spec مستقل از پلتفرم Quality Suite (axe مسیرها ۲۵ مسیر × ۶ تم ×
+    ۲ زبان + ۱۲ پنل تم + ۱۲ reflow، کیبورد، چاپ، View Transitions، کنتراست ۴۲ تم و Light
+    Recipes، و specهای جریان/محتوا/فرم/identity/compare-share/content-flags/admin-publication)،
+    سپس axe استوری‌ها (۳ سناریو تم/زبان) و PWA روی build تولیدی. `visual` در این جاب نیست و
+    گیت محلی پلتفرم است. در حالت `CI=true` هر سه پیکربندی `reporter` را به `list` + `html` +
+    `junit` با پوشه‌های جدا تغییر می‌دهند (`playwright-report/{quality,storybook,pwa}` و
+    `test-results/{quality,storybook,pwa}/junit.xml`) و گام `Upload web-quality artifacts` با
+    `if: always()` آرتیفکت `web-quality-artifacts` شامل `test-results` و `playwright-report` را
+    آپلود می‌کند؛ در اجرای محلی `reporter` همان `list` می‌ماند و پوشه‌های گزارش تولید نمی‌شوند.
   - جاب `e2e`: سرویس `postgres:17`، بوت API روی `localhost:5080` با همان الگوی
     single-shell جاب lighthouse و انتظار `/health/live`، نصب Chromium و اجرای
-    `pnpm --dir src/Clients/web run test:e2e` با `VITE_ENABLE_MOCKS=false`؛ خروجی‌های
-    `test-results`/`playwright-report` به‌عنوان artifact آپلود می‌شوند. این جاب در همین دور
-    اضافه شده ولی **هنوز روی GitHub اجرا نشده**؛ اجرای موفق محلی روی API واقعی + PostgreSQL
-    پرتابل ۱۷.۱۲ در آخرین دور **۶۲/۶۲** بود.
+    `pnpm --dir src/Clients/web run test:e2e` با `VITE_ENABLE_MOCKS=false`؛ در حالت `CI=true`
+    پیکربندی e2e هم `list` + `html` + `junit` را با پوشه‌های `playwright-report/e2e` و
+    `test-results/e2e/junit.xml` تولید می‌کند و آرتیفکت `e2e-artifacts` مسیرهای
+    `test-results`/`playwright-report` را آپلود می‌کند. این جاب در دورهای قبل اضافه شده ولی
+    **هنوز روی GitHub اجرا نشده**؛ اجرای موفق محلی روی API واقعی + PostgreSQL پرتابل ۱۷.۱۲
+    در آخرین دور **۶۲/۶۲** بود.
   - جاب `lighthouse`: سرویس `postgres:17`، بوت API روی `localhost:5080`، `build:ssg`،
     `check-ssr`، `check-headers`/`dast-lite`، `verify-ssr` و سپس
     `node tools/perf/lighthouse/run.mjs` (۷ مسیر عمومی × fa/en × mobile/desktop = ۲۸ اجرا با
@@ -352,7 +367,9 @@
     بودجه‌های LCP ≤ 2.5s، CLS ≤ 0.1، TBT ≤ 200ms)؛ artifact `.lighthouseci` آپلود می‌شود.
     این جاب نیز روی GitHub اجرا نشده است.
 - Visual regression در CI لینوکس اجرا نمی‌شود؛ بیس‌لاین‌های فعلی روی Windows تولید
-  شده‌اند.
+  شده‌اند. گزارش‌های CI هر پیکربندی در پوشهٔ جدا
+  (`playwright-report/{quality,storybook,pwa,e2e}` و `test-results/...`) تولید می‌شوند تا
+  آرتیفکت‌ها روی هم نیفتند.
 - اجرای واقعی روی مرورگرهای Firefox/Safari، دستگاه موبایل واقعی، صفحه‌خوان‌ها،
   Lighthouse روی هاست واقعی و استقرار ابری در این دور انجام/تأیید نشده است (Lighthouse محلی
   روی پیش‌نمایش `127.0.0.1:4173` با دادهٔ محلی اجرا شد؛ جای CI/هاست واقعی را نمی‌گیرد).
@@ -364,9 +381,11 @@
   نگهداری می‌شوند؛ گزارش نمونهٔ اجرای محلی کد محصول `a468200` در
   [`reports/2026-12-26-a468200-local.md`](../quality/reports/2026-12-26-a468200-local.md)،
   [`reports/2026-12-27-dccbff0-local.md`](../quality/reports/2026-12-27-dccbff0-local.md)
-  (بستهٔ D1/D2/D3/P1/P2/C1/C3) و آخرین گزارش محلی
+  (بستهٔ D1/D2/D3/P1/P2/C1/C3)،
   [`reports/2026-12-27-0216e69-local.md`](../quality/reports/2026-12-27-0216e69-local.md)
-  (فاز Lighthouse محلی) است.
+  (فاز Lighthouse محلی) و آخرین گزارش محلی
+  [`reports/2026-12-27-566075f-local.md`](../quality/reports/2026-12-27-566075f-local.md)
+  (تکمیل Quality Suite و آماده‌سازی CI) است.
 - **فاز Lighthouse محلی (۲۰۲۶-۱۲-۲۷، `0216e69`):** ۲۸ اجرا (۷ مسیر × fa/en × mobile/desktop)
   روی `preview:ssg` و API محلی همگی **PASS** شدند: Performance ۹۹–۱۰۰ (موبایل/دسکتاپ)،
   A11y ۱۰۰، BP ۹۶ (به‌خاطر ۴۰۱ عمدی `/api/v1/auth/me`)، SEO ۱۰۰؛ LCP ۲۴۲–۲۱۰۴ms،

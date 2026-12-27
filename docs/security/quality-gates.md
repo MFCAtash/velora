@@ -161,11 +161,17 @@ node tools/security/dast-lite.mjs --api http://127.0.0.1:5080 --web http://127.0
   `coverage-gate.mjs` پس از integration، آپلود گزارش‌ها در آرتیفکت `test-results`.
 - `web`: اجرای `pnpm quality:test` (تست‌های خالص Node برای منطق گیت‌ها)، `lint`، `lint:css`،
   `lint:i18n`، `lint:forbidden`، `typecheck`، `build` و `web:size`.
-- `web-quality`: axe مسیرها (شامل پنج تم روشن و پنل باز تم/دستورهای نور) + View Transitions +
-  ممیزی کنتراست محاسبه‌شدهٔ ۴۲ تم و تعامل هفت Light Recipe (روی دادهٔ mock)، axe استوری‌های
-  Storybook و تست PWA روی build تولیدی + `vite preview`. Visual Regression (۳۴ بیس‌لاین Windows،
+- `web-quality`: همهٔ ۱۶ spec مستقل از پلتفرم Quality Suite روی دادهٔ mock — axe مسیرها
+  (شامل پنج تم روشن و پنل باز تم/دستورهای نور)، View Transitions، ممیزی کنتراست محاسبه‌شدهٔ
+  ۴۲ تم و تعامل هفت Light Recipe، کیبورد، چاپ، فرم‌ها/skeleton/toast/button-state/experience،
+  `experience-primitives`، `identity`، `search-command`، `compare-share`، `content-flags` و
+  `admin-publication` — سپس axe استوری‌های Storybook و تست PWA روی build تولیدی +
+  `vite preview`. در CI، پیکربندی‌های quality/storybook/pwa گزارش `html` و `junit` با
+  پوشه‌های جدا تولید می‌کنند و آرتیفکت `web-quality-artifacts` (`test-results` و
+  `playwright-report`) با `if: always()` آپلود می‌شود. Visual Regression (۳۴ بیس‌لاین Windows،
   شامل ۲۵ بیس‌لاین پنج تم روشن) در CI لینوکس اجرا نمی‌شود تا گیت با تفاوت رندر پلتفرم قرمز
-  نشود.
+  نشود؛ بیس‌لاین‌ها با پسوند پلتفرم (`-chromium-win32.png`) تفکیک شده‌اند و گیت محلی
+  `pnpm web:quality:visual` است.
 - `lighthouse`: اجرای `check-headers.mjs` و `dast-lite.mjs` پس از بالا آمدن API و
   `preview:ssg` و پیش از `verify-ssr`، سپس `build:ssg`/`ssr:check`، `verify-ssr` و فاز
   ۲۸ اجرایی Lighthouse (`tools/perf/lighthouse/run.mjs`) با آستانه‌های بالا.

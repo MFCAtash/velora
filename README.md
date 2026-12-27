@@ -105,6 +105,8 @@ pnpm lint:i18n
 pnpm lint:forbidden
 pnpm web:build
 pnpm web:size          # بودجه‌ی gzip هر asset
+pnpm web:quality       # Quality Suite محلی (mock) شامل visual
+pnpm web:quality:visual # فقط Visual Regression؛ گیت محلی Windows/Chromium (در CI لینوکس نیست)
 
 # SEO/SSR: نیازمند API در حال اجرا با Seo__BaseUrl = SITE_ORIGIN (پیش‌فرض https://velora.example)
 pnpm --dir src/Clients/web run build:ssg     # Prerender ۱۳۴ مسیر دوزبانه (۶۷ صفحه × fa/en) از داده‌ی واقعی API

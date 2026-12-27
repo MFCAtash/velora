@@ -1,6 +1,6 @@
 # ماتریس واقعیت VELORA — ۱۲۷ قابلیت و ۲۰ ایده
 
-> **مبنا:** `HEAD 0216e69` (شامل `0868322`، ADRهای ۰۳۳ تا ۰۳۹، `5ecb60d`، بستهٔ D1/D2/D3/P1/P2/C1/C3 و فاز Lighthouse محلی/اصلاح پوسته و هیدریشن) — تاریخ به‌روزرسانی: ۲۰۲۶-۱۲-۲۷. commitهای مستندات پس از `0216e69` فقط مستندات را تغییر داده‌اند.
+> **مبنا:** `HEAD 566075f` (شامل `0868322`، ADRهای ۰۳۳ تا ۰۳۹، `5ecb60d`، بستهٔ D1/D2/D3/P1/P2/C1/C3، فاز Lighthouse محلی/اصلاح پوسته و هیدریشن، و تکمیل Quality Suite/آماده‌سازی CI) — تاریخ به‌روزرسانی: ۲۰۲۶-۱۲-۲۷. commitهای مستندات پس از `566075f` فقط مستندات را تغییر داده‌اند.
 > **دامنه:** ۱۲۷ قابلیت کاتالوگ [`premium-web-experience-upgrade.md`](premium-web-experience-upgrade.md) و ۲۰ ایده‌ی `I-01` تا `I-20`، با تخصیص فاز [`premium-web-experience-master-roadmap.md`](premium-web-experience-master-roadmap.md) §۵.۲ تا §۵.۶.
 > **صداقت گزارش:** این ماتریس شواهد **کد، تست محلی و مستند** را از هم جدا می‌کند. هیچ ردیفی «تأیید CI» یا «تأیید staging/production» را ادعا نمی‌کند مگر همان‌جا صریحاً گفته شود که تأییدنشده است. «موجود» یعنی شواهد کد/تست/مستند در repo هست، نه تأیید runtime واقعی.
 
@@ -8,7 +8,7 @@
 
 - **حاکمیت F0 (ADRها):** ADRهای ۰۳۳ تا ۰۳۹ نوشته و در `0868322` ثبت شدند: Feature Flags، ماژول Content/نسخه‌دهی، Offline Public Pack، واریانت مدیا/رنگ غالب/BlurHash/EXIF، سیاست داده‌ی صادق و k-حریم، Realtime/SSE (معوق) و Passkey/WebAuthn (معوق). ADRهای ۰۳۳–۰۳۶ «پذیرفته‌شده با یادداشت وضعیت پیاده‌سازی» و ۰۳۷ «سیاست داده/حریم F6A» و ۰۳۸/۰۳۹ «پیشنهادی/معوق تا F6C، پیش‌فرض خاموش» هستند.
 - **پیشرفت واقعی نسبت به `5af7cbd`:** در frontend، F1/F2/F3/F4-سبک و F5A (کنترل‌های مشترک، Toast/Undo، Button FSM، Skeleton، فرم‌ها/پیش‌نویس، Dialog، Reveal/Motion Director/Experiment Lab، Focus/Calm/Density، Privacy Center، Command Palette/URL state، نقوش هویت بصری) و در backend، Platform (Feature Flags و Outbox ops)، Content (مقاله/نسخه/انتشار/زمان‌بندی/بسته‌ی آفلاین) و Catalog F5B (واریانت مدیا/EXIF/رنگ غالب/BlurHash/انتشار زمان‌بندی‌شده) اضافه شده‌اند.
-- **پیشرفت آماری:** ۳۰ مورد «موجود» (قبلاً ۲۵)، ۴۰ مورد «جزئی» (قبلاً ۴۳)، ۳۲ مورد «نیست» (قبلاً ۳۴)؛ «تعویق» ۱۸ و «نامنطبق» ۷ بدون تغییر. بیشترین ارتقای این دور در F5 (D1/D2، پرچم‌های عمومی/ادمین) و F6 (C1/C3/D3) است.
+- **پیشرفت آماری:** ۲۹ مورد «موجود» (۳۰ در `dccbff0`؛ قبلاً ۲۵)، ۴۱ مورد «جزئی» (۴۰ در `dccbff0`؛ قبلاً ۴۳)، ۳۲ مورد «نیست» (قبلاً ۳۴)؛ «تعویق» ۱۸ و «نامنطبق» ۷ بدون تغییر. بیشترین ارتقای این دور در F5 (D1/D2، پرچم‌های عمومی/ادمین) و F6 (C1/C3/D3) است؛ در `566075f` تنها وضعیت ردیف ۱۲۵ (CI Guardian) از «موجود» به «جزئی» تصحیح شد چون اجرای واقعی CI برای `HEAD` هنوز تأییدنشده است.
 - **شکاف‌های مهم باقی‌مانده:**
   1. **پیش‌فرض امن تجربه:** `defaultPreset` در `experienceConfig.ts` هنوز `showcase` است (نه `calm`)؛ `densityIds` فقط `comfortable` و `compact` دارد (بدون `spacious`).
   2. **Feature Flags:** backend کامل و تست‌شده است؛ P1 (store حافظه‌ای TTL ۱۵ثانیه‌ای، fail-closed، بدون Web Storage، `FeatureGate`) و P2 (پنل ادمین فقط allowlist عمومی با ETag/If-Match و مدیریت ۴۰۹/۴۱۲/۴۲۸) اضافه شدند. `content.articles`/`content.offline-pack` با مصوبهٔ محصول در `5ecb60d` seed روشن‌اند و `decision.compare`/`decision.tco`/پرچم‌های خصوصی 6C پیش‌فرض خاموش‌اند. گیت پرچم‌های Content در UI است و endpointهای عمومی Content خودشان آن را enforce نمی‌کنند.
@@ -17,8 +17,8 @@
   5. **موارد گیت‌دار 6C:** SSE، Passkey، Hybrid Search، AI Assistant، 3D/AR/Configurator و Analytics حریم‌محور همچنان پیش‌فرض خاموش/معوق‌اند؛ ADR-038/039 فقط پیشنهادی‌اند.
   6. **F4 سنگین عمداً پیاده نشده:** Tilt/Magnetic/Parallax/Horizontal Scroll، Haptic/Device Tilt، Motion Editor، Live Calligraphy، Generative Girih و تور ۳۶۰ کالیبره؛ `Viewer360` فقط چرخش تقریبی از عکس است.
   7. **F6 داده/تصمیم:** D3 (مقایسهٔ فقط تفاوت‌ها، خلاصه/بهترین مقدار/دادهٔ نامشخص، URL `ids`/`diff`، کپی لینک و QR) اضافه شد؛ TCO، گذرنامه‌ی خودرو، DNA نسبی سگمنت، نبض بازار، تریم‌یار، «این یا آن»، کارت تصمیم، مسیر راهنما و گراف شبکه عمدتاً «نیست»؛ هشدارها/اعلان‌ها (قواعد جست‌وجو + صندوق اعلام) «جزئی» است. سیاست k-حریم در ADR-037 پذیرفته شده اما تجمیع نبض بازار پیاده نشده است.
-  8. **F7 و شواهد بیرونی:** قالب و گزارش‌های واقعی Quality Report در `docs/quality/` موجود است و فاز Lighthouse محلی روی `0216e69` با **۲۸/۲۸ PASS** (۷ مسیر × fa/en × mobile/desktop؛ آستانه‌های چهارگانه و LCP/CLS/TBT بدون کاهش) ثبت شده است؛ اما تاریخچهٔ درون‌برنامه‌ای/اتصال artifact CI و گزارش نهایی F7 (همراه با CI Lighthouse/k6/e2e) نیست؛ آزمون بار کالیبره نشده، CI برای `HEAD` تأییدنشده (آخرین CI سبز مستندشده `c5f12d2`، run `48981884915`) و e2e هرگز روی GitHub اجرا نشده است.
-- **تأییدهای محلی مبنا (روی `0216e69`، به‌همراه شواهد بک‌اند `dccbff0`):** تأیید وب: `build:ssg` (۱۳۴ مسیر) و `ssr:check` (۱۳۴ مسیر، ۲۵۸ JSON-LD) سبز؛ Lighthouse محلی **۲۸/۲۸ PASS** (Performance ۹۹–۱۰۰، A11y ۱۰۰، BP ۹۶، SEO ۱۰۰؛ LCP ۲۴۲–۲۱۰۴ms، CLS ۰٫۰۰۰–۰٫۰۳۵، TBT ۰–۱۱۱ms)؛ typecheck/lint/lint:css/build/lint:i18n/lint:forbidden سبز؛ `web:quality` 485/485 (۲٫۴m؛ شامل ۳۴ visual، ۳۲۴ axe/reflow/پنل تم برای ۲۵ مسیر، و تست‌های compare-share 7، content-flags 8 و search-command 8)؛ `web:quality:storybook` 35/35؛ `web:quality:pwa` 3/3؛ `quality:test` 65/65؛ `web:size` (JS 267.3/380، CSS 36.8/60، بزرگ‌ترین asset 165.1/220 KiB gzip)؛ `link-check` 120 سند؛ `git diff --check`. تأیید بک‌اند (بدون تغییر کد بک‌اند در این دور؛ شواهد روی درخت `dccbff0` شامل `5ecb60d`): Release build با ۰ هشدار/۰ خطا، unit 532/532، architecture 15/15، integration هدفمند PlatformFeatureFlagApiTests 5/5 و ContentArticleWorkflowApiTests 8/8 روی PostgreSQL محلی ۱۷.۱۲؛ اجرای کامل مجموعهٔ integration در پنجرهٔ ۱۵ دقیقه‌ای تایم‌اوت شد و آخرین اجرای کامل تأییدشده 145/145 روی `d03fbd6` است. جزئیات و محدودیت‌ها در [`reports/2026-12-27-0216e69-local.md`](../quality/reports/2026-12-27-0216e69-local.md) و [`reports/2026-12-27-dccbff0-local.md`](../quality/reports/2026-12-27-dccbff0-local.md). این‌ها تأیید محلی‌اند، نه CI/staging.
+  8. **F7 و شواهد بیرونی:** قالب و گزارش‌های واقعی Quality Report در `docs/quality/` موجود است، فاز Lighthouse محلی روی `0216e69` با **۲۸/۲۸ PASS** (۷ مسیر × fa/en × mobile/desktop؛ آستانه‌های چهارگانه و LCP/CLS/TBT بدون کاهش) ثبت شده و در `566075f` جاب `web-quality` همهٔ ۱۶ spec مستقل از پلتفرم، reporterهای شرطی CI (HTML/JUnit با پوشه‌های جدا) و آپلود آرتیفکت `web-quality-artifacts` آماده شد؛ اما اجرای واقعی CI (web-quality/e2e/lighthouse/backend) برای `HEAD` تأییدنشده است (آخرین CI سبز مستندشده `c5f12d2`، run `48981884915`)، آزمون بار کالیبره (`k6`)، تاریخچهٔ درون‌برنامه‌ای/گزارش نهایی F7 و e2e روی GitHub نیست و e2e هرگز روی GitHub اجرا نشده است.
+- **تأییدهای محلی مبنا (روی `566075f` برای فرانت‌اند/کیفیت و `dccbff0` برای بک‌اند):** تأیید وب/کیفیت: مجموعهٔ CI-مانند ۱۶ spec **۴۵۱/۴۵۱** (۱۴٫۷m با `CI=true`/`workers=1`)؛ `web:quality` **۴۸۵/۴۸۵** (۲٫۴m؛ شامل ۳۴ visual)، `web:quality:visual` **۳۴/۳۴** (۱۱٫۱s)، `web:quality:storybook` **۳۵/۳۵** (۱٫۳m)، `web:quality:pwa` **۳/۳** (۱۵٫۷s)، `quality:test` **۶۵/۶۵**، تأیید محلی reporter/آرتیفکت CI روی `button-state` **۱۵/۱۵** (۵۲٫۶s)؛ typecheck/lint/lint:css/lint:i18n/lint:forbidden سبز؛ گزارش Lighthouse محلی `0216e69` همچنان **۲۸/۲۸ PASS** (Performance ۹۹–۱۰۰، A11y ۱۰۰، BP ۹۶، SEO ۱۰۰؛ LCP ۲۴۲–۲۱۰۴ms، CLS ۰٫۰۰۰–۰٫۰۳۵، TBT ۰–۱۱۱ms) است و `build:ssg`/`ssr:check` (۱۳۴ مسیر، ۲۵۸ JSON-LD) روی `0216e69` سبز بود؛ `web:size` (JS 267.3/380، CSS 36.8/60، بزرگ‌ترین asset 165.1/220 KiB gzip)؛ `link-check` و `git diff --check`. تأیید بک‌اند (بدون تغییر کد بک‌اند در این دور؛ شواهد روی درخت `dccbff0` شامل `5ecb60d`): Release build با ۰ هشدار/۰ خطا، unit 532/532، architecture 15/15، integration هدفمند PlatformFeatureFlagApiTests 5/5 و ContentArticleWorkflowApiTests 8/8 روی PostgreSQL محلی ۱۷.۱۲؛ اجرای کامل مجموعهٔ integration در پنجرهٔ ۱۵ دقیقه‌ای تایم‌اوت شد و آخرین اجرای کامل تأییدشده 145/145 روی `d03fbd6` است. جزئیات و محدودیت‌ها در [`reports/2026-12-27-566075f-local.md`](../quality/reports/2026-12-27-566075f-local.md)، [`reports/2026-12-27-0216e69-local.md`](../quality/reports/2026-12-27-0216e69-local.md) و [`reports/2026-12-27-dccbff0-local.md`](../quality/reports/2026-12-27-dccbff0-local.md). این‌ها تأیید محلی‌اند، نه CI/staging.
 
 ## ۲. روش و راهنمای خواندن
 
@@ -71,21 +71,21 @@
 
 - Docker/WSL در محیط محلی در دسترس نبود؛ اجرای compose (MinIO/Redis/Hangfire/observability) تأیید نشده است.
 - PostgreSQL محلی قابل حمل برای تست‌های integration استفاده شد؛ S3 واقعی نه (تست‌ها با S3 جعلی‌اند).
-- Lighthouse محلی روی `0216e69` (۲۸/۲۸ PASS) و `web:quality` محلی (شامل axe/کیبورد/چاپ/visual/contrast/PWA/Storybook) اجرا شده‌اند، اما Lighthouse/axe/e2e در CI HEAD و روی هاست واقعی اجرا نشده‌اند.
+- Lighthouse محلی روی `0216e69` (۲۸/۲۸ PASS)، مجموعهٔ CI-مانند Quality Suite روی `566075f` (۴۵۱/۴۵۱) و `web:quality` محلی (۴۸۵/۴۸۵ شامل axe/کیبورد/چاپ/visual/contrast/PWA/Storybook) اجرا شده‌اند، اما Lighthouse/axe/e2e در CI HEAD و روی هاست واقعی اجرا نشده‌اند؛ Visual فقط Windows/Chromium و محلی است.
 - صفحه‌خوان واقعی، دستگاه واقعی موبایل، PSP/حقوقی/بودجه/KPI/staging/production تأیید نشده‌اند.
 
 ## ۳. جمع‌بندی آماری
 
 ### ۳.۱ وضعیت ۱۲۷ قابلیت (مقایسه با `0868322`)
 
-| وضعیت | `0868322` | `dccbff0` | تغییر |
-|---|---:|---:|---:|
-| موجود | ۲۵ | ۳۰ | +۵ |
-| جزئی | ۴۳ | ۴۰ | −۳ |
-| نیست | ۳۴ | ۳۲ | −۲ |
-| تعویق | ۱۸ | ۱۸ | ۰ |
-| نامنطبق | ۷ | ۷ | ۰ |
-| **جمع** | **۱۲۷** | **۱۲۷** | — |
+| وضعیت | `0868322` | `dccbff0` | `566075f` | تغییر نسبت به `0868322` |
+|---|---:|---:|---:|---:|
+| موجود | ۲۵ | ۳۰ | ۲۹ | +۴ |
+| جزئی | ۴۳ | ۴۰ | ۴۱ | −۲ |
+| نیست | ۳۴ | ۳۲ | ۳۲ | −۲ |
+| تعویق | ۱۸ | ۱۸ | ۱۸ | ۰ |
+| نامنطبق | ۷ | ۷ | ۷ | ۰ |
+| **جمع** | **۱۲۷** | **۱۲۷** | **۱۲۷** | — |
 
 ### ۳.۲ توزیع فاز هدف (۱۲۷ قابلیت)
 
@@ -107,8 +107,8 @@
 |---|---:|---|
 | تست محلی (شامل Storybook/backend/S3 جعلی/ابزار با یادداشت محدودیت) | ۶۶ | تست‌های unit/integration/Playwright/Storybook/PWA محلی در `dccbff0` اجرا شده‌اند؛ ردیف‌های دارای یادداشت «staging تأییدنشده» فقط تأیید محلی دارند |
 | — | ۵۷ | عمدتاً «نیست/تعویق/نامنطبق» |
-| مستند + ابزار | ۱ | ۸۵ (Quality Report — ابزار، قالب و گزارش نمونهٔ محلی `a468200` در `docs/quality/` موجود است؛ تاریخچهٔ درون‌برنامه‌ای/CI نیست) |
-| مستند + CI تاریخی | ۱ | ۱۲۵ (آخرین CI سبز مستندشده `c5f12d2`؛ `HEAD` تأییدنشده) |
+| مستند + ابزار | ۱ | ۸۵ (Quality Report — ابزار، قالب، گزارش‌های محلی `a468200` تا `566075f` و اتصال آماده‌ی آرتیفکت CI در `docs/quality/`؛ اجرای واقعی CI و تاریخچهٔ درون‌برنامه‌ای/گزارش نهایی F7 نیست) |
+| مستند + CI تاریخی | ۱ | ۱۲۵ (آخرین CI سبز مستندشده `c5f12d2`؛ `HEAD` تأییدنشده؛ پوشش ۱۶ spec و آرتیفکت‌های `web-quality` در `566075f` محلی تأیید شده‌اند) |
 | کد/اسکریپت — اجرای کالیبره تأییدنشده | ۱ | ۱۲۶ (k6) |
 | مستند | ۱ | ۱۲۷ (ADRها) |
 | **جمع** | **۱۲۷** | — |
@@ -220,7 +220,7 @@
 | 82 | Low-End Device Simulator | P2 | F3 | جزئی | `ExperimentLab.tsx` (انتخاب tier/focus)؛ `deviceTier.ts`؛ `?motionDebug=1` | `experience.spec.ts`؛ `ExperimentLab.stories.tsx` | تست محلی | `?experience=low` و اجرای CPU/Network throttling در Playwright/Lighthouse نیست | — |
 | 83 | Privacy-Preserving Attention Map | P3 | F6 | نیست | — | `ADR-037` (سیاست k-حریم) | — | heatmap/attention map تجمیعی با حداقل k نیست | `analytics.privacy` |
 | 84 | Feature Flags | P1 | F5 | موجود | `src/Modules/Platform/Velora.Platform.*` (کاتالوگ ۱۲ کلید، `FeatureFlagEvaluator`، endpoint عمومی allowlist با `private, max-age=15`، admin با ETag/If-Match/audit)؛ `flags/featureFlags.ts` (TTL ۱۵ثانیه‌ای حافظه‌ای، fail-closed، بدون Web Storage)؛ `FeatureGate.tsx`؛ `AdminFeatureFlagsPanel.tsx` (فقط allowlist عمومی) | `PlatformFeatureFlagApiTests.cs`؛ `FeatureFlagTests.cs`؛ `quality-tests/content-flags.spec.ts` | تست محلی | UI/مصرف‌کنندهٔ فرانت‌اند و پنل ادمین اضافه شد؛ endpointهای عمومی Content خودشان پرچم را enforce نمی‌کنند (گیت UI است)، UI مدیریت محتوا نیست و ۶ پرچم خصوصی 6C غیرقابل‌دسترس/خاموش‌اند؛ content flags با مصوبه seed روشن و decision.compare/tco خاموش‌اند | ۱۲ کلید کاتالوگ (۶ عمومی/۶ خصوصی) |
-| 85 | Quality Report | P2 | F7 | جزئی | `tools/quality/*`؛ `tools/perf/*`؛ `tools/perf/lighthouse/run.mjs`؛ `tools/seo/check-ssr.mjs`؛ workflowها؛ قالب و گزارش‌های `docs/quality/reports/*` | `docs/quality/README.md`؛ `docs/security/quality-gates.md`؛ `docs/engineering/frontend-quality.md`؛ [`reports/2026-12-27-0216e69-local.md`](../quality/reports/2026-12-27-0216e69-local.md) | مستند + ابزار + گزارش محلی (Lighthouse ۲۸/۲۸) | قالب و گزارش‌های واقعی محلی موجودند (آخرین: Lighthouse محلی ۲۸/۲۸ روی `0216e69`)؛ تاریخچه‌ی درون‌برنامه‌ای/اتصال artifact CI، گزارش نهایی F7 با k6/e2e/CI Lighthouse و شواهد CI همان commit نیست | — |
+| 85 | Quality Report | P2 | F7 | جزئی | `tools/quality/*`؛ `tools/perf/*`؛ `tools/perf/lighthouse/run.mjs`؛ `tools/seo/check-ssr.mjs`؛ workflowها؛ قالب و گزارش‌های `docs/quality/reports/*` | `docs/quality/README.md`؛ `docs/security/quality-gates.md`؛ `docs/engineering/frontend-quality.md`؛ [`reports/2026-12-27-566075f-local.md`](../quality/reports/2026-12-27-566075f-local.md)؛ [`reports/2026-12-27-0216e69-local.md`](../quality/reports/2026-12-27-0216e69-local.md) | مستند + ابزار + گزارش محلی (Quality Suite CI-مانند ۴۵۱/۴۵۱، Lighthouse ۲۸/۲۸، reporter/آرتیفکت CI محلی) | قالب، گزارش‌ها و اتصال آرتیفکت CI موجود و محلی تأیید شدند؛ تاریخچه‌ی درون‌برنامه‌ای/گزارش نهایی F7 با k6/e2e/CI Lighthouse، اجرای واقعی CI همان commit و بیس‌لاین Linux نیست؛ Visual محلی Windows است | — |
 | 86 | Calm Mode Toggle | P0 | F1 | موجود | `experienceStore.ts` (کوکی `velora_experience`، `data-experience=calm`، `setCalm`، توقف autoplay)؛ `PreferencePanel.tsx` (`data-calm-toggle`)؛ `effectivePreset` | `experience.spec.ts`؛ `identity.spec.ts` | تست محلی | پیش‌فرض `defaultPreset='showcase'` است نه calm (شکاف «پیش‌فرض امن») | — |
 | 87 | Motion Director | P1 | F3 | موجود | `experience/motionDirector.ts` (حداکثر یک افکت heavy، pause در تب پنهان، visibilitychange)؛ `effectRegistry.ts`؛ `Reveal.tsx` | `experience.spec.ts`؛ `identity.spec.ts`؛ `storybook-experience-primitives.spec.ts` | تست محلی | ثبت/ترتیب reveal در همه‌ی صفحات واقعی کامل نیست | — |
 | 88 | Effect Inspector | P2 | F3 | جزئی | `components/experience/EffectInspector.tsx`؛ `?motionDebug=1`؛ `EffectInspector.stories.tsx` | `storybook-experience-primitives.spec.ts` | تست محلی Storybook | FPS/زمان فریم، بودجه‌ی canvas و علت فعال/غیرفعال‌شدن کامل نیست | — |
@@ -265,7 +265,7 @@
 | 122 | Publication Workflow | P1 | F5 | موجود | `Catalog` state machine/checklist/queue/audit + انتشار زمان‌بندی‌شده (outbox)؛ `AdminConsolePage.tsx`؛ `Content` workflow/revisions/preview/schedule/cancel/archive | `ContentArticleApiTests.cs`؛ `CatalogF5BApiTests.cs`؛ `e2e/admin-console.spec.ts`؛ `admin-publication.spec.ts`؛ `ArticleDomainTests.cs` | تست محلی | UI زمان‌بندی/دلیل رد در admin و UI کامل Content نیست؛ تفکیک نقش بازبین/تأییدکننده در صورت نیاز | `content.articles` |
 | 123 | Smart Caching | P1 | F6 | جزئی | PWA shell و کش جدای بستهٔ آفلاین عمومی (`build-service-worker.mjs`، بدون کش `/api`/خصوصی)؛ HTTP ETag/Cache-Control (public flags `private, max-age=15`؛ admin `no-store`)؛ پرچم عمومی با TTL ۱۵ثانیه‌ای در حافظه | `pwa.spec.ts`؛ `pwa.test.mjs`؛ `content-flags.spec.ts`؛ تست‌های integration caching | تست محلی | کش لایه‌ای/برچسب‌دار سرور برای کاتالوگ/جست‌وجو/رسانه و invalidation از Outbox نیست؛ Redis با ADR | — |
 | 124 | Zero-Downtime Migration | P1 | F5 | جزئی | migrations نسخه‌دار؛ `docs/operations/runbooks/migration-job.md` | SQL artifact tests/`check-sql` | تست محلی (ابزار) — staging تأییدنشده | expand/contract، backfill دسته‌ای، سازگاری API/کلاینت، rollback/PITR روی داده واقعی‌نما | — |
-| 125 | CI Guardian | P0 | F7 | موجود | `.github/workflows/ci.yml`؛ `cd.yml`؛ `tools/link-check`؛ `tools/perf` (size/Lighthouse/k6)؛ `tools/quality`؛ `tools/security`؛ `tools/openapi` | `docs/engineering/frontend-quality.md`؛ `docs/security/quality-gates.md` | مستند + CI تاریخی (آخرین سبز `c5f12d2`؛ `HEAD` تأییدنشده) | required checks/branch protection، سرویس‌های e2e در CI، e2e هرگز روی GitHub اجرا نشده، artifact/nightly/flaky، secret scanning/SBOM | — |
+| 125 | CI Guardian | P0 | F7 | جزئی | `.github/workflows/ci.yml`؛ `cd.yml`؛ `tools/link-check`؛ `tools/perf` (size/Lighthouse/k6)؛ `tools/quality`؛ `tools/security`؛ `tools/openapi` | `docs/engineering/frontend-quality.md`؛ `docs/security/quality-gates.md` | مستند + CI تاریخی (آخرین سبز `c5f12d2`؛ `HEAD` تأییدنشده) | جاب `web-quality` همهٔ ۱۶ spec مستقل از پلتفرم + آرتیفکت‌های `web-quality-artifacts`/`e2e-artifacts` و reporterهای HTML/JUnit فقط در CI را دارد؛ Visual محلی Windows است؛ required checks/branch protection، سرویس‌های e2e در CI، e2e هرگز روی GitHub اجرا نشده، k6/nightly/flaky، secret scanning/SBOM | — |
 | 126 | Load Test | P1 | F7 | جزئی | `tools/perf/k6/smoke.js`؛ `pnpm perf:smoke` | اسکریپت k6 (اجرای دستی/محدود) | کد/اسکریپت — اجرای کالیبره تأییدنشده | baseline/threshold کالیبره‌شده روی داده واقعی‌نما/staging، p50/p75/p95/p99/خطا/اشباع و artifact نیست | — |
 | 127 | Architecture Decision Record | P0 | F0 | موجود | `docs/adr/ADR-001` تا `ADR-039`؛ `docs/adr/README.md`؛ `docs/adr/template.md` | ADR-033 تا ADR-039 (Flags/Content/Offline/Media/Data/Realtime/Passkey) | مستند | اتصال ADR به PR/چک‌لیست و بازبینی دوره‌ای انحراف معماری؛ ADRهای 038/039 معوق | — |
 
