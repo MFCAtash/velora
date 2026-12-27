@@ -3,8 +3,8 @@
 کتابخانهٔ کامپوننت‌ها در `src/Clients/web/src/components/ui/` و کامپوننت‌های اتصال‌یافته در
 `src/Clients/web/src/components/`. همهٔ مقادیر ظاهری از توکن‌های تم (`--gold`, `--surface`,
 `--cta-*`, `--radius-*`, `--space-*`, `--halo-*`, `--brand-*`) خوانده می‌شوند؛ هیچ رنگ خامی در
-`components/ui/*.tsx` نوشته نمی‌شود (با `pnpm quality:test` محافظت می‌شود) و هر کامپوننت با هر ۳۵ تم
-(تیره و روشن) هماهنگ می‌ماند.
+`components/ui/*.tsx` نوشته نمی‌شود (با `pnpm quality:test` محافظت می‌شود) و هر کامپوننت با هر ۴۲ تم
+(تیره و روشن) و هر هفت Light Recipe هماهنگ می‌ماند.
 
 ## گالری بازبینی
 
@@ -32,7 +32,8 @@
 | `BrandVelocity` | نشان «Velocity V» (E) | `mono?`, `interactive?` |
 | `BrandRibbon` | کانسپت «Aurora Ribbon» (C) برای Brand Playground | `mono?`, `className?` |
 | `BrandLockup` | لاک‌آپ افقی/عمودی/تک‌رنگ Aurelia V + واردمارک لاتین و فارسی | `orientation?`, `mono?`, `wordmark?`, `nativeWordmark?`, `tagline?`, `className?` |
-| `ThemeStudio` | استودیوی تم در `/styleguide`: مقایسهٔ A/B، کنتراست زندهٔ AA/AAA، لینک `?a=&b=`، کپی توکن | — |
+| `ThemeStudio` | استودیوی تم در `/styleguide`: مقایسهٔ A/B، کارت‌های هفت Light Recipe با پیش‌نمایش جلوه‌ها و اعمال اتمیک، کنتراست زندهٔ AA/AAA، لینک `?a=&b=`/`?a=&b=&recipe=`، کپی توکن | — |
+| `ThemeSwitcher` | سوئیچر تم در هدر: فهرست سریع هفت Light Recipe کنار ۴۲ پالت تیره/روشن با پیش‌نمایش زنده | — |
 | `BrandPlayground` | مقایسهٔ کانسپت‌های A–E، لاک‌آپ‌ها، گالری دارایی‌ها، پیش‌نمایش هدر ایمیل، کیت چاپ و سربرگ A4، کیت چاپ نمایشگاهی، خلاصهٔ کاربرد و نتیجهٔ ثبت‌شدهٔ برند | `[data-brand-print-kit]`، `.brand-print-sheet` (`data-print-sheet="brand-sheet"`، `data-print-default`)؛ `[data-brand-exhibition-kit]` با `data-brand-exhibition="vehicle-label" | "business-card" | "envelope"` و چاپ با `printDocument(...)` |
 | `QrCode` | رندر QR واقعی به‌صورت SVG درون‌خطی از ماتریس `qrcode-generator` (بدون سرویس خارجی/`innerHTML`) | `value`, `label`, `className?`؛ `role="img"` و `aria-label`؛ رنگ از `--paper-ink`/`--print-paper` |
 | `VehicleLabelSheet` / `VehicleLabelSection` | برچسب نمایشگاهی A5 با مشخصات، قیمت، واترمارک و QR صفحهٔ خودرو؛ بخش صفحهٔ جزئیات خودرو با چاپ فقط همین برگه | `title`, `specs`, `priceText`, `priceIsReference`, `shareUrl`؛ `data-print-sheet="vehicle-label"`؛ `printDocument('vehicle-label')` |
@@ -125,10 +126,11 @@
 - `src/Clients/web/e2e/ui-components.spec.ts`: نمایش کامپوننت‌ها، نشان‌های A–E، بارگذاری واقعی
   شش تصویر گالری دارایی‌ها/هدر ایمیل در Brand Playground، آپلود، مرتب‌سازی جدول، دیالوگ تأیید،
   هالهٔ تمرکز و نور دنبال‌کننده.
-- `src/Clients/web/e2e/theme.spec.ts`: ۳۵ تم، شدت نور، جلای سطح، سرعت هاله، زاویهٔ بازتاب، تم
-  خودکار زمانی و سیستم، پیش‌نمایش زنده، Theme Studio (مقایسه، لینک `?a=&b=`، کنتراست زنده،
-  Reduce Effects/High Contrast، کپی توکن‌ها)، کیت چاپ Brand Playground، کیت نمایشگاهی و ارز
-  نمایشی.
+- `src/Clients/web/e2e/theme.spec.ts`: ۴۲ تم، هفت Light Recipe (اعمال اتمیک/ماندگاری/پاک‌کردن
+  حالت خودکار و نامعتبرشدن نشان فعال با تغییر هر کنترل)، شدت نور، جلای سطح، سرعت هاله، زاویهٔ
+  بازتاب، تم خودکار زمانی و سیستم، پیش‌نمایش زنده، Theme Studio (مقایسه، لینک `?a=&b=` و
+  `?a=&b=&recipe=`، پیش‌نمایش/اشتراک/اعمال دستور، کنتراست زنده، Reduce Effects/High Contrast،
+  کپی توکن‌ها)، کیت چاپ Brand Playground، کیت نمایشگاهی و ارز نمایشی.
 - `src/Clients/web/quality-tests/print.spec.ts`: جداسازی و چاپ بروشور/گزارش بازرسی در
   `emulateMedia({ media: 'print' })`، سربرگ/واترمارک/فوتر، پالت کاغذ گزارش بازرسی، برچسب
   نمایشگاهی صفحهٔ خودرو با QR واقعی، چاپ مستقل کارت/پاکت‌نامه/برچسب در کیت نمایشگاهی، کیت چاپ

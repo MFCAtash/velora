@@ -10,7 +10,7 @@ import { applyFixedTheme, waitForStablePage } from './support';
  * stay at or above its WCAG AA minimum; light themes must also resolve to the
  * light colour scheme.
  */
-test('computed tokens keep WCAG AA contrast in the browser for all 35 themes', async ({ page }) => {
+test('computed tokens keep WCAG AA contrast in the browser for all 42 themes', async ({ page }) => {
   await applyFixedTheme(page);
   await page.goto('/en/styleguide');
   await waitForStablePage(page);
@@ -129,4 +129,79 @@ test('light palettes report their computed semantic ratios', async ({ page }) =>
       expect(ratio ?? 0, `${theme}/${value.id} AA`).toBeGreaterThanOrEqual(pair?.minimum ?? 4.5);
     }
   }
+});
+
+test('Light Recipes apply atomically, persist, stay active only while all preferences match and preview in the studio', async ({ page }) => {
+  await applyFixedTheme(page);
+  await page.goto('/en/styleguide');
+  await waitForStablePage(page);
+
+  const switcher = page.locator('.theme-switch');
+  await switcher.locator('summary').click();
+  await expect(switcher.locator('.recipe-option')).toHaveCount(7);
+  await expect(switcher.locator('.theme-option')).toHaveCount(42);
+  await expect(page.locator('[data-recipe-option="orosi-night"]')).toBeVisible();
+
+  await page.locator('[data-recipe-option="zarrin-qalam"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'zarrin-qalam');
+  await expect(page.locator('html')).toHaveAttribute('data-light', 'soft');
+  await expect(page.locator('html')).toHaveAttribute('data-finish', 'matte');
+  await expect(page.locator('html')).toHaveAttribute('data-halo', 'off');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--reflect-angle').trim()
+      )
+    )
+    .toBe('105deg');
+  await expect(page.locator('[data-recipe-option="zarrin-qalam"]')).toHaveAttribute('aria-pressed', 'true');
+
+  await page.reload();
+  await waitForStablePage(page);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'zarrin-qalam');
+  await expect(page.locator('html')).toHaveAttribute('data-light', 'soft');
+  await expect(page.locator('html')).toHaveAttribute('data-finish', 'matte');
+  await expect(page.locator('html')).toHaveAttribute('data-halo', 'off');
+  await expect(page.locator('[data-recipe-option="zarrin-qalam"]')).toHaveAttribute('aria-pressed', 'true');
+
+  // Changing one preference keeps the palette but clears the recipe match.
+  await page.locator('.pref-panel summary').click();
+  await page.locator('[data-finish-option="glass"]').click();
+  await page.locator('.pref-panel summary').click();
+  await expect(page.locator('[data-recipe-option="zarrin-qalam"]')).toHaveAttribute('aria-pressed', 'false');
+
+  const studio = page.locator('.theme-studio');
+  const recipeCard = studio.locator('[data-studio-recipe="sahar-baran"]');
+  await recipeCard.click();
+  await expect(page).toHaveURL(/a=sahar-baran/);
+  await expect(page).toHaveURL(/recipe=sahar-baran/);
+  await expect(studio.locator('[data-studio-palette="a"]')).toHaveValue('sahar-baran');
+
+  const previewA = page.locator('[data-theme-preview="sahar-baran"]');
+  await expect(previewA).toHaveAttribute('data-recipe', 'sahar-baran');
+  await expect(previewA).toHaveAttribute('data-light', 'cinematic');
+  await expect(previewA).toHaveAttribute('data-finish', 'glass');
+  await expect(previewA).toHaveAttribute('data-halo', 'slow');
+  await expect(previewA).toHaveAttribute('style', /--reflect-angle:\s*120deg/);
+
+  await studio.locator('[data-studio-toggle="reduce"]').click();
+  await expect(previewA).toHaveAttribute('data-light', 'soft');
+  await expect(previewA).toHaveAttribute('data-finish', 'matte');
+  await expect(previewA).toHaveAttribute('data-halo', 'off');
+  await studio.locator('[data-studio-toggle="reduce"]').click();
+
+  await expect(studio.locator('.theme-studio-share input')).toHaveValue(/recipe=sahar-baran/);
+  await studio.locator('[data-studio-action="apply"]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'sahar-baran');
+  await expect(page.locator('html')).toHaveAttribute('data-light', 'cinematic');
+  await expect(page.locator('html')).toHaveAttribute('data-finish', 'glass');
+  await expect(page.locator('html')).toHaveAttribute('data-halo', 'slow');
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--reflect-angle').trim()
+      )
+    )
+    .toBe('120deg');
+  await expect(recipeCard).toHaveAttribute('data-recipe-active', 'true');
 });

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import type { ThemeId } from '../src/theme/themes';
 import { applyFixedTheme, waitForStablePage } from './support';
 
 /**
@@ -51,9 +52,12 @@ const locales = [
   { id: 'fa', path: (route: RouteDefinition) => route.faPath }
 ] as const;
 
-const lightThemes: Array<{ id: 'pearl-daylight' | 'ivory-sand'; name: string }> = [
+const lightThemes: Array<{ id: ThemeId; name: string }> = [
   { id: 'pearl-daylight', name: 'pearl-daylight' },
-  { id: 'ivory-sand', name: 'ivory-sand' }
+  { id: 'ivory-sand', name: 'ivory-sand' },
+  { id: 'zarrin-qalam', name: 'zarrin-qalam' },
+  { id: 'mah-kavir', name: 'mah-kavir' },
+  { id: 'firouzeh-dawn', name: 'firouzeh-dawn' }
 ];
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -82,7 +86,7 @@ async function checkRoute(
   page: Page,
   routePath: string,
   label: string,
-  theme?: 'pearl-daylight' | 'ivory-sand'
+  theme?: ThemeId
 ): Promise<void> {
   await applyFixedTheme(page, theme ? { theme } : {});
   await page.goto(routePath);
@@ -105,6 +109,26 @@ for (const theme of lightThemes) {
         await checkRoute(page, locale.path(route), `${theme.name}, ${locale.id}`, theme.id);
       });
     }
+  }
+}
+
+const switcherThemes: Array<{ id: ThemeId; name: string }> = [
+  { id: 'obsidian', name: 'obsidian' },
+  ...lightThemes
+];
+
+for (const theme of switcherThemes) {
+  for (const locale of locales) {
+    test(`no serious/critical axe violations: open theme panel with Light Recipes (${theme.name}, ${locale.id})`, async ({ page }) => {
+      const home = locale.id === 'en' ? '/en' : '/';
+      await applyFixedTheme(page, { theme: theme.id });
+      await page.goto(home);
+      await waitForStablePage(page);
+      await page.locator('.theme-switch summary').click();
+      await expect(page.locator('.recipe-panel-grid')).toBeVisible();
+      await expect(page.locator('.recipe-option')).toHaveCount(7);
+      await analyze(page, home, `open theme panel, ${theme.name}, ${locale.id}`);
+    });
   }
 }
 

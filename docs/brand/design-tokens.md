@@ -4,8 +4,9 @@
 `[data-theme="…"]` (توکن‌های معنایی هر تم). هیچ کامپوننتی نباید رنگ/شعاع/فاصلهٔ خام بنویسد؛ همه
 باید از این متغیرها بخوانند.
 
-> فهرست کامل **۳۵ تم** رنگ (۲۳ تم قبلی + ۱۰ تیره + ۲ روشن جدید، شامل `pearl-daylight` و
-> `ivory-sand`) در [themes.md](themes.md) آمده است. کامپوننت‌های پایه و محصول در
+> فهرست کامل **۴۲ تم** رنگ (۲۳ تم قبلی + ۱۴ تیره + ۵ روشن جدید، شامل `pearl-daylight`،
+> `ivory-sand`، `zarrin-qalam`، `mah-kavir` و `firouzeh-dawn`) و هفت **Light Recipe** در
+> [themes.md](themes.md) آمده است. کامپوننت‌های پایه و محصول در
 > [components.md](components.md) و کتاب کامل برند در [brand-book.md](brand-book.md) معرفی شده‌اند.
 
 ## ۱) دو لایهٔ رنگ
@@ -116,8 +117,9 @@
   `.theme-preview::before` از آن می‌خوانند.
 - `--logo-tile` پس‌زمینهٔ کاشی نشان را تعیین می‌کند؛ در تم‌های روشن عمداً تیره می‌ماند.
 - `.site-footer` پس‌زمینهٔ `--brand-900` و متن `--footer-text` دارد؛ در تم‌های روشن
-  `--brand-900` تیره می‌ماند اما `--footer-text` روشن است (`#c8ced8` برای `pearl-daylight` و
-  `#d6c8b4` برای `ivory-sand`) تا نسبت ≥ ۴٫۵:۱ حفظ شود.
+  `--brand-900` تیره می‌ماند اما `--footer-text` روشن است (`#c8ced8` برای `pearl-daylight`،
+  `#d6c8b4` برای `ivory-sand`، `#d9cdb8` برای `zarrin-qalam`، `#d8cbb8` برای `mah-kavir` و
+  `#cbe2dc` برای `firouzeh-dawn`) تا نسبت ≥ ۴٫۵:۱ حفظ شود.
 - `data-contrast="more"` (یا `prefers-contrast: more`) `--line` را به ۳۴٪ `--ink` تقویت و کادر
   سطوح شیشه‌ای/پنل‌ها را ۲px می‌کند.
 
@@ -143,7 +145,7 @@
 ۵. نشان‌های تعاملی متغیرهای محلی `--logo-tilt-x` و `--logo-tilt-y` را روی خود SVG می‌نویسند؛ این‌ها
    توکن سراسری نیستند و فقط برای tilt همان نشان‌اند.
 ۶. هر جفت متن معنایی و هر توقف گرادیان CTA باید WCAG AA (≥ ۴٫۵:۱) را پاس کند؛
-   `tools/quality/lib/theme.test.mjs` این را برای همهٔ ۳۵ تم بررسی می‌کند و Theme Studio همین
+   `tools/quality/lib/theme.test.mjs` این را برای همهٔ ۴۲ تم بررسی می‌کند و Theme Studio همین
    نسبت‌ها را زنده از مقادیر محاسبه‌شدهٔ CSS می‌سنجد.
 ۷. قانون Stylelint `velora/no-raw-colors` (در `src/Clients/web/stylelint.config.mjs` و پلاگین
    `stylelint.velora-no-raw-colors.mjs`) هر رنگ خام (hex، `rgb/rgba`، `hsl/hsla`، `hwb`، `lab/lch`،
@@ -158,7 +160,8 @@
 
 ## ۸) پیش‌نمایش زنده
 
-صفحهٔ `/styleguide` همهٔ توکن‌ها، کامپوننت‌ها و نشان‌های برند را روی ۳۵ تم نشان می‌دهد و شامل
-**Theme Studio** (مقایسهٔ A/B، سنجش زندهٔ AA/AAA، کپی توکن‌ها و لینک `?a=&b=`) و
-**Brand Playground** (مقایسهٔ A–E، لاک‌آپ‌ها و کیت چاپ/سربرگ A4) است. نمونهٔ اولیهٔ
+صفحهٔ `/styleguide` همهٔ توکن‌ها، کامپوننت‌ها و نشان‌های برند را روی ۴۲ تم نشان می‌دهد و شامل
+**Theme Studio** (مقایسهٔ A/B، کارت‌های هفت Light Recipe با پیش‌نمایش جلوه‌ها و اعمال اتمیک،
+سنجش زندهٔ AA/AAA، کپی توکن‌ها و لینک `?a=&b=` / `?a=&b=&recipe=`) و **Brand Playground**
+(مقایسهٔ A–E، لاک‌آپ‌ها و کیت چاپ/سربرگ A4) است. نمونهٔ اولیهٔ
 `src/Clients/web/preview/identity.html` فقط مرجع تاریخی ۹ تم هاله/نورانی است.

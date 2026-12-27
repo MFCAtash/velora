@@ -235,9 +235,12 @@ test('expanded axe, keyboard and Storybook gates cover every app route, locale a
     }
   }
 
-  // Every documented route runs in both locales, both light palettes and 320px reflow.
+  // Every documented route runs in both locales, all five light palettes and 320px reflow.
   assert.match(axe, /const locales = \[[\s\S]*?id: 'en'[\s\S]*?id: 'fa'[\s\S]*?\] as const;/);
-  assert.match(axe, /const lightThemes:[\s\S]*?'pearl-daylight'[\s\S]*?'ivory-sand'/);
+  assert.match(
+    axe,
+    /const lightThemes:[\s\S]*?'pearl-daylight'[\s\S]*?'ivory-sand'[\s\S]*?'zarrin-qalam'[\s\S]*?'mah-kavir'[\s\S]*?'firouzeh-dawn'/,
+  );
   assert.match(axe, /viewport: \{ width: 320, height: 640 \}/);
   assert.match(axe, /scrollWidth/);
 

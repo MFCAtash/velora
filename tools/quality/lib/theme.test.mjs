@@ -109,11 +109,14 @@ const messagesSource = read('src/Clients/web/src/i18n/messages.ts');
 const contrastSource = read('src/Clients/web/src/theme/contrast.ts');
 
 const themeIds = parseThemeIds(themesSource);
+const lightThemeBlock = themesSource.match(/export const lightThemeIds = \[([\s\S]*?)\] as const;/);
+assert.ok(lightThemeBlock, 'lightThemeIds array not found in themes.ts');
+const lightThemeIds = [...lightThemeBlock[1].matchAll(/'([a-z0-9-]+)'/g)].map((match) => match[1]);
 const tokenBlocks = parseBlocks(css, (tokens) => '--ink' in tokens && '--paper' in tokens);
 const ctaBlocks = parseBlocks(css, (tokens) => '--cta-bg' in tokens && '--cta-ink' in tokens);
 
 test('catalogue stays in parity across themes.ts, theme-init.js, labels, CSS and i18n', () => {
-  assert.equal(themeIds.length, 35);
+  assert.equal(themeIds.length, 42);
   assert.equal(unique(themeIds).length, themeIds.length);
   assert.deepEqual(themeIds.slice(0, 23), [
     'obsidian',
@@ -142,6 +145,8 @@ test('catalogue stays in parity across themes.ts, theme-init.js, labels, CSS and
   ]);
   assert.equal(themeIds[23], 'liquid-chrome');
   assert.equal(themeIds[34], 'ivory-sand');
+  assert.equal(themeIds[35], 'orosi-night');
+  assert.equal(themeIds[41], 'firouzeh-dawn');
   assert.deepEqual(parseInitThemes(initSource), themeIds);
 
   const labels = parseLabelThemes(labelsSource);
@@ -168,11 +173,16 @@ test('catalogue stays in parity across themes.ts, theme-init.js, labels, CSS and
   }
 });
 
-test('light palettes declare a light colour scheme and the 12 new palettes follow velvet', () => {
-  assert.match(themesSource, /lightThemeIds = \['pearl-daylight', 'ivory-sand'\] as const/);
-  const lightIds = ['pearl-daylight', 'ivory-sand'];
+test('light palettes declare a light colour scheme and the 19 added palettes follow velvet', () => {
+  assert.deepEqual(lightThemeIds, [
+    'pearl-daylight',
+    'ivory-sand',
+    'zarrin-qalam',
+    'mah-kavir',
+    'firouzeh-dawn',
+  ]);
   for (const { id, tokens } of tokenBlocks) {
-    if (lightIds.includes(id)) {
+    if (lightThemeIds.includes(id)) {
       assert.equal(tokens['color-scheme'], 'light', `${id} must declare color-scheme: light`);
       assert.ok(tokens['--logo-tile'], `${id} must keep a dark logo tile`);
     } else {
@@ -193,9 +203,205 @@ test('light palettes declare a light colour scheme and the 12 new palettes follo
     'celestial-gold',
     'pearl-daylight',
     'ivory-sand',
+    'orosi-night',
+    'zarrin-qalam',
+    'abnus-silver',
+    'anar-yalda',
+    'mah-kavir',
+    'sahar-baran',
+    'firouzeh-dawn',
   ]);
-  assert.equal(added.filter((id) => lightIds.includes(id)).length, 2);
-  assert.equal(added.filter((id) => !lightIds.includes(id)).length, 10);
+  assert.equal(added.filter((id) => lightThemeIds.includes(id)).length, 5);
+  assert.equal(added.filter((id) => !lightThemeIds.includes(id)).length, 14);
+});
+
+test('Light Recipes stay in parity across recipes, labels, messages, store and UI', () => {
+  const recipeSource = read('src/Clients/web/src/theme/lightRecipes.ts');
+  const idsBlock = recipeSource.match(/export const lightRecipeIds = \[([\s\S]*?)\] as const;/);
+  assert.ok(idsBlock, 'lightRecipeIds array not found in lightRecipes.ts');
+  const recipeIds = [...idsBlock[1].matchAll(/'([a-z0-9-]+)'/g)].map((match) => match[1]);
+  assert.deepEqual(recipeIds, [
+    'orosi-night',
+    'zarrin-qalam',
+    'abnus-silver',
+    'anar-yalda',
+    'mah-kavir',
+    'sahar-baran',
+    'firouzeh-dawn',
+  ]);
+
+  const recipesBlock = recipeSource.match(/export const lightRecipes:[\s\S]*?= \{([\s\S]*?)\n\};/);
+  assert.ok(recipesBlock, 'lightRecipes object not found in lightRecipes.ts');
+  const parsedRecipes = {};
+  for (const match of recipesBlock[1].matchAll(/'([a-z0-9-]+)': \{([\s\S]*?)\n  \}/g)) {
+    const [, key, body] = match;
+    const text = (name) => {
+      const field = body.match(new RegExp(`${name}:\\s*'([^']+)'`));
+      assert.ok(field, `${key} is missing ${name}`);
+      return field[1];
+    };
+    const angle = body.match(/angle:\s*(\d+)/);
+    assert.ok(angle, `${key} is missing angle`);
+    parsedRecipes[key] = {
+      id: text('id'),
+      palette: text('palette'),
+      finish: text('finish'),
+      intensity: text('intensity'),
+      angle: Number(angle[1]),
+      halo: text('halo'),
+    };
+  }
+  assert.deepEqual(parsedRecipes, {
+    'orosi-night': {
+      id: 'orosi-night',
+      palette: 'orosi-night',
+      finish: 'glass',
+      intensity: 'balanced',
+      angle: 135,
+      halo: 'slow',
+    },
+    'zarrin-qalam': {
+      id: 'zarrin-qalam',
+      palette: 'zarrin-qalam',
+      finish: 'matte',
+      intensity: 'soft',
+      angle: 105,
+      halo: 'off',
+    },
+    'abnus-silver': {
+      id: 'abnus-silver',
+      palette: 'abnus-silver',
+      finish: 'chrome',
+      intensity: 'balanced',
+      angle: 135,
+      halo: 'normal',
+    },
+    'anar-yalda': {
+      id: 'anar-yalda',
+      palette: 'anar-yalda',
+      finish: 'glass',
+      intensity: 'balanced',
+      angle: 150,
+      halo: 'normal',
+    },
+    'mah-kavir': {
+      id: 'mah-kavir',
+      palette: 'mah-kavir',
+      finish: 'glass',
+      intensity: 'soft',
+      angle: 135,
+      halo: 'off',
+    },
+    'sahar-baran': {
+      id: 'sahar-baran',
+      palette: 'sahar-baran',
+      finish: 'glass',
+      intensity: 'cinematic',
+      angle: 120,
+      halo: 'slow',
+    },
+    'firouzeh-dawn': {
+      id: 'firouzeh-dawn',
+      palette: 'firouzeh-dawn',
+      finish: 'glass',
+      intensity: 'balanced',
+      angle: 135,
+      halo: 'slow',
+    },
+  });
+  for (const recipe of Object.values(parsedRecipes)) {
+    assert.equal(recipe.id, recipe.palette, `${recipe.id} recipe id should match its palette`);
+    assert.ok(themeIds.includes(recipe.palette), `${recipe.id} palette is not in themeIds`);
+  }
+  for (const marker of [
+    'recipe.palette === state.theme',
+    'recipe.finish === state.finish',
+    'recipe.intensity === state.lightIntensity',
+    'recipe.angle === state.reflectAngle',
+    'recipe.halo === state.halo',
+    'export function findMatchingLightRecipe',
+  ]) {
+    assert.ok(recipeSource.includes(marker), `lightRecipes.ts is missing ${marker}`);
+  }
+
+  const notesBlock = labelsSource.match(
+    /export const lightRecipeNoteKeys[\s\S]*?= \{([\s\S]*?)\};/,
+  );
+  assert.ok(notesBlock, 'lightRecipeNoteKeys not found in themeLabels.ts');
+  const notes = [...notesBlock[1].matchAll(/^\s*(?:'([^']+)'|([a-z0-9-]+))\s*:\s*'([^']+)'/gm)].map(
+    (match) => ({ id: match[1] ?? match[2], key: match[3] }),
+  );
+  assert.deepEqual(notes.map((entry) => entry.id), recipeIds);
+  for (const entry of notes) assert.equal(entry.key, `recipe.${entry.id}.note`);
+
+  for (const language of ['fa', 'en']) {
+    const keys = parseMessageKeys(messagesSource, language);
+    for (const key of [
+      'recipe.label',
+      'recipe.switcherHint',
+      'recipe.active',
+      'themeStudio.recipesTitle',
+      'themeStudio.recipesHint',
+      'themeStudio.applyRecipe',
+    ]) {
+      assert.ok(keys.has(key), `missing ${key} in ${language}`);
+    }
+    for (const id of recipeIds) {
+      assert.ok(keys.has(`recipe.${id}.note`), `missing recipe.${id}.note in ${language}`);
+    }
+  }
+
+  const switcher = read('src/Clients/web/src/components/ThemeSwitcher.tsx');
+  for (const marker of [
+    'lightRecipeIds',
+    'lightRecipes',
+    'activeLightRecipe',
+    'applyLightRecipe',
+    'data-recipe-option',
+    'recipe.switcherHint',
+  ]) {
+    assert.ok(switcher.includes(marker), `ThemeSwitcher.tsx is missing ${marker}`);
+  }
+  const studio = read('src/Clients/web/src/components/ThemeStudio.tsx');
+  for (const marker of [
+    'lightRecipeIds',
+    'lightRecipes',
+    'activeLightRecipe',
+    'applyLightRecipe',
+    'data-studio-recipe',
+    'data-recipe-active',
+    'data-recipe=',
+    'themeStudio.applyRecipe',
+    '--reflect-angle',
+  ]) {
+    assert.ok(studio.includes(marker), `ThemeStudio.tsx is missing ${marker}`);
+  }
+  const storeSource = read('src/Clients/web/src/theme/themeStore.ts');
+  const applyBlock = storeSource.slice(
+    storeSource.indexOf('export function applyLightRecipe'),
+    storeSource.indexOf('export function getActiveLightRecipe'),
+  );
+  assert.ok(applyBlock.includes('withThemeSunrise'), 'applyLightRecipe must reuse theme sunrise');
+  for (const marker of [
+    'persistTheme(recipe.palette)',
+    'writeCookie(lightCookieName, recipe.intensity',
+    'writeCookie(finishCookieName, recipe.finish',
+    'writeCookie(haloCookieName, recipe.halo',
+    'writeCookie(reflectAngleCookieName, String(angle)',
+    'deleteCookie(autoThemeCookieName)',
+    'applyTheme(currentTheme)',
+    'applyIntensity(currentIntensity)',
+    'applyFinish(currentFinish)',
+    'applyHaloSpeed(currentHalo)',
+    'applyReflectAngle(currentAngle)',
+    'notify()',
+  ]) {
+    assert.ok(applyBlock.includes(marker), `applyLightRecipe is missing ${marker}`);
+  }
+  assert.ok(storeSource.includes('activeLightRecipe,'), 'useTheme must expose activeLightRecipe');
+  assert.ok(storeSource.includes('applyLightRecipe,'), 'useTheme must expose applyLightRecipe');
+  assert.ok(css.includes('.recipe-option'), 'styles.css is missing the switcher recipe styles');
+  assert.ok(css.includes('.theme-recipe-card'), 'styles.css is missing the studio recipe styles');
 });
 
 test('finish, halo speed and reflection angle preferences stay in parity with pre-paint bootstrap', () => {
@@ -354,7 +560,7 @@ test('light themes keep visual baselines, axe routes and browser contrast covera
   const support = read('src/Clients/web/quality-tests/support.ts');
   const config = read('src/Clients/web/playwright.quality.config.ts');
 
-  for (const id of ['pearl-daylight', 'ivory-sand']) {
+  for (const id of lightThemeIds) {
     assert.ok(visual.includes(id), `visual.spec.ts does not cover ${id}`);
     assert.ok(a11y.includes(id), `route-a11y.spec.ts does not cover ${id}`);
     for (const route of ['home-fa', 'catalog-en', 'vehicle-detail', 'styleguide', 'cart']) {
@@ -379,7 +585,7 @@ test('light themes keep visual baselines, axe routes and browser contrast covera
   }
   assert.match(config, /contrast/);
   const docs = read('docs/engineering/frontend-quality.md');
-  for (const marker of ['pearl-daylight', 'ivory-sand']) {
+  for (const marker of lightThemeIds) {
     assert.ok(docs.includes(marker), `frontend-quality.md does not document light baseline ${marker}`);
   }
 });

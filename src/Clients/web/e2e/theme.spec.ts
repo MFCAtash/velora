@@ -1,9 +1,10 @@
 import { expect, test } from '@playwright/test';
 
-const THEME_COUNT = 35;
+const THEME_COUNT = 42;
+const RECIPE_COUNT = 7;
 
 test.describe('theme switcher', () => {
-  test('defaults to Obsidian Gold and exposes 35 palette options', async ({ page }) => {
+  test('defaults to Obsidian Gold and exposes 42 palette and 7 recipe options', async ({ page }) => {
     await page.goto('/');
 
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'obsidian');
@@ -13,6 +14,11 @@ test.describe('theme switcher', () => {
     await expect(switcher.locator('summary')).toBeVisible();
 
     await switcher.locator('summary').click();
+    const recipes = switcher.locator('.recipe-option');
+    await expect(recipes).toHaveCount(RECIPE_COUNT);
+    for (const id of ['orosi-night', 'zarrin-qalam', 'abnus-silver', 'anar-yalda', 'mah-kavir', 'sahar-baran', 'firouzeh-dawn']) {
+      await expect(page.locator(`[data-recipe-option="${id}"]`)).toBeVisible();
+    }
     const options = switcher.locator('.theme-option');
     await expect(options).toHaveCount(THEME_COUNT);
     await expect(options.nth(0)).toHaveAttribute('aria-pressed', 'true');
@@ -21,6 +27,56 @@ test.describe('theme switcher', () => {
     }
     await expect(page.locator('[data-theme-option="pearl-daylight"]')).toBeVisible();
     await expect(page.locator('[data-theme-option="ivory-sand"]')).toBeVisible();
+    await expect(page.locator('[data-theme-option="firouzeh-dawn"]')).toBeVisible();
+  });
+
+  test('applies a Light Recipe atomically, marks it active and keeps it after reload', async ({ page }) => {
+    await page.goto('/');
+
+    // Automatic mode must be cleared by an explicit recipe choice.
+    await page.locator('.pref-panel summary').click();
+    const autoToggle = page.locator('[data-auto-theme-toggle="true"]');
+    await autoToggle.click();
+    await expect(autoToggle).toHaveAttribute('aria-checked', 'true');
+    await page.locator('.pref-panel summary').click();
+
+    await page.locator('.theme-switch summary').click();
+    const recipe = page.locator('[data-recipe-option="zarrin-qalam"]');
+    await expect(recipe).toHaveAttribute('aria-pressed', 'false');
+    await recipe.click();
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'zarrin-qalam');
+    await expect(page.locator('html')).toHaveAttribute('data-light', 'soft');
+    await expect(page.locator('html')).toHaveAttribute('data-finish', 'matte');
+    await expect(page.locator('html')).toHaveAttribute('data-halo', 'off');
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--reflect-angle').trim()
+      )
+    ).toBe('105deg');
+
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'zarrin-qalam');
+    await expect(page.locator('html')).toHaveAttribute('data-light', 'soft');
+    await expect(page.locator('html')).toHaveAttribute('data-finish', 'matte');
+    await expect(page.locator('html')).toHaveAttribute('data-halo', 'off');
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--reflect-angle').trim()
+      )
+    ).toBe('105deg');
+
+    await page.locator('.theme-switch summary').click();
+    await expect(page.locator('[data-recipe-option="zarrin-qalam"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('.theme-switch summary').click();
+
+    await page.locator('.pref-panel summary').click();
+    await expect(page.locator('[data-auto-theme-toggle="true"]')).toHaveAttribute('aria-checked', 'false');
+    await page.locator('[data-finish-option="glass"]').click();
+    await page.locator('.pref-panel summary').click();
+
+    await page.locator('.theme-switch summary').click();
+    await expect(page.locator('[data-recipe-option="zarrin-qalam"]')).toHaveAttribute('aria-pressed', 'false');
   });
 
   test('selects a theme and keeps it after reload', async ({ page }) => {
@@ -210,6 +266,52 @@ test.describe('theme studio and brand playground', () => {
     await page.reload();
     await expect(page.locator('[data-studio-palette="a"]')).toHaveValue('pearl-daylight');
     await expect(page.locator('[data-studio-palette="b"]')).toHaveValue('obsidian');
+  });
+
+  test('compares a Light Recipe with its own preview effects, shares it and applies it atomically', async ({ page }) => {
+    await page.goto('/styleguide');
+    const studio = page.locator('.theme-studio');
+
+    const recipeCard = studio.locator('[data-studio-recipe="sahar-baran"]');
+    await recipeCard.click();
+    await expect(page).toHaveURL(/a=sahar-baran/);
+    await expect(page).toHaveURL(/recipe=sahar-baran/);
+    await expect(studio.locator('[data-studio-palette="a"]')).toHaveValue('sahar-baran');
+    await expect(recipeCard).toHaveAttribute('aria-pressed', 'true');
+
+    const previewA = page.locator('[data-theme-preview="sahar-baran"]');
+    await expect(previewA).toHaveAttribute('data-recipe', 'sahar-baran');
+    await expect(previewA).toHaveAttribute('data-light', 'cinematic');
+    await expect(previewA).toHaveAttribute('data-finish', 'glass');
+    await expect(previewA).toHaveAttribute('data-halo', 'slow');
+    await expect(previewA).toHaveAttribute('style', /--reflect-angle:\s*120deg/);
+
+    // Reduced effects override the recipe preview only.
+    await studio.locator('[data-studio-toggle="reduce"]').click();
+    await expect(previewA).toHaveAttribute('data-light', 'soft');
+    await expect(previewA).toHaveAttribute('data-finish', 'matte');
+    await expect(previewA).toHaveAttribute('data-halo', 'off');
+    await studio.locator('[data-studio-toggle="reduce"]').click();
+
+    const shareInput = studio.locator('.theme-studio-share input');
+    await expect(shareInput).toHaveValue(/recipe=sahar-baran/);
+
+    // Selecting a manual palette clears the recipe selection.
+    await studio.locator('[data-studio-palette="a"]').selectOption('pearl-daylight');
+    await expect(page).not.toHaveURL(/recipe=/);
+    await recipeCard.click();
+    await studio.locator('[data-studio-action="apply"]').click();
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'sahar-baran');
+    await expect(page.locator('html')).toHaveAttribute('data-light', 'cinematic');
+    await expect(page.locator('html')).toHaveAttribute('data-finish', 'glass');
+    await expect(page.locator('html')).toHaveAttribute('data-halo', 'slow');
+    expect(
+      await page.evaluate(() =>
+        getComputedStyle(document.documentElement).getPropertyValue('--reflect-angle').trim()
+      )
+    ).toBe('120deg');
+    await expect(recipeCard).toHaveAttribute('data-recipe-active', 'true');
   });
 
   test('renders five brand concepts and the horizontal, vertical and mono lockups', async ({ page }) => {

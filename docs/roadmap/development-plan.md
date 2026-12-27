@@ -637,3 +637,34 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   است) و پوشش آن در سطح integration + تست MSW است؛ CI روی GitHub برای HEAD فعلی اجرا نشده
   (آخرین run سبز `48981884915` روی `c5f12d2`، job `e2e` هرگز روی GitHub اجرا نشده) و بقیهٔ
   اقلام باز G0–G5 بدون تغییر است.
+
+### پیشرفت — بستهٔ بصری: پالت‌ها، Light Recipes و استودیوی تم (۲۰۲۶-۱۲-۲۷)
+
+- **پالت‌ها:** هفت پالت جدید (چهار تیرهٔ `orosi-night`، `abnus-silver`، `anar-yalda`،
+  `sahar-baran` و سه روشن `zarrin-qalam`، `mah-kavir`، `firouzeh-dawn`) در `themes.ts`،
+  `theme-init.js`، `themeLabels.ts`، `styles.css` و پیام‌های fa/en اضافه شدند؛ مجموع به
+  **۴۲ تم** (۱۴ تیره + ۵ روشن جدید در کنار ۲۳ تم قبلی) رسید و `--footer-text` و توقف‌های CTA
+  سه تم روشن جدید برای AA تنظیم شدند.
+- **Light Recipes:** هفت دستور در `src/Clients/web/src/theme/lightRecipes.ts` تعریف شدند
+  (`orosi-night`: glass/balanced/135/slow؛ `zarrin-qalam`: matte/soft/105/off؛ `abnus-silver`:
+  chrome/balanced/135/normal؛ `anar-yalda`: glass/balanced/150/normal؛ `mah-kavir`:
+  glass/soft/135/off؛ `sahar-baran`: glass/cinematic/120/slow؛ `firouzeh-dawn`:
+  glass/balanced/135/slow). `themeStore` کنش اتمیک `applyLightRecipe` و تشخیص دستور فعال را
+  گرفت (پالت + چهار ترجیح با هم، پاک‌کردن حالت خودکار/سیستم و نوشتن همان کوکی‌های موجود؛
+  بدون Web Storage). `ThemeSwitcher` فهرست سریع دستورها را کنار ۴۲ پالت نشان می‌دهد و
+  `ThemeStudio` کارت‌های دستور با پیش‌نمایش جلوه‌ها، اعمال اتمیک، اشتراک `?a=&b=&recipe=`،
+  نشان «فعال» و override گزینهٔ Reduce Effects را دارد؛ کنترل‌های مستقل همچنان قابل تغییرند.
+  دامنهٔ انتخاب‌شده محدود ماند و موارد انتخاب‌نشده (FeatureFlagGate، OfflineShelf،
+  MediaAccentProvider، ContrastLens، ThemeGallery، Mvp0PaymentTimeline و لوگوی پیشنهادی)
+  اضافه نشدند؛ 6C همچنان پیش‌فرض-خاموش/معوق است.
+- **گیت‌ها/اجراهای محلی:** `pnpm quality:test` **۶۴/۶۴** (شامل گاردهای theme/brand/frontend)؛
+  `pnpm lint:i18n` و `pnpm lint:forbidden` سبز؛ `web` ‏`typecheck`/`lint`/`lint:css`/`build`
+  سبز؛ `pnpm web:size` سبز (JS **۲۴۸٫۴/۳۸۰**، CSS **۳۵٫۴/۶۰**، بزرگ‌ترین asset
+  **۱۵۶٫۳/۲۲۰** KiB gzip)؛ `pnpm web:quality` **۴۳۰/۴۳۰** (۲٫۱m؛ شامل visual **۳۴/۳۴**،
+  route-a11y **۲۸۸/۲۸۸** و contrast **۳/۳**)؛ `pnpm web:quality:storybook` **۳۵/۳۵** و
+  `pnpm web:quality:pwa` **۳/۳**؛ E2E تم با mock محلی **۱۳/۱۳** (شامل اعمال اتمیک/ماندگاری
+  دستور و استودیو)؛ `pnpm link-check` (۱۱۸ فایل) و `git diff --check` سبز.
+- **تأییدنشده/محدود:** بیس‌لاین‌های Visual جدید (۱۵ فایل) فقط Windows/Chromium هستند و در
+  CI لینوکس اجرا نمی‌شوند؛ CI روی GitHub برای HEAD این دور اجرا نشده (commit بدون push است)؛
+  E2E واقعی با backend/PG، Lighthouse و بازبینی دستی صفحه‌خوان/مرورگرها در این دور اجرا
+  نشدند؛ Docker/WSL در این محیط نیست و بقیهٔ اقلام باز G0–G5 بدون تغییر است.

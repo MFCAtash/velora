@@ -49,17 +49,26 @@
 ## ۳) پالت رنگ و تم‌ها
 
 - **لایهٔ ثابت برند:** `--brand-*` فقط برای لوگو، آیکن‌ها، OG و تصویرسازی.
-- **لایهٔ معنایی تم:** `--ink`, `--paper`, `--surface`, `--gold`, `--cta-*`, … که با ۳۵ تم عوض
+- **لایهٔ معنایی تم:** `--ink`, `--paper`, `--surface`, `--gold`, `--cta-*`, … که با ۴۲ تم عوض
   می‌شوند.
-- **۳۵ تم:** ۲۳ تم قبلی بدون تغییر در شناسه/ترتیب (۱۰ پایه + ۴ هاله + ۵ نورانی + ۴ تکمیلی) به‌علاوهٔ
-  ۱۲ تم جدید: ۱۰ تیره (`liquid-chrome`, `prism-refract`, `sakura-noir`, `ocean-abyss`,
+- **۴۲ تم:** ۲۳ تم قبلی بدون تغییر در شناسه/ترتیب (۱۰ پایه + ۴ هاله + ۵ نورانی + ۴ تکمیلی) به‌علاوهٔ
+  ۱۹ تم جدید: ۱۴ تیره (`liquid-chrome`, `prism-refract`, `sakura-noir`, `ocean-abyss`,
   `volcanic-ash`, `patina-copper`, `lunar-silver`, `neon-grid`, `royal-garnet`,
-  `celestial-gold`) و ۲ روشن (`pearl-daylight`, `ivory-sand`). همه در `themes.ts` / `styles.css` /
-  `theme-init.js` / `themeLabels.ts` / پیام‌ها هم‌گام نگه داشته می‌شوند.
+  `celestial-gold`, `orosi-night`, `abnus-silver`, `anar-yalda`, `sahar-baran`) و ۵ روشن
+  (`pearl-daylight`, `ivory-sand`, `zarrin-qalam`, `mah-kavir`, `firouzeh-dawn`). همه در
+  `themes.ts` / `styles.css` / `theme-init.js` / `themeLabels.ts` / پیام‌ها هم‌گام نگه داشته
+  می‌شوند.
 - **تم‌های روشن:** بازنویسی کامل توکن‌های معنایی + `color-scheme: light` + کاشی لوگو و فوتر
   تیره با متن روشن (`--footer-text` روشن)؛ کنتراست AA در تست ایستا، ممیزی مرورگری
-  `contrast.spec.ts` و axe روی هر شش مسیر بررسی می‌شود و دو تم روی پنج مسیر کلیدی بیس‌لاین
-  تصویری Windows دارند.
+  `contrast.spec.ts` و axe روی ۲۲ مسیر `route-a11y` در هر دو زبان (به‌همراه پنل باز تم/Light
+  Recipes) بررسی می‌شود و هر پنج تم روشن روی پنج مسیر کلیدی بیس‌لاین تصویری Windows دارند
+  (۲۵ بیس‌لاین روشن؛ مجموع ۳۴).
+- **Light Recipes:** هفت ترکیب آماده از پالت + جلای سطح + شدت نور + زاویهٔ بازتاب + سرعت هاله
+  (`orosi-night`, `zarrin-qalam`, `abnus-silver`, `anar-yalda`, `mah-kavir`, `sahar-baran`,
+  `firouzeh-dawn`) که از سوئیچر هدر یا Theme Studio اعمال می‌شوند؛ اعمال هر دستور اتمیک است،
+  حالت خودکار را خاموش می‌کند، در همان کوکی‌های موجود ذخیره می‌شود و هر کنترل بعد از آن همچنان
+  مستقل قابل تغییر است. نشان «فعال» فقط وقتی نمایش داده می‌شود که هر پنج مقدار با دستور برابر
+  باشند.
 - **کنتراست:** همهٔ جفت‌های متنی معنایی و توقف‌های گرادیان CTA حداقل ۴٫۵:۱ هستند؛ تست خودکار
   `tools/quality/lib/theme.test.mjs` جلوی افت را می‌گیرد.
 - **کنترل‌های نور/سطح:** شدت نور (`soft`/`balanced`/`cinematic`، کوکی `velora_light`)، جلای سطح
@@ -71,8 +80,9 @@
   خودکار را خاموش می‌کند.
 - **پیش‌نمایش زنده:** hover/focus روی گزینه‌ها فقط DOM را موقتاً تغییر می‌دهد؛ خروج/Escape پالت
   ذخیره‌شده را برمی‌گرداند.
-- **Theme Studio:** در `/styleguide` — مقایسهٔ کنار هم دو پالت، سنجش زندهٔ WCAG AA/AAA،
-  Reduce Effects/High Contrast، لینک اشتراک `?a=&b=` و کپی توکن‌های CSS. جزئیات در
+- **Theme Studio:** در `/styleguide` — مقایسهٔ کنار هم دو پالت یا یک Light Recipe با جلوه‌های
+  پیش‌نمایش خودش، سنجش زندهٔ WCAG AA/AAA، Reduce Effects/High Contrast، لینک اشتراک
+  `?a=&b=` / `?a=&b=&recipe=...`، کپی توکن‌های CSS و اعمال اتمیک دستور. جزئیات در
   [`themes.md`](themes.md).
 
 جزئیات: [`themes.md`](themes.md) و [`design-tokens.md`](design-tokens.md).
@@ -157,8 +167,8 @@
 - **View Transitions:** اکنون در SPA با `document.startViewTransition` و پیش‌بارگذاری چانک مسیر
   پیاده شده و با `prefers-reduced-motion` غیرفعال می‌شود؛ تأیید بصری روی مرورگرهای غیر Chromium
   انجام نشده است.
-- **Visual Regression و Storybook:** Storybook 11 با Vite و axe-core، ۱۹ بیس‌لاین Playwright
-  (۹ مسیر تم تیره + ۱۰ بیس‌لاین تم‌های روشن) روی Windows تولید شده‌اند؛ بیس‌لاین‌های
+- **Visual Regression و Storybook:** Storybook 11 با Vite و axe-core، ۳۴ بیس‌لاین Playwright
+  (۹ مسیر تم تیره + ۲۵ بیس‌لاین پنج تم روشن) روی Windows تولید شده‌اند؛ بیس‌لاین‌های
   لینوکس/سایر پلتفرم‌ها و مرورگرها وجود ندارند.
 - **Stylelint:** قانون رنگ خام به‌صورت پلاگین Stylelint پیاده و همهٔ ۷۱ خط رنگ خام غیرتوکنی
   `styles.css` مهاجرت داده شد؛ استثناهای چاپ/ماسک/سواچ از طریق توکن‌ها مستندند.
@@ -179,8 +189,9 @@
 
 ## ۹) تست و بازبینی
 
-- `pnpm quality:test` — برابری ۳۵ تم، کنتراست AA (شامل دو تم روشن)، تم خودکار زمانی/سیستم،
-  برابری کنترل‌های فینیش/هاله/زاویه با بوت‌استرپ، نبود رنگ خام، دارایی‌های برند (آیکن تطبیقی،
+- `pnpm quality:test` — برابری ۴۲ تم و ۷ Light Recipe، کنتراست AA (شامل پنج تم روشن)، تم خودکار
+  زمانی/سیستم، برابری کنترل‌های فینیش/هاله/زاویه و اعمال اتمیک دستور با بوت‌استرپ، نبود رنگ
+  خام، دارایی‌های برند (آیکن تطبیقی،
   مونوگرام، لاک‌آپ‌ها، هدر ایمیل)، قالب برند ایمیل، گالری دارایی‌ها/پیش‌نمایش ایمیل/کیت چاپ و
   کیت چاپ نمایشگاهی در Brand Playground، سیستم چاپ اسناد (`print.test.mjs` شامل صفحه‌های نام‌دار،
   QR بدون `innerHTML`/سرویس خارجی و هم‌گامی ترجمه‌ها)، تولید سرویس‌ورکر و گاردهای کیفیت
@@ -189,8 +200,9 @@
   هدر `email-header.png`، preheader، کدگذاری لینک و fallback متنی.
 - `pnpm --dir src/Clients/web run lint`، `lint:css`، `typecheck`، `build`، `build-storybook`،
   `pnpm web:size`، `lint:i18n`، `lint:forbidden`، `link-check`.
-- `pnpm web:quality` — Visual Regression (۱۹ بیس‌لاین)، axe مسیرها (۶ مسیر تیره + ۶ مسیر برای
-  هر تم روشن)، ممیزی کنتراست محاسبه‌شدهٔ ۳۵ تم، View Transitions و ۵ تست چاپ
+- `pnpm web:quality` — Visual Regression (۳۴ بیس‌لاین: ۹ مسیر تیره + ۲۵ بیس‌لاین پنج تم روشن)،
+  axe مسیرها (تم تیره + پنج تم روشن، به‌همراه پنل باز Light Recipes)، ممیزی کنتراست محاسبه‌شدهٔ
+  ۴۲ تم و تعامل اتمیک دستورها، View Transitions و ۵ تست چاپ
   (`quality-tests/print.spec.ts` شامل برچسب نمایشگاهی صفحهٔ خودرو و کیت نمایشگاهی Brand Playground)
   روی دادهٔ mock؛ `pnpm web:quality:storybook` — axe همهٔ استوری‌ها؛ `pnpm web:quality:pwa` —
   کنترل Service Worker، پیش‌کش پوسته، ناوبری آفلاین و پاک‌سازی کش قدیمی.

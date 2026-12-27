@@ -19,7 +19,7 @@
 - CSF نسل بعد (Storybook 11): `preview.meta({...})` و `meta.story({...})`.
 - دکوراتور `MemoryRouter` + `I18nProvider` تا کامپوننت‌های وابسته به مسیر/زبان رندر شوند.
 - نوار ابزار `Theme` و `Locale` روی `<html data-theme>` و `lang/dir` اثر می‌گذارد؛ فهرست تم از
-  `themeIds` (۳۵ تم) خوانده می‌شود، تم پیش‌فرض `obsidian` و زبان پیش‌فرض `fa` است.
+  `themeIds` (۴۲ تم) خوانده می‌شود، تم پیش‌فرض `obsidian` و زبان پیش‌فرض `fa` است.
 - افزونه‌ها: `@storybook/addon-a11y` و `@storybook/addon-docs`.
 - دستورها:
   - `pnpm --dir src/Clients/web run storybook` (سرور توسعه روی ۶۰۰۶)
@@ -53,10 +53,10 @@
   hydration/فونت/تصاویر eager.
 - مسیرهای پایه (تم تیره): خانهٔ فارسی/انگلیسی، کاتالوگ فارسی/انگلیسی، جزئیات خودرو، جزئیات
   آگهی، درباره، Style Guide و سبد خرید.
-- **بیس‌لاین‌های تم روشن:** برای هر دو تم `pearl-daylight` و `ivory-sand` روی پنج مسیر کلیدی
-  `home-fa`، `catalog-en`، `vehicle-detail`، `styleguide` و `cart` (۱۰ بیس‌لاین اضافه؛ مجموع
-  ۱۹). `applyFixedTheme(page, { theme: 'pearl-daylight' })` پالت روشن را با همان تثبیت‌ها اعمال
-  می‌کند.
+- **بیس‌لاین‌های تم روشن:** برای هر پنج تم روشن `pearl-daylight`، `ivory-sand`، `zarrin-qalam`،
+  `mah-kavir` و `firouzeh-dawn` روی پنج مسیر کلیدی `home-fa`، `catalog-en`، `vehicle-detail`،
+  `styleguide` و `cart` (۲۵ بیس‌لاین اضافه؛ مجموع ۳۴). `applyFixedTheme(page, { theme: ... })`
+  پالت روشن را با همان تثبیت‌ها اعمال می‌کند.
 - بیس‌لاین‌ها: `quality-tests/visual.spec.ts-snapshots/*-chromium-win32.png`.
 - دستورها:
   - `pnpm --dir src/Clients/web run test:quality` (مقایسه)
@@ -72,29 +72,39 @@
 - مسیرها: **۲۲ مسیر** در سه گروه — عمومی/نمایشی (خانه، کاتالوگ، جزئیات خودرو، جزئیات آگهی،
   درباره، Style Guide، سبد خرید، مقایسه، علاقه‌مندی‌ها و ۴۰۴)، احراز هویت (ورود، ثبت‌نام،
   فراموشی رمز، بازنشانی رمز، تأیید ایمیل و MFA) و مسیرهای خصوصی در حالت کاربر خارج‌شده
-  (گاراژ، هشدارها، سفارش‌ها، پنل مدیریت، CRM و فروش). هر مسیر با هر سه تم `obsidian`،
-  `pearl-daylight` و `ivory-sand` و در **هر دو زبان `en`/LTR و `fa`/RTL** اجرا می‌شود
-  (**۱۳۲ تست axe** = ۲۲ × ۳ × ۲)؛ گارد ایستای `tools/quality/lib/frontend.test.mjs` همهٔ
-  مسیرهای `App.tsx` را با این فهرست تطبیق می‌دهد.
+  (گاراژ، هشدارها، سفارش‌ها، پنل مدیریت، CRM و فروش). هر مسیر با تم پایهٔ `obsidian` و هر پنج
+  تم روشن (`pearl-daylight`، `ivory-sand`، `zarrin-qalam`، `mah-kavir`، `firouzeh-dawn`) و در
+  **هر دو زبان `en`/LTR و `fa`/RTL** اجرا می‌شود (**۲۶۴ تست axe** = ۲۲ × ۶ × ۲)؛ به‌علاوه
+  **۱۲ تست** برای پنل باز تم/دستورهای نور روی شش تم (`obsidian` + پنج روشن) در دو زبان؛ گارد
+  ایستای `tools/quality/lib/frontend.test.mjs` همهٔ مسیرهای `App.tsx` را با این فهرست تطبیق
+  می‌دهد.
 - **reflow موبایل:** شش مسیر کلیدی (خانه، کاتالوگ، جزئیات خودرو، جزئیات آگهی، سبد خرید و ورود)
   در هر دو زبان در ویوپورت ۳۲۰×۶۴۰ CSS px بررسی می‌شوند؛ نبود سرریز افقی
   (`scrollWidth <= clientWidth + 1`) و صفر نقض serious/critical axe (**۱۲ تست**).
-- **تم‌های روشن:** همان مسیرها برای `pearl-daylight` و `ivory-sand` هم اجرا می‌شوند. اجرای اولیه
-  روی شش مسیر یک نقض واقعی `color-contrast` را در فوتر تم‌های روشن پیدا
-  کرد (متن تیرهٔ `--footer-text` روی پس‌زمینهٔ تیرهٔ `--brand-900`، نسبت ۲٫۲۴:۱)؛ مقدار
-  `--footer-text` برای این دو تم به رنگ روشن (`#c8ced8` و `#d6c8b4`) اصلاح شد و گارد ایستا هم
-  جفت `--footer-text`/`--brand-900` را بررسی می‌کند.
+- **تم‌های روشن:** همان مسیرها برای هر پنج تم روشن هم اجرا می‌شوند. اجرای اولیه روی شش مسیر یک
+  نقض واقعی `color-contrast` را در فوتر تم‌های روشن پیدا کرد (متن تیرهٔ `--footer-text` روی
+  پس‌زمینهٔ تیرهٔ `--brand-900`، نسبت ۲٫۲۴:۱)؛ مقدار `--footer-text` برای `pearl-daylight` و
+  `ivory-sand` به `#c8ced8`/`#d6c8b4` و برای سه تم جدید به `#d9cdb8`/`#d8cbb8`/`#cbe2dc`
+  اصلاح شد و گارد ایستا هم جفت `--footer-text`/`--brand-900` را برای همهٔ تم‌ها بررسی می‌کند.
 - قاعدهٔ گیت: **صفر نقض serious/critical** با تگ‌های `wcag2a`, `wcag2aa`,
   `wcag21a`, `wcag21aa`, `wcag22aa`؛ پیام شکست شامل selector و خلاصهٔ رنگ/نسبت هر گره است.
+  مجموع تست‌های `route-a11y.spec.ts` **۲۸۸ تست** است (۲۶۴ axe مسیرها + ۱۲ پنل تم + ۱۲ reflow).
 - **ممیزی کنتراست محاسبه‌شده در مرورگر:** `quality-tests/contrast.spec.ts` صفحهٔ
-  `/en/styleguide` را باز می‌کند، `data-theme` را روی ۳۵ تم می‌چرخاند و مقادیر محاسبه‌شدهٔ
+  `/en/styleguide` را باز می‌کند، `data-theme` را روی ۴۲ تم می‌چرخاند و مقادیر محاسبه‌شدهٔ
   توکن‌ها را با `getComputedStyle` می‌خواند؛ هر شش جفت معنایی و همهٔ توقف‌های CTA باید ≥ ۴٫۵:۱
-  باشند و تم‌های روشن باید `color-scheme: light` برگردانند. نسبت‌های محاسبه‌شدهٔ فعلی تم‌های
-  روشن:
+  باشند و تم‌های روشن باید `color-scheme: light` برگردانند. همین فایل رفتار اتمیک و ماندگاری
+  هفت Light Recipe، پیش‌نمایش/اشتراک/اعمال دستور در Theme Studio و override گزینهٔ Reduce Effects
+  را هم در مرورگر بررسی می‌کند (**۳ تست**). نسبت‌های محاسبه‌شدهٔ فعلی تم‌های روشن:
   - `pearl-daylight`: متن اصلی ۱۵٫۶۶، متن ثانویه ۹٫۱۹، متن روی سطح ۱۴٫۱۰، متن کم‌رنگ ۵٫۵۸،
     اکسنت روی سطح ۶٫۳۰، فوتر ۱۱٫۴۴ و ضعیف‌ترین توقف CTA ۵٫۷۸.
   - `ivory-sand`: متن اصلی ۱۵٫۳۹، متن ثانویه ۹٫۲۳، متن روی سطح ۱۳٫۶۳، متن کم‌رنگ ۵٫۹۱،
     اکسنت روی سطح ۷٫۴۵، فوتر ۱۱٫۲۶ و ضعیف‌ترین توقف CTA ۶٫۵۶.
+  - `zarrin-qalam`: متن اصلی ۱۷٫۵۵، متن ثانویه ۱۰٫۵۸، متن روی سطح ۱۳٫۵۰، متن کم‌رنگ ۷٫۶۱،
+    اکسنت روی سطح ۶٫۱۰، فوتر ۱۱٫۶۲ و ضعیف‌ترین توقف CTA ۴٫۶۵.
+  - `mah-kavir`: متن اصلی ۱۶٫۵۸، متن ثانویه ۱۰٫۳۷، متن روی سطح ۱۳٫۳۳، متن کم‌رنگ ۶٫۴۸،
+    اکسنت روی سطح ۴٫۹۹، فوتر ۱۰٫۹۸ و ضعیف‌ترین توقف CTA ۵٫۹۵.
+  - `firouzeh-dawn`: متن اصلی ۱۷٫۱۰، متن ثانویه ۱۰٫۰۴، متن روی سطح ۱۴٫۴۴، متن کم‌رنگ ۶٫۵۱،
+    اکسنت روی سطح ۴٫۹۴، فوتر ۱۱٫۸۲ و ضعیف‌ترین توقف CTA ۶٫۷۹.
 - اجرا: `pnpm --dir src/Clients/web run test:quality` (همراه visual، keyboard، view-transition، contrast و print).
 
 > axe فقط بخشی از WCAG را به‌صورت خودکار بررسی می‌کند. ناوبری با کیبورد، screen reader،
@@ -166,6 +176,16 @@
   `src/theme/contrast.ts` (خواندن مقادیر محاسبه‌شدهٔ CSS و محاسبهٔ نسبت WCAG با برچسب AA/AAA)،
   کلیدهای Reduce Effects/High Contrast، کپی لینک و کپی توکن‌های CSS. هیچ حالت سراسری یا Web
   Storage ندارد.
+- **Light Recipes:** هفت دستور در `src/theme/lightRecipes.ts` (`orosi-night`, `zarrin-qalam`,
+  `abnus-silver`, `anar-yalda`, `mah-kavir`, `sahar-baran`, `firouzeh-dawn`) که هر کدام یک پالت
+  و چهار ترجیح جلوه (جلای سطح، شدت نور، زاویهٔ بازتاب و سرعت هاله) را تعریف می‌کنند. در
+  `ThemeSwitcher` فهرست سریع دستورها و در `ThemeStudio` کارت‌های دستور با پیش‌نمایش جلوه‌های همان
+  دستور دیده می‌شود؛ انتخاب دستور در استودیو `?a=&b=&recipe=` را به‌روز می‌کند و دکمهٔ اعمال،
+  پالت و چهار جلوه را در یک کنش اتمیک ذخیره می‌کند، حالت خودکار/سیستم را پاک می‌کند و همان
+  کوکی‌های موجود (`velora_theme`, `velora_finish`, `velora_light`, `velora_angle`,
+  `velora_halo`) را می‌نویسد. نشان «فعال» فقط وقتی دیده می‌شود که هر پنج مقدار فعلی با دستور برابر
+  باشند؛ کنترل‌های مستقل بعد از اعمال همچنان قابل تغییرند و Reduce Effects پیش‌نمایش استودیو را
+  به `soft`/`matte`/`off` override می‌کند. `--reflect-angle` هر پنل پیش‌نمایش صریح ست می‌شود.
 - **Brand Playground:** `src/Clients/web/src/components/BrandPlayground.tsx` در `/styleguide`؛
   مقایسهٔ A–E، لاک‌آپ افقی/عمودی/تک‌رنگ با واردمارک فارسی و لاتین، گالری پنج دارایی برداری
   (`favicon-light/dark`, `monogram`, `logo-horizontal`, `logo-mono`)، پیش‌نمایش
@@ -180,8 +200,9 @@
   اعمال می‌شوند و در `tools/quality/lib/theme.test.mjs` برابری آن‌ها با `themes.ts` و
   `themeStore.ts` بررسی می‌شود. `prefers-reduced-motion` و `prefers-contrast: more` در CSS
   پشتیبانی می‌شوند.
-- **تست‌ها:** گاردهای ایستا در `tools/quality/lib/theme.test.mjs` (۳۵ تم، کنتراست AA شامل تم‌های
-  روشن و فوتر، کنترل‌ها، نگاشت سیستم، وجود ۱۰ بیس‌لاین تم روشن و پوشش axe/کنتراست مرورگری) و
+- **تست‌ها:** گاردهای ایستا در `tools/quality/lib/theme.test.mjs` (۴۲ تم، ۷ Light Recipe، کنتراست
+  AA شامل تم‌های روشن و فوتر، کنترل‌ها، نگاشت سیستم، اعمال اتمیک/پیش‌نمایش/اشتراک دستور، وجود ۲۵
+  بیس‌لاین پنج تم روشن و پوشش axe/کنتراست مرورگری) و
   `brand.test.mjs` (آیکن تطبیقی، لاک‌آپ‌ها، مونوگرام، هدر ایمیل، قالب برند ایمیل، گالری دارایی‌ها)
   و تست‌های واحد `EmailDeliveryTests` (هدر، preheader، کدگذاری، fallback)؛ تست رفتاری در
   `e2e/theme.spec.ts` و `e2e/ui-components.spec.ts` (از جمله بارگذاری واقعی هر شش تصویر
@@ -200,7 +221,8 @@
   `afterprint`، پیش‌نمایش/چاپ مستقل سه برگهٔ `[data-brand-exhibition-kit]` در `/styleguide`،
   پیش‌نمایش/چاپ کیت `[data-brand-print-kit]` و دست‌نخورده‌ماندن صفحه‌های بدون برگه را می‌سنجد.
   `playwright.quality.config.ts` الگوی `print` را شامل می‌شود؛ بنابراین `test:quality` در مجموع
-  **۱۸۰ تست** (۱۹ visual، ۱۴۴ axe/reflow، ۷ keyboard، ۲ contrast، ۳ View Transitions و ۵ print) اجرا می‌کند و جاب
+  **۴۳۰ تست** (۳۴ visual، ۲۸۸ axe/reflow/پنل تم، ۷ keyboard، ۳ contrast، ۶ View Transitions،
+  ۵ print و ۸۷ تست سایر specهای کیفیت) اجرا می‌کند و جاب
   CI `web-quality` نیز فیلتر `print` را دارد.
 - **گارد ایستا:** `tools/quality/lib/print.test.mjs` (۳ تست) وجود `@page` A4 با حاشیهٔ
   `14mm 12mm 16mm`، صفحه‌های نام‌دار `@page label` (A5) و `@page card` (۸۵×۴۸mm)، انتساب
@@ -251,7 +273,8 @@
     `window.prompt` در `src`، حداقل ۲۳ استوری در ۱۰ فایل، دوزبانگی پوسته/مانیفست، تنظیم
     `lang`/`dir` پیش از هیدریشن در `theme-init.js`، پوشش همهٔ مسیرهای `App.tsx` در axe در هر دو
     زبان/پالت روشن/reflow، تست کیبورد، سه سناریوی Storybook و جاب `e2e` در CI.
-  - `quality-tests/route-a11y.spec.ts`: ۲۲ مسیر × ۳ تم × ۲ زبان (۱۳۲ تست) + ۱۲ تست reflow ۳۲۰px.
+  - `quality-tests/route-a11y.spec.ts`: ۲۲ مسیر × ۶ تم (`obsidian` + پنج روشن) × ۲ زبان
+    (۲۶۴ تست) + ۱۲ تست پنل باز تم/Light Recipes + ۱۲ تست reflow ۳۲۰px (مجموع ۲۸۸ تست).
   - `e2e/a11y.spec.ts` (نیازمند API واقعی): اسکیپ‌لینک اولین توقف Tab، ظاهرشدن با فوکوس،
     انتقال فوکوس به `main` در لایهٔ اصلی و لایهٔ احراز هویت (`/en/login` با نشانگر
     `data-hydrated`)، تنظیم `lang`/`dir` پوستهٔ ایستا پیش از هیدریشن (با مسدودکردن موقت
@@ -291,7 +314,7 @@
   گیر می‌کند، در حالت باز axe را پاس می‌کند و با `Escape` بسته و فوکوس به دکمهٔ بازکننده
   برمی‌گردد.
 - **گارد ایستا:** تست جدید در `frontend.test.mjs` پوشش همهٔ مسیرهای `App.tsx` در axe، هر دو زبان،
-  دو پالت روشن، reflow ۳۲۰px، مارکرهای تست کیبورد، سه سناریوی Storybook، ۱۰ فایل/۲۳ استوری و
+  پنج پالت روشن، reflow ۳۲۰px، مارکرهای تست کیبورد، سه سناریوی Storybook، ۱۰ فایل/۲۳ استوری و
   گام CI را تضمین می‌کند.
 - **محدودیت:** این تست‌ها رفتار کیبورد و ARIA را در Chromium/Playwright تأیید می‌کنند؛ جای
   بازبینی دستی صفحه‌خوان و Firefox/Safari را نمی‌گیرند.
@@ -300,8 +323,9 @@
 
 - در `.github/workflows/ci.yml`:
   - جاب `web`: `lint`، `lint:css`، `quality:test`، `typecheck`، `build` و `web:size`.
-  - جاب `web-quality`: axe مسیرها (۲۲ مسیر × ۳ تم × ۲ زبان + ۱۲ reflow)، تست‌های کیبورد/پالت/
-    دیالوگ، تست‌های چاپ، View Transitions و ممیزی کنتراست محاسبه‌شده (mock)، axe استوری‌ها
+  - جاب `web-quality`: axe مسیرها (۲۲ مسیر × ۶ تم × ۲ زبان + ۱۲ پنل تم + ۱۲ reflow)، تست‌های
+    کیبورد/پالت/دیالوگ، تست‌های چاپ، View Transitions و ممیزی کنتراست محاسبه‌شدهٔ ۴۲ تم و
+    Light Recipes (mock)، axe استوری‌ها
     (۳ سناریو تم/زبان) و PWA روی build تولیدی.
   - جاب `e2e`: سرویس `postgres:17`، بوت API روی `localhost:5080` با همان الگوی
     single-shell جاب lighthouse و انتظار `/health/live`، نصب Chromium و اجرای

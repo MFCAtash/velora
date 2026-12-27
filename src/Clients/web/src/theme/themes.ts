@@ -37,7 +37,14 @@ export const themeIds = [
   'royal-garnet',
   'celestial-gold',
   'pearl-daylight',
-  'ivory-sand'
+  'ivory-sand',
+  'orosi-night',
+  'zarrin-qalam',
+  'abnus-silver',
+  'anar-yalda',
+  'mah-kavir',
+  'sahar-baran',
+  'firouzeh-dawn'
 ] as const;
 
 export type ThemeId = (typeof themeIds)[number];
@@ -77,7 +84,13 @@ export const reflectAngleCookieName = 'velora_angle';
 export const contrastCookieName = 'velora_contrast';
 
 /** Light palettes need darker accents, so the studio and tests can treat them specially. */
-export const lightThemeIds = ['pearl-daylight', 'ivory-sand'] as const;
+export const lightThemeIds = [
+  'pearl-daylight',
+  'ivory-sand',
+  'zarrin-qalam',
+  'mah-kavir',
+  'firouzeh-dawn'
+] as const;
 
 export function isLightTheme(id: ThemeId): boolean {
   return (lightThemeIds as readonly string[]).includes(id);
@@ -166,7 +179,14 @@ export const themeSwatches: Record<ThemeId, { core: string; edge: string; accent
   'royal-garnet': { core: '#14050A', edge: '#2C101B', accent: '#E8C07A' },
   'celestial-gold': { core: '#070A12', edge: '#162034', accent: '#E9C979' },
   'pearl-daylight': { core: '#F6F3EA', edge: '#EDE7DA', accent: '#8A6D1F' },
-  'ivory-sand': { core: '#F8F4EC', edge: '#EFE6D6', accent: '#7A5A2E' }
+  'ivory-sand': { core: '#F8F4EC', edge: '#EFE6D6', accent: '#7A5A2E' },
+  'orosi-night': { core: '#0D2528', edge: '#173438', accent: '#E8B45A' },
+  'zarrin-qalam': { core: '#FFFDF7', edge: '#F3ECDD', accent: '#7A4E12' },
+  'abnus-silver': { core: '#121317', edge: '#1F222A', accent: '#D9DEE8' },
+  'anar-yalda': { core: '#220D13', edge: '#351923', accent: '#F0B45A' },
+  'mah-kavir': { core: '#FCFBF7', edge: '#F2ECE0', accent: '#8A5A2B' },
+  'sahar-baran': { core: '#0F1C27', edge: '#1B2E3D', accent: '#9CCBFF' },
+  'firouzeh-dawn': { core: '#FFFFFF', edge: '#EDF5F2', accent: '#0F766E' }
 };
 
 /** Browser chrome colour per theme (`<meta name="theme-color">`). */
@@ -205,7 +225,14 @@ export const themeMetaColor: Record<ThemeId, string> = {
   'royal-garnet': '#14050A',
   'celestial-gold': '#070A12',
   'pearl-daylight': '#F6F3EA',
-  'ivory-sand': '#F8F4EC'
+  'ivory-sand': '#F8F4EC',
+  'orosi-night': '#0D2528',
+  'zarrin-qalam': '#FFFDF7',
+  'abnus-silver': '#121317',
+  'anar-yalda': '#220D13',
+  'mah-kavir': '#FCFBF7',
+  'sahar-baran': '#0F1C27',
+  'firouzeh-dawn': '#FFFFFF'
 };
 
 export function isThemeId(value: string | null | undefined): value is ThemeId {

@@ -38,7 +38,14 @@
       'royal-garnet',
       'celestial-gold',
       'pearl-daylight',
-      'ivory-sand'
+      'ivory-sand',
+      'orosi-night',
+      'zarrin-qalam',
+      'abnus-silver',
+      'anar-yalda',
+      'mah-kavir',
+      'sahar-baran',
+      'firouzeh-dawn'
     ];
     var root = document.documentElement;
 

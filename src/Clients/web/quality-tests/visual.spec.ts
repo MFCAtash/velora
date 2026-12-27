@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import type { ThemeId } from '../src/theme/themes';
 import { applyFixedTheme, waitForStablePage } from './support';
 
 /**
@@ -18,9 +19,12 @@ const routes: Array<{ name: string; path: string }> = [
   { name: 'cart', path: '/cart' }
 ];
 
-const lightThemes: Array<{ id: 'pearl-daylight' | 'ivory-sand'; name: string }> = [
+const lightThemes: Array<{ id: ThemeId; name: string }> = [
   { id: 'pearl-daylight', name: 'pearl-daylight' },
-  { id: 'ivory-sand', name: 'ivory-sand' }
+  { id: 'ivory-sand', name: 'ivory-sand' },
+  { id: 'zarrin-qalam', name: 'zarrin-qalam' },
+  { id: 'mah-kavir', name: 'mah-kavir' },
+  { id: 'firouzeh-dawn', name: 'firouzeh-dawn' }
 ];
 
 const lightRoutes: Array<{ name: string; path: string }> = [

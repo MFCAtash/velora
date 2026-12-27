@@ -1054,3 +1054,46 @@
   - **باقی موارد باز:** سایر اقلام ⛔/◑ G0–G5 (Docker compose، apply/PITR، ZAP روی staging،
     runtime واقعی Redis/MinIO/observability/Hangfire، SMTP بیرونی، PSP/حقوقی/داده/عکاسی/KPI و
     Soft Launch) بدون تغییر باز هستند.
+
+## به‌روزرسانی تکمیلی — بستهٔ بصری: پالت‌ها، Light Recipes و استودیوی تم (۲۰۲۶-۱۲-۲۷)
+
+> این به‌روزرسانی فقط لایهٔ فرانت‌اند/تجربهٔ بصری را ثبت می‌کند و وضعیت G0–G5 یا گیت‌های
+> حقوقی/زیرساختی را تغییر نمی‌دهد؛ CI روی GitHub برای HEAD این دور اجرا نشده و commit بدون
+> push است.
+
+- **✅ پیاده‌سازی و تأیید محلی:**
+  - **کاتالوگ تم:** سه پالت روشن جدید (`zarrin-qalam`، `mah-kavir`، `firouzeh-dawn`) و چهار
+    پالت تیرهٔ جدید (`orosi-night`، `abnus-silver`، `anar-yalda`، `sahar-baran`) اضافه شدند؛
+    مجموع **۴۲ تم** (۲۳ قبلی + ۱۴ تیره + ۵ روشن) در `themes.ts`، `theme-init.js`،
+    `themeLabels.ts`، `styles.css`، پیام‌های fa/en، `public/theme-init.js` و گاردهای ایستا
+    هم‌گام‌اند. `--footer-text` هر پنج تم روشن روشن است و کنتراست AA همهٔ جفت‌های معنایی و
+    توقف‌های CTA حفظ شد.
+  - **Light Recipes:** هفت دستور در `src/Clients/web/src/theme/lightRecipes.ts` با پالت +
+    جلای سطح + شدت نور + زاویهٔ بازتاب + سرعت هاله تعریف شدند. `themeStore` کنش اتمیک
+    `applyLightRecipe` و تشخیص دستور فعال را دارد؛ `ThemeSwitcher` فهرست سریع دستورها را کنار
+    ۴۲ پالت نشان می‌دهد و `ThemeStudio` کارت‌های دستور، پیش‌نمایش جلوه‌ها، اعمال اتمیک، اشتراک
+    `?a=&b=&recipe=`، نشان «فعال» و override گزینهٔ Reduce Effects را پوشش می‌دهد. هر پنج
+    کنترل بعد از اعمال دستور همچنان مستقل‌اند و هیچ Web Storage استفاده نشد.
+  - **تست/گیت‌های محلی:** `pnpm quality:test` **۶۴/۶۴**؛ `node --test
+    tools/quality/lib/theme.test.mjs tools/quality/lib/brand.test.mjs
+    tools/quality/lib/frontend.test.mjs` **۳۰/۳۰**؛ `web` ‏`typecheck`/`lint`/`lint:css`/
+    `build` سبز؛ `lint:i18n`/`lint:forbidden` سبز؛ `web:size` سبز (JS ۲۴۸٫۴/۳۸۰، CSS
+    ۳۵٫۴/۶۰، بزرگ‌ترین asset ۱۵۶٫۳/۲۲۰ KiB gzip)؛ `pnpm web:quality` **۴۳۰/۴۳۰**
+    (۲٫۱m؛ visual **۳۴/۳۴** شامل ۱۵ بیس‌لاین جدید Windows، route-a11y **۲۸۸/۲۸۸** شامل
+    پنج تم روشن + پنل باز تم/Light Recipes و contrast **۳/۳** شامل ۴۲ تم و تعامل دستورها)؛
+    `web:quality:storybook` **۳۵/۳۵** و `web:quality:pwa` **۳/۳**؛ E2E تم با mock محلی
+    **۱۳/۱۳**؛ `link-check` (۱۱۸ فایل) و `git diff --check` سبز.
+  - **مستندات:** `docs/brand/themes.md`، `design-tokens.md`، `components.md`، `brand-book.md`،
+    `logo.md`، `usage-guide.md`، `docs/README.md`، `docs/engineering/frontend-quality.md`،
+    `docs/security/quality-gates.md` و `docs/roadmap/reality-matrix.md` به‌روزرسانی شدند.
+- **◑ تأییدنشده/محدود/باز:**
+  - **پلتفرم/CI:** بیس‌لاین‌های Visual (۳۴ فایل: ۹ پایه + ۲۵ روشن) فقط Windows/Chromium هستند و
+    در CI لینوکس اجرا نمی‌شوند؛ CI روی GitHub برای HEAD فعلی اجرا نشده (آخرین run سبز مستند
+    `48981884915` روی `c5f12d2`، job `e2e` هرگز روی GitHub اجرا نشده)؛ Lighthouse و بازبینی
+    دستی صفحه‌خوان/Firefox/Safari/موبایل واقعی انجام نشده است.
+  - **E2E واقعی:** تست‌های E2E تم در این دور با mock محلی اجرا شدند، نه با backend/PG زنده؛
+    Docker/WSL در این محیط نیست و runtime واقعی compose/S3/Redis/MinIO/Hangfire/observability
+    تأیید نشده است.
+  - **دامنه:** موارد انتخاب‌نشده (FeatureFlagGate، OfflineShelf، MediaAccentProvider،
+    ContrastLens، ThemeGallery، Mvp0PaymentTimeline و لوگوهای پیشنهادی) اضافه نشدند؛ 6C
+    همچنان پیش‌فرض-خاموش/معوق است؛ سایر اقلام ⛔/◑ G0–G5 و Soft Launch بدون تغییر باز هستند.

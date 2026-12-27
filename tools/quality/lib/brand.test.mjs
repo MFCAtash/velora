@@ -153,7 +153,7 @@ test('watermark, generator script and package command are present', () => {
 test('brand book and five-concept documentation are linked from the docs index', () => {
   const index = readFileSync('docs/README.md', 'utf8');
   assert.ok(index.includes('brand/brand-book.md'));
-  assert.ok(index.includes('۳۵ تم'));
+  assert.ok(index.includes('۴۲ تم'));
   const logo = readFileSync('docs/brand/logo.md', 'utf8');
   for (const name of concepts) {
     assert.ok(logo.includes(`concepts/${name}`), `logo.md does not link ${name}`);
@@ -164,7 +164,7 @@ test('brand book and five-concept documentation are linked from the docs index',
   assert.ok(existsSync('docs/brand/brand-book.md'));
   const book = readFileSync('docs/brand/brand-book.md', 'utf8');
   assert.match(book, /Brand Playground/);
-  assert.match(book, /۳۵ تم/);
+  assert.match(book, /۴۲ تم/);
 });
 
 test('transactional email template, usage guide and Brand Playground asset gallery stay wired', () => {

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { useI18n } from '../i18n/useI18n';
 import { themeIds, themeSwatches, type ThemeId } from '../theme/themes';
 import { themeLabelKeys } from '../theme/themeLabels';
+import { lightRecipeIds, lightRecipes } from '../theme/lightRecipes';
 import { themeOriginFromElement, useTheme } from '../theme/themeStore';
 
 const labelKeys = themeLabelKeys;
@@ -17,7 +18,14 @@ function swatchStyle(id: ThemeId): CSSProperties {
 
 export function ThemeSwitcher() {
   const { t } = useI18n();
-  const { theme, setTheme, previewTheme, clearThemePreview } = useTheme();
+  const {
+    theme,
+    activeLightRecipe,
+    setTheme,
+    applyLightRecipe,
+    previewTheme,
+    clearThemePreview
+  } = useTheme();
 
   return (
     <details className="theme-switch">
@@ -28,6 +36,30 @@ export function ThemeSwitcher() {
         <span className="visually-hidden">{t('theme.aria')}</span>
       </summary>
       <div className="theme-panel" role="group" aria-label={t('theme.aria')}>
+        <p className="theme-panel-title">{t('recipe.label')}</p>
+        <div className="recipe-panel-grid" role="group" aria-label={t('recipe.label')}>
+          {lightRecipeIds.map((id) => {
+            const active = activeLightRecipe === id;
+            const palette = lightRecipes[id].palette;
+            return (
+              <button
+                key={id}
+                type="button"
+                data-recipe-option={id}
+                className={active ? 'recipe-option is-active' : 'recipe-option'}
+                aria-pressed={active}
+                onClick={(event) => {
+                  applyLightRecipe(id, themeOriginFromElement(event.currentTarget));
+                  event.currentTarget.closest('details')?.removeAttribute('open');
+                }}
+              >
+                <span className="theme-dot" style={swatchStyle(palette)} aria-hidden="true" />
+                <span className="recipe-option-name">{t(labelKeys[palette])}</span>
+              </button>
+            );
+          })}
+        </div>
+        <p className="theme-panel-hint">{t('recipe.switcherHint')}</p>
         <p className="theme-panel-title">{t('theme.label')}</p>
         <div className="theme-panel-grid">
           {themeIds.map((id) => (

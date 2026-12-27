@@ -1,5 +1,10 @@
 import { useSyncExternalStore } from 'react';
 import {
+  findMatchingLightRecipe,
+  lightRecipes,
+  type LightRecipeId
+} from './lightRecipes';
+import {
   autoThemeCookieName,
   autoThemeForHour,
   clampReflectAngle,
@@ -231,18 +236,7 @@ function canUseThemeSunrise(): boolean {
   return true;
 }
 
-export function setTheme(next: ThemeId, origin?: ThemeOrigin | null): void {
-  const apply = () => {
-    const changed = next !== currentTheme || autoTheme || systemTheme;
-    autoTheme = false;
-    systemTheme = false;
-    deleteCookie(autoThemeCookieName);
-    persistTheme(next);
-    currentTheme = next;
-    applyTheme(next);
-    if (changed) notify();
-  };
-
+function withThemeSunrise(origin: ThemeOrigin | null | undefined, apply: () => void): void {
   if (!origin || !canUseThemeSunrise()) {
     apply();
     return;
@@ -266,6 +260,75 @@ export function setTheme(next: ThemeId, origin?: ThemeOrigin | null): void {
     cleanup();
     apply();
   }
+}
+
+export function setTheme(next: ThemeId, origin?: ThemeOrigin | null): void {
+  withThemeSunrise(origin, () => {
+    const changed = next !== currentTheme || autoTheme || systemTheme;
+    autoTheme = false;
+    systemTheme = false;
+    deleteCookie(autoThemeCookieName);
+    persistTheme(next);
+    currentTheme = next;
+    applyTheme(next);
+    if (changed) notify();
+  });
+}
+
+/**
+ * Apply a curated Light Recipe atomically. All five existing preference
+ * cookies (palette, intensity, finish, halo, angle) are written together and
+ * any automatic theme mode is cleared, just like an explicit palette choice.
+ */
+export function applyLightRecipe(id: LightRecipeId, origin?: ThemeOrigin | null): void {
+  const recipe = lightRecipes[id];
+  if (!recipe) return;
+  const angle = clampReflectAngle(recipe.angle);
+
+  withThemeSunrise(origin, () => {
+    const changed =
+      recipe.palette !== currentTheme ||
+      recipe.finish !== currentFinish ||
+      recipe.intensity !== currentIntensity ||
+      angle !== currentAngle ||
+      recipe.halo !== currentHalo ||
+      autoTheme ||
+      systemTheme;
+
+    autoTheme = false;
+    systemTheme = false;
+    deleteCookie(autoThemeCookieName);
+    persistTheme(recipe.palette);
+    writeCookie(lightCookieName, recipe.intensity, 31_536_000);
+    writeCookie(finishCookieName, recipe.finish, 31_536_000);
+    writeCookie(haloCookieName, recipe.halo, 31_536_000);
+    writeCookie(reflectAngleCookieName, String(angle), 31_536_000);
+
+    currentTheme = recipe.palette;
+    currentIntensity = recipe.intensity;
+    currentFinish = recipe.finish;
+    currentHalo = recipe.halo;
+    currentAngle = angle;
+
+    applyTheme(currentTheme);
+    applyIntensity(currentIntensity);
+    applyFinish(currentFinish);
+    applyHaloSpeed(currentHalo);
+    applyReflectAngle(currentAngle);
+    if (changed) notify();
+  });
+}
+
+export function getActiveLightRecipe(): LightRecipeId | null {
+  return (
+    findMatchingLightRecipe({
+      theme: currentTheme,
+      finish: currentFinish,
+      lightIntensity: currentIntensity,
+      reflectAngle: currentAngle,
+      halo: currentHalo
+    })?.id ?? null
+  );
 }
 
 export function setLightIntensity(next: LightIntensity): void {
@@ -435,6 +498,14 @@ export function useTheme() {
   const halo = useSyncExternalStore(subscribe, getHaloSpeed, () => defaultHaloSpeed);
   const reflectAngle = useSyncExternalStore(subscribe, getReflectAngle, () => defaultReflectAngle);
   const highContrastEnabled = useSyncExternalStore(subscribe, getHighContrast, () => false);
+  const activeLightRecipe =
+    findMatchingLightRecipe({
+      theme,
+      finish,
+      lightIntensity,
+      reflectAngle,
+      halo
+    })?.id ?? null;
 
   return {
     theme,
@@ -445,7 +516,9 @@ export function useTheme() {
     halo,
     reflectAngle,
     highContrast: highContrastEnabled,
+    activeLightRecipe,
     setTheme,
+    applyLightRecipe,
     setLightIntensity,
     setAutoTheme,
     setSystemTheme,
