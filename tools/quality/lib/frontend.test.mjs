@@ -266,6 +266,42 @@ test('expanded axe, keyboard and Storybook gates cover every app route, locale a
   const ci = readFileSync(path.join(repoRoot, '.github/workflows/ci.yml'), 'utf8');
   assert.match(ci, /route-a11y keyboard-a11y print view-transition contrast/);
 
+  const specs = readdirSync(path.join(webRoot, 'quality-tests'))
+    .filter((entry) => entry.endsWith('.spec.ts'))
+    .map((entry) => entry.replace(/\.spec\.ts$/, ''))
+    .filter((name) => !name.startsWith('storybook-') && name !== 'pwa' && name !== 'visual');
+  const qualityStep = ci.slice(
+    ci.indexOf('playwright test -c playwright.quality.config.ts'),
+    ci.indexOf('name: Storybook accessibility')
+  );
+  for (const spec of specs) {
+    assert.match(qualityStep, new RegExp(`\\b${spec}\\b`), `CI web-quality job is missing ${spec}.spec.ts`);
+  }
+  assert.doesNotMatch(qualityStep, /\bvisual\b/, 'visual baselines stay a platform-specific local gate');
+
+  const snapshots = readdirSync(path.join(webRoot, 'quality-tests/visual.spec.ts-snapshots'));
+  assert.ok(snapshots.length >= 34, 'expected visual baselines in the snapshot folder');
+  for (const snapshot of snapshots) {
+    assert.match(snapshot, /-chromium-win32\.png$/, `visual baseline must be platform-specific: ${snapshot}`);
+  }
+  const pkg = JSON.parse(read('package.json'));
+  assert.ok(pkg.scripts['test:quality:visual']);
+  assert.ok(pkg.scripts['test:quality:visual:update']);
+  for (const configFile of [
+    'playwright.config.ts',
+    'playwright.quality.config.ts',
+    'playwright.storybook.config.ts',
+    'playwright.pwa.config.ts'
+  ]) {
+    const source = read(configFile);
+    assert.match(source, /process\.env\.CI/, `${configFile} must keep CI reporter wiring conditional`);
+    assert.match(source, /playwright-report\/(e2e|quality|storybook|pwa)/, `${configFile} needs a dedicated CI report folder`);
+    assert.match(source, /test-results\/(e2e|quality|storybook|pwa)\/junit\.xml/);
+  }
+  assert.match(ci, /name: web-quality-artifacts/);
+  assert.match(ci, /src\/Clients\/web\/playwright-report/);
+  assert.match(ci, /src\/Clients\/web\/test-results/);
+
   const storybook = read('quality-tests/storybook-a11y.spec.ts');
   for (const marker of [
     'obsidian',

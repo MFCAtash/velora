@@ -22,6 +22,7 @@
     "web:lint:css": "pnpm --dir src/Clients/web run lint:css",
     "web:storybook": "pnpm --dir src/Clients/web run build-storybook",
     "web:quality": "pnpm --dir src/Clients/web run test:quality",
+    "web:quality:visual": "pnpm --dir src/Clients/web run test:quality:visual",
     "web:quality:storybook": "pnpm --dir src/Clients/web run test:storybook",
     "web:quality:pwa": "pnpm --dir src/Clients/web run test:pwa",
     "lint:i18n": "node tools/lint/no-hardcoded-text.mjs",

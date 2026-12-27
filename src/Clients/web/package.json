@@ -16,6 +16,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
     "test:e2e": "playwright test",
     "test:quality": "playwright test -c playwright.quality.config.ts",
+    "test:quality:visual": "playwright test -c playwright.quality.config.ts visual",
+    "test:quality:visual:update": "playwright test -c playwright.quality.config.ts visual --update-snapshots",
     "test:quality:update": "playwright test -c playwright.quality.config.ts --update-snapshots",
     "test:storybook": "playwright test -c playwright.storybook.config.ts",
     "test:pwa": "playwright test -c playwright.pwa.config.ts",

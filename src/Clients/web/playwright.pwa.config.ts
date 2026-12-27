@@ -13,7 +13,13 @@ export default defineConfig({
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  reporter: 'list',
+  reporter: process.env.CI
+    ? [
+        ['list'],
+        ['html', { open: 'never', outputFolder: 'playwright-report/pwa' }],
+        ['junit', { outputFile: 'test-results/pwa/junit.xml' }]
+      ]
+    : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4174',
     viewport: { width: 1280, height: 900 },

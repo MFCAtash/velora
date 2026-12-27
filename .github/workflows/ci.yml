@@ -140,9 +140,9 @@ jobs:
         run: pnpm run web:size
 
   web-quality:
-    name: Frontend quality (axe, print, view transitions, Storybook, PWA)
+    name: Frontend quality (Quality Suite, Storybook, PWA)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
@@ -155,17 +155,31 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir src/Clients/web exec playwright install --with-deps chromium
 
-      # Deterministic mock-data checks. Pixel baselines are platform-specific and are
-      # kept as a local/Windows gate; route a11y (public, auth, utility and signed-out
-      # private routes, including light palettes), print isolation, view transitions,
-      # computed-token contrast, Storybook stories and the production PWA build are
-      # platform-independent.
-      - name: Accessibility + keyboard + print + view transitions + contrast (mock data)
-        run: pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts route-a11y keyboard-a11y print view-transition contrast experience toast button-state skeleton forms
+      # Deterministic mock-data checks. Pixel baselines are platform-specific
+      # (`-chromium-win32.png`) and are kept as a local/Windows gate
+      # (`pnpm web:quality:visual`); all 16 platform-independent specs run here, then
+      # Storybook with separate CI-only HTML/JUnit reports. The production PWA build
+      # runs in its own step below.
+      - name: Quality specs — accessibility, keyboard, content, flows (mock data)
+        run: |
+          pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts \
+            route-a11y keyboard-a11y print view-transition contrast experience \
+            toast button-state skeleton forms experience-primitives identity \
+            search-command compare-share content-flags admin-publication
       - name: Storybook accessibility
         run: pnpm --dir src/Clients/web run test:storybook
       - name: PWA shell (production build + preview)
         run: pnpm --dir src/Clients/web run test:pwa
+
+      - name: Upload web-quality artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-quality-artifacts
+          path: |
+            src/Clients/web/test-results
+            src/Clients/web/playwright-report
+          if-no-files-found: ignore
 
   e2e:
     name: E2E (Playwright, live API)
