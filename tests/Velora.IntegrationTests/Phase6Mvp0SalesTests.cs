@@ -177,6 +177,22 @@ public sealed class Phase6Mvp0SalesTests : IAsyncDisposable
         var created = await createResponse.Content.ReadFromJsonAsync<JsonElement>();
         var purchaseRequestId = created.GetProperty("id").GetGuid();
 
+        // Sales agents act only on leads assigned to them (permission matrix: assigned).
+        var unassignedQuotation = await sales.PostJsonAsync($"/api/v1/commerce/sales/leads/{purchaseRequestId}/quotations", new
+        {
+            trimName = "",
+            currency = "USD",
+            basePrice = 90_000m,
+            additionalPrice = 0m,
+            tax = 0m,
+            priceVerifiedBy = "sales",
+            notes = "",
+        });
+        Assert.Equal(HttpStatusCode.NotFound, unassignedQuotation.StatusCode);
+
+        var assign = await admin.PostJsonAsync($"/api/v1/commerce/sales/leads/{purchaseRequestId}/assign", new { assignedTo = sales.Email });
+        Assert.Equal(HttpStatusCode.OK, assign.StatusCode);
+
         // Sales agent can create quotation; unknown vehicle + invalid money rejected.
         var quotationResponse = await sales.PostJsonAsync($"/api/v1/commerce/sales/leads/{purchaseRequestId}/quotations", new
         {

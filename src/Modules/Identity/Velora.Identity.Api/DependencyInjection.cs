@@ -61,6 +61,17 @@ public static class DependencyInjection
 
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddScoped<IIdentityService, IdentityService>();
+        var stepUpOptions = services.AddOptions<StepUpOptions>();
+        if (configuration is not null)
+        {
+            stepUpOptions.Bind(configuration.GetSection(StepUpOptions.SectionName));
+        }
+
+        stepUpOptions
+            .Validate(
+                options => options.MaxAge > TimeSpan.Zero && options.MaxAge <= TimeSpan.FromHours(24),
+                "Identity:StepUp:MaxAge must be greater than zero and at most 24 hours.")
+            .ValidateOnStart();
         services.AddVeloraIdentityAuth(secureCookies);
 
         var connection = connectionString

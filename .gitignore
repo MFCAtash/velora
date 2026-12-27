@@ -51,6 +51,7 @@ artifacts/db-apply.json
 artifacts/db-verify.json
 artifacts/backups/
 artifacts/dev/
+artifacts/proof/
 
 ## Terraform (state, plans and real tfvars must never be committed)
 **/.terraform/*

@@ -17,9 +17,23 @@ namespace Velora.Commerce.Infrastructure;
 /// </summary>
 public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IOrderService
 {
-    public async Task<Result<IReadOnlyList<OrderDto>>> ListOrdersAsync(CancellationToken cancellationToken = default)
+    public async Task<Result<IReadOnlyList<OrderDto>>> ListOrdersAsync(SalesActorScope scope, CancellationToken cancellationToken = default)
     {
-        var orders = await dbContext.Orders.AsNoTracking()
+        var query = dbContext.Orders.AsNoTracking();
+        if (scope.RestrictedToAssigned)
+        {
+            var candidates = scope.AssignedToLikePatterns();
+            if (candidates.Length == 0) return Result.Success<IReadOnlyList<OrderDto>>([]);
+            var primary = candidates[0];
+            var secondary = candidates.Length > 1 ? candidates[1] : null;
+            query = query.Where(o => dbContext.PurchaseRequests.Any(p =>
+                p.Id == o.PurchaseRequestId
+                && p.AssignedTo != null
+                && (EF.Functions.ILike(p.AssignedTo, primary, "\\")
+                    || (secondary != null && EF.Functions.ILike(p.AssignedTo, secondary, "\\")))));
+        }
+
+        var orders = await query
             .OrderByDescending(o => o.CreatedAt)
             .ToListAsync(cancellationToken);
         return Result.Success<IReadOnlyList<OrderDto>>(orders.Select(ToDto).ToList());
@@ -34,17 +48,17 @@ public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IO
         return Result.Success<IReadOnlyList<OrderDto>>(orders.Select(ToDto).ToList());
     }
 
-    public async Task<Result<OrderDto>> GetOrderAsync(Guid id, Guid? actorUserId, bool isStaff, CancellationToken cancellationToken = default)
+    public async Task<Result<OrderDto>> GetOrderAsync(Guid id, Guid? actorUserId, bool isStaff, SalesActorScope scope, CancellationToken cancellationToken = default)
     {
-        var order = await LoadVisibleAsync(id, actorUserId, isStaff, cancellationToken);
+        var order = await LoadVisibleAsync(id, actorUserId, isStaff, scope, cancellationToken);
         return order is null
             ? Result.Failure<OrderDto>(Error.NotFound("order.not_found", "The order was not found."))
             : Result.Success(ToDto(order));
     }
 
-    public async Task<Result<IReadOnlyList<OrderTimelineItemDto>>> GetTimelineAsync(Guid id, Guid? actorUserId, bool isStaff, CancellationToken cancellationToken = default)
+    public async Task<Result<IReadOnlyList<OrderTimelineItemDto>>> GetTimelineAsync(Guid id, Guid? actorUserId, bool isStaff, SalesActorScope scope, CancellationToken cancellationToken = default)
     {
-        if (await LoadVisibleAsync(id, actorUserId, isStaff, cancellationToken) is null)
+        if (await LoadVisibleAsync(id, actorUserId, isStaff, scope, cancellationToken) is null)
         {
             return Result.Failure<IReadOnlyList<OrderTimelineItemDto>>(Error.NotFound("order.not_found", "The order was not found."));
         }
@@ -57,7 +71,7 @@ public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IO
         return Result.Success<IReadOnlyList<OrderTimelineItemDto>>(items.Select(ToDto).ToList());
     }
 
-    public async Task<Result<OrderDto>> TransitionAsync(Guid id, TransitionOrderInput input, string actor, CancellationToken cancellationToken = default)
+    public async Task<Result<OrderDto>> TransitionAsync(Guid id, TransitionOrderInput input, string actor, SalesActorScope scope, CancellationToken cancellationToken = default)
     {
         if (input is null || !Enum.TryParse<OrderStatus>(input.ToStatus?.Trim(), ignoreCase: true, out var to))
         {
@@ -65,7 +79,7 @@ public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IO
         }
 
         var order = await dbContext.Orders.FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
-        if (order is null)
+        if (order is null || !await StaffCanAccessOrderAsync(order, scope, cancellationToken))
         {
             return Result.Failure<OrderDto>(Error.NotFound("order.not_found", "The order was not found."));
         }
@@ -109,7 +123,7 @@ public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IO
         return Result.Success(ToDto(order));
     }
 
-    public async Task<Result<OrderDeliveryDto>> UpdateDeliveryAsync(Guid id, UpdateOrderDeliveryInput input, string actor, CancellationToken cancellationToken = default)
+    public async Task<Result<OrderDeliveryDto>> UpdateDeliveryAsync(Guid id, UpdateOrderDeliveryInput input, string actor, SalesActorScope scope, CancellationToken cancellationToken = default)
     {
         if (input is null)
         {
@@ -117,7 +131,7 @@ public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IO
         }
 
         var order = await dbContext.Orders.FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
-        if (order is null)
+        if (order is null || !await StaffCanAccessOrderAsync(order, scope, cancellationToken))
         {
             return Result.Failure<OrderDeliveryDto>(Error.NotFound("order.not_found", "The order was not found."));
         }
@@ -149,7 +163,7 @@ public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IO
         return Result.Success(ToDto(delivery));
     }
 
-    private async Task<Order?> LoadVisibleAsync(Guid id, Guid? actorUserId, bool isStaff, CancellationToken cancellationToken)
+    private async Task<Order?> LoadVisibleAsync(Guid id, Guid? actorUserId, bool isStaff, SalesActorScope scope, CancellationToken cancellationToken)
     {
         var order = await dbContext.Orders.AsNoTracking().FirstOrDefaultAsync(o => o.Id == id, cancellationToken);
         if (order is null || (!isStaff && order.OwnerUserId != actorUserId))
@@ -157,7 +171,22 @@ public sealed class OrderService(CommerceDbContext dbContext, IClock clock) : IO
             return null;
         }
 
+        if (isStaff && !await StaffCanAccessOrderAsync(order, scope, cancellationToken))
+        {
+            return null;
+        }
+
         return order;
+    }
+
+    private async Task<bool> StaffCanAccessOrderAsync(Order order, SalesActorScope scope, CancellationToken cancellationToken)
+    {
+        if (!scope.RestrictedToAssigned) return true;
+        var assignedTo = await dbContext.PurchaseRequests.AsNoTracking()
+            .Where(p => p.Id == order.PurchaseRequestId)
+            .Select(p => p.AssignedTo)
+            .FirstOrDefaultAsync(cancellationToken);
+        return scope.AllowsAssignment(assignedTo);
     }
 
     private void AddOutbox<TEvent>(TEvent integrationEvent)

@@ -60,11 +60,13 @@ public static class SalesEndpoints
         // ---------------- Admin / CRM ----------------
         group.MapGet("/leads", async (
                 ISalesService sales,
+                ICurrentUser currentUser,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Lead", "read");
-                var result = await sales.ListLeadsAsync(cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await sales.ListLeadsAsync(scope, cancellationToken);
                 return result.ToHttpResult(items => TypedResults.Ok(items));
             })
             .RequireAuthorization()
@@ -74,11 +76,13 @@ public static class SalesEndpoints
 
         group.MapGet("/leads/export.csv", async (
                 ISalesService sales,
+                ICurrentUser currentUser,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Lead", "read");
-                var result = await sales.ListLeadsCsvAsync(cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await sales.ListLeadsCsvAsync(scope, cancellationToken);
                 if (result.IsFailure) return Results.Problem(VeloraProblems.Build(StatusCodes.Status400BadRequest, result.Error.Code, result.Error.Message, exposeInternalDetail: false));
 
                 var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(result.Value)).ToArray();
@@ -107,11 +111,13 @@ public static class SalesEndpoints
         group.MapGet("/leads/{id:guid}/activities", async (
                 Guid id,
                 ISalesService sales,
+                ICurrentUser currentUser,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Lead", "read");
-                var result = await sales.ListCrmActivitiesAsync(id, cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await sales.ListCrmActivitiesAsync(id, scope, cancellationToken);
                 return result.ToHttpResult(items => TypedResults.Ok(items));
             })
             .RequireAuthorization()
@@ -127,7 +133,8 @@ public static class SalesEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Lead", "update");
-                var result = await sales.MarkContactedAsync(id, Actor(currentUser), cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await sales.MarkContactedAsync(id, Actor(currentUser), scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -146,7 +153,8 @@ public static class SalesEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Lead", "update");
-                var result = await sales.MarkLostAsync(id, Actor(currentUser), input?.Reason, cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await sales.MarkLostAsync(id, Actor(currentUser), input?.Reason, scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -164,7 +172,8 @@ public static class SalesEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Lead", "update");
-                var result = await sales.MarkClosedAsync(id, Actor(currentUser), cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await sales.MarkClosedAsync(id, Actor(currentUser), scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -183,7 +192,8 @@ public static class SalesEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Lead", "update");
-                var result = await sales.AssignLeadAsync(id, Actor(currentUser), input.AssignedTo, cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await sales.AssignLeadAsync(id, Actor(currentUser), input.AssignedTo, scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -202,7 +212,8 @@ public static class SalesEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Lead", "update");
-                var result = await sales.ScheduleFollowUpAsync(id, Actor(currentUser), input.FollowUpAt, cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await sales.ScheduleFollowUpAsync(id, Actor(currentUser), input.FollowUpAt, scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -221,7 +232,8 @@ public static class SalesEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Quotation", "create");
-                var result = await sales.CreateQuotationAsync(id, input, Actor(currentUser), cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: false);
+                var result = await sales.CreateQuotationAsync(id, input, Actor(currentUser), scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -234,11 +246,13 @@ public static class SalesEndpoints
 
         group.MapGet("/quotations", async (
                 ISalesService sales,
+                ICurrentUser currentUser,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Quotation", "read");
-                var result = await sales.ListQuotationsAsync(cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: false);
+                var result = await sales.ListQuotationsAsync(scope, cancellationToken);
                 return result.ToHttpResult(items => TypedResults.Ok(items));
             })
             .RequireAuthorization()
@@ -252,7 +266,7 @@ public static class SalesEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Payment", "read");
-                var result = await sales.ListQuotationsAsync(cancellationToken);
+                var result = await sales.ListQuotationsAsync(SalesActorScope.Unrestricted, cancellationToken);
                 return result.ToHttpResult(items => TypedResults.Ok(items));
             })
             .RequireAuthorization("Velora.Finance")
@@ -264,9 +278,11 @@ public static class SalesEndpoints
         group.MapPost("/finance-proof", async (
                 IFormFile file,
                 ICurrentUser currentUser,
+                IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 _ = currentUser;
+                authorization.RequireAccess("Payment", "confirm");
                 if (file is null || !SalesProofStorage.IsAllowed(file))
                 {
                     return Results.Problem(VeloraProblems.Build(
@@ -284,8 +300,9 @@ public static class SalesEndpoints
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
-        group.MapGet("/finance-proof/{assetId}", (string assetId) =>
+        group.MapGet("/finance-proof/{assetId}", (string assetId, IResourceAuthorization authorization) =>
             {
+                authorization.RequireAccess("Payment", "read");
                 if (!SalesProofStorage.TryGetPath(assetId, out var path, out var contentType))
                 {
                     return Results.NotFound();
@@ -306,7 +323,9 @@ public static class SalesEndpoints
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
-                var result = await sales.GetQuotationAsync(id, currentUser.UserId, IsStaff(authorization), cancellationToken);
+                var isStaff = authorization.CanAccess("Quotation", "read");
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: false);
+                var result = await sales.GetQuotationAsync(id, currentUser.UserId, isStaff, scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -321,7 +340,9 @@ public static class SalesEndpoints
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
-                var result = await sales.RenderQuotationDocumentHtmlAsync(id, currentUser.UserId, IsStaff(authorization), cancellationToken);
+                var isStaff = authorization.CanAccess("Quotation", "read");
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: false);
+                var result = await sales.RenderQuotationDocumentHtmlAsync(id, currentUser.UserId, isStaff, scope, cancellationToken);
                 return result.ToHttpResult(html => Results.Content(html, "text/html; charset=utf-8"));
             })
             .RequireAuthorization()
@@ -335,7 +356,9 @@ public static class SalesEndpoints
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
-                var result = await sales.RenderQuotationDocumentPdfAsync(id, currentUser.UserId, IsStaff(authorization), cancellationToken);
+                var isStaff = authorization.CanAccess("Quotation", "read");
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: false);
+                var result = await sales.RenderQuotationDocumentPdfAsync(id, currentUser.UserId, isStaff, scope, cancellationToken);
                 return result.ToHttpResult(bytes => TypedResults.File(bytes, "application/pdf", $"velora-quotation-{id}.pdf"));
             })
             .RequireAuthorization()
@@ -349,7 +372,9 @@ public static class SalesEndpoints
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
-                var result = await sales.AcceptQuotationAsync(id, currentUser.UserId, IsStaff(authorization), Actor(currentUser), cancellationToken);
+                var isStaff = authorization.CanAccess("Quotation", "update");
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: false);
+                var result = await sales.AcceptQuotationAsync(id, currentUser.UserId, isStaff, Actor(currentUser), scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -366,7 +391,9 @@ public static class SalesEndpoints
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
-                var result = await sales.RejectQuotationAsync(id, currentUser.UserId, IsStaff(authorization), Actor(currentUser), cancellationToken);
+                var isStaff = authorization.CanAccess("Quotation", "update");
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: false);
+                var result = await sales.RejectQuotationAsync(id, currentUser.UserId, isStaff, Actor(currentUser), scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -384,6 +411,7 @@ public static class SalesEndpoints
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
+                authorization.RequireAccess("Payment", "confirm");
                 if (!string.IsNullOrWhiteSpace(input.ProofAssetId)
                     && !SalesProofStorage.TryGetPath(input.ProofAssetId, out _, out _))
                 {
@@ -409,8 +437,18 @@ public static class SalesEndpoints
         return app;
     }
 
-    private static bool IsStaff(IResourceAuthorization authorization) =>
-        authorization.CanAccess("Lead", "read"); // customers never hold this grant; any granting caller here is staff
+    /// <summary>
+    /// Restricts SalesAgent-only callers to leads/quotations/orders assigned to them. Managers,
+    /// Admin and (for leads/orders) Support receive the unrestricted scope. Quotation endpoints pass
+    /// <paramref name="leadOrOrderRead"/> = false because Support has no quotation grant.
+    /// </summary>
+    private static SalesActorScope Scope(IResourceAuthorization authorization, ICurrentUser currentUser, bool leadOrOrderRead)
+    {
+        var unrestricted = authorization.IsInRole("Admin")
+            || authorization.IsInRole("SalesManager")
+            || (leadOrOrderRead && authorization.IsInRole("Support"));
+        return new SalesActorScope(currentUser.UserId, currentUser.Email, RestrictedToAssigned: !unrestricted);
+    }
 
     private static ProblemHttpResult Unauthorized() =>
         TypedResults.Problem(VeloraProblems.Build(

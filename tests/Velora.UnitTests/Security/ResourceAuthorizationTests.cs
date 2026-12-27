@@ -27,6 +27,27 @@ public sealed class ResourceAuthorizationTests
     [InlineData(Roles.Customer, "Inspection", "record", false)]
     [InlineData(Roles.ContentEditor, "Catalog", "create", true)]
     [InlineData(Roles.Customer, "Catalog", "create", false)]
+    // Phase 2: SalesManager no longer has the `*: read/update` wildcard.
+    [InlineData(Roles.SalesManager, "Lead", "read", true)]
+    [InlineData(Roles.SalesManager, "Report", "read", true)]
+    [InlineData(Roles.SalesManager, "Price", "read", true)]
+    [InlineData(Roles.SalesManager, "FeatureFlag", "read", false)]
+    [InlineData(Roles.SalesManager, "FeatureFlag", "update", false)]
+    [InlineData(Roles.SalesManager, "Outbox", "read", false)]
+    [InlineData(Roles.SalesManager, "Media", "update", false)]
+    [InlineData(Roles.SalesManager, "Catalog", "read", false)]
+    [InlineData(Roles.SalesManager, "Catalog", "update", false)]
+    [InlineData(Roles.SalesManager, "Payment", "read", false)]
+    [InlineData(Roles.SalesManager, "Payment", "confirm", false)]
+    [InlineData(Roles.SalesManager, "Content", "read", false)]
+    [InlineData(Roles.SalesManager, "Verification", "read", false)]
+    // Support: explicit Order:read, no quotation grants.
+    [InlineData(Roles.Support, "Order", "read", true)]
+    [InlineData(Roles.Support, "Order", "update", false)]
+    [InlineData(Roles.Support, "Quotation", "read", false)]
+    [InlineData(Roles.Support, "Quotation", "update", false)]
+    [InlineData(Roles.Support, "Lead", "read", true)]
+    [InlineData(Roles.Support, "Lead", "update", true)]
     public void Role_grants_match_the_permission_matrix(
         string role,
         string resource,

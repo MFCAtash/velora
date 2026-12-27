@@ -294,6 +294,7 @@ public sealed class IdentityService(
         var user = await users.GetByIdAsync(userId, cancellationToken).ConfigureAwait(false);
         if (user is null) return Result.Failure(Error.NotFound("user.notFound", "User not found."));
         var result = user.AssignRole(role, clock.UtcNow);
+        if (result.IsFailure) return result;
         await users.UpdateAsync(user, cancellationToken).ConfigureAwait(false);
         return result;
     }

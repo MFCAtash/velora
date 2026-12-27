@@ -32,6 +32,13 @@ public sealed class ObjectLevelAuthorization(
         return roles.Any(role => authorization.CanAccess(role, resource, action, ownerId, userId));
     }
 
+    public bool IsInRole(string role)
+    {
+        var principal = accessor.HttpContext?.User;
+        return principal?.IsInRole(role) == true
+            || (principal?.FindAll(ClaimTypes.Role).Any(claim => string.Equals(claim.Value, role, StringComparison.OrdinalIgnoreCase)) ?? false);
+    }
+
     public void RequireAccess(string resource, string action, Guid? ownerId = null)
     {
         if (!CanAccess(resource, action, ownerId))

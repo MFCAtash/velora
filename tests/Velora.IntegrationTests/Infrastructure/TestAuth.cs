@@ -1,5 +1,6 @@
 using System.Buffers.Binary;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -16,15 +17,19 @@ namespace Velora.IntegrationTests.Infrastructure;
 public sealed class TestAuth : IAsyncDisposable
 {
     private const string Password = "Sup3rSecret!Pass";
+    public const string DefaultPassword = Password;
     private const string BaseAddress = "https://localhost";
     private const string CsrfHeader = "X-CSRF-TOKEN";
     private const string IdempotencyHeader = "Idempotency-Key";
 
-    private TestAuth(HttpClient client, Guid userId, string email)
+    private readonly string _totpSecret;
+
+    private TestAuth(HttpClient client, Guid userId, string email, string totpSecret)
     {
         Client = client;
         UserId = userId;
         Email = email;
+        _totpSecret = totpSecret;
     }
 
     public HttpClient Client { get; }
@@ -33,9 +38,15 @@ public sealed class TestAuth : IAsyncDisposable
 
     public string Email { get; }
 
-    public static async Task<TestAuth> SignInAsync(VeloraApiFactory factory, params string[] roles)
+    /// <summary>Current TOTP code for the signed-in test user (used by step-up tests).</summary>
+    public string MfaCode() => Totp.Generate(_totpSecret, DateTimeOffset.UtcNow);
+
+    public static Task<TestAuth> SignInAsync(VeloraApiFactory factory, params string[] roles) =>
+        SignInWithEmailAsync(factory, $"user-{Guid.NewGuid():N}@example.com", roles);
+
+    /// <summary>Signs in a user with a caller-chosen email (used by scoping/wildcard tests).</summary>
+    public static async Task<TestAuth> SignInWithEmailAsync(VeloraApiFactory factory, string email, params string[] roles)
     {
-        var email = $"user-{Guid.NewGuid():N}@example.com";
         Guid userId;
         string totpSecret;
 
@@ -70,7 +81,7 @@ public sealed class TestAuth : IAsyncDisposable
             HandleCookies = true,
         });
 
-        var auth = new TestAuth(client, userId, email);
+        var auth = new TestAuth(client, userId, email, totpSecret);
         var csrf = await auth.RefreshCsrfAsync();
 
         var login = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/login")
@@ -127,6 +138,28 @@ public sealed class TestAuth : IAsyncDisposable
             request.Headers.TryAddWithoutValidation("If-Match", ifMatch);
         }
 
+        return await Client.SendAsync(request);
+    }
+
+    /// <summary>Posts a single multipart file field with CSRF and idempotency headers.</summary>
+    public async Task<HttpResponseMessage> PostFileAsync(
+        string path,
+        string fieldName,
+        string fileName,
+        string contentType,
+        byte[] bytes)
+    {
+        var content = new MultipartFormDataContent();
+        var fileContent = new ByteArrayContent(bytes);
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+        content.Add(fileContent, fieldName, fileName);
+
+        var request = new HttpRequestMessage(HttpMethod.Post, path)
+        {
+            Content = content,
+        };
+        request.Headers.Add(CsrfHeader, await RefreshCsrfAsync());
+        request.Headers.Add(IdempotencyHeader, Guid.NewGuid().ToString("N"));
         return await Client.SendAsync(request);
     }
 

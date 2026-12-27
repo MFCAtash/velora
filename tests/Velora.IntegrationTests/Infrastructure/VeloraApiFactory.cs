@@ -33,6 +33,7 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
     private readonly int? _candidateCap;
     private readonly S3MediaTestSettings? _s3Media;
     private readonly string? _cartRedisConnectionString;
+    private readonly TimeProvider? _timeProvider;
 
     public VeloraApiFactory() : this(disableRateLimitingForTests: true, testClassType: typeof(VeloraApiFactory), mediaScanMode: "unavailable")
     {
@@ -45,7 +46,8 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         bool requirePublishedForPublicReads = false,
         int? candidateCap = null,
         S3MediaTestSettings? s3Media = null,
-        string? cartRedisConnectionString = null)
+        string? cartRedisConnectionString = null,
+        TimeProvider? timeProvider = null)
     {
         _disableRateLimitingForTests = disableRateLimitingForTests;
         _testClassType = testClassType;
@@ -55,6 +57,7 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         _candidateCap = candidateCap;
         _s3Media = s3Media;
         _cartRedisConnectionString = cartRedisConnectionString;
+        _timeProvider = timeProvider;
     }
 
     public static VeloraApiFactory CreateForTestClass(Type testClassType) =>
@@ -88,6 +91,10 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
     public static VeloraApiFactory CreateWithRedisCartFallback(Type testClassType, string connectionString) =>
         new(disableRateLimitingForTests: true, testClassType, "unavailable",
             cartRedisConnectionString: connectionString);
+
+    /// <summary>Override the host <see cref="TimeProvider"/> (step-up freshness expiry tests).</summary>
+    public static VeloraApiFactory CreateWithTimeProvider(Type testClassType, TimeProvider timeProvider) =>
+        new(disableRateLimitingForTests: true, testClassType, "unavailable", timeProvider: timeProvider);
 
     public static string BaseConnectionString =>
         Environment.GetEnvironmentVariable(ConnectionStringVariable)
@@ -210,6 +217,12 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
         // Everything else (cookies, CSRF, MFA, RBAC) still runs through the production pipeline.
         builder.ConfigureTestServices(services =>
         {
+            if (_timeProvider is not null)
+            {
+                // Last registration wins over Identity's TryAddSingleton(TimeProvider.System).
+                services.AddSingleton<TimeProvider>(_timeProvider);
+            }
+
             services.AddSingleton<IBreachChecker, NoOpBreachChecker>();
             services.AddSingleton<IMediaScanner>(new TestMediaScanner(_mediaScanMode));
             // Email delivery is disabled, but registration/reset flows must still record what was

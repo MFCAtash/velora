@@ -79,27 +79,17 @@ public static class IdentityEndpoints
         group.MapPost("/email/verify", async (TokenRequest req, IIdentityService svc, CancellationToken ct) =>
             ResultsFrom(await svc.VerifyEmailAsync(req.Token, ct)));
 
-        group.MapPost("/login", async (LoginRequest req, IIdentityService svc, IAuditSink audit, HttpContext http, CancellationToken ct) =>
+        group.MapPost("/login", async (LoginRequest req, IIdentityService svc, IAuditSink audit, HttpContext http, TimeProvider timeProvider, CancellationToken ct) =>
         {
             var r = await svc.LoginAsync(req.Email, req.Password, req.MfaCode, req.Device, ct);
             if (r.IsSuccess && !r.Value.MfaRequired)
             {
-                var claims = new List<Claim>
-                {
-                    new(ClaimTypes.NameIdentifier, r.Value.UserId.ToString()),
-                    // Antiforgery binds the request token to the principal name; without this the
-                    // token issued after sign-in would still be validated as anonymous.
-                    new(ClaimTypes.Name, r.Value.Email),
-                    new(ClaimTypes.Email, r.Value.Email),
-                    new(SecurityClaims.Amr, SecurityClaims.AmrMfa)
-                };
-                claims.AddRange(r.Value.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
-                var identity = new ClaimsIdentity(claims, "velora", ClaimTypes.Name, ClaimTypes.Role);
+                var principal = BuildPrincipal(r.Value, timeProvider.GetUtcNow());
 
                 // Sign in with the default cookie scheme (its cookie is named `velora.auth`), then
                 // return a session summary. Session/refresh tokens are HttpOnly cookie material and
                 // are NEVER echoed back to scripts in the response body.
-                await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
+                await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
                 await AuditAsync(audit, http, r.Value.UserId, "auth.login", "User", r.Value.UserId.ToString(), "success", ct);
                 return Results.Ok(new LoginResponse(r.Value.UserId, r.Value.Email, MfaRequired: false, r.Value.Roles));
             }
@@ -185,12 +175,52 @@ public static class IdentityEndpoints
                 : ResultsFrom(await svc.VerifyAndActivateMfaAsync(userId, req.Code, ct)))
             .RequireAuthorization();
 
-        // admin (requires Admin + step-up + audit + admin BFF; enforced at host/policy layer)
+        // Step-up: re-verify the current password (+ MFA when enrolled/staff) and issue a fresh
+        // `step_up_at` claim. Used by sensitive endpoints whose `Velora.StepUp` policy expires.
+        group.MapPost("/step-up", async (StepUpRequest req, IIdentityService svc, IAuditSink audit, HttpContext http, TimeProvider timeProvider, CancellationToken ct) =>
+        {
+            if (CurrentUserId(http) is not { } currentUserId) return Results.Unauthorized();
+            var email = http.User.FindFirstValue(ClaimTypes.Email);
+            if (string.IsNullOrWhiteSpace(email))
+            {
+                await AuditAsync(audit, http, currentUserId, "auth.step-up", "User", currentUserId.ToString(), "failure", ct);
+                return Problem(Error.Unauthorized("auth.step_up_failed", "Re-authentication failed."));
+            }
+
+            var r = await svc.LoginAsync(email, req.Password, req.MfaCode, "step-up", ct);
+            if (!r.IsSuccess || r.Value.MfaRequired || r.Value.UserId != currentUserId)
+            {
+                await AuditAsync(audit, http, currentUserId, "auth.step-up", "User", currentUserId.ToString(),
+                    r.IsSuccess && r.Value.MfaRequired ? "mfa_required" : "failure", ct);
+                return r.IsSuccess && r.Value.MfaRequired
+                    ? Problem(Error.Unauthorized("auth.step_up_mfa_required", "A valid MFA code is required."))
+                    : Problem(r.IsSuccess
+                        ? Error.Unauthorized("auth.step_up_failed", "Re-authentication failed.")
+                        : r.Error);
+            }
+
+            await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, BuildPrincipal(r.Value, timeProvider.GetUtcNow()));
+            await AuditAsync(audit, http, currentUserId, "auth.step-up", "User", currentUserId.ToString(), "success", ct);
+            return Results.NoContent();
+        })
+            .RequireAuthorization()
+            .RequireRateLimiting("password")
+            .WithName("StepUp")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        // admin (requires Admin + fresh step-up + audit + admin BFF; enforced at host/policy layer)
         group.MapPost("/users/{userId:guid}/roles", async (Guid userId, AssignRoleRequest req, IIdentityService svc, IAuditSink audit, HttpContext http, CancellationToken ct) =>
         {
-            var result = await svc.AssignRoleAsync(userId, req.Role, ct);
-            await AuditAsync(audit, http, CurrentUserId(http), "admin.assign-role", "User", userId.ToString(),
-                result.IsSuccess ? "success" : "failure", ct);
+            var result = await RoleAssignment.AssignAsync(
+                svc,
+                audit,
+                CurrentUserId(http),
+                userId,
+                req.Role,
+                http.TraceIdentifier,
+                http.Connection.RemoteIpAddress?.ToString(),
+                ct);
             return ResultsFrom(result);
         })
             .RequireAuthorization(Policies.Admin, Policies.StepUp);
@@ -219,6 +249,23 @@ public static class IdentityEndpoints
         app.MapAuditEndpoints();
 
         return app;
+    }
+
+    private static ClaimsPrincipal BuildPrincipal(AuthResult result, DateTimeOffset stepUpAt)
+    {
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, result.UserId.ToString()),
+            // Antiforgery binds the request token to the principal name; without this the
+            // token issued after sign-in would still be validated as anonymous.
+            new(ClaimTypes.Name, result.Email),
+            new(ClaimTypes.Email, result.Email),
+            new(SecurityClaims.Amr, SecurityClaims.AmrMfa),
+            new(SecurityClaims.StepUpAt, SecurityClaims.StepUpAtValue(stepUpAt)),
+        };
+        claims.AddRange(result.Roles.Select(role => new Claim(ClaimTypes.Role, role)));
+        var identity = new ClaimsIdentity(claims, "velora", ClaimTypes.Name, ClaimTypes.Role);
+        return new ClaimsPrincipal(identity);
     }
 
     private static bool IsCurrentUser(HttpContext http, Guid userId) =>
@@ -268,6 +315,7 @@ public sealed record TokenRequest(string Token);
 public sealed record EmailRequest(string Email);
 public sealed record ResetPasswordRequest(string Token, string NewPassword);
 public sealed record MfaVerifyRequest(string Code);
+public sealed record StepUpRequest(string Password, string? MfaCode);
 public sealed record AssignRoleRequest(string Role);
 public sealed record MeResponse(Guid UserId, string Email, string[] Roles, bool MfaEnabled, bool EmailVerified);
 public sealed record LoginResponse(Guid UserId, string Email, bool MfaRequired, string[] Roles);

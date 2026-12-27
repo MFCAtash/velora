@@ -39,9 +39,21 @@ public static class Roles
     public static readonly string[] Staff =
         [SalesAgent, SalesManager, InventoryManager, ContentEditor, Finance, Support, Admin, DataReviewer, ContentManager];
 
+    public static readonly string[] All = [Customer, .. Staff];
+
     public static bool IsStaff(string role) => Staff.Contains(role, StringComparer.OrdinalIgnoreCase);
 
     public static bool IsAdmin(string role) => role.Equals(Admin, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Returns the canonical-cased role name, or null when the role is not in the allowlist.</summary>
+    public static string? Canonicalize(string? role)
+    {
+        if (string.IsNullOrWhiteSpace(role)) return null;
+        var trimmed = role.Trim();
+        return All.FirstOrDefault(canonical => string.Equals(canonical, trimmed, StringComparison.OrdinalIgnoreCase));
+    }
+
+    public static bool IsCanonical(string? role) => Canonicalize(role) is not null;
 }
 
 /// <summary>Permission verb on a resource.</summary>

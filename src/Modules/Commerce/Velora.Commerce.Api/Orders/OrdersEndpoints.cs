@@ -24,13 +24,15 @@ public static class OrdersEndpoints
 
         group.MapGet("", async (
                 IOrderService orders,
+                ICurrentUser currentUser,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
-                // Staff list: Lead:read is the sales-staff proxy used across the
-                // sales endpoints (customers never hold that grant).
-                authorization.RequireAccess("Lead", "read");
-                var result = await orders.ListOrdersAsync(cancellationToken);
+                // Resource-specific staff read: Order:read is granted to SalesAgent/SalesManager/
+                // Support/Admin; Customer's grant is owner-scoped and fails without an owner id.
+                authorization.RequireAccess("Order", "read");
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await orders.ListOrdersAsync(scope, cancellationToken);
                 return result.ToHttpResult(items => TypedResults.Ok(items));
             })
             .RequireAuthorization()
@@ -45,7 +47,9 @@ public static class OrdersEndpoints
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
-                var result = await orders.GetOrderAsync(id, currentUser.UserId, IsStaff(authorization), cancellationToken);
+                var isStaff = authorization.CanAccess("Order", "read");
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await orders.GetOrderAsync(id, currentUser.UserId, isStaff, scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -60,7 +64,9 @@ public static class OrdersEndpoints
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
-                var result = await orders.GetTimelineAsync(id, currentUser.UserId, IsStaff(authorization), cancellationToken);
+                var isStaff = authorization.CanAccess("Order", "read");
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: true);
+                var result = await orders.GetTimelineAsync(id, currentUser.UserId, isStaff, scope, cancellationToken);
                 return result.ToHttpResult(items => TypedResults.Ok(items));
             })
             .RequireAuthorization()
@@ -77,7 +83,8 @@ public static class OrdersEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Order", "update");
-                var result = await orders.TransitionAsync(id, input, Actor(currentUser), cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: false);
+                var result = await orders.TransitionAsync(id, input, Actor(currentUser), scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -98,7 +105,8 @@ public static class OrdersEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Order", "update");
-                var result = await orders.UpdateDeliveryAsync(id, input, Actor(currentUser), cancellationToken);
+                var scope = Scope(authorization, currentUser, leadOrOrderRead: false);
+                var result = await orders.UpdateDeliveryAsync(id, input, Actor(currentUser), scope, cancellationToken);
                 return result.ToHttpResult(dto => TypedResults.Ok(dto));
             })
             .RequireAuthorization()
@@ -130,8 +138,13 @@ public static class OrdersEndpoints
         return app;
     }
 
-    private static bool IsStaff(IResourceAuthorization authorization) =>
-        authorization.CanAccess("Lead", "read"); // customers never hold this grant; any granting caller here is staff
+    private static SalesActorScope Scope(IResourceAuthorization authorization, ICurrentUser currentUser, bool leadOrOrderRead)
+    {
+        var unrestricted = authorization.IsInRole("Admin")
+            || authorization.IsInRole("SalesManager")
+            || (leadOrOrderRead && authorization.IsInRole("Support"));
+        return new SalesActorScope(currentUser.UserId, currentUser.Email, RestrictedToAssigned: !unrestricted);
+    }
 
     private static ProblemHttpResult Unauthorized() =>
         TypedResults.Problem(VeloraProblems.Build(

@@ -57,17 +57,17 @@ public sealed record UpdateOrderDeliveryInput(
 /// <summary>Staff/customer order reads and transitions. Customer reads are owner-scoped (anti-IDOR).</summary>
 public interface IOrderService
 {
-    Task<Result<IReadOnlyList<OrderDto>>> ListOrdersAsync(CancellationToken cancellationToken = default);
+    Task<Result<IReadOnlyList<OrderDto>>> ListOrdersAsync(SalesActorScope scope, CancellationToken cancellationToken = default);
 
     Task<Result<IReadOnlyList<OrderDto>>> ListMyOrdersAsync(Guid ownerUserId, CancellationToken cancellationToken = default);
 
-    Task<Result<OrderDto>> GetOrderAsync(Guid id, Guid? actorUserId, bool isStaff, CancellationToken cancellationToken = default);
+    Task<Result<OrderDto>> GetOrderAsync(Guid id, Guid? actorUserId, bool isStaff, SalesActorScope scope, CancellationToken cancellationToken = default);
 
-    Task<Result<IReadOnlyList<OrderTimelineItemDto>>> GetTimelineAsync(Guid id, Guid? actorUserId, bool isStaff, CancellationToken cancellationToken = default);
+    Task<Result<IReadOnlyList<OrderTimelineItemDto>>> GetTimelineAsync(Guid id, Guid? actorUserId, bool isStaff, SalesActorScope scope, CancellationToken cancellationToken = default);
 
-    Task<Result<OrderDto>> TransitionAsync(Guid id, TransitionOrderInput input, string actor, CancellationToken cancellationToken = default);
+    Task<Result<OrderDto>> TransitionAsync(Guid id, TransitionOrderInput input, string actor, SalesActorScope scope, CancellationToken cancellationToken = default);
 
-    Task<Result<OrderDeliveryDto>> UpdateDeliveryAsync(Guid id, UpdateOrderDeliveryInput input, string actor, CancellationToken cancellationToken = default);
+    Task<Result<OrderDeliveryDto>> UpdateDeliveryAsync(Guid id, UpdateOrderDeliveryInput input, string actor, SalesActorScope scope, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

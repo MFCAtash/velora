@@ -95,6 +95,9 @@ public interface IResourceAuthorization
     /// <param name="ownerId">Owner of the object, when the resource is customer-owned; otherwise null.</param>
     bool CanAccess(string resource, string action, Guid? ownerId = null);
 
+    /// <summary>True when the authenticated caller holds the named canonical role.</summary>
+    bool IsInRole(string role);
+
     /// <summary>Throws <see cref="ForbiddenAccessException"/> when access is denied.</summary>
     void RequireAccess(string resource, string action, Guid? ownerId = null);
 }

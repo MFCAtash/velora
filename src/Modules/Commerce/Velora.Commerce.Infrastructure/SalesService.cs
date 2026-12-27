@@ -84,10 +84,9 @@ public sealed class SalesService(
         return Result.Success(ToDto(request));
     }
 
-    public async Task<Result<IReadOnlyList<PurchaseRequestDto>>> ListLeadsAsync(CancellationToken cancellationToken = default)
+    public async Task<Result<IReadOnlyList<PurchaseRequestDto>>> ListLeadsAsync(SalesActorScope scope, CancellationToken cancellationToken = default)
     {
-        var items = await dbContext.PurchaseRequests
-            .AsNoTracking()
+        var items = await ApplyLeadScope(dbContext.PurchaseRequests.AsNoTracking(), scope)
             .OrderByDescending(x => x.CreatedAt)
             .Take(500)
             .ToListAsync(cancellationToken);
@@ -107,12 +106,16 @@ public sealed class SalesService(
         Guid purchaseRequestId,
         CreateQuotationInput input,
         string createdBy,
+        SalesActorScope scope,
         CancellationToken cancellationToken = default)
     {
         if (input is null) return Result.Failure<QuotationDto>(Error.Validation("quotation.required", "Request body required."));
 
         var purchaseRequest = await dbContext.PurchaseRequests.FirstOrDefaultAsync(x => x.Id == purchaseRequestId, cancellationToken);
-        if (purchaseRequest is null) return Result.Failure<QuotationDto>(Error.NotFound("purchase_request.not_found", "The purchase request was not found."));
+        if (purchaseRequest is null || !scope.AllowsAssignment(purchaseRequest.AssignedTo))
+        {
+            return Result.Failure<QuotationDto>(Error.NotFound("purchase_request.not_found", "The purchase request was not found."));
+        }
 
         var currency = (input.Currency ?? string.Empty).Trim().ToUpperInvariant();
         if (currency.Length != 3 || !currency.All(char.IsLetter))
@@ -200,6 +203,7 @@ public sealed class SalesService(
         Guid id,
         Guid? actorUserId,
         bool isStaff,
+        SalesActorScope scope,
         CancellationToken cancellationToken = default)
     {
         var quotation = await dbContext.Quotations.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
@@ -211,13 +215,31 @@ public sealed class SalesService(
             return Result.Failure<QuotationDto>(Error.NotFound("quotation.not_found", "The quotation was not found."));
         }
 
+        if (isStaff && !await StaffCanAccessQuotationAsync(quotation, scope, cancellationToken))
+        {
+            return Result.Failure<QuotationDto>(Error.NotFound("quotation.not_found", "The quotation was not found."));
+        }
+
         return Result.Success(ToDto(quotation));
     }
 
-    public async Task<Result<IReadOnlyList<QuotationDto>>> ListQuotationsAsync(CancellationToken cancellationToken = default)
+    public async Task<Result<IReadOnlyList<QuotationDto>>> ListQuotationsAsync(SalesActorScope scope, CancellationToken cancellationToken = default)
     {
-        var items = await dbContext.Quotations
-            .AsNoTracking()
+        var query = dbContext.Quotations.AsNoTracking();
+        if (scope.RestrictedToAssigned)
+        {
+            var candidates = scope.AssignedToLikePatterns();
+            if (candidates.Length == 0) return Result.Success<IReadOnlyList<QuotationDto>>([]);
+            var primary = candidates[0];
+            var secondary = candidates.Length > 1 ? candidates[1] : null;
+            query = query.Where(q => dbContext.PurchaseRequests.Any(p =>
+                p.Id == q.PurchaseRequestId
+                && p.AssignedTo != null
+                && (EF.Functions.ILike(p.AssignedTo, primary, "\\")
+                    || (secondary != null && EF.Functions.ILike(p.AssignedTo, secondary, "\\")))));
+        }
+
+        var items = await query
             .OrderByDescending(x => x.CreatedAt)
             .Take(500)
             .ToListAsync(cancellationToken);
@@ -242,10 +264,13 @@ public sealed class SalesService(
         Guid? actorUserId,
         bool isStaff,
         string respondedBy,
+        SalesActorScope scope,
         CancellationToken cancellationToken = default)
     {
         var quotation = await dbContext.Quotations.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        if (quotation is null || (!isStaff && quotation.OwnerUserId != actorUserId))
+        if (quotation is null
+            || (!isStaff && quotation.OwnerUserId != actorUserId)
+            || (isStaff && !await StaffCanAccessQuotationAsync(quotation, scope, cancellationToken)))
         {
             return Result.Failure<QuotationDto>(Error.NotFound("quotation.not_found", "The quotation was not found."));
         }
@@ -276,10 +301,13 @@ public sealed class SalesService(
         Guid? actorUserId,
         bool isStaff,
         string respondedBy,
+        SalesActorScope scope,
         CancellationToken cancellationToken = default)
     {
         var quotation = await dbContext.Quotations.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        if (quotation is null || (!isStaff && quotation.OwnerUserId != actorUserId))
+        if (quotation is null
+            || (!isStaff && quotation.OwnerUserId != actorUserId)
+            || (isStaff && !await StaffCanAccessQuotationAsync(quotation, scope, cancellationToken)))
         {
             return Result.Failure<QuotationDto>(Error.NotFound("quotation.not_found", "The quotation was not found."));
         }
@@ -299,9 +327,10 @@ public sealed class SalesService(
         Guid id,
         Guid? actorUserId,
         bool isStaff,
+        SalesActorScope scope,
         CancellationToken cancellationToken = default)
     {
-        var quotation = await FindQuotationForActorAsync(id, actorUserId, isStaff, cancellationToken);
+        var quotation = await FindQuotationForActorAsync(id, actorUserId, isStaff, scope, cancellationToken);
         if (quotation is null) return Result.Failure<string>(Error.NotFound("quotation.not_found", "The quotation was not found."));
 
         var snapshot = JsonSerializer.Deserialize<QuotationSnapshot>(quotation.SnapshotJson, SerializerOptions)
@@ -399,9 +428,10 @@ public sealed class SalesService(
         Guid id,
         Guid? actorUserId,
         bool isStaff,
+        SalesActorScope scope,
         CancellationToken cancellationToken = default)
     {
-        var quotation = await FindQuotationForActorAsync(id, actorUserId, isStaff, cancellationToken);
+        var quotation = await FindQuotationForActorAsync(id, actorUserId, isStaff, scope, cancellationToken);
         if (quotation is null) return Result.Failure<byte[]>(Error.NotFound("quotation.not_found", "The quotation was not found."));
 
         var snapshot = JsonSerializer.Deserialize<QuotationSnapshot>(quotation.SnapshotJson, SerializerOptions)
@@ -457,7 +487,7 @@ public sealed class SalesService(
         return Result.Success(pdf);
     }
 
-    private async Task<Quotation?> FindQuotationForActorAsync(Guid id, Guid? actorUserId, bool isStaff, CancellationToken cancellationToken)
+    private async Task<Quotation?> FindQuotationForActorAsync(Guid id, Guid? actorUserId, bool isStaff, SalesActorScope scope, CancellationToken cancellationToken)
     {
         var quotation = await dbContext.Quotations.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
         if (quotation is null || (!isStaff && quotation.OwnerUserId != actorUserId))
@@ -466,13 +496,39 @@ public sealed class SalesService(
             return null;
         }
 
+        if (isStaff && !await StaffCanAccessQuotationAsync(quotation, scope, cancellationToken))
+        {
+            return null;
+        }
+
         return quotation;
     }
 
-    public async Task<Result<string>> ListLeadsCsvAsync(CancellationToken cancellationToken = default)
+    private async Task<bool> StaffCanAccessQuotationAsync(Quotation quotation, SalesActorScope scope, CancellationToken cancellationToken)
     {
-        var leads = await dbContext.PurchaseRequests
-            .AsNoTracking()
+        if (!scope.RestrictedToAssigned) return true;
+        var assignedTo = await dbContext.PurchaseRequests.AsNoTracking()
+            .Where(p => p.Id == quotation.PurchaseRequestId)
+            .Select(p => p.AssignedTo)
+            .FirstOrDefaultAsync(cancellationToken);
+        return scope.AllowsAssignment(assignedTo);
+    }
+
+    private static IQueryable<PurchaseRequest> ApplyLeadScope(IQueryable<PurchaseRequest> query, SalesActorScope scope)
+    {
+        if (!scope.RestrictedToAssigned) return query;
+        var candidates = scope.AssignedToLikePatterns();
+        if (candidates.Length == 0) return query.Where(_ => false);
+        var primary = candidates[0];
+        var secondary = candidates.Length > 1 ? candidates[1] : null;
+        return query.Where(p => p.AssignedTo != null
+            && (EF.Functions.ILike(p.AssignedTo, primary, "\\")
+                || (secondary != null && EF.Functions.ILike(p.AssignedTo, secondary, "\\"))));
+    }
+
+    public async Task<Result<string>> ListLeadsCsvAsync(SalesActorScope scope, CancellationToken cancellationToken = default)
+    {
+        var leads = await ApplyLeadScope(dbContext.PurchaseRequests.AsNoTracking(), scope)
             .OrderByDescending(x => x.CreatedAt)
             .Take(1000)
             .ToListAsync(cancellationToken);
@@ -551,8 +607,20 @@ public sealed class SalesService(
         return Result.Success(csv.ToString());
     }
 
-    public async Task<Result<IReadOnlyList<CrmActivityDto>>> ListCrmActivitiesAsync(Guid purchaseRequestId, CancellationToken cancellationToken = default)
+    public async Task<Result<IReadOnlyList<CrmActivityDto>>> ListCrmActivitiesAsync(Guid purchaseRequestId, SalesActorScope scope, CancellationToken cancellationToken = default)
     {
+        if (scope.RestrictedToAssigned)
+        {
+            var assignedTo = await dbContext.PurchaseRequests.AsNoTracking()
+                .Where(p => p.Id == purchaseRequestId)
+                .Select(p => p.AssignedTo)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (!scope.AllowsAssignment(assignedTo))
+            {
+                return Result.Failure<IReadOnlyList<CrmActivityDto>>(Error.NotFound("purchase_request.not_found", "The purchase request was not found."));
+            }
+        }
+
         var items = await dbContext.CrmActivities
             .AsNoTracking()
             .Where(x => x.PurchaseRequestId == purchaseRequestId)
@@ -564,20 +632,20 @@ public sealed class SalesService(
             x.Id, x.PurchaseRequestId, x.Type, x.Actor, x.Summary, x.CreatedAt)).ToList());
     }
 
-    public async Task<Result<PurchaseRequestDto>> MarkContactedAsync(Guid id, string actor, CancellationToken cancellationToken = default) =>
-        await TransitionLeadAsync(id, actor, "Contacted", null, p => p.MarkContacted(clock.UtcNow), cancellationToken);
+    public async Task<Result<PurchaseRequestDto>> MarkContactedAsync(Guid id, string actor, SalesActorScope scope, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "Contacted", null, p => p.MarkContacted(clock.UtcNow), scope, cancellationToken);
 
-    public async Task<Result<PurchaseRequestDto>> MarkLostAsync(Guid id, string actor, string? reason, CancellationToken cancellationToken = default) =>
-        await TransitionLeadAsync(id, actor, "Lost", reason, p => p.MarkLost(reason, clock.UtcNow), cancellationToken);
+    public async Task<Result<PurchaseRequestDto>> MarkLostAsync(Guid id, string actor, string? reason, SalesActorScope scope, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "Lost", reason, p => p.MarkLost(reason, clock.UtcNow), scope, cancellationToken);
 
-    public async Task<Result<PurchaseRequestDto>> MarkClosedAsync(Guid id, string actor, CancellationToken cancellationToken = default) =>
-        await TransitionLeadAsync(id, actor, "Closed", null, p => p.MarkClosed(clock.UtcNow), cancellationToken);
+    public async Task<Result<PurchaseRequestDto>> MarkClosedAsync(Guid id, string actor, SalesActorScope scope, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "Closed", null, p => p.MarkClosed(clock.UtcNow), scope, cancellationToken);
 
-    public async Task<Result<PurchaseRequestDto>> AssignLeadAsync(Guid id, string actor, string assignedTo, CancellationToken cancellationToken = default) =>
-        await TransitionLeadAsync(id, actor, "Assigned", assignedTo, p => p.Assign(assignedTo, clock.UtcNow), cancellationToken);
+    public async Task<Result<PurchaseRequestDto>> AssignLeadAsync(Guid id, string actor, string assignedTo, SalesActorScope scope, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "Assigned", assignedTo, p => p.Assign(assignedTo, clock.UtcNow), scope, cancellationToken);
 
-    public async Task<Result<PurchaseRequestDto>> ScheduleFollowUpAsync(Guid id, string actor, DateTimeOffset followUpAt, CancellationToken cancellationToken = default) =>
-        await TransitionLeadAsync(id, actor, "FollowUpScheduled", followUpAt.ToString("u", CultureInfo.InvariantCulture), p => p.ScheduleFollowUp(followUpAt, clock.UtcNow), cancellationToken);
+    public async Task<Result<PurchaseRequestDto>> ScheduleFollowUpAsync(Guid id, string actor, DateTimeOffset followUpAt, SalesActorScope scope, CancellationToken cancellationToken = default) =>
+        await TransitionLeadAsync(id, actor, "FollowUpScheduled", followUpAt.ToString("u", CultureInfo.InvariantCulture), p => p.ScheduleFollowUp(followUpAt, clock.UtcNow), scope, cancellationToken);
 
     private async Task<Result<PurchaseRequestDto>> TransitionLeadAsync(
         Guid id,
@@ -585,10 +653,14 @@ public sealed class SalesService(
         string activityType,
         string? summary,
         Func<PurchaseRequest, Result> transition,
+        SalesActorScope scope,
         CancellationToken cancellationToken)
     {
         var purchaseRequest = await dbContext.PurchaseRequests.FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        if (purchaseRequest is null) return Result.Failure<PurchaseRequestDto>(Error.NotFound("purchase_request.not_found", "The purchase request was not found."));
+        if (purchaseRequest is null || !scope.AllowsAssignment(purchaseRequest.AssignedTo))
+        {
+            return Result.Failure<PurchaseRequestDto>(Error.NotFound("purchase_request.not_found", "The purchase request was not found."));
+        }
 
         var result = transition(purchaseRequest);
         if (result.IsFailure) return Result.Failure<PurchaseRequestDto>(result.Error);

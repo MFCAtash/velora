@@ -1,7 +1,10 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
+using Velora.BuildingBlocks.Api;
 using Velora.Identity.Api;
 using Velora.Identity.Api.Security;
+using Velora.Identity.Application;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,15 +34,29 @@ var admin = app.MapGroup("/admin").WithTags("Admin BFF");
 admin.MapPost("/users/{userId:guid}/roles", async (
         Guid userId,
         AssignRoleRequest req,
+        IIdentityService identity,
         IAuditSink audit,
+        ClaimsPrincipal user,
+        HttpContext http,
         CancellationToken ct) =>
     {
-        // Role assignment performed via Identity service in real BFF; here we audit + delegate.
-        await audit.WriteAsync(new AuditEvent(
-            DateTimeOffset.UtcNow, null, "admin.assign-role", "User", userId.ToString(), "requested", null, null), ct);
-        return Results.NoContent();
+        Guid? actorUserId = Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var actor) ? actor : null;
+        var result = await RoleAssignment.AssignAsync(
+            identity,
+            audit,
+            actorUserId,
+            userId,
+            req.Role,
+            http.TraceIdentifier,
+            http.Connection.RemoteIpAddress?.ToString(),
+            ct);
+        return result.IsSuccess ? Results.NoContent() : ApiResultExtensions.Problem(result.Error);
     })
     .RequireAuthorization(Policies.Admin, Policies.StepUp)
-    .WithMetadata(new RequireAntiforgeryTokenAttribute(true));
+    .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+    .WithName("AdminBffAssignRole")
+    .Produces(StatusCodes.Status204NoContent)
+    .ProducesProblem(StatusCodes.Status400BadRequest)
+    .ProducesProblem(StatusCodes.Status404NotFound);
 
 app.Run();

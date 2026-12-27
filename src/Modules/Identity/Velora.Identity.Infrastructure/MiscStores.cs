@@ -48,12 +48,12 @@ public sealed class AuthorizationService : IAuthorizationService
         },
         [Roles.SalesManager] = new(StringComparer.OrdinalIgnoreCase)
         {
-            ["*"] = ["read", "update"],
             ["Lead"] = ["*"],
             ["Order"] = ["*"],
             ["Quotation"] = ["*"],
             ["Report"] = ["read"],
             ["Listing"] = ["*"],
+            ["Price"] = ["read"],
         },
         [Roles.InventoryManager] = new(StringComparer.OrdinalIgnoreCase)
         {

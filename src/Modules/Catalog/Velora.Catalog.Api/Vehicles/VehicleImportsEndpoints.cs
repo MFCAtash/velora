@@ -105,8 +105,10 @@ public static class VehicleImportsEndpoints
         group.MapGet("/{batchId:guid}", async (
                 Guid batchId,
                 GetVehicleImportHandler handler,
+                IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
+                authorization.RequireAccess("Catalog", "read");
                 var result = await handler.HandleAsync(new GetVehicleImportQuery(batchId), cancellationToken);
                 return result.ToHttpResult(TypedResults.Ok);
             })
@@ -114,6 +116,7 @@ public static class VehicleImportsEndpoints
             .WithName("GetVehicleImport")
             .WithSummary("Returns a stored import batch report (B-07).")
             .Produces<VehicleImportPreviewDto>()
+            .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
         return app;

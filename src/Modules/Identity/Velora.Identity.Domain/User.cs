@@ -82,7 +82,9 @@ public sealed class User : AggregateRoot<Guid>
     public Result AssignRole(string role, DateTimeOffset now)
     {
         if (string.IsNullOrWhiteSpace(role)) return Result.Failure(Error.Validation("role.required", "Role is required."));
-        if (!_roles.Contains(role, StringComparer.OrdinalIgnoreCase)) _roles.Add(role);
+        var canonical = Velora.Identity.Domain.Roles.Canonicalize(role);
+        if (canonical is null) return Result.Failure(Error.Validation("role.invalid", "Unknown role."));
+        if (!_roles.Contains(canonical, StringComparer.OrdinalIgnoreCase)) _roles.Add(canonical);
         UpdatedAt = now;
         return Result.Success();
     }

@@ -128,6 +128,28 @@ public sealed class IdentityServiceTests
     }
 
     [Fact]
+    public async Task AssignRole_accepts_only_canonical_roles_and_canonicalizes_case()
+    {
+        var clock = new FakeClock();
+        var users = new InMemoryUserRepository();
+        var svc = NewService(users, new InMemorySessionStore(), new InMemoryOneTimeTokenStore(), clock);
+        var reg = await svc.RegisterAsync(new RegisterUser("role@example.com", "Correct!Horse9Battery"));
+        var id = reg.Value;
+
+        var unknown = await svc.AssignRoleAsync(id, "SuperUser");
+        Assert.True(unknown.IsFailure);
+        Assert.Equal("role.invalid", unknown.Error.Code);
+
+        var canonical = await svc.AssignRoleAsync(id, " salesmanager ");
+        Assert.True(canonical.IsSuccess);
+
+        var user = await users.GetByIdAsync(id);
+        Assert.Contains(Roles.SalesManager, user!.Roles);
+        Assert.DoesNotContain("SuperUser", user.Roles);
+        Assert.DoesNotContain("salesmanager", user.Roles);
+    }
+
+    [Fact]
     public async Task Forgot_password_uniform_and_reset_invalidates_sessions()
     {
         var clock = new FakeClock();

@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Velora.BuildingBlocks.Application;
 
 namespace Velora.Identity.Api.Security;
@@ -56,6 +58,10 @@ public static class IdentitySecurityExtensions
             });
 
         services.AddAuthorization(Policies.Register);
+        services.TryAddSingleton(TimeProvider.System);
+        // AddAuthorization already registers a pass-through IAuthorizationHandler; a plain
+        // TryAddSingleton would be skipped and leave Velora.StepUp without any handler.
+        services.TryAddEnumerable(ServiceDescriptor.Singleton<IAuthorizationHandler, StepUpAuthorizationHandler>());
 
         // Real antiforgery (P4): cookie token + header; required on unsafe verbs.
         services.AddAntiforgery(options =>
