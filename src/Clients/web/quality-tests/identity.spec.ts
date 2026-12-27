@@ -68,6 +68,11 @@ test.describe('F4 identity ornaments in showcase', () => {
     await page.locator('[data-privacy-open="true"]').click();
     const privacy = page.locator('.privacy-dialog');
     await expect(privacy).toBeVisible();
+    // The dialog's short pop-in animates opacity; let it settle before axe measures contrast
+    // so a slow worker cannot sample a mid-animation frame as a colour-contrast failure.
+    await privacy.evaluate((element) =>
+      Promise.all(element.getAnimations().map((animation) => animation.finished.catch(() => undefined)))
+    );
     await expect(
       privacy.locator('[data-privacy-category="appearance"] .privacy-cookie-list')
     ).toContainText('velora_season');

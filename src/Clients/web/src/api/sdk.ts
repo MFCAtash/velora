@@ -300,6 +300,15 @@ export interface UnsafeRequestOptions {
    * reservations so the same key can be retried safely.
    */
   idempotencyKey?: string;
+  /** Optimistic-concurrency precondition for update endpoints that require `If-Match`. */
+  ifMatch?: string;
+}
+
+/** Response body plus status/headers for endpoints whose ETag is part of the contract. */
+export interface ApiResponse<T> {
+  data: T;
+  status: number;
+  headers: Headers;
 }
 
 function joinUrl(base: string, path: string): string {
@@ -311,7 +320,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
   const baseUrl = options.baseUrl ?? '';
   const fetchFn = options.fetchFn ?? ((input: RequestInfo | URL, init?: RequestInit) => fetch(input, init));
 
-  async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  async function requestWithMeta<T>(path: string, init: RequestInit = {}): Promise<ApiResponse<T>> {
     const headers = new Headers(init.headers);
     headers.set('Accept', 'application/json');
     const response = await fetchFn(joinUrl(baseUrl, path), {
@@ -331,22 +340,32 @@ export function createApiClient(options: ApiClientOptions = {}) {
       throw new ApiError(response.status, problem);
     }
 
-    if (response.status === 204) return undefined as T;
-    return (await response.json()) as T;
+    if (response.status === 204) {
+      return { data: undefined as T, status: response.status, headers: response.headers };
+    }
+    return { data: (await response.json()) as T, status: response.status, headers: response.headers };
+  }
+
+  async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    return (await requestWithMeta<T>(path, init)).data;
   }
 
   async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
     return request<T>(path, { method: 'GET', signal });
   }
 
+  async function getWithMeta<T>(path: string, signal?: AbortSignal): Promise<ApiResponse<T>> {
+    return requestWithMeta<T>(path, { method: 'GET', signal });
+  }
+
   /** Unsafe verb with CSRF: fetch `/api/v1/auth/antiforgery`, send `X-CSRF-TOKEN`. */
-  async function send<T>(
+  async function sendWithMeta<T>(
     method: string,
     path: string,
     body?: unknown,
     signal?: AbortSignal,
     options?: UnsafeRequestOptions,
-  ): Promise<T> {
+  ): Promise<ApiResponse<T>> {
     const tokenResponse = await fetchFn(joinUrl(baseUrl, '/api/v1/auth/antiforgery'), {
       method: 'GET',
       credentials: 'same-origin',
@@ -360,13 +379,24 @@ export function createApiClient(options: ApiClientOptions = {}) {
     headers.set(token.headerName ?? CSRF_HEADER, token.token);
     // Sent on every unsafe verb; the server enforces it only where idempotency is required (ADR-022).
     headers.set(IDEMPOTENCY_HEADER, options?.idempotencyKey ?? createIdempotencyKey());
+    if (options?.ifMatch) headers.set('If-Match', options.ifMatch);
 
-    return request<T>(path, {
+    return requestWithMeta<T>(path, {
       method,
       signal,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
+  }
+
+  async function send<T>(
+    method: string,
+    path: string,
+    body?: unknown,
+    signal?: AbortSignal,
+    options?: UnsafeRequestOptions,
+  ): Promise<T> {
+    return (await sendWithMeta<T>(method, path, body, signal, options)).data;
   }
 
   /** Multipart upload with CSRF; no `Content-Type` header (browser sets boundary). */
@@ -524,6 +554,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
     get<T>(path: string, signal?: AbortSignal): Promise<T> {
       return get<T>(path, signal);
     },
+    getWithMeta<T>(path: string, signal?: AbortSignal): Promise<ApiResponse<T>> {
+      return getWithMeta<T>(path, signal);
+    },
     post<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
       return send<T>('POST', path, body, signal, options);
     },
@@ -532,6 +565,9 @@ export function createApiClient(options: ApiClientOptions = {}) {
     },
     put<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
       return send<T>('PUT', path, body, signal, options);
+    },
+    putWithMeta<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<ApiResponse<T>> {
+      return sendWithMeta<T>('PUT', path, body, signal, options);
     },
     delete<T>(path: string, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
       return send<T>('DELETE', path, undefined, signal, options);

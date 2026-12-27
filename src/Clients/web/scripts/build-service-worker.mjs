@@ -67,6 +67,29 @@ export function buildServiceWorkerSource(version, urls) {
 const VERSION = ${JSON.stringify(version)};
 const CACHE_NAME = \`velora-shell-\${VERSION}\`;
 const PRECACHE_URLS = ${JSON.stringify(urls)};
+// Opt-in offline public pack (ADR-035): separate versioned cache, never the shell cache.
+const OFFLINE_PACK_PREFIX = 'velora-offline-pack-';
+const OFFLINE_PACK_META_PATH = '/__velora_offline_pack__/meta.json';
+const PUBLIC_ARTICLE_ROUTE = /^\\/(?:en\\/)?articles(?:\\/[^/]+)?\\/?$/;
+
+async function hasActiveOfflinePack() {
+  try {
+    const names = await caches.keys();
+    for (const name of names) {
+      if (!name.startsWith(OFFLINE_PACK_PREFIX)) continue;
+      const cache = await caches.open(name);
+      const response = await cache.match(OFFLINE_PACK_META_PATH);
+      if (!response) continue;
+      const meta = await response.json();
+      if (meta && typeof meta.expiresAt === 'string' && Date.parse(meta.expiresAt) > Date.now()) {
+        return true;
+      }
+    }
+  } catch (error) {
+    return false;
+  }
+  return false;
+}
 
 self.addEventListener('install', (event) => {
   self.skipWaiting();
@@ -78,7 +101,11 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((names) => Promise.all(names.filter((name) => name !== CACHE_NAME).map((name) => caches.delete(name))))
+      .then((names) => Promise.all(
+        names
+          .filter((name) => name.startsWith('velora-shell-') && name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      ))
       .then(() => self.clients.claim())
   );
 });
@@ -98,6 +125,12 @@ self.addEventListener('fetch', (event) => {
       } catch (error) {
         const cached = await caches.match(url.pathname);
         if (cached) return cached;
+        // Public article routes only load the shell when a non-expired opt-in pack exists;
+        // otherwise the localized offline page is shown.
+        if (PUBLIC_ARTICLE_ROUTE.test(url.pathname) && !(await hasActiveOfflinePack())) {
+          const offlineOnly = await caches.match('/offline.html');
+          if (offlineOnly) return offlineOnly;
+        }
         const shell = await caches.match('/index.html');
         if (shell) return shell;
         const offline = await caches.match('/offline.html');

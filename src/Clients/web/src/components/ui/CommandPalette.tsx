@@ -34,6 +34,10 @@ interface CommandPaletteProps {
   errorLabel?: string;
   /** Short, non-focusable guidance shown under the empty state. */
   emptyHint?: string;
+  /** Called only for an explicit user paste event (never reads the clipboard directly). */
+  onPaste?: (text: string) => void;
+  /** Optional live region rendered under the search field (for example Smart Paste results). */
+  notice?: ReactNode;
 }
 
 function matches(item: CommandItem, query: string): boolean {
@@ -63,7 +67,9 @@ export function CommandPalette({
   status = 'idle',
   loadingLabel,
   errorLabel,
-  emptyHint
+  emptyHint,
+  onPaste,
+  notice
 }: CommandPaletteProps) {
   const uid = useId().replace(/:/g, '');
   const listId = `${uid}-list`;
@@ -105,13 +111,24 @@ export function CommandPalette({
         event.preventDefault();
         onClose();
       } else if (event.key === 'Tab') {
-        // Two focusable controls: the search input and the close button.
-        if (event.shiftKey && document.activeElement === inputRef.current) {
+        // Trap focus across every visible control in the dialog: the search input, the
+        // close button and any optional notice actions (for example Smart Paste copy/apply).
+        const root = dialogRef.current;
+        if (!root) return;
+        const controls = Array.from(
+          root.querySelectorAll<HTMLElement>(
+            'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (!first || !last) return;
+        if (event.shiftKey && document.activeElement === first) {
           event.preventDefault();
-          closeRef.current?.focus();
-        } else if (!event.shiftKey && document.activeElement === closeRef.current) {
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
           event.preventDefault();
-          inputRef.current?.focus();
+          first.focus();
         }
       }
     }
@@ -203,11 +220,17 @@ export function CommandPalette({
               onQueryChange?.(next);
             }}
             onKeyDown={onInputKeyDown}
+            onPaste={(event) => {
+              const text = event.clipboardData.getData('text');
+              if (text) onPaste?.(text);
+            }}
           />
           <button ref={closeRef} type="button" className="command-close link-button" onClick={onClose} aria-label={closeLabel}>
             <span aria-hidden="true">×</span>
           </button>
         </div>
+
+        {notice ? <div className="command-notice">{notice}</div> : null}
 
         {loading ? (
           <p className="command-status" role="status">{loadingLabel}</p>

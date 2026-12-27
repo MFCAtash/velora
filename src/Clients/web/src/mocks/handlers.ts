@@ -4,8 +4,14 @@ import vehiclesFixture from './fixtures/vehicles.json';
 import facetsFixture from './fixtures/facets.json';
 import listingsFixture from './fixtures/listings.json';
 import specsFixture from './fixtures/specs.json';
+import { mockArticles } from './fixtures/articles';
 import type { Brand, VehicleCard, VehicleDetail, VehicleSuggestion } from '../api/catalog';
 import type { ListingCard } from '../api/listings';
+import type {
+  OfflinePackDto,
+  PublicArticleDto,
+  PublicArticleSummaryDto
+} from '../api/sdk';
 import { containsProhibitedAlertContent } from '../forms/formValidation';
 import { normalizeSearchText } from '../search/searchText';
 
@@ -85,6 +91,91 @@ function vehicleHaystack(vehicle: VehicleCard): string {
   );
 }
 
+function queryTokens(value: string): string[] {
+  const normalized = normalizeQuery(value);
+  return normalized ? normalized.split(' ').filter(Boolean) : [];
+}
+
+/** Mirrors the server read model's FTS AND semantics: every query token must occur. */
+function matchesAllTokens(haystack: string, tokens: string[]): boolean {
+  return tokens.length > 0 && tokens.every((token) => haystack.includes(token));
+}
+
+function expandedTokens(search: string): string[][] {
+  return searchVariants(search)
+    .map(queryTokens)
+    .filter((tokens) => tokens.length > 0);
+}
+
+function withinOneEdit(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1) return false;
+  if (a.length === b.length) {
+    let differences = 0;
+    for (let index = 0; index < a.length; index += 1) {
+      if (a[index] !== b[index]) differences += 1;
+      if (differences > 1) return false;
+    }
+    return differences === 1;
+  }
+  const shorter = a.length < b.length ? a : b;
+  const longer = a.length < b.length ? b : a;
+  let shortIndex = 0;
+  let longIndex = 0;
+  let skipped = false;
+  while (shortIndex < shorter.length && longIndex < longer.length) {
+    if (shorter[shortIndex] === longer[longIndex]) {
+      shortIndex += 1;
+      longIndex += 1;
+      continue;
+    }
+    if (skipped) return false;
+    skipped = true;
+    longIndex += 1;
+  }
+  return true;
+}
+
+const searchVocabulary = (() => {
+  const tokens = new Set<string>();
+  for (const vehicle of vehicles) {
+    for (const token of queryTokens(vehicleHaystack(vehicle))) {
+      if (token.length >= 2) tokens.add(token);
+    }
+  }
+  for (const brand of brands) {
+    for (const token of queryTokens(`${brand.name} ${brand.slug}`)) {
+      if (token.length >= 2) tokens.add(token);
+    }
+  }
+  return [...tokens];
+})();
+
+/**
+ * One-edit token corrections for the suggestion endpoint only, mirroring the real
+ * API's safe brand/typo recovery (for example "bnw" → "bmw"). Regular result
+ * listing stays exact-token so honest no-results states remain reachable.
+ */
+function correctedTokenSets(tokens: string[]): string[][] {
+  const haystacks = vehicles.map(vehicleHaystack);
+  const unknown = tokens.filter((token) => !haystacks.some((haystack) => haystack.includes(token)));
+  if (unknown.length === 0) return [];
+  const results: string[][] = [];
+  for (const token of unknown) {
+    if (token.length < 3) continue;
+    const corrections = searchVocabulary
+      .filter((known) => known !== token && withinOneEdit(token, known))
+      .slice(0, 3);
+    for (const correction of corrections) {
+      const candidate = tokens.map((entry) => (entry === token ? correction : entry));
+      if (haystacks.some((haystack) => matchesAllTokens(haystack, candidate))) {
+        results.push(candidate);
+      }
+    }
+  }
+  return results;
+}
+
 // Mock session cart (dev-only MSW mode). The real app stores it server-side with a cookie.
 const cartIds = new Set<string>();
 
@@ -134,6 +225,119 @@ const mockAlertParamKeys = new Set(['brand', 'search', 'bodyType', 'fuelType', '
 
 function alertsUnauthorized() {
   return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+}
+
+// ---- P1/P2 public feature flags (code-owned allowlist; private 6C flags are absent) ----
+
+const MOCK_FLAG_COOKIE_PREFIX = 'velora_mock_flag_';
+
+interface MockFeatureFlag {
+  key: string;
+  environment: string;
+  enabled: boolean;
+  rolloutPercentage: number;
+  allowedRoles: string[];
+  killSwitch: boolean;
+  description: string | null;
+  isPublic: boolean;
+  version: number;
+  updatedBy: string;
+  updatedAt: string;
+  createdAt: string;
+}
+
+const MOCK_FLAG_SEED_AT = '2026-12-20T09:00:00.000Z';
+
+const mockPublicFlagKeys = [
+  'decision.compare',
+  'decision.tco',
+  'decision.evidence',
+  'content.reading',
+  'content.offline-pack',
+  'content.articles'
+] as const;
+
+function mockFlag(
+  key: string,
+  enabled: boolean,
+  description: string
+): MockFeatureFlag {
+  return {
+    key,
+    environment: 'Development',
+    enabled,
+    rolloutPercentage: enabled ? 100 : 0,
+    allowedRoles: [],
+    killSwitch: false,
+    description,
+    isPublic: true,
+    version: 1,
+    updatedBy: 'system',
+    updatedAt: MOCK_FLAG_SEED_AT,
+    createdAt: MOCK_FLAG_SEED_AT
+  };
+}
+
+const mockFeatureFlags: MockFeatureFlag[] = [
+  mockFlag('decision.compare', false, 'Comparison decision support and difference-only view.'),
+  mockFlag('decision.tco', false, 'Five-year total-cost-of-ownership explorer with sourced assumptions.'),
+  mockFlag('decision.evidence', false, 'Verifiable vehicle evidence passport and inspection tour.'),
+  mockFlag('content.reading', true, 'Enhanced reading experience (progress, time lens, annotations).'),
+  mockFlag('content.offline-pack', true, 'Explicit opt-in offline public content pack.'),
+  mockFlag('content.articles', true, 'Public editorial articles and reader.')
+];
+
+function mockFlagEtag(flag: MockFeatureFlag): string {
+  return `"feature-flag:${flag.key}:${flag.environment}:${flag.version}"`;
+}
+
+function mockFlagEffective(flag: MockFeatureFlag, cookies: Record<string, string>): boolean {
+  const override = cookies[`${MOCK_FLAG_COOKIE_PREFIX}${flag.key}`];
+  if (override === '1') return true;
+  if (override === '0') return false;
+  return flag.enabled && !flag.killSwitch && flag.rolloutPercentage > 0;
+}
+
+function mockPublicFlags(cookies: Record<string, string>): Record<string, boolean> {
+  const flags: Record<string, boolean> = {};
+  for (const key of mockPublicFlagKeys) {
+    const flag = mockFeatureFlags.find((entry) => entry.key === key);
+    flags[key] = flag ? mockFlagEffective(flag, cookies) : false;
+  }
+  return flags;
+}
+
+function mockContentLocale(url: URL): 'fa' | 'en' | null {
+  const value = url.searchParams.get('locale') ?? 'fa';
+  return value === 'fa' || value === 'en' ? value : null;
+}
+
+function summarizeArticle(article: PublicArticleDto): PublicArticleSummaryDto {
+  return {
+    id: article.id,
+    locale: article.locale,
+    slug: article.slug,
+    title: article.title,
+    summary: article.summary,
+    wordCount: article.wordCount,
+    readingMinutes: article.readingMinutes,
+    readingDepth: article.readingDepth,
+    availableLocales: article.availableLocales,
+    publishedAt: article.publishedAt,
+    updatedAt: article.updatedAt,
+    version: article.version
+  };
+}
+
+function mockOfflinePack(locale: 'fa' | 'en'): OfflinePackDto {
+  const now = Date.now();
+  return {
+    version: '2026-12-24.1',
+    locale,
+    generatedAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + 7 * 24 * 60 * 60 * 1000).toISOString(),
+    articles: mockArticles.filter((article) => article.locale === locale)
+  };
 }
 
 interface MockPublicationItem {
@@ -235,16 +439,16 @@ export const handlers = [
     const url = new URL(request.url);
     const brand = url.searchParams.get('brand');
     const search = (url.searchParams.get('search') ?? '').trim();
-    const variants = searchVariants(search);
+    const tokenSets = expandedTokens(search);
 
     const filtered = vehicles
       .filter((vehicle) => !brand || vehicle.brandSlug === brand)
       .filter((vehicle) => {
-        if (variants.length === 0) {
+        if (tokenSets.length === 0) {
           return true;
         }
         const haystack = vehicleHaystack(vehicle);
-        return variants.some((term) => haystack.includes(term));
+        return tokenSets.some((tokens) => matchesAllTokens(haystack, tokens));
       })
       .sort((a, b) => (a.price.amount ?? Number.MAX_SAFE_INTEGER) - (b.price.amount ?? Number.MAX_SAFE_INTEGER));
 
@@ -256,23 +460,32 @@ export const handlers = [
     return HttpResponse.json(facetsFixture);
   }),
 
-  // Dev-only autocomplete, mirroring the real endpoint's brand + vehicle shape. The real API
-  // also matches brand aliases and typo-corrected tokens; the mock stays a simple substring
-  // match so local fixtures never pretend to know more than they do.
+  // Dev-only autocomplete, mirroring the real endpoint's brand + vehicle shape. Matching is
+  // token-based like the server read model, and unknown single-token typos get one-edit
+  // suggestions (for example "bnw" → "bmw") so the no-results assist can be exercised locally.
   http.get('/api/v1/catalog/vehicles/search/suggestions', async ({ request }) => {
     await delay(120);
     const url = new URL(request.url);
     const q = normalizeQuery(url.searchParams.get('q') ?? '');
-    const variants = searchVariants(q);
+    const tokenSets = expandedTokens(q);
     const limit = Math.min(12, Math.max(1, Number(url.searchParams.get('limit') ?? 8)));
     if (q.length < 2) {
       return HttpResponse.json([]);
     }
 
+    const toVehicleSuggestion = (vehicle: VehicleCard): VehicleSuggestion => ({
+      kind: 'vehicle',
+      label: `${vehicle.brandName} ${vehicle.modelName}`,
+      subtitle: `${vehicle.modelYear}${vehicle.trimName ? ` · ${vehicle.trimName}` : ''}`,
+      value: vehicle.id,
+      brandSlug: vehicle.brandSlug,
+      modelSlug: vehicle.modelSlug
+    });
+
     const results: VehicleSuggestion[] = [];
     for (const brand of brands) {
       const brandHaystack = normalizeQuery(`${brand.name} ${brand.slug}`);
-      if (variants.some((term) => brandHaystack.includes(term))) {
+      if (tokenSets.some((tokens) => matchesAllTokens(brandHaystack, tokens))) {
         results.push({
           kind: 'brand',
           label: brand.name,
@@ -285,15 +498,20 @@ export const handlers = [
     }
     for (const vehicle of vehicles) {
       const haystack = vehicleHaystack(vehicle);
-      if (!variants.some((term) => haystack.includes(term))) continue;
-      results.push({
-        kind: 'vehicle',
-        label: `${vehicle.brandName} ${vehicle.modelName}`,
-        subtitle: `${vehicle.modelYear}${vehicle.trimName ? ` · ${vehicle.trimName}` : ''}`,
-        value: vehicle.id,
-        brandSlug: vehicle.brandSlug,
-        modelSlug: vehicle.modelSlug
-      });
+      if (!tokenSets.some((tokens) => matchesAllTokens(haystack, tokens))) continue;
+      results.push(toVehicleSuggestion(vehicle));
+    }
+
+    if (results.length === 0) {
+      const seen = new Set<string>();
+      const tokens = queryTokens(q);
+      for (const corrected of tokens.length > 0 ? correctedTokenSets(tokens) : []) {
+        for (const vehicle of vehicles) {
+          if (seen.has(vehicle.id) || !matchesAllTokens(vehicleHaystack(vehicle), corrected)) continue;
+          seen.add(vehicle.id);
+          results.push(toVehicleSuggestion(vehicle));
+        }
+      }
     }
 
     return HttpResponse.json(results.slice(0, limit));
@@ -717,6 +935,135 @@ export const handlers = [
     if (index < 0) return HttpResponse.json({ title: 'not_found' }, { status: 404 });
     mockSavedSearches.splice(index, 1);
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  // P1: public allowlist snapshot (short private cache; no Web Storage).
+  http.get('/api/v1/platform/feature-flags', async ({ cookies }) => {
+    await delay(40);
+    return HttpResponse.json(
+      { flags: mockPublicFlags(cookies) },
+      { headers: { 'Cache-Control': 'private, max-age=15' } }
+    );
+  }),
+
+  // P2: admin flag panel (public allowlist only; strong ETag + If-Match preconditions).
+  http.get('/api/v1/platform/admin/feature-flags', async ({ cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    await delay(60);
+    return HttpResponse.json(mockFeatureFlags, { headers: { 'Cache-Control': 'no-store' } });
+  }),
+
+  http.get('/api/v1/platform/admin/feature-flags/:key', async ({ params, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    const flag = mockFeatureFlags.find((entry) => entry.key === params.key);
+    if (!flag) return HttpResponse.json({ title: 'not_found' }, { status: 404 });
+    return HttpResponse.json(flag, {
+      headers: { ETag: mockFlagEtag(flag), 'Cache-Control': 'no-store' }
+    });
+  }),
+
+  http.put('/api/v1/platform/admin/feature-flags/:key', async ({ params, request, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    const flag = mockFeatureFlags.find((entry) => entry.key === params.key);
+    if (!flag) return HttpResponse.json({ title: 'not_found' }, { status: 404 });
+
+    const ifMatch = request.headers.get('If-Match');
+    if (!ifMatch) {
+      return HttpResponse.json({ title: 'precondition.required' }, { status: 428 });
+    }
+    if (ifMatch !== mockFlagEtag(flag)) {
+      return HttpResponse.json({ title: 'precondition.failed' }, { status: 412 });
+    }
+    if (cookies[MOCK_FAIL_COOKIE] === 'flag-conflict') {
+      return HttpResponse.json({ title: 'concurrency.conflict' }, { status: 409 });
+    }
+
+    let body: {
+      enabled?: unknown;
+      rolloutPercentage?: unknown;
+      allowedRoles?: unknown;
+      killSwitch?: unknown;
+      description?: unknown;
+    };
+    try {
+      body = (await request.json()) as typeof body;
+    } catch {
+      return HttpResponse.json({ title: 'validation.failed' }, { status: 400 });
+    }
+    const rollout = body.rolloutPercentage;
+    if (
+      typeof body.enabled !== 'boolean' ||
+      typeof body.killSwitch !== 'boolean' ||
+      typeof rollout !== 'number' ||
+      !Number.isInteger(rollout) ||
+      rollout < 0 ||
+      rollout > 100
+    ) {
+      return HttpResponse.json({ title: 'validation.failed' }, { status: 400 });
+    }
+    const roles = Array.isArray(body.allowedRoles)
+      ? body.allowedRoles.filter((role): role is string => typeof role === 'string')
+      : [];
+
+    flag.enabled = body.enabled;
+    flag.killSwitch = body.killSwitch;
+    flag.rolloutPercentage = rollout;
+    flag.allowedRoles = roles;
+    flag.description = typeof body.description === 'string' ? body.description : null;
+    flag.version += 1;
+    flag.updatedBy = 'staff@velora.test';
+    flag.updatedAt = new Date().toISOString();
+
+    return HttpResponse.json(flag, {
+      headers: { ETag: mockFlagEtag(flag), 'Cache-Control': 'no-store' }
+    });
+  }),
+
+  // C1: public editorial content (published only; bilingual fixtures mirror the seeded guides).
+  http.get('/api/v1/content/articles', async ({ request, cookies }) => {
+    await delay(120);
+    if (cookies[MOCK_FAIL_COOKIE] === 'articles') {
+      return HttpResponse.json({ title: 'content.unavailable' }, { status: 500 });
+    }
+    const url = new URL(request.url);
+    const locale = mockContentLocale(url);
+    if (!locale) return HttpResponse.json({ title: 'validation.failed' }, { status: 400 });
+    const summaries = mockArticles
+      .filter((article) => article.locale === locale)
+      .map(summarizeArticle);
+    return HttpResponse.json(paginate(summaries, url), {
+      headers: { 'Cache-Control': 'public, max-age=60' }
+    });
+  }),
+
+  http.get('/api/v1/content/articles/:slug', async ({ params, request, cookies }) => {
+    await delay(120);
+    if (cookies[MOCK_FAIL_COOKIE] === 'articles') {
+      return HttpResponse.json({ title: 'content.unavailable' }, { status: 500 });
+    }
+    const url = new URL(request.url);
+    const locale = mockContentLocale(url);
+    if (!locale) return HttpResponse.json({ title: 'validation.failed' }, { status: 400 });
+    const article = mockArticles.find(
+      (entry) => entry.locale === locale && entry.slug === params.slug
+    );
+    if (!article) return HttpResponse.json({ title: 'article.not_found' }, { status: 404 });
+    return HttpResponse.json(article, {
+      headers: { 'Cache-Control': 'public, max-age=60' }
+    });
+  }),
+
+  http.get('/api/v1/content/offline-pack', async ({ request, cookies }) => {
+    await delay(160);
+    if (cookies[MOCK_FAIL_COOKIE] === 'articles') {
+      return HttpResponse.json({ title: 'content.unavailable' }, { status: 500 });
+    }
+    const url = new URL(request.url);
+    const locale = mockContentLocale(url);
+    if (!locale) return HttpResponse.json({ title: 'validation.failed' }, { status: 400 });
+    return HttpResponse.json(mockOfflinePack(locale), {
+      headers: { 'Cache-Control': 'public, max-age=60' }
+    });
   }),
 
   http.get('/api/v1/commerce/cart', async () => {

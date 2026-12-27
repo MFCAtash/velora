@@ -67,6 +67,16 @@ test('generated worker never intercepts /api and falls back to the shell', () =>
   assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB/);
 });
 
+test('generated worker keeps the opt-in offline pack cache separate from the shell', () => {
+  const source = buildServiceWorkerSource('abc123', ['/index.html', '/offline.html']);
+  assert.match(source, /OFFLINE_PACK_PREFIX = 'velora-offline-pack-'/);
+  assert.match(source, /name\.startsWith\('velora-shell-'\) && name !== CACHE_NAME/);
+  assert.match(source, /PUBLIC_ARTICLE_ROUTE = \/\^\\\/\(\?:en\\\/\)\?articles/);
+  assert.match(source, /hasActiveOfflinePack\(\)/);
+  assert.match(source, /__velora_offline_pack__\/meta\.json/);
+  assert.doesNotMatch(source, /caches\.delete\(name\)\s*\)\s*\)\s*\.then\(\(\) => self\.clients\.claim\(\)\)/);
+});
+
 test('writeServiceWorker creates dist/sw.js', () => {
   const dist = makeDist();
   const result = writeServiceWorker(dist);

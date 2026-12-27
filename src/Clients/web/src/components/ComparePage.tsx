@@ -1,13 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Link } from '../i18n/LocalizedLink';
 import { fetchVehicle, type VehicleCard as Vehicle, type VehicleDetail } from '../api/catalog';
 import { specNumber } from '../api/specs';
-import { trackEngagement, useDiscovery } from '../discovery/discoveryStore';
+import { MAX_COMPARE, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { clearCompareWithToast, removeCompareWithToast } from '../discovery/discoveryToasts';
+import { localizePath } from '../i18n/locale';
 import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
 import { enumLabel } from '../i18n/enumLabels';
 import type { MessageKey } from '../i18n/messages';
+import { QrCode } from './print/QrCode';
 import { Skeleton } from './ui/Skeleton';
 
 interface CellContext {
@@ -88,17 +91,37 @@ function bestValue(row: CompareRow, details: VehicleDetail[]): number | null {
   return row.better === 'higher' ? Math.max(...present) : Math.min(...present);
 }
 
+function parseSharedIds(raw: string | null): string[] {
+  if (!raw) return [];
+  const seen = new Set<string>();
+  const ids: string[] = [];
+  for (const part of raw.split(',')) {
+    const value = part.trim();
+    if (!value || seen.has(value)) continue;
+    seen.add(value);
+    ids.push(value);
+    if (ids.length >= MAX_COMPARE) break;
+  }
+  return ids;
+}
+
 export function ComparePage() {
-  const { t, formatNumber } = useI18n();
+  const { t, formatNumber, language } = useI18n();
   const { compareIds } = useDiscovery();
+  const [params, setParams] = useSearchParams();
   const [result, setResult] = useState<{ key: string; details: VehicleDetail[]; failed: boolean }>({
     key: '',
     details: [],
     failed: false,
   });
   const [reloadKey, setReloadKey] = useState(0);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
 
-  const idsKey = useMemo(() => compareIds.join(','), [compareIds]);
+  const sharedIds = useMemo(() => parseSharedIds(params.get('ids')), [params]);
+  const fromLink = sharedIds.length > 0;
+  const diffOnly = params.get('diff') === '1';
+  const activeIds = fromLink ? sharedIds : compareIds;
+  const idsKey = useMemo(() => activeIds.join(','), [activeIds]);
   const requestKey = `${idsKey}#${reloadKey}`;
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
@@ -106,16 +129,16 @@ export function ComparePage() {
   useEffect(() => {
     const controller = new AbortController();
 
-    if (compareIds.length === 0) return;
+    if (activeIds.length === 0) return;
 
-    void Promise.allSettled(compareIds.map((id) => fetchVehicle(id, controller.signal))).then((results) => {
+    void Promise.allSettled(activeIds.map((id) => fetchVehicle(id, controller.signal))).then((results) => {
       if (controller.signal.aborted) return;
 
       const loaded = results
         .filter((result): result is PromiseFulfilledResult<VehicleDetail> => result.status === 'fulfilled')
         .map((result) => result.value);
       const anyRejected = results.some((result) => result.status === 'rejected');
-      const failed = anyRejected || loaded.length !== compareIds.length;
+      const failed = anyRejected || loaded.length !== activeIds.length;
 
       setResult({ key: requestKey, details: loaded, failed });
       trackEngagement('Compare');
@@ -126,7 +149,7 @@ export function ComparePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestKey]);
 
-  const loading = compareIds.length > 0 && result.key !== requestKey;
+  const loading = activeIds.length > 0 && result.key !== requestKey;
   const failed = !loading && result.failed;
   const details = result.details;
 
@@ -136,7 +159,83 @@ export function ComparePage() {
   };
 
   const cellContext: CellContext = { formatNumber, t };
-  const empty = compareIds.length === 0;
+  const empty = activeIds.length === 0;
+
+  const renderedRows = useMemo(
+    () =>
+      details.length === 0
+        ? []
+        : rows.map((row) => {
+            const cells = details.map((detail) => renderCell(row, detail, cellContext));
+            const different = new Set(cells.map((cell) => cell.text)).size > 1;
+            return { row, cells, best: bestValue(row, details), different };
+          }),
+    // cellContext derives from t/formatNumber; details is the data input
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [details, formatNumber, t]
+  );
+  const multiple = details.length > 1;
+  const diffRows = renderedRows.filter((entry) => entry.different);
+  const visibleRows = diffOnly && multiple ? diffRows : renderedRows;
+  const hasMissing = renderedRows.some((entry) => entry.cells.some((cell) => cell.missing));
+
+  const shareUrl = useMemo(() => {
+    const origin = typeof window === 'undefined' ? '' : window.location.origin;
+    const query = new URLSearchParams();
+    if (activeIds.length > 0) query.set('ids', activeIds.join(','));
+    if (diffOnly) query.set('diff', '1');
+    const search = query.toString();
+    return `${origin}${localizePath('/compare', language)}${search ? `?${search}` : ''}`;
+  }, [activeIds, diffOnly, language]);
+
+  function updateParams(patch: Record<string, string | null>): void {
+    setParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        for (const [key, value] of Object.entries(patch)) {
+          if (value) next.set(key, value);
+          else next.delete(key);
+        }
+        return next;
+      },
+      { replace: true }
+    );
+  }
+
+  function toggleDiffOnly(next: boolean): void {
+    setCopyState('idle');
+    updateParams({ diff: next ? '1' : null });
+  }
+
+  function removeVehicle(id: string, label: string): void {
+    if (fromLink) {
+      const remaining = sharedIds.filter((entry) => entry !== id);
+      updateParams({ ids: remaining.length > 0 ? remaining.join(',') : null });
+      return;
+    }
+    removeCompareWithToast(id, label);
+  }
+
+  function clearAll(): void {
+    if (fromLink) {
+      setParams(new URLSearchParams(), { replace: true });
+      // Without this, an existing local selection would silently replace the cleared
+      // shared link as soon as the `ids` query parameter disappears.
+      if (compareIds.length > 0) clearCompareWithToast(formatNumber);
+      return;
+    }
+    clearCompareWithToast(formatNumber);
+  }
+
+  async function copyShareLink(): Promise<void> {
+    try {
+      if (!navigator.clipboard) throw new Error('clipboard-unavailable');
+      await navigator.clipboard.writeText(shareUrl);
+      setCopyState('copied');
+    } catch {
+      setCopyState('failed');
+    }
+  }
 
   return (
     <main id="main-content" tabIndex={-1} className="catalog shell compare-page" aria-labelledby="compare-title">
@@ -148,9 +247,13 @@ export function ComparePage() {
         {empty ? (
           <Link className="button button-primary" to="/#catalog">{t('hero.cta.catalog')}</Link>
         ) : (
-          <button type="button" className="button button-ghost" onClick={() => clearCompareWithToast(formatNumber)}>{t('compare.clear')}</button>
+          <button type="button" className="button button-ghost" onClick={clearAll}>{t('compare.clear')}</button>
         )}
       </div>
+
+      {fromLink ? (
+        <p className="compare-note" role="status">{t('compare.share.fromLink')}</p>
+      ) : null}
 
       {empty ? (
         <div className="state-box">
@@ -161,7 +264,7 @@ export function ComparePage() {
           <Skeleton
             preset="table"
             count={12}
-            columns={Math.min(5, compareIds.length + 1)}
+            columns={Math.min(5, activeIds.length + 1)}
             label={t('compare.loading')}
             className="compare-skeleton"
           />
@@ -178,51 +281,102 @@ export function ComparePage() {
           {details.length > 0 ? (
             <>
               <p className="compare-note">{t('compare.note')}</p>
-              <div className="compare-table-wrap">
-                <table className="compare-table">
-                  <caption className="visually-hidden">{t('compare.title')}</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">{t('compare.attribute')}</th>
-                      {details.map((detail) => {
-                        const reference = card(detail).verificationStatus !== 'Verified';
-                        return (
-                          <th scope="col" key={card(detail).id}>
-                            <div className="compare-vehicle-header">
-                              {card(detail).image ? (
-                                <img
-                                  src={responsiveImage(card(detail).image?.src ?? '', [320]).src}
-                                  alt=""
-                                  width={160}
-                                  height={110}
-                                  loading="lazy"
-                                  decoding="async"
-                                />
-                              ) : null}
-                              <strong>{vehicleLabel(detail)}</strong>
-                              <span className="compare-vehicle-meta">
-                                <span>{formatNumber(card(detail).modelYear)}</span>
-                                {reference ? <span className="compare-ref-chip">{t('compare.reference')}</span> : null}
-                              </span>
-                              <button type="button" className="link-button danger-link" onClick={() => removeCompareWithToast(card(detail).id, vehicleLabel(detail))}>{t('compare.remove')}</button>
-                              <Link className="link-button" to={`/vehicles/${card(detail).seo.slug}`}>{t('vehicle.view')}</Link>
-                            </div>
-                          </th>
-                        );
+
+              {multiple ? (
+                <>
+                  <div className="compare-toolbar">
+                    <label className="compare-toggle">
+                      <input
+                        type="checkbox"
+                        checked={diffOnly}
+                        onChange={(event) => toggleDiffOnly(event.target.checked)}
+                      />
+                      <span>{t('compare.diffOnly')}</span>
+                    </label>
+                    {diffOnly ? <p className="compare-toggle-note">{t('compare.summary.onlyDiff')}</p> : null}
+                  </div>
+
+                  <section className="compare-summary" aria-labelledby="compare-summary-title">
+                    <h3 id="compare-summary-title">{t('compare.summary.title')}</h3>
+                    <p className="compare-summary-count">
+                      {t('compare.summary.count', {
+                        count: formatNumber(diffRows.length),
+                        total: formatNumber(rows.length),
                       })}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((row) => {
-                      const best = bestValue(row, details);
-                      return (
+                    </p>
+                    {diffRows.length === 0 ? (
+                      <p className="compare-summary-empty">{t('compare.noDifferences')}</p>
+                    ) : (
+                      <ul className="compare-summary-list">
+                        {diffRows.map(({ row, cells, best }) => {
+                          const label = t(row.label);
+                          const bestCell = best == null ? null : cells.find((cell) => cell.numeric === best);
+                          return (
+                            <li key={row.key}>
+                              {bestCell
+                                ? t('compare.summary.best', { label, value: bestCell.text })
+                                : t('compare.summary.diff', {
+                                    label,
+                                    values: cells.map((cell) => cell.text).join(' · '),
+                                  })}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                    {hasMissing ? <p className="compare-summary-missing">{t('compare.summary.missing')}</p> : null}
+                  </section>
+                </>
+              ) : null}
+
+              {diffOnly && multiple && visibleRows.length === 0 ? (
+                <div className="state-box">
+                  <p>{t('compare.noDifferences')}</p>
+                </div>
+              ) : (
+                <div className="compare-table-wrap">
+                  <table className="compare-table">
+                    <caption className="visually-hidden">{t('compare.title')}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('compare.attribute')}</th>
+                        {details.map((detail) => {
+                          const reference = card(detail).verificationStatus !== 'Verified';
+                          return (
+                            <th scope="col" key={card(detail).id}>
+                              <div className="compare-vehicle-header">
+                                {card(detail).image ? (
+                                  <img
+                                    src={responsiveImage(card(detail).image?.src ?? '', [320]).src}
+                                    alt=""
+                                    width={160}
+                                    height={110}
+                                    loading="lazy"
+                                    decoding="async"
+                                  />
+                                ) : null}
+                                <strong>{vehicleLabel(detail)}</strong>
+                                <span className="compare-vehicle-meta">
+                                  <span>{formatNumber(card(detail).modelYear)}</span>
+                                  {reference ? <span className="compare-ref-chip">{t('compare.reference')}</span> : null}
+                                </span>
+                                <button type="button" className="link-button danger-link" onClick={() => removeVehicle(card(detail).id, vehicleLabel(detail))}>{t('compare.remove')}</button>
+                                <Link className="link-button" to={`/vehicles/${card(detail).seo.slug}`}>{t('vehicle.view')}</Link>
+                              </div>
+                            </th>
+                          );
+                        })}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {visibleRows.map(({ row, cells, best }) => (
                         <tr key={row.key}>
                           <th scope="row">
                             {t(row.label)}
                             {best != null ? <span className="compare-best-hint"> {t('compare.best')}</span> : null}
                           </th>
-                          {details.map((detail) => {
-                            const cell = renderCell(row, detail, cellContext);
+                          {details.map((detail, index) => {
+                            const cell = cells[index] ?? { text: '', missing: false, numeric: null };
                             const isBest = best != null && cell.numeric === best;
                             const className = isBest ? 'is-best' : cell.missing ? 'is-missing' : undefined;
                             return (
@@ -232,11 +386,38 @@ export function ComparePage() {
                             );
                           })}
                         </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              <section className="compare-share" aria-labelledby="compare-share-title">
+                <div className="compare-share-copy">
+                  <h3 id="compare-share-title">{t('compare.share.title')}</h3>
+                  <p className="compare-share-note">{t('compare.share.note')}</p>
+                  <div className="compare-share-row">
+                    <input
+                      className="compare-share-input"
+                      type="text"
+                      readOnly
+                      value={shareUrl}
+                      aria-label={t('compare.share.linkLabel')}
+                      onFocus={(event) => event.currentTarget.select()}
+                    />
+                    <button type="button" className="button button-primary" onClick={() => void copyShareLink()}>
+                      {t('compare.share.copy')}
+                    </button>
+                  </div>
+                  {copyState === 'copied' ? (
+                    <p className="compare-share-status" role="status">{t('compare.share.copied')}</p>
+                  ) : null}
+                  {copyState === 'failed' ? (
+                    <p className="compare-share-status is-error" role="alert">{t('compare.share.copyFailed')}</p>
+                  ) : null}
+                </div>
+                <QrCode value={shareUrl} label={t('compare.share.qrLabel')} className="compare-share-qr" />
+              </section>
             </>
           ) : null}
         </>

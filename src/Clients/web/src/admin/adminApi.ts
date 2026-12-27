@@ -159,3 +159,67 @@ export function rejectVehicle(vehicleId: string, signal?: AbortSignal): Promise<
 export function archiveVehicle(vehicleId: string, signal?: AbortSignal): Promise<void> {
   return api.post<void>(`${catalogBase}/${encodeURIComponent(vehicleId)}/archive`, undefined, signal);
 }
+
+/**
+ * Feature flags (P2). The admin API only exposes the code-owned public allowlist; private 6C
+ * flags are never listed or addressable here. Updates send `If-Match` with the strong ETag
+ * read from the detail endpoint, so concurrent edits surface as 412/428/409 instead of
+ * silently overwriting someone else's change.
+ */
+const flagsBase = '/api/v1/platform/admin/feature-flags';
+
+export interface AdminFeatureFlagDto {
+  key: string;
+  environment: string;
+  enabled: boolean;
+  rolloutPercentage: number;
+  allowedRoles: string[];
+  killSwitch: boolean;
+  description: string | null;
+  isPublic: boolean;
+  version: number;
+  updatedBy: string;
+  updatedAt: string;
+  createdAt: string;
+}
+
+export interface AdminFeatureFlagResource {
+  flag: AdminFeatureFlagDto;
+  etag: string;
+}
+
+export interface UpdateFeatureFlagInput {
+  enabled: boolean;
+  rolloutPercentage: number;
+  allowedRoles: string[];
+  killSwitch: boolean;
+  description: string | null;
+}
+
+export async function fetchAdminFeatureFlags(signal?: AbortSignal): Promise<AdminFeatureFlagResource[]> {
+  const list = await api.get<AdminFeatureFlagDto[]>(flagsBase, signal);
+  return Promise.all(
+    list.map(async (listed) => {
+      const detail = await api.getWithMeta<AdminFeatureFlagDto>(
+        `${flagsBase}/${encodeURIComponent(listed.key)}`,
+        signal,
+      );
+      return { flag: detail.data, etag: detail.headers.get('ETag') ?? '' };
+    }),
+  );
+}
+
+export async function updateAdminFeatureFlag(
+  key: string,
+  input: UpdateFeatureFlagInput,
+  etag: string,
+  signal?: AbortSignal,
+): Promise<AdminFeatureFlagResource> {
+  const response = await api.putWithMeta<AdminFeatureFlagDto>(
+    `${flagsBase}/${encodeURIComponent(key)}`,
+    input,
+    signal,
+    etag ? { ifMatch: etag } : undefined,
+  );
+  return { flag: response.data, etag: response.headers.get('ETag') ?? '' };
+}

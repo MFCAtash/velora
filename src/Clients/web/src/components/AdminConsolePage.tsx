@@ -13,6 +13,7 @@ import {
 } from '../admin/adminMetrics';
 import {
   archiveVehicle,
+  fetchAdminFeatureFlags,
   fetchLeads,
   fetchPublicationChecklist,
   fetchPublicationQueue,
@@ -22,6 +23,7 @@ import {
   publishVehicle,
   rejectVehicle,
   submitVehicleForReview,
+  type AdminFeatureFlagResource,
   type LeadDto,
   type PublicationQueueItemDto,
   type StaffQuotationDto,
@@ -31,6 +33,7 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { mediaUrl } from '../media/media';
 import type { OrderDto } from '../orders/ordersApi';
+import { AdminFeatureFlagsPanel } from './AdminFeatureFlagsPanel';
 import { DataGrid, type DataGridColumn } from './ui/DataGrid';
 import { KpiCard } from './ui/KpiCard';
 import { MoneyText } from './ui/MoneyText';
@@ -54,6 +57,7 @@ const SIDE_ITEMS: { key: MessageKey; href?: string }[] = [
   { key: 'admin.side.dashboard', href: '#admin-overview' },
   { key: 'admin.side.listings', href: '#admin-listings' },
   { key: 'admin.side.publication', href: '#admin-publication' },
+  { key: 'admin.side.flags', href: '#admin-flags' },
   { key: 'admin.side.leads', href: '/crm' },
   { key: 'admin.side.media' },
   { key: 'admin.side.brands' },
@@ -94,6 +98,7 @@ interface AdminSnapshot {
   quotations: Settled<StaffQuotationDto[]>;
   orders: Settled<OrderDto[]>;
   publication: Settled<Paged<PublicationQueueItemDto>>;
+  flags: Settled<AdminFeatureFlagResource[]>;
 }
 
 function classifyError(error: unknown): ResourceState {
@@ -184,12 +189,13 @@ export function AdminConsolePage() {
 
     void (async () => {
       try {
-        const [listings, leads, quotations, orders, publication] = await Promise.allSettled([
+        const [listings, leads, quotations, orders, publication, flags] = await Promise.allSettled([
           fetchStaffListings(controller.signal),
           fetchLeads(controller.signal),
           fetchStaffQuotations(controller.signal),
           fetchStaffOrders(controller.signal),
           fetchPublicationQueue(controller.signal),
+          fetchAdminFeatureFlags(controller.signal),
         ]);
         if (cancelled) return;
         setSnapshot({
@@ -198,6 +204,7 @@ export function AdminConsolePage() {
           quotations: collect(quotations),
           orders: collect(orders),
           publication: collect(publication),
+          flags: collect(flags),
         });
         setPhase('ready');
       } catch {
@@ -725,6 +732,12 @@ export function AdminConsolePage() {
             </div>
           ) : null}
         </section>
+
+        <AdminFeatureFlagsPanel
+          status={snapshot.flags.state}
+          resources={snapshot.flags.value ?? []}
+          onUpdated={refreshAfterAction}
+        />
       </div>
     </main>
   );

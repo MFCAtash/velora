@@ -13,6 +13,7 @@ import { mocksEnabled } from '../config/env';
 import { addRecentSearch, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { useI18n } from '../i18n/useI18n';
 import { hasFoldableSearchCharacters, sanitizeSearchQuery } from '../search/searchText';
+import { SearchAssist } from './SearchAssist';
 import { useServerData } from '../ssr/serverData';
 import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
 export function Home() {
@@ -128,8 +129,8 @@ export function Home() {
     const timer = window.setTimeout(() => {
       setLoading(true);
 
-      const trimmedSearch = search.trim();
-      if (trimmedSearch.length >= 2) addRecentSearch(trimmedSearch);
+      const searchValue = search.trim();
+      if (searchValue.length >= 2) addRecentSearch(searchValue);
 
       fetchVehicles(
         { brand: activeBrand || undefined, search, bodyType: bodyType || undefined, fuelType: fuelType || undefined, sort },
@@ -142,7 +143,7 @@ export function Home() {
           setTotalCapped(page.totalCapped ?? false);
           setFailed(false);
 
-          if (trimmedSearch.length >= 2 || activeBrand || bodyType || fuelType) {
+          if (searchValue.length >= 2 || activeBrand || bodyType || fuelType) {
             trackEngagement('Search', undefined, page.totalCount);
           }
         })
@@ -258,6 +259,12 @@ export function Home() {
               {search.trim() && hasFoldableSearchCharacters(search) ? (
                 <p className="state-box-hint">{t('catalog.empty.foldHint')}</p>
               ) : null}
+              <SearchAssist
+                search={search}
+                hasActiveFilter={Boolean(activeBrand || bodyType || fuelType)}
+                onApplyBrand={(brand) => updateParams({ brand, search: null })}
+                onApplySearch={(query) => updateParams({ search: query })}
+              />
               <div className="state-box-actions">
                 {search.trim() ? (
                   <button

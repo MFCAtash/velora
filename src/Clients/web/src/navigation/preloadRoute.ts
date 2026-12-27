@@ -23,6 +23,18 @@ export async function preloadRoute(pathname: string): Promise<void> {
     await import('../components/CatalogPage');
     return;
   }
+  if (logical === '/articles' || logical === '/articles/') {
+    await import('../components/content/ArticlesPage');
+    return;
+  }
+  if (logical.startsWith('/articles/')) {
+    await import('../components/content/ArticleReaderPage');
+    return;
+  }
+  if (logical === '/offline') {
+    await import('../components/content/OfflinePackPage');
+    return;
+  }
   if (logical === '/about') {
     await import('../components/AboutPage');
     return;

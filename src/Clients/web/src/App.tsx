@@ -9,6 +9,8 @@ import { ToastHost } from './components/experience/ToastHost';
 import { installMotionDirectorDebug } from './experience/motionDirector';
 import { ReferencePriceProvider } from './reference/ReferencePriceProvider';
 import { ThemeProvider } from './theme/ThemeProvider';
+import { FeatureFlagsBoot } from './flags/FeatureFlagsBoot';
+import { FeatureGate } from './flags/FeatureGate';
 import { useI18n } from './i18n/useI18n';
 
 const Home = lazy(() => import('./components/Home').then((m) => ({ default: m.Home })));
@@ -33,6 +35,9 @@ const CatalogPage = lazy(() => import('./components/CatalogPage').then((m) => ({
 const AboutPage = lazy(() => import('./components/AboutPage').then((m) => ({ default: m.AboutPage })));
 const StyleGuidePage = lazy(() => import('./components/StyleGuidePage').then((m) => ({ default: m.StyleGuidePage })));
 const CartPage = lazy(() => import('./components/CartPage').then((m) => ({ default: m.CartPage })));
+const ArticlesPage = lazy(() => import('./components/content/ArticlesPage').then((m) => ({ default: m.ArticlesPage })));
+const ArticleReaderPage = lazy(() => import('./components/content/ArticleReaderPage').then((m) => ({ default: m.ArticleReaderPage })));
+const OfflinePackPage = lazy(() => import('./components/content/OfflinePackPage').then((m) => ({ default: m.OfflinePackPage })));
 
 interface AppRoute {
   path: string;
@@ -44,6 +49,9 @@ const siteRoutes: AppRoute[] = [
   { path: '/vehicles/:slug', element: <VehicleDetailPage /> },
   { path: '/listings/:reference', element: <ListingDetailPage /> },
   { path: '/catalog', element: <CatalogPage /> },
+  { path: '/articles', element: <FeatureGate flag="content.articles"><ArticlesPage /></FeatureGate> },
+  { path: '/articles/:slug', element: <FeatureGate flag="content.articles"><ArticleReaderPage /></FeatureGate> },
+  { path: '/offline', element: <FeatureGate flag="content.offline-pack"><OfflinePackPage /></FeatureGate> },
   { path: '/about', element: <AboutPage /> },
   { path: '/styleguide', element: <StyleGuidePage /> },
   { path: '/cart', element: <CartPage /> },
@@ -108,6 +116,7 @@ export default function App() {
   useEffect(() => installMotionDirectorDebug(), []);
   return (
     <ThemeProvider>
+      <FeatureFlagsBoot />
       <AuthProvider>
         <CartProvider>
           <ReferencePriceProvider>

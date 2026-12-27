@@ -17,6 +17,7 @@ import {
   removeSavedSearchWithToast,
   saveSearchWithToast
 } from '../discovery/discoveryToasts';
+import { queryChips, removeQueryChip } from '../search/searchAssist';
 
 export type ViewMode = 'grid' | 'list';
 export type SortOrder = 'relevance' | 'brand' | 'model' | 'year' | 'power';
@@ -80,6 +81,7 @@ export function FilterBar({
   const searchInputRef = useRef<HTMLInputElement>(null);
 
   const trimmedSearch = search.trim();
+  const searchChips = queryChips(search);
 
   // Suggestions are only valid for the query they were fetched for. Deriving the visible list
   // (rather than clearing state inside the effect) keeps it honest while typing and avoids a
@@ -244,6 +246,23 @@ export function FilterBar({
             autoComplete="off"
             spellCheck={false}
           />
+
+          {searchChips.length > 0 ? (
+            <div className="search-chips" role="group" aria-label={t('search.chips.aria')}>
+              {searchChips.map((chip) => (
+                <button
+                  key={`${chip.index}-${chip.term}`}
+                  type="button"
+                  className="chip search-chip"
+                  aria-label={t('search.chips.remove', { term: chip.term })}
+                  onClick={() => onSearchChange(removeQueryChip(search, chip.index))}
+                >
+                  <span>{chip.term}</span>
+                  <span aria-hidden="true">×</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
 
           {suggestionsOpen && suggestionItems.length > 0 ? (
             <ul className="suggestion-list" id="vehicle-search-suggestions" role="listbox" aria-label={t('filter.autocomplete.aria')}>

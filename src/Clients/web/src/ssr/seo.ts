@@ -186,6 +186,109 @@ function vehicleHead(origin: string, vehicle: VehicleServerData, locale: string)
   };
 }
 
+/** Minimal article shape needed for crawler metadata (public reading payload). */
+export interface ArticleSeoSource {
+  slug: string;
+  title: string;
+  summary: string | null;
+  publishedAt: string;
+  updatedAt: string;
+  readingMinutes: number;
+  availableLocales: string[];
+}
+
+/** Head for the public article index (`/articles`), backed by the `content.articles` flag gate. */
+export function buildArticlesSeoHead(originInput: string | undefined, language: Language): SeoHeadModel {
+  const origin = normalizeOrigin(originInput);
+  const dict = messages[language];
+  const canonical = `${origin}${localizePath('/articles', language)}`;
+  return staticHead(origin, '/articles', language, dict['seo.articles.title'], dict['seo.articles.description'], [
+    {
+      id: 'articles-collection-jsonld',
+      value: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: dict['header.nav.articles'],
+        description: dict['seo.articles.description'],
+        url: canonical,
+        inLanguage: language
+      }
+    },
+    {
+      id: 'articles-breadcrumb-jsonld',
+      value: {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'VELORA', item: `${origin}${localizePath('/', language)}` },
+          { '@type': 'ListItem', position: 2, name: dict['header.nav.articles'], item: canonical }
+        ]
+      }
+    }
+  ]);
+}
+
+/**
+ * Head for one public article. All fields come from the Content API (title, summary, dates,
+ * locale availability) — nothing is invented for crawlers. Images are omitted because the
+ * public article DTO carries no verified cover media.
+ */
+export function buildArticleSeoHead(
+  originInput: string | undefined,
+  language: Language,
+  article: ArticleSeoSource
+): SeoHeadModel {
+  const origin = normalizeOrigin(originInput);
+  const dict = messages[language];
+  const locale = language === 'fa' ? 'fa_IR' : 'en_US';
+  const logicalPath = `/articles/${encodeURIComponent(article.slug)}`;
+  const canonical = `${origin}${localizePath(logicalPath, language)}`;
+  const title = `${article.title} | VELORA`;
+  const description = article.summary?.trim() || dict['seo.articles.description'];
+  const articlesUrl = `${origin}${localizePath('/articles', language)}`;
+  const articleLd: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    '@id': canonical,
+    headline: article.title,
+    description,
+    datePublished: article.publishedAt,
+    dateModified: article.updatedAt,
+    inLanguage: language,
+    mainEntityOfPage: canonical,
+    publisher: { '@type': 'Organization', name: 'VELORA' }
+  };
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'VELORA', item: `${origin}${localizePath('/', language)}` },
+      { '@type': 'ListItem', position: 2, name: dict['header.nav.articles'], item: articlesUrl },
+      { '@type': 'ListItem', position: 3, name: article.title, item: canonical }
+    ]
+  };
+  return {
+    title,
+    description,
+    canonical,
+    alternates: alternatesFor(origin, logicalPath),
+    robots: 'index,follow',
+    og: {
+      type: 'article',
+      siteName: 'VELORA',
+      title,
+      description,
+      url: canonical,
+      locale
+    },
+    twitterCard: 'summary',
+    jsonLd: [
+      { id: 'article-jsonld', value: articleLd },
+      { id: 'article-breadcrumb-jsonld', value: breadcrumb }
+    ]
+  };
+}
+
 function breadcrumbJsonLd(origin: string, language: Language, pageName: string, pageUrl: string): unknown {
   return {
     '@context': 'https://schema.org',
@@ -296,6 +399,19 @@ export function buildSeoHead(
         value: breadcrumbJsonLd(origin, language, dict['header.nav.about'], canonical)
       }
     ]);
+  }
+
+  if (logicalPath === '/articles' || logicalPath === '/articles/') {
+    return buildArticlesSeoHead(origin, language);
+  }
+
+  if (/^\/articles\/[^/]+\/?$/.test(logicalPath)) {
+    // Article bodies are fetched client-side; until they arrive the document uses the index
+    // metadata with noindex so a crawler never indexes a title invented before the fetch.
+    return {
+      ...buildArticlesSeoHead(origin, language),
+      robots: 'noindex,follow'
+    };
   }
 
   return {

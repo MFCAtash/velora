@@ -8,6 +8,7 @@ import { adminHasRole } from '../admin/adminMetrics';
 import { useAuth } from '../auth/useAuth';
 import { useCart } from '../cart/useCart';
 import { useDiscovery } from '../discovery/discoveryStore';
+import { useFeatureFlags } from '../flags/featureFlags';
 import { LanguageSwitch } from '../i18n/LanguageSwitch';
 import { Link } from '../i18n/LocalizedLink';
 import { stripLocalePrefix } from '../i18n/locale';
@@ -27,6 +28,7 @@ export function Header() {
   const discovery = useDiscovery();
   const { count: cartCount, openDrawer } = useCart();
   const { user, signOut } = useAuth();
+  const flags = useFeatureFlags().flags;
   const location = useLocation();
   const navigate = useLocalizedNavigate();
 
@@ -42,6 +44,8 @@ export function Header() {
     { to: '/catalog', label: 'header.nav.catalog' },
     { to: '/cart', label: 'header.nav.cart', count: cartCount },
     { to: '/login', label: 'header.nav.account' },
+    ...(flags['content.articles'] ? [{ to: '/articles', label: 'header.nav.articles' as const }] : []),
+    ...(flags['content.offline-pack'] ? [{ to: '/offline', label: 'header.nav.offline' as const }] : []),
     { to: '/about', label: 'header.nav.about' },
     { to: '/#brands', label: 'header.nav.brands', hash: '#brands' }
   ];
