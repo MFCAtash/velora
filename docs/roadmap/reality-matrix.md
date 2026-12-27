@@ -1,6 +1,6 @@
 # ماتریس واقعیت VELORA — ۱۲۷ قابلیت و ۲۰ ایده
 
-> **مبنا:** `HEAD 0868322` (شامل `a468200` و ADRهای ۰۳۳ تا ۰۳۹) — تاریخ به‌روزرسانی: ۲۰۲۶-۱۲-۲۶.
+> **مبنا:** `HEAD dccbff0` (شامل `0868322`، ADRهای ۰۳۳ تا ۰۳۹، `5ecb60d` و بستهٔ D1/D2/D3/P1/P2/C1/C3) — تاریخ به‌روزرسانی: ۲۰۲۶-۱۲-۲۷. commitهای مستندات پس از `dccbff0` فقط مستندات را تغییر داده‌اند.
 > **دامنه:** ۱۲۷ قابلیت کاتالوگ [`premium-web-experience-upgrade.md`](premium-web-experience-upgrade.md) و ۲۰ ایده‌ی `I-01` تا `I-20`، با تخصیص فاز [`premium-web-experience-master-roadmap.md`](premium-web-experience-master-roadmap.md) §۵.۲ تا §۵.۶.
 > **صداقت گزارش:** این ماتریس شواهد **کد، تست محلی و مستند** را از هم جدا می‌کند. هیچ ردیفی «تأیید CI» یا «تأیید staging/production» را ادعا نمی‌کند مگر همان‌جا صریحاً گفته شود که تأییدنشده است. «موجود» یعنی شواهد کد/تست/مستند در repo هست، نه تأیید runtime واقعی.
 
@@ -8,17 +8,17 @@
 
 - **حاکمیت F0 (ADRها):** ADRهای ۰۳۳ تا ۰۳۹ نوشته و در `0868322` ثبت شدند: Feature Flags، ماژول Content/نسخه‌دهی، Offline Public Pack، واریانت مدیا/رنگ غالب/BlurHash/EXIF، سیاست داده‌ی صادق و k-حریم، Realtime/SSE (معوق) و Passkey/WebAuthn (معوق). ADRهای ۰۳۳–۰۳۶ «پذیرفته‌شده با یادداشت وضعیت پیاده‌سازی» و ۰۳۷ «سیاست داده/حریم F6A» و ۰۳۸/۰۳۹ «پیشنهادی/معوق تا F6C، پیش‌فرض خاموش» هستند.
 - **پیشرفت واقعی نسبت به `5af7cbd`:** در frontend، F1/F2/F3/F4-سبک و F5A (کنترل‌های مشترک، Toast/Undo، Button FSM، Skeleton، فرم‌ها/پیش‌نویس، Dialog، Reveal/Motion Director/Experiment Lab، Focus/Calm/Density، Privacy Center، Command Palette/URL state، نقوش هویت بصری) و در backend، Platform (Feature Flags و Outbox ops)، Content (مقاله/نسخه/انتشار/زمان‌بندی/بسته‌ی آفلاین) و Catalog F5B (واریانت مدیا/EXIF/رنگ غالب/BlurHash/انتشار زمان‌بندی‌شده) اضافه شده‌اند.
-- **پیشرفت آماری:** ۲۵ مورد «موجود» (قبلاً ۱۱)، ۴۳ مورد «جزئی» (قبلاً ۴۱)، ۳۴ مورد «نیست» (قبلاً ۵۰)؛ «تعویق» ۱۸ و «نامنطبق» ۷ بدون تغییر. بیشترین ارتقا در F1/F2/F3 و F5-backend است.
+- **پیشرفت آماری:** ۳۰ مورد «موجود» (قبلاً ۲۵)، ۴۰ مورد «جزئی» (قبلاً ۴۳)، ۳۲ مورد «نیست» (قبلاً ۳۴)؛ «تعویق» ۱۸ و «نامنطبق» ۷ بدون تغییر. بیشترین ارتقای این دور در F5 (D1/D2، پرچم‌های عمومی/ادمین) و F6 (C1/C3/D3) است.
 - **شکاف‌های مهم باقی‌مانده:**
   1. **پیش‌فرض امن تجربه:** `defaultPreset` در `experienceConfig.ts` هنوز `showcase` است (نه `calm`)؛ `densityIds` فقط `comfortable` و `compact` دارد (بدون `spacious`).
-  2. **Feature Flags:** backend کامل و تست‌شده است، اما هیچ UI/مصرف‌کننده‌ای در frontend آن را مصرف نمی‌کند و اعمال `content.articles`/`content.offline-pack` در endpointها و UI کامل نیست؛ همه‌ی ۱۲ کلید پیش‌فرض خاموش‌اند.
-  3. **Content/Offline:** backend مقاله/نسخه/انتشار/بسته‌ی آفلاین آماده است؛ صفحه‌ی مطالعه، SEO مقاله، UI مدیریت محتوا و بسته‌ی opt-in در Service Worker/UI وجود ندارد. Service Worker فعلی فقط پوسته را کش می‌کند و `/api/*` را کش نمی‌کند.
+  2. **Feature Flags:** backend کامل و تست‌شده است؛ P1 (store حافظه‌ای TTL ۱۵ثانیه‌ای، fail-closed، بدون Web Storage، `FeatureGate`) و P2 (پنل ادمین فقط allowlist عمومی با ETag/If-Match و مدیریت ۴۰۹/۴۱۲/۴۲۸) اضافه شدند. `content.articles`/`content.offline-pack` با مصوبهٔ محصول در `5ecb60d` seed روشن‌اند و `decision.compare`/`decision.tco`/پرچم‌های خصوصی 6C پیش‌فرض خاموش‌اند. گیت پرچم‌های Content در UI است و endpointهای عمومی Content خودشان آن را enforce نمی‌کنند.
+  3. **Content/Offline:** C1 (فهرست مقالات، خوانندهٔ بلوک‌های ساخت‌یافته، SEO/JSON-LD، progressbar مطالعه) و C3 (بستهٔ opt-in با کش اختصاصی `velora-offline-pack-*`، ذخیره/حذف/fallback مقالهٔ ذخیره‌شده، حفظ کش در activate و بدون کش `/api/*`) پیاده و تست محلی شده‌اند؛ UI مدیریت محتوای کارکنان (پیش‌نویس/بازبینی/زمان‌بندی/آرشیو/نسخه‌ها/diff/restore) و `content.reading` تکمیلی نیست.
   4. **رسانه:** واریانت‌ها، حذف EXIF/GPS، رنگ غالب و BlurHash در backend پیاده و با S3 جعلی تست شده‌اند؛ مصرف placeholder/accent در UI و runtime واقعی S3 تأییدنشده است.
   5. **موارد گیت‌دار 6C:** SSE، Passkey، Hybrid Search، AI Assistant، 3D/AR/Configurator و Analytics حریم‌محور همچنان پیش‌فرض خاموش/معوق‌اند؛ ADR-038/039 فقط پیشنهادی‌اند.
   6. **F4 سنگین عمداً پیاده نشده:** Tilt/Magnetic/Parallax/Horizontal Scroll، Haptic/Device Tilt، Motion Editor، Live Calligraphy، Generative Girih و تور ۳۶۰ کالیبره؛ `Viewer360` فقط چرخش تقریبی از عکس است.
-  7. **F6 داده/تصمیم:** TCO، گذرنامه‌ی خودرو، DNA نسبی سگمنت، نبض بازار، مقایسه‌ی فقط تفاوت‌ها، تریم‌یار، «این یا آن»، کارت تصمیم، مسیر راهنما و گراف شبکه عمدتاً «نیست»؛ تنها بخش هشدارها/اعلان‌ها (قواعد جست‌وجو + صندوق اعلام) «جزئی» است. سیاست k-حریم در ADR-037 پذیرفته شده اما تجمیع نبض بازار پیاده نشده است.
-  8. **F7 و شواهد بیرونی:** قالب و گزارش نمونه‌ی واقعی Quality Report در `docs/quality/` افزوده شد، اما تاریخچه‌ی درون‌برنامه‌ای/اتصال artifact CI و گزارش نهایی F7 (با Lighthouse/k6/e2e) نیست؛ آزمون بار کالیبره نشده، CI برای `HEAD` تأییدنشده (آخرین CI سبز مستندشده `c5f12d2`، run `48981884915`) و e2e هرگز روی GitHub اجرا نشده است.
-- **تأییدهای محلی مبنا (روی `a468200`):** Release build با ۰ هشدار/۰ خطا؛ unit 498/498؛ architecture 15/15؛ integration 140/140 (شامل Content 8/8)؛ SQL artifact 4/4 و `check-sql`؛ OpenAPI بدون drift (۱۲۵ مسیر/۱۲۱ schema)؛ `web:quality` 270/270؛ `web:quality:storybook` 35/35؛ `web:quality:pwa` 3/3؛ `quality:test` 63/63؛ `web:size` (JS 245.8/380، CSS 34.1/60، بزرگ‌ترین asset 154.5/220 KiB gzip)؛ `data:validate` 29 سند؛ `dotnet format --verify-no-changes` و `git diff --check`. پس از آن `0868322` (ADRها)، `b5335eb` (ماتریس) و گزارش نمونه در `docs/quality/` فقط مستندات افزوده‌اند؛ `link-check` و `git diff --check` سبز بوده‌اند؛ این‌ها تأیید محلی‌اند، نه CI/staging.
+  7. **F6 داده/تصمیم:** D3 (مقایسهٔ فقط تفاوت‌ها، خلاصه/بهترین مقدار/دادهٔ نامشخص، URL `ids`/`diff`، کپی لینک و QR) اضافه شد؛ TCO، گذرنامه‌ی خودرو، DNA نسبی سگمنت، نبض بازار، تریم‌یار، «این یا آن»، کارت تصمیم، مسیر راهنما و گراف شبکه عمدتاً «نیست»؛ هشدارها/اعلان‌ها (قواعد جست‌وجو + صندوق اعلام) «جزئی» است. سیاست k-حریم در ADR-037 پذیرفته شده اما تجمیع نبض بازار پیاده نشده است.
+  8. **F7 و شواهد بیرونی:** قالب و گزارش‌های واقعی Quality Report در `docs/quality/` موجود است، اما تاریخچه‌ی درون‌برنامه‌ای/اتصال artifact CI و گزارش نهایی F7 (با Lighthouse/k6/e2e) نیست؛ آزمون بار کالیبره نشده، CI برای `HEAD` تأییدنشده (آخرین CI سبز مستندشده `c5f12d2`، run `48981884915`) و e2e هرگز روی GitHub اجرا نشده است.
+- **تأییدهای محلی مبنا (روی `dccbff0`):** تأیید وب: typecheck/lint/lint:css/build/lint:i18n/lint:forbidden سبز؛ `web:quality` 485/485 (۲٫۴m؛ شامل ۳۴ visual، ۳۲۴ axe/reflow/پنل تم برای ۲۵ مسیر، و تست‌های جدید compare-share 7، content-flags 8 و search-command 8)؛ `web:quality:storybook` 35/35؛ `web:quality:pwa` 3/3؛ `quality:test` 65/65؛ `web:size` (JS 266.5/380، CSS 36.7/60، بزرگ‌ترین asset 164.8/220 KiB gzip)؛ `link-check` 119 سند؛ `git diff --check`. تأیید بک‌اند روی درخت `dccbff0` (شامل `5ecb60d`): Release build با ۰ هشدار/۰ خطا، unit 532/532، architecture 15/15، integration هدفمند PlatformFeatureFlagApiTests 5/5 و ContentArticleWorkflowApiTests 8/8 روی PostgreSQL محلی ۱۷.۱۲؛ اجرای کامل مجموعهٔ integration در پنجرهٔ ۱۵ دقیقه‌ای تایم‌اوت شد و آخرین اجرای کامل تأییدشده 145/145 روی `d03fbd6` است. جزئیات و محدودیت‌ها در [`reports/2026-12-27-dccbff0-local.md`](../quality/reports/2026-12-27-dccbff0-local.md). این‌ها تأیید محلی‌اند، نه CI/staging.
 
 ## ۲. روش و راهنمای خواندن
 
@@ -35,7 +35,7 @@
 | `شواهد تست/سند` | تست‌های خودکار/Storybook یا سند مرتبط |
 | `سطح تأیید` | `تست محلی`، `کد`، `مستند`، یا `—`؛ محدودیت‌های CI/staging در همان خانه یا ستون شکاف ذکر می‌شود |
 | `شکاف اصلی` | مهم‌ترین کار باقی‌مانده یا محدودیت اثبات‌شده |
-| `پرچم` | کلید کاتالوگ Feature Flags (ADR-033) که برای rollout/kill-switch مرتبط است؛ `—` یعنی پرچم اختصاصی ندارد. همه‌ی پرچم‌ها پیش‌فرض خاموش‌اند |
+| `پرچم` | کلید کاتالوگ Feature Flags (ADR-033) که برای rollout/kill-switch مرتبط است؛ `—` یعنی پرچم اختصاصی ندارد. `content.articles`/`content.offline-pack` با مصوبهٔ محصول seed روشن‌اند؛ `decision.*` و ۶ پرچم خصوصی 6C پیش‌فرض خاموش‌اند |
 
 ### ۲.۲ تعریف وضعیت‌ها
 
@@ -76,13 +76,13 @@
 
 ## ۳. جمع‌بندی آماری
 
-### ۳.۱ وضعیت ۱۲۷ قابلیت (مقایسه با `5af7cbd`)
+### ۳.۱ وضعیت ۱۲۷ قابلیت (مقایسه با `0868322`)
 
-| وضعیت | `5af7cbd` | `0868322` | تغییر |
+| وضعیت | `0868322` | `dccbff0` | تغییر |
 |---|---:|---:|---:|
-| موجود | ۱۱ | ۲۵ | +۱۴ |
-| جزئی | ۴۱ | ۴۳ | +۲ |
-| نیست | ۵۰ | ۳۴ | −۱۶ |
+| موجود | ۲۵ | ۳۰ | +۵ |
+| جزئی | ۴۳ | ۴۰ | −۳ |
+| نیست | ۳۴ | ۳۲ | −۲ |
 | تعویق | ۱۸ | ۱۸ | ۰ |
 | نامنطبق | ۷ | ۷ | ۰ |
 | **جمع** | **۱۲۷** | **۱۲۷** | — |
@@ -105,8 +105,8 @@
 
 | سطح تأیید | تعداد | توضیح |
 |---|---:|---|
-| تست محلی (شامل Storybook/backend/S3 جعلی/ابزار با یادداشت محدودیت) | ۶۴ | تست‌های unit/integration/Playwright/Storybook/PWA محلی در `a468200` اجرا شده‌اند؛ ردیف‌های دارای یادداشت «staging تأییدنشده» فقط تأیید محلی دارند |
-| — | ۵۹ | عمدتاً «نیست/تعویق/نامنطبق» |
+| تست محلی (شامل Storybook/backend/S3 جعلی/ابزار با یادداشت محدودیت) | ۶۶ | تست‌های unit/integration/Playwright/Storybook/PWA محلی در `dccbff0` اجرا شده‌اند؛ ردیف‌های دارای یادداشت «staging تأییدنشده» فقط تأیید محلی دارند |
+| — | ۵۷ | عمدتاً «نیست/تعویق/نامنطبق» |
 | مستند + ابزار | ۱ | ۸۵ (Quality Report — ابزار، قالب و گزارش نمونهٔ محلی `a468200` در `docs/quality/` موجود است؛ تاریخچهٔ درون‌برنامه‌ای/CI نیست) |
 | مستند + CI تاریخی | ۱ | ۱۲۵ (آخرین CI سبز مستندشده `c5f12d2`؛ `HEAD` تأییدنشده) |
 | کد/اسکریپت — اجرای کالیبره تأییدنشده | ۱ | ۱۲۶ (k6) |
@@ -117,9 +117,9 @@
 
 | وضعیت | تعداد |
 |---|---:|
-| موجود | ۱ (I-15) |
-| جزئی | ۶ (I-12، I-14، I-16، I-18، I-19، I-20) |
-| نیست | ۱۳ (سایر ایده‌ها) |
+| موجود | ۲ (I-08، I-15) |
+| جزئی | ۷ (I-12، I-13، I-14، I-16، I-18، I-19، I-20) |
+| نیست | ۱۱ (سایر ایده‌ها) |
 | **جمع** | **۲۰** |
 
 ## ۴. قابلیت‌های ۱ تا ۲۰ — بصری، حرکت و تعامل پایه
@@ -133,9 +133,9 @@
 | 5 | Horizontal Scroll | P3 | F4 | نیست | — | — | — | عمداً پیاده نشده؛ کاروسل بومی scroll-snap با RTL/LTR | — |
 | 6 | Smooth Section Transitions | P1 | F3 | جزئی | `Reveal.tsx` (Stagger)؛ توکن‌های motion در `styles.css` | `storybook-experience-primitives.spec.ts` | تست محلی Storybook | انتقال بخش‌ها در صفحات واقعی سیم‌کشی نشده؛ توکن‌های motion پراکنده‌اند | — |
 | 7 | Mega Menu | P2 | F5 | نیست | — | — | — | ناوبری ساده Header کافی است؛ داده API/config، aria-expanded و آکاردئون موبایل نیست | — |
-| 8 | Command Palette | P1 | F5 | موجود | `components/SiteCommandPalette.tsx`؛ `components/ui/CommandPalette.tsx` (Ctrl/Cmd+K، دیالوگ، مسیرهای واقعی) | `quality-tests/search-command.spec.ts`؛ `e2e/command-palette.spec.ts` | تست محلی | جست‌وجوی محصول/محتوا از API سرور، فرمان‌های تم/زبان/تنظیمات، اخیرها در کوکی و برچسب دسته کامل نیست | — |
+| 8 | Command Palette | P1 | F5 | موجود | `components/SiteCommandPalette.tsx` (Smart Paste صریح، کپی VIN، اعمال مشخصات، مسیرهای مقالات/آفلاین وابسته به پرچم)؛ `components/ui/CommandPalette.tsx` (Ctrl/Cmd+K، دیالوگ، تلهٔ فوکوس کامل) | `quality-tests/search-command.spec.ts`؛ `e2e/command-palette.spec.ts` | تست محلی | جست‌وجوی محصول/محتوا از API سرور، فرمان‌های تم/زبان/تنظیمات، اخیرها در کوکی و برچسب دسته کامل نیست؛ Smart Paste فقط با paste صریح در همین پالت است | — |
 | 9 | Skeleton & Shimmer Loading | P1 | F2 | موجود | `components/ui/Skeleton.tsx` (۷ preset، تأخیر 180ms، aria-busy/status) | `quality-tests/skeleton.spec.ts`؛ `storybook-skeleton.spec.ts`؛ `Skeleton.stories.tsx` | تست محلی | placeholder رنگ غالب/BlurHash از مدیا هنوز در کارت‌ها مصرف نمی‌شود | — |
-| 10 | Smart Search | P0 | F5 | جزئی | `Catalog` FTS+pg_trgm+`SearchTextNormalizer.cs`+`VehicleSuggestions.cs`؛ `Home.tsx` URL sync؛ `FilterBar.tsx` | تست‌های unit/integration جست‌وجو؛ `e2e/marketplace.spec.ts` | تست محلی | اصلاح املا/شل‌کردن فیلتر/نزدیک‌ها، ارزیابی مجموعه‌ی فارسی و semantic/voice نیست | — |
+| 10 | Smart Search | P0 | F5 | جزئی | `Catalog` FTS+pg_trgm+`SearchTextNormalizer.cs`+`VehicleSuggestions.cs`؛ `Home.tsx` URL sync؛ `FilterBar.tsx` (چیپ‌های قابل‌حذف)؛ `search/searchAssist.ts`؛ `components/SearchAssist.tsx` | تست‌های unit/integration جست‌وجو؛ `quality-tests/search-command.spec.ts`؛ `e2e/marketplace.spec.ts` | تست محلی | D1 پیشنهاد املا/alias/حذف توکن/ساده‌سازی فیلتر را اضافه کرد؛ semantic/voice، مجموعهٔ ارزیابی فارسی، پیشنهاد بدنه/سوخت مشابه و ثبت تجمیعی بی‌نتیجه باقی است | — |
 | 11 | Animated Data Visualization | P2 | F6 | جزئی | `components/ui/KpiCard.tsx`؛ `Sparkline.tsx`؛ `DataGrid.tsx` | `Primitives.stories.tsx`؛ تست‌های Storybook | تست محلی Storybook | نمودار SVG/CSS تعاملی با جدول جایگزین و انیمیشن داده‌ی واقعی نیست؛ کتابخانه‌ی نمودار lazy+ADR نشده | — |
 | 12 | Dynamic Localization | P0 | F1 | موجود | `src/Clients/web/src/i18n/*`؛ مسیر `/en`؛ `messages.ts` fa/en؛ Intl | `lint:i18n`؛ `route-a11y.spec.ts`؛ `e2e/i18n.spec.ts` | تست محلی | بازبینی دستی تقویم/ارقام/منطقه‌ی زمانی در همه‌ی نمایش‌ها و رشته‌های باقی‌مانده | — |
 | 13 | Animated Counters | P2 | F6 | نیست | — | — | — | شمارنده‌ی rAF با داده‌ی واقعی/Intl/tabular-nums نیست | — |
@@ -152,7 +152,7 @@
 | # | قابلیت | اولویت | فاز هدف | وضعیت فعلی | شواهد کد | شواهد تست/سند | سطح تأیید | شکاف اصلی | پرچم |
 |---|---|---|---|---|---|---|---|---|---|
 | 21 | 3D Product Viewer | P3 | F6 | تعویق | — | `ADR-036` (سیاست رسانه)؛ `ADR-011` | — | نیازمند مدل مجوزدار، GLB سبک، پوستر/fallback و بودجه؛ تا گیت C5/مجوز معوق | `experience.3d` |
-| 22 | Reading Progress | P2 | F6 | نیست | backend `Content` مقاله دارد اما صفحه‌ی مطالعه/UI نیست | `ContentArticleApiTests.cs` (backend) | — | صفحه‌ی مقاله و نشانگر پیشرفت مطالعه با Content/E6 و SEO نیست | `content.reading` |
+| 22 | Reading Progress | P2 | F6 | موجود | `components/content/ArticleReaderPage.tsx`؛ `ArticleBlocks.tsx`؛ `flags/FeatureGate.tsx`؛ `Content` API | `quality-tests/content-flags.spec.ts`؛ `ContentArticleApiTests.cs` | تست محلی | پیشرفت مطالعه برای مقالات عمومی تحت `content.articles` پیاده شد؛ Time Lens/حاشیه‌نویسی/`content.reading` تکمیلی و UI مدیریت محتوا نیست | `content.articles` / `content.reading` |
 | 23 | Interactive Timeline | P2 | F6 | جزئی | `components/OrderTimeline.tsx` (۵ مرحله) | `e2e/order-tracking.spec.ts`؛ `OrderTimeline.stories.tsx` | تست محلی | خط زمان خودرو/بازرسی/نسخه‌ها و جایگزین لیست برای screen reader نیست | — |
 | 24 | Interactive Map | P2 | F6 | نیست | — | — | — | منبع نقشه/مجوز، clustering، حریم مکانی و جایگزین لیست/لینک مسیر نیست | — |
 | 25 | Before/After Slider | P2 | F2 | جزئی | `components/ui/BeforeAfter.tsx` (Arrow/Home/End، ورودی عددی، RTL، clip-path) | `storybook-experience-primitives.spec.ts`؛ `ExperiencePrimitives.stories.tsx` | تست محلی Storybook | در گزارش بازرسی/مدیا/صفحه‌ی خودرو مصرف نشده | — |
@@ -169,7 +169,7 @@
 | 36 | Drag & Drop Workspace | P2 | F5 | نیست | — | — | — | فضای کاری DnD با جایگزین کیبورد/دکمه‌ی بالا-پایین و aria-live نیست | — |
 | 37 | Personalized Dashboard | P2 | F6 | جزئی | `GaragePage.tsx` (کالکشن/جست‌وجوی ذخیره/هشدار)؛ KPI در `AdminConsolePage.tsx` | `e2e/phase4-garage.spec.ts`؛ `admin-console.spec.ts` | تست محلی | ویجت‌های شخصی قابل‌چینش با ترتیب ذخیره‌شده نیست | — |
 | 38 | Split View / Multi-Pane | P2 | F6 | جزئی | جدول مقایسه در `ComparePage.tsx`؛ چیدمان admin در `AdminConsolePage.tsx` | `e2e/phase4-discovery.spec.ts`؛ `admin-console.spec.ts` | تست محلی | split-pane قابل تنظیم با divider کیبوردی/حفظ در URL-کوکی نیست | — |
-| 39 | Spotlight Navigation | P1 | F5 | جزئی | `SiteCommandPalette.tsx`؛ `ui/CommandPalette.tsx` | `search-command.spec.ts` | تست محلی | جست‌وجوی محتوای مجاز API، میان‌برهای زمینه‌ای، اخیرها در کوکی و برچسب دسته کامل نیست | — |
+| 39 | Spotlight Navigation | P1 | F5 | جزئی | `SiteCommandPalette.tsx` (Smart Paste و مسیرهای مقالات/آفلاین وابسته به پرچم)؛ `ui/CommandPalette.tsx` | `search-command.spec.ts` | تست محلی | جست‌وجوی محتوای مجاز API، میان‌برهای زمینه‌ای، اخیرها در کوکی و برچسب دسته کامل نیست | — |
 | 40 | Immersive Media Viewer | P2 | F4 | جزئی | `VehicleGalleryPro.tsx` (کیبورد/لایت‌باکس/زوم)؛ `Viewer360.tsx` تقریبی | `e2e/gallery-pro.spec.ts`؛ `e2e/viewer-360.spec.ts` | تست محلی | ویدئوی کنترل‌شده، ۳۶۰ کالیبره، زیرنویس/متن و تمام‌صفحه کامل نیست | — |
 | 41 | Activity Feed | P2 | F6 | جزئی | `AlertsPage.tsx`؛ `NotificationCenter.tsx`؛ `NotificationBell.tsx` | `e2e/phase4-alerts.spec.ts`؛ `e2e/notifications.spec.ts` | تست محلی | فید فعالیت یکپارچه‌ی شخصی/عمومی با صفحه‌بندی، مجوز مالک و ایمیل اختیاری نیست | — |
 | 42 | Gamification | P3 | F6 | نامنطبق | — | — | — | خارج MVP+ (P-8)؛ جایگزین ارزش‌محور: نشان‌های واقعی و قابل‌توضیح | — |
@@ -195,13 +195,13 @@
 | 57 | Audio-Synced Text | P3 | F6 | نیست | — | — | — | زیرساخت پادکست/صوت و مجوز وجود ندارد | — |
 | 58 | Parallel Timeline | P3 | F6 | نیست | — | — | — | خط زمان موازی نسل‌ها/تاریخچه روی محتوای E6 نیست | — |
 | 59 | Share Card | P2 | F6 | جزئی | `BrochureSection.tsx`؛ QR با `qrcode-generator`؛ چاپ A4 در `components/print/*` | `e2e/brochure.spec.ts`؛ `quality-tests/print.spec.ts` | تست محلی | endpoint تولید تصویر/کارت اشتراک خودرو با فونت فارسی RTL، کش و URL کوتاه نیست | — |
-| 60 | Floating Compare Tray | P1 | F2 | موجود | `CompareDock.tsx`؛ `CompareTray.tsx`؛ `ComparePage.tsx` | `e2e/phase4-discovery.spec.ts` | تست محلی | URL اشتراک‌پذیر نمای مقایسه (۹۳) کامل نیست | — |
+| 60 | Floating Compare Tray | P1 | F2 | موجود | `CompareDock.tsx`؛ `CompareTray.tsx`؛ `ComparePage.tsx` (URL `ids`/`diff`، تفاوت‌ها/خلاصه، کپی لینک و QR) | `e2e/phase4-discovery.spec.ts`؛ `quality-tests/compare-share.spec.ts` | تست محلی | اشتراک لینک مبتنی بر URL و کپی/QR محلی اضافه شد؛ لینک کوتاه سروری/همگام‌سازی بین دستگاه‌ها نیست (تصمیم محصول: فقط URL) | — |
 | 61 | Global Undo | P1 | F2 | موجود | `toastPolicy.ts` (allowlist مقایسه/علاقه‌مندی/جست‌وجوی ذخیره/کالکشن)؛ `toastStore.ts`؛ `ToastHost.tsx` (Ctrl+Z)؛ `discoveryToasts.ts` | `quality-tests/toast.spec.ts` | تست محلی | — | — |
-| 62 | Smart Paste | P2 | F5 | نیست | — | — | — | paste صریح VIN/مشخصات با نرمال‌سازی/اعتبارسنجی و تشخیص نوع نیست | — |
+| 62 | Smart Paste | P2 | F5 | موجود | `components/SiteCommandPalette.tsx`؛ `search/smartPaste.ts`؛ `i18n/searchKeywords.ts` | `quality-tests/search-command.spec.ts` | تست محلی | فقط paste صریح در Command Palette؛ VIN به‌صورت محلی (طول/نویسه‌های ممنوع/رقم کنترل) اعتبارسنجی و کپی می‌شود و مشخصات برند/مدل/سال/قدرت/کارکرد/سوخت در جست‌وجو اعمال می‌شود؛ خواندن پس‌زمینهٔ clipboard، سرویس بیرونی، lookup خودرو با VIN و فرم فروشنده نیست | — |
 | 63 | Focus Mode | P2 | F2 | موجود | `experienceStore.ts` (focusMode)؛ `FocusModeController.tsx` (Escape + دکمه‌ی خروج)؛ `PreferencePanel.tsx` | `quality-tests/experience.spec.ts` | تست محلی | — | — |
 | 64 | Density/Size Preference | P2 | F1 | جزئی | `experienceConfig.ts` (`densityIds = comfortable/compact`)؛ `experienceStore.ts` (`data-density`)؛ `PreferencePanel.tsx` | `quality-tests/experience.spec.ts` | تست محلی | `spacious` ندارد؛ اعمال روی همه‌ی جدول/فرم/کارت audit نشده | — |
 | 65 | Discoverable Shortcuts | P2 | F5 | جزئی | `ui/CommandPalette.tsx` (Ctrl/Cmd+K)؛ `FocusModeController.tsx` (Escape) | `quality-tests/search-command.spec.ts` | تست محلی | راهنمای `?`، نمایش کلیدها کنار اقدام‌ها و اعلام کامل به screen reader نیست | — |
-| 66 | Helpful No-Results | P0 | F5 | جزئی | `Home.tsx` (searchHint/foldHint/suggestedBrands/recent/clear search)؛ `search/searchText.ts` | `e2e/marketplace.spec.ts`؛ تست‌های search | تست محلی | پیشنهاد املا از واژگان/aliases، حذف تدریجی فیلتر، نزدیک‌ها/بدنه-سوخت مشابه و ثبت تجمیعی بی‌نتیجه نیست | — |
+| 66 | Helpful No-Results | P0 | F5 | موجود | `Home.tsx` (searchHint/foldHint/suggestedBrands/recent/clear search)؛ `search/searchText.ts`؛ `search/searchAssist.ts`؛ `components/SearchAssist.tsx`؛ `FilterBar.tsx` (چیپ‌های قابل‌حذف) | `e2e/marketplace.spec.ts`؛ `quality-tests/search-command.spec.ts`؛ تست‌های search | تست محلی | چیپ‌های حذف توکن، پیشنهاد املا/alias، حذف تدریجی توکن و راهنمای ساده‌سازی فیلتر پیاده شد؛ نزدیک‌های بدنه/سوخت مشابه و ثبت تجمیعی بی‌نتیجه نیست | — |
 | 67 | Haptic Feedback | P3 | F4 | نیست | — | — | — | Vibration API opt-in و فقط تأییدیه‌های کوتاه PWA/موبایل نیست | — |
 | 68 | AR See in Room | P3 | F6 | تعویق | — | — | — | نیازمند مدل مجوزدار، WebXR/Quick Look و تست دستگاه واقعی؛ تا گیت C5 معوق | `experience.3d` |
 | 69 | 360 Tour | P2 | F4 | جزئی | `Viewer360.tsx` (چرخش تقریبی از عکس) | `e2e/viewer-360.spec.ts` | تست محلی | تصاویر equirectangular/multi-angle، ژیروسکوپ opt-in و مجوز مدیا نیست | — |
@@ -211,7 +211,7 @@
 | 73 | Device Tilt | P3 | F4 | نیست | — | — | — | نیازمند اجازه‌ی صریح ژیروسکوپ و کنترل مصرف باتری؛ عمداً پیاده نشده | — |
 | 74 | Ask This Page | P3 | F6 | تعویق | — | `ADR-010` | — | RAG روی محتوای مجاز با ارجاع منبع؛ تا گیت C6 معوق | `ai.assistant` |
 | 75 | Guided Path | P2 | F6 | نیست | — | — | — | مسیر پیشنهادی گام‌به‌گام بر اساس وضعیت واقعی کاربر نیست | — |
-| 76 | Plain-Language Compare | P1 | F6 | جزئی | `ComparePage.tsx` (جدول مقایسه‌ی منصفانه) | `e2e/phase4-discovery.spec.ts` | تست محلی | روایت قالب‌محور زبان ساده از تفاوت‌ها و اعلام «داده موجود نیست» نیست | — |
+| 76 | Plain-Language Compare | P1 | F6 | جزئی | `ComparePage.tsx` (جدول مقایسه‌ی منصفانه، خلاصهٔ تفاوت/بهترین مقدار، اعلام `compare.missing` و «بدون تفاوت») | `e2e/phase4-discovery.spec.ts`؛ `quality-tests/compare-share.spec.ts` | تست محلی | خلاصهٔ متنی تفاوت و اعلام دادهٔ نامشخص اضافه شد؛ روایت قالب‌محور کامل برای همهٔ انواع تفاوت و مقایسهٔ دوتایی وزن‌دار نیست | — |
 | 77 | Chart Explanation | P2 | F6 | جزئی | `Sparkline.tsx`؛ `KpiCard.tsx` | `Primitives.stories.tsx` | تست محلی Storybook | alt متنی/جدول داده و توضیح روند/بازه/منبع/تازگی خودکار نیست | — |
 | 78 | Visual Similarity | P3 | F6 | تعویق | — | `ADR-010` | — | embedding تصویری نیازمند مجوز داده/ارزیابی/هزینه؛ تا گیت C6 معوق | `ai.assistant` |
 | 79 | Scene Builder | P3 | F6 | تعویق | — | — | — | فقط با ۳D مجوزدار در C5/E8؛ JSON نسخه‌دار صحنه نیست | `experience.3d` |
@@ -219,7 +219,7 @@
 | 81 | Contrast Guardian | P0 | F1 | موجود | `theme/contrast.ts` (measureContrast/validateContrast/gradient/alpha)؛ `ThemeStudio.tsx`؛ `ExperimentLab.tsx` | `quality-tests/contrast.spec.ts` (۴۲ تم و ۷ Light Recipe، WCAG AA در مرورگر)؛ `experience.spec.ts` | تست محلی | گارد سرور برای پالت ذخیره‌شده و رنگ مؤثر شفافیت/blur کامل نیست | — |
 | 82 | Low-End Device Simulator | P2 | F3 | جزئی | `ExperimentLab.tsx` (انتخاب tier/focus)؛ `deviceTier.ts`؛ `?motionDebug=1` | `experience.spec.ts`؛ `ExperimentLab.stories.tsx` | تست محلی | `?experience=low` و اجرای CPU/Network throttling در Playwright/Lighthouse نیست | — |
 | 83 | Privacy-Preserving Attention Map | P3 | F6 | نیست | — | `ADR-037` (سیاست k-حریم) | — | heatmap/attention map تجمیعی با حداقل k نیست | `analytics.privacy` |
-| 84 | Feature Flags | P1 | F5 | جزئی | `src/Modules/Platform/Velora.Platform.*` (کاتالوگ ۱۲ کلید، `FeatureFlagEvaluator`، endpoint عمومی allowlist، admin با ETag/If-Match/audit، migration)؛ `sdk.ts` فقط تایپ/متد | `PlatformFeatureFlagApiTests.cs`؛ `FeatureFlagTests.cs` | تست محلی (backend) | UI/مصرف‌کننده‌ی frontend نیست؛ اعمال پرچم‌ها در endpointهای Content/6C کامل نیست؛ همه پیش‌فرض خاموش | ۱۲ کلید کاتالوگ (۶ عمومی/۶ خصوصی) |
+| 84 | Feature Flags | P1 | F5 | موجود | `src/Modules/Platform/Velora.Platform.*` (کاتالوگ ۱۲ کلید، `FeatureFlagEvaluator`، endpoint عمومی allowlist با `private, max-age=15`، admin با ETag/If-Match/audit)؛ `flags/featureFlags.ts` (TTL ۱۵ثانیه‌ای حافظه‌ای، fail-closed، بدون Web Storage)؛ `FeatureGate.tsx`؛ `AdminFeatureFlagsPanel.tsx` (فقط allowlist عمومی) | `PlatformFeatureFlagApiTests.cs`؛ `FeatureFlagTests.cs`؛ `quality-tests/content-flags.spec.ts` | تست محلی | UI/مصرف‌کنندهٔ فرانت‌اند و پنل ادمین اضافه شد؛ endpointهای عمومی Content خودشان پرچم را enforce نمی‌کنند (گیت UI است)، UI مدیریت محتوا نیست و ۶ پرچم خصوصی 6C غیرقابل‌دسترس/خاموش‌اند؛ content flags با مصوبه seed روشن و decision.compare/tco خاموش‌اند | ۱۲ کلید کاتالوگ (۶ عمومی/۶ خصوصی) |
 | 85 | Quality Report | P2 | F7 | جزئی | `tools/quality/*`؛ `tools/perf/*`؛ workflowها؛ `docs/quality/quality-report-template.md`؛ گزارش نمونه `docs/quality/reports/2026-12-26-a468200-local.md` | `docs/quality/README.md`؛ `docs/security/quality-gates.md`؛ `docs/engineering/frontend-quality.md` | مستند + ابزار + گزارش محلی | قالب و نمونهٔ واقعی محلی موجود است؛ تاریخچه‌ی درون‌برنامه‌ای/اتصال artifact CI، گزارش نهایی F7 با Lighthouse/k6/e2e و شواهد CI همان commit نیست | — |
 | 86 | Calm Mode Toggle | P0 | F1 | موجود | `experienceStore.ts` (کوکی `velora_experience`، `data-experience=calm`، `setCalm`، توقف autoplay)؛ `PreferencePanel.tsx` (`data-calm-toggle`)؛ `effectivePreset` | `experience.spec.ts`؛ `identity.spec.ts` | تست محلی | پیش‌فرض `defaultPreset='showcase'` است نه calm (شکاف «پیش‌فرض امن») | — |
 | 87 | Motion Director | P1 | F3 | موجود | `experience/motionDirector.ts` (حداکثر یک افکت heavy، pause در تب پنهان، visibilitychange)؛ `effectRegistry.ts`؛ `Reveal.tsx` | `experience.spec.ts`؛ `identity.spec.ts`؛ `storybook-experience-primitives.spec.ts` | تست محلی | ثبت/ترتیب reveal در همه‌ی صفحات واقعی کامل نیست | — |
@@ -228,12 +228,12 @@
 | 90 | Generative Girih | P2 | F4 | نیست | `GirihDivider.tsx` فقط الگوی ایستا دارد | `identity.spec.ts` (ایستا) | — | مولد SVG با seed ثابت/کنترل‌شده و قابل خاموش‌شدن نیست | — |
 | 91 | Time-of-Day Light | P1 | F1 | موجود | `theme/themeStore.ts` (auto time/system، `startViewTransition`)؛ `public/theme-init.js` | `theme.spec.ts`؛ `view-transition.spec.ts` | تست محلی | — | — |
 | 92 | Restoration Time Machine | P3 | F6 | تعویق | — | — | — | نیازمند رسانه/محتوای واقعی و مجوز در E6 | — |
-| 93 | Link from This View | P1 | F5 | جزئی | `Home.tsx` (URL sync جست‌وجو/فیلتر/مرتب‌سازی)؛ `GaragePage.tsx` (بازگردانی saved search)؛ اشتراک در `VehicleDetailPage.tsx` | `e2e/marketplace.spec.ts` | تست محلی | serialize امن compare/gallery/map، دکمه‌ی کپی با بازخورد و canonical نیست | — |
+| 93 | Link from This View | P1 | F5 | جزئی | `Home.tsx` (URL sync جست‌وجو/فیلتر/مرتب‌سازی)؛ `GaragePage.tsx` (بازگردانی saved search)؛ اشتراک در `VehicleDetailPage.tsx`؛ `ComparePage.tsx` (URL `ids`/`diff`، کپی با بازخورد، QR) | `e2e/marketplace.spec.ts`؛ `quality-tests/compare-share.spec.ts` | تست محلی | اشتراک Compare با URL، کپی با بازخورد و QR اضافه شد؛ serialize امن gallery/map و canonical باقی است | — |
 | 94 | Resume Journey | P1 | F6 | جزئی | discovery cookies (recent/compare/favorites)؛ `GaragePage.tsx` (saved searches/collections سرور)؛ `AlertsPage.tsx` | `e2e/phase4-garage.spec.ts`؛ `phase4-discovery.spec.ts` | تست محلی | همگام‌سازی کامل بین دستگاه‌ها/TTL/تعارض دستگاه نیست | — |
 | 95 | Narrative Tour | P2 | F6 | نیست | — | — | — | تور ساخت‌یافته با skip/replay، focus trap و ذخیره در کوکی نیست | — |
 | 96 | Peek Preview | P2 | F2 | موجود | `ui/PeekPreview.tsx`؛ `VehicleCard.tsx` (hover/focus/click، فقط داده‌ی کارت، بستن Escape) | `quality-tests/experience-primitives.spec.ts`؛ `storybook-experience-primitives.spec.ts` | تست محلی | — | — |
 | 97 | Answer Annotation | P3 | F6 | تعویق | — | `ADR-010` | — | نیازمند محتوای ساخت‌یافته/AI مجاز و citation UI؛ تا گیت C6 معوق | `ai.assistant` |
-| 98 | Offline Reading | P2 | F6 | جزئی | `Content` `GET /api/v1/content/offline-pack` (نسخه/انقضای ۷ روزه، فقط مقالات منتشرشده)؛ `build-service-worker.mjs` (پوسته، بدون کش `/api`) | `ContentArticleApiTests.cs` (offline pack)؛ `pwa.spec.ts` | تست محلی (backend/SW) | بسته‌ی opt-in در UI/Service Worker، حذف/انقضا/نسخه‌بندی و تست نشت نیست؛ پرچم اعمال نشده | `content.offline-pack` |
+| 98 | Offline Reading | P2 | F6 | موجود | `Content` `GET /api/v1/content/offline-pack` (نسخه/انقضای ۷ روزه، فقط مقالات منتشرشده)؛ `components/content/OfflinePackPage.tsx`؛ `offline/offlinePackStore.ts`؛ `build-service-worker.mjs` (کش اختصاصی `velora-offline-pack-*`، حفظ در activate، بدون کش `/api/*`)؛ `FeatureGate.tsx` | `ContentArticleApiTests.cs`؛ `quality-tests/content-flags.spec.ts`؛ `pwa.spec.ts`؛ `pwa.test.mjs` | تست محلی | بستهٔ opt-in عمومی با ذخیره/حذف/fallback مقالهٔ ذخیره‌شده و کش اختصاصی پیاده شد؛ گیت پرچم در UI است (endpoint عمومی enforce نمی‌کند)؛ تأیید آفلاین روی HTTPS/دستگاه واقعی/Firefox/Safari نیست | `content.offline-pack` |
 | 99 | 3D with Poster | P3 | F6 | تعویق | — | — | — | نیازمند مدل سبک مجوزدار، dynamic import و fallback بدون WebGL؛ تا گیت C5 معوق | `experience.3d` |
 
 ## ۷. قابلیت‌های ۱۰۰ تا 127 — تجربه‌های تکمیلی و مهندسی بک‌اند
@@ -263,7 +263,7 @@
 | 120 | Hybrid Search | P2 | F6 | جزئی | هسته‌ی واژگانی FTS+pg_trgm+نرمال‌ساز+aliases/suggestions (`VehicleSearchSql.cs`، `VehicleSuggestions.cs`) | تست‌های unit/integration search | تست محلی | semantic/vector/voice/RRF، مجموعه‌ی ارزیابی فارسی و سقف هزینه/تأخیر نیست | `search.hybrid` |
 | 121 | Optimistic Concurrency | P1 | F5 | جزئی | ETag/If-Match در Content/Flags/Outbox/Vehicle F5B؛ `xmin`/version در بخشی از موجودیت‌ها | `ContentArticleApiTests.cs` (412/428)؛ `PlatformFeatureFlagApiTests.cs`؛ `PlatformOutboxAdminApiTests.cs`؛ `CatalogF5BApiTests.cs` | تست محلی | پوشش یکدست همه‌ی موجودیت‌ها و UI حل تعارض/بارگذاری مجدد نیست | — |
 | 122 | Publication Workflow | P1 | F5 | موجود | `Catalog` state machine/checklist/queue/audit + انتشار زمان‌بندی‌شده (outbox)؛ `AdminConsolePage.tsx`؛ `Content` workflow/revisions/preview/schedule/cancel/archive | `ContentArticleApiTests.cs`؛ `CatalogF5BApiTests.cs`؛ `e2e/admin-console.spec.ts`؛ `admin-publication.spec.ts`؛ `ArticleDomainTests.cs` | تست محلی | UI زمان‌بندی/دلیل رد در admin و UI کامل Content نیست؛ تفکیک نقش بازبین/تأییدکننده در صورت نیاز | `content.articles` |
-| 123 | Smart Caching | P1 | F6 | جزئی | PWA shell (`build-service-worker.mjs`، بدون کش `/api`/خصوصی)؛ HTTP ETag/Cache-Control (public flags `private, max-age=15`؛ admin `no-store`) | `pwa.spec.ts`؛ تست‌های integration caching | تست محلی | کش لایه‌ای/برچسب‌دار سرور برای کاتالوگ/جست‌وجو/رسانه و invalidation از Outbox نیست؛ Redis با ADR | — |
+| 123 | Smart Caching | P1 | F6 | جزئی | PWA shell و کش جدای بستهٔ آفلاین عمومی (`build-service-worker.mjs`، بدون کش `/api`/خصوصی)؛ HTTP ETag/Cache-Control (public flags `private, max-age=15`؛ admin `no-store`)؛ پرچم عمومی با TTL ۱۵ثانیه‌ای در حافظه | `pwa.spec.ts`؛ `pwa.test.mjs`؛ `content-flags.spec.ts`؛ تست‌های integration caching | تست محلی | کش لایه‌ای/برچسب‌دار سرور برای کاتالوگ/جست‌وجو/رسانه و invalidation از Outbox نیست؛ Redis با ADR | — |
 | 124 | Zero-Downtime Migration | P1 | F5 | جزئی | migrations نسخه‌دار؛ `docs/operations/runbooks/migration-job.md` | SQL artifact tests/`check-sql` | تست محلی (ابزار) — staging تأییدنشده | expand/contract، backfill دسته‌ای، سازگاری API/کلاینت، rollback/PITR روی داده واقعی‌نما | — |
 | 125 | CI Guardian | P0 | F7 | موجود | `.github/workflows/ci.yml`؛ `cd.yml`؛ `tools/link-check`؛ `tools/perf` (size/Lighthouse/k6)؛ `tools/quality`؛ `tools/security`؛ `tools/openapi` | `docs/engineering/frontend-quality.md`؛ `docs/security/quality-gates.md` | مستند + CI تاریخی (آخرین سبز `c5f12d2`؛ `HEAD` تأییدنشده) | required checks/branch protection، سرویس‌های e2e در CI، e2e هرگز روی GitHub اجرا نشده، artifact/nightly/flaky، secret scanning/SBOM | — |
 | 126 | Load Test | P1 | F7 | جزئی | `tools/perf/k6/smoke.js`؛ `pnpm perf:smoke` | اسکریپت k6 (اجرای دستی/محدود) | کد/اسکریپت — اجرای کالیبره تأییدنشده | baseline/threshold کالیبره‌شده روی داده واقعی‌نما/staging، p50/p75/p95/p99/خطا/اشباع و artifact نیست | — |
@@ -280,12 +280,12 @@
 | I-05 | نبض بازار حریم‌محور | P1 / F6 | نیست | `docs/adr/ADR-037-data-honesty-privacy-k-anonymity.md` (سیاست k=10) | مستند | تجمیع دوره‌ای نبض بازار با k=10، منبع/تاریخ/تأخیر داده، نمای عمومی و staff نیست | `analytics.privacy` |
 | I-06 | کارت تصمیم قابل اشتراک | P2 / F6 | نیست | پایه: `BrochureSection.tsx` و QR | — | endpoint سمت سرور تولید کارت HTML/تصویر با فونت فارسی RTL، کش، URL کوتاه و محدودیت نرخ نیست | — |
 | I-07 | کاوشگر بودجه‌ی معکوس | P2 / F6 | نیست | — | — | محاسبه‌ی قطعی از قیمت‌های موجود، فرمول شفاف، بازه/عدم قطعیت و سلب مسئولیت نیست | — |
-| I-08 | مقایسه‌ی فقط تفاوت‌ها | P1 / F6 | نیست | پایه: `ComparePage.tsx` (جدول) | — | کلید «فقط تفاوت‌ها»، جمع‌کردن ردیف‌های یکسان، برجسته‌سازی گمشده و خلاصه‌ی متنی screen reader نیست | `decision.compare` |
+| I-08 | مقایسه‌ی فقط تفاوت‌ها | P1 / F6 | موجود | `ComparePage.tsx` (`diff=1`، فقط تفاوت‌ها، خلاصه/بهترین مقدار/داده نامشخص، لینک اشتراک و QR) | `quality-tests/compare-share.spec.ts` | تست محلی | فقط تفاوت‌ها و خلاصهٔ متنی با URL و QR محلی پیاده شد؛ هم‌گام‌سازی با نمودار بازار/brushing و همگام‌سازی سروری نیست؛ تصمیم محصول: لینک فقط URL-based | `decision.compare` |
 | I-09 | نمای ابعاد به مقیاس | P2 / F6 | نیست | — | — | SVG مقیاس‌دار ابعاد/فاصله محور با برچسب متنی/جدول و i18n نیست | — |
 | I-10 | تریم‌یار مبتنی بر قید | P1 / F6 | نیست | — | — | موتور تطبیق قطعی «بایدها» و دلیل عدم تطابق هر قید نیست | — |
 | I-11 | «این یا آن» تصمیم‌ساز | P2 / F6 | نیست | — | — | مقایسه‌ی دوتایی با وزن‌های قابل تنظیم، حالت تساوی و توضیح رتبه نیست | — |
 | I-12 | قیمت‌نگهبان توضیح‌پذیر | P1 / F6 | جزئی | `Catalog/.../UserAlertsEndpoints.cs`؛ `UserAlerts.cs`؛ `AlertsPage.tsx`؛ `NotificationCenter.tsx` | تست محلی (`Phase4AlertsTests.cs`؛ `e2e/phase4-alerts.spec.ts`) | قواعد هشدار جست‌وجو، تطبیق بدون تکرار و صندوق اعلام موجود است؛ دلیل تغییر قیمت، Outbox ایمیل، خلاصه‌ی روزانه/ساعت سکوت و لغو یک‌کلیکی نیست | `decision.compare` |
-| I-13 | جست‌وجوی ساخت‌یافته‌ی فارسی | P1 / F5 | نیست | پایه: `search/searchText.ts`؛ `SearchTextNormalizer.cs` | تست محلی (نرمال‌سازی) | تبدیل تایپ به چیپ‌های فیلتر، تجزیه‌گر lexicon/alias، حذف/ویرایش چیپ و پیشنهاد ناشناخته نیست | — |
+| I-13 | جست‌وجوی ساخت‌یافته‌ی فارسی | P1 / F5 | جزئی | پایه: `search/searchText.ts`؛ `SearchTextNormalizer.cs`؛ `search/smartPaste.ts`؛ `i18n/searchKeywords.ts`؛ `search/searchAssist.ts`؛ `FilterBar.tsx` | `quality-tests/search-command.spec.ts`؛ تست محلی (نرمال‌سازی) | تجزیهٔ برند/مدل/سال/قدرت/کارکرد/سوخت و چیپ‌های حذف توکن اضافه شد؛ چیپ‌های فیلتر ساخت‌یافته، واژگان کامل فارسی و پیشنهاد ناشناخته باقی است | — |
 | I-14 | اتاق وضعیت عملیات (Staff Cockpit) | P1 / F5 | جزئی | `PlatformOutboxAdminEndpoints.cs`؛ `ArticleEndpoints.cs` (staff/preview/queue)؛ `AdminConsolePage.tsx` | تست محلی (backend) | صفحه‌ی یکپارچه‌ی staff-only برای صف انتشار، رسانه‌های قرنطینه، DLQ و کارهای تأخیردار با اقدام‌های تأییدشده نیست | — |
 | I-15 | مرکز شفافیت حریم محلی | P1 / F1 | موجود | `components/experience/PrivacyCenter.tsx`؛ `experience/cookieInventory.ts` (allowlist/پاک‌سازی دسته/همه، بدون Web Storage) | تست محلی (`experience.spec.ts`، `identity.spec.ts`) | لینک به تنظیمات حساب و ثبت تجمیعی رخداد پاک‌سازی ندارد | — |
 | I-16 | نشانک تصمیم | P2 / F6 | جزئی | `GaragePage.tsx` (saved searches/collections سرور)؛ `Home.tsx` (بازگردانی URL)؛ `UserDiscoveryEndpoints.cs` | تست محلی (`Phase4UserDiscoveryTests.cs`) | نشانک نام‌دار شامل compareIds + TTL/نسخه/اعتبارسنجی schema و مهمان در کوکی نیست | — |

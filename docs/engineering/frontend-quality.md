@@ -69,15 +69,17 @@
 ## ۴) axe-core روی مسیرها
 
 - تست: `quality-tests/route-a11y.spec.ts`
-- مسیرها: **۲۲ مسیر** در سه گروه — عمومی/نمایشی (خانه، کاتالوگ، جزئیات خودرو، جزئیات آگهی،
-  درباره، Style Guide، سبد خرید، مقایسه، علاقه‌مندی‌ها و ۴۰۴)، احراز هویت (ورود، ثبت‌نام،
+- مسیرها: **۲۵ مسیر** در سه گروه — عمومی/نمایشی (خانه، کاتالوگ، جزئیات خودرو، جزئیات آگهی،
+  درباره، Style Guide، سبد خرید، مقایسه، علاقه‌مندی‌ها، فهرست مقالات `/articles`، خوانندهٔ مقاله
+  `/articles/trim-comparison-guide`، بستهٔ آفلاین `/offline` و ۴۰۴)، احراز هویت (ورود، ثبت‌نام،
   فراموشی رمز، بازنشانی رمز، تأیید ایمیل و MFA) و مسیرهای خصوصی در حالت کاربر خارج‌شده
   (گاراژ، هشدارها، سفارش‌ها، پنل مدیریت، CRM و فروش). هر مسیر با تم پایهٔ `obsidian` و هر پنج
   تم روشن (`pearl-daylight`، `ivory-sand`، `zarrin-qalam`، `mah-kavir`، `firouzeh-dawn`) و در
-  **هر دو زبان `en`/LTR و `fa`/RTL** اجرا می‌شود (**۲۶۴ تست axe** = ۲۲ × ۶ × ۲)؛ به‌علاوه
+  **هر دو زبان `en`/LTR و `fa`/RTL** اجرا می‌شود (**۳۰۰ تست axe** = ۲۵ × ۶ × ۲)؛ به‌علاوه
   **۱۲ تست** برای پنل باز تم/دستورهای نور روی شش تم (`obsidian` + پنج روشن) در دو زبان؛ گارد
   ایستای `tools/quality/lib/frontend.test.mjs` همهٔ مسیرهای `App.tsx` را با این فهرست تطبیق
-  می‌دهد.
+  می‌دهد. مسیرهای محتوایی جدید با پرچم‌های mock روشن (`content.articles`/`content.offline-pack`)
+  اجرا می‌شوند.
 - **reflow موبایل:** شش مسیر کلیدی (خانه، کاتالوگ، جزئیات خودرو، جزئیات آگهی، سبد خرید و ورود)
   در هر دو زبان در ویوپورت ۳۲۰×۶۴۰ CSS px بررسی می‌شوند؛ نبود سرریز افقی
   (`scrollWidth <= clientWidth + 1`) و صفر نقض serious/critical axe (**۱۲ تست**).
@@ -88,7 +90,7 @@
   اصلاح شد و گارد ایستا هم جفت `--footer-text`/`--brand-900` را برای همهٔ تم‌ها بررسی می‌کند.
 - قاعدهٔ گیت: **صفر نقض serious/critical** با تگ‌های `wcag2a`, `wcag2aa`,
   `wcag21a`, `wcag21aa`, `wcag22aa`؛ پیام شکست شامل selector و خلاصهٔ رنگ/نسبت هر گره است.
-  مجموع تست‌های `route-a11y.spec.ts` **۲۸۸ تست** است (۲۶۴ axe مسیرها + ۱۲ پنل تم + ۱۲ reflow).
+  مجموع تست‌های `route-a11y.spec.ts` **۳۲۴ تست** است (۳۰۰ axe مسیرها + ۱۲ پنل تم + ۱۲ reflow).
 - **ممیزی کنتراست محاسبه‌شده در مرورگر:** `quality-tests/contrast.spec.ts` صفحهٔ
   `/en/styleguide` را باز می‌کند، `data-theme` را روی ۴۲ تم می‌چرخاند و مقادیر محاسبه‌شدهٔ
   توکن‌ها را با `getComputedStyle` می‌خواند؛ هر شش جفت معنایی و همهٔ توقف‌های CTA باید ≥ ۴٫۵:۱
@@ -157,10 +159,18 @@
 - ناوبری: network-first؛ در قطع شبکه ابتدا پاسخ کش‌شدهٔ همان مسیر، سپس `index.html`
   و در نهایت `offline.html` (صفحهٔ ایستای دوزبانهٔ فارسی RTL و انگلیسی LTR).
 - فعال‌سازی: کش‌های نسخه‌های قدیمی (`velora-shell-*`) حذف و `clients.claim()` اجرا
-  می‌شود. ثبت فقط در production، در secure context و پس از `load` انجام می‌شود
+  می‌شود؛ کش اختصاصی بستهٔ آفلاین (`velora-offline-pack-*`) در activate حفظ می‌شود تا محتوای
+  opt-in کاربر پاک نشود. ثبت فقط در production، در secure context و پس از `load` انجام می‌شود
   (`src/pwa/registerServiceWorker.ts`).
+- **بستهٔ آفلاین عمومی (C3):** فقط با اقدام صریح کاربر از صفحهٔ `/offline`
+  (`components/content/OfflinePackPage.tsx` + `offline/offlinePackStore.ts`) بستهٔ عمومی
+  `GET /api/v1/content/offline-pack` دریافت و در Cache Storage مجزای `velora-offline-pack-*`
+  ذخیره/حذف می‌شود؛ خواندن آفلاین مقالهٔ ذخیره‌شده از همین کش و پاسخ `/api/*` همچنان هرگز
+  کش نمی‌شود. ورود به صفحات محتوا با `FeatureGate` fail-closed کنترل می‌شود؛ fallback مقالهٔ
+  ذخیره‌شده فقط برای مقاله‌ای است که کاربر صریحاً ذخیره کرده است.
 - تولید SW به `build` و `build:ssg` وصل شده است.
-- تست واحد: `tools/quality/lib/pwa.test.mjs` (فهرست پیش‌کش، نسخه‌بندی، نبود API/MSW).
+- تست واحد: `tools/quality/lib/pwa.test.mjs` (فهرست پیش‌کش، نسخه‌بندی، نبود API/MSW، حفظ کش
+  بستهٔ آفلاین و جدایی آن از پوسته).
 - تست مرورگری: `quality-tests/pwa.spec.ts` و `playwright.pwa.config.ts` روی build
   واقعی + `vite preview`: کنترل SW، محتوای کش، ناوبری آفلاین به پوسته، حذف کش قدیمی.
 - دستور: `pnpm --dir src/Clients/web run test:pwa`
@@ -221,9 +231,11 @@
   `afterprint`، پیش‌نمایش/چاپ مستقل سه برگهٔ `[data-brand-exhibition-kit]` در `/styleguide`،
   پیش‌نمایش/چاپ کیت `[data-brand-print-kit]` و دست‌نخورده‌ماندن صفحه‌های بدون برگه را می‌سنجد.
   `playwright.quality.config.ts` الگوی `print` را شامل می‌شود؛ بنابراین `test:quality` در مجموع
-  **۴۳۰ تست** (۳۴ visual، ۲۸۸ axe/reflow/پنل تم، ۷ keyboard، ۳ contrast، ۶ View Transitions،
-  ۵ print و ۸۷ تست سایر specهای کیفیت) اجرا می‌کند و جاب
-  CI `web-quality` نیز فیلتر `print` را دارد.
+  **۴۸۵ تست** (۳۴ visual، ۳۲۴ axe/reflow/پنل تم، ۷ keyboard، ۳ contrast، ۶ View Transitions،
+  ۵ print و ۱۰۶ تست سایر specهای کیفیت شامل `search-command` 8، `compare-share` 7،
+  `content-flags` 8، `admin-publication` 2، `identity` 5 و…) اجرا می‌کند و جاب
+  CI `web-quality` نیز فیلتر `print` را دارد. این فهرست کامل در CI فعلی اجرا نمی‌شود (تکمیل
+  فیلترها در فاز Quality Suite انجام می‌شود).
 - **گارد ایستا:** `tools/quality/lib/print.test.mjs` (۳ تست) وجود `@page` A4 با حاشیهٔ
   `14mm 12mm 16mm`، صفحه‌های نام‌دار `@page label` (A5) و `@page card` (۸۵×۴۸mm)، انتساب
   نام صفحه به ریشهٔ `html[data-print-target]` (نه فقط برگه)، تنها بلوک `@media print`، جداسازی
@@ -273,8 +285,8 @@
     `window.prompt` در `src`، حداقل ۲۳ استوری در ۱۰ فایل، دوزبانگی پوسته/مانیفست، تنظیم
     `lang`/`dir` پیش از هیدریشن در `theme-init.js`، پوشش همهٔ مسیرهای `App.tsx` در axe در هر دو
     زبان/پالت روشن/reflow، تست کیبورد، سه سناریوی Storybook و جاب `e2e` در CI.
-  - `quality-tests/route-a11y.spec.ts`: ۲۲ مسیر × ۶ تم (`obsidian` + پنج روشن) × ۲ زبان
-    (۲۶۴ تست) + ۱۲ تست پنل باز تم/Light Recipes + ۱۲ تست reflow ۳۲۰px (مجموع ۲۸۸ تست).
+  - `quality-tests/route-a11y.spec.ts`: ۲۵ مسیر × ۶ تم (`obsidian` + پنج روشن) × ۲ زبان
+    (۳۰۰ تست) + ۱۲ تست پنل باز تم/Light Recipes + ۱۲ تست reflow ۳۲۰px (مجموع ۳۲۴ تست).
   - `e2e/a11y.spec.ts` (نیازمند API واقعی): اسکیپ‌لینک اولین توقف Tab، ظاهرشدن با فوکوس،
     انتقال فوکوس به `main` در لایهٔ اصلی و لایهٔ احراز هویت (`/en/login` با نشانگر
     `data-hydrated`)، تنظیم `lang`/`dir` پوستهٔ ایستا پیش از هیدریشن (با مسدودکردن موقت
@@ -343,7 +355,9 @@
 - **گزارش‌های کیفیت:** قالب و گزارش‌های واقعی با فیلدهای `commit`/`environment`/`commands`/
   `results`/`limitations`/`artifacts`/`decisions` در [`docs/quality/`](../quality/README.md)
   نگهداری می‌شوند؛ گزارش نمونهٔ اجرای محلی کد محصول `a468200` در
-  [`reports/2026-12-26-a468200-local.md`](../quality/reports/2026-12-26-a468200-local.md) است.
+  [`reports/2026-12-26-a468200-local.md`](../quality/reports/2026-12-26-a468200-local.md) و
+  آخرین گزارش محلی (بستهٔ D1/D2/D3/P1/P2/C1/C3) در
+  [`reports/2026-12-27-dccbff0-local.md`](../quality/reports/2026-12-27-dccbff0-local.md) است.
 - **بازبینی محلی SSG/SSR (۲۰۲۶-۱۲-۲۳):** `build:ssg` روی API محلی با
   `Seo__BaseUrl=https://velora.example` اجرا شد (۱۲۲ مسیر prerender: ۶۱ صفحه × fa/en)،
   `ssr:check` سبز بود (۱۲۲ URL در sitemap، ۲۳۸ بلوک JSON-LD) و `verify-ssr.mjs` روی
