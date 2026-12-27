@@ -130,10 +130,45 @@ scrape؛ نبود تست E2E واقعی جریان انتشار کارکنان (
 | **Feature Flags:** backend (کاتالوگ کد-مالک، endpoint ادمین، audit، outbox ops) پیاده است، اما هیچ UI/مصرف‌کننده‌ای در فرانت‌اند پرچم‌ها را نمی‌خواند؛ اعمال `content.articles` و `content.offline-pack` در endpointها/UI کامل نیست و هر ۱۲ کلید پیش‌فرض خاموش‌اند | قابلیت‌های پشت پرچم در تجربهٔ کاربر قابل استفاده/آزمون نیستند و rollout/kill-switch از UI مدیریت نمی‌شود | باز | بک‌اند/فرانت‌اند + محصول / بالا |
 | **Content و Offline Pack:** backend مقاله/نسخه/انتشار/زمان‌بندی و بستهٔ آفلاین آماده است؛ صفحهٔ مطالعهٔ مقاله، SEO مقاله، UI مدیریت محتوا و بستهٔ آفلاین opt-in در Service Worker/UI وجود ندارد؛ SW فعلی فقط پوسته را کش می‌کند؛ SDKهای Content/Platform در فرانت‌اند مصرف نشده‌اند | قابلیت‌های ADR-034/035 از سمت کاربر ناقص‌اند؛ بستهٔ آفلاین باید با opt-in/نسخه/انقضا/حذف و تست PWA اضافه شود | باز | فرانت‌اند/بک‌اند / بالا |
 | **مدیای F5B در UI:** واریانت‌ها، حذف EXIF/GPS، رنگ غالب و BlurHash در backend هست؛ مصرف placeholder/accent در کارت‌ها و گالری‌ها نیست؛ runtime واقعی S3/CloudFront تأییدنشده (ردیف‌های بالا) | تجربهٔ بارگذاری/CLS و استفاده از واریانت‌ها ناقص می‌ماند | باز | فرانت‌اند/DevOps / متوسط |
-| **شکاف‌های RBAC:** wildcard بیش‌ازحد `SalesManager` (از جمله `FeatureFlag:update`، `Outbox:read`، `Media:update`، `Catalog:update`، `Payment:read`)؛ `GET /api/v1/catalog/vehicle-imports/{batchId}` فقط `RequireAuthorization`؛ `isStaff` مبتنی بر `Lead:read` (دسترسی staff نقش `Support` به سفارش/پیش‌فاکتور همهٔ مشتریان)؛ نبود فیلتر `AssignedTo`/`OwnerUserId` در فهرست‌ها؛ `StepUp` فقط claim `amr=mfa` بدون تازگی/چالش؛ `AdminBff` فقط Audit+204 (stub)؛ `AssignRole` بدون allowlist نقش کانونیکال؛ سیاست‌های بی‌استفاده (`Velora.Staff`/`Sales`/`InventoryManager`)؛ `Payment:confirm` جداگانه enforce نمی‌شود؛ منابع اعلان‌شده بدون endpoint (`Verification`، `Cms`، `Journal`، `Kb`، `Dispute`، `Refund`، `Reconciliation`، `Report`، `Inventory`، `Vehicle` و...) | خطر over-grant/IDOR و ناهم‌خوانی ماتریس مجوز با رفتار واقعی؛ نیازمند تصمیم امنیتی/محصولی و اصلاح کد + تست منفی | باز | بک‌اند/امنیت / بالا |
-| **احراز هویت و حریم تکمیلی:** Passkey/WebAuthn (ADR-039، معوق تا F6C)، OIDC، MFA/step-up واقعی با تازگی/چالش، endpointهای HTTP حریم خصوصی/رضایت و Impersonation کامل نیستند | بخشی از نیازهای امنیتی/حریم MVP-1 و پس از آن پوشش داده نمی‌شود | باز (بخشی وابسته به گیت 6C) | بک‌اند/امنیت / بالا |
+| **شکاف‌های RBAC (کاهش‌یافته در فاز ۲):** موارد اصلی — wildcard `SalesManager`، `GET vehicle-imports/{batchId}` بدون مجوز منبع، `isStaff` مبتنی بر `Lead:read`، نبود فیلتر `AssignedTo`، `StepUp` بدون تازگی، stub بودن `AdminBff`، نبود allowlist نقش کانونیکال، سیاست‌های بی‌استفاده و نبود enforce برای `Payment:confirm` — در دور ۲۰۲۶-۱۲-۲۷ رفع شدند (بخش «کاهش بدهی در دور سخت‌سازی فاز ۲ امنیتی» پایین). **باقی‌مانده:** منابع صرفاً اعلان‌شده بدون endpoint (`Verification`، `Cms`، `Journal`، `Kb`، `Dispute`، `Refund`، `Reconciliation`، `Report`، `Inventory`، `Vehicle`، `Order:request` و...)؛ اعمال `StepUp` فقط روی انتساب نقش (نه قیمت/VIN/Impersonation/KYC)؛ نبود تست HTTP یکپارچگی برای میزبان `AdminBff`؛ نبود enforce تأیید دو‌نفره قیمت؛ عدم پوشش کامل ترکیب نقش×منبع×اکشن | خطر باقی‌مانده در منابع اعلان‌شده و عملیات حساس؛ نیازمند تصمیم محصولی/امنیتی و تست | باز (کاهش‌یافته) | بک‌اند/امنیت / متوسط |
+| **احراز هویت و حریم تکمیلی:** Passkey/WebAuthn (ADR-039، معوق تا F6C)، OIDC، اعمال Step-up روی عملیات حساس دیگر (قیمت/VIN/Impersonation/KYC)، endpointهای HTTP حریم خصوصی/رضایت و Impersonation کامل نیستند | بخشی از نیازهای امنیتی/حریم MVP-1 و پس از آن پوشش داده نمی‌شود | باز (بخشی وابسته به گیت 6C) | بک‌اند/امنیت / بالا |
 | **Commerce/Payments و MVP-1:** Hosted Checkout/PSP، بیعانه، webhook امضاشده، reconciliation، refund/chargeback، KYC/تحریم، چرخهٔ کامل موجودی/رزرو/انقضا/ظرفیت، قواعد دو‌نفره/تأیید قیمت، FX/مالیات/Cost Estimator، Reporting پنج‌گانه، KB/Helpdesk، Dispute endpoints و CRM/ادمین کامل | فقط baseline حوالهٔ بانکی دستی + اثبات + تأیید مالی موجود است؛ MVP-1 کامل نیست و PSP/حقوقی وابستگی بیرونی دارد | باز (PSP/حقوقی مسدود به اقدام بیرونی) | بک‌اند/محصول / بالا |
 | **جست‌وجو و کشف:** FTS + `pg_trgm` و URL sync پیاده است؛ اصلاح املا، فیلترهای ساده‌تر، ارزیابی فارسی، semantic/voice (گیت‌دار) و مقایسه/فیلترهای پیشرفته‌تر باقی است | کیفیت کشف/جست‌وجوی فارسی و پیشرفته تأیید نشده | باز | بک‌اند/فرانت‌اند / متوسط |
 | **تجربهٔ پرمیوم (F4–F6):** `defaultPreset` هنوز `showcase` است نه `calm`؛ density فقط `comfortable`/`compact` دارد (بدون `spacious`)؛ Reveal/Kinetic Typography/Before-After/ImageReveal عمدتاً در Storybook/آزمایشگاه‌اند؛ Command Palette کامل نیست؛ F4 سنگین عمداً skip شده (Tilt/Magnetic/Parallax/Horizontal Scroll، Haptic/Device Tilt، Motion Editor، Live Calligraphy، Generative Girih، Viewer 360 کالیبره)؛ F6 (TCO، گذرنامهٔ خودرو، DNA نسبی، نبض بازار با k-حریم ADR-037، مقایسهٔ فقط تفاوت‌ها، تریم‌یار، «این یا آن»، کارت تصمیم، مسیر راهنما، گراف، نقشهٔ تعاملی) عمدتاً نیست | شکاف بین طراحی/آزمایشگاه و تجربهٔ واقعی محصول؛ F6 داده‌محور هنوز قابل استفاده نیست | باز/تعویق‌شده (F4 سنگین opt-in) | فرانت‌اند/محصول / متوسط |
 | **کیفیت و انتشار F7:** قالب/نمونهٔ Quality Report هست اما تاریخچهٔ درون‌برنامه‌ای/اتصال artifactهای CI و گزارش نهایی F7 نیست؛ k6 اجرا نشده؛ Lighthouse/e2e/axe روی CI لینوکس برای `HEAD` تأییدنشده؛ بیس‌لاین‌های Visual فقط Windows/Chromium؛ بازبینی دستی صفحه‌خوان/کیبورد/Firefox/Safari/موبایل واقعی/PWA روی HTTPS انجام نشده؛ PenTest/ASVS L2، SLO/alertهای firing واقعی، runbookهای incident/on-call و FinOps باقی است؛ G2–G5 بسته نشده‌اند | آمادگی انتشار/Launch اثبات نشده | باز/مسدود به محیط و اقدام بیرونی | QA/DevOps/محصول / بالا |
 | **حاکمیت G0:** ۱۱ تصمیم در `docs/governance/open-decisions.md`؛ `G0-OD-02` (زمان Soft Launch: گزینه A — ۱۶ هفته از بستن G0/G1)، `G0-OD-04` (RACI تیم ۴ نفره) و `G0-OD-11` (تعویق رسمی 3D/AI/LLM تا پس از MVP) تأیید شدند؛ برای `G0-OD-01` ترجیح کاربر (آلمان + یک ایالت آمریکا) ثبت شد اما مشروط به Legal Gate و تعیین ایالت است؛ ۸ قلم باقی‌مانده (بودجه، KPI — تعیین پس از دادهٔ واقعی/Soft Launch، Legal Gate، PSP/Escrow، قرارداد داده/عکاسی، ورود داده/۵۰ Trim Verified — تعویق تا قرارداد تأمین‌کننده، ابر/ریجن/apply — تعویق تا تعیین بودجه و تکمیل `G0-OD-01`) بازند | G0 بسته نیست و تصمیم‌های مالی/حقوقی/داده/زیرساخت معلق‌اند | باز — نیازمند تصمیم کاربر/اقدام بیرونی | Product/PO + ذی‌نفعان بیرونی / بالا |
+
+## کاهش بدهی در دور سخت‌سازی فاز ۲ امنیتی (۲۰۲۶-۱۲-۲۷)
+
+در این دور کد محصول `d03fbd6` (بدون push) شکاف‌های اصلی RBAC/Step-up/AdminBff را رفع کرد:
+
+- **حذف wildcard `SalesManager`:** ردیف `*: read/update` حذف و `Price: read` صریح اضافه شد؛
+  `SalesManager` دیگر به `FeatureFlag`، `Outbox`، `Media`، `Catalog`، `Payment`، `Content`
+  و `Verification` دسترسی ندارد (`ResourceAuthorizationTests` و `Phase2SecurityApiTests`).
+- **Step-up واقعی:** claim `step_up_at` در ورود موفق و `POST /api/v1/auth/step-up` (ورود
+  مجدد رمز + TOTP) صادر می‌شود؛ `StepUpAuthorizationHandler` با `TimeProvider` تازگی را
+  می‌سنجد (پیش‌فرض ۱۵ دقیقه، پیکربندی `Identity:StepUp:MaxAge` با اعتبارسنجی startup >۰ و
+  ≤۲۴ ساعت)؛ claim کهنه ۴۰۳ می‌گیرد. handler با `TryAddEnumerable` ثبت شد تا با
+  `IAuthorizationHandler` پیش‌فرض `AddAuthorization` تداخل نکند.
+- **نقش کانونیکال + Audit واقعی:** `Roles.Canonicalize`/allowlist در دامنه، خطای
+  `role.invalid` (۴۰۰)، و `RoleAssignment.AssignAsync` مشترک بین Identity API و AdminBff
+  با Audit موفق/ناموفق و actor/correlation/IP؛ سیاست‌های بی‌استفاده `Velora.Staff`/`Sales`/
+  `InventoryManager` حذف شدند.
+- **scope `SalesAgent` و محدودیت `Support`:** `SalesActorScope` فهرست/CSV/فعالیت‌ها/ساخت و
+  تغییر پیش‌فاکتور و خواندن/گذار/تحویل سفارش را به رکوردهای assign‌شده محدود می‌کند (۴۰۴
+  بدون افشای وجود) و الگوهای `ILIKE` را برای `\`، `%` و `_` escape می‌کند. `isStaff` برای
+  پیش‌فاکتور `Quotation:read/update` و برای سفارش `Order:read` شد؛ `Support` فقط
+  `Lead:read/update` و `Order:read` دارد (بدون پیش‌فاکتور/mutation سفارش).
+- **مجوز منبع/مالی:** `GET vehicle-imports/{batchId}` به `Catalog:read` محدود شد؛
+  `Payment:confirm` روی آپلود اثبات/تأیید مالی و `Payment:read` روی خواندن اثبات اجرا شد و
+  اثبات‌ها خصوصی (`Velora.Finance` + مجوز) ماندند.
+- **قرارداد/تست/مستندات:** OpenAPI بازتولید شد (۱۲۶ path / ۱۲۲ schema)؛ تست‌های واحد
+  `RoleAssignmentTests`/`StepUpAuthorizationTests`/`SalesActorScopeTests` و تست‌های
+  `Phase2SecurityApiTests` (۵ تست یکپارچگی) اضافه شدند؛ run کامل محلی در
+  [`docs/quality/reports/2026-12-27-d03fbd6-local.md`](../quality/reports/2026-12-27-d03fbd6-local.md)
+  ثبت شد و [`permission-matrix.md`](../security/permission-matrix.md) و
+  [`openapi.json`](../api/openapi.json) به‌روز شدند.
+
+باقی‌مانده‌ها (منابع اعلان‌شده بدون endpoint، Step-up روی عملیات حساس دیگر، تست HTTP
+AdminBff، تأیید دو‌نفره قیمت و پوشش کامل ماتریس) در ردیف RBAC بالا و بخش ۶ ماتریس مجوز
+ثبت‌اند.

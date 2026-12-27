@@ -249,7 +249,7 @@ export const experiencePresets = {
 
 - **انجام‌شده (مستندات):** ADRهای [۰۳۳](../adr/ADR-033-feature-flags.md) تا [۰۳۹](../adr/ADR-039-passkey-webauthn.md) (`0868322`)؛ [ماتریس واقعیت ۱۲۷+۲۰](reality-matrix.md) (`b5335eb`)؛ [قالب/قواعد Quality Report](../quality/README.md) و [گزارش نمونهٔ محلی `a468200`](../quality/reports/2026-12-26-a468200-local.md) (`29881a7`)؛ [ماتریس مجوز هم‌تراز با کد](../security/permission-matrix.md) (`def18b3`)؛ [رجیستر ۱۱ تصمیم باز G0](../governance/open-decisions.md) (`f9bb2bf`)؛ [گزارش بستن Step 1](../governance/step1-closeout-report.md).
 - **باز/تأییدنشده:** بازبینی انسانی Step 1؛ CI روی `HEAD` (آخرین CI سبز مستند `c5f12d2`/run `48981884915`)؛ تصمیم‌های باز G0 (کشور/ایالت، Soft Launch، بودجه، RACI، KPI، Legal Gate، PSP/Escrow، داده/عکاسی، ابر/ریجن/apply، تعویق رسمی 3D/AI)؛ runtime واقعی compose/S3/SMTP/Terraform/PITR/DAST/staging.
-- **باقی‌ماندهٔ محصولی F0:** مصرف Feature Flags در UI/اعمال `content.articles` و `content.offline-pack`؛ UI/SEO مقاله و بستهٔ آفلاین opt-in؛ مصرف placeholder/accent مدیا؛ رفع شکاف‌های RBAC/StepUp/AdminBff (جزئیات در [`tech-debt.md`](../engineering/tech-debt.md)).
+- **باقی‌ماندهٔ محصولی F0:** مصرف Feature Flags در UI/اعمال `content.articles` و `content.offline-pack`؛ UI/SEO مقاله و بستهٔ آفلاین opt-in؛ مصرف placeholder/accent مدیا؛ شکاف‌های اصلی RBAC/StepUp/AdminBff در فاز ۲ امنیتی ۲۰۲۶-۱۲-۲۷ رفع شدند و منابع اعلان‌شده/Step-up روی عملیات حساس باقی‌مانده در [`permission-matrix.md`](../security/permission-matrix.md) و [`tech-debt.md`](../engineering/tech-debt.md) ثبت است.
 
 ### F1 — پایه: توکن، RTL/i18n، a11y، کنتراست، calm، تراکم
 

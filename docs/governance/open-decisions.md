@@ -157,8 +157,8 @@
 ## ۶. خارج از دامنهٔ این رجیستر (پیگیری در اسناد دیگر)
 
 - **اجرای G1/زیرساخت واقعی:** `docker compose up`، CI روی `HEAD` فعلی (آخرین CI سبز مستند `c5f12d2` است و `HEAD` تأییدنشده)، جاب `e2e` روی GitHub، Terraform apply، PITR/restore drill، SMTP واقعی/SPF/DKIM/DMARC، S3 واقعی/CloudFront و DAST/ZAP روی staging → [`g1-readiness.md`](../dod/g1-readiness.md) و [`tech-debt.md`](../engineering/tech-debt.md).
-- **شکاف‌های محصولی/امنیتی باز:** مصرف Feature Flags در UI، اعمال پرچم‌های Content، UI/SEO/آفلاین Content، مصرف placeholder/accent مدیا، شکاف‌های RBAC/StepUp/AdminBff و قابلیت‌های 6C گیت‌دار → [`permission-matrix.md`](../security/permission-matrix.md)، [`reality-matrix.md`](../roadmap/reality-matrix.md) و [`premium-web-experience-master-roadmap.md`](../roadmap/premium-web-experience-master-roadmap.md).
-- **تصمیم‌های باز فنی/امنیتی پس از G0** (مثل محدودکردن wildcard `SalesManager`، سیاست `isStaff` و allowlist نقش‌ها) در رجیستر تصمیم‌های مهندسی جداگانه یا ADR آینده ثبت شوند؛ در این رجیستر فقط به‌عنوان وابستگی/شکاف پیوند داده می‌شوند.
+- **شکاف‌های محصولی/امنیتی باز:** مصرف Feature Flags در UI، اعمال پرچم‌های Content، UI/SEO/آفلاین Content، مصرف placeholder/accent مدیا، منابع صرفاً اعلان‌شده/Step-up روی عملیات حساس باقی‌مانده (شکاف‌های اصلی RBAC/StepUp/AdminBff در فاز ۲ امنیتی ۲۰۲۶-۱۲-۲۷ رفع شد؛ جزئیات در [`permission-matrix.md`](../security/permission-matrix.md) و [`tech-debt.md`](../engineering/tech-debt.md)) و قابلیت‌های 6C گیت‌دار → [`reality-matrix.md`](../roadmap/reality-matrix.md) و [`premium-web-experience-master-roadmap.md`](../roadmap/premium-web-experience-master-roadmap.md).
+- **تصمیم‌های فنی/امنیتی پس از G0:** محدودکردن wildcard `SalesManager`، سیاست `isStaff`/scope، allowlist نقش‌ها، Step-up با تازگی و رفع stub بودن AdminBff در فاز ۲ امنیتی (`d03fbd6`) پیاده و در [`permission-matrix.md`](../security/permission-matrix.md) و گزارش کیفیت ثبت شدند؛ تصمیم‌های باقی‌مانده (منابع اعلان‌شده و 6C) در همان اسناد پیگیری می‌شوند.
 
 ## ۷. پیوندهای مرتبط
 
