@@ -10,6 +10,7 @@ using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.Platform.Application.FeatureFlags;
+using Velora.Platform.Domain.FeatureFlags;
 
 namespace Velora.Platform.Api.FeatureFlags;
 
@@ -128,6 +129,13 @@ public static class FeatureFlagEndpoints
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("FeatureFlag", "update");
+                // Public visibility is a code-owned allowlist: unknown and private 6C keys are not
+                // addressable from the admin API at all (no create-by-PUT path).
+                if (!FeatureFlagCatalog.IsPubliclyAllowlisted(FeatureFlag.NormalizeKey(key)))
+                {
+                    return ApiResultExtensions.Problem(Error.NotFound("feature_flag.not_found", "Feature flag was not found."));
+                }
+
                 var effectiveEnvironment = string.IsNullOrWhiteSpace(environment)
                     ? ResolveEnvironment(http, configuration)
                     : environment;

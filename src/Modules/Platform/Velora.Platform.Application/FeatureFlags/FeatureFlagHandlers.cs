@@ -46,7 +46,13 @@ public sealed class ListFeatureFlagsHandler(IFeatureFlagRepository repository)
     {
         var environment = FeatureFlag.NormalizeEnvironment(query.Environment);
         var rows = await repository.ListAsync(environment, cancellationToken);
-        return Result.Success<IReadOnlyList<FeatureFlagDto>>(rows.Select(FeatureFlagMapper.ToDto).ToList());
+        // Admin surfaces use the same code-owned public allowlist as the public endpoint; private 6C
+        // flags and stray database rows never appear in either admin list or detail responses.
+        var visible = rows
+            .Where(flag => FeatureFlagCatalog.IsPubliclyAllowlisted(flag.Key) && flag.IsPublic)
+            .Select(FeatureFlagMapper.ToDto)
+            .ToList();
+        return Result.Success<IReadOnlyList<FeatureFlagDto>>(visible);
     }
 }
 
@@ -61,13 +67,13 @@ public sealed class GetFeatureFlagHandler(IFeatureFlagRepository repository)
     {
         var key = FeatureFlag.NormalizeKey(query.Key);
         var environment = FeatureFlag.NormalizeEnvironment(query.Environment);
-        if (!FeatureFlagCatalog.IsKnown(key) && key.Length == 0)
+        if (!FeatureFlagCatalog.IsPubliclyAllowlisted(key))
         {
-            return Result.Failure<FeatureFlagDto>(Error.Validation("feature_flag.key.invalid", "Feature flag key is required."));
+            return Result.Failure<FeatureFlagDto>(Error.NotFound("feature_flag.not_found", "Feature flag was not found."));
         }
 
         var flag = await repository.GetAsync(key, environment, cancellationToken);
-        return flag is null
+        return flag is null || !flag.IsPublic
             ? Result.Failure<FeatureFlagDto>(Error.NotFound("feature_flag.not_found", "Feature flag was not found."))
             : Result.Success(FeatureFlagMapper.ToDto(flag));
     }
@@ -96,6 +102,11 @@ public sealed class UpdateFeatureFlagHandler(
     {
         var key = FeatureFlag.NormalizeKey(command.Key);
         var environment = FeatureFlag.NormalizeEnvironment(command.Environment);
+        if (!FeatureFlagCatalog.IsPubliclyAllowlisted(key))
+        {
+            return Result.Failure<FeatureFlagDto>(Error.NotFound("feature_flag.not_found", "Feature flag was not found."));
+        }
+
         var existing = await repository.GetAsync(key, environment, cancellationToken);
 
         if (existing is null)
@@ -115,7 +126,7 @@ public sealed class UpdateFeatureFlagHandler(
                 command.AllowedRoles,
                 command.KillSwitch,
                 command.Description,
-                isPublic: FeatureFlagCatalog.IsPubliclyAllowlisted(key),
+                isPublic: true,
                 command.UpdatedBy,
                 clock);
             if (created.IsFailure)

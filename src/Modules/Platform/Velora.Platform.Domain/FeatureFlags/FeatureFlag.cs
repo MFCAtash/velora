@@ -2,8 +2,11 @@ using Velora.BuildingBlocks.Domain;
 
 namespace Velora.Platform.Domain.FeatureFlags;
 
-/// <summary>One flag definition in the code-level catalog. Defaults are always off (F5B / §7.5).</summary>
-public sealed record FeatureFlagDefinition(string Key, bool IsPublic, string Description);
+/// <summary>
+/// One flag definition in the code-level catalog. Defaults are off (F5B / §7.5) unless explicitly
+/// opted in here by an approved product decision; private 6C flags always stay default-off.
+/// </summary>
+public sealed record FeatureFlagDefinition(string Key, bool IsPublic, string Description, bool DefaultEnabled = false);
 
 /// <summary>
 /// Code allowlist of known feature flags. The public endpoint only ever exposes public definitions;
@@ -17,8 +20,8 @@ public static class FeatureFlagCatalog
         new("decision.tco", true, "Five-year total-cost-of-ownership explorer with sourced assumptions."),
         new("decision.evidence", true, "Verifiable vehicle evidence passport and inspection tour."),
         new("content.reading", true, "Enhanced reading experience (progress, time lens, annotations)."),
-        new("content.offline-pack", true, "Explicit opt-in offline public content pack."),
-        new("content.articles", true, "Public editorial articles and guides."),
+        new("content.offline-pack", true, "Explicit opt-in offline public content pack.", DefaultEnabled: true),
+        new("content.articles", true, "Public editorial articles and guides.", DefaultEnabled: true),
         new("realtime.sse", false, "Gated 6C: authenticated per-user SSE notifications."),
         new("auth.passkey", false, "Gated 6C: WebAuthn passkey sign-in."),
         new("search.hybrid", false, "Gated 6C: hybrid semantic search with evaluation gate."),

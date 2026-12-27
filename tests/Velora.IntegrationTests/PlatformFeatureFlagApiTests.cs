@@ -18,7 +18,7 @@ public sealed class PlatformFeatureFlagApiTests : IAsyncDisposable
         VeloraApiFactory.CreateForTestClass(typeof(PlatformFeatureFlagApiTests));
 
     [DatabaseFact]
-    public async Task Public_flags_are_allowlisted_default_off_and_cache_privately()
+    public async Task Public_flags_are_allowlisted_with_content_on_and_cache_privately()
     {
         using var client = _factory.CreateSecureClient();
 
@@ -30,8 +30,8 @@ public sealed class PlatformFeatureFlagApiTests : IAsyncDisposable
         using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         var flags = document.RootElement.GetProperty("flags");
         Assert.False(flags.GetProperty("decision.compare").GetBoolean());
-        Assert.False(flags.GetProperty("content.offline-pack").GetBoolean());
-        Assert.False(flags.GetProperty("content.articles").GetBoolean());
+        Assert.True(flags.GetProperty("content.offline-pack").GetBoolean());
+        Assert.True(flags.GetProperty("content.articles").GetBoolean());
 
         var keys = flags.EnumerateObject().Select(property => property.Name).ToArray();
         Assert.DoesNotContain("ai.assistant", keys);
@@ -143,15 +143,21 @@ public sealed class PlatformFeatureFlagApiTests : IAsyncDisposable
         await using var customer = await TestAuth.SignInAsync(_factory, Roles.Customer);
         Assert.False((await ReadPublicFlagsAsync(customer.Client))["decision.tco"]);
 
-        // Private gated flag can be enabled internally but is never part of the public payload.
+        // Private 6C flags are not addressable through the admin API (list, GET or PUT).
         var ai = await contentManager.Client.GetAsync($"{AdminPath}/ai.assistant");
-        Assert.Equal(HttpStatusCode.OK, ai.StatusCode);
-        var aiEtag = ai.Headers.ETag?.Tag;
+        Assert.Equal(HttpStatusCode.NotFound, ai.StatusCode);
         var enabledPrivate = await contentManager.PutJsonAsync(
             $"{AdminPath}/ai.assistant",
-            new { enabled = true, rolloutPercentage = 100, allowedRoles = Array.Empty<string>(), killSwitch = false, description = "gated" },
-            ifMatch: aiEtag);
-        Assert.Equal(HttpStatusCode.OK, enabledPrivate.StatusCode);
+            new { enabled = true, rolloutPercentage = 100, allowedRoles = Array.Empty<string>(), killSwitch = false, description = "gated" });
+        Assert.Equal(HttpStatusCode.NotFound, enabledPrivate.StatusCode);
+
+        var adminList = await contentManager.Client.GetAsync(AdminPath);
+        Assert.Equal(HttpStatusCode.OK, adminList.StatusCode);
+        using var adminListJson = JsonDocument.Parse(await adminList.Content.ReadAsStringAsync());
+        var adminKeys = adminListJson.RootElement.EnumerateArray().Select(item => item.GetProperty("key").GetString()).ToArray();
+        Assert.Contains("decision.compare", adminKeys);
+        Assert.DoesNotContain("ai.assistant", adminKeys);
+        Assert.DoesNotContain("realtime.sse", adminKeys);
 
         var publicFlags = await ReadPublicFlagsAsync(anonymous);
         Assert.DoesNotContain("ai.assistant", publicFlags.Keys);
@@ -181,28 +187,31 @@ public sealed class PlatformFeatureFlagApiTests : IAsyncDisposable
     }
 
     [DatabaseFact]
-    public async Task Public_flag_creation_is_never_allowed_for_unknown_or_private_keys()
+    public async Task Unknown_and_private_flag_keys_are_not_addressable_or_creatable()
     {
         await using var admin = await TestAuth.SignInAsync(_factory, Roles.Admin);
 
-        var created = await admin.PutJsonAsync(
-            $"{AdminPath}/experimental.internal",
-            new { enabled = true, rolloutPercentage = 100, allowedRoles = Array.Empty<string>(), killSwitch = false, description = "internal" });
-        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
-        var dto = await created.Content.ReadFromJsonAsync<FeatureFlagResponse>();
-        Assert.NotNull(dto);
-        Assert.False(dto!.IsPublic);
+        foreach (var key in new[] { "experimental.internal", "ai.assistant", "realtime.sse" })
+        {
+            var get = await admin.Client.GetAsync($"{AdminPath}/{key}");
+            Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
+
+            var put = await admin.PutJsonAsync(
+                $"{AdminPath}/{key}",
+                new { enabled = true, rolloutPercentage = 100, allowedRoles = Array.Empty<string>(), killSwitch = false, description = "internal" });
+            Assert.Equal(HttpStatusCode.NotFound, put.StatusCode);
+
+            var putWithIfMatch = await admin.PutJsonAsync(
+                $"{AdminPath}/{key}",
+                new { enabled = true, rolloutPercentage = 0, allowedRoles = Array.Empty<string>(), killSwitch = false, description = (string?)null },
+                ifMatch: "\"123\"");
+            Assert.Equal(HttpStatusCode.NotFound, putWithIfMatch.StatusCode);
+        }
 
         using var anonymous = _factory.CreateSecureClient();
         var flags = await ReadPublicFlagsAsync(anonymous);
         Assert.DoesNotContain("experimental.internal", flags.Keys);
-
-        // Creating with If-Match against a missing resource is rejected.
-        var conflictingCreate = await admin.PutJsonAsync(
-            $"{AdminPath}/another.internal",
-            new { enabled = true, rolloutPercentage = 0, allowedRoles = Array.Empty<string>(), killSwitch = false, description = (string?)null },
-            ifMatch: "\"123\"");
-        Assert.Equal(HttpStatusCode.PreconditionFailed, conflictingCreate.StatusCode);
+        Assert.DoesNotContain("ai.assistant", flags.Keys);
     }
 
     private static async Task<Dictionary<string, bool>> ReadPublicFlagsAsync(HttpClient client)

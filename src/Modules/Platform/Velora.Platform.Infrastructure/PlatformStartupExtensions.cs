@@ -11,8 +11,9 @@ namespace Velora.Platform.Infrastructure;
 public static class PlatformStartupExtensions
 {
     /// <summary>
-    /// Applies pending migrations (development/demo only) and seeds the default-off flag catalog
-    /// for the resolved environment. Existing rows are never overwritten.
+    /// Applies pending migrations (development/demo only) and seeds the flag catalog for the
+    /// resolved environment (code-owned defaults; content flags enabled by decision, private 6C off).
+    /// Existing rows are never overwritten.
     /// </summary>
     public static async Task InitializePlatformAsync(
         this IServiceProvider services,
@@ -41,7 +42,7 @@ public static class PlatformStartupExtensions
 
 public static class FeatureFlagSeeder
 {
-    /// <summary>Seeds catalog flags as disabled/default-off rows; never updates an existing row.</summary>
+    /// <summary>Seeds catalog flags using each definition default; never updates an existing row.</summary>
     public static async Task SeedAsync(
         PlatformDbContext dbContext,
         IClock clock,
@@ -67,8 +68,8 @@ public static class FeatureFlagSeeder
             var created = FeatureFlag.Create(
                 definition.Key,
                 environment,
-                enabled: false,
-                rolloutPercentage: 0,
+                enabled: definition.DefaultEnabled,
+                rolloutPercentage: definition.DefaultEnabled ? 100 : 0,
                 allowedRoles: null,
                 killSwitch: false,
                 definition.Description,
