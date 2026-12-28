@@ -32,11 +32,8 @@ public sealed class AuthorizationService : IAuthorizationService
     {
         [Roles.Customer] = new(StringComparer.OrdinalIgnoreCase)
         {
-            ["Order"] = ["read", "request"],
+            ["Order"] = ["read"],
             ["Catalog"] = ["read"],
-            ["Favorites"] = ["*"],
-            ["Consent"] = ["*"],
-            ["User"] = ["read", "update"],
         },
         [Roles.SalesAgent] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -51,16 +48,13 @@ public sealed class AuthorizationService : IAuthorizationService
             ["Lead"] = ["*"],
             ["Order"] = ["*"],
             ["Quotation"] = ["*"],
-            ["Report"] = ["read"],
             ["Listing"] = ["*"],
             ["Price"] = ["read"],
         },
         [Roles.InventoryManager] = new(StringComparer.OrdinalIgnoreCase)
         {
-            ["Inventory"] = ["*"],
             ["Reservation"] = ["*"],
             ["Inspection"] = ["*"],
-            ["Vehicle"] = ["*"],
             ["Catalog"] = ["read"],
             ["Listing"] = ["read"],
         },
@@ -68,22 +62,18 @@ public sealed class AuthorizationService : IAuthorizationService
         {
             ["Catalog"] = ["*"],
             ["Media"] = ["*"],
-            ["Cms"] = ["*"],
             ["Content"] = ["read", "write", "submit"],
             ["Listing"] = ["read"],
         },
         [Roles.DataReviewer] = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Catalog"] = ["read", "update"],
-            ["Verification"] = ["*"],
             ["Listing"] = ["read"],
         },
         [Roles.ContentManager] = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Catalog"] = ["*"],
             ["Media"] = ["*"],
-            ["Cms"] = ["*"],
-            ["Journal"] = ["*"],
             ["Content"] = ["*"],
             ["FeatureFlag"] = ["read", "update"],
             ["Listing"] = ["read"],
@@ -91,9 +81,6 @@ public sealed class AuthorizationService : IAuthorizationService
         [Roles.Finance] = new(StringComparer.OrdinalIgnoreCase)
         {
             ["Payment"] = ["read", "confirm"],
-            ["Refund"] = ["*"],
-            ["Reconciliation"] = ["*"],
-            ["Report"] = ["read"],
             ["Price"] = ["read", "approve"],
             ["Listing"] = ["read"],
         },
@@ -101,8 +88,6 @@ public sealed class AuthorizationService : IAuthorizationService
         {
             ["Lead"] = ["read", "update"],
             ["Order"] = ["read"],
-            ["Kb"] = ["read", "update"],
-            ["Dispute"] = ["*"],
             ["Outbox"] = ["read"],
             ["Listing"] = ["read"],
         },

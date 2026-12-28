@@ -16,6 +16,8 @@ public static class DependencyInjection
         services.AddScoped<GetListingByReferenceHandler>();
         services.AddScoped<IVehicleInfoLookup, NullVehicleInfoLookup>();
         services.AddScoped<SetListingPriceHandler>();
+        services.AddScoped<ApproveListingPriceHandler>();
+        services.AddScoped<RejectListingPriceHandler>();
         services.AddScoped<ApproveListingHandler>();
         services.AddScoped<PublishListingHandler>();
         services.AddScoped<ListPriceBookHandler>();

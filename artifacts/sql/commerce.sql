@@ -432,7 +432,6 @@ BEGIN
     CREATE TABLE commerce.order_number_counters (
         year integer NOT NULL,
         next_value integer NOT NULL,
-        xmin xid NOT NULL,
         CONSTRAINT "PK_order_number_counters" PRIMARY KEY (year)
     );
     END IF;
@@ -568,6 +567,60 @@ BEGIN
     IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261212122120_PhaseBOrders') THEN
     INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
     VALUES ('20261212122120_PhaseBOrders', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261228190156_AddListingPriceChanges') THEN
+    CREATE TABLE commerce.listing_price_changes (
+        id uuid NOT NULL,
+        listing_id uuid NOT NULL,
+        revision integer NOT NULL,
+        base_price numeric(18,2),
+        market_price numeric(18,2),
+        estimated_landed_price numeric(18,2),
+        final_price_usd numeric(18,2),
+        currency character varying(3) NOT NULL,
+        is_estimated boolean NOT NULL,
+        sellable boolean NOT NULL,
+        verified boolean NOT NULL,
+        verified_by character varying(200),
+        verified_at timestamptz,
+        source character varying(2000),
+        price_updated_at timestamptz,
+        destination_country character varying(2),
+        fx_rate numeric(18,8),
+        fx_from character varying(3),
+        fx_to character varying(3),
+        fx_date date,
+        costs jsonb NOT NULL,
+        variants jsonb NOT NULL,
+        variant character varying(200),
+        requested_by character varying(200) NOT NULL,
+        requested_by_user_id uuid,
+        requested_at timestamptz NOT NULL,
+        CONSTRAINT "PK_listing_price_changes" PRIMARY KEY (id),
+        CONSTRAINT "FK_listing_price_changes_listings_listing_id" FOREIGN KEY (listing_id) REFERENCES commerce.listings (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261228190156_AddListingPriceChanges') THEN
+    CREATE UNIQUE INDEX ux_listing_price_changes_listing ON commerce.listing_price_changes (listing_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261228190156_AddListingPriceChanges') THEN
+    INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261228190156_AddListingPriceChanges', '10.0.15');
     END IF;
 END $EF$;
 COMMIT;

@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { extractInitialTheme } from './lib/palette-guard.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const web = resolve(here, '..');
@@ -36,7 +37,9 @@ const template = readFileSync(resolve(dist, 'index.html'), 'utf8');
 writeFileSync(resolve(dist, 'app-shell.html'), template);
 const { render } = await import(pathToFileURL(serverEntry).href);
 
-const initialTheme = /data-theme="([^"]+)"/.exec(template)?.[1] ?? 'obsidian';
+// Server guard: the template's data-theme must be an allowlisted palette id; anything
+// else falls back to the default so prerendered HTML never carries forged attributes.
+const initialTheme = extractInitialTheme(template);
 
 async function api(path) {
   let response;

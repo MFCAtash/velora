@@ -38,7 +38,7 @@ export const MODULES = [
   {
     module: 'Commerce',
     schema: 'commerce',
-    required: ['listings', 'price_book', 'listing_images', 'listing_prices'],
+    required: ['listings', 'price_book', 'listing_images', 'listing_prices', 'listing_price_changes'],
   },
   {
     module: 'Inventory',

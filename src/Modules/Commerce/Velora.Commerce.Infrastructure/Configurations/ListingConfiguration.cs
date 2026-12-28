@@ -34,6 +34,11 @@ public sealed class ListingConfiguration : IEntityTypeConfiguration<Listing>
             .HasForeignKey<ListingPrice>(x => x.ListingId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.HasOne(x => x.PendingPriceChange)
+            .WithOne()
+            .HasForeignKey<ListingPriceChange>(x => x.ListingId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasMany(x => x.Images)
             .WithOne()
             .HasForeignKey("listing_id")

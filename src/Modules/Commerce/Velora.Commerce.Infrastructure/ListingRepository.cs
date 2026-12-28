@@ -67,5 +67,6 @@ public sealed class ListingRepository(CommerceDbContext dbContext) : IListingRep
     private IQueryable<Listing> Query() =>
         dbContext.Listings
             .Include(listing => listing.Price)
+            .Include(listing => listing.PendingPriceChange)
             .Include(listing => listing.Images);
 }

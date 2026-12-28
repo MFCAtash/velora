@@ -13,6 +13,7 @@ import { createServer, request as httpRequest } from 'node:http';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { expiredCookieHeader, guardPaletteRequest } from './lib/palette-guard.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const web = resolve(here, '..');
@@ -95,7 +96,7 @@ function resolveStatic(pathname) {
   return null;
 }
 
-function sendStatic(request, response, file) {
+function sendStatic(request, response, file, extraHeaders = {}) {
   const entry = loadFile(file);
   const useGzip = entry.gzipped !== null && /\bgzip\b/.test(request.headers['accept-encoding'] ?? '');
   const body = useGzip ? entry.gzipped : entry.raw;
@@ -111,9 +112,19 @@ function sendStatic(request, response, file) {
           ? 'public, max-age=31536000, immutable'
           : 'public, max-age=3600',
     ...(entry.compressible ? { vary: 'Accept-Encoding' } : {}),
-    ...(useGzip ? { 'content-encoding': 'gzip' } : {})
+    ...(useGzip ? { 'content-encoding': 'gzip' } : {}),
+    ...extraHeaders
   }));
   response.end(body);
+}
+
+// Server guard for saved palette cookies: invalid values are expired at the edge instead of
+// being left for client JavaScript to ignore. Shared palette links are canonicalized below.
+function paletteGuardHeaders(request, rejectedCookies) {
+  if (rejectedCookies.length === 0) return {};
+  const forwardedProto = String(request.headers['x-forwarded-proto'] ?? '').split(',')[0].trim();
+  const secure = Boolean(request.socket.encrypted) || forwardedProto === 'https';
+  return { 'set-cookie': rejectedCookies.map((name) => expiredCookieHeader(name, { secure })) };
 }
 
 function proxyApi(request, response) {
@@ -152,9 +163,28 @@ const server = createServer((request, response) => {
     return;
   }
 
+  const guard = guardPaletteRequest({
+    pathname: url.pathname,
+    search: url.search,
+    cookieHeader: request.headers.cookie
+  });
+  const guardHeaders = paletteGuardHeaders(request, guard.rejectedCookies);
+
+  // Canonicalize shared Theme Studio links before serving HTML: unknown palette/recipe ids
+  // are dropped and recipe/palette mismatches are corrected with a 302 redirect.
+  if (guard.location) {
+    response.writeHead(302, withSecurityHeaders({
+      location: guard.location,
+      'cache-control': 'no-store',
+      ...guardHeaders
+    }));
+    response.end();
+    return;
+  }
+
   const spaShell = resolve(dist, 'app-shell.html');
   const file = resolveStatic(url.pathname) ?? (existsSync(spaShell) ? spaShell : resolve(dist, 'index.html'));
-  sendStatic(request, response, file);
+  sendStatic(request, response, file, guardHeaders);
 });
 
 server.listen(port, host, () => {

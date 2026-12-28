@@ -6,6 +6,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Host\Velora.Api\Velora.Api.csproj" />
+    <ProjectReference Include="..\..\src\Host\Velora.AdminBff\Velora.AdminBff.csproj" />
     <ProjectReference Include="..\..\src\Modules\Catalog\Velora.Catalog.Application\Velora.Catalog.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Catalog\Velora.Catalog.Infrastructure\Velora.Catalog.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\Modules\Commerce\Velora.Commerce.Domain\Velora.Commerce.Domain.csproj" />

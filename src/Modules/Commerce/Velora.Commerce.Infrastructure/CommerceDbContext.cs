@@ -19,6 +19,8 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
 
     public DbSet<ListingPrice> ListingPrices => Set<ListingPrice>();
 
+    public DbSet<ListingPriceChange> ListingPriceChanges => Set<ListingPriceChange>();
+
     public DbSet<PriceBookEntry> PriceBookEntries => Set<PriceBookEntry>();
 
     public DbSet<PurchaseRequest> PurchaseRequests => Set<PurchaseRequest>();

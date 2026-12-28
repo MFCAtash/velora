@@ -29,7 +29,6 @@ public sealed class ResourceAuthorizationTests
     [InlineData(Roles.Customer, "Catalog", "create", false)]
     // Phase 2: SalesManager no longer has the `*: read/update` wildcard.
     [InlineData(Roles.SalesManager, "Lead", "read", true)]
-    [InlineData(Roles.SalesManager, "Report", "read", true)]
     [InlineData(Roles.SalesManager, "Price", "read", true)]
     [InlineData(Roles.SalesManager, "FeatureFlag", "read", false)]
     [InlineData(Roles.SalesManager, "FeatureFlag", "update", false)]
@@ -48,6 +47,27 @@ public sealed class ResourceAuthorizationTests
     [InlineData(Roles.Support, "Quotation", "update", false)]
     [InlineData(Roles.Support, "Lead", "read", true)]
     [InlineData(Roles.Support, "Lead", "update", true)]
+    // Least privilege: declared-only resources without an enforcing endpoint were removed.
+    [InlineData(Roles.Customer, "Favorites", "read", false)]
+    [InlineData(Roles.Customer, "Consent", "read", false)]
+    [InlineData(Roles.Customer, "User", "read", false)]
+    [InlineData(Roles.Customer, "Order", "request", false)]
+    [InlineData(Roles.SalesManager, "Report", "read", false)]
+    [InlineData(Roles.InventoryManager, "Inventory", "read", false)]
+    [InlineData(Roles.InventoryManager, "Vehicle", "read", false)]
+    [InlineData(Roles.ContentEditor, "Cms", "read", false)]
+    [InlineData(Roles.DataReviewer, "Verification", "read", false)]
+    [InlineData(Roles.ContentManager, "Cms", "read", false)]
+    [InlineData(Roles.ContentManager, "Journal", "read", false)]
+    [InlineData(Roles.Finance, "Refund", "read", false)]
+    [InlineData(Roles.Finance, "Reconciliation", "read", false)]
+    [InlineData(Roles.Finance, "Report", "read", false)]
+    [InlineData(Roles.Support, "Kb", "read", false)]
+    [InlineData(Roles.Support, "Dispute", "read", false)]
+    // Deliberate gaps: Support has no Payment or Catalog read grant; Finance has no Catalog grant.
+    [InlineData(Roles.Support, "Payment", "read", false)]
+    [InlineData(Roles.Support, "Catalog", "read", false)]
+    [InlineData(Roles.Finance, "Catalog", "read", false)]
     public void Role_grants_match_the_permission_matrix(
         string role,
         string resource,

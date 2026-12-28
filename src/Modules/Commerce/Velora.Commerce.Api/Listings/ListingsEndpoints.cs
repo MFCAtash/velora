@@ -125,26 +125,113 @@ public static class ListingsEndpoints
                 CancellationToken cancellationToken) =>
             {
                 // Price changes are restricted to Finance/Admin (permission matrix) and always
-                // require an authenticated caller; the route id is the only listing id trusted.
+                // require an authenticated caller with fresh MFA step-up. The route id is the only
+                // listing id trusted; a different Finance/Admin user must approve the proposal.
                 authorization.RequireAccess("Price", "approve");
 
-                // Never trust a body-supplied verifier: the audit trail names the real caller.
                 var actor = Actor(currentUser);
-                var effective = string.IsNullOrWhiteSpace(command.VerifiedBy) || actor is null
-                    ? command
-                    : command with { VerifiedBy = actor };
+                if (actor is null)
+                {
+                    return UnauthorizedActor();
+                }
 
-                var result = await handler.HandleAsync(effective with { ListingId = id }, cancellationToken);
+                // Never trust a body-supplied verifier or requester: the audit trail names the real caller.
+                var effective = command with
+                {
+                    ListingId = id,
+                    VerifiedBy = actor,
+                    RequestedBy = actor,
+                    RequestedByUserId = currentUser.UserId,
+                };
+
+                var result = await handler.HandleAsync(effective, cancellationToken);
                 return result.ToHttpResult(TypedResults.Ok);
             })
             .AddEndpointFilter<ValidationFilter<SetListingPriceCommand>>()
-            .RequireAuthorization()
+            .RequireAuthorization("Velora.StepUp")
             .RequireIdempotencyKey()
             .WithName("SetListingPrice")
+            .WithSummary("Stages a listing price change; a different Finance/Admin user must approve it.")
             .Produces<ListingDto>()
             .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapPost("/{id:guid}/price/approve", async Task<IResult> (
+                Guid id,
+                ApproveListingPriceCommand command,
+                ApproveListingPriceHandler handler,
+                IResourceAuthorization authorization,
+                ICurrentUser currentUser,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Price", "approve");
+
+                var actor = Actor(currentUser);
+                if (actor is null)
+                {
+                    return UnauthorizedActor();
+                }
+
+                var result = await handler.HandleAsync(
+                    command with
+                    {
+                        ListingId = id,
+                        ApprovedBy = actor,
+                        ApprovedByUserId = currentUser.UserId,
+                    },
+                    cancellationToken);
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .AddEndpointFilter<ValidationFilter<ApproveListingPriceCommand>>()
+            .RequireAuthorization("Velora.StepUp")
+            .RequireIdempotencyKey()
+            .WithName("ApproveListingPrice")
+            .WithSummary("Applies a pending price change when approved by a different Finance/Admin user.")
+            .Produces<ListingDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/{id:guid}/price/reject", async Task<IResult> (
+                Guid id,
+                RejectListingPriceCommand command,
+                RejectListingPriceHandler handler,
+                IResourceAuthorization authorization,
+                ICurrentUser currentUser,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Price", "approve");
+
+                var actor = Actor(currentUser);
+                if (actor is null)
+                {
+                    return UnauthorizedActor();
+                }
+
+                var result = await handler.HandleAsync(
+                    command with
+                    {
+                        ListingId = id,
+                        RejectedBy = actor,
+                    },
+                    cancellationToken);
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .AddEndpointFilter<ValidationFilter<RejectListingPriceCommand>>()
+            .RequireAuthorization("Velora.StepUp")
+            .RequireIdempotencyKey()
+            .WithName("RejectListingPrice")
+            .WithSummary("Rejects a pending listing price change without touching the active price.")
+            .Produces<ListingDto>()
+            .ProducesValidationProblem()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
 
         group.MapPost("/{id:guid}/approve", async Task<IResult> (
                 Guid id,
@@ -223,6 +310,13 @@ public static class ListingsEndpoints
             StatusCodes.Status404NotFound,
             "listing.not_found",
             "The listing was not found.",
+            exposeInternalDetail: false));
+
+    private static ProblemHttpResult UnauthorizedActor() =>
+        TypedResults.Problem(VeloraProblems.Build(
+            StatusCodes.Status401Unauthorized,
+            "auth.required",
+            "An authenticated actor is required.",
             exposeInternalDetail: false));
 
     private static string? Actor(ICurrentUser currentUser) =>

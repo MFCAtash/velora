@@ -17,6 +17,31 @@ public sealed record ListingPriceChanged(
     decimal? EstimatedLandedPrice,
     DateTimeOffset OccurredAt) : DomainEvent(OccurredAt);
 
+public sealed record ListingPriceChangeRequested(
+    Guid ListingId,
+    string VehicleId,
+    Guid ChangeId,
+    int Revision,
+    string RequestedBy,
+    DateTimeOffset OccurredAt) : DomainEvent(OccurredAt);
+
+public sealed record ListingPriceChangeApproved(
+    Guid ListingId,
+    string VehicleId,
+    Guid ChangeId,
+    string RequestedBy,
+    string ApprovedBy,
+    DateTimeOffset OccurredAt) : DomainEvent(OccurredAt);
+
+public sealed record ListingPriceChangeRejected(
+    Guid ListingId,
+    string VehicleId,
+    Guid ChangeId,
+    string RequestedBy,
+    string RejectedBy,
+    string? Reason,
+    DateTimeOffset OccurredAt) : DomainEvent(OccurredAt);
+
 public sealed record ListingLegalApproved(
     Guid ListingId,
     string VehicleId,

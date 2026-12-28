@@ -2,9 +2,7 @@ using System.Text.Json;
 using FluentValidation;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
-using Velora.Commerce.Application.Pricing;
 using Velora.Commerce.Domain.Listings;
-using Velora.Commerce.Domain.Pricing;
 
 namespace Velora.Commerce.Application.Listings;
 
@@ -48,11 +46,16 @@ public sealed record SetListingPriceCommand(
     string? FxTo = null,
     DateOnly? FxDate = null,
     IReadOnlyList<PriceCostInput>? Costs = null,
-    IReadOnlyList<PriceVariantInput>? Variants = null) : ICommand<Result<ListingDto>>;
+    IReadOnlyList<PriceVariantInput>? Variants = null,
+    string? RequestedBy = null,
+    Guid? RequestedByUserId = null) : ICommand<Result<ListingDto>>;
 
+/// <summary>
+/// Stages a price proposal. The listing price and price book only change when a distinct
+/// Finance/Admin caller approves the exact proposal revision.
+/// </summary>
 public sealed class SetListingPriceHandler(
     IListingRepository repository,
-    IPriceBookRepository priceBookRepository,
     ICommerceUnitOfWork unitOfWork,
     IDatabaseApplyPolicy databaseApplyPolicy,
     IClock clock) : ICommandHandler<SetListingPriceCommand, Result<ListingDto>>
@@ -91,7 +94,12 @@ public sealed class SetListingPriceHandler(
         Result result;
         try
         {
-            result = listing.SetPrice(input, clock);
+            result = listing.RequestPriceChange(
+                input,
+                command.RequestedBy,
+                command.RequestedByUserId,
+                command.Variants is { Count: > 0 } variants ? variants[0].Variant : null,
+                clock);
         }
         catch (DomainException exception)
         {
@@ -103,32 +111,7 @@ public sealed class SetListingPriceHandler(
             return Result.Failure<ListingDto>(result.Error);
         }
 
-        var price = listing.Price!;
-        var entry = PriceBookEntry.Create(
-            listing.VehicleId,
-            command.Variants is { Count: > 0 } variants ? variants[0].Variant : null,
-            price.BasePrice,
-            price.MarketPrice,
-            price.EstimatedLandedPrice,
-            price.FinalPriceUsd,
-            price.Currency,
-            price.IsEstimated,
-            price.Sellable,
-            price.Verified,
-            price.VerifiedBy,
-            price.Source,
-            price.UpdatedAt,
-            price.CostsJson,
-            price.FxRate is null
-                ? "{}"
-                : JsonSerializer.Serialize(
-                    new { rate = price.FxRate, from = price.FxFrom, to = price.FxTo, date = price.FxDate },
-                    JsonOptions),
-            clock);
-
-        priceBookRepository.Add(entry);
         await unitOfWork.SaveChangesAsync(cancellationToken);
-
         return Result.Success(ListingDto.FromDomain(listing, databaseApplyPolicy.IsApplied));
     }
 }

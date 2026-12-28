@@ -1,7 +1,9 @@
 # ماتریس مجوز — نقش × منبع × عملیات (§۴۱.۱۰، §۱۶، §۱۷، §۳۴.۴/۳۴.۹)
 
-> **مرجع حقیقت، کد فعلی است:** این سند در ۲۰۲۶-۱۲-۲۷ با RBAC واقعی کد محصول
-> `d03fbd61e85455d32c0367404e57d8a9ffc56f97` (`d03fbd6`) پس از سخت‌سازی فاز ۲ امنیتی هم‌تراز شد.
+> **مرجع حقیقت، کد فعلی است:** این سند در ۲۰۲۶-۱۲-۲۸ با RBAC واقعی کد محصول در موج ۱.۴
+> (روی پایهٔ `d03fbd6` و به‌روزرسانی‌های موج ۱.۱–۱.۳) هم‌تراز شد: منابع صرفاً اعلان‌شده از
+> ماتریس کد حذف شدند، تأیید دو‌نفرهٔ قیمت با Step-up اجرا شد و تست‌های HTTP میزبان
+> `AdminBff` اضافه شدند.
 > منابع اصلی:
 > [`MiscStores.cs`](../../src/Modules/Identity/Velora.Identity.Infrastructure/MiscStores.cs)
 > (`AuthorizationService.Matrix`)،
@@ -89,15 +91,15 @@
 
 | نقش | منابع و اکشن‌های اعطاشده در کد |
 |---|---|
-| `Customer` | `Order: read, request` · `Catalog: read` · `Favorites: *` · `Consent: *` · `User: read, update` |
+| `Customer` | `Order: read` · `Catalog: read` |
 | `SalesAgent` | `Lead: read, update` · `Order: read, update` · `Catalog: read` · `Quotation: read, create, update` · `Listing: read` |
-| `SalesManager` | `Lead: *` · `Order: *` · `Quotation: *` · `Report: read` · `Listing: *` · `Price: read` |
-| `InventoryManager` | `Inventory: *` · `Reservation: *` · `Inspection: *` · `Vehicle: *` · `Catalog: read` · `Listing: read` |
-| `ContentEditor` | `Catalog: *` · `Media: *` · `Cms: *` · `Content: read, write, submit` · `Listing: read` |
-| `DataReviewer` | `Catalog: read, update` · `Verification: *` · `Listing: read` |
-| `ContentManager` | `Catalog: *` · `Media: *` · `Cms: *` · `Journal: *` · `Content: *` · `FeatureFlag: read, update` · `Listing: read` |
-| `Finance` | `Payment: read, confirm` · `Refund: *` · `Reconciliation: *` · `Report: read` · `Price: read, approve` · `Listing: read` |
-| `Support` | `Lead: read, update` · `Order: read` · `Kb: read, update` · `Dispute: *` · `Outbox: read` · `Listing: read` |
+| `SalesManager` | `Lead: *` · `Order: *` · `Quotation: *` · `Listing: *` · `Price: read` |
+| `InventoryManager` | `Reservation: *` · `Inspection: *` · `Catalog: read` · `Listing: read` |
+| `ContentEditor` | `Catalog: *` · `Media: *` · `Content: read, write, submit` · `Listing: read` |
+| `DataReviewer` | `Catalog: read, update` · `Listing: read` |
+| `ContentManager` | `Catalog: *` · `Media: *` · `Content: *` · `FeatureFlag: read, update` · `Listing: read` |
+| `Finance` | `Payment: read, confirm` · `Price: read, approve` · `Listing: read` |
+| `Support` | `Lead: read, update` · `Order: read` · `Outbox: read` · `Listing: read` |
 | `Admin` | `*: *` (همهٔ منابع/اکشن‌ها) |
 
 **نکتهٔ wildcard:** فقط `Admin` منبع `*` دارد. `SalesManager` دیگر `FeatureFlag`، `Outbox`،
@@ -105,6 +107,15 @@
 `Price:read` را به‌صورت صریح دارد و دسترسی‌های فروش/آگهی آن از منابع صریح
 `Lead`/`Order`/`Quotation`/`Listing` می‌آید. `Support` فقط `Order:read` دارد (نه
 `Quotation` و نه `Order:update`).
+
+**پاک‌سازی منابع صرفاً اعلان‌شده (موج ۱.۴):** grant‌های بدون endpoint یا بدون کنترل
+اجراشده از ماتریس کد حذف شدند تا ماتریس فقط دسترسی‌های واقعی را نشان دهد:
+`Customer` (`Order:request`، `Favorites`، `Consent`، `User`)؛ `SalesManager` (`Report`)؛
+`InventoryManager` (`Inventory`، `Vehicle`)؛ `ContentEditor` و `ContentManager` (`Cms`)؛
+`DataReviewer` (`Verification`)؛ `ContentManager` (`Journal`)؛ `Finance` (`Refund`،
+`Reconciliation`، `Report`)؛ `Support` (`Kb`، `Dispute`). شکاف‌های عمدی (`Support` بدون
+`Payment`/`Catalog`/`Quotation`، `Finance` بدون `Catalog`) دست‌نخورده ماندند. هر منبع
+جدیدی که در آینده endpoint پیدا کند باید همراه با تست و همین جدول اضافه شود.
 
 ## ۳. ماتریس منابع/اکشن‌های enforce‌شده در endpointها
 
@@ -125,7 +136,7 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
 | `Listing: approve` | `SalesManager`، `Admin` | تأیید حقوقی آگهی؛ actor از سرور |
 | `Listing: publish` | `SalesManager`، `Admin` | انتشار آگهی |
 | `Price: read` | `SalesManager` (grant صریح)، `Finance`، `Admin` | `GET /api/v1/commerce/price-book` |
-| `Price: approve` | `Finance`، `Admin` | تغییر قیمت؛ `SalesManager` فقط read دارد و approve ندارد |
+| `Price: approve` | `Finance`، `Admin` | پیشنهاد (`POST /listings/{id}/price`)، تأیید (`/price/approve`) و رد (`/price/reject`) تغییر قیمت؛ همه با policy `Velora.StepUp` + Idempotency؛ `SalesManager` فقط read دارد و approve ندارد؛ تأییدکننده باید کاربر متفاوت از پیشنهاددهنده باشد |
 | `Lead: read` | `SalesAgent` (فقط assigned)، `SalesManager`، `Support`، `Admin` | فهرست/خروجی/فعالیت لید و فهرست سفارش staff؛ `SalesAgent` با `SalesActorScope` محدود به لیدهای assignشده به خودش (۴۰۴ برای بقیه) |
 | `Lead: update` | `SalesAgent` (فقط assigned)، `SalesManager`، `Support`، `Admin` | contacted/lost/closed/assign/follow-up؛ همان محدودیت scope برای `SalesAgent` |
 | `Quotation: create` | `SalesAgent` (فقط لید assigned)، `SalesManager`، `Admin` | ساخت پیش‌فاکتور از لید؛ `Support` grant ندارد |
@@ -147,11 +158,12 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
 | `Outbox: replay` | `Admin` | فقط Admin؛ Support ۴۰۳ (تست دارد) |
 | `Outbox: purge` | `Admin` | فقط Admin؛ Support/Customer ۴۰۳ (تست دارد) |
 
-> منابع/اکشن‌های **اعلان‌شده در ماتریس ولی بدون فراخوانی مستقیم در endpoint فعلی**:
-> `Order:request` (خواندن/درخواست مشتری از طریق مالکیت سرویس انجام می‌شود)،
-> `Favorites:*`، `Consent:*`، `User:read/update`، `Cms:*`، `Journal:*`، `Verification:*`،
-> `Kb:read/update`، `Dispute:*`، `Refund:*`، `Reconciliation:*`، `Report:read`،
-> `Inventory:*` و `Vehicle:*`. این‌ها را نباید «کنترل اجراشده» در endpointها حساب کرد.
+> **منابع حذف‌شده از ماتریس (موج ۱.۴):** `Order:request`، `Favorites`، `Consent`، `User`،
+> `Cms`، `Journal`، `Verification`، `Kb`، `Dispute`، `Refund`، `Reconciliation`، `Report`،
+> `Inventory` و `Vehicle` دیگر در `AuthorizationService.Matrix` نیستند (چون endpoint
+> متناظر یا control اجراشده‌ای ندارند)؛ مالکیت داده‌های شخصی (گاراژ/جست‌وجوهای ذخیره‌شده/
+> رضایت) در handler/query با `ICurrentUser` اعمال می‌شود، نه با RBAC. این‌ها را نباید
+> «کنترل اجراشده» حساب کرد و افزودن مجددشان نیازمند endpoint + تست + به‌روزرسانی سند است.
 
 ## ۴. نقشهٔ endpointها (احراز هویت، RBAC، مالکیت/سیاست)
 
@@ -162,7 +174,8 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
 | Auth | `POST /api/v1/auth/step-up` | احراز هویت + antiforgery (گروه) + rate limit `password` | ورود مجدد با رمز و در صورت نیاز کد TOTP؛ در موفقیت کوکی تازه با `step_up_at` جدید و ۲۰۴، در خطا ۴۰۱ با problem code متناظر خطای ورود یا `auth.step_up_mfa_required`/`auth.step_up_failed`؛ Audit `auth.step-up`؛ فقط برای کاربر جاری |
 | Auth | `POST /api/v1/auth/logout-all`، `/mfa/totp/enroll`، `/mfa/totp/verify` | احراز هویت + بررسی `IsCurrentUser` | فقط برای حساب خود کاربر؛ درخواست userId دیگر ۴۰۳ |
 | Auth/Admin | `POST /api/v1/auth/users/{userId}/roles` | `Policies.Admin` + `Policies.StepUp` (تازگی MFA) + antiforgery + Audit | فقط Admin با `amr=mfa` تازه؛ `RoleAssignment.AssignAsync` نقش را کانونیکال/allowlist می‌کند؛ نقش ناشناخته ۴۰۰ `role.invalid`؛ هر تلاش با outcome واقعی Audit می‌شود |
-| Auth/AdminBff | `POST /admin/users/{userId}/roles` | `Policies.Admin` + `Policies.StepUp` + antiforgery | همان `RoleAssignment.AssignAsync`: انتساب واقعی نقش از طریق `IIdentityService` + Audit success/failure؛ ۲۰۴/۴۰۰/۴۰۴ |
+| Auth/AdminBff | `GET /admin/antiforgery` | احراز هویت | توکن CSRF میزبان AdminBff را برمی‌گرداند (`{ token, headerName }`)؛ کوکی‌ها در غیر Development با `Secure` صادر می‌شوند |
+| Auth/AdminBff | `POST /admin/users/{userId}/roles` | `Policies.Admin` + `Policies.StepUp` + antiforgery (`Velora.BuildingBlocks.Api`) | همان `RoleAssignment.AssignAsync`: انتساب واقعی نقش از طریق `IIdentityService` + Audit success/failure؛ ۲۰۴ + نقش‌ها؛ ۴۰۰ `antiforgery.invalid`/`role.invalid`؛ ۴۰۴ `user.notFound`؛ ۴۰۳ برای مشتری/بدون MFA/Step-up کهنه. تست HTTP اختصاصی: `AdminBffApiTests` (۲ تست) |
 | Audit | `GET /api/v1/audit/events` | `Policies.AuditLogRead` (`Finance`/`Support`/`Admin` + MFA) | Customer/ناشناس رد می‌شوند (تست دارد) |
 | Catalog (عمومی) | `GET /api/v1/catalog/brands*`، `GET /api/v1/catalog/vehicles*`، مدل/تریم/فاست/SEO، `GET /api/v1/catalog/engagement/summary`، `POST /engagement` | عمومی (engagement POST با CSRF) | بدون `Catalog:read`؛ فیلترهای انتشار عمومی در handler/query اعمال می‌شود |
 | Catalog (برند) | `POST /brands`، `PUT /brands/{id}`، `POST /brands/{id}/publish` | `Catalog:create` / `Catalog:update` / `Catalog:publish` + احراز هویت + antiforgery | ایجاد/ویرایش/انتشار؛ `DataReviewer` فقط update |
@@ -174,7 +187,9 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
 | Catalog (ایمپورت) | `GET /api/v1/catalog/vehicle-imports/{batchId}` | `Catalog:read` + احراز هویت | ناشناس ۴۰۱؛ `Customer`/`Support`/`SalesManager`/`Finance` ۴۰۳ (تست دارد)؛ طبق ماتریس `SalesAgent`/`ContentEditor`/`DataReviewer`/`ContentManager`/`Admin` مجازند (تست یکپارچگی برای `SalesAgent`/`ContentEditor`/`Admin`) |
 | Catalog (Garage/Alerts) | `/api/v1/catalog/me/*` (مجموعه‌ها، جست‌وجوهای ذخیره‌شده، قواعد هشدار، اعلان‌ها) | احراز هویت handler-level با `ICurrentUser`/مالکیت + antiforgery | از ماتریس `Favorites`/`Consent` استفاده نمی‌کند؛ مالکیت در handler/query اعمال می‌شود |
 | Commerce (آگهی) | `GET /api/v1/commerce/listings*` | عمومی برای Active/Reference دارای تصویر؛ `Listing:read` برای Draft/غیرعمومی | درخواست status غیرعمومی بدون grant ۴۰۳؛ جزئیات غیرمجاز ۴۰۴ (no existence leak) |
-| Commerce (آگهی) | `POST /listings/{id}/price` | `Price:approve` + احراز هویت + Idempotency | `Finance`/`Admin`؛ actor/verifier از سرور (نه body)؛ تست overposting دارد |
+| Commerce (آگهی) | `POST /listings/{id}/price` | `Price:approve` + `Policies.StepUp` + Idempotency + احراز هویت | `Finance`/`Admin` با MFA تازه؛ تغییر قیمت را **فقط stage می‌کند** (قیمت فعال و price book دست‌نخورده)؛ requester/verifier از سرور (نه body)؛ یک تغییر در انتظار به‌ازای هر آگهی با revision |
+| Commerce (آگهی) | `POST /listings/{id}/price/approve` | `Price:approve` + `Policies.StepUp` + Idempotency + احراز هویت | تأیید دو‌نفره: `changeId`+`revision` دقیق، تأییدکننده باید متفاوت از پیشنهاددهنده باشد (۴۰۳ `listing.price_change.two_person_required`)؛ کهنه ۴۰۹ `listing.price_change.stale`؛ بدون درخواست ۴۰۹ `listing.price_change.none`؛ موفق قیمت را اعمال و `PriceBookEntry` را یک‌بار ثبت می‌کند |
+| Commerce (آگهی) | `POST /listings/{id}/price/reject` | `Price:approve` + `Policies.StepUp` + Idempotency + احراز هویت | رد درخواست در انتظار با `changeId`+`revision` و دلیل اختیاری؛ قیمت فعال تغییر نمی‌کند؛ همان خطاهای ۴۰۹ |
 | Commerce (آگهی) | `POST /listings/{id}/approve`، `/publish` | `Listing:approve` / `Listing:publish` + احراز هویت + Idempotency | `SalesManager`/`Admin`؛ `SalesAgent` approve ۴۰۳ (تست دارد) |
 | Commerce (قیمت) | `GET /api/v1/commerce/price-book` | `Price:read` + احراز هویت | `Finance`/`SalesManager` (grant صریح)/`Admin`؛ Customer/ناشناس رد (تست دارد) |
 | Commerce (سبد) | `/api/v1/commerce/cart/*` | نشست کوکی `velora_cart` (HttpOnly)؛ عمومی؛ antiforgery | بدون RBAC/ورود؛ سبد مهمان با session id |
@@ -193,7 +208,7 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
 | Inventory | `GET /api/v1/inventory/vehicles/{vehicleId}/inspection` | عمومی (`Cache-Control: public, max-age=60`) | بدون RBAC؛ نبود بازرسی ۴۰۴ |
 | Inventory | `PUT /inventory/vehicles/{vehicleId}/inspection` | `Inspection:record` + احراز هویت + Idempotency + antiforgery | `InventoryManager`/`Admin`؛ Customer ۴۰۳ (تست دارد) |
 | Inventory | `POST /api/v1/inventory/reservations` | `Reservation:create` + احراز هویت + Idempotency + antiforgery | `InventoryManager`/`Admin` |
-| Content (عمومی) | `GET /api/v1/content/articles`، `/{slug}`، `/offline-pack` | عمومی (`Cache-Control: public, max-age=60`) | فقط مقالهٔ Published/بستهٔ عمومی؛ گیت پرچم `content.articles`/`content.offline-pack` در UI فرانت‌اند (`FeatureGate`) اعمال می‌شود، اما endpointهای عمومی Content خودشان پرچم را enforce نمی‌کنند (خارج دامنهٔ RBAC؛ پرچم‌های محتوایی با مصوبه seed روشن‌اند) |
+| Content (عمومی) | `GET /api/v1/content/articles`، `/{slug}`، `/offline-pack` | عمومی (`Cache-Control: public, max-age=60`)؛ گیت پرچم سمت سرور | فقط مقالهٔ Published/بستهٔ عمومی؛ endpointهای عمومی Content خودشان پرچم `content.articles`/`content.offline-pack` را با `IPublicFeatureFlagGate` enforce می‌کنند و در حالت خاموش ۴۰۴ `content.feature_disabled` می‌دهند (موج ۱.۱؛ تست دارد)؛ UI نیز `FeatureGate` دارد |
 | Content (کارکنان) | `GET /api/v1/content/admin/articles`، `/articles/{id}`، `/articles/{id}/preview`، `/articles/{id}/revisions`، `/articles/{id}/revisions/{n}/diff` | `Content:read` + احراز هویت | `ContentEditor`/`ContentManager`/`Admin`؛ preview با `no-store`؛ Customer/DataReviewer/SalesManager ۴۰۳ (تست دارد) |
 | Content (کارکنان) | `POST /api/v1/content/articles`، `PATCH /api/v1/content/articles/{id}`، `POST /api/v1/content/articles/{id}/revisions/{n}/restore` | `Content:write` + احراز هویت + antiforgery | `ContentEditor`/`ContentManager`/`Admin`؛ تغییرات با ETag/If-Match (به‌جز ایجاد) |
 | Content (کارکنان) | `POST /api/v1/content/articles/{id}/submit-review` | `Content:submit` + احراز هویت + antiforgery | `ContentEditor`/`ContentManager`/`Admin` |
@@ -228,9 +243,28 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
   IP ثبت می‌کند و `POST /auth/step-up` outcomeهای موفق/ناموفق/نیازمند MFA را Audit می‌کند.
   تست‌های `AuditLogApiTests`، `Phase2SecurityApiTests` و `Platform*ApiTests`/`Content*`
   شواهد محلی‌اند.
-- **CSRF/overposting:** تست‌های `AuthorizationApiTests` و `SecurityApiTests` نبود CSRF،
-  نبود احراز هویت، دسترسی مشتری به Draft، و تلاش overposting نقش/وضعیت/قیمت را پوشش
-  می‌دهند. `SetListingPrice`/`ApproveListing` actor را از سرور می‌گیرند.
+- **CSRF/overposting:** تست‌های `AuthorizationApiTests`، `SecurityApiTests` و
+  `AdminBffApiTests` نبود CSRF (۴۰۰ `antiforgery.invalid` در هر دو میزبان)، نبود احراز
+  هویت، دسترسی مشتری به Draft، و تلاش overposting نقش/وضعیت/قیمت/تأییدکننده را پوشش
+  می‌دهند. `SetListingPrice`/`ApproveListing`/`ApproveListingPrice`/`RejectListingPrice`
+  actor و requester/approver را از سرور می‌گیرند و middleware مشترک
+  `AntiforgeryValidationMiddleware` در `Velora.BuildingBlocks.Api` قرار دارد.
+- **تأیید دو‌نفرهٔ قیمت:** `ListingPriceChange` یک‌به‌یک با `Listing` (index یکتا روی
+  `listing_id`) پیشنهاد را با قیمت/واریانت/درخواست‌کننده نگه می‌دارد؛ پیشنهاد جدید
+  نسخهٔ قبلی را supersede می‌کند. تأیید با `changeId`+`revision` دقیق انجام می‌شود و
+  تأییدکننده باید همان نقش `Price:approve` را داشته باشد ولی کاربر دیگری باشد؛ در موفقیت
+  `Listing.SetPrice` اجرا و `PriceBookEntry` یک‌بار ثبت می‌شود. رد، درخواست را بدون تغییر
+  قیمت پاک می‌کند. تست‌ها: `PriceApprovalApiTests` (۲ تست یکپارچگی) و `ListingTests`.
+- **گارد پالت سمت سرور:** کوکی‌های پالت ذخیره‌شده (`velora_theme`، `velora_light`،
+  `velora_finish`، `velora_halo`، `velora_angle`، `velora_contrast`،
+  `velora_auto_theme`، `velora_experience`، `velora_focus_mode`، `velora_season`) و
+  پارامترهای لینک اشتراکی `?a=&b=&recipe=` در `scripts/lib/palette-guard.mjs` با
+  allowlist هم‌تراز با `themes.ts`/`lightRecipes.ts`/`experienceConfig.ts`/`seasonStore.ts`/
+  `theme-init.js` اعتبارسنجی می‌شوند: `serve-ssg.mjs` لینک نامعتبر را با ۳۰۲ به URL
+  کانونیکال هدایت و کوکی نامعتبر را با `Set-Cookie` منقضی می‌کند؛ `prerender.mjs`
+  `data-theme` را فقط از allowlist می‌پذیرد؛ `ThemeStudio.tsx`/`paletteShare.ts` نیز همان
+  کانونیکال‌سازی را سمت کلاینت انجام می‌دهند. تست‌ها: `tools/quality/lib/palette-guard.test.mjs`
+  و سناریوی `theme.spec.ts`؛ لبهٔ تولیدی (CDN/nginx) باید همین گارد را آینه کند.
 - **Idempotency:** روی مسیرهای حساس نوشتن (ایجاد/تغییر قیمت/سفارش/رزرو/بازرسی/ایمپورت/
   Content نوشتن‌ها) `Idempotency-Key` اعمال می‌شود؛ جزئیات در تست‌های `IdempotencyApiTests`
   و endpointها.
@@ -240,28 +274,40 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
 
 ## ۶. شکاف‌ها و مغایرت‌های شناخته‌شده (باقی‌مانده پس از فاز ۲)
 
-1. **منابع صرفاً اعلان‌شده:** `Favorites`، `Consent`، `User`، `Cms`، `Journal`،
+1. **منابع حذف‌شده از ماتریس:** `Favorites`، `Consent`، `User`، `Cms`، `Journal`،
    `Verification`، `Kb`، `Dispute`، `Refund`، `Reconciliation`، `Report`، `Inventory`،
-   `Vehicle`، `Order:request` در ماتریس کد هستند اما endpoint متناظر/`RequireAccess`
-   مستقیمی در این snapshot ندارند. `Cms/Journal/Verification/...` نباید به‌عنوان قابلیت
-   اجراشدهٔ endpoint گزارش شوند.
-2. **دامنهٔ Step-up:** `Velora.StepUp` فعلاً فقط روی انتساب نقش (Identity API و AdminBff)
-   اعمال می‌شود. endpoint قیمت فقط `Price:approve` دارد؛ VIN/Impersonation/KYC وجود ندارد
-   و «تأیید دو‌نفره» قیمت در کد enforce نمی‌شود. اضافه‌کردن Step-up به قیمت یا سایر
-   عملیات حساس نیازمند تصمیم محصول/امنیت و تست است.
-3. **AdminBff:** منطق مشترک `RoleAssignment.AssignAsync` تست واحد دارد و هر دو میزبان
-   build می‌شوند، اما endpoint HTTP میزبان `Velora.AdminBff` در این دور تست یکپارچگی
-   اختصاصی ندارد؛ پوشش آن یک بدهی تستی باقی‌مانده است.
-4. **پوشش تست RBAC:** تست‌های واحد/یکپارچگی سناریوهای کلیدی (wildcard حذف‌شده،
-   allowlist/canonicalization، Step-up/انقضا، scope `SalesAgent`، wildcard escape،
-   Support، مالی/اثبات خصوصی، ایمپورت) را پوشش می‌دهند، نه تمام ترکیب‌های
-   نقش×منبع×اکشن؛ PenTest/DAST مستقل انجام نشده است.
+   `Vehicle` و `Order:request` در موج ۱.۴ از `AuthorizationService.Matrix` حذف شدند چون
+   endpoint/`RequireAccess` واقعی ندارند. تا زمانی که قابلیت واقعی (KB، Dispute،
+   Refund/Reconciliation، Reporting، ...) ساخته نشود نباید هیچ‌کدام به‌عنوان قابلیت
+   اجراشده گزارش شوند؛ افزودن مجدد grant باید هم‌زمان با endpoint، تست و این سند باشد.
+2. **دامنهٔ Step-up:** `Velora.StepUp` اکنون روی انتساب نقش (Identity API و AdminBff) و هر
+   سه endpoint قیمت Commerce (`price`، `price/approve`، `price/reject`) اعمال می‌شود.
+   endpointهای VIN lookup، Impersonation و KYC **وجود ندارند**؛ بنابراین Step-up آن‌ها
+   نیز پیاده/قابل‌ادعا نیست و هر سه صریحاً معوق/غایب‌اند (نیازمند تصمیم محصول/امنیت و
+   پیاده‌سازی endpoint).
+3. **AdminBff:** میزبان `Velora.AdminBff` اکنون `AddBuildingBlocksInfrastructure` (از جمله
+   `IClock`)، `ProblemDetails` یکپارچه، سخت‌سازی Kestrel (بدون هدر Server)، کوکی امن در
+   غیر Development، `UseAntiforgery` + middleware مشترک و `GET /admin/antiforgery` دارد.
+   تست‌های HTTP اختصاصی (`AdminBffApiTests`، ۲ تست) روی PostgreSQL محلی: ۴۰۱ ناشناس،
+   ۴۰۰ نبود CSRF، ۴۰۳ مشتری/بدون MFA/Step-up کهنه، ۴۰۰ نقش نامعتبر، ۴۰۴ کاربر ناشناس،
+   ۲۰۴ + نقش‌ها + Audit. پوشش هنوز به همین endpoint محدود است (AdminBff فعلاً فقط نقش‌ها
+   و antiforgery را ارائه می‌دهد).
+4. **پوشش تست RBAC:** تست‌های واحد/یکپارچگی سناریوهای کلیدی (wildcard حذف‌شده/پاک‌سازی
+   منابع اعلان‌شده، allowlist/canonicalization، Step-up/انقضا، scope `SalesAgent`، wildcard
+   escape، Support، مالی/اثبات خصوصی، ایمپورت، تأیید دو‌نفرهٔ قیمت، AdminBff) را پوشش
+   می‌دهند، نه تمام ترکیب‌های نقش×منبع×اکشن؛ PenTest/DAST مستقل و ZAP روی staging انجام
+   نشده است.
 5. **ویژگی‌های ماتریس قدیمی:** مواردی مثل Payment read برای Support، Order/Reports برای
-   نقش‌هایی که در کد grant ندارند، Catalog read برای Finance/Support، VIN/Impersonation/KYC و
-   Step-up دو‌نفره در کد `d03fbd6` وجود ندارند؛ افزودن آن‌ها باید در گام
-   محصولی/امنیتی جدا با کد، تست و به‌روزرسانی این سند انجام شود.
+   نقش‌هایی که در کد grant ندارند، Catalog read برای Finance/Support، VIN/Impersonation/KYC
+   هنوز وجود ندارند و نباید ادعا شوند. تأیید دو‌نفرهٔ قیمت و Step-up قیمت اکنون در کد
+   enforce می‌شوند؛ هر افزودن دیگری باید در گام محصولی/امنیتی جدا با کد، تست و
+   به‌روزرسانی این سند انجام شود.
 6. **6C/هویت تکمیلی:** Passkey/WebAuthn (ADR-039)، OIDC، Impersonation و KYC همچنان
    پیش‌فرض خاموش/معوق‌اند و نباید کنترل اجراشده گزارش شوند.
+7. **گارد پالت در لبهٔ تولیدی:** گارد allowlist در `serve-ssg.mjs` و `prerender.mjs` و
+   کلاینت پیاده و تست شده است؛ این یک سرور پیش‌نمایش/CI است. کانفیگ واقعی CDN/nginx
+   تولید (یا معادل آن) باید همین رفتار (پاک‌سازی/رد پارامتر و کوکی غیرمجاز) را آینه کند
+   و تا آن زمان تأیید لبهٔ تولیدی باز است.
 
 ## ۷. شواهد و محدودیت‌های تأیید
 
@@ -290,7 +336,12 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
   [`CatalogVehiclePublicationApiTests.cs`](../../tests/Velora.IntegrationTests/CatalogVehiclePublicationApiTests.cs)،
   [`Phase6Mvp0SalesTests.cs`](../../tests/Velora.IntegrationTests/Phase6Mvp0SalesTests.cs)،
   [`PhaseBOrdersTests.cs`](../../tests/Velora.IntegrationTests/PhaseBOrdersTests.cs)،
-  [`InventoryVehicleInspectionApiTests.cs`](../../tests/Velora.IntegrationTests/InventoryVehicleInspectionApiTests.cs).
+  [`InventoryVehicleInspectionApiTests.cs`](../../tests/Velora.IntegrationTests/InventoryVehicleInspectionApiTests.cs)،
+  [`PriceApprovalApiTests.cs`](../../tests/Velora.IntegrationTests/PriceApprovalApiTests.cs)،
+  [`AdminBffApiTests.cs`](../../tests/Velora.IntegrationTests/AdminBffApiTests.cs).
+- **تست‌های Quality/وب (موج ۱.۴):** `tools/quality/lib/palette-guard.test.mjs` (۵ تست: هم‌ترازی
+  allowlist با کاتالوگ کلاینت، کانونیکال‌سازی لینک اشتراکی، اعتبارسنجی سخت‌گیرانهٔ کوکی‌ها،
+  هدرهای درخواست/انقضای کوکی، `data-theme` پیش‌رندر) و سناریوی جدید `e2e/theme.spec.ts`.
 - **گزارش کیفیت این دور:** [`2026-12-27-d03fbd6-local.md`](../quality/reports/2026-12-27-d03fbd6-local.md).
 - **محدودیت‌ها:** این هم‌ترازی مبتنی بر کد و تست‌های محلی روی PostgreSQL پرتابل است، نه
   تست مستقل نفوذ/IDOR یا DAST؛ CI روی `HEAD` تأییدنشده و staging وجود ندارد؛ آخرین CI سبز

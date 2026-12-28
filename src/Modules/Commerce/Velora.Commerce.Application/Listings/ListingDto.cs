@@ -24,7 +24,8 @@ public sealed record ListingDto(
     DateTimeOffset UpdatedAt,
     string BrandName = "",
     string ModelName = "",
-    int? ModelYear = null)
+    int? ModelYear = null,
+    ListingPriceChangeDto? PendingPriceChange = null)
 {
     /// <summary>Commerce never duplicates Catalog data; `BrandName`/`ModelName`/`ModelYear` are joined
     /// from a Catalog vehicle via <see cref="IVehicleInfoLookup"/>, never invented. Empty when no match.</summary>
@@ -61,8 +62,32 @@ public sealed record ListingDto(
             listing.UpdatedAt,
             string.Empty,
             string.Empty,
-            null);
+            null,
+            listing.PendingPriceChange is null
+                ? null
+                : ListingPriceChangeDto.FromDomain(listing.PendingPriceChange));
     }
+}
+
+/// <summary>
+/// A staged price proposal. <see cref="Revision"/> must be sent back with approve/reject so a
+/// reviewer can never apply a different proposal than the one they inspected.
+/// </summary>
+public sealed record ListingPriceChangeDto(
+    Guid Id,
+    int Revision,
+    string RequestedBy,
+    Guid? RequestedByUserId,
+    DateTimeOffset RequestedAt,
+    ListingPriceDto ProposedPrice)
+{
+    public static ListingPriceChangeDto FromDomain(ListingPriceChange change) => new(
+        change.Id,
+        change.Revision,
+        change.RequestedBy,
+        change.RequestedByUserId,
+        change.RequestedAt,
+        ListingPriceDto.FromChange(change));
 }
 
 public sealed record ListingPriceDto(
@@ -108,6 +133,28 @@ public sealed record ListingPriceDto(
         price.FxDate,
         ParseJson(price.CostsJson),
         ParseJson(price.VariantsJson));
+
+    public static ListingPriceDto FromChange(ListingPriceChange change) => new(
+        change.FinalPriceUsd ?? change.EstimatedLandedPrice ?? change.MarketPrice ?? change.BasePrice,
+        change.BasePrice,
+        change.MarketPrice,
+        change.EstimatedLandedPrice,
+        change.FinalPriceUsd,
+        change.Currency,
+        change.Verified,
+        change.VerifiedBy,
+        change.VerifiedAt,
+        change.Source,
+        change.UpdatedAt,
+        change.IsEstimated,
+        change.Sellable,
+        change.DestinationCountry,
+        change.FxRate,
+        change.FxFrom,
+        change.FxTo,
+        change.FxDate,
+        ParseJson(change.CostsJson),
+        ParseJson(change.VariantsJson));
 
     private static JsonElement ParseJson(string? json)
     {

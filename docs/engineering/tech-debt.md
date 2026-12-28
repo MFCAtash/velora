@@ -128,12 +128,12 @@ scrape؛ نبود تست E2E واقعی جریان انتشار کارکنان (
 
 | موضوع | تأثیر | وضعیت | مالک/اولویت |
 | --- | --- | --- | --- |
-| **Feature Flags (کاهش‌یافته در ۲۰۲۶-۱۲-۲۷):** backend (کاتالوگ ۱۲ کلید کد-مالک، endpoint عمومی allowlist با `private, max-age=15`، admin با ETag/If-Match/audit و outbox) پیاده است؛ در فرانت‌اند P1 (store حافظه‌ای با TTL ۱۵ ثانیه، fail-closed، بدون Web Storage و `FeatureGate`) و P2 (پنل ادمین فقط روی allowlist عمومی با مدیریت ۴۰۹/۴۱۲/۴۲۸ و reload پس از تعارض) اضافه شد. `content.articles`/`content.offline-pack` با مصوبهٔ محصول seed روشن‌اند و `decision.compare`/`decision.tco` پیش‌فرض خاموش می‌مانند. **باقی‌مانده:** endpointهای عمومی Content خودشان پرچم را enforce نمی‌کنند (گیت در UI/`FeatureGate` است)، UI کامل مدیریت محتوای کارکنان و مسیرهای 6C خصوصی همچنان بسته/خاموش‌اند | قابلیت‌های محتوایی از UI قابل استفاده و rollout/kill-switch عمومی از پنل ادمین قابل مدیریت است؛ با این حال kill-switch فقط سمت UI است و مصرف‌کنندهٔ مستقیم API همچنان به endpointهای عمومی Content دسترسی دارد | باز (کاهش‌یافته) | بک‌اند/فرانت‌اند + محصول / متوسط |
+| **Feature Flags (کاهش‌یافته در ۲۰۲۶-۱۲-۲۷):** backend (کاتالوگ ۱۲ کلید کد-مالک، endpoint عمومی allowlist با `private, max-age=15`، admin با ETag/If-Match/audit و outbox) پیاده است؛ در فرانت‌اند P1 (store حافظه‌ای با TTL ۱۵ ثانیه، fail-closed، بدون Web Storage و `FeatureGate`) و P2 (پنل ادمین فقط روی allowlist عمومی با مدیریت ۴۰۹/۴۱۲/۴۲۸ و reload پس از تعارض) اضافه شد. `content.articles`/`content.offline-pack` با مصوبهٔ محصول seed روشن‌اند و `decision.compare`/`decision.tco` پیش‌فرض خاموش می‌مانند. در موج ۱.۱ (کامیت `e4b2450`) endpointهای عمومی Content خودشان پرچم `content.articles`/`content.offline-pack` را سمت سرور با `IPublicFeatureFlagGate` enforce می‌کنند و در حالت خاموش ۴۰۴ `content.feature_disabled` با هدرهای کش مناسب می‌دهند. **باقی‌مانده:** UI کامل مدیریت محتوای کارکنان و مسیرهای 6C خصوصی همچنان بسته/خاموش‌اند | قابلیت‌های محتوایی از UI قابل استفاده و rollout/kill-switch عمومی از پنل ادمین قابل مدیریت است و kill-switch سمت سرور نیز واقعاً اجرا می‌شود | باز (کاهش‌یافته) | بک‌اند/فرانت‌اند + محصول / متوسط |
 | **Content و Offline Pack (کاهش‌یافته در ۲۰۲۶-۱۲-۲۷):** C1 (فهرست مقالات، خوانندهٔ بلوک‌های ساخت‌یافته، SEO/JSON-LD، progressbar مطالعه و وضعیت خطای صادق) و C3 (بستهٔ opt-in با کش اختصاصی `velora-offline-pack-*`، ذخیره/حذف، fallback مقالهٔ ذخیره‌شده و حفظ کش در activate سرویس‌ورکر بدون کش `/api/*`) پیاده و تست محلی شده‌اند؛ در `0216e69` مسیرهای `/articles`، `/articles/:slug`، `/offline` و `/compare` پیش‌رندر و `dist/sitemap.xml` شامل ۱۳۴ مسیر شد. **باقی‌مانده:** UI مدیریت محتوای کارکنان (پیش‌نویس/بازبینی/زمان‌بندی/آرشیو/نسخه‌ها/diff/restore)، `content.reading` تکمیلی (Time Lens/حاشیه‌نویسی)، Content Tiling، هم‌راستاسازی `public/sitemap.xml` و Endpoint API سایتمپ (هنوز ۱۲۲ URL کاتالوگ بدون مسیرهای محتوا/مقایسه) و تأیید آفلاین روی HTTPS/دستگاه واقعی/Firefox/Safari | تجربهٔ عمومی مطالعه و آفلاین opt-in آماده است؛ چرخهٔ کامل تولید محتوای کارکنان، سایتمپ یکپارچه و تأیید چندمرورگری/دستگاه واقعی هنوز ناقص است | باز (کاهش‌یافته) | فرانت‌اند/بک‌اند / متوسط |
 | **مدیای F5B در UI:** واریانت‌ها، حذف EXIF/GPS، رنگ غالب و BlurHash در backend هست؛ مصرف placeholder/accent در کارت‌ها و گالری‌ها نیست؛ runtime واقعی S3/CloudFront تأییدنشده (ردیف‌های بالا) | تجربهٔ بارگذاری/CLS و استفاده از واریانت‌ها ناقص می‌ماند | باز | فرانت‌اند/DevOps / متوسط |
-| **شکاف‌های RBAC (کاهش‌یافته در فاز ۲):** موارد اصلی — wildcard `SalesManager`، `GET vehicle-imports/{batchId}` بدون مجوز منبع، `isStaff` مبتنی بر `Lead:read`، نبود فیلتر `AssignedTo`، `StepUp` بدون تازگی، stub بودن `AdminBff`، نبود allowlist نقش کانونیکال، سیاست‌های بی‌استفاده و نبود enforce برای `Payment:confirm` — در دور ۲۰۲۶-۱۲-۲۷ رفع شدند (بخش «کاهش بدهی در دور سخت‌سازی فاز ۲ امنیتی» پایین). **باقی‌مانده:** منابع صرفاً اعلان‌شده بدون endpoint (`Verification`، `Cms`، `Journal`، `Kb`، `Dispute`، `Refund`، `Reconciliation`، `Report`، `Inventory`، `Vehicle`، `Order:request` و...)؛ اعمال `StepUp` فقط روی انتساب نقش (نه قیمت/VIN/Impersonation/KYC)؛ نبود تست HTTP یکپارچگی برای میزبان `AdminBff`؛ نبود enforce تأیید دو‌نفره قیمت؛ عدم پوشش کامل ترکیب نقش×منبع×اکشن | خطر باقی‌مانده در منابع اعلان‌شده و عملیات حساس؛ نیازمند تصمیم محصولی/امنیتی و تست | باز (کاهش‌یافته) | بک‌اند/امنیت / متوسط |
-| **احراز هویت و حریم تکمیلی:** Passkey/WebAuthn (ADR-039، معوق تا F6C)، OIDC، اعمال Step-up روی عملیات حساس دیگر (قیمت/VIN/Impersonation/KYC)، endpointهای HTTP حریم خصوصی/رضایت و Impersonation کامل نیستند | بخشی از نیازهای امنیتی/حریم MVP-1 و پس از آن پوشش داده نمی‌شود | باز (بخشی وابسته به گیت 6C) | بک‌اند/امنیت / بالا |
-| **Commerce/Payments و MVP-1:** Hosted Checkout/PSP، بیعانه، webhook امضاشده، reconciliation، refund/chargeback، KYC/تحریم، چرخهٔ کامل موجودی/رزرو/انقضا/ظرفیت، قواعد دو‌نفره/تأیید قیمت، FX/مالیات/Cost Estimator، Reporting پنج‌گانه، KB/Helpdesk، Dispute endpoints و CRM/ادمین کامل | فقط baseline حوالهٔ بانکی دستی + اثبات + تأیید مالی موجود است؛ MVP-1 کامل نیست و PSP/حقوقی وابستگی بیرونی دارد | باز (PSP/حقوقی مسدود به اقدام بیرونی) | بک‌اند/محصول / بالا |
+| **شکاف‌های RBAC (کاهش‌یافته در فاز ۲ و موج ۱.۴):** wildcard `SalesManager`، `GET vehicle-imports/{batchId}` بدون مجوز منبع، `isStaff` مبتنی بر `Lead:read`، نبود فیلتر `AssignedTo`، `StepUp` بدون تازگی، stub بودن `AdminBff`، نبود allowlist نقش کانونیکال، سیاست‌های بی‌استفاده و نبود enforce برای `Payment:confirm` در فاز ۲ امنیتی (۲۰۲۶-۱۲-۲۷) رفع شدند. در موج ۱.۴ (۲۰۲۶-۱۲-۲۸) نیز: منابع صرفاً اعلان‌شده از `AuthorizationService.Matrix` حذف شدند (`Verification`، `Cms`، `Journal`، `Kb`، `Dispute`، `Refund`، `Reconciliation`، `Report`، `Inventory`، `Vehicle`، `Order:request`، `Favorites`، `Consent`، `User`)؛ تأیید دو‌نفرهٔ قیمت با Step-up (`price`/`price/approve`/`price/reject`) و `ListingPriceChange` اعمال شد؛ `AdminBff` سخت‌سازی و ۲ تست HTTP اختصاصی گرفت؛ گارد allowlist پالت سمت سرور (`serve-ssg.mjs`/`prerender.mjs`/`paletteShare.ts`) اضافه شد. **باقی‌مانده:** endpointهای VIN/Impersonation/KYC وجود ندارند (Step-up آن‌ها نیز معوق است)؛ عدم پوشش کامل ترکیب نقش×منبع×اکشن؛ PenTest/DAST/ZAP روی staging؛ آینه‌کردن گارد پالت در CDN/nginx تولید | خطر باقی‌مانده در عملیات حساس بدون endpoint و پوشش تست/لبهٔ تولیدی؛ نیازمند تصمیم محصولی/امنیتی | باز (کاهش‌یافته) | بک‌اند/امنیت / متوسط |
+| **احراز هویت و حریم تکمیلی:** Passkey/WebAuthn (ADR-039، معوق تا F6C)، OIDC، endpointهای VIN lookup/Impersonation/KYC (وجود ندارند، پس Step-up آن‌ها نیز پیاده نشده؛ Step-up روی انتساب نقش و قیمت اعمال شد)، endpointهای HTTP حریم خصوصی/رضایت و Impersonation کامل نیستند | بخشی از نیازهای امنیتی/حریم MVP-1 و پس از آن پوشش داده نمی‌شود | باز (بخشی وابسته به گیت 6C) | بک‌اند/امنیت / بالا |
+| **Commerce/Payments و MVP-1:** Hosted Checkout/PSP، بیعانه، webhook امضاشده، reconciliation، refund/chargeback، KYC/تحریم، چرخهٔ کامل موجودی/رزرو/انقضا/ظرفیت، FX/مالیات/Cost Estimator، Reporting پنج‌گانه، KB/Helpdesk، Dispute endpoints و CRM/ادمین کامل | فقط baseline حوالهٔ بانکی دستی + اثبات + تأیید مالی و تأیید دو‌نفرهٔ قیمت (موج ۱.۴) موجود است؛ MVP-1 کامل نیست و PSP/حقوقی وابستگی بیرونی دارد | باز (PSP/حقوقی مسدود به اقدام بیرونی) | بک‌اند/محصول / بالا |
 | **جست‌وجو و کشف (کاهش‌یافته در ۲۰۲۶-۱۲-۲۷):** FTS + `pg_trgm` + URL sync پیاده است؛ D1 (چیپ‌های قابل‌حذف، پیشنهاد املا/alias/حذف توکن/ساده‌سازی فیلتر در حالت بی‌نتیجه) و D2 (Smart Paste صریح در Command Palette برای VIN و مشخصات با اعتبارسنجی محلی و اعمال در جست‌وجو، بدون خواندن پس‌زمینهٔ clipboard یا سرویس بیرونی) اضافه شد. **باقی‌مانده:** ارزیابی مجموعهٔ فارسی، semantic/voice (گیت‌دار)، پیشنهاد بدنه/سوخت مشابه و ثبت تجمیعی بی‌نتیجه، و فرم‌های فروشنده | کیفیت کشف/جست‌وجوی فارسی در سناریوهای واقعی و قابلیت‌های گیت‌دار 6C هنوز تأیید نشده است | باز (کاهش‌یافته) | بک‌اند/فرانت‌اند / متوسط |
 | **تجربهٔ پرمیوم (F4–F6):** `defaultPreset` هنوز `showcase` است نه `calm`؛ density فقط `comfortable`/`compact` دارد (بدون `spacious`)؛ Reveal/Kinetic Typography/Before-After/ImageReveal عمدتاً در Storybook/آزمایشگاه‌اند؛ Command Palette اکنون Smart Paste و مسیرهای وابسته به پرچم را دارد اما جست‌وجوی محتوای API/اخیرها کامل نیست؛ D3 مقایسهٔ لینک‌پذیر با `ids`/`diff`، خلاصهٔ تفاوت/بهترین مقدار، اعلام دادهٔ نامشخص، کپی لینک و QR را اضافه کرد؛ F4 سنگین عمداً skip شده (Tilt/Magnetic/Parallax/Horizontal Scroll، Haptic/Device Tilt، Motion Editor، Live Calligraphy، Generative Girih، Viewer 360 کالیبره)؛ F6 باقی‌مانده (TCO، گذرنامهٔ خودرو، DNA نسبی، نبض بازار با k-حریم ADR-037، تریم‌یار، «این یا آن»، کارت تصمیم، مسیر راهنما، گراف شبکه، نقشهٔ تعاملی، روایت کامل زبان ساده) عمدتاً نیست | شکاف بین طراحی/آزمایشگاه و تجربهٔ واقعی محصول؛ بیشتر F6 داده‌محور هنوز قابل استفاده نیست | باز/تعویق‌شده (F4 سنگین opt-in) | فرانت‌اند/محصول / متوسط |
 | **کیفیت و انتشار F7 (کاهش‌یافته در ۲۰۲۶-۱۲-۲۷):** فاز Lighthouse محلی روی `0216e69` اجرا و **۲۸/۲۸ PASS** شد (۷ مسیر × fa/en × mobile/desktop؛ Performance ۹۹–۱۰۰، A11y ۱۰۰، BP ۹۶، SEO ۱۰۰؛ LCP ۲۴۲–۲۱۰۴ms، CLS ۰٫۰۰۰–۰٫۰۳۵، TBT ۰–۱۱۱ms) و گزارش در [`reports/2026-12-27-0216e69-local.md`](../quality/reports/2026-12-27-0216e69-local.md) ثبت شد. BP=96 ناشی از ۴۰۱ عمدی `/api/v1/auth/me` است. در `566075f` جاب `web-quality` هر ۱۶ spec مستقل از پلتفرم را اجرا می‌کند، reporterهای HTML/JUnit فقط در CI با پوشه‌های جدا فعال‌اند، آرتیفکت `web-quality-artifacts` آپلود می‌شود و Visual با اسکریپت `pnpm web:quality:visual` گیت محلی Windows/Chromium است؛ محلی مجموعهٔ CI-مانند **۴۵۱/۴۵۱**، Quality کامل **۴۸۵/۴۸۵**، visual **۳۴/۳۴**، Storybook **۳۵/۳۵**، PWA **۳/۳**، `quality:test` **۶۵/۶۵** و reporter/آرتیفکت CI روی `button-state` **۱۵/۱۵** تأیید شد ([گزارش](../quality/reports/2026-12-27-566075f-local.md)). **باقی‌مانده:** اجرای واقعی CI (web-quality/e2e/lighthouse) و گزارش نهایی F7 روی `HEAD`؛ تاریخچهٔ درون‌برنامه‌ای؛ k6 اجرا نشده؛ Lighthouse/e2e/axe روی CI لینوکس و هاست واقعی برای `HEAD` تأییدنشده؛ بیس‌لاین‌های Visual فقط Windows/Chromium؛ بازبینی دستی صفحه‌خوان/کیبورد/Firefox/Safari/موبایل واقعی/PWA روی HTTPS انجام نشده؛ PenTest/ASVS L2، SLO/alertهای firing واقعی، runbookهای incident/on-call و FinOps باقی است؛ G2–G5 بسته نشده‌اند | آمادگی انتشار/Launch اثبات نشده (شواهد محلی Lighthouse و Quality Suite اضافه شد) | باز/مسدود به محیط و اقدام بیرونی | QA/DevOps/محصول / بالا |
@@ -173,3 +173,52 @@ scrape؛ نبود تست E2E واقعی جریان انتشار کارکنان (
 باقی‌مانده‌ها (منابع اعلان‌شده بدون endpoint، Step-up روی عملیات حساس دیگر، تست HTTP
 AdminBff، تأیید دو‌نفره قیمت و پوشش کامل ماتریس) در ردیف RBAC بالا و بخش ۶ ماتریس مجوز
 ثبت‌اند.
+
+## کاهش بدهی در موج ۱.۴ (۲۰۲۶-۱۲-۲۸، محلی و بدون push)
+
+- **تأیید دو‌نفرهٔ قیمت:** `ListingPriceChange` (یک‌به‌یک با `Listing`، index یکتا روی
+  `listing_id`، supersede نسخه‌ای، snapshot قیمت/واریانت/درخواست‌کننده) و migration
+  `AddListingPriceChanges` اضافه شد. `POST /listings/{id}/price` فقط stage می‌کند؛
+  `POST /listings/{id}/price/approve` با `changeId`+`revision` و تأییدکنندهٔ متفاوت
+  (۴۰۳ `listing.price_change.two_person_required`؛ ۴۰۹ `stale`/`none`) قیمت را اعمال و
+  `PriceBookEntry` را یک‌بار ثبت می‌کند؛ `POST /listings/{id}/price/reject` درخواست را
+  بدون تغییر قیمت پاک می‌کند. هر سه با `Price:approve` + policy `Velora.StepUp` +
+  Idempotency؛ actor/requester/approver از `ICurrentUser` (نه body). تست‌ها:
+  `PriceApprovalApiTests` (۲)، `ListingTests`، `ResourceAuthorizationTests`.
+- **پاک‌سازی ماتریس RBAC:** حذف grantهای صرفاً اعلان‌شده از `AuthorizationService.Matrix`
+  (فهرست در ردیف RBAC و بخش ۲/۶ `permission-matrix.md`) + تست‌های منفی در
+  `ResourceAuthorizationTests` (۵۳/۵۳ سبز).
+- **سخت‌سازی AdminBff:** `AntiforgeryValidationMiddleware` به `BuildingBlocks.Api` منتقل شد؛
+  `Velora.AdminBff.Program` صریح شد (رفع تعارض `Program` سراسری)؛ `AddBuildingBlocksInfrastructure`،
+  `AddVeloraProblemDetails`، Kestrel بدون هدر Server، کوکی امن در غیر Development،
+  `UseAntiforgery` + middleware اعتبارسنجی و `GET /admin/antiforgery` (احراز هویت‌شده)
+  اضافه شد. تست‌های `AdminBffApiTests` (۲ تست) روی PostgreSQL محلی سبز شدند.
+- **گارد پالت سمت سرور:** `scripts/lib/palette-guard.mjs` (allowlist هم‌تراز با کاتالوگ
+  کلاینت، کانونیکال‌سازی `?a=&b=&recipe=` با ۳۰۲، انقضای کوکی‌های نامعتبر با `Set-Cookie`،
+  استخراج امن `data-theme`)، اتصال به `serve-ssg.mjs` و `prerender.mjs`، کانونیکال‌سازی
+  کلاینت در `ThemeStudio.tsx`/`paletteShare.ts`، تست‌های `palette-guard.test.mjs` (۵) و
+  سناریوی جدید E2E.
+- **مستندات:** `permission-matrix.md` بخش‌های ۲–۷، `reality-matrix.md` ردیف‌های ۳۳/۸۱ و
+  این فایل به‌روز شدند؛ شواهد محلی در بخش «تأیید محلی موج ۱.۴» پایین ثبت می‌شود.
+- **همچنان باز/مسدود:** VIN lookup/Impersonation/KYC endpoint وجود ندارند؛ تست HTTP
+  AdminBff فقط همین endpoint را پوشش می‌دهد؛ گارد پالت در CDN/nginx تولیدی آینه نشده؛
+  CI/Staging/ZAP/PenTest اجرا نشده‌اند.
+
+## تأیید محلی موج ۱.۴ (۲۰۲۶-۱۲-۲۸)
+
+- **ساخت/فرمت:** `dotnet build Velora.slnx --no-restore` موفق (۰ هشدار، ۰ خطا)؛
+  `dotnet format Velora.slnx --verify-no-changes --no-restore` با کد خروج ۰.
+- **تست‌های واحد/معماری (اجرای این دور):** `ResourceAuthorizationTests` ۵۳/۵۳؛
+  `ListingTests` + `ResourceAuthorizationTests` ۵۰/۵۰ (قبل از افزودن تست‌های حذف grant)؛
+  `Velora.Architecture.Tests` ۱۵/۱۵.
+- **تست‌های یکپارچگی روی PostgreSQL پرتابل ۱۷.۱۲ (پورت 55432):**
+  `PriceApprovalApiTests` ۲/۲؛ `AdminBffApiTests` ۲/۲ (پس از رفع ثبت `IClock` و
+  `appsettings.json` میزبان)؛ `AuthorizationApiTests` ۱۴/۱۴ (اجرای قبلی همین دور، ~۸
+  دقیقه).
+- **Quality وب:** `palette-guard.test.mjs` ۵/۵؛ `pnpm quality:test` ۷۰/۷۰؛
+  `pnpm --dir src/Clients/web run typecheck` تمیز؛ `pnpm lint:i18n` و
+  `pnpm lint:forbidden` و `pnpm link-check` (۱۲۱ فایل markdown) موفق؛
+  `git diff --check` بدون خطا (خط‌های CRLF چهار فایل تولیدشدهٔ EF/SQL به LF نرمال شد).
+- **تأییدنشده/باقی‌مانده:** اجرای E2E جدید `theme.spec.ts` و کل مجموعهٔ web:quality در
+  این دور پس از تغییرات گارد/مستندات اجرا نشده؛ CI روی HEAD، staging، ZAP/DAST و
+  بازبینی چندمرورگری انجام نشده؛ commit موج ۱.۴ در زمان نگارش این بخش هنوز ثبت نشده بود.

@@ -57,6 +57,8 @@ public sealed class Listing : AggregateRoot<Guid>, IAuditable
 
     public ListingPrice? Price { get; private set; }
 
+    public ListingPriceChange? PendingPriceChange { get; private set; }
+
     public IReadOnlyCollection<ListingImage> Images => _images.AsReadOnly();
 
     /// <summary>Comma-separated market codes (e.g. <c>US,EU</c>) persisted as a single column.</summary>
@@ -123,6 +125,177 @@ public sealed class Listing : AggregateRoot<Guid>, IAuditable
             Price.EstimatedLandedPrice,
             clock.UtcNow));
 
+        return Result.Success();
+    }
+
+    /// <summary>
+    /// Stages a price proposal without touching <see cref="Price"/>. A second, distinct
+    /// Finance/Admin caller must approve it before the listing price or price book changes.
+    /// </summary>
+    public Result RequestPriceChange(
+        ListingPriceInput input,
+        string? requestedBy,
+        Guid? requestedByUserId,
+        string? variant,
+        IClock clock)
+    {
+        if (Concept)
+        {
+            return Result.Failure(
+                Error.Validation("listing.concept_no_price", "A concept listing cannot carry a sale price."));
+        }
+
+        if (string.IsNullOrWhiteSpace(requestedBy))
+        {
+            return Result.Failure(
+                Error.Validation("listing.price_change.requester_required", "A price change request requires a requester."));
+        }
+
+        ListingPrice proposed;
+        try
+        {
+            proposed = ListingPrice.Create(Id, input, clock);
+        }
+        catch (DomainException exception)
+        {
+            return Result.Failure(Error.Validation(exception.Code, exception.Message));
+        }
+
+        if (PendingPriceChange is null)
+        {
+            PendingPriceChange = ListingPriceChange.Create(
+                Id,
+                proposed,
+                requestedBy,
+                requestedByUserId,
+                variant,
+                clock);
+        }
+        else
+        {
+            PendingPriceChange.Revise(proposed, requestedBy, requestedByUserId, variant, clock);
+        }
+
+        Touch(clock);
+        RaiseDomainEvent(new ListingPriceChangeRequested(
+            Id,
+            VehicleId,
+            PendingPriceChange.Id,
+            PendingPriceChange.Revision,
+            PendingPriceChange.RequestedBy,
+            clock.UtcNow));
+        return Result.Success();
+    }
+
+    public Result ApprovePriceChange(
+        Guid changeId,
+        int revision,
+        string? approvedBy,
+        Guid? approvedByUserId,
+        IClock clock)
+    {
+        if (PendingPriceChange is null)
+        {
+            return Result.Failure(Error.Conflict(
+                "listing.price_change.none",
+                "No price change is awaiting approval."));
+        }
+
+        var pending = PendingPriceChange;
+        if (pending.Id != changeId || pending.Revision != revision)
+        {
+            return Result.Failure(Error.Conflict(
+                "listing.price_change.stale",
+                "The pending price change was replaced or already resolved. Reload and review the current proposal."));
+        }
+
+        if (string.IsNullOrWhiteSpace(approvedBy))
+        {
+            return Result.Failure(Error.Validation(
+                "listing.price_change.approver_required",
+                "A price change approval requires an approver."));
+        }
+
+        var samePerson = pending.RequestedByUserId is not null && approvedByUserId is not null
+            ? pending.RequestedByUserId == approvedByUserId
+            : string.Equals(pending.RequestedBy, approvedBy.Trim(), StringComparison.OrdinalIgnoreCase);
+        if (samePerson)
+        {
+            return Result.Failure(Error.Forbidden(
+                "listing.price_change.two_person_required",
+                "A price change must be approved by a different Finance or Admin user."));
+        }
+
+        Result applied;
+        try
+        {
+            applied = SetPrice(pending.ToInput(), clock);
+        }
+        catch (DomainException exception)
+        {
+            return Result.Failure(Error.Validation(exception.Code, exception.Message));
+        }
+
+        if (applied.IsFailure)
+        {
+            return applied;
+        }
+
+        var changeIdValue = pending.Id;
+        var requester = pending.RequestedBy;
+        PendingPriceChange = null;
+        Touch(clock);
+        RaiseDomainEvent(new ListingPriceChangeApproved(
+            Id,
+            VehicleId,
+            changeIdValue,
+            requester,
+            approvedBy.Trim(),
+            clock.UtcNow));
+        return Result.Success();
+    }
+
+    public Result RejectPriceChange(
+        Guid changeId,
+        int revision,
+        string? rejectedBy,
+        string? reason,
+        IClock clock)
+    {
+        if (PendingPriceChange is null)
+        {
+            return Result.Failure(Error.Conflict(
+                "listing.price_change.none",
+                "No price change is awaiting review."));
+        }
+
+        var pending = PendingPriceChange;
+        if (pending.Id != changeId || pending.Revision != revision)
+        {
+            return Result.Failure(Error.Conflict(
+                "listing.price_change.stale",
+                "The pending price change was replaced or already resolved. Reload and review the current proposal."));
+        }
+
+        if (string.IsNullOrWhiteSpace(rejectedBy))
+        {
+            return Result.Failure(Error.Validation(
+                "listing.price_change.reviewer_required",
+                "A price change rejection requires a reviewer."));
+        }
+
+        var changeIdValue = pending.Id;
+        var requester = pending.RequestedBy;
+        PendingPriceChange = null;
+        Touch(clock);
+        RaiseDomainEvent(new ListingPriceChangeRejected(
+            Id,
+            VehicleId,
+            changeIdValue,
+            requester,
+            rejectedBy.Trim(),
+            string.IsNullOrWhiteSpace(reason) ? null : reason.Trim(),
+            clock.UtcNow));
         return Result.Success();
     }
 

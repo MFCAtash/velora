@@ -45,7 +45,11 @@ public sealed class CommerceUnitOfWork(CommerceDbContext dbContext) : ICommerceU
             }
         }
 
-        await MarkNewListingPricesAsAddedAsync(cancellationToken);
+        await MarkNewNavigatedEntitiesAsAddedAsync(dbContext.Set<ListingPrice>(), entry => entry.Entity.Id, cancellationToken);
+        await MarkNewNavigatedEntitiesAsAddedAsync(
+            dbContext.Set<ListingPriceChange>(),
+            entry => entry.Entity.Id,
+            cancellationToken);
 
         var affected = await dbContext.SaveChangesAsync(cancellationToken);
 
@@ -59,28 +63,33 @@ public sealed class CommerceUnitOfWork(CommerceDbContext dbContext) : ICommerceU
 
     /// <summary>
     /// EF can expose a newly assigned navigation value as <see cref="EntityState.Modified"/> when
-    /// relationship fixup ran after a tracked aggregate was loaded with no price. Convert those
-    /// entries to inserts only when the row is truly absent; genuine updates stay Modified.
+    /// relationship fixup ran after a tracked aggregate was loaded with no price or pending
+    /// price change. Convert those entries to inserts only when the row is truly absent; genuine
+    /// updates stay Modified.
     /// </summary>
-    private async Task MarkNewListingPricesAsAddedAsync(CancellationToken cancellationToken)
+    private async Task MarkNewNavigatedEntitiesAsAddedAsync<TEntity>(
+        DbSet<TEntity> set,
+        Func<Microsoft.EntityFrameworkCore.ChangeTracking.EntityEntry<TEntity>, Guid> keySelector,
+        CancellationToken cancellationToken)
+        where TEntity : class
     {
         var candidates = dbContext.ChangeTracker
-            .Entries<ListingPrice>()
+            .Entries<TEntity>()
             .Where(entry => entry.State == EntityState.Modified)
             .ToList();
 
         if (candidates.Count == 0) return;
 
-        var ids = candidates.Select(entry => entry.Entity.Id).ToList();
-        var existingIds = await dbContext.Set<ListingPrice>()
+        var ids = candidates.Select(keySelector).ToList();
+        var existingIds = await set
             .AsNoTracking()
-            .Where(price => ids.Contains(price.Id))
-            .Select(price => price.Id)
+            .Where(entity => ids.Contains(EF.Property<Guid>(entity, "Id")))
+            .Select(entity => EF.Property<Guid>(entity, "Id"))
             .ToListAsync(cancellationToken);
 
         foreach (var candidate in candidates)
         {
-            if (!existingIds.Contains(candidate.Entity.Id))
+            if (!existingIds.Contains(keySelector(candidate)))
             {
                 candidate.State = EntityState.Added;
             }

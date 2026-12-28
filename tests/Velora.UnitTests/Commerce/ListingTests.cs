@@ -174,6 +174,93 @@ public sealed class ListingTests
         Assert.Equal(ListingStatus.Draft, listing.Status);
     }
 
+    [Fact]
+    public void Price_change_request_does_not_apply_until_a_distinct_approver_accepts()
+    {
+        var clock = new FakeClock();
+        var listing = Listing.Create("bmw-m5-g90-2026", ListingType.Sale, "USD", ["US"], clock).Value;
+        var requesterId = Guid.NewGuid();
+
+        var requested = listing.RequestPriceChange(
+            VerifiedPrice("requester@example.com"),
+            "requester@example.com",
+            requesterId,
+            variant: "Base",
+            clock);
+
+        Assert.True(requested.IsSuccess);
+        Assert.Null(listing.Price);
+        Assert.NotNull(listing.PendingPriceChange);
+        Assert.Equal(1, listing.PendingPriceChange!.Revision);
+
+        var selfApproved = listing.ApprovePriceChange(
+            listing.PendingPriceChange.Id,
+            1,
+            "requester@example.com",
+            requesterId,
+            clock);
+        Assert.True(selfApproved.IsFailure);
+        Assert.Equal("listing.price_change.two_person_required", selfApproved.Error.Code);
+        Assert.Null(listing.Price);
+
+        var approved = listing.ApprovePriceChange(
+            listing.PendingPriceChange.Id,
+            1,
+            "approver@example.com",
+            Guid.NewGuid(),
+            clock);
+        Assert.True(approved.IsSuccess);
+        Assert.Null(listing.PendingPriceChange);
+        Assert.NotNull(listing.Price);
+        Assert.Equal(123_300m, listing.Price!.BasePrice);
+        Assert.Equal("requester@example.com", listing.Price.VerifiedBy);
+    }
+
+    [Fact]
+    public void Price_change_revision_supersedes_older_proposals_and_reject_clears_pending()
+    {
+        var clock = new FakeClock();
+        var listing = Listing.Create("bmw-m5-g90-2026", ListingType.Sale, "USD", ["US"], clock).Value;
+        listing.RequestPriceChange(VerifiedPrice("first@example.com"), "first@example.com", Guid.NewGuid(), null, clock);
+        var changeId = listing.PendingPriceChange!.Id;
+
+        listing.RequestPriceChange(
+            VerifiedPrice("second@example.com") with { BasePrice = 130_000m },
+            "second@example.com",
+            Guid.NewGuid(),
+            null,
+            clock);
+        Assert.Equal(2, listing.PendingPriceChange!.Revision);
+        Assert.Equal(130_000m, listing.PendingPriceChange.BasePrice);
+
+        var stale = listing.ApprovePriceChange(changeId, 1, "approver@example.com", Guid.NewGuid(), clock);
+        Assert.True(stale.IsFailure);
+        Assert.Equal("listing.price_change.stale", stale.Error.Code);
+        Assert.Null(listing.Price);
+
+        var rejected = listing.RejectPriceChange(changeId, 2, "approver@example.com", "source changed", clock);
+        Assert.True(rejected.IsSuccess);
+        Assert.Null(listing.PendingPriceChange);
+        Assert.Null(listing.Price);
+
+        var missing = listing.ApprovePriceChange(changeId, 2, "approver@example.com", Guid.NewGuid(), clock);
+        Assert.True(missing.IsFailure);
+        Assert.Equal("listing.price_change.none", missing.Error.Code);
+    }
+
+    [Fact]
+    public void Concept_listing_cannot_request_a_price_change()
+    {
+        var clock = new FakeClock();
+        var listing = Listing.Create("jaguar-type-00-concept-2026", ListingType.Concept, "USD", ["US"], clock).Value;
+
+        var result = listing.RequestPriceChange(VerifiedPrice(), "finance@example.com", Guid.NewGuid(), null, clock);
+
+        Assert.True(result.IsFailure);
+        Assert.Equal("listing.concept_no_price", result.Error.Code);
+        Assert.Null(listing.PendingPriceChange);
+    }
+
     private static ListingPriceInput ReferencePrice() => new(
         BasePrice: 123_300m,
         MarketPrice: null,

@@ -15,7 +15,6 @@ import {
 import {
   defaultReflectAngle,
   isLightTheme,
-  isThemeId,
   themeIds,
   themeSwatches,
   type Finish,
@@ -25,11 +24,11 @@ import {
 } from '../theme/themes';
 import { lightRecipeNoteKeys, themeLabelKeys } from '../theme/themeLabels';
 import {
-  isLightRecipeId,
   lightRecipeIds,
   lightRecipes,
   type LightRecipeId
 } from '../theme/lightRecipes';
+import { canonicalizePaletteShare } from '../theme/paletteShare';
 import { themeOriginFromElement, useTheme } from '../theme/themeStore';
 
 interface PreviewPaneProps {
@@ -146,17 +145,20 @@ export function ThemeStudio() {
   const [highContrast, setHighContrast] = useState(false);
   const [copied, setCopied] = useState<'link' | 'tokens' | null>(null);
 
-  const rawRecipe = searchParams.get('recipe');
-  const selectedRecipe = isLightRecipeId(rawRecipe) ? lightRecipes[rawRecipe] : null;
-  const rawA = searchParams.get('a');
-  const rawB = searchParams.get('b');
+  const canonical = canonicalizePaletteShare(searchParams);
+  const selectedRecipe = canonical.recipe ? lightRecipes[canonical.recipe] : null;
   const paletteA: ThemeId = selectedRecipe
     ? selectedRecipe.palette
-    : isThemeId(rawA)
-      ? rawA
-      : theme;
+    : canonical.paletteA ?? theme;
   const fallbackB: ThemeId = isLightTheme(paletteA) ? 'obsidian' : 'pearl-daylight';
-  const paletteB: ThemeId = isThemeId(rawB) ? rawB : fallbackB;
+  const paletteB: ThemeId = canonical.paletteB ?? fallbackB;
+
+  // Shared links are untrusted input: strip unknown ids and canonicalize the URL in place,
+  // matching the server-side guard so both layers agree.
+  useEffect(() => {
+    const next = canonicalizePaletteShare(searchParams);
+    if (next.changed) setSearchParams(next.search, { replace: true });
+  }, [searchParams, setSearchParams]);
 
   function choose(slot: 'a' | 'b', value: ThemeId) {
     const next = new URLSearchParams(searchParams);

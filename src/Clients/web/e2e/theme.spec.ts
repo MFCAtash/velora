@@ -314,6 +314,23 @@ test.describe('theme studio and brand playground', () => {
     await expect(recipeCard).toHaveAttribute('data-recipe-active', 'true');
   });
 
+  test('canonicalizes forged shared palette links instead of trusting the query string', async ({ page }) => {
+    // Unknown palette and recipe ids are stripped from the URL; palette B remains valid.
+    await page.goto('/styleguide?a=evil&b=obsidian&recipe=evil');
+    const studio = page.locator('.theme-studio');
+    await expect(studio).toBeVisible();
+    await expect(page).toHaveURL(/\/styleguide\?b=obsidian$/);
+    await expect(studio.locator('[data-studio-palette="b"]')).toHaveValue('obsidian');
+
+    // A valid recipe is authoritative for palette A; a mismatched A is corrected.
+    await page.goto('/styleguide?recipe=sahar-baran&a=obsidian&b=pearl-daylight');
+    await expect(studio.locator('[data-studio-palette="a"]')).toHaveValue('sahar-baran');
+    await expect(studio.locator('[data-studio-palette="b"]')).toHaveValue('pearl-daylight');
+    await expect(page).toHaveURL(/a=sahar-baran/);
+    await expect(page).toHaveURL(/recipe=sahar-baran/);
+    await expect(page).not.toHaveURL(/a=obsidian/);
+  });
+
   test('renders five brand concepts and the horizontal, vertical and mono lockups', async ({ page }) => {
     await page.goto('/styleguide');
     const playground = page.locator('.brand-playground');

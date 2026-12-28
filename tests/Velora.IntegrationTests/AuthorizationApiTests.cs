@@ -129,7 +129,7 @@ public sealed class AuthorizationApiTests : IAsyncDisposable
     }
 
     [DatabaseFact]
-    public async Task Finance_can_set_a_price_and_the_body_cannot_overpost()
+    public async Task Finance_price_request_stages_a_proposal_and_the_body_cannot_overpost()
     {
         var listingId = await CreateDraftListingAsync();
         await using var auth = await TestAuth.SignInAsync(_factory, Roles.Finance);
@@ -146,9 +146,13 @@ public sealed class AuthorizationApiTests : IAsyncDisposable
         Assert.False(listing.Concept);                    // body `concept = true` ignored
         Assert.False(listing.LegalApproved);              // body `legalApproved = true` ignored
         Assert.Null(listing.LegalApprovedBy);
-        Assert.NotNull(listing.Price);
-        Assert.True(listing.Price!.Verified);
-        Assert.Equal(auth.Email, listing.Price.VerifiedBy); // server-set verifier
+        // Two-person approval: the active price is still absent until a distinct approver signs off.
+        Assert.Null(listing.Price);
+        Assert.NotNull(listing.PendingPriceChange);
+        Assert.Equal(1, listing.PendingPriceChange!.Revision);
+        Assert.Equal(auth.Email, listing.PendingPriceChange.RequestedBy);
+        Assert.True(listing.PendingPriceChange.ProposedPrice.Verified);
+        Assert.Equal(auth.Email, listing.PendingPriceChange.ProposedPrice.VerifiedBy);
     }
 
     [DatabaseFact]
@@ -280,7 +284,14 @@ public sealed class AuthorizationApiTests : IAsyncDisposable
         bool Concept,
         bool LegalApproved,
         string? LegalApprovedBy,
-        PriceResponse? Price);
+        PriceResponse? Price,
+        PendingPriceChangeResponse? PendingPriceChange);
+
+    private sealed record PendingPriceChangeResponse(
+        Guid Id,
+        int Revision,
+        string RequestedBy,
+        PriceResponse ProposedPrice);
 
     private sealed record PriceResponse(bool Verified, string? VerifiedBy);
 
