@@ -1,4 +1,5 @@
 import { mediaUrl } from '../media/media';
+import type { VehicleImageMeta } from '../media/vehicleImage';
 import { api } from './sdk';
 
 export interface Brand {
@@ -28,7 +29,7 @@ export interface VehicleCard {
   price: { amount: number | null; currency: string };
   availability: string;
   location: string | null;
-  image: { src: string; alt: string } | null;
+  image: VehicleImageMeta | null;
   seo: { title: string; description: string; slug: string };
   verificationStatus: string;
   isConcept?: boolean;
@@ -49,7 +50,7 @@ export interface VehicleDetail {
   card: VehicleCard;
   specs: Record<string, unknown>;
   provenance: Record<string, unknown>;
-  media: { src: string; alt: string; verified: boolean }[];
+  media: VehicleImageMeta[];
 }
 
 export interface SeoAlternate {
@@ -104,17 +105,41 @@ export interface VehicleFacets {
  * Backed by the typed SDK in `./sdk`. Numbers are emitted by the backend; the OpenAPI schema also
  * permits string, so call sites receive `number|null` after normalization.
  */
+function normalizeImage(image: VehicleImageMeta | null | undefined): VehicleImageMeta | null {
+  if (!image) return null;
+  const src = mediaUrl(image.src);
+  if (!src) return null;
+  const variants = image.variants
+    ? Object.fromEntries(
+        Object.entries(image.variants).map(([key, variant]) => [
+          key,
+          { ...variant, src: mediaUrl(variant.src) },
+        ]),
+      )
+    : image.variants;
+  return { ...image, src, variants };
+}
+
 function normalizeCard(card: unknown): VehicleCard {
   const vehicle = card as VehicleCard;
   const amount = vehicle?.price?.amount;
-  const imageSrc = mediaUrl(vehicle?.image?.src);
   return {
     ...vehicle,
-    image: imageSrc ? { src: imageSrc, alt: vehicle?.image?.alt ?? '' } : null,
+    image: normalizeImage(vehicle?.image),
     price: {
       amount: typeof amount === 'number' ? amount : amount == null ? null : Number(amount) || null,
       currency: vehicle?.price?.currency ?? 'USD',
     },
+  };
+}
+
+function normalizeDetail(detail: VehicleDetail): VehicleDetail {
+  return {
+    ...detail,
+    card: normalizeCard(detail.card),
+    media: (detail.media ?? [])
+      .map((item) => normalizeImage(item))
+      .filter((item): item is VehicleImageMeta => item !== null),
   };
 }
 
@@ -123,10 +148,9 @@ export function fetchBrands(signal?: AbortSignal): Promise<Paged<Brand>> {
 }
 
 export function fetchVehicleBySlug(slug: string, signal?: AbortSignal): Promise<VehicleDetail> {
-  return api.getVehicleBySlug(slug, signal).then((detail) => ({
-    ...(detail as unknown as VehicleDetail),
-    card: normalizeCard((detail as { card: unknown }).card),
-  }));
+  return api.getVehicleBySlug(slug, signal).then((detail) =>
+    normalizeDetail(detail as unknown as VehicleDetail),
+  );
 }
 
 export function fetchVehicle(id: string, signal?: AbortSignal): Promise<VehicleDetail> {

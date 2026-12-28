@@ -85,6 +85,11 @@ public sealed class CatalogVehicleSeoApiTests : IAsyncDisposable
         Assert.DoesNotContain("?lang=", xml);
         Assert.DoesNotContain("/brands/", xml);
         Assert.DoesNotContain("/admin", xml);
+        // Wave 1.5: public compare and Content routes contributed by the host match the
+        // prerendered/public sitemap contract without Catalog referencing Content.
+        Assert.Contains("/compare", xml);
+        Assert.Contains("/articles/trim-comparison-guide", xml);
+        Assert.Contains("/offline", xml);
 
         // Each logical route is listed once per locale (fa root + en `/en`) with reciprocal hreflang.
         var document = XDocument.Parse(xml);

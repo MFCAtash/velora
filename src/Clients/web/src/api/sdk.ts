@@ -73,10 +73,20 @@ export interface ReferencePriceDto {
   source: string;
 }
 
+export interface VehicleMediaVariantDto {
+  src: string;
+  width: number;
+  height: number;
+}
+
 export interface VehicleImageDto {
   src: string;
   alt: string;
   verified: boolean;
+  accentColor?: string | null;
+  blurhash?: string | null;
+  variants?: Record<string, VehicleMediaVariantDto> | null;
+  exifRemoved?: boolean;
 }
 
 export interface SeoDto {

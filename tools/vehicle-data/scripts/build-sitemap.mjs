@@ -20,12 +20,24 @@ const references = listings
 // Locale URL scheme (ADR-003): Persian routes live at the root and English routes under `/en`.
 // Every logical page is listed once per locale with reciprocal `fa`/`en` hreflang alternates
 // and `x-default` pointing at Persian, matching the prerendered head and the Catalog API sitemap.
+// Public content routes match the seeded, published editorial guides and the prerender
+// contract (content.articles / content.offline-pack flags default on in the flag catalog).
+const contentPaths = [
+  '/articles',
+  '/offline',
+  '/articles/trim-comparison-guide',
+  '/articles/ownership-cost-basics',
+  '/articles/vehicle-document-checklist',
+];
+
 const paths = [
   '/',
   '/catalog',
   '/about',
+  '/compare',
   ...ids.map((id) => `/vehicles/${id}`),
   ...references.map((reference) => `/listings/${reference}`),
+  ...contentPaths,
 ];
 
 const xml = `<?xml version="1.0" encoding="UTF-8"?>

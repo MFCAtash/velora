@@ -119,7 +119,8 @@ public sealed record GetCatalogSitemapQuery(string? Lang, string BaseUrl) : IQue
 
 public sealed class GetCatalogSitemapHandler(
     IVehicleRepository vehicles,
-    IPublicListingSitemapSource listingReferences)
+    IPublicListingSitemapSource listingReferences,
+    IPublicRouteSitemapSource publicRoutes)
     : IQueryHandler<GetCatalogSitemapQuery, string>
 {
     public async Task<string> HandleAsync(
@@ -139,9 +140,19 @@ public sealed class GetCatalogSitemapHandler(
             .OrderBy(reference => reference, StringComparer.OrdinalIgnoreCase)
             .ToList();
 
-        var paths = new List<string> { "/", "/catalog", "/about" };
+        var paths = new List<string> { "/", "/catalog", "/about", "/compare" };
         paths.AddRange(visible.Select(v => $"/vehicles/{Uri.EscapeDataString(v.Id)}"));
         paths.AddRange(listings.Select(reference => $"/listings/{Uri.EscapeDataString(reference)}"));
+        var contributed = await publicRoutes.GetPathsAsync(cancellationToken);
+        foreach (var path in contributed
+            .Where(path => !string.IsNullOrWhiteSpace(path) && path.StartsWith('/'))
+            .Distinct(StringComparer.Ordinal))
+        {
+            if (!paths.Contains(path, StringComparer.Ordinal))
+            {
+                paths.Add(path);
+            }
+        }
 
         var document = new XDocument(
             new XDeclaration("1.0", "UTF-8", null),

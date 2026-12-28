@@ -1,12 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useI18n } from '../../i18n/useI18n';
-import { responsiveImage } from '../../media/media';
+import { mediaAccentStyle, presentVehicleImage } from '../../media/vehicleImage';
+import { useBlurhashPlaceholder } from '../../media/useBlurhashPlaceholder';
 import { ProvenanceBadge } from './ProvenanceBadge';
 
 export interface GalleryMedia {
   src: string;
   alt: string;
   verified?: boolean;
+  accentColor?: string | null;
+  blurhash?: string | null;
+  variants?: Record<string, { src: string; width: number; height: number }> | null;
+  exifRemoved?: boolean;
 }
 
 /**
@@ -29,6 +34,11 @@ export function VehicleGalleryPro({
   const openerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const count = media.length;
+  const active = count > 0 ? (media[Math.min(index, count - 1)] as GalleryMedia) : null;
+  const stage = active ? presentVehicleImage(active) : null;
+  const full = active ? presentVehicleImage(active, [1080]) : null;
+  const blurhashUrl = useBlurhashPlaceholder(stage?.blurhash ?? null);
+  const stageStyle = stage ? mediaAccentStyle(stage.accentColor) : undefined;
 
   const go = useCallback(
     (step: number) => {
@@ -87,13 +97,9 @@ export function VehicleGalleryPro({
     window.setTimeout(() => openerRef.current?.focus(), 0);
   }
 
-  if (count === 0) {
+  if (count === 0 || !active || !stage || !full) {
     return <div className="detail-gallery gallery-pro state-box">{t('detail.noImage')}</div>;
   }
-
-  const active = media[Math.min(index, count - 1)] as GalleryMedia;
-  const stage = responsiveImage(active.src);
-  const full = responsiveImage(active.src, [1080]);
 
   function onSectionKeyDown(event: React.KeyboardEvent<HTMLElement>): void {
     const target = event.target as HTMLElement | null;
@@ -120,7 +126,11 @@ export function VehicleGalleryPro({
       data-gallery-index={index}
       onKeyDown={onSectionKeyDown}
     >
-      <div className="gallery-stage" style={viewTransitionName ? { viewTransitionName } : undefined}>
+      <div
+        className={stage.accentColor ? 'gallery-stage has-media-accent' : 'gallery-stage'}
+        style={{ ...(viewTransitionName ? { viewTransitionName } : {}), ...stageStyle }}
+        data-exif-removed={active.exifRemoved ? 'true' : undefined}
+      >
         <button
           ref={openerRef}
           type="button"
@@ -130,6 +140,17 @@ export function VehicleGalleryPro({
           aria-haspopup="dialog"
           aria-expanded={open}
         >
+          {blurhashUrl ? (
+            <img
+              className="media-blurhash"
+              src={blurhashUrl}
+              alt=""
+              aria-hidden="true"
+              width={64}
+              height={64}
+              decoding="async"
+            />
+          ) : null}
           <img
             src={stage.src}
             srcSet={stage.srcSet}
@@ -172,7 +193,7 @@ export function VehicleGalleryPro({
       {count > 1 ? (
         <ol className="gallery-thumbs" aria-label={t('detail.gallery.label')}>
           {media.map((item, position) => {
-            const thumb = responsiveImage(item.src, [320]);
+            const thumb = presentVehicleImage(item, [320]);
             return (
               <li key={`${item.src}-${position}`}>
                 <button

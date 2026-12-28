@@ -89,6 +89,8 @@ builder.Services.AddCommerceModule(builder.Configuration);
 builder.Services.AddScoped<IVehicleInfoLookup, CatalogVehicleInfoLookup>();
 // Public listing references for the Catalog sitemap endpoint; overrides NullPublicListingSitemapSource.
 builder.Services.AddScoped<IPublicListingSitemapSource, CommerceListingSitemapSource>();
+// Public Content routes (articles/offline pack) for the Catalog sitemap endpoint; overrides NullPublicRouteSitemapSource.
+builder.Services.AddScoped<IPublicRouteSitemapSource, ContentRouteSitemapSource>();
 builder.Services.AddInventoryModule(builder.Configuration);
 builder.Services.AddPlatformModule(builder.Configuration);
 builder.Services.AddContentModule(builder.Configuration);

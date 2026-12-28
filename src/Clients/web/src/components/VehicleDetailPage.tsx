@@ -35,7 +35,11 @@ type State =
 interface DetailMedia {
   src: string;
   alt: string;
-  verified: boolean;
+  verified?: boolean;
+  accentColor?: string | null;
+  blurhash?: string | null;
+  variants?: Record<string, { src: string; width: number; height: number }> | null;
+  exifRemoved?: boolean;
 }
 
 interface DetailSpecs {
@@ -206,7 +210,17 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
   const media = useMemo<DetailMedia[]>(() => {
     const gallery = (detail.media ?? []).filter((item) => item?.src);
     if (gallery.length > 0) return gallery;
-    return card.image ? [{ src: card.image.src, alt: card.image.alt, verified: false }] : [];
+    return card.image
+      ? [{
+          src: card.image.src,
+          alt: card.image.alt,
+          verified: card.image.verified ?? false,
+          accentColor: card.image.accentColor,
+          blurhash: card.image.blurhash,
+          variants: card.image.variants,
+          exifRemoved: card.image.exifRemoved,
+        }]
+      : [];
   }, [detail.media, card.image]);
 
   const availabilityKey = availabilityKeys[card.availability];

@@ -37,6 +37,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/about" />
   </url>
   <url>
+    <loc>https://velora.example/compare</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/compare" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/compare" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/compare" />
+  </url>
+  <url>
+    <loc>https://velora.example/en/compare</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/compare" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/compare" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/compare" />
+  </url>
+  <url>
     <loc>https://velora.example/vehicles/bmw-m5-g90-2026</loc>
     <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/vehicles/bmw-m5-g90-2026" />
     <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/vehicles/bmw-m5-g90-2026" />
@@ -731,5 +743,65 @@
     <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/listings/lst_nio-et9-2026" />
     <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/listings/lst_nio-et9-2026" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/listings/lst_nio-et9-2026" />
+  </url>
+  <url>
+    <loc>https://velora.example/articles</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/articles" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/articles" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/articles" />
+  </url>
+  <url>
+    <loc>https://velora.example/en/articles</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/articles" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/articles" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/articles" />
+  </url>
+  <url>
+    <loc>https://velora.example/offline</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/offline" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/offline" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/offline" />
+  </url>
+  <url>
+    <loc>https://velora.example/en/offline</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/offline" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/offline" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/offline" />
+  </url>
+  <url>
+    <loc>https://velora.example/articles/trim-comparison-guide</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/articles/trim-comparison-guide" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/articles/trim-comparison-guide" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/articles/trim-comparison-guide" />
+  </url>
+  <url>
+    <loc>https://velora.example/en/articles/trim-comparison-guide</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/articles/trim-comparison-guide" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/articles/trim-comparison-guide" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/articles/trim-comparison-guide" />
+  </url>
+  <url>
+    <loc>https://velora.example/articles/ownership-cost-basics</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/articles/ownership-cost-basics" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/articles/ownership-cost-basics" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/articles/ownership-cost-basics" />
+  </url>
+  <url>
+    <loc>https://velora.example/en/articles/ownership-cost-basics</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/articles/ownership-cost-basics" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/articles/ownership-cost-basics" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/articles/ownership-cost-basics" />
+  </url>
+  <url>
+    <loc>https://velora.example/articles/vehicle-document-checklist</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/articles/vehicle-document-checklist" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/articles/vehicle-document-checklist" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/articles/vehicle-document-checklist" />
+  </url>
+  <url>
+    <loc>https://velora.example/en/articles/vehicle-document-checklist</loc>
+    <xhtml:link rel="alternate" hreflang="fa" href="https://velora.example/articles/vehicle-document-checklist" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://velora.example/en/articles/vehicle-document-checklist" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://velora.example/articles/vehicle-document-checklist" />
   </url>
 </urlset>

@@ -2,7 +2,8 @@ import { useEffect, useRef } from 'react';
 import { Link } from '../i18n/LocalizedLink';
 import type { VehicleCard as Vehicle } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
-import { responsiveImage } from '../media/media';
+import { mediaAccentStyle, presentVehicleImage } from '../media/vehicleImage';
+import { useBlurhashPlaceholder } from '../media/useBlurhashPlaceholder';
 import { vehicleTitle } from '../api/vehicleTitle';
 import { trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { toggleCompareWithToast, toggleFavoriteWithToast } from '../discovery/discoveryToasts';
@@ -14,7 +15,9 @@ export function QuickView({ vehicle, onClose }: { vehicle: Vehicle; onClose: () 
   const closeRef = useRef<HTMLButtonElement>(null);
   const title = `${vehicle.brandName} ${vehicle.modelName}`.trim();
   const toastName = vehicleTitle([vehicle.brandName, vehicle.modelName, vehicle.trimName]);
-  const image = vehicle.image ? responsiveImage(vehicle.image.src) : null;
+  const image = vehicle.image ? presentVehicleImage(vehicle.image) : null;
+  const blurhashUrl = useBlurhashPlaceholder(image?.blurhash ?? null);
+  const imageStyle = image ? mediaAccentStyle(image.accentColor) : undefined;
 
   const favoriteActive = discovery.favoriteIds.includes(vehicle.id);
   const compareActive = discovery.compareIds.includes(vehicle.id);
@@ -61,16 +64,33 @@ export function QuickView({ vehicle, onClose }: { vehicle: Vehicle; onClose: () 
         </div>
 
         {image ? (
-          <img
-            className="quickview-image"
-            src={image.src}
-            srcSet={image.srcSet}
-            sizes="(max-width: 720px) 92vw, 640px"
-            alt={vehicle.image?.alt ?? ''}
-            width={640}
-            height={420}
-            decoding="async"
-          />
+          <div
+            className={image.accentColor ? 'quickview-media has-media-accent' : 'quickview-media'}
+            style={imageStyle}
+            data-exif-removed={vehicle.image?.exifRemoved ? 'true' : undefined}
+          >
+            {blurhashUrl ? (
+              <img
+                className="media-blurhash"
+                src={blurhashUrl}
+                alt=""
+                aria-hidden="true"
+                width={64}
+                height={64}
+                decoding="async"
+              />
+            ) : null}
+            <img
+              className="quickview-image"
+              src={image.src}
+              srcSet={image.srcSet}
+              sizes="(max-width: 720px) 92vw, 640px"
+              alt={vehicle.image?.alt ?? ''}
+              width={640}
+              height={420}
+              decoding="async"
+            />
+          </div>
         ) : (
           <div className="vehicle-media-fallback quickview-fallback" aria-hidden="true">
             <span>{vehicle.brandName}</span>

@@ -3433,7 +3433,34 @@ img {
   pointer-events: none;
 }
 
-.vehicle-media img {
+.media-blurhash {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: blur(14px);
+  transform: scale(1.08);
+  pointer-events: none;
+}
+
+.vehicle-media.has-media-accent,
+.gallery-stage.has-media-accent,
+.quickview-media.has-media-accent {
+  background: var(--media-accent);
+}
+
+.vehicle-media img:not(.media-blurhash),
+.gallery-stage img:not(.media-blurhash),
+.quickview-media img:not(.media-blurhash) {
+  position: relative;
+  z-index: 1;
+}
+
+.vehicle-media img,
+.gallery-stage img,
+.quickview-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -5182,6 +5209,16 @@ img {
   padding-inline: 12px;
 }
 
+.quickview-media,
+.quickview-fallback {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-md);
+  margin-block: 16px;
+}
+
 .quickview-image,
 .quickview-fallback {
   width: 100%;
@@ -5189,6 +5226,11 @@ img {
   border-radius: var(--radius-md);
   object-fit: cover;
   margin-block: 16px;
+}
+
+.quickview-media .quickview-image {
+  display: block;
+  margin: 0;
 }
 
 .quickview-fallback {

@@ -3,7 +3,8 @@ import { Link } from '../i18n/LocalizedLink';
 import type { VehicleCard as Vehicle } from '../api/catalog';
 import { useI18n } from '../i18n/useI18n';
 import type { MessageKey } from '../i18n/messages';
-import { responsiveImage } from '../media/media';
+import { mediaAccentStyle, presentVehicleImage } from '../media/vehicleImage';
+import { useBlurhashPlaceholder } from '../media/useBlurhashPlaceholder';
 import { useReferencePrice } from '../reference/useReferencePrice';
 import { MoneyText } from './ui/MoneyText';
 import { PeekPreview } from './ui/PeekPreview';
@@ -26,7 +27,9 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
   const discovery = useDiscovery();
   const [imageFailed, setImageFailed] = useState(false);
   const showImage = vehicle.image !== null && !imageFailed;
-  const image = vehicle.image ? responsiveImage(vehicle.image.src) : null;
+  const image = vehicle.image ? presentVehicleImage(vehicle.image) : null;
+  const blurhashUrl = useBlurhashPlaceholder(showImage ? (image?.blurhash ?? null) : null);
+  const imageStyle = image ? mediaAccentStyle(image.accentColor) : undefined;
   const trimName = vehicle.trimName?.trim();
   const showTrim = Boolean(trimName) && trimName?.toLowerCase() !== vehicle.modelName.toLowerCase();
   const availabilityKey = availabilityKeys[vehicle.availability];
@@ -45,20 +48,37 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
 
   return (
     <article className="vehicle-card">
-      <div className="vehicle-media" style={{ viewTransitionName: transitionNames.media }}>
+      <div
+        className={image?.accentColor ? 'vehicle-media has-media-accent' : 'vehicle-media'}
+        style={{ viewTransitionName: transitionNames.media, ...imageStyle }}
+        data-exif-removed={vehicle.image?.exifRemoved ? 'true' : undefined}
+      >
         {showImage && image ? (
-          <img
-            src={image.src}
-            srcSet={image.srcSet}
-            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 360px"
-            alt={vehicle.image?.alt ?? ''}
-            loading="lazy"
-            decoding="async"
-            fetchPriority="low"
-            width={640}
-            height={420}
-            onError={() => setImageFailed(true)}
-          />
+          <>
+            {blurhashUrl ? (
+              <img
+                className="media-blurhash"
+                src={blurhashUrl}
+                alt=""
+                aria-hidden="true"
+                width={64}
+                height={64}
+                decoding="async"
+              />
+            ) : null}
+            <img
+              src={image.src}
+              srcSet={image.srcSet}
+              sizes="(max-width: 640px) 92vw, (max-width: 1024px) 45vw, 360px"
+              alt={vehicle.image?.alt ?? ''}
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+              width={640}
+              height={420}
+              onError={() => setImageFailed(true)}
+            />
+          </>
         ) : (
           <div className="vehicle-media-fallback" aria-hidden="true">
             <span>{vehicle.brandName}</span>
@@ -113,7 +133,21 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
             triggerClassName="icon-chip vehicle-peek-trigger"
             triggerContent={<span aria-hidden="true">◎</span>}
           >
-            <div className="peek-media">
+            <div
+              className={image?.accentColor ? 'peek-media has-media-accent' : 'peek-media'}
+              style={imageStyle}
+            >
+              {blurhashUrl ? (
+                <img
+                  className="media-blurhash"
+                  src={blurhashUrl}
+                  alt=""
+                  aria-hidden="true"
+                  width={64}
+                  height={64}
+                  decoding="async"
+                />
+              ) : null}
               {showImage && image ? (
                 <img
                   src={image.src}
