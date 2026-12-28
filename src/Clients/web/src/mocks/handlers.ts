@@ -351,6 +351,8 @@ interface MockPublicationItem {
   blockerCount: number;
   warningCount: number;
   unsatisfiedBlockers: string[];
+  version: number;
+  scheduledPublishAt: string | null;
 }
 
 const publicationQueue: MockPublicationItem[] = [
@@ -364,7 +366,9 @@ const publicationQueue: MockPublicationItem[] = [
     canPublish: true,
     blockerCount: 0,
     warningCount: 2,
-    unsatisfiedBlockers: []
+    unsatisfiedBlockers: [],
+    version: 1,
+    scheduledPublishAt: null
   },
   {
     id: 'mercedes-benz-eqe-2026',
@@ -376,9 +380,15 @@ const publicationQueue: MockPublicationItem[] = [
     canPublish: false,
     blockerCount: 1,
     warningCount: 3,
-    unsatisfiedBlockers: ['taxonomy_linked']
+    unsatisfiedBlockers: ['taxonomy_linked'],
+    version: 1,
+    scheduledPublishAt: null
   }
 ];
+
+function publicationEtag(item: MockPublicationItem): string {
+  return `"vehicle-${item.id}-${item.version}"`;
+}
 
 function publicationChecklistFor(item: MockPublicationItem) {
   const hasTaxonomy = item.id !== 'mercedes-benz-eqe-2026';
@@ -386,6 +396,8 @@ function publicationChecklistFor(item: MockPublicationItem) {
     vehicleId: item.id,
     publicationStatus: item.publicationStatus,
     canPublish: item.canPublish,
+    version: item.version,
+    scheduledPublishAt: item.scheduledPublishAt,
     items: [
       { code: 'taxonomy_linked', isBlocker: true, satisfied: hasTaxonomy, detail: hasTaxonomy ? 'Vehicle is linked to a normalized trim-year.' : 'Vehicle has no trim-year link; resolvable taxonomy is required before publishing.' },
       { code: 'specifications_present', isBlocker: true, satisfied: true, detail: 'Typed specifications: 12.' },
@@ -396,6 +408,23 @@ function publicationChecklistFor(item: MockPublicationItem) {
       { code: 'brand_published', isBlocker: false, satisfied: true, detail: 'Brand is published.' }
     ]
   };
+}
+
+function publicationPreconditionFailure(
+  item: MockPublicationItem,
+  request: Request,
+  requireIfMatch: boolean
+): Response | null {
+  const ifMatch = request.headers.get('If-Match');
+  if (!ifMatch) {
+    return requireIfMatch
+      ? HttpResponse.json({ title: 'precondition.required', code: 'precondition.required' }, { status: 428 })
+      : null;
+  }
+  if (ifMatch !== publicationEtag(item)) {
+    return HttpResponse.json({ title: 'precondition.failed', code: 'precondition.failed' }, { status: 412 });
+  }
+  return null;
 }
 
 function cartPayload() {
@@ -533,34 +562,103 @@ export const handlers = [
   http.get('/api/v1/catalog/vehicles/:id/publication-checklist', ({ params }) => {
     const item = publicationQueue.find((entry) => entry.id === params.id);
     return item
-      ? HttpResponse.json(publicationChecklistFor(item))
+      ? HttpResponse.json(publicationChecklistFor(item), {
+          headers: { ETag: publicationEtag(item), 'Cache-Control': 'no-store' }
+        })
       : HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
   }),
 
-  http.post('/api/v1/catalog/vehicles/:id/:action', async ({ params }) => {
+  http.post('/api/v1/catalog/vehicles/:id/schedule/cancel', async ({ params, request }) => {
+    const item = publicationQueue.find((entry) => entry.id === params.id);
+    if (!item) return HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
+    const precondition = publicationPreconditionFailure(item, request, true);
+    if (precondition) return precondition;
+    if (!item.scheduledPublishAt) {
+      return HttpResponse.json({ title: 'vehicle.publication.invalid_transition' }, { status: 409 });
+    }
+    item.scheduledPublishAt = null;
+    item.version += 1;
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post('/api/v1/catalog/vehicles/:id/schedule', async ({ params, request, cookies }) => {
+    const item = publicationQueue.find((entry) => entry.id === params.id);
+    if (!item) return HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
+    const precondition = publicationPreconditionFailure(item, request, true);
+    if (precondition) return precondition;
+    if (cookies[MOCK_FAIL_COOKIE] === 'publication-stale') {
+      item.version += 1;
+      return HttpResponse.json({ title: 'precondition.failed', code: 'precondition.failed' }, { status: 412 });
+    }
+    let scheduledAt = '';
+    try {
+      const body = (await request.json()) as { scheduledAt?: unknown };
+      scheduledAt = typeof body.scheduledAt === 'string' ? body.scheduledAt : '';
+    } catch {
+      return HttpResponse.json({ title: 'validation.failed' }, { status: 400 });
+    }
+    const timestamp = Date.parse(scheduledAt);
+    if (!Number.isFinite(timestamp) || timestamp <= Date.now()) {
+      return HttpResponse.json({ title: 'vehicle.publication.schedule_in_future' }, { status: 400 });
+    }
+    if (item.publicationStatus !== 'InReview') {
+      return HttpResponse.json({ title: 'vehicle.publication.invalid_transition' }, { status: 400 });
+    }
+    if (!item.canPublish) {
+      return HttpResponse.json(
+        { title: 'vehicle.publication.checklist_failed', code: 'vehicle.publication.checklist_failed' },
+        { status: 400 }
+      );
+    }
+    item.scheduledPublishAt = new Date(timestamp).toISOString();
+    item.version += 1;
+    return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post('/api/v1/catalog/vehicles/:id/:action', async ({ params, request, cookies }) => {
     const item = publicationQueue.find((entry) => entry.id === params.id);
     const action = String(params.action);
     if (!item) return HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
+    if (!['submit-review', 'publish', 'reject', 'archive'].includes(action)) {
+      return HttpResponse.json({ title: 'vehicle.publication.invalid_transition' }, { status: 400 });
+    }
+    // Mock requires the checklist ETag on every transition so the quality suite proves the
+    // client sends If-Match consistently; the real API accepts it optionally except schedule.
+    const precondition = publicationPreconditionFailure(item, request, true);
+    if (precondition) return precondition;
+    if (cookies[MOCK_FAIL_COOKIE] === 'publication-stale') {
+      item.version += 1;
+      return HttpResponse.json({ title: 'precondition.failed', code: 'precondition.failed' }, { status: 412 });
+    }
     if (action === 'submit-review') {
+      if (item.publicationStatus !== 'Draft' && item.publicationStatus !== 'Rejected') {
+        return HttpResponse.json({ title: 'vehicle.publication.invalid_transition' }, { status: 409 });
+      }
       item.publicationStatus = 'InReview';
-      return new HttpResponse(null, { status: 204 });
-    }
-    if (action === 'publish') {
+    } else if (action === 'publish') {
+      if (item.publicationStatus !== 'InReview') {
+        return HttpResponse.json({ title: 'vehicle.publication.invalid_transition' }, { status: 409 });
+      }
+      if (!item.canPublish) {
+        return HttpResponse.json(
+          { title: 'vehicle.publication.checklist_failed', code: 'vehicle.publication.checklist_failed' },
+          { status: 400 }
+        );
+      }
       item.publicationStatus = 'Published';
-      item.canPublish = true;
-      item.blockerCount = 0;
-      item.unsatisfiedBlockers = [];
-      return new HttpResponse(null, { status: 204 });
-    }
-    if (action === 'reject') {
+      item.scheduledPublishAt = null;
+    } else if (action === 'reject') {
+      if (item.publicationStatus !== 'InReview') {
+        return HttpResponse.json({ title: 'vehicle.publication.invalid_transition' }, { status: 409 });
+      }
       item.publicationStatus = 'Rejected';
-      return new HttpResponse(null, { status: 204 });
-    }
-    if (action === 'archive') {
+      item.scheduledPublishAt = null;
+    } else if (action === 'archive') {
       item.publicationStatus = 'Archived';
-      return new HttpResponse(null, { status: 204 });
+      item.scheduledPublishAt = null;
     }
-    return HttpResponse.json({ title: 'vehicle.publication.invalid_transition' }, { status: 400 });
+    item.version += 1;
+    return new HttpResponse(null, { status: 204 });
   }),
 
   http.get('/api/v1/commerce/sales/leads', () => HttpResponse.json([])),

@@ -13,6 +13,7 @@ import {
 } from '../admin/adminMetrics';
 import {
   archiveVehicle,
+  cancelScheduledVehiclePublish,
   fetchAdminFeatureFlags,
   fetchLeads,
   fetchPublicationChecklist,
@@ -27,7 +28,7 @@ import {
   type LeadDto,
   type PublicationQueueItemDto,
   type StaffQuotationDto,
-  type VehiclePublicationChecklistDto,
+  type VehiclePublicationChecklistResource,
 } from '../admin/adminApi';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
@@ -85,7 +86,13 @@ const CHECKLIST_LABELS: Record<string, MessageKey> = {
   brand_published: 'admin.publication.check.brand_published',
 };
 
-type PublicationAction = 'submit' | 'publish' | 'reject' | 'archive';
+type PublicationAction = 'submit' | 'publish' | 'reject' | 'archive' | 'cancel-schedule';
+
+interface PublicationActionFailure {
+  key: MessageKey;
+  conflict: boolean;
+  refresh: boolean;
+}
 
 type ResourceState = 'ok' | 'denied' | 'error';
 interface Settled<T> {
@@ -121,17 +128,28 @@ function publicationPillClass(status: string): string {
   return 'is-off';
 }
 
-function publicationActionError(error: unknown): MessageKey {
+function publicationActionError(error: unknown): PublicationActionFailure {
   if (error instanceof ApiError) {
-    if (error.status === 401 || error.status === 403) return 'admin.publication.action.forbidden';
-    if (error.status === 409) return 'admin.publication.action.conflict';
+    if (error.status === 401 || error.status === 403) {
+      return { key: 'admin.publication.action.forbidden', conflict: false, refresh: false };
+    }
+    if (error.status === 428) {
+      return { key: 'admin.publication.action.preconditionRequired', conflict: true, refresh: true };
+    }
+    if (error.status === 412) {
+      return { key: 'admin.publication.action.preconditionFailed', conflict: true, refresh: true };
+    }
+    if (error.status === 409) {
+      return { key: 'admin.publication.action.conflict', conflict: true, refresh: true };
+    }
     if (error.status === 400) {
-      return error.problem.code === 'vehicle.publication.checklist_failed'
-        ? 'admin.publication.action.blocked'
-        : 'admin.publication.action.conflict';
+      if (error.problem.code === 'vehicle.publication.checklist_failed') {
+        return { key: 'admin.publication.action.blocked', conflict: false, refresh: true };
+      }
+      return { key: 'admin.publication.action.conflict', conflict: true, refresh: true };
     }
   }
-  return 'admin.publication.action.failed';
+  return { key: 'admin.publication.action.failed', conflict: false, refresh: false };
 }
 
 function AdminConsoleSkeleton({ label }: { label: string }) {
@@ -157,17 +175,18 @@ function AdminConsoleSkeleton({ label }: { label: string }) {
  * instead of a zero, and the activity chart is drawn only from real lead timestamps.
  */
 export function AdminConsolePage() {
-  const { t, formatNumber } = useI18n();
+  const { t, formatNumber, formatDateTime } = useI18n();
   const { user, loading: authLoading } = useAuth();
 
   const [snapshot, setSnapshot] = useState<AdminSnapshot | null>(null);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [reloadKey, setReloadKey] = useState(0);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
-  const [checklist, setChecklist] = useState<VehiclePublicationChecklistDto | null>(null);
+  const [checklistResource, setChecklistResource] = useState<VehiclePublicationChecklistResource | null>(null);
   const [checklistPhase, setChecklistPhase] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
   const [actionBusy, setActionBusy] = useState(false);
   const [actionError, setActionError] = useState<MessageKey | null>(null);
+  const [conflictNotice, setConflictNotice] = useState<MessageKey | null>(null);
 
   const allowed = user ? adminHasRole(user.roles) : false;
   const canUpdatePublication = user ? adminCanUpdateCatalog(user.roles) : false;
@@ -218,19 +237,30 @@ export function AdminConsolePage() {
     };
   }, [allowed, reloadKey]);
 
+  const togglePublicationVehicle = useCallback((vehicleId: string) => {
+    setActionError(null);
+    setConflictNotice(null);
+    setSelectedVehicleId((current) => (current === vehicleId ? null : vehicleId));
+  }, []);
+
+  const closePublicationVehicle = useCallback(() => {
+    setActionError(null);
+    setConflictNotice(null);
+    setSelectedVehicleId(null);
+  }, []);
+
   useEffect(() => {
     if (!selectedVehicleId) return;
     const controller = new AbortController();
     let cancelled = false;
 
     void (async () => {
-      setChecklist(null);
-      setActionError(null);
+      setChecklistResource(null);
       setChecklistPhase('loading');
       try {
         const next = await fetchPublicationChecklist(selectedVehicleId, controller.signal);
         if (cancelled) return;
-        setChecklist(next);
+        setChecklistResource(next);
         setChecklistPhase('ready');
       } catch {
         if (!cancelled) setChecklistPhase('failed');
@@ -244,17 +274,28 @@ export function AdminConsolePage() {
   }, [selectedVehicleId, reloadKey]);
 
   const runPublicationAction = useCallback(
-    async (action: PublicationAction, vehicleId: string) => {
+    async (action: PublicationAction, vehicleId: string, etag: string) => {
       setActionBusy(true);
       setActionError(null);
+      setConflictNotice(null);
       try {
-        if (action === 'submit') await submitVehicleForReview(vehicleId);
-        else if (action === 'publish') await publishVehicle(vehicleId);
-        else if (action === 'reject') await rejectVehicle(vehicleId);
-        else await archiveVehicle(vehicleId);
+        if (action === 'submit') await submitVehicleForReview(vehicleId, etag);
+        else if (action === 'publish') await publishVehicle(vehicleId, etag);
+        else if (action === 'reject') await rejectVehicle(vehicleId, etag);
+        else if (action === 'archive') await archiveVehicle(vehicleId, etag);
+        else await cancelScheduledVehiclePublish(vehicleId, etag);
         refreshAfterAction();
       } catch (error) {
-        setActionError(publicationActionError(error));
+        const failure = publicationActionError(error);
+        if (failure.conflict) {
+          // Stale/missing precondition: reload the latest queue and checklist, then let the
+          // editor review the fresh state before deciding whether to retry. Never blind-retry.
+          setConflictNotice(failure.key);
+          if (failure.refresh) refreshAfterAction();
+        } else {
+          setActionError(failure.key);
+          if (failure.refresh) refreshAfterAction();
+        }
       } finally {
         setActionBusy(false);
       }
@@ -413,14 +454,19 @@ export function AdminConsolePage() {
   const publicationItems = snapshot.publication.value?.items ?? [];
   const publicationTotal = snapshot.publication.value?.totalCount ?? publicationItems.length;
   const selectedVehicle = publicationItems.find((item) => item.id === selectedVehicleId) ?? null;
-  const activeChecklist = checklist && checklist.vehicleId === selectedVehicleId ? checklist : null;
+  const activeResource =
+    checklistResource && checklistResource.checklist.vehicleId === selectedVehicleId ? checklistResource : null;
+  const activeChecklist = activeResource?.checklist ?? null;
+  const activeEtag = activeResource?.etag ?? '';
   const selectedStatus = activeChecklist?.publicationStatus ?? selectedVehicle?.publicationStatus ?? '';
   const selectedStatusKey = PUBLICATION_STATUS_LABELS[selectedStatus];
   const canSubmit = canUpdatePublication && (selectedStatus === 'Draft' || selectedStatus === 'Rejected');
   const canPublish = canPublishPublication && selectedStatus === 'InReview';
   const canReject = canUpdatePublication && selectedStatus === 'InReview';
   const canArchive = canPublishPublication && selectedStatus !== 'Archived';
-  const hasPublicationActions = canSubmit || canPublish || canReject || canArchive;
+  const canCancelSchedule =
+    canPublishPublication && selectedStatus === 'InReview' && Boolean(activeChecklist?.scheduledPublishAt);
+  const hasPublicationActions = canSubmit || canPublish || canReject || canArchive || canCancelSchedule;
 
   const publicationColumns: DataGridColumn<PublicationQueueItemDto>[] = [
     {
@@ -478,7 +524,7 @@ export function AdminConsolePage() {
           type="button"
           className="button button-ghost"
           aria-expanded={selectedVehicleId === item.id}
-          onClick={() => setSelectedVehicleId((current) => (current === item.id ? null : item.id))}
+          onClick={() => togglePublicationVehicle(item.id)}
         >
           {t('admin.publication.checklist')}
         </button>
@@ -631,7 +677,7 @@ export function AdminConsolePage() {
                     ? vehicleTitle([selectedVehicle.brandName, selectedVehicle.modelName]) || selectedVehicle.id
                     : selectedVehicleId}
                 </h4>
-                <button type="button" className="button button-ghost" onClick={() => setSelectedVehicleId(null)}>
+                <button type="button" className="button button-ghost" onClick={closePublicationVehicle}>
                   {t('admin.publication.close')}
                 </button>
               </header>
@@ -654,7 +700,27 @@ export function AdminConsolePage() {
                     <span className={`admin-pill ${activeChecklist.canPublish ? 'is-ok' : 'is-off'}`}>
                       {activeChecklist.canPublish ? t('admin.publication.ready') : t('admin.publication.blocked')}
                     </span>
+                    {activeChecklist.scheduledPublishAt ? (
+                      <span className="admin-muted">
+                        {t('admin.publication.scheduledFor', {
+                          date: formatDateTime(activeChecklist.scheduledPublishAt),
+                        })}
+                      </span>
+                    ) : null}
                   </p>
+
+                  {conflictNotice ? (
+                    <div className="admin-publication-conflict" role="alert">
+                      <p>{t(conflictNotice)}</p>
+                      <button
+                        type="button"
+                        className="button button-ghost"
+                        onClick={() => setConflictNotice(null)}
+                      >
+                        {t('admin.publication.conflict.reviewed')}
+                      </button>
+                    </div>
+                  ) : null}
 
                   <ul className="admin-checklist">
                     {activeChecklist.items.map((item) => {
@@ -686,7 +752,7 @@ export function AdminConsolePage() {
                           type="button"
                           className="button button-primary"
                           disabled={actionBusy}
-                          onClick={() => void runPublicationAction('submit', activeChecklist.vehicleId)}
+                          onClick={() => void runPublicationAction('submit', activeChecklist.vehicleId, activeEtag)}
                         >
                           {actionBusy ? t('admin.publication.action.working') : t('admin.publication.action.submit')}
                         </button>
@@ -697,7 +763,7 @@ export function AdminConsolePage() {
                           className="button button-primary"
                           disabled={actionBusy || !activeChecklist.canPublish}
                           title={!activeChecklist.canPublish ? t('admin.publication.action.blocked') : undefined}
-                          onClick={() => void runPublicationAction('publish', activeChecklist.vehicleId)}
+                          onClick={() => void runPublicationAction('publish', activeChecklist.vehicleId, activeEtag)}
                         >
                           {actionBusy ? t('admin.publication.action.working') : t('admin.publication.action.publish')}
                         </button>
@@ -707,9 +773,21 @@ export function AdminConsolePage() {
                           type="button"
                           className="button button-ghost"
                           disabled={actionBusy}
-                          onClick={() => void runPublicationAction('reject', activeChecklist.vehicleId)}
+                          onClick={() => void runPublicationAction('reject', activeChecklist.vehicleId, activeEtag)}
                         >
                           {actionBusy ? t('admin.publication.action.working') : t('admin.publication.action.reject')}
+                        </button>
+                      ) : null}
+                      {canCancelSchedule ? (
+                        <button
+                          type="button"
+                          className="button button-ghost"
+                          disabled={actionBusy}
+                          onClick={() => void runPublicationAction('cancel-schedule', activeChecklist.vehicleId, activeEtag)}
+                        >
+                          {actionBusy
+                            ? t('admin.publication.action.working')
+                            : t('admin.publication.action.cancelSchedule')}
                         </button>
                       ) : null}
                       {canArchive ? (
@@ -717,7 +795,7 @@ export function AdminConsolePage() {
                           type="button"
                           className="button button-ghost"
                           disabled={actionBusy}
-                          onClick={() => void runPublicationAction('archive', activeChecklist.vehicleId)}
+                          onClick={() => void runPublicationAction('archive', activeChecklist.vehicleId, activeEtag)}
                         >
                           {actionBusy ? t('admin.publication.action.working') : t('admin.publication.action.archive')}
                         </button>

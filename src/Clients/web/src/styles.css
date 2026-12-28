@@ -6931,6 +6931,31 @@ img {
   font-size: 12px;
 }
 
+.admin-publication-conflict {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 1px solid color-mix(in srgb, var(--warning-text) 35%, transparent);
+  border-radius: var(--radius-sm);
+  background: var(--warning-soft);
+  color: var(--warning-text);
+  font-size: 12.5px;
+}
+
+.admin-publication-conflict p {
+  margin: 0;
+  flex: 1 1 260px;
+}
+
+.admin-publication-conflict .button {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
 /* ---------- CRM pipeline ---------- */
 .crm-page {
   padding-top: 40px;

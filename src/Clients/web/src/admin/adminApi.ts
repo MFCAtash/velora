@@ -114,6 +114,8 @@ export interface PublicationQueueItemDto {
   blockerCount: number;
   warningCount: number;
   unsatisfiedBlockers: string[];
+  version: number;
+  scheduledPublishAt: string | null;
 }
 
 export interface PublicationChecklistItemDto {
@@ -128,36 +130,97 @@ export interface VehiclePublicationChecklistDto {
   publicationStatus: string;
   canPublish: boolean;
   items: PublicationChecklistItemDto[];
+  version: number;
+  scheduledPublishAt: string | null;
+}
+
+/** Checklist payload plus the strong ETag required by optimistic-concurrency checks. */
+export interface VehiclePublicationChecklistResource {
+  checklist: VehiclePublicationChecklistDto;
+  etag: string;
 }
 
 export function fetchPublicationQueue(signal?: AbortSignal): Promise<Paged<PublicationQueueItemDto>> {
   return api.get<Paged<PublicationQueueItemDto>>(`${catalogBase}/publication-queue?page=1&pageSize=100`, signal);
 }
 
-export function fetchPublicationChecklist(
+export async function fetchPublicationChecklist(
   vehicleId: string,
   signal?: AbortSignal,
-): Promise<VehiclePublicationChecklistDto> {
-  return api.get<VehiclePublicationChecklistDto>(
+): Promise<VehiclePublicationChecklistResource> {
+  const response = await api.getWithMeta<VehiclePublicationChecklistDto>(
     `${catalogBase}/${encodeURIComponent(vehicleId)}/publication-checklist`,
     signal,
   );
+  return { checklist: response.data, etag: response.headers.get('ETag') ?? '' };
 }
 
-export function submitVehicleForReview(vehicleId: string, signal?: AbortSignal): Promise<void> {
-  return api.post<void>(`${catalogBase}/${encodeURIComponent(vehicleId)}/submit-review`, undefined, signal);
+/**
+ * Publication transitions send the strong ETag read with the checklist as `If-Match`, so a stale
+ * tab gets 412 instead of overwriting another editor. Scheduling and cancellation require it
+ * server-side; the editor sends it on every transition for consistent optimistic concurrency.
+ */
+export function submitVehicleForReview(vehicleId: string, etag: string, signal?: AbortSignal): Promise<void> {
+  return api.post<void>(
+    `${catalogBase}/${encodeURIComponent(vehicleId)}/submit-review`,
+    undefined,
+    signal,
+    etag ? { ifMatch: etag } : undefined,
+  );
 }
 
-export function publishVehicle(vehicleId: string, signal?: AbortSignal): Promise<void> {
-  return api.post<void>(`${catalogBase}/${encodeURIComponent(vehicleId)}/publish`, undefined, signal);
+export function publishVehicle(vehicleId: string, etag: string, signal?: AbortSignal): Promise<void> {
+  return api.post<void>(
+    `${catalogBase}/${encodeURIComponent(vehicleId)}/publish`,
+    undefined,
+    signal,
+    etag ? { ifMatch: etag } : undefined,
+  );
 }
 
-export function rejectVehicle(vehicleId: string, signal?: AbortSignal): Promise<void> {
-  return api.post<void>(`${catalogBase}/${encodeURIComponent(vehicleId)}/reject`, undefined, signal);
+export function rejectVehicle(vehicleId: string, etag: string, signal?: AbortSignal): Promise<void> {
+  return api.post<void>(
+    `${catalogBase}/${encodeURIComponent(vehicleId)}/reject`,
+    undefined,
+    signal,
+    etag ? { ifMatch: etag } : undefined,
+  );
 }
 
-export function archiveVehicle(vehicleId: string, signal?: AbortSignal): Promise<void> {
-  return api.post<void>(`${catalogBase}/${encodeURIComponent(vehicleId)}/archive`, undefined, signal);
+export function archiveVehicle(vehicleId: string, etag: string, signal?: AbortSignal): Promise<void> {
+  return api.post<void>(
+    `${catalogBase}/${encodeURIComponent(vehicleId)}/archive`,
+    undefined,
+    signal,
+    etag ? { ifMatch: etag } : undefined,
+  );
+}
+
+export function scheduleVehiclePublish(
+  vehicleId: string,
+  scheduledAt: string,
+  etag: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  return api.post<void>(
+    `${catalogBase}/${encodeURIComponent(vehicleId)}/schedule`,
+    { scheduledAt },
+    signal,
+    etag ? { ifMatch: etag } : undefined,
+  );
+}
+
+export function cancelScheduledVehiclePublish(
+  vehicleId: string,
+  etag: string,
+  signal?: AbortSignal,
+): Promise<void> {
+  return api.post<void>(
+    `${catalogBase}/${encodeURIComponent(vehicleId)}/schedule/cancel`,
+    undefined,
+    signal,
+    etag ? { ifMatch: etag } : undefined,
+  );
 }
 
 /**
