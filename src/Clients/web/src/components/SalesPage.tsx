@@ -38,6 +38,7 @@ import {
   type PurchaseRequestFormValues
 } from '../forms/formValidation';
 import { useFormDraft } from '../forms/useFormDraft';
+import { createServerDraftTransport } from '../forms/serverDraftTransport';
 import { clearSubmissionKey, stableIdempotencyKey, type SubmissionKeyRef } from '../forms/formSubmission';
 
 export interface QuotationSnapshotDto {
@@ -172,8 +173,12 @@ export function SalesPage() {
     [purchaseAction]
   );
 
-  // Purchase requests contain PII, so the draft lives only in memory (never a cookie)
-  // and is cleared on success or discard.
+  // Purchase requests contain PII: never cookies or web storage. Signed-in users may use the
+  // owner-scoped server draft (24h TTL, ETag/If-Match); guests stay in memory only.
+  const purchaseDraftTransport = useMemo(
+    () => createServerDraftTransport<PurchaseRequestFormValues>(api),
+    []
+  );
   const purchaseDraft = useFormDraft<PurchaseRequestFormValues>({
     draftKey: PURCHASE_REQUEST_DRAFT_KEY,
     owner: user?.userId ?? 'guest',
@@ -182,6 +187,7 @@ export function SalesPage() {
     initialValues: PURCHASE_REQUEST_EMPTY,
     onRestore: restorePurchaseValues,
     store: memoryDraftStore,
+    transport: user ? purchaseDraftTransport : undefined,
     enabled: Boolean(user),
     hasSensitiveContent: hasSensitiveSalesContent
   });

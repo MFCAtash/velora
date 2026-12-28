@@ -15,6 +15,8 @@ import {
   type DraftEnvelope
 } from '../src/forms/formDraft';
 import { clearSubmissionKey, stableIdempotencyKey } from '../src/forms/formSubmission';
+import { createServerDraftTransport } from '../src/forms/serverDraftTransport';
+import { ApiError, type ApiResponse, type FormDraftDto } from '../src/api/sdk';
 import {
   ALERT_RULE_EMPTY,
   ALERT_RULE_FIELDS,
@@ -522,6 +524,75 @@ test.describe('forms pure validation, mapping and drafts', () => {
     expect(
       memoryDraftStore.load({ ...expectation, key: 'shared' })
     ).toEqual({ status: 'none' });
+  });
+
+  test('server draft transport keeps ETags in memory and reports conflicts as unsaved', async () => {
+    const calls: Array<{ method: string; ifMatch?: string; body?: unknown }> = [];
+    let stored: FormDraftDto | null = null;
+    let etag = '"form-draft:alert-rule:1"';
+    let rejectStale = false;
+    const response = (draft: FormDraftDto): ApiResponse<FormDraftDto> => ({
+      data: draft,
+      status: 200,
+      headers: new Headers({ etag })
+    });
+    const transport = createServerDraftTransport<Record<string, unknown>>({
+      getDraft: async () => {
+        calls.push({ method: 'GET' });
+        if (!stored) throw new ApiError(404, { status: 404 });
+        return response(stored);
+      },
+      saveDraft: async (_key, body, ifMatch) => {
+        calls.push({ method: 'PUT', ifMatch, body });
+        if (rejectStale) throw new ApiError(412, { status: 412 });
+        if (stored && !ifMatch) throw new ApiError(428, { status: 428 });
+        stored = {
+          key: 'alert-rule',
+          schemaVersion: body.schemaVersion,
+          revision: stored ? stored.revision + 1 : 1,
+          data: body.data,
+          updatedAt: new Date().toISOString(),
+          expiresAt: new Date(Date.now() + 86_400_000).toISOString()
+        };
+        etag = `"form-draft:alert-rule:${stored.revision}"`;
+        return response(stored);
+      },
+      deleteDraft: async () => {
+        calls.push({ method: 'DELETE' });
+        stored = null;
+      }
+    });
+
+    expect(await transport.load({ key: 'alert-rule', owner: 'u1', version: DRAFT_VERSION })).toEqual({
+      status: 'none'
+    });
+    const envelope: DraftEnvelope<Record<string, unknown>> = {
+      version: DRAFT_VERSION,
+      key: 'alert-rule',
+      owner: 'u1',
+      updatedAt: Date.now(),
+      expiresAt: Date.now() + DRAFT_TTL_MS,
+      data: { name: 'Weekend' }
+    };
+    expect(await transport.save(envelope)).toBe(true);
+    expect(calls.at(-1)).toMatchObject({ method: 'PUT' });
+    expect(calls.at(-1)?.ifMatch).toBeUndefined();
+
+    const loaded = await transport.load({ key: 'alert-rule', owner: 'u1', version: DRAFT_VERSION });
+    expect(loaded).toMatchObject({ status: 'found', data: { name: 'Weekend' } });
+
+    expect(await transport.save({ ...envelope, data: { name: 'Weekend M5' } })).toBe(true);
+    expect(calls.at(-1)?.ifMatch).toBe('"form-draft:alert-rule:1"');
+
+    // A stale/concurrent save is rejected and the cached ETag is dropped.
+    rejectStale = true;
+    expect(await transport.save({ ...envelope, data: { name: 'Conflict' } })).toBe(false);
+    rejectStale = false;
+    expect(await transport.save({ ...envelope, data: { name: 'Retry' } })).toBe(false);
+    expect(calls.at(-1)?.ifMatch).toBeUndefined();
+
+    await transport.clear({ key: 'alert-rule', owner: 'u1' });
+    expect(calls.at(-1)?.method).toBe('DELETE');
   });
 
   test('idempotency keys stay stable per payload and rotate after clear', () => {

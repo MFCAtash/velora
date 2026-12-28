@@ -199,6 +199,16 @@ export interface PublicFeatureFlagsDto {
   flags: Record<string, boolean>;
 }
 
+/** Owner-scoped server form draft (authenticated only; 24h server TTL; ETag/If-Match). */
+export interface FormDraftDto {
+  key: string;
+  schemaVersion: number;
+  revision: number;
+  data: unknown;
+  updatedAt: string;
+  expiresAt: string;
+}
+
 export interface ArticleBlockDto {
   type: string;
   text: string | null;
@@ -506,6 +516,28 @@ export function createApiClient(options: ApiClientOptions = {}) {
     getOfflinePack(locale?: string, signal?: AbortSignal): Promise<OfflinePackDto> {
       const query = locale ? `?locale=${encodeURIComponent(locale)}` : '';
       return get(`/api/v1/content/offline-pack${query}`, signal);
+    },
+
+    // Platform server drafts (signed-in user only; one owner per session; ETag/If-Match).
+    getDraft(key: string, signal?: AbortSignal): Promise<ApiResponse<FormDraftDto>> {
+      return getWithMeta<FormDraftDto>(`/api/v1/platform/drafts/${encodeURIComponent(key)}`, signal);
+    },
+    saveDraft(
+      key: string,
+      body: { schemaVersion: number; data: unknown },
+      ifMatch?: string,
+      signal?: AbortSignal,
+    ): Promise<ApiResponse<FormDraftDto>> {
+      return sendWithMeta<FormDraftDto>(
+        'PUT',
+        `/api/v1/platform/drafts/${encodeURIComponent(key)}`,
+        body,
+        signal,
+        { ifMatch },
+      );
+    },
+    deleteDraft(key: string, signal?: AbortSignal): Promise<void> {
+      return send<void>('DELETE', `/api/v1/platform/drafts/${encodeURIComponent(key)}`, undefined, signal);
     },
 
     // Identity (cookie session; CSRF on every unsafe verb; uniform error bodies).

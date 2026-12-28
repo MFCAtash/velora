@@ -5,8 +5,10 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
 using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Application.FeatureFlags;
 using Velora.BuildingBlocks.Domain;
 using Velora.Content.Application.Articles;
+using Velora.Content.Contracts;
 using Velora.Content.Domain.Articles;
 
 namespace Velora.Content.Api.Articles;
@@ -42,45 +44,62 @@ public static class ArticleEndpoints
         group.MapGet("/articles", async (
                 HttpContext http,
                 ListPublicArticlesHandler handler,
+                IPublicFeatureFlagGate featureGate,
                 string? locale = null,
                 int page = 1,
                 int pageSize = 20,
                 CancellationToken cancellationToken = default) =>
             {
+                var disabled = await RequirePublicFeatureAsync(
+                    http, featureGate, ContentContract.ArticlesFeatureFlag, cancellationToken);
+                if (disabled is not null)
+                {
+                    return disabled;
+                }
+
                 var result = await handler.HandleAsync(
                     new ListPublicArticlesQuery(locale, page, pageSize),
                     cancellationToken);
                 if (result.IsSuccess)
                 {
-                    http.Response.Headers.CacheControl = "public, max-age=60";
+                    ApplyPublicCacheControl(http);
                 }
 
                 return result.ToHttpResult(TypedResults.Ok);
             })
             .AllowAnonymous()
             .WithName("ListPublicArticles")
-            .WithSummary("Lists published editorial articles for a locale (F6/6B).")
+            .WithSummary("Lists published editorial articles for a locale (F6/6B); gated by content.articles server-side.")
             .Produces<PagedResult<PublicArticleSummaryDto>>()
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapGet("/articles/{slug}", async (
                 string slug,
                 HttpContext http,
                 GetPublicArticleHandler handler,
+                IPublicFeatureFlagGate featureGate,
                 string? locale = null,
                 CancellationToken cancellationToken = default) =>
             {
+                var disabled = await RequirePublicFeatureAsync(
+                    http, featureGate, ContentContract.ArticlesFeatureFlag, cancellationToken);
+                if (disabled is not null)
+                {
+                    return disabled;
+                }
+
                 var result = await handler.HandleAsync(new GetPublicArticleQuery(slug, locale), cancellationToken);
                 if (result.IsSuccess)
                 {
-                    http.Response.Headers.CacheControl = "public, max-age=60";
+                    ApplyPublicCacheControl(http);
                 }
 
                 return result.ToHttpResult(TypedResults.Ok);
             })
             .AllowAnonymous()
             .WithName("GetPublicArticle")
-            .WithSummary("Reads one published article by slug for a locale (F6/6B).")
+            .WithSummary("Reads one published article by slug for a locale (F6/6B); gated by content.articles server-side.")
             .Produces<PublicArticleDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -88,23 +107,32 @@ public static class ArticleEndpoints
         group.MapGet("/offline-pack", async (
                 HttpContext http,
                 GetOfflinePackHandler handler,
+                IPublicFeatureFlagGate featureGate,
                 string? locale = null,
                 CancellationToken cancellationToken = default) =>
             {
+                var disabled = await RequirePublicFeatureAsync(
+                    http, featureGate, ContentContract.OfflinePackFeatureFlag, cancellationToken);
+                if (disabled is not null)
+                {
+                    return disabled;
+                }
+
                 var result = await handler.HandleAsync(new GetOfflinePackQuery(locale), cancellationToken);
                 if (result.IsSuccess)
                 {
                     // Public content only. The client caches a pack only after explicit user opt-in.
-                    http.Response.Headers.CacheControl = "public, max-age=60";
+                    ApplyPublicCacheControl(http);
                 }
 
                 return result.ToHttpResult(TypedResults.Ok);
             })
             .AllowAnonymous()
             .WithName("GetOfflinePack")
-            .WithSummary("Versioned public offline pack of published articles with expiry (F6/6B).")
+            .WithSummary("Versioned public offline pack of published articles with expiry (F6/6B); gated by content.offline-pack server-side.")
             .Produces<OfflinePackDto>()
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static void MapStaffEndpoints(IEndpointRouteBuilder app)
@@ -585,6 +613,41 @@ public static class ArticleEndpoints
         http.User.Identity?.Name
         ?? http.User.FindFirstValue(ClaimTypes.NameIdentifier)
         ?? "unknown";
+
+    /// <summary>
+    /// Public content endpoints enforce their code-owned feature flag on the server. Disabled,
+    /// kill-switched or missing flags fail closed with an indistinguishable 404 so consumers
+    /// cannot bypass a rollout/kill switch by calling the API directly.
+    /// </summary>
+    private static async Task<IResult?> RequirePublicFeatureAsync(
+        HttpContext http,
+        IPublicFeatureFlagGate featureGate,
+        string key,
+        CancellationToken cancellationToken)
+    {
+        var userId = Guid.TryParse(http.User.FindFirstValue(ClaimTypes.NameIdentifier), out var parsed)
+            ? parsed
+            : (Guid?)null;
+        var roles = http.User.FindAll(ClaimTypes.Role).Select(claim => claim.Value).ToArray();
+        if (await featureGate.IsEnabledAsync(key, userId, roles, cancellationToken))
+        {
+            return null;
+        }
+
+        http.Response.Headers.CacheControl = "no-store";
+        return ApiResultExtensions.Problem(Error.NotFound(
+            "content.feature_disabled",
+            "This content feature is not available."));
+    }
+
+    /// <summary>
+    /// Anonymous callers may share the short public cache; authenticated callers are evaluated
+    /// against role/rollout rules and therefore must never be served from a shared cache.
+    /// </summary>
+    private static void ApplyPublicCacheControl(HttpContext http) =>
+        http.Response.Headers.CacheControl = http.User.Identity?.IsAuthenticated == true
+            ? "private, max-age=60"
+            : "public, max-age=60";
 
     private static List<ArticleTranslationInput> ToInputs(
         IReadOnlyList<ArticleTranslationRequest>? translations) =>

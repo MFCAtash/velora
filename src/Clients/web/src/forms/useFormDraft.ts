@@ -152,13 +152,25 @@ export function useFormDraft<T extends Record<string, unknown>>(
       setSavedAt(null);
       setErrorKey(null);
 
+      const loadLocalFallback = (): boolean => {
+        const outcome = store.load<unknown>({ key: draftKey, owner, version, now: Date.now() });
+        if (outcome.status === 'found') {
+          applyFound(outcome.data, outcome.updatedAt);
+          return true;
+        }
+        return false;
+      };
+
       if (transport) {
         void transport
           .load({ key: draftKey, owner, version })
           .then((result) => {
             if (cancelled) return;
-            if (result.status === 'found') applyFound(result.data, result.updatedAt);
-            else if (result.status === 'error') {
+            if (result.status === 'found') {
+              // Server draft is authoritative once loaded; drop any stale local backup.
+              store.clear({ key: draftKey, owner });
+              applyFound(result.data, result.updatedAt);
+            } else if (!loadLocalFallback() && result.status === 'error') {
               setErrorKey('form.draft.loadFailed');
               setStatus('error');
             }
@@ -166,15 +178,16 @@ export function useFormDraft<T extends Record<string, unknown>>(
           })
           .catch(() => {
             if (cancelled) return;
-            setErrorKey('form.draft.loadFailed');
-            setStatus('error');
+            if (!loadLocalFallback()) {
+              setErrorKey('form.draft.loadFailed');
+              setStatus('error');
+            }
             setLoadedFor(token);
           });
         return;
       }
 
-      const outcome = store.load<unknown>({ key: draftKey, owner, version, now: Date.now() });
-      if (outcome.status === 'found') applyFound(outcome.data, outcome.updatedAt);
+      loadLocalFallback();
       setLoadedFor(token);
     };
 
@@ -193,7 +206,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
     if (sameDraftFields(values, initialValues, fields)) {
       lastSignatureRef.current = signature;
       if (transport) void transport.clear({ key: draftKey, owner });
-      else store.clear({ key: draftKey, owner });
+      store.clear({ key: draftKey, owner });
       if (mountedRef.current) {
         setSavedAt(null);
         setErrorKey(null);
@@ -206,7 +219,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
     if (hasSensitiveContent?.(values)) {
       lastSignatureRef.current = signature;
       if (transport) void transport.clear({ key: draftKey, owner });
-      else store.clear({ key: draftKey, owner });
+      store.clear({ key: draftKey, owner });
       if (mountedRef.current) {
         setSavedAt(null);
         setErrorKey(null);
@@ -234,6 +247,14 @@ export function useFormDraft<T extends Record<string, unknown>>(
         ok = await transport.save(envelope as DraftEnvelope<T>);
       } catch {
         ok = false;
+      }
+      if (ok) {
+        // The server copy is now canonical; never keep a duplicate local backup.
+        store.clear({ key: draftKey, owner });
+      } else {
+        // Offline/resilient fallback: keep an allowlisted local backup (non-sensitive cookie
+        // or memory store for PII forms) so the user does not lose in-progress input.
+        ok = store.save(envelope);
       }
     } else {
       ok = store.save(envelope);
@@ -295,7 +316,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
       pendingRef.current = false;
       lastSignatureRef.current = signature;
       if (transport) void transport.clear({ key: draftKey, owner });
-      else store.clear({ key: draftKey, owner });
+      store.clear({ key: draftKey, owner });
       let cancelled = false;
       void Promise.resolve().then(() => {
         if (cancelled || !mountedRef.current) return;
@@ -341,7 +362,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
     pendingRef.current = false;
     lastSignatureRef.current = signature;
     if (transport) void transport.clear({ key: draftKey, owner });
-    else store.clear({ key: draftKey, owner });
+    store.clear({ key: draftKey, owner });
     setStatus('idle');
     setSavedAt(null);
     setErrorKey(null);

@@ -28,6 +28,7 @@ import {
   type FieldErrors
 } from '../forms/formValidation';
 import { useFormDraft } from '../forms/useFormDraft';
+import { createServerDraftTransport } from '../forms/serverDraftTransport';
 import { clearSubmissionKey, stableIdempotencyKey, type SubmissionKeyRef } from '../forms/formSubmission';
 
 export interface AlertRule {
@@ -94,6 +95,11 @@ export function AlertsPage() {
     [createAction]
   );
 
+  const draftTransport = useMemo(
+    () => createServerDraftTransport<AlertRuleFormValues>(api),
+    []
+  );
+
   const draft = useFormDraft<AlertRuleFormValues>({
     draftKey: ALERT_RULE_DRAFT_KEY,
     owner: user?.userId ?? 'guest',
@@ -102,6 +108,7 @@ export function AlertsPage() {
     initialValues: ALERT_RULE_EMPTY,
     onRestore: restoreValues,
     store: alertRuleDraftStore,
+    transport: user ? draftTransport : undefined,
     enabled: Boolean(user),
     hasSensitiveContent: hasProhibitedAlertContent
   });

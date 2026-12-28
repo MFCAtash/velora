@@ -66,3 +66,48 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM platform.__ef_migrations_history WHERE "MigrationId" = '20261228055212_AddFormDrafts') THEN
+    CREATE TABLE platform.form_drafts (
+        id uuid NOT NULL,
+        owner_user_id uuid NOT NULL,
+        key character varying(64) NOT NULL,
+        schema_version integer NOT NULL,
+        revision integer NOT NULL,
+        payload jsonb NOT NULL,
+        updated_at timestamptz NOT NULL,
+        expires_at timestamptz NOT NULL,
+        created_at timestamptz NOT NULL,
+        CONSTRAINT "PK_form_drafts" PRIMARY KEY (id),
+        CONSTRAINT ck_form_drafts_payload_length CHECK (length(payload::text) BETWEEN 2 AND 20000),
+        CONSTRAINT ck_form_drafts_schema_version CHECK (schema_version BETWEEN 1 AND 100)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM platform.__ef_migrations_history WHERE "MigrationId" = '20261228055212_AddFormDrafts') THEN
+    CREATE INDEX ix_form_drafts_expires_at ON platform.form_drafts (expires_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM platform.__ef_migrations_history WHERE "MigrationId" = '20261228055212_AddFormDrafts') THEN
+    CREATE UNIQUE INDEX ux_form_drafts_owner_key ON platform.form_drafts (owner_user_id, key);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM platform.__ef_migrations_history WHERE "MigrationId" = '20261228055212_AddFormDrafts') THEN
+    INSERT INTO platform.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261228055212_AddFormDrafts', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;

@@ -3,6 +3,7 @@ using Velora.BuildingBlocks.Infrastructure;
 using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.BuildingBlocks.Infrastructure.Inbox;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
+using Velora.Platform.Domain.Drafts;
 using Velora.Platform.Domain.FeatureFlags;
 
 namespace Velora.Platform.Infrastructure;
@@ -11,6 +12,8 @@ public sealed class PlatformDbContext(DbContextOptions<PlatformDbContext> option
     : DbContext(options), IOutboxDbContext, IInboxDbContext, IAuditDbContext
 {
     public DbSet<FeatureFlag> FeatureFlags => Set<FeatureFlag>();
+
+    public DbSet<FormDraft> FormDrafts => Set<FormDraft>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 

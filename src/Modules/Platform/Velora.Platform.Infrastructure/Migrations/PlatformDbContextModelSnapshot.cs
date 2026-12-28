@@ -326,6 +326,66 @@ namespace Velora.Platform.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Velora.Platform.Domain.Drafts.FormDraft", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("key");
+
+                    b.Property<Guid>("OwnerUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner_user_id");
+
+                    b.Property<string>("Payload")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("payload");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("integer")
+                        .HasColumnName("schema_version");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_form_drafts_expires_at");
+
+                    b.HasIndex("OwnerUserId", "Key")
+                        .IsUnique()
+                        .HasDatabaseName("ux_form_drafts_owner_key");
+
+                    b.ToTable("form_drafts", "platform", t =>
+                        {
+                            t.HasCheckConstraint("ck_form_drafts_payload_length", "length(payload::text) BETWEEN 2 AND 20000");
+
+                            t.HasCheckConstraint("ck_form_drafts_schema_version", "schema_version BETWEEN 1 AND 100");
+                        });
+                });
+
             modelBuilder.Entity("Velora.Platform.Domain.FeatureFlags.FeatureFlag", b =>
                 {
                     b.Property<Guid>("Id")
