@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Velora.Catalog.Api.Brands;
+using Velora.Catalog.Api.Decision;
 using Velora.Catalog.Api.Vehicles;
 using Velora.Catalog.Application;
 using Velora.Catalog.Infrastructure;
@@ -37,6 +38,7 @@ public static class DependencyInjection
         app.MapEngagementEndpoints();
         app.MapUserDiscoveryEndpoints();
         app.MapUserAlertsEndpoints();
+        app.MapDecisionEndpoints();
         return app;
     }
 }

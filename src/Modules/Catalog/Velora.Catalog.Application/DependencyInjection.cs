@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using Velora.Catalog.Application.Brands;
+using Velora.Catalog.Application.Decision;
 using Velora.Catalog.Application.Vehicles;
 
 namespace Velora.Catalog.Application;
@@ -45,6 +46,13 @@ public static class DependencyInjection
         services.AddScoped<ListVehicleSuggestionsHandler>();
         services.AddScoped<RecordEngagementHandler>();
         services.AddScoped<GetEngagementSummaryHandler>();
+
+        services.AddScoped<TcoEstimateHandler>();
+        services.AddScoped<CompareSummaryHandler>();
+        services.AddScoped<TrimFinderHandler>();
+        services.AddScoped<ReverseBudgetHandler>();
+        services.AddScoped<GetVehiclePassportHandler>();
+        services.AddScoped<GetTrustSignalsHandler>();
 
         services.AddScoped<ListUserCollectionsHandler>();
         services.AddScoped<CreateUserCollectionHandler>();
