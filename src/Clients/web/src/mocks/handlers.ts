@@ -5,8 +5,15 @@ import facetsFixture from './fixtures/facets.json';
 import listingsFixture from './fixtures/listings.json';
 import specsFixture from './fixtures/specs.json';
 import { mockArticles } from './fixtures/articles';
+import { createMockStaffArticles } from './fixtures/staffArticles';
 import type { Brand, VehicleCard, VehicleDetail, VehicleSuggestion } from '../api/catalog';
 import type { ListingCard } from '../api/listings';
+import type {
+  ArticleBlockDto,
+  ArticleDto,
+  ArticleListItemDto,
+  ArticleTranslationDto
+} from '../admin/contentAdminApi';
 import type {
   OfflinePackDto,
   PublicArticleDto,
@@ -451,6 +458,291 @@ function paginate<T>(items: T[], url: URL) {
   };
 }
 
+// ---- F3 staff editorial fixtures and helpers (Content module contract mirror) ----
+
+const MOCK_STAFF_ACTOR = 'staff@velora.test';
+const MOCK_ARTICLE_STATUSES = ['Draft', 'InReview', 'Scheduled', 'Published', 'Archived'];
+const MOCK_ARTICLE_BLOCK_TYPES = [
+  'paragraph',
+  'heading',
+  'quote',
+  'callout',
+  'image',
+  'list',
+  'steps',
+  'timeline',
+  'metrics'
+];
+const MOCK_ARTICLE_TEXT_TYPES = new Set(['paragraph', 'heading', 'quote', 'callout']);
+const MOCK_ARTICLE_ITEM_TYPES = new Set(['list', 'steps', 'timeline', 'metrics']);
+const MOCK_ARTICLE_RESERVED_SLUGS = ['admin', 'api', 'new', 'preview', 'revisions', 'manage'];
+
+const mockStaffArticles: ArticleDto[] = createMockStaffArticles();
+let mockStaffArticleSequence = 0;
+
+function isMockGuid(value: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+function staffArticleEtag(article: ArticleDto): string {
+  return `"article-${article.id.replace(/-/g, '')}-${article.version}"`;
+}
+
+function staffArticleResponse(article: ArticleDto, status = 200) {
+  return HttpResponse.json(article, {
+    status,
+    headers: { ETag: staffArticleEtag(article), 'Cache-Control': 'no-store' }
+  });
+}
+
+function staffError(code: string, status: number) {
+  return HttpResponse.json({ title: code, code, status }, { status });
+}
+
+function staffMutationGuard(cookies: Record<string, string>) {
+  if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+  if (cookies[MOCK_FAIL_COOKIE] === 'content-forbidden') return staffError('auth.forbidden', 403);
+  return null;
+}
+
+function staffArticlePrecondition(
+  article: ArticleDto,
+  request: Request,
+  cookies: Record<string, string>
+) {
+  const ifMatch = request.headers.get('If-Match');
+  if (!ifMatch) {
+    return staffError('article.precondition_required', 428);
+  }
+  if (ifMatch !== staffArticleEtag(article)) {
+    return staffError('article.version_conflict', 412);
+  }
+  if (cookies[MOCK_FAIL_COOKIE] === 'content-stale') {
+    // Simulate another editor committing a change between this tab's read and write.
+    article.version += 1;
+    article.updatedAt = new Date().toISOString();
+    return staffError('article.version_conflict', 412);
+  }
+  return null;
+}
+
+function cloneStaffTranslations(translations: ArticleTranslationDto[]): ArticleTranslationDto[] {
+  return translations.map((translation) => ({
+    ...translation,
+    blocks: translation.blocks.map((block) => ({
+      ...block,
+      items: block.items ? [...block.items] : null
+    }))
+  }));
+}
+
+function staffArticleSummary(article: ArticleDto): ArticleListItemDto {
+  return {
+    id: article.id,
+    status: article.status,
+    version: article.version,
+    translations: article.translations.map((translation) => ({
+      locale: translation.locale,
+      slug: translation.slug,
+      title: translation.title,
+      summary: translation.summary
+    })),
+    scheduledPublishAt: article.scheduledPublishAt,
+    publishedAt: article.publishedAt,
+    updatedAt: article.updatedAt,
+    updatedBy: article.updatedBy
+  };
+}
+
+function mockArticleSlugValid(value: string): boolean {
+  if (value.length < 2 || value.length > 140) return false;
+  if (value.startsWith('-') || value.endsWith('-') || value.includes('--')) return false;
+  if (!/^[a-z0-9-]+$/.test(value)) return false;
+  return !MOCK_ARTICLE_RESERVED_SLUGS.includes(value);
+}
+
+function mockArticleSafeMediaUrl(value: string): boolean {
+  if (value.startsWith('/media/processed/')) {
+    return !value.includes('..') && !value.includes('\\') && !value.includes('"') && !value.includes('<');
+  }
+  if (!/^https:\/\//i.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === 'https:' && url.username === '' && url.password === '';
+  } catch {
+    return false;
+  }
+}
+
+function mockAsRecord(value: unknown): Record<string, unknown> | null {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function mockAsString(value: unknown): string {
+  return typeof value === 'string' ? value : '';
+}
+
+function mockOptionalString(value: unknown): string | null {
+  const text = typeof value === 'string' ? value.trim() : '';
+  return text ? text : null;
+}
+
+function mockNormalizeTranslations(raw: unknown): ArticleTranslationDto[] | null {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 2) return null;
+  const result: ArticleTranslationDto[] = [];
+  const locales = new Set<string>();
+  for (const item of raw) {
+    const translation = mockAsRecord(item);
+    if (!translation) return null;
+    const locale = mockAsString(translation.locale).trim().toLowerCase();
+    if (locale !== 'fa' && locale !== 'en') return null;
+    if (locales.has(locale)) return null;
+    locales.add(locale);
+    const slug = mockAsString(translation.slug).trim().toLowerCase();
+    if (!mockArticleSlugValid(slug)) return null;
+    const title = mockAsString(translation.title).trim();
+    if (title.length < 2 || title.length > 200) return null;
+    const summary = mockOptionalString(translation.summary);
+    if ((summary?.length ?? 0) > 500) return null;
+    if (!Array.isArray(translation.blocks) || translation.blocks.length === 0 || translation.blocks.length > 60) {
+      return null;
+    }
+    const blocks: ArticleBlockDto[] = [];
+    for (const blockRaw of translation.blocks) {
+      const block = mockAsRecord(blockRaw);
+      if (!block) return null;
+      const type = mockAsString(block.type);
+      if (!MOCK_ARTICLE_BLOCK_TYPES.includes(type)) return null;
+      const text = mockOptionalString(block.text);
+      const level = typeof block.level === 'number' && Number.isInteger(block.level) ? block.level : null;
+      const items = Array.isArray(block.items)
+        ? block.items.map((entry) => mockAsString(entry).trim()).filter(Boolean)
+        : null;
+      const mediaUrl = mockOptionalString(block.mediaUrl);
+      const mediaAlt = mockOptionalString(block.mediaAlt);
+      const caption = mockOptionalString(block.caption);
+      const source = mockOptionalString(block.source);
+      const label = mockOptionalString(block.label);
+      if (MOCK_ARTICLE_TEXT_TYPES.has(type)) {
+        if (!text || text.length > 8000) return null;
+        if (type === 'heading' && level !== 2 && level !== 3) return null;
+      }
+      if (MOCK_ARTICLE_ITEM_TYPES.has(type)) {
+        if (
+          !items ||
+          items.length === 0 ||
+          items.length > 20 ||
+          items.some((entry) => entry.length > 600)
+        ) {
+          return null;
+        }
+      }
+      if (type === 'image') {
+        if (!mediaUrl || !mockArticleSafeMediaUrl(mediaUrl)) return null;
+        if (!mediaAlt) return null;
+      }
+      if ((caption?.length ?? 0) > 300 || (source?.length ?? 0) > 300 || (label?.length ?? 0) > 120) {
+        return null;
+      }
+      blocks.push({
+        type,
+        text: MOCK_ARTICLE_TEXT_TYPES.has(type) ? text : null,
+        items: MOCK_ARTICLE_ITEM_TYPES.has(type) ? items : null,
+        level: type === 'heading' ? level : null,
+        mediaUrl: type === 'image' ? mediaUrl : null,
+        mediaAlt: type === 'image' ? mediaAlt : null,
+        caption: type === 'image' ? caption : null,
+        source: type === 'quote' ? source : null,
+        label: type === 'callout' || type === 'metrics' ? label : null
+      });
+    }
+    result.push({ locale, slug, title, summary, blocks });
+  }
+  return result;
+}
+
+function mockSlugConflict(translations: ArticleTranslationDto[], excludeId?: string): boolean {
+  return mockStaffArticles.some(
+    (article) =>
+      article.id !== excludeId &&
+      article.translations.some((existing) =>
+        translations.some(
+          (incoming) => incoming.locale === existing.locale && incoming.slug === existing.slug
+        )
+      )
+  );
+}
+
+function mockAddRevision(
+  article: ArticleDto,
+  changeSummary: string,
+  translations: ArticleTranslationDto[],
+  now: string
+): void {
+  const nextNumber =
+    article.revisions.reduce((max, item) => Math.max(max, item.revisionNumber), 0) + 1;
+  article.revisions.push({
+    id: `${article.id}-revision-${nextNumber}`,
+    revisionNumber: nextNumber,
+    changeSummary,
+    editedBy: MOCK_STAFF_ACTOR,
+    createdAt: now,
+    translations: cloneStaffTranslations(translations)
+  });
+}
+
+function mockFormatBlock(block: ArticleBlockDto): string {
+  let text = block.type;
+  if (block.text) text += `: ${block.text}`;
+  if (block.items && block.items.length > 0) text += `: ${block.items.join(' | ')}`;
+  if (block.mediaUrl) text += `: ${block.mediaUrl}`;
+  return text.length <= 500 ? text : text.slice(0, 500);
+}
+
+function mockDiffTranslations(
+  baseline: ArticleTranslationDto[],
+  target: ArticleTranslationDto[],
+  fromRevision: number,
+  toRevision: number
+) {
+  const before = new Map(baseline.map((entry) => [entry.locale, entry]));
+  const after = new Map(target.map((entry) => [entry.locale, entry]));
+  const locales = Array.from(new Set([...before.keys(), ...after.keys()])).sort();
+  const changes: { locale: string; field: string; before: string | null; after: string | null }[] = [];
+  const addIfChanged = (
+    locale: string,
+    field: string,
+    left: string | null,
+    right: string | null
+  ) => {
+    if (left !== right) changes.push({ locale, field, before: left, after: right });
+  };
+  for (const locale of locales) {
+    const left = before.get(locale);
+    const right = after.get(locale);
+    if (!left) {
+      changes.push({ locale, field: 'translation', before: null, after: 'added' });
+      continue;
+    }
+    if (!right) {
+      changes.push({ locale, field: 'translation', before: 'present', after: null });
+      continue;
+    }
+    addIfChanged(locale, 'slug', left.slug, right.slug);
+    addIfChanged(locale, 'title', left.title, right.title);
+    addIfChanged(locale, 'summary', left.summary, right.summary);
+    const max = Math.max(left.blocks.length, right.blocks.length);
+    for (let index = 0; index < max; index += 1) {
+      const beforeBlock = index < left.blocks.length ? mockFormatBlock(left.blocks[index]!) : null;
+      const afterBlock = index < right.blocks.length ? mockFormatBlock(right.blocks[index]!) : null;
+      addIfChanged(locale, `blocks[${index}]`, beforeBlock, afterBlock);
+    }
+  }
+  return { fromRevision, toRevision, changes };
+}
+
 export const handlers = [
   http.get('/api/v1/catalog/brands', async ({ request }) => {
     await delay(180);
@@ -794,10 +1086,11 @@ export const handlers = [
   // cookie exists only for the MSW quality suite.
   http.get('/api/v1/auth/me', ({ cookies }) => {
     if (cookies[MOCK_STAFF_COOKIE] === '1') {
+      const roleCookie = cookies.velora_mock_role;
       return HttpResponse.json({
         userId: '00000000-0000-0000-0000-000000000001',
         email: 'staff@velora.test',
-        roles: ['Admin'],
+        roles: roleCookie ? [roleCookie] : ['Admin'],
         mfaEnabled: true,
         emailVerified: true
       });
@@ -1117,6 +1410,310 @@ export const handlers = [
     });
   }),
 
+  // F3: staff editorial queue and workflow (mirrors Content module endpoints and strong ETags).
+  http.get('/api/v1/content/admin/articles', async ({ request, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    if (cookies[MOCK_FAIL_COOKIE] === 'content-forbidden') return staffError('auth.forbidden', 403);
+    const url = new URL(request.url);
+    const status = url.searchParams.get('status');
+    if (status && !MOCK_ARTICLE_STATUSES.includes(status)) return staffError('validation.failed', 400);
+    const locale = url.searchParams.get('locale');
+    if (locale && locale !== 'fa' && locale !== 'en') return staffError('validation.failed', 400);
+    const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
+    const items = mockStaffArticles
+      .filter((article) => {
+        if (status && article.status !== status) return false;
+        if (locale && !article.translations.some((translation) => translation.locale === locale)) {
+          return false;
+        }
+        if (search) {
+          const haystack = article.translations
+            .map((translation) => `${translation.title} ${translation.slug}`)
+            .join(' ')
+            .toLowerCase();
+          if (!haystack.includes(search)) return false;
+        }
+        return true;
+      })
+      .map(staffArticleSummary);
+    await delay(60);
+    return HttpResponse.json(paginate(items, url), {
+      headers: { 'Cache-Control': 'no-store' }
+    });
+  }),
+
+  http.post('/api/v1/content/articles', async ({ request, cookies }) => {
+    const guard = staffMutationGuard(cookies);
+    if (guard) return guard;
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return staffError('validation.failed', 400);
+    }
+    const payload = mockAsRecord(body);
+    const translations = mockNormalizeTranslations(payload?.translations);
+    if (!translations) return staffError('article.invalid', 400);
+    if (mockSlugConflict(translations)) return staffError('article.slug.conflict', 409);
+    const now = new Date().toISOString();
+    mockStaffArticleSequence += 1;
+    const id = `44444444-4444-7444-8444-${String(mockStaffArticleSequence).padStart(12, '0')}`;
+    const article: ArticleDto = {
+      id,
+      status: 'Draft',
+      version: 1,
+      authorId: '00000000-0000-0000-0000-000000000001',
+      createdAt: now,
+      updatedAt: now,
+      updatedBy: MOCK_STAFF_ACTOR,
+      scheduledPublishAt: null,
+      publishedAt: null,
+      translations,
+      revisions: [],
+      publications: []
+    };
+    mockAddRevision(article, 'Initial draft', translations, now);
+    mockStaffArticles.unshift(article);
+    return staffArticleResponse(article, 201);
+  }),
+
+  http.patch('/api/v1/content/articles/:id', async ({ params, request, cookies }) => {
+    const guard = staffMutationGuard(cookies);
+    if (guard) return guard;
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const precondition = staffArticlePrecondition(article, request, cookies);
+    if (precondition) return precondition;
+    if (article.status === 'Archived') return staffError('article.archived', 400);
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return staffError('validation.failed', 400);
+    }
+    const payload = mockAsRecord(body);
+    const translations = mockNormalizeTranslations(payload?.translations);
+    if (!translations) return staffError('article.invalid', 400);
+    const changeSummary = mockOptionalString(payload?.changeSummary);
+    if ((changeSummary?.length ?? 0) > 300) {
+      return staffError('article.change_summary.too_long', 400);
+    }
+    if (mockSlugConflict(translations, article.id)) return staffError('article.slug.conflict', 409);
+    const now = new Date().toISOString();
+    article.translations = translations;
+    article.status = 'Draft';
+    article.scheduledPublishAt = null;
+    article.publishedAt = null;
+    article.version += 1;
+    article.updatedAt = now;
+    article.updatedBy = MOCK_STAFF_ACTOR;
+    mockAddRevision(article, changeSummary ?? 'Content update', translations, now);
+    return staffArticleResponse(article);
+  }),
+
+  http.get('/api/v1/content/articles/:id/preview', async ({ params, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    return staffArticleResponse(article);
+  }),
+
+  http.post('/api/v1/content/articles/:id/submit-review', async ({ params, request, cookies }) => {
+    const guard = staffMutationGuard(cookies);
+    if (guard) return guard;
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const precondition = staffArticlePrecondition(article, request, cookies);
+    if (precondition) return precondition;
+    if (article.status !== 'Draft') return staffError('article.invalid_transition', 400);
+    article.status = 'InReview';
+    article.version += 1;
+    article.updatedAt = new Date().toISOString();
+    article.updatedBy = MOCK_STAFF_ACTOR;
+    return staffArticleResponse(article);
+  }),
+
+  http.post('/api/v1/content/articles/:id/publish', async ({ params, request, cookies }) => {
+    const guard = staffMutationGuard(cookies);
+    if (guard) return guard;
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const precondition = staffArticlePrecondition(article, request, cookies);
+    if (precondition) return precondition;
+    const now = new Date().toISOString();
+    if (article.status === 'Scheduled') {
+      if (!article.scheduledPublishAt || Date.parse(article.scheduledPublishAt) > Date.now()) {
+        return staffError('article.publish.schedule_not_due', 400);
+      }
+    } else if (article.status !== 'InReview') {
+      return staffError('article.invalid_transition', 400);
+    }
+    article.status = 'Published';
+    article.publishedAt = now;
+    article.scheduledPublishAt = null;
+    article.version += 1;
+    article.updatedAt = now;
+    article.updatedBy = MOCK_STAFF_ACTOR;
+    const publicationCount = article.publications.length;
+    article.publications.push(
+      ...article.translations.map((translation, index) => ({
+        id: `${article.id}-publication-${publicationCount + index + 1}`,
+        locale: translation.locale,
+        version: article.version,
+        publishedAt: now,
+        publishedBy: MOCK_STAFF_ACTOR
+      }))
+    );
+    return staffArticleResponse(article);
+  }),
+
+  http.post('/api/v1/content/articles/:id/reject', async ({ params, request, cookies }) => {
+    const guard = staffMutationGuard(cookies);
+    if (guard) return guard;
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const precondition = staffArticlePrecondition(article, request, cookies);
+    if (precondition) return precondition;
+    if (article.status !== 'InReview' && article.status !== 'Scheduled') {
+      return staffError('article.invalid_transition', 400);
+    }
+    article.status = 'Draft';
+    article.scheduledPublishAt = null;
+    article.version += 1;
+    article.updatedAt = new Date().toISOString();
+    article.updatedBy = MOCK_STAFF_ACTOR;
+    return staffArticleResponse(article);
+  }),
+
+  http.post('/api/v1/content/articles/:id/schedule', async ({ params, request, cookies }) => {
+    const guard = staffMutationGuard(cookies);
+    if (guard) return guard;
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const precondition = staffArticlePrecondition(article, request, cookies);
+    if (precondition) return precondition;
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      return staffError('validation.failed', 400);
+    }
+    const payload = mockAsRecord(body);
+    const scheduledAt = mockAsString(payload?.scheduledAt);
+    const timestamp = Date.parse(scheduledAt);
+    if (!Number.isFinite(timestamp) || timestamp <= Date.now()) {
+      return staffError('article.publication.schedule_in_future', 400);
+    }
+    if (article.status !== 'InReview') return staffError('article.invalid_transition', 400);
+    article.status = 'Scheduled';
+    article.scheduledPublishAt = new Date(timestamp).toISOString();
+    article.version += 1;
+    article.updatedAt = new Date().toISOString();
+    article.updatedBy = MOCK_STAFF_ACTOR;
+    return staffArticleResponse(article);
+  }),
+
+  http.post('/api/v1/content/articles/:id/schedule/cancel', async ({ params, request, cookies }) => {
+    const guard = staffMutationGuard(cookies);
+    if (guard) return guard;
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const precondition = staffArticlePrecondition(article, request, cookies);
+    if (precondition) return precondition;
+    if (article.status !== 'Scheduled' || !article.scheduledPublishAt) {
+      return staffError('article.publication.not_scheduled', 400);
+    }
+    article.status = 'InReview';
+    article.scheduledPublishAt = null;
+    article.version += 1;
+    article.updatedAt = new Date().toISOString();
+    article.updatedBy = MOCK_STAFF_ACTOR;
+    return staffArticleResponse(article);
+  }),
+
+  http.post('/api/v1/content/articles/:id/archive', async ({ params, request, cookies }) => {
+    const guard = staffMutationGuard(cookies);
+    if (guard) return guard;
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const precondition = staffArticlePrecondition(article, request, cookies);
+    if (precondition) return precondition;
+    if (article.status === 'Archived') return staffError('article.invalid_transition', 400);
+    article.status = 'Archived';
+    article.scheduledPublishAt = null;
+    article.version += 1;
+    article.updatedAt = new Date().toISOString();
+    article.updatedBy = MOCK_STAFF_ACTOR;
+    return staffArticleResponse(article);
+  }),
+
+  http.get('/api/v1/content/articles/:id/revisions', async ({ params, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const revisions = [...article.revisions].sort((left, right) => right.revisionNumber - left.revisionNumber);
+    return HttpResponse.json(revisions, { headers: { 'Cache-Control': 'no-store' } });
+  }),
+
+  http.get('/api/v1/content/articles/:id/revisions/:revisionNumber/diff', async ({ params, request, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const revisionNumber = Number(params.revisionNumber);
+    const target = article.revisions.find((entry) => entry.revisionNumber === revisionNumber);
+    if (!target) return staffError('article.revision_not_found', 404);
+    const url = new URL(request.url);
+    const againstParam = url.searchParams.get('againstRevision');
+    const againstNumber = againstParam !== null ? Number(againstParam) : revisionNumber > 1 ? revisionNumber - 1 : null;
+    if (againstNumber === null) {
+      const diff = mockDiffTranslations([], target.translations, 0, revisionNumber);
+      return HttpResponse.json(diff, { headers: { 'Cache-Control': 'no-store' } });
+    }
+    const baseline = article.revisions.find((entry) => entry.revisionNumber === againstNumber);
+    if (!baseline) return staffError('article.revision_not_found', 404);
+    const diff = mockDiffTranslations(
+      baseline.translations,
+      target.translations,
+      againstNumber,
+      revisionNumber
+    );
+    return HttpResponse.json(diff, { headers: { 'Cache-Control': 'no-store' } });
+  }),
+
+  http.post('/api/v1/content/articles/:id/revisions/:revisionNumber/restore', async ({ params, request, cookies }) => {
+    const guard = staffMutationGuard(cookies);
+    if (guard) return guard;
+    const article = mockStaffArticles.find((entry) => entry.id === params.id);
+    if (!article) return staffError('article.not_found', 404);
+    const precondition = staffArticlePrecondition(article, request, cookies);
+    if (precondition) return precondition;
+    if (article.status === 'Archived') return staffError('article.archived', 400);
+    const revisionNumber = Number(params.revisionNumber);
+    const revision = article.revisions.find((entry) => entry.revisionNumber === revisionNumber);
+    if (!revision) return staffError('article.revision_not_found', 404);
+    let body: unknown = null;
+    try {
+      body = await request.json();
+    } catch {
+      body = null;
+    }
+    const payload = mockAsRecord(body);
+    const changeSummary = mockOptionalString(payload?.changeSummary);
+    if ((changeSummary?.length ?? 0) > 300) {
+      return staffError('article.change_summary.too_long', 400);
+    }
+    const now = new Date().toISOString();
+    const restored = cloneStaffTranslations(revision.translations);
+    article.translations = restored;
+    article.status = 'Draft';
+    article.scheduledPublishAt = null;
+    article.version += 1;
+    article.updatedAt = now;
+    article.updatedBy = MOCK_STAFF_ACTOR;
+    mockAddRevision(article, changeSummary ?? `Restored revision ${revisionNumber}`, restored, now);
+    return staffArticleResponse(article);
+  }),
+
   // C1: public editorial content (published only; bilingual fixtures mirror the seeded guides).
   http.get('/api/v1/content/articles', async ({ request, cookies }) => {
     await delay(120);
@@ -1135,6 +1732,13 @@ export const handlers = [
   }),
 
   http.get('/api/v1/content/articles/:slug', async ({ params, request, cookies }) => {
+    const value = String(params.slug);
+    if (isMockGuid(value)) {
+      if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+      const staffArticle = mockStaffArticles.find((entry) => entry.id === value);
+      if (!staffArticle) return staffError('article.not_found', 404);
+      return staffArticleResponse(staffArticle);
+    }
     await delay(120);
     if (cookies[MOCK_FAIL_COOKIE] === 'articles') {
       return HttpResponse.json({ title: 'content.unavailable' }, { status: 500 });

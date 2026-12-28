@@ -602,8 +602,17 @@ export function createApiClient(options: ApiClientOptions = {}) {
     post<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
       return send<T>('POST', path, body, signal, options);
     },
+    postWithMeta<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<ApiResponse<T>> {
+      return sendWithMeta<T>('POST', path, body, signal, options);
+    },
     postForm<T>(path: string, formData: FormData, signal?: AbortSignal): Promise<T> {
       return postForm<T>(path, formData, signal);
+    },
+    patch<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
+      return send<T>('PATCH', path, body, signal, options);
+    },
+    patchWithMeta<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<ApiResponse<T>> {
+      return sendWithMeta<T>('PATCH', path, body, signal, options);
     },
     put<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
       return send<T>('PUT', path, body, signal, options);

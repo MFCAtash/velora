@@ -39,6 +39,21 @@ export function adminCanPublishCatalog(roles: string[]): boolean {
   return roles.some((role) => (CATALOG_PUBLISH_ROLES as readonly string[]).includes(role));
 }
 
+/**
+ * Content workflow hints mirroring Identity `AuthorizationService`: `Content:write`/`Content:submit`
+ * for editors and `Content:publish` for managers/admins. The server remains the source of truth.
+ */
+const CONTENT_WRITE_ROLES = ['ContentEditor', 'ContentManager', 'Admin'] as const;
+const CONTENT_PUBLISH_ROLES = ['ContentManager', 'Admin'] as const;
+
+export function adminCanWriteContent(roles: string[]): boolean {
+  return roles.some((role) => (CONTENT_WRITE_ROLES as readonly string[]).includes(role));
+}
+
+export function adminCanPublishContent(roles: string[]): boolean {
+  return roles.some((role) => (CONTENT_PUBLISH_ROLES as readonly string[]).includes(role));
+}
+
 const DAY_MS = 86_400_000;
 
 export interface WeeklyBucket {

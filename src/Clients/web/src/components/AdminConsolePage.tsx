@@ -5,7 +5,9 @@ import { vehicleTitle } from '../api/vehicleTitle';
 import { useAuth } from '../auth/useAuth';
 import {
   adminCanPublishCatalog,
+  adminCanPublishContent,
   adminCanUpdateCatalog,
+  adminCanWriteContent,
   adminHasRole,
   countWithinDays,
   weeklyBuckets,
@@ -34,6 +36,7 @@ import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { mediaUrl } from '../media/media';
 import type { OrderDto } from '../orders/ordersApi';
+import { AdminContentPanel } from './AdminContentPanel';
 import { AdminFeatureFlagsPanel } from './AdminFeatureFlagsPanel';
 import { DataGrid, type DataGridColumn } from './ui/DataGrid';
 import { KpiCard } from './ui/KpiCard';
@@ -58,6 +61,7 @@ const SIDE_ITEMS: { key: MessageKey; href?: string }[] = [
   { key: 'admin.side.dashboard', href: '#admin-overview' },
   { key: 'admin.side.listings', href: '#admin-listings' },
   { key: 'admin.side.publication', href: '#admin-publication' },
+  { key: 'admin.side.content', href: '#admin-content' },
   { key: 'admin.side.flags', href: '#admin-flags' },
   { key: 'admin.side.leads', href: '/crm' },
   { key: 'admin.side.media' },
@@ -191,6 +195,8 @@ export function AdminConsolePage() {
   const allowed = user ? adminHasRole(user.roles) : false;
   const canUpdatePublication = user ? adminCanUpdateCatalog(user.roles) : false;
   const canPublishPublication = user ? adminCanPublishCatalog(user.roles) : false;
+  const canWriteContent = user ? adminCanWriteContent(user.roles) : false;
+  const canPublishContent = user ? adminCanPublishContent(user.roles) : false;
 
   const reload = useCallback(() => {
     setPhase('loading');
@@ -810,6 +816,8 @@ export function AdminConsolePage() {
             </div>
           ) : null}
         </section>
+
+        <AdminContentPanel canWrite={canWriteContent} canPublish={canPublishContent} />
 
         <AdminFeatureFlagsPanel
           status={snapshot.flags.state}

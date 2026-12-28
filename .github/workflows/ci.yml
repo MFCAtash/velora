@@ -165,7 +165,7 @@ jobs:
           pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts \
             route-a11y keyboard-a11y print view-transition contrast experience \
             toast button-state skeleton forms experience-primitives identity \
-            search-command compare-share content-flags admin-publication media-metadata decision-tools
+            search-command compare-share content-flags admin-publication admin-content media-metadata decision-tools
       - name: Storybook accessibility
         run: pnpm --dir src/Clients/web run test:storybook
       - name: PWA shell (production build + preview)
