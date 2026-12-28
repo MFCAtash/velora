@@ -5,6 +5,7 @@ import { fetchVehicle, type VehicleCard as Vehicle, type VehicleDetail } from '.
 import { specNumber } from '../api/specs';
 import { MAX_COMPARE, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { clearCompareWithToast, removeCompareWithToast } from '../discovery/discoveryToasts';
+import { useFeatureFlag } from '../flags/featureFlags';
 import { localizePath } from '../i18n/locale';
 import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
@@ -12,6 +13,7 @@ import { enumLabel } from '../i18n/enumLabels';
 import type { MessageKey } from '../i18n/messages';
 import { useHydrated } from '../ssr/useHydrated';
 import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
+import { CompareDecisionPanel } from './decision/CompareDecisionPanel';
 import { QrCode } from './print/QrCode';
 import { Skeleton } from './ui/Skeleton';
 
@@ -109,6 +111,7 @@ function parseSharedIds(raw: string | null): string[] {
 
 export function ComparePage() {
   const { t, formatNumber, language } = useI18n();
+  const showDecision = useFeatureFlag('decision.compare');
   useStaticSeoHead();
   const { compareIds } = useDiscovery();
   const [params, setParams] = useSearchParams();
@@ -357,6 +360,10 @@ export function ComparePage() {
                     {hasMissing ? <p className="compare-summary-missing">{t('compare.summary.missing')}</p> : null}
                   </section>
                 </>
+              ) : null}
+
+              {showDecision && multiple ? (
+                <CompareDecisionPanel details={details} shareUrl={shareUrl} />
               ) : null}
 
               {diffOnly && multiple && visibleRows.length === 0 ? (

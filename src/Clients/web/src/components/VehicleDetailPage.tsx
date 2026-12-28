@@ -6,6 +6,7 @@ import { useCart } from '../cart/useCart';
 import { MAX_COMPARE, markViewed, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { toggleCompareWithToast, toggleFavoriteWithToast } from '../discovery/discoveryToasts';
 import { hasRotationSet } from '../discovery/rotationSets';
+import { useFeatureFlag } from '../flags/featureFlags';
 import { enumLabel } from '../i18n/enumLabels';
 import { Link } from '../i18n/LocalizedLink';
 import { localizePath } from '../i18n/locale';
@@ -17,6 +18,8 @@ import { useServerData } from '../ssr/serverData';
 import { BrochureSection } from './BrochureSection';
 import { VehicleLabelSection } from './print/VehicleLabel';
 import { ColorStudio } from './ColorStudio';
+import { EvidencePassport } from './decision/EvidencePassport';
+import { TcoExplorer } from './decision/TcoExplorer';
 import { DiscoveryRails } from './DiscoveryRails';
 import { InspectionReport } from './InspectionReport';
 import { GlowButton } from './ui/GlowButton';
@@ -206,6 +209,8 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
   const serverVehicle = useServerData()?.vehicle;
   const { card } = detail;
   const specs = detail.specs as unknown as DetailSpecs;
+  const showEvidence = useFeatureFlag('decision.evidence');
+  const showTco = useFeatureFlag('decision.tco');
 
   const media = useMemo<DetailMedia[]>(() => {
     const gallery = (detail.media ?? []).filter((item) => item?.src);
@@ -317,6 +322,10 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       <TagLists specs={specs} />
 
       <ProvenanceSection specs={specs} />
+
+      {showEvidence ? <EvidencePassport detail={detail} /> : null}
+
+      {showTco ? <TcoExplorer detail={detail} /> : null}
 
       <InspectionReport key={card.id} vehicleId={card.id} shareUrl={shareUrl} />
 
