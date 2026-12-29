@@ -605,6 +605,19 @@ export function createApiClient(options: ApiClientOptions = {}) {
     postWithMeta<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<ApiResponse<T>> {
       return sendWithMeta<T>('POST', path, body, signal, options);
     },
+    /**
+     * JSON POST without CSRF/idempotency for anonymous, side-effect-free computation endpoints
+     * whose backend routes are `AllowAnonymous()` and create no state (F6A decision calculators).
+     * Never use for writes or authenticated mutations; those go through `post`/`put`/`patch`.
+     */
+    postComputation<T>(path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+      return request<T>(path, {
+        method: 'POST',
+        signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    },
     postForm<T>(path: string, formData: FormData, signal?: AbortSignal): Promise<T> {
       return postForm<T>(path, formData, signal);
     },

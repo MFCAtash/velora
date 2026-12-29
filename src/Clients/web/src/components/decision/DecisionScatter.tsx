@@ -1,7 +1,6 @@
-import { useMemo } from 'react';
 import { useI18n } from '../../i18n/useI18n';
-import type { DecisionVehicleFacts } from '../../decision/facts';
-import { buildScatter } from '../../decision/compareDecision';
+import type { DecisionVehicleSummaryDto } from '../../api/decision';
+import type { ScatterResult } from '../../decision/compareDecision';
 
 const WIDTH = 320;
 const HEIGHT = 220;
@@ -18,20 +17,23 @@ function scale(value: number, min: number, max: number, start: number, size: num
 }
 
 interface DecisionScatterProps {
-  facts: readonly DecisionVehicleFacts[];
+  vehicles: readonly Pick<
+    DecisionVehicleSummaryDto,
+    'id' | 'label' | 'price' | 'currency' | 'powerHp'
+  >[];
+  scatter: ScatterResult;
 }
 
 /**
- * Reference price against power (F6A). Only vehicles with both recorded values are
- * plotted; every vehicle is still listed in the accessible fallback table, including
- * those left out for missing data.
+ * Reference price against power (F6A), drawn from the server `/compare/summary` scatter
+ * payload. Only vehicles with both recorded values are plotted; every vehicle is still
+ * listed in the accessible fallback table, including those left out for missing data.
  */
-export function DecisionScatter({ facts }: DecisionScatterProps) {
+export function DecisionScatter({ vehicles, scatter }: DecisionScatterProps) {
   const { t, formatNumber } = useI18n();
-  const scatter = useMemo(() => buildScatter(facts), [facts]);
   const missingNames = scatter.missingIds
-    .map((id) => facts.find((fact) => fact.id === id)?.label ?? id)
-    .join(' · ');
+    .map((id) => vehicles.find((vehicle) => vehicle.id === id)?.label ?? id)
+    .join(' \u00b7 ');
   const minPrice = scatter.minPrice;
   const maxPrice = scatter.maxPrice;
   const minPower = scatter.minPower;
@@ -140,20 +142,20 @@ export function DecisionScatter({ facts }: DecisionScatterProps) {
             </tr>
           </thead>
           <tbody>
-            {facts.map((fact) => {
-              const plotted = scatter.points.some((point) => point.id === fact.id);
+            {vehicles.map((vehicle) => {
+              const plotted = scatter.points.some((point) => point.id === vehicle.id);
               return (
-                <tr key={fact.id}>
-                  <th scope="row">{fact.label}</th>
-                  <td className={fact.price == null ? 'is-missing' : undefined}>
-                    {fact.price == null
+                <tr key={vehicle.id}>
+                  <th scope="row">{vehicle.label}</th>
+                  <td className={vehicle.price == null ? 'is-missing' : undefined}>
+                    {vehicle.price == null
                       ? t('decision.missingValue')
-                      : `${formatNumber(fact.price)} ${fact.currency}`}
+                      : `${formatNumber(vehicle.price)} ${vehicle.currency}`}
                   </td>
-                  <td className={fact.powerHp == null ? 'is-missing' : undefined}>
-                    {fact.powerHp == null
+                  <td className={vehicle.powerHp == null ? 'is-missing' : undefined}>
+                    {vehicle.powerHp == null
                       ? t('decision.missingValue')
-                      : `${formatNumber(fact.powerHp)} ${t('decision.compare.hpUnit')}`}
+                      : `${formatNumber(vehicle.powerHp)} ${t('decision.compare.hpUnit')}`}
                   </td>
                   <td>
                     {plotted

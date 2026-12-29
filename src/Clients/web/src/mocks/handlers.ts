@@ -21,6 +21,22 @@ import type {
 } from '../api/sdk';
 import { containsProhibitedAlertContent } from '../forms/formValidation';
 import { normalizeSearchText } from '../search/searchText';
+import { factsFromDetail, type DecisionVehicleFacts } from '../decision/facts';
+import {
+  DEFAULT_DECISION_WEIGHTS,
+  type DecisionWeights,
+  type TrimConstraints,
+  type TrimFuel
+} from '../decision/compareDecision';
+import { DEFAULT_TCO_ASSUMPTIONS, type TcoAssumptions } from '../decision/tco';
+import {
+  compareSummaryResponse,
+  passportResponse,
+  reverseBudgetResponse,
+  tcoDtoResponse,
+  trimFinderResponse,
+  trustDtoResponse
+} from './decisionMocks';
 
 const brands = brandsFixture as Brand[];
 const vehicles = vehiclesFixture as VehicleCard[];
@@ -741,6 +757,124 @@ function mockDiffTranslations(
     }
   }
   return { fromRevision, toRevision, changes };
+}
+
+const DECISION_CACHE_HEADERS = { 'Cache-Control': 'public, max-age=30' };
+const DECISION_ERROR_HEADERS = { 'Cache-Control': 'no-store' };
+
+function decisionFlagEnabled(cookies: Record<string, string>, key: string): boolean {
+  const flag = mockFeatureFlags.find((entry) => entry.key === key);
+  return flag ? mockFlagEffective(flag, cookies) : false;
+}
+
+function decisionDisabled() {
+  return HttpResponse.json(
+    {
+      type: 'about:blank',
+      title: 'decision.feature_disabled',
+      status: 404,
+      code: 'decision.feature_disabled',
+      detail: 'This decision feature is not available.'
+    },
+    { status: 404, headers: DECISION_ERROR_HEADERS }
+  );
+}
+
+function decisionProblem(status: number, code: string, detail: string) {
+  return HttpResponse.json(
+    { type: 'about:blank', title: code, status, code, detail },
+    { status, headers: DECISION_ERROR_HEADERS }
+  );
+}
+
+function decisionUnavailable() {
+  return HttpResponse.json(
+    {
+      type: 'about:blank',
+      title: 'decision.unavailable',
+      status: 503,
+      code: 'decision.unavailable',
+      detail: 'Decision service is temporarily unavailable.'
+    },
+    { status: 503, headers: DECISION_ERROR_HEADERS }
+  );
+}
+
+function decisionFacts(vehicleId: string): { detail: VehicleDetail; facts: DecisionVehicleFacts } | null {
+  const vehicle = vehicles.find((item) => item.id === vehicleId);
+  if (!vehicle) return null;
+  const detail = detailFor(vehicle);
+  return { detail, facts: factsFromDetail(detail) };
+}
+
+function decisionLookupVehicleIds(raw: unknown, min: number, max: number): string[] | ReturnType<typeof decisionProblem> {
+  const ids = Array.isArray(raw)
+    ? raw
+        .filter((id): id is string => typeof id === 'string' && id.trim().length > 0)
+        .map((id) => id.trim())
+    : [];
+  if (ids.length < min || ids.length > max) {
+    return decisionProblem(400, 'decision.vehicles.count', `Provide between ${min} and ${max} vehicle ids.`);
+  }
+  if (new Set(ids).size !== ids.length) {
+    return decisionProblem(400, 'decision.vehicles.duplicate', 'Vehicle ids must be unique.');
+  }
+  return ids;
+}
+
+function decisionLoadFacts(ids: string[]): DecisionVehicleFacts[] | ReturnType<typeof decisionProblem> {
+  const facts: DecisionVehicleFacts[] = [];
+  for (const id of ids) {
+    const loaded = decisionFacts(id);
+    if (!loaded) return decisionProblem(404, 'vehicle.not_found', `Vehicle '${id}' was not found.`);
+    facts.push(loaded.facts);
+  }
+  return facts;
+}
+
+function decisionRequestBody<T>(value: unknown): T | null {
+  return value && typeof value === 'object' ? (value as T) : null;
+}
+
+function mergeTcoAssumptions(raw: unknown): TcoAssumptions {
+  const result: TcoAssumptions = { ...DEFAULT_TCO_ASSUMPTIONS };
+  if (!raw || typeof raw !== 'object') return result;
+  const record = raw as Record<string, unknown>;
+  for (const key of Object.keys(result) as (keyof TcoAssumptions)[]) {
+    const value = record[key];
+    if (typeof value === 'number' && Number.isFinite(value)) result[key] = value;
+  }
+  return result;
+}
+
+function mergeDecisionWeights(raw: unknown): DecisionWeights | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const record = raw as Record<string, unknown>;
+  const weights: DecisionWeights = { ...DEFAULT_DECISION_WEIGHTS };
+  for (const key of ['performance', 'value', 'efficiency', 'practicality', 'trust'] as const) {
+    const value = record[key];
+    if (typeof value === 'number' && Number.isFinite(value)) weights[key] = value;
+  }
+  return weights;
+}
+
+function mergeTrimConstraints(raw: unknown): TrimConstraints {
+  const record = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const numberOrNull = (key: string, integer = false): number | null => {
+    const value = record[key];
+    if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+    return integer ? Math.round(value) : value;
+  };
+  const rawFuel = typeof record.fuel === 'string' ? record.fuel.trim().toLowerCase() : 'any';
+  const fuel: TrimFuel =
+    rawFuel === 'electric' || rawFuel === 'hybrid' || rawFuel === 'petrol' ? rawFuel : 'any';
+  return {
+    maxPrice: numberOrNull('maxPrice'),
+    minSeats: numberOrNull('minSeats', true),
+    minPowerHp: numberOrNull('minPowerHp'),
+    maxLengthMm: numberOrNull('maxLengthMm', true),
+    fuel
+  };
 }
 
 export const handlers = [
@@ -1795,5 +1929,129 @@ export const handlers = [
   http.delete('/api/v1/commerce/cart', async () => {
     cartIds.clear();
     return HttpResponse.json(cartPayload());
+  }),
+
+  // F6A decision endpoints: server-side flag gate (fail closed), explicit assumptions,
+  // public 30s cache on success and no-store on validation/flag errors.
+  http.post('/api/v1/catalog/tco/estimate', async ({ request, cookies }) => {
+    await delay(70);
+    if (!decisionFlagEnabled(cookies, 'decision.tco')) return decisionDisabled();
+    if (cookies[MOCK_FAIL_COOKIE] === 'decision') return decisionUnavailable();
+    const body = decisionRequestBody<{ vehicleId?: unknown; assumptions?: unknown }>(
+      await request.json().catch(() => null)
+    );
+    const vehicleId = typeof body?.vehicleId === 'string' ? body.vehicleId.trim() : '';
+    if (!vehicleId) {
+      return decisionProblem(400, 'decision.vehicle_id.required', 'vehicleId is required.');
+    }
+    const loaded = decisionFacts(vehicleId);
+    if (!loaded) {
+      return decisionProblem(404, 'vehicle.not_found', `Vehicle '${vehicleId}' was not found.`);
+    }
+    const assumptions = mergeTcoAssumptions(body?.assumptions);
+    return HttpResponse.json(tcoDtoResponse(loaded.facts, assumptions), {
+      headers: DECISION_CACHE_HEADERS
+    });
+  }),
+
+  http.post('/api/v1/catalog/compare/summary', async ({ request, cookies }) => {
+    await delay(80);
+    if (!decisionFlagEnabled(cookies, 'decision.compare')) return decisionDisabled();
+    if (cookies[MOCK_FAIL_COOKIE] === 'decision') return decisionUnavailable();
+    const body = decisionRequestBody<{ vehicleIds?: unknown; weights?: unknown }>(
+      await request.json().catch(() => null)
+    );
+    if (!body) {
+      return decisionProblem(400, 'decision.vehicles.count', 'Provide between 2 and 4 vehicle ids.');
+    }
+    const ids = decisionLookupVehicleIds(body.vehicleIds, 2, 4);
+    if (!Array.isArray(ids)) return ids;
+    const facts = decisionLoadFacts(ids);
+    if (!Array.isArray(facts)) return facts;
+    return HttpResponse.json(compareSummaryResponse(facts, mergeDecisionWeights(body.weights)), {
+      headers: DECISION_CACHE_HEADERS
+    });
+  }),
+
+  http.post('/api/v1/catalog/compare/trim-finder', async ({ request, cookies }) => {
+    await delay(70);
+    if (!decisionFlagEnabled(cookies, 'decision.compare')) return decisionDisabled();
+    if (cookies[MOCK_FAIL_COOKIE] === 'decision') return decisionUnavailable();
+    const body = decisionRequestBody<{ vehicleIds?: unknown; constraints?: unknown }>(
+      await request.json().catch(() => null)
+    );
+    if (!body || !body.constraints || typeof body.constraints !== 'object') {
+      return decisionProblem(400, 'decision.trim_finder.constraints', 'constraints are required.');
+    }
+    const ids = decisionLookupVehicleIds(body.vehicleIds, 1, 4);
+    if (!Array.isArray(ids)) return ids;
+    const facts = decisionLoadFacts(ids);
+    if (!Array.isArray(facts)) return facts;
+    return HttpResponse.json(trimFinderResponse(facts, mergeTrimConstraints(body.constraints)), {
+      headers: DECISION_CACHE_HEADERS
+    });
+  }),
+
+  http.post('/api/v1/catalog/compare/reverse-budget', async ({ request, cookies }) => {
+    await delay(60);
+    if (!decisionFlagEnabled(cookies, 'decision.compare')) return decisionDisabled();
+    if (cookies[MOCK_FAIL_COOKIE] === 'decision') return decisionUnavailable();
+    const body = decisionRequestBody<{
+      monthlyPayment?: unknown;
+      downPayment?: unknown;
+      annualRatePct?: unknown;
+      months?: unknown;
+    }>(await request.json().catch(() => null));
+    if (!body) {
+      return decisionProblem(400, 'decision.reverse_budget.invalid', 'Request body is required.');
+    }
+    const numberOr = (value: unknown, fallback: number): number =>
+      typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+    const monthlyPayment = numberOr(body.monthlyPayment, 0);
+    const downPayment = numberOr(body.downPayment, 0);
+    const annualRatePct = numberOr(body.annualRatePct, 0);
+    const months = numberOr(body.months, 60);
+    if (monthlyPayment <= 0) {
+      return decisionProblem(400, 'decision.reverse_budget.monthly_payment', 'Monthly payment must be greater than zero.');
+    }
+    if (downPayment < 0) {
+      return decisionProblem(400, 'decision.reverse_budget.down_payment', 'Down payment must not be negative.');
+    }
+    if (!Number.isInteger(months) || months < 1 || months > 120) {
+      return decisionProblem(400, 'decision.reverse_budget.months', 'Term must be between 1 and 120 months.');
+    }
+    if (!Number.isFinite(annualRatePct) || annualRatePct < 0 || annualRatePct > 60) {
+      return decisionProblem(400, 'decision.reverse_budget.rate', 'Annual rate must be between 0 and 60 percent.');
+    }
+    return HttpResponse.json(
+      reverseBudgetResponse({ monthlyPayment, downPayment, annualRatePct, months }),
+      { headers: DECISION_CACHE_HEADERS }
+    );
+  }),
+
+  http.get('/api/v1/catalog/vehicles/:id/trust-signals', async ({ params, cookies }) => {
+    await delay(60);
+    if (!decisionFlagEnabled(cookies, 'decision.evidence')) return decisionDisabled();
+    if (cookies[MOCK_FAIL_COOKIE] === 'decision') return decisionUnavailable();
+    const vehicleId = String(params.id ?? '').trim();
+    const loaded = decisionFacts(vehicleId);
+    if (!loaded) {
+      return decisionProblem(404, 'vehicle.not_found', `Vehicle '${vehicleId}' was not found.`);
+    }
+    return HttpResponse.json(trustDtoResponse(loaded.facts), { headers: DECISION_CACHE_HEADERS });
+  }),
+
+  http.get('/api/v1/catalog/vehicles/:id/passport', async ({ params, cookies }) => {
+    await delay(60);
+    if (!decisionFlagEnabled(cookies, 'decision.evidence')) return decisionDisabled();
+    if (cookies[MOCK_FAIL_COOKIE] === 'decision') return decisionUnavailable();
+    const vehicleId = String(params.id ?? '').trim();
+    const loaded = decisionFacts(vehicleId);
+    if (!loaded) {
+      return decisionProblem(404, 'vehicle.not_found', `Vehicle '${vehicleId}' was not found.`);
+    }
+    return HttpResponse.json(passportResponse(loaded.detail, loaded.facts), {
+      headers: DECISION_CACHE_HEADERS
+    });
   })
 ];

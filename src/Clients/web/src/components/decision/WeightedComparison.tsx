@@ -1,13 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import type { MessageKey } from '../../i18n/messages';
 import { useI18n } from '../../i18n/useI18n';
-import type { DecisionVehicleFacts } from '../../decision/facts';
 import {
-  computeHeadToHead,
   DECISION_CRITERIA,
-  DEFAULT_DECISION_WEIGHTS,
   type DecisionCriterion,
-  type DecisionWeights
+  type DecisionWeights,
+  type HeadToHeadResult
 } from '../../decision/compareDecision';
 import { QrCode } from '../print/QrCode';
 import { Range } from '../ui/Range';
@@ -21,26 +19,36 @@ const criterionLabels: Record<DecisionCriterion, MessageKey> = {
 };
 
 interface WeightedComparisonProps {
-  facts: readonly DecisionVehicleFacts[];
+  vehicles: readonly { id: string; label: string }[];
+  result: HeadToHeadResult;
+  weights: DecisionWeights;
+  onWeightsChange: (next: DecisionWeights) => void;
+  onReset: () => void;
   shareUrl: string;
 }
 
 /**
- * Weighted comparison (F6A). Weights are explicit 0-5 sliders; only criteria with data
- * and a weight above zero contribute, and the score is withheld when coverage falls
- * below 40%. A tie is reported as a tie, never broken by a hidden rule.
+ * Weighted comparison (F6A). Weights are explicit 0-5 sliders persisted in the URL
+ * (`dw`) and sent to `/compare/summary`; only criteria with data and a weight above zero
+ * contribute, and the score is withheld when coverage falls below 40%. A tie is reported
+ * as a tie, never broken by a hidden rule.
  */
-export function WeightedComparison({ facts, shareUrl }: WeightedComparisonProps) {
+export function WeightedComparison({
+  vehicles,
+  result,
+  weights,
+  onWeightsChange,
+  onReset,
+  shareUrl
+}: WeightedComparisonProps) {
   const { t, formatNumber } = useI18n();
-  const [weights, setWeights] = useState<DecisionWeights>(() => ({ ...DEFAULT_DECISION_WEIGHTS }));
-  const result = useMemo(() => computeHeadToHead(facts, weights), [facts, weights]);
   const labels = useMemo(
-    () => new Map(facts.map((fact) => [fact.id, fact.label])),
-    [facts]
+    () => new Map(vehicles.map((vehicle) => [vehicle.id, vehicle.label])),
+    [vehicles]
   );
 
   function updateWeight(key: DecisionCriterion, value: number): void {
-    setWeights((previous) => ({ ...previous, [key]: value }));
+    onWeightsChange({ ...weights, [key]: value });
   }
 
   const rankedScores = result.scores
@@ -52,7 +60,7 @@ export function WeightedComparison({ facts, shareUrl }: WeightedComparisonProps)
       ? rankedScores
           .filter((score) => top - score.score < 0.05)
           .map((score) => labels.get(score.id) ?? score.id)
-          .join(' · ')
+          .join(' \u00b7 ')
       : '';
 
   return (
@@ -75,11 +83,7 @@ export function WeightedComparison({ facts, shareUrl }: WeightedComparisonProps)
         ))}
       </div>
       <div className="decision-actions">
-        <button
-          type="button"
-          className="link-button"
-          onClick={() => setWeights({ ...DEFAULT_DECISION_WEIGHTS })}
-        >
+        <button type="button" className="link-button" onClick={onReset}>
           {t('decision.compare.resetWeights')}
         </button>
       </div>

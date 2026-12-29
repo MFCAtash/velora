@@ -1,14 +1,19 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { VehicleDetail } from '../../api/catalog';
+import { estimateTco } from '../../api/decision';
 import type { MessageKey } from '../../i18n/messages';
 import { useI18n } from '../../i18n/useI18n';
+import {
+  isDecisionFeatureDisabled,
+  tcoResultFromDto
+} from '../../decision/apiMappers';
 import { factsFromDetail } from '../../decision/facts';
 import {
-  computeTco,
   DEFAULT_TCO_ASSUMPTIONS,
   type TcoAssumptions,
   type TcoBreakdownKey,
-  type TcoEnergyKind
+  type TcoEnergyKind,
+  type TcoResult
 } from '../../decision/tco';
 import { Input } from '../ui/Input';
 
@@ -50,24 +55,64 @@ function parseNumber(raw: string): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+type LoadState = 'loading' | 'ready' | 'error' | 'disabled';
+
+interface TcoLoaded {
+  key: string;
+  result: TcoResult | null;
+  state: Exclude<LoadState, 'loading'>;
+}
+
 interface TcoExplorerProps {
   detail: VehicleDetail;
 }
 
 /**
- * Total-cost-of-ownership explorer (F6A). The reference price comes only from the
- * catalogue card; every other assumption is editable and shown in the breakdown.
- * When the catalogue has no price or no energy consumption the explorer says so and
- * leaves the affected figures blank instead of inventing them.
+ * Total-cost-of-ownership explorer (F6A). Every figure comes from the server-side
+ * `/api/v1/catalog/tco/estimate` endpoint: the reference price is the catalogue card's,
+ * every other assumption is editable and sent explicitly, and the server's sanitised
+ * assumptions and as-of metadata are what the UI displays. When the request fails (or
+ * the server-side decision flag is off) the explorer states that honestly instead of
+ * inventing a local total.
  */
 export function TcoExplorer({ detail }: TcoExplorerProps) {
   const { t, formatNumber } = useI18n();
   const facts = useMemo(() => factsFromDetail(detail), [detail]);
   const [assumptions, setAssumptions] = useState<TcoAssumptions>(() => ({ ...DEFAULT_TCO_ASSUMPTIONS }));
-  const result = useMemo(() => computeTco(facts, assumptions), [facts, assumptions]);
+  const [loaded, setLoaded] = useState<TcoLoaded | null>(null);
+  const [reloadKey, setReloadKey] = useState(0);
+  const vehicleId = detail.card.id;
+  const requestKey = `${vehicleId}|${reloadKey}|${JSON.stringify(assumptions)}`;
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    void estimateTco({ vehicleId, assumptions }, controller.signal)
+      .then((dto) => {
+        if (controller.signal.aborted) return;
+        setLoaded({ key: requestKey, result: tcoResultFromDto(dto), state: 'ready' });
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        setLoaded({
+          key: requestKey,
+          result: null,
+          state: isDecisionFeatureDisabled(error) ? 'disabled' : 'error'
+        });
+      });
+
+    return () => controller.abort();
+    // requestKey captures vehicleId, assumptions and reloadKey.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestKey]);
+
+  const current = loaded?.key === requestKey ? loaded : null;
+  const result = current?.result ?? null;
+  const state: LoadState = current?.state ?? 'loading';
+
+  const currency = result?.currency ?? facts.currency;
   const money = (value: number | null): string =>
-    value == null ? t('decision.missingValue') : `${formatNumber(value)} ${result.currency}`;
+    value == null ? t('decision.missingValue') : `${formatNumber(value)} ${currency}`;
 
   function updateAssumption(key: keyof TcoAssumptions, raw: string): void {
     setAssumptions((previous) => ({ ...previous, [key]: parseNumber(raw) }));
@@ -78,7 +123,7 @@ export function TcoExplorer({ detail }: TcoExplorerProps) {
   }
 
   return (
-    <section className="detail-section decision-tco" aria-labelledby="decision-tco-title">
+    <section className="detail-section decision-tco" aria-labelledby="decision-tco-title" aria-busy={state === 'loading'}>
       <header className="decision-head">
         <p className="decision-eyebrow">{t('decision.eyebrow')}</p>
         <h2 id="decision-tco-title">{t('decision.tco.title')}</h2>
@@ -93,7 +138,7 @@ export function TcoExplorer({ detail }: TcoExplorerProps) {
               {t('decision.tco.reset')}
             </button>
           </div>
-          <p className="decision-note">{t('decision.tco.currencyNote', { currency: result.currency })}</p>
+          <p className="decision-note">{t('decision.tco.currencyNote', { currency })}</p>
           <div className="decision-form-grid">
             {assumptionFields.map((field) => (
               <Input
@@ -115,77 +160,92 @@ export function TcoExplorer({ detail }: TcoExplorerProps) {
 
         <div className="decision-panel decision-tco-results">
           <h3>{t('decision.tco.total')}</h3>
-          <p className="decision-tco-total">
-            <strong>{money(result.total)}</strong>
-          </p>
-          <p className="decision-tco-period">
-            {t('decision.tco.period', {
-              years: formatNumber(result.assumptions.years),
-              km: formatNumber(result.assumptions.annualKm)
-            })}
-            {' · '}
-            {t('decision.tco.energyNote', { kind: t(energyLabels[result.energyKind]) })}
-          </p>
-
-          <dl className="decision-metrics">
-            <div>
-              <dt>{t('decision.tco.priceLabel')}</dt>
-              <dd>{money(result.price)}</dd>
-            </div>
-            <div>
-              <dt>{t('decision.tco.rangeLabel')}</dt>
-              <dd>
-                {result.low == null || result.high == null
-                  ? t('decision.missingValue')
-                  : `${formatNumber(result.low)} – ${formatNumber(result.high)} ${result.currency}`}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('decision.tco.annual')}</dt>
-              <dd>{money(result.annual)}</dd>
-            </div>
-            <div>
-              <dt>{t('decision.tco.perKm')}</dt>
-              <dd>{money(result.perKm)}</dd>
-            </div>
-          </dl>
-
-          {result.missing.length > 0 ? (
-            <div className="decision-warning">
-              <strong>{t('decision.tco.missingLabel')}</strong>
-              <ul>
-                {result.missing.map((item) => (
-                  <li key={item}>
-                    {item === 'price' ? t('decision.tco.missing.price') : t('decision.tco.missing.energy')}
-                  </li>
-                ))}
-              </ul>
+          {state === 'loading' && !result ? (
+            <p className="decision-note" role="status">{t('decision.status.loading')}</p>
+          ) : null}
+          {state === 'disabled' || state === 'error' ? (
+            <div className="decision-warning" role="alert">
+              <p>{t(state === 'disabled' ? 'decision.status.disabled' : 'decision.status.unavailable')}</p>
+              <button type="button" className="link-button" onClick={() => setReloadKey((key) => key + 1)}>
+                {t('decision.status.retry')}
+              </button>
             </div>
           ) : null}
+          {result ? (
+            <>
+              <p className="decision-tco-total">
+                <strong>{money(result.total)}</strong>
+              </p>
+              <p className="decision-tco-period">
+                {t('decision.tco.period', {
+                  years: formatNumber(result.assumptions.years),
+                  km: formatNumber(result.assumptions.annualKm)
+                })}
+                {' \u00b7 '}
+                {t('decision.tco.energyNote', { kind: t(energyLabels[result.energyKind]) })}
+              </p>
 
-          <div className="decision-table-wrap">
-            <table className="decision-table">
-              <caption className="visually-hidden">{t('decision.tco.breakdownTitle')}</caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t('decision.tco.column.cost')}</th>
-                  <th scope="col">{t('decision.tco.column.amount')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.breakdown.map((item) => (
-                  <tr key={item.key}>
-                    <th scope="row">{t(breakdownLabels[item.key])}</th>
-                    <td className={item.amount == null ? 'is-missing' : undefined}>
-                      {money(item.amount)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              <dl className="decision-metrics">
+                <div>
+                  <dt>{t('decision.tco.priceLabel')}</dt>
+                  <dd>{money(result.price)}</dd>
+                </div>
+                <div>
+                  <dt>{t('decision.tco.rangeLabel')}</dt>
+                  <dd>
+                    {result.low == null || result.high == null
+                      ? t('decision.missingValue')
+                      : `${formatNumber(result.low)} \u2013 ${formatNumber(result.high)} ${result.currency}`}
+                  </dd>
+                </div>
+                <div>
+                  <dt>{t('decision.tco.annual')}</dt>
+                  <dd>{money(result.annual)}</dd>
+                </div>
+                <div>
+                  <dt>{t('decision.tco.perKm')}</dt>
+                  <dd>{money(result.perKm)}</dd>
+                </div>
+              </dl>
 
-          <p className="decision-note decision-basis">{t('decision.tco.basis')}</p>
+              {result.missing.length > 0 ? (
+                <div className="decision-warning">
+                  <strong>{t('decision.tco.missingLabel')}</strong>
+                  <ul>
+                    {result.missing.map((item) => (
+                      <li key={item}>
+                        {item === 'price' ? t('decision.tco.missing.price') : t('decision.tco.missing.energy')}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+
+              <div className="decision-table-wrap">
+                <table className="decision-table">
+                  <caption className="visually-hidden">{t('decision.tco.breakdownTitle')}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t('decision.tco.column.cost')}</th>
+                      <th scope="col">{t('decision.tco.column.amount')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.breakdown.map((item) => (
+                      <tr key={item.key}>
+                        <th scope="row">{t(breakdownLabels[item.key])}</th>
+                        <td className={item.amount == null ? 'is-missing' : undefined}>
+                          {money(item.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <p className="decision-note decision-basis">{t('decision.tco.basis')}</p>
+            </>
+          ) : null}
         </div>
       </div>
     </section>

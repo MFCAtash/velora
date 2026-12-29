@@ -1,6 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import type { DecisionVehicleFacts } from '../src/decision/facts';
+import {
+  parseTrimParam,
+  parseWeightsParam,
+  serializeTrimParam,
+  serializeWeightsParam
+} from '../src/decision/urlState';
 import {
   buildScatter,
   computeHeadToHead,
@@ -11,8 +17,9 @@ import {
   explainTrust,
   fuelCategory
 } from '../src/decision/compareDecision';
+// urlState imports DEFAULT_DECISION_WEIGHTS/EMPTY_TRIM_CONSTRAINTS from compareDecision above.
 import { computeTco, DEFAULT_TCO_ASSUMPTIONS } from '../src/decision/tco';
-import { applyFixedTheme, waitForStablePage } from './support';
+import { applyFixedTheme, BASE_URL, waitForStablePage } from './support';
 
 /**
  * F6A decision tools quality coverage against MSW fixtures and the pure engines:
@@ -386,5 +393,438 @@ test.describe('F6A decision tools in the UI', () => {
     expect(
       axe.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
     ).toEqual([]);
+  });
+
+  test('shared decision URL restores weights and trim constraints, and resets remove them', async ({
+    page,
+    context
+  }) => {
+    await applyFixedTheme(page);
+    await context.addCookies([
+      { name: 'velora_mock_flag_decision.compare', value: '1', url: BASE_URL }
+    ]);
+    await page.goto(`/en/compare?ids=${M5},${M4}`);
+    await waitForStablePage(page);
+    await expect(page.locator('.decision-score-table tbody tr').nth(0)).toContainText(
+      'Score 54.5 out of 100'
+    );
+    expect(new URL(page.url()).searchParams.get('dw')).toBeNull();
+    expect(new URL(page.url()).searchParams.get('dt')).toBeNull();
+
+    await page.locator('#decision-weight-performance').focus();
+    await page.keyboard.press('End');
+    await page.locator('#decision-weight-value').focus();
+    await page.keyboard.press('Home');
+    await expect.poll(() => new URL(page.url()).searchParams.get('dw')).toBe('5,0,3,2,2');
+    await expect(page.locator('.decision-score-table tbody tr').nth(0)).toContainText(
+      'Score 88.9 out of 100'
+    );
+
+    await page.locator('#decision-trim-max-price').fill('100000');
+    await expect.poll(() => new URL(page.url()).searchParams.get('dt')).toBe('maxPrice:100000');
+    const trim = page.locator('.decision-trim');
+    await expect(trim.locator('h4').nth(0)).toContainText('Matching vehicles (1)');
+
+    // Reloading the shared URL reproduces the same decision view from query params.
+    const sharedUrl = page.url();
+    await page.goto(sharedUrl);
+    await waitForStablePage(page);
+    await expect(page.locator('#decision-weight-performance')).toHaveValue('5');
+    await expect(page.locator('#decision-weight-value')).toHaveValue('0');
+    await expect(page.locator('.decision-score-table tbody tr').nth(0)).toContainText(
+      'Score 88.9 out of 100'
+    );
+    await expect(page.locator('#decision-trim-max-price')).toHaveValue('100000');
+    await expect(trim.locator('h4').nth(0)).toContainText('Matching vehicles (1)');
+
+    await page.getByRole('button', { name: 'Reset weights' }).click();
+    await expect.poll(() => new URL(page.url()).searchParams.get('dw')).toBeNull();
+    await expect(page.locator('.decision-score-table tbody tr').nth(0)).toContainText(
+      'Score 54.5 out of 100'
+    );
+    await page.getByRole('button', { name: 'Clear constraints' }).click();
+    await expect.poll(() => new URL(page.url()).searchParams.get('dt')).toBeNull();
+    await expect(trim).toContainText('No constraints yet');
+
+    // Malformed values fall back or clamp without crashing the page.
+    await page.goto(`/en/compare?ids=${M5},${M4}&dw=9,oops,3,2,2&dt=maxPrice:abc,minSeats:5`);
+    await waitForStablePage(page);
+    await expect(page.locator('#decision-weight-performance')).toHaveValue('5');
+    await expect(page.locator('#decision-weight-value')).toHaveValue('4');
+    await expect(page.locator('#decision-trim-max-price')).toHaveValue('');
+    await expect(page.locator('#decision-trim-min-seats')).toHaveValue('5');
+    await expect(page.locator('.decision-trim h3')).toBeVisible();
+  });
+
+  test('failed decision requests show an honest unavailable state and recover on retry', async ({
+    page,
+    context
+  }) => {
+    await applyFixedTheme(page);
+    await context.addCookies([
+      { name: 'velora_mock_flag_decision.tco', value: '1', url: BASE_URL },
+      { name: 'velora_mock_flag_decision.evidence', value: '1', url: BASE_URL },
+      { name: 'velora_mock_flag_decision.compare', value: '1', url: BASE_URL },
+      { name: 'velora_mock_fail', value: 'decision', url: BASE_URL }
+    ]);
+
+    await page.goto(`/en/vehicles/${M5}`);
+    await waitForStablePage(page);
+    await expect(page.locator('.decision-tco .decision-warning')).toContainText(
+      'The decision result is unavailable from the server'
+    );
+    await expect(page.locator('.decision-evidence .decision-warning')).toContainText(
+      'The decision result is unavailable from the server'
+    );
+    await expect(page.locator('.decision-tco-total')).toHaveCount(0);
+
+    await context.clearCookies({ name: 'velora_mock_fail' });
+    await page.locator('.decision-tco .decision-warning button').click();
+    await expect(page.locator('.decision-tco-total strong')).toHaveText('80,963 USD');
+    await page.locator('.decision-evidence .decision-warning button').click();
+    await expect(page.locator('.decision-badge')).toHaveText('Unverified');
+
+    await context.addCookies([{ name: 'velora_mock_fail', value: 'decision', url: BASE_URL }]);
+    await page.goto(`/en/compare?ids=${M5},${M4}`);
+    await waitForStablePage(page);
+    await expect(page.locator('.decision-compare-state .decision-warning')).toContainText(
+      'The decision result is unavailable from the server'
+    );
+    await expect(page.locator('.decision-trim .decision-warning')).toContainText(
+      'The decision result is unavailable from the server'
+    );
+    await expect(page.locator('.decision-budget .decision-warning')).toContainText(
+      'The decision result is unavailable from the server'
+    );
+    await context.clearCookies({ name: 'velora_mock_fail' });
+    await page.locator('.decision-compare-state .decision-warning button').click();
+    await expect(page.locator('.decision-score-table tbody tr').nth(0)).toContainText(
+      'Score 54.5 out of 100'
+    );
+  });
+});
+
+test.describe('F6A decision URL state (pure)', () => {
+  test('weights and trim query params serialize, sanitize and round-trip', () => {
+    expect(serializeWeightsParam({ ...DEFAULT_DECISION_WEIGHTS })).toBeNull();
+    expect(parseWeightsParam('3,4,3,2,2')).toEqual(DEFAULT_DECISION_WEIGHTS);
+    const custom = { performance: 5, value: 0, efficiency: 3, practicality: 2, trust: 2 };
+    expect(serializeWeightsParam(custom)).toBe('5,0,3,2,2');
+    expect(parseWeightsParam('5,0,3,2,2')).toEqual(custom);
+    expect(parseWeightsParam('9,oops,3,2,2')).toEqual({
+      performance: 5,
+      value: 4,
+      efficiency: 3,
+      practicality: 2,
+      trust: 2
+    });
+    expect(parseWeightsParam('1,2')).toBeNull();
+    expect(parseWeightsParam('nope,nope,nope,nope,nope')).toBeNull();
+    expect(parseWeightsParam('nope,1,2,3,4')).toEqual({
+      performance: 3,
+      value: 1,
+      efficiency: 2,
+      practicality: 3,
+      trust: 4
+    });
+    expect(parseWeightsParam(null)).toBeNull();
+
+    expect(serializeTrimParam({ ...EMPTY_TRIM_CONSTRAINTS })).toBeNull();
+    expect(serializeTrimParam({ ...EMPTY_TRIM_CONSTRAINTS, fuel: 'any' })).toBeNull();
+    const constraints = {
+      maxPrice: 100_000,
+      minSeats: 5,
+      minPowerHp: 300,
+      maxLengthMm: 4_900,
+      fuel: 'petrol' as const
+    };
+    const serialized = serializeTrimParam(constraints);
+    expect(serialized).toBe('maxPrice:100000,minSeats:5,minPowerHp:300,maxLengthMm:4900,fuel:petrol');
+    expect(parseTrimParam(serialized)).toEqual(constraints);
+    expect(parseTrimParam('maxPrice:abc,minSeats:5,fuel:unknown,mystery:1')).toEqual({
+      ...EMPTY_TRIM_CONSTRAINTS,
+      minSeats: 5
+    });
+    expect(parseTrimParam('maxPrice:abc')).toBeNull();
+    expect(parseTrimParam('')).toBeNull();
+  });
+});
+
+interface DecisionApiResult {
+  status: number;
+  cacheControl: string | null;
+  body: Record<string, unknown> | null;
+}
+
+async function decisionApi(
+  page: Page,
+  method: 'GET' | 'POST',
+  path: string,
+  body?: unknown
+): Promise<DecisionApiResult> {
+  return page.evaluate(
+    async ({ method, path, body }) => {
+      const response = await fetch(path, {
+        method,
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      const text = await response.text();
+      let parsed: Record<string, unknown> | null = null;
+      if (text) {
+        try {
+          parsed = JSON.parse(text) as Record<string, unknown>;
+        } catch {
+          parsed = null;
+        }
+      }
+      return {
+        status: response.status,
+        cacheControl: response.headers.get('cache-control'),
+        body: parsed
+      };
+    },
+    { method, path, body }
+  );
+}
+
+test.describe('F6A decision API contract (MSW mirrors backend)', () => {
+  test('all decision endpoints fail closed with 404 while flags are off', async ({ page }) => {
+    await applyFixedTheme(page);
+    await page.goto('/en/');
+    await waitForStablePage(page);
+
+    const cases: { method: 'GET' | 'POST'; path: string; body?: unknown }[] = [
+      { method: 'POST', path: '/api/v1/catalog/tco/estimate', body: { vehicleId: M5 } },
+      // Flag gate runs before validation: a malformed body still returns feature_disabled.
+      { method: 'POST', path: '/api/v1/catalog/tco/estimate', body: { vehicleId: '' } },
+      { method: 'POST', path: '/api/v1/catalog/compare/summary', body: { vehicleIds: [M5, M4] } },
+      {
+        method: 'POST',
+        path: '/api/v1/catalog/compare/trim-finder',
+        body: { vehicleIds: [M5, M4], constraints: {} }
+      },
+      {
+        method: 'POST',
+        path: '/api/v1/catalog/compare/reverse-budget',
+        body: { monthlyPayment: 500 }
+      },
+      { method: 'GET', path: `/api/v1/catalog/vehicles/${M5}/trust-signals` },
+      { method: 'GET', path: `/api/v1/catalog/vehicles/${M5}/passport` }
+    ];
+    for (const item of cases) {
+      const result = await decisionApi(page, item.method, item.path, item.body);
+      expect(result.status, `${item.method} ${item.path}`).toBe(404);
+      expect(result.cacheControl).toBe('no-store');
+      expect(result.body?.code).toBe('decision.feature_disabled');
+    }
+  });
+
+  test('TCO and evidence endpoints return server DTOs, cache headers and validation errors', async ({
+    page,
+    context
+  }) => {
+    await applyFixedTheme(page);
+    await context.addCookies([
+      { name: 'velora_mock_flag_decision.tco', value: '1', url: BASE_URL },
+      { name: 'velora_mock_flag_decision.evidence', value: '1', url: BASE_URL }
+    ]);
+    await page.goto('/en/');
+    await waitForStablePage(page);
+
+    const tco = await decisionApi(page, 'POST', '/api/v1/catalog/tco/estimate', { vehicleId: M5 });
+    expect(tco.status).toBe(200);
+    expect(tco.cacheControl).toBe('public, max-age=30');
+    expect(tco.body?.vehicleId).toBe(M5);
+    expect(tco.body?.total).toBe(80_963);
+    expect(tco.body?.missing).toEqual(['energy']);
+    expect(tco.body?.energyKind).toBe('unknown');
+    expect(tco.body?.basis).toBe('catalog-reference-price-and-caller-assumptions');
+    expect(typeof tco.body?.asOf).toBe('string');
+    const assumptions = tco.body?.assumptions as { key: string; value: number; source: string }[];
+    expect(assumptions.find((entry) => entry.key === 'years')?.value).toBe(5);
+    expect(assumptions.find((entry) => entry.key === 'annualKm')?.source).toBe('platform-default');
+
+    const tenYears = await decisionApi(page, 'POST', '/api/v1/catalog/tco/estimate', {
+      vehicleId: M5,
+      assumptions: { years: 10 }
+    });
+    expect(tenYears.status).toBe(200);
+    expect(tenYears.body?.total).toBe(94_111);
+    const tenYearAssumptions = tenYears.body?.assumptions as { key: string; value: number }[];
+    expect(tenYearAssumptions.find((entry) => entry.key === 'years')?.value).toBe(10);
+
+    const missingId = await decisionApi(page, 'POST', '/api/v1/catalog/tco/estimate', {});
+    expect(missingId.status).toBe(400);
+    expect(missingId.body?.code).toBe('decision.vehicle_id.required');
+    expect(missingId.cacheControl).toBe('no-store');
+
+    const unknownVehicle = await decisionApi(page, 'POST', '/api/v1/catalog/tco/estimate', {
+      vehicleId: 'does-not-exist'
+    });
+    expect(unknownVehicle.status).toBe(404);
+    expect(unknownVehicle.body?.code).toBe('vehicle.not_found');
+    expect(unknownVehicle.cacheControl).toBe('no-store');
+
+    const trust = await decisionApi(page, 'GET', `/api/v1/catalog/vehicles/${M5}/trust-signals`);
+    expect(trust.status).toBe(200);
+    expect(trust.cacheControl).toBe('public, max-age=30');
+    expect(trust.body?.level).toBe('unverified');
+    expect(trust.body?.score).toBe(25);
+    expect(trust.body?.verifiedMedia).toBe(0);
+    expect(trust.body?.totalMedia).toBe(8);
+    const criteria = trust.body?.criteria as { key: string; status: string; weight: number }[];
+    expect(criteria.map((item) => item.status)).toEqual(['fail', 'pass', 'fail']);
+
+    const passport = await decisionApi(page, 'GET', `/api/v1/catalog/vehicles/${M5}/passport`);
+    expect(passport.status).toBe(200);
+    expect(passport.body?.vehicleId).toBe(M5);
+    expect(passport.body?.basis).toBe('catalog-provenance-and-media');
+    expect((passport.body?.missing as string[]).sort()).toEqual(['media_verification', 'verification']);
+    const nestedTrust = passport.body?.trust as { score: number; level: string };
+    expect(nestedTrust.score).toBe(25);
+    expect(nestedTrust.level).toBe('unverified');
+
+    const missingTrust = await decisionApi(
+      page,
+      'GET',
+      '/api/v1/catalog/vehicles/does-not-exist/trust-signals'
+    );
+    expect(missingTrust.status).toBe(404);
+    expect(missingTrust.body?.code).toBe('vehicle.not_found');
+  });
+
+  test('compare, trim finder and reverse budget enforce counts, duplicates and input ranges', async ({
+    page,
+    context
+  }) => {
+    await applyFixedTheme(page);
+    await context.addCookies([
+      { name: 'velora_mock_flag_decision.compare', value: '1', url: BASE_URL }
+    ]);
+    await page.goto('/en/');
+    await waitForStablePage(page);
+
+    const tooFew = await decisionApi(page, 'POST', '/api/v1/catalog/compare/summary', {
+      vehicleIds: [M5]
+    });
+    expect(tooFew.status).toBe(400);
+    expect(tooFew.body?.code).toBe('decision.vehicles.count');
+    expect(tooFew.cacheControl).toBe('no-store');
+
+    const duplicate = await decisionApi(page, 'POST', '/api/v1/catalog/compare/summary', {
+      vehicleIds: [M5, M5]
+    });
+    expect(duplicate.status).toBe(400);
+    expect(duplicate.body?.code).toBe('decision.vehicles.duplicate');
+
+    const unknownVehicle = await decisionApi(page, 'POST', '/api/v1/catalog/compare/summary', {
+      vehicleIds: [M5, 'does-not-exist']
+    });
+    expect(unknownVehicle.status).toBe(404);
+    expect(unknownVehicle.body?.code).toBe('vehicle.not_found');
+
+    const summary = await decisionApi(page, 'POST', '/api/v1/catalog/compare/summary', {
+      vehicleIds: [M5, M4]
+    });
+    expect(summary.status).toBe(200);
+    expect(summary.cacheControl).toBe('public, max-age=30');
+    expect(summary.body?.basis).toBe('catalog-reference-data-and-caller-weights');
+    const headToHead = summary.body?.headToHead as {
+      winnerId: string | null;
+      tie: boolean;
+      scores: { id: string; score: number; coverage: number; criteria: Record<string, number | null> }[];
+    };
+    expect(headToHead.winnerId).toBe(M5);
+    expect(headToHead.tie).toBe(false);
+    expect(headToHead.scores.map((item) => item.id)).toEqual([M5, M4]);
+    expect(headToHead.scores[0]?.score).toBe(54.5);
+    expect(headToHead.scores[1]?.score).toBe(45.5);
+    expect(headToHead.scores[0]?.coverage).toBe(0.786);
+    expect(Object.keys(headToHead.scores[0]?.criteria ?? {}).sort()).toEqual([
+      'efficiency',
+      'performance',
+      'practicality',
+      'trust',
+      'value'
+    ]);
+    const scatter = summary.body?.scatter as {
+      points: { id: string }[];
+      missingIds: string[];
+      minPrice: number;
+      maxPrice: number;
+    };
+    expect(scatter.points.map((point) => point.id)).toEqual([M5, M4]);
+    expect(scatter.missingIds).toEqual([]);
+    expect(scatter.maxPrice).toBeGreaterThan(scatter.minPrice);
+
+    const weighted = await decisionApi(page, 'POST', '/api/v1/catalog/compare/summary', {
+      vehicleIds: [M5, M4],
+      weights: { performance: 5, value: 0, efficiency: 3, practicality: 2, trust: 2 }
+    });
+    const weightedScores = (weighted.body?.headToHead as { scores: { score: number }[] }).scores;
+    expect(weightedScores.map((item) => item.score)).toEqual([88.9, 11.1]);
+
+    const noConstraints = await decisionApi(page, 'POST', '/api/v1/catalog/compare/trim-finder', {
+      vehicleIds: [M5, M4]
+    });
+    expect(noConstraints.status).toBe(400);
+    expect(noConstraints.body?.code).toBe('decision.trim_finder.constraints');
+
+    const trim = await decisionApi(page, 'POST', '/api/v1/catalog/compare/trim-finder', {
+      vehicleIds: [M5, M4],
+      constraints: { maxPrice: 100_000 }
+    });
+    expect(trim.status).toBe(200);
+    expect(trim.cacheControl).toBe('public, max-age=30');
+    expect(trim.body?.evaluated).toBe(true);
+    const matches = trim.body?.matches as { id: string }[];
+    const rejected = trim.body?.rejected as {
+      id: string;
+      failures: { constraint: string; actual: number | null }[];
+    }[];
+    expect(matches.map((item) => item.id)).toEqual([M4]);
+    expect(rejected.map((item) => item.id)).toEqual([M5]);
+    expect(rejected[0]?.failures).toEqual([{ constraint: 'maxPrice', actual: 123_300 }]);
+
+    const unevaluated = await decisionApi(page, 'POST', '/api/v1/catalog/compare/trim-finder', {
+      vehicleIds: [M5, M4],
+      constraints: {}
+    });
+    expect(unevaluated.status).toBe(200);
+    expect(unevaluated.body?.evaluated).toBe(false);
+    expect(unevaluated.body?.matches).toEqual([]);
+
+    const budget = await decisionApi(page, 'POST', '/api/v1/catalog/compare/reverse-budget', {
+      monthlyPayment: 500,
+      downPayment: 0,
+      annualRatePct: 6,
+      months: 60
+    });
+    expect(budget.status).toBe(200);
+    expect(budget.cacheControl).toBe('public, max-age=30');
+    expect(budget.body?.maxPrice).toBe(25_862.78);
+    expect(budget.body?.principal).toBe(25_862.78);
+    expect(budget.body?.low).toBe(24_659.22);
+    expect(budget.body?.high).toBe(27_149.53);
+
+    const invalidCases: { body: Record<string, unknown>; code: string }[] = [
+      { body: { monthlyPayment: 0 }, code: 'decision.reverse_budget.monthly_payment' },
+      { body: { monthlyPayment: 500, downPayment: -1 }, code: 'decision.reverse_budget.down_payment' },
+      {
+        body: { monthlyPayment: 500, annualRatePct: 6, months: 121 },
+        code: 'decision.reverse_budget.months'
+      },
+      {
+        body: { monthlyPayment: 500, annualRatePct: 61, months: 60 },
+        code: 'decision.reverse_budget.rate'
+      }
+    ];
+    for (const item of invalidCases) {
+      const result = await decisionApi(page, 'POST', '/api/v1/catalog/compare/reverse-budget', item.body);
+      expect(result.status, item.code).toBe(400);
+      expect(result.body?.code).toBe(item.code);
+      expect(result.cacheControl).toBe('no-store');
+    }
   });
 });

@@ -1745,7 +1745,11 @@ export const fa = {
   'decision.evidence.missing.mediaVerification': 'تأیید رسانه‌ها',
   'decision.evidence.noMissing': 'همهٔ موارد پایه ثبت و تأیید شده‌اند.',
   'decision.evidence.basis': 'مبنا: داده‌های منبع و رسانهٔ کاتالوگ؛ نشان اعتماد جایگزین بازرسی فنی نیست.',
-  'decision.evidence.asOf': 'تاریخ محاسبه: {date}'
+  'decision.evidence.asOf': 'تاریخ محاسبه: {date}',
+  'decision.status.loading': 'در حال دریافت نتیجه از سرور…',
+  'decision.status.unavailable': 'نتیجهٔ تصمیم از سرور در دسترس نیست؛ عددی به‌جای آن ساخته نمی‌شود.',
+  'decision.status.retry': 'تلاش دوباره',
+  'decision.status.disabled': 'این قابلیت تصمیم در حال حاضر فعال نیست.'
 } as const;
 
 export type MessageKey = keyof typeof fa;
@@ -3496,7 +3500,11 @@ export const en: Record<MessageKey, string> = {
   'decision.evidence.missing.mediaVerification': 'Media verification',
   'decision.evidence.noMissing': 'All baseline items are recorded and verified.',
   'decision.evidence.basis': 'Basis: catalogue provenance and media; the trust badge is not a substitute for a technical inspection.',
-  'decision.evidence.asOf': 'Computed on: {date}'
+  'decision.evidence.asOf': 'Computed on: {date}',
+  'decision.status.loading': 'Fetching the result from the server…',
+  'decision.status.unavailable': 'The decision result is unavailable from the server; no number is invented in its place.',
+  'decision.status.retry': 'Retry',
+  'decision.status.disabled': 'This decision feature is not available right now.'
 };
 
 export const messages = { fa, en } as const;
