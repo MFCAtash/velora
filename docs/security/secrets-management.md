@@ -34,6 +34,8 @@
 | `DataProtection__ApplicationName` | prod | خیر | discriminator کاربرد رمزنگاری (بخشی از purpose)؛ در production اجباری و باید روی همه‌ی instanceها یکسان باشد. Terraform آن را از `data_protection_application_name` (پیش‌فرض `Velora`) تزریق می‌کند. تغییر آن یا گم‌شدن key ring، ردیف‌های قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند. در Development خالی می‌ماند تا payloadهای محلی قدیمی (content root پیش‌فرض) خوانا بمانند. |
 | `Cart__Provider` | prod | خیر | `Memory` پیش‌فرض Development/test (تک‌instance) یا `Redis`؛ در محیط غیر Development باید `Redis` باشد. |
 | `Cart__Redis__ConnectionString` | prod | بله در صورت auth token | endpoint کش مدیریت‌شده با TLS (`ssl=true`) و غیر-localhost؛ Terraform آن را از endpoint الستیکی می‌سازد و هیچ secret/auth token در tfvars/state نمی‌گذارد. اگر auth token/RBAC لازم شد از Secrets Manager تزریق شود؛ مقدار آن هرگز لاگ نمی‌شود (خطای fallback فقط نوع exception را لاگ می‌کند). |
+| `Storage__SellerPhotosProvider` | همه | خیر | `Local` پیش‌فرض Development/تست یا `S3`؛ در حالت S3 پیکربندی نامعتبر fail-closed است و به دیسک محلی برنمی‌گردد. |
+| `Storage__SellerPhotosS3__Bucket` / `Region` / `ServiceUrl` / `ForcePathStyle` / `Prefix` | prod در صورت S3 | خیر | گزینه‌های غیرحساس bucket خصوصی عکس فروشنده؛ credential در configuration نیست و AWS SDK آن را از زنجیره‌ی پیش‌فرض/task role می‌گیرد. Terraform فعلی این بخش را provision/تزریق نمی‌کند. |
 
 ## Fail-fast در startup
 `StartupConfigurationGuard.ThrowIfInvalid(configuration, isDevelopment)` پیش از ساخت Host اجرا
@@ -48,6 +50,9 @@
 - نبودن `Cart:Provider=Redis` یا خالی/محلی‌بودن (`localhost`/`127.0.0.1`) یا بدون `ssl=true` بودن `Cart:Redis:ConnectionString` (در Development/test پیش‌فرض in-process حفظ می‌شود)
 
 خطاها **aggregate** می‌شوند تا یک deploy همه‌ی مشکلات را نشان دهد (تست: `StartupConfigurationGuardTests`).
+علاوه بر این، resolve شدن `ISellerPhotoStore` در حالت `Storage:SellerPhotosProvider=S3` پیکربندی
+`Storage:SellerPhotosS3` را معتبر می‌کند و در صورت نقص (bucket/region/URL/prefix نامعتبر)
+استثنا می‌دهد؛ fallback به دیسک محلی وجود ندارد.
 
 ## نگاشت به AWS (پیشنهاد Terraform؛ apply نشده)
 - `aws_db_instance.manage_master_user_password = true` → رمز master توسط RDS ساخته/چرخش
@@ -94,5 +99,6 @@
 - [ ] بکاپ و restore drill طبق `runbooks/database-restore.md` انجام شده است.
 - [ ] key ring Data Protection روی EFS/KMS پس از apply تأیید شده است: mount در `/var/velora/dp-keys`، نوشتن/خواندن با UID 1654، رمزگشایی متقابل دو task، سیاست TLS/IAM/SG و بازیابی از backup EFS/AWS Backup.
 - [ ] Redis/ElastiCache پس از apply تأیید شده است: `Cart__Provider=Redis`، اتصال TLS، اشتراک cart بین دو task و `cart=Healthy` در `/health/ready`؛ در صورت نیاز auth token/RBAC از Secrets Manager تزریق و آزمون قطعی Redis (انتظار `Degraded` و عدم ادعای اشتراک cart) ثبت شده است.
+- [ ] Seller photos S3 (در صورت فعال‌سازی): bucket خصوصی بدون public policy/CloudFront، task role فقط `s3:GetObject/PutObject/DeleteObject` روی `Storage__SellerPhotosS3__Prefix`، عدم fallback محلی در پیکربندی نامعتبر و آپلود/خواندن/حذف/پاک‌سازی runtime تأیید شده است.
 - [ ] `dotnet list package --vulnerable` و gitleaks در CI سبز است.
 - [ ] `tfplan` بدون secret/plaintext و با تأیید مالی/زیرساخت بررسی شده است.

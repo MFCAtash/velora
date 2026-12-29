@@ -156,6 +156,14 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
       برای `<prefix>/processed/*` را می‌دهد)؛ فقط پس از اولین apply واقعی روی حساب AWS
       quarantine/private و serving processed از CloudFront تأیید شود. wiring محلی compose/MinIO
       هم اضافه شده اما runtime آن (Docker/WSL) تأیید نشده است.
+- [ ] Seller photos (I-20): آداپتور S3 (`Storage:SellerPhotosProvider=S3`، گزینه‌های غیرحساس
+      `Storage:SellerPhotosS3:Bucket/Region/ServiceUrl/ForcePathStyle/Prefix` و زنجیره‌ی
+      اعتبارنامه‌ی پیش‌فرض AWS SDK) پیاده شده و با fake object client unit-tested است؛ پیکربندی
+      نامعتبر در زمان resolve سرویس fail-closed است و هرگز به دیسک محلی fallback نمی‌کند.
+      Terraform/compose هنوز bucket/IAM/متغیرهای این بخش را سیم‌کشی نکرده‌اند؛ پس از اولین apply
+      باید bucket خصوصی (بدون public policy/CloudFront)، task role با
+      `s3:GetObject/PutObject/DeleteObject` روی `<prefix>/*`، خواندن/حذف از طریق endpointهای
+      مالک و حذف خودکار آپلودهای مصرف‌نشده تأیید شود.
 - [ ] Redis: API task با `Cart__Provider=Redis` و connection string TLS به ElastiCache وصل است؛
       پس از apply تأیید کنید cart بین دو task مشترک است، `/health/ready` مقدار `cart=Healthy`
       دارد و در قطعی Redis `Degraded` می‌شود؛ auth token/RBAC در صورت نیاز ElastiCache از
@@ -187,6 +195,7 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
 8. locale/افزونه‌های PG 17 در ایجاد دیتابیس واقعی باید تأیید شوند.
 9. key ring مشترک Data Protection (EFS/KMS/access point) و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` در Terraform پیاده و با `validate`/بررسی ایستا تأیید شده است، اما **apply نشده** و mount واقعی Fargate با IAM auth/TLS، نوشتن کلید توسط UID 1654، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup هنوز روی AWS تأیید نشده‌اند؛ چند instance ECS تا این آزمون‌ها قابل اتکا نیستند. هزینه‌ی EFS/KMS CMK نیز باید در بودجه لحاظ شود.
 10. PITR/بکاپ: رترنشن RDS، `delete_automated_backups` در prod، ابزار `tools/db/restore-pitr.mjs` و قالب/‏wrapper ‏pgBackRest فقط با `validate`/static و unit test تأیید شده‌اند؛ هیچ restore واقعی روی نمونه‌ی جدا، WAL archiving واقعی یا اندازه‌گیری RTO/RPO انجام نشده است. runtime compose (Docker/WSL) نیز اجرا نشده و CI روی HEAD فعلی پس از این تغییرات اجرا نشده است (آخرین CI سبز ثبت‌شده `48981884915` روی `c5f12d2`).
+11. Seller photos (I-20): ذخیره‌ساز خصوصی S3/KMS جداگانه در Terraform وجود ندارد و task role فعلی فقط مسیرهای مدیای کاتالوگ را پوشش می‌دهد؛ فعال‌کردن `Storage:SellerPhotosProvider=S3` در staging نیازمند bucket خصوصی/سیاست IAM و تست runtime آپلود/خواندن/حذف/پاک‌سازی است. پیش‌فرض Development/تست همچنان دیسک محلی است.
 
 ## ۸. تکمیل/به‌روزرسانی
 
