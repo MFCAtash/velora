@@ -211,6 +211,63 @@ public sealed class SellerSubmissionApiTests : IAsyncDisposable
         Assert.Equal("ChangesRequested", changesDto!.Status);
         Assert.Equal("Please upload an interior photo.", changesDto.ReviewReason);
 
+        // Owner notifications are created atomically for every decision, owner-scoped and no-store.
+        var inboxResponse = await seller.Client.GetAsync($"{OwnerBase}/notifications?unreadOnly=false&limit=50");
+        Assert.Equal(HttpStatusCode.OK, inboxResponse.StatusCode);
+        Assert.Contains("no-store", inboxResponse.Headers.CacheControl?.ToString() ?? string.Empty);
+        var inbox = await inboxResponse.Content.ReadFromJsonAsync<List<SellerNotificationDto>>();
+        Assert.NotNull(inbox);
+        Assert.Equal(3, inbox!.Count);
+        var rejectedNotice = inbox.Single(item => item.SubmissionId == rejectCandidate.Id);
+        Assert.Equal("Rejected", rejectedNotice.Decision);
+        Assert.Equal("Rear damage is not visible in the photos.", rejectedNotice.Reason);
+        Assert.Equal("SellerSubmissionReviewed", rejectedNotice.EventType);
+        Assert.Equal(rejectCandidate.Reference, rejectedNotice.Reference);
+        Assert.False(rejectedNotice.IsRead);
+        Assert.Null(rejectedNotice.ReadAt);
+        Assert.DoesNotContain("WBA12345678901234", rejectedNotice.Body, StringComparison.OrdinalIgnoreCase);
+        Assert.Equal("Approved", inbox.Single(item => item.SubmissionId == approveCandidate.Id).Decision);
+        Assert.Equal("ChangesRequested", inbox.Single(item => item.SubmissionId == changeCandidate.Id).Decision);
+
+        var unreadResponse = await seller.Client.GetAsync($"{OwnerBase}/notifications?unreadOnly=true&limit=50");
+        Assert.Equal(HttpStatusCode.OK, unreadResponse.StatusCode);
+        var unread = await unreadResponse.Content.ReadFromJsonAsync<List<SellerNotificationDto>>();
+        Assert.Equal(3, unread!.Count);
+
+        // Anti-IDOR: another authenticated account cannot read or mark the owner's notification read.
+        var supportInbox = await support.Client.GetFromJsonAsync<List<SellerNotificationDto>>(
+            $"{OwnerBase}/notifications");
+        Assert.Empty(supportInbox!);
+        var foreignRead = await support.PostJsonAsync(
+            $"{OwnerBase}/notifications/{rejectedNotice.Id}/read", new { });
+        Assert.Equal(HttpStatusCode.NotFound, foreignRead.StatusCode);
+
+        // Owner marks one read then all remaining read; the server is the source of truth.
+        var markOne = await seller.PostJsonAsync(
+            $"{OwnerBase}/notifications/{rejectedNotice.Id}/read", new { });
+        Assert.Equal(HttpStatusCode.NoContent, markOne.StatusCode);
+        var afterOne = await seller.Client.GetFromJsonAsync<List<SellerNotificationDto>>(
+            $"{OwnerBase}/notifications");
+        Assert.NotNull(afterOne);
+        var marked = afterOne!.Single(item => item.Id == rejectedNotice.Id);
+        Assert.True(marked.IsRead);
+        Assert.NotNull(marked.ReadAt);
+        Assert.Equal(2, afterOne.Count(item => !item.IsRead));
+
+        var markAll = await seller.PostJsonAsync($"{OwnerBase}/notifications/read-all", new { });
+        Assert.Equal(HttpStatusCode.OK, markAll.StatusCode);
+        Assert.Equal(2, await markAll.Content.ReadFromJsonAsync<int>());
+        var afterAll = await seller.Client.GetFromJsonAsync<List<SellerNotificationDto>>(
+            $"{OwnerBase}/notifications");
+        Assert.All(afterAll!, item => Assert.True(item.IsRead));
+        var noUnread = await seller.Client.GetFromJsonAsync<List<SellerNotificationDto>>(
+            $"{OwnerBase}/notifications?unreadOnly=true");
+        Assert.Empty(noUnread!);
+
+        using var anonymous = _factory.CreateSecureClient();
+        Assert.Equal(HttpStatusCode.Unauthorized,
+            (await anonymous.GetAsync($"{OwnerBase}/notifications")).StatusCode);
+
         // ADR-006: approving or rejecting a seller offer never creates a listing or catalog car.
         Assert.Equal(listingsBefore, await CountListingsAsync());
         Assert.Equal(catalogVehiclesBefore, await CountCatalogVehiclesAsync());

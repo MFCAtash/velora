@@ -34,6 +34,9 @@ public static class DependencyInjection
         services.AddScoped<ApproveSellerSubmissionHandler>();
         services.AddScoped<RejectSellerSubmissionHandler>();
         services.AddScoped<RequestSellerSubmissionChangesHandler>();
+        services.AddScoped<ListSellerNotificationsHandler>();
+        services.AddScoped<MarkSellerNotificationReadHandler>();
+        services.AddScoped<MarkAllSellerNotificationsReadHandler>();
 
         // Order saga: finance confirmation starts the order, inventory events advance it.
         services.AddScoped<FinanceConfirmedOutboxHandler>();

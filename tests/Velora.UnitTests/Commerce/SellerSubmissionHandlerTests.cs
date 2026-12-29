@@ -398,10 +398,11 @@ public sealed class SellerSubmissionHandlerTests
         var repo = new InMemorySellerSubmissionRepository();
         var uow = new FakeUnitOfWork();
         var submission = CreateSubmission(repo, clock, Owner);
+        var notifications = new InMemorySellerNotificationRepository();
         var start = new StartSellerSubmissionReviewHandler(repo, uow, clock);
-        var approve = new ApproveSellerSubmissionHandler(repo, uow, clock);
-        var reject = new RejectSellerSubmissionHandler(repo, uow, clock);
-        var requestChanges = new RequestSellerSubmissionChangesHandler(repo, uow, clock);
+        var approve = new ApproveSellerSubmissionHandler(repo, notifications, uow, clock);
+        var reject = new RejectSellerSubmissionHandler(repo, notifications, uow, clock);
+        var requestChanges = new RequestSellerSubmissionChangesHandler(repo, notifications, uow, clock);
 
         var started = await start.HandleAsync(new StartSellerSubmissionReviewCommand(submission.Id));
         Assert.True(started.IsSuccess);
@@ -415,14 +416,22 @@ public sealed class SellerSubmissionHandlerTests
         Assert.True(changed.IsSuccess);
         Assert.Equal("ChangesRequested", changed.Value.Status);
         Assert.Equal("Add interior photos.", changed.Value.ReviewReason);
+        var decisionNotice = Assert.Single(notifications.Items);
+        Assert.Equal(Owner, decisionNotice.OwnerUserId);
+        Assert.Equal(submission.Id, decisionNotice.SubmissionId);
+        Assert.Equal("ChangesRequested", decisionNotice.Decision);
+        Assert.Equal("Add interior photos.", decisionNotice.Reason);
 
-        // A change request is not awaiting a staff decision: the next decision conflicts.
+        // A change request is not awaiting a staff decision: the next decision conflicts and
+        // must not add a second notification.
         var approvedAfterChanges = await approve.HandleAsync(
             new ApproveSellerSubmissionCommand(submission.Id, "reviewer@example.com"));
         Assert.Equal("seller_submission.not_reviewable", approvedAfterChanges.Error.Code);
+        Assert.Single(notifications.Items);
 
         var missing = await approve.HandleAsync(new ApproveSellerSubmissionCommand(Guid.NewGuid(), "reviewer"));
         Assert.Equal("seller_submission.not_found", missing.Error.Code);
+        Assert.Single(notifications.Items);
     }
 
     [Fact]
@@ -431,7 +440,8 @@ public sealed class SellerSubmissionHandlerTests
         var clock = new FakeClock();
         var repo = new InMemorySellerSubmissionRepository();
         var submission = CreateSubmission(repo, clock, Owner);
-        var reject = new RejectSellerSubmissionHandler(repo, new FakeUnitOfWork(), clock);
+        var notifications = new InMemorySellerNotificationRepository();
+        var reject = new RejectSellerSubmissionHandler(repo, notifications, new FakeUnitOfWork(), clock);
 
         var rejected = await reject.HandleAsync(
             new RejectSellerSubmissionCommand(submission.Id, "  reviewer@example.com ", "Photos are blurry."));
@@ -440,6 +450,11 @@ public sealed class SellerSubmissionHandlerTests
         Assert.Equal("Rejected", rejected.Value.Status);
         Assert.Equal("reviewer@example.com", rejected.Value.ReviewedBy);
         Assert.Equal("Photos are blurry.", rejected.Value.ReviewReason);
+        var notice = Assert.Single(notifications.Items);
+        Assert.Equal("Rejected", notice.Decision);
+        Assert.Equal("Photos are blurry.", notice.Reason);
+        Assert.Equal(submission.Reference, notice.Reference);
+        Assert.DoesNotContain("WBA12345678901234", notice.Body, StringComparison.OrdinalIgnoreCase);
     }
 
     private static CreateSellerSubmissionCommand Command(
@@ -568,6 +583,55 @@ public sealed class SellerSubmissionHandlerTests
         {
             Files.Remove(file);
             return Task.CompletedTask;
+        }
+    }
+
+    private sealed class InMemorySellerNotificationRepository : ISellerNotificationRepository
+    {
+        public List<SellerNotification> Items { get; } = [];
+
+        public void Add(SellerNotification notification) => Items.Add(notification);
+
+        public Task<IReadOnlyList<SellerNotification>> ListForOwnerAsync(
+            Guid ownerUserId,
+            bool unreadOnly,
+            int limit,
+            CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<SellerNotification>>(
+                Items.Where(item => item.OwnerUserId == ownerUserId && (!unreadOnly || !item.IsRead))
+                    .OrderByDescending(item => item.CreatedAt)
+                    .Take(Math.Max(1, limit))
+                    .ToList());
+
+        public Task<bool> MarkReadAsync(
+            Guid ownerUserId,
+            Guid notificationId,
+            DateTimeOffset now,
+            CancellationToken cancellationToken = default)
+        {
+            var item = Items.FirstOrDefault(notification =>
+                notification.Id == notificationId && notification.OwnerUserId == ownerUserId);
+            if (item is null)
+            {
+                return Task.FromResult(false);
+            }
+
+            item.MarkRead(now);
+            return Task.FromResult(true);
+        }
+
+        public Task<int> MarkAllReadAsync(
+            Guid ownerUserId,
+            DateTimeOffset now,
+            CancellationToken cancellationToken = default)
+        {
+            var unread = Items.Where(item => item.OwnerUserId == ownerUserId && !item.IsRead).ToList();
+            foreach (var item in unread)
+            {
+                item.MarkRead(now);
+            }
+
+            return Task.FromResult(unread.Count);
         }
     }
 

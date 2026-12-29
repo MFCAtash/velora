@@ -455,9 +455,19 @@ public sealed class ContentArticleWorkflowApiTests : IAsyncDisposable
                 $"/api/v1/content/articles/{art.Id}/publish", new { }, e2!);
         }
 
+        // Authenticated callers get a private cache entry; anonymous callers get the public pack.
         var pack = await manager.Client.GetAsync("/api/v1/content/offline-pack?locale=en");
         Assert.Equal(HttpStatusCode.OK, pack.StatusCode);
-        Assert.Contains("public", pack.Headers.CacheControl?.ToString() ?? string.Empty);
+        var authenticatedCacheControl = pack.Headers.CacheControl?.ToString() ?? string.Empty;
+        Assert.Contains("private", authenticatedCacheControl);
+        Assert.Contains("max-age=60", authenticatedCacheControl);
+
+        using var anonymous = _factory.CreateClient();
+        var publicPack = await anonymous.GetAsync("/api/v1/content/offline-pack?locale=en");
+        Assert.Equal(HttpStatusCode.OK, publicPack.StatusCode);
+        var publicCacheControl = publicPack.Headers.CacheControl?.ToString() ?? string.Empty;
+        Assert.Contains("public", publicCacheControl);
+        Assert.Contains("max-age=60", publicCacheControl);
 
         var dto = await pack.Content.ReadFromJsonAsync<OfflinePackDto>();
         Assert.NotNull(dto);

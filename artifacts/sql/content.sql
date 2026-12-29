@@ -148,3 +148,35 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM content.__ef_migrations_history WHERE "MigrationId" = '20261229065116_AddArticleRejectionMetadata') THEN
+    ALTER TABLE content.articles ADD rejected_at timestamptz;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM content.__ef_migrations_history WHERE "MigrationId" = '20261229065116_AddArticleRejectionMetadata') THEN
+    ALTER TABLE content.articles ADD rejected_by character varying(160);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM content.__ef_migrations_history WHERE "MigrationId" = '20261229065116_AddArticleRejectionMetadata') THEN
+    ALTER TABLE content.articles ADD rejection_reason character varying(500);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM content.__ef_migrations_history WHERE "MigrationId" = '20261229065116_AddArticleRejectionMetadata') THEN
+    INSERT INTO content.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261229065116_AddArticleRejectionMetadata', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;

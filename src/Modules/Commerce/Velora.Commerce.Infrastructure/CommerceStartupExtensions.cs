@@ -57,9 +57,23 @@ public static class DependencyInjection
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderSagaService, OrderSagaService>();
         services.AddScoped<ISellerSubmissionRepository, SellerSubmissionRepository>();
+        services.AddScoped<ISellerNotificationRepository, SellerNotificationRepository>();
         services.AddSingleton<ISellerPhotoProcessor, SkiaSharpSellerPhotoProcessor>();
         services.AddSingleton<ISellerPhotoStore>(provider =>
-            new LocalSellerPhotoStore(provider.GetService<IConfiguration>() ?? new ConfigurationBuilder().Build()));
+        {
+            // Resolve the backend lazily from the final configuration so integration tests and
+            // hosting environments can inject Storage:SellerPhotos* overrides before first use.
+            var storeConfiguration = provider.GetService<IConfiguration>() ?? new ConfigurationBuilder().Build();
+            if (!SellerPhotoStorage.UsesS3(storeConfiguration))
+            {
+                return new LocalSellerPhotoStore(storeConfiguration);
+            }
+
+            // Fail closed on missing or invalid S3 settings: never silently fall back to local disk.
+            var options = SellerPhotoS3Options.FromConfiguration(storeConfiguration);
+            options.EnsureValid();
+            return new S3SellerPhotoStore(SellerPhotoS3ClientFactory.Create(options), options);
+        });
         services.AddSingleton<IDatabaseApplyPolicy, DatabaseApplyPolicy>();
 
         services.AddHealthChecks()

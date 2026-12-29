@@ -1,4 +1,4 @@
-﻿DO $EF$
+DO $EF$
 BEGIN
     IF NOT EXISTS(SELECT 1 FROM pg_namespace WHERE nspname = 'commerce') THEN
         CREATE SCHEMA commerce;
@@ -625,3 +625,182 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    CREATE TABLE commerce.seller_submission_photo_uploads (
+        id uuid NOT NULL,
+        owner_user_id uuid NOT NULL,
+        file character varying(512) NOT NULL,
+        original_name character varying(260) NOT NULL,
+        content_type character varying(64) NOT NULL,
+        size_bytes bigint NOT NULL,
+        width integer NOT NULL,
+        height integer NOT NULL,
+        created_at timestamptz NOT NULL,
+        claimed_at timestamptz,
+        submission_id uuid,
+        CONSTRAINT "PK_seller_submission_photo_uploads" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    CREATE TABLE commerce.seller_submissions (
+        id uuid NOT NULL,
+        reference character varying(80) NOT NULL,
+        owner_user_id uuid NOT NULL,
+        status character varying(24) NOT NULL,
+        make character varying(80) NOT NULL,
+        model character varying(80) NOT NULL,
+        trim character varying(80),
+        year integer NOT NULL,
+        mileage_km integer,
+        vin character varying(17),
+        color character varying(40),
+        body_type character varying(30),
+        transmission character varying(30),
+        fuel_type character varying(30),
+        location character varying(120),
+        description character varying(2000),
+        asking_price numeric(18,2),
+        currency character varying(3) NOT NULL,
+        submitted_at timestamptz NOT NULL,
+        reviewed_at timestamptz,
+        reviewed_by character varying(200),
+        review_reason character varying(500),
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        revision integer NOT NULL,
+        CONSTRAINT "PK_seller_submissions" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    CREATE TABLE commerce.seller_submission_photos (
+        id uuid NOT NULL,
+        submission_id uuid NOT NULL,
+        file character varying(512) NOT NULL,
+        original_name character varying(260) NOT NULL,
+        content_type character varying(64) NOT NULL,
+        size_bytes bigint NOT NULL,
+        width integer NOT NULL,
+        height integer NOT NULL,
+        slot character varying(32) NOT NULL,
+        sort_order integer NOT NULL,
+        CONSTRAINT "PK_seller_submission_photos" PRIMARY KEY (id),
+        CONSTRAINT "FK_seller_submission_photos_seller_submissions_submission_id" FOREIGN KEY (submission_id) REFERENCES commerce.seller_submissions (id) ON DELETE CASCADE
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    CREATE INDEX ix_seller_photo_uploads_cleanup ON commerce.seller_submission_photo_uploads (claimed_at, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    CREATE INDEX ix_seller_photo_uploads_owner ON commerce.seller_submission_photo_uploads (owner_user_id, claimed_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    CREATE INDEX ix_seller_submission_photos_submission ON commerce.seller_submission_photos (submission_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    CREATE INDEX ix_seller_submissions_owner ON commerce.seller_submissions (owner_user_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    CREATE INDEX ix_seller_submissions_status ON commerce.seller_submissions (status, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    CREATE UNIQUE INDEX ux_seller_submissions_reference ON commerce.seller_submissions (reference);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229094022_AddSellerSubmissions') THEN
+    INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261229094022_AddSellerSubmissions', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229194312_AddSellerNotifications') THEN
+    CREATE TABLE commerce.seller_notifications (
+        id uuid NOT NULL,
+        owner_user_id uuid NOT NULL,
+        submission_id uuid NOT NULL,
+        reference character varying(80) NOT NULL,
+        decision character varying(32) NOT NULL,
+        reason character varying(500),
+        event_type character varying(60) NOT NULL,
+        title character varying(240) NOT NULL,
+        body character varying(500) NOT NULL,
+        created_at timestamptz NOT NULL,
+        is_read boolean NOT NULL,
+        read_at timestamptz,
+        CONSTRAINT "PK_seller_notifications" PRIMARY KEY (id)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229194312_AddSellerNotifications') THEN
+    CREATE INDEX ix_seller_notifications_owner ON commerce.seller_notifications (owner_user_id, created_at);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229194312_AddSellerNotifications') THEN
+    CREATE INDEX ix_seller_notifications_unread ON commerce.seller_notifications (owner_user_id, is_read);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229194312_AddSellerNotifications') THEN
+    CREATE UNIQUE INDEX ux_seller_notifications_submission_event ON commerce.seller_notifications (submission_id, event_type);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261229194312_AddSellerNotifications') THEN
+    INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261229194312_AddSellerNotifications', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;

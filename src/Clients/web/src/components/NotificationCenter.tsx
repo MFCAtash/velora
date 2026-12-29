@@ -3,7 +3,7 @@ import { Link } from '../i18n/LocalizedLink';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { useNotifications } from '../notifications/useNotifications';
-import type { UserNotification } from '../notifications/notificationsApi';
+import type { InboxNotification } from '../notifications/notificationsApi';
 
 /** How many inbox rows the drawer previews; the full inbox stays on /alerts. */
 const DRAWER_LIMIT = 6;
@@ -14,11 +14,39 @@ const DRAWER_LIMIT = 6;
  */
 const eventKeys: Record<string, MessageKey> = {
   MatchingVehicle: 'notify.event.matchingVehicle',
+  SellerSubmissionReviewed: 'notify.event.sellerReviewed',
+};
+
+const sellerDecisionKeys: Record<string, MessageKey> = {
+  Approved: 'seller.mine.status.Approved',
+  Rejected: 'seller.mine.status.Rejected',
+  ChangesRequested: 'seller.mine.status.ChangesRequested',
 };
 
 function eventLabel(eventType: string, t: (key: MessageKey) => string): string {
   const key = eventKeys[eventType];
   return key ? t(key) : t('notify.event.generic');
+}
+
+function rowTitle(notification: InboxNotification, t: (key: MessageKey) => string): string {
+  if (notification.source !== 'seller') return notification.title;
+  const decisionKey = sellerDecisionKeys[notification.decision];
+  return decisionKey
+    ? `${notification.reference} — ${t(decisionKey)}`
+    : notification.reference;
+}
+
+function rowDetail(notification: InboxNotification, t: (key: MessageKey) => string): string | null {
+  if (notification.source !== 'seller') return null;
+  if (notification.reason) return notification.reason;
+  // The API stores an English fallback body for reason-less approvals; render localized copy.
+  return notification.decision === 'Approved' ? t('notify.seller.approved') : notification.body;
+}
+
+function rowLink(notification: InboxNotification): string {
+  return notification.source === 'seller'
+    ? '/sell#seller-mine'
+    : `/vehicles/${encodeURIComponent(notification.vehicleId)}`;
 }
 
 type InboxFilter = 'all' | 'unread';
@@ -134,10 +162,10 @@ export function NotificationCenter() {
             <ul className="notif-list">
               {visible.map((notification) => (
                 <NotificationRow
-                  key={notification.id}
+                  key={`${notification.source}:${notification.id}`}
                   notification={notification}
-                  onOpen={() => void markRead(notification.id)}
-                  onMarkRead={() => void markRead(notification.id)}
+                  onOpen={() => void markRead(notification)}
+                  onMarkRead={() => void markRead(notification)}
                 />
               ))}
             </ul>
@@ -157,22 +185,20 @@ function NotificationRow({
   onOpen,
   onMarkRead,
 }: {
-  notification: UserNotification;
+  notification: InboxNotification;
   onOpen: () => void;
   onMarkRead: () => void;
 }) {
   const { t, formatNumber, formatDate } = useI18n();
   const time = relativeTime(notification.createdAt, t, formatNumber, formatDate);
+  const detail = rowDetail(notification, t);
 
   return (
     <li className={notification.isRead ? 'notif-item is-read' : 'notif-item'}>
       <span className="notif-icon" aria-hidden="true">✓</span>
-      <Link
-        className="notif-body"
-        to={`/vehicles/${encodeURIComponent(notification.vehicleId)}`}
-        onClick={onOpen}
-      >
-        <strong className="notif-title">{notification.title}</strong>
+      <Link className="notif-body" to={rowLink(notification)} onClick={onOpen}>
+        <strong className="notif-title">{rowTitle(notification, t)}</strong>
+        {detail ? <span className="notif-meta">{detail}</span> : null}
         <span className="notif-meta">
           {eventLabel(notification.eventType, t)}
           {time ? ` · ${time}` : ''}

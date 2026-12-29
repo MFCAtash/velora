@@ -50,6 +50,7 @@ public sealed class StartSellerSubmissionReviewHandler(
 /// </summary>
 public sealed class ApproveSellerSubmissionHandler(
     ISellerSubmissionRepository repository,
+    ISellerNotificationRepository notifications,
     ICommerceUnitOfWork unitOfWork,
     IClock clock) : ICommandHandler<ApproveSellerSubmissionCommand, Result<SellerSubmissionDto>>
 {
@@ -69,6 +70,7 @@ public sealed class ApproveSellerSubmissionHandler(
             return Result.Failure<SellerSubmissionDto>(result.Error);
         }
 
+        notifications.Add(SellerNotification.ForReview(submission, submission.ReviewedAt ?? clock.UtcNow));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(SellerSubmissionDto.FromDomain(submission));
     }
@@ -76,6 +78,7 @@ public sealed class ApproveSellerSubmissionHandler(
 
 public sealed class RejectSellerSubmissionHandler(
     ISellerSubmissionRepository repository,
+    ISellerNotificationRepository notifications,
     ICommerceUnitOfWork unitOfWork,
     IClock clock) : ICommandHandler<RejectSellerSubmissionCommand, Result<SellerSubmissionDto>>
 {
@@ -95,6 +98,7 @@ public sealed class RejectSellerSubmissionHandler(
             return Result.Failure<SellerSubmissionDto>(result.Error);
         }
 
+        notifications.Add(SellerNotification.ForReview(submission, submission.ReviewedAt ?? clock.UtcNow));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(SellerSubmissionDto.FromDomain(submission));
     }
@@ -102,6 +106,7 @@ public sealed class RejectSellerSubmissionHandler(
 
 public sealed class RequestSellerSubmissionChangesHandler(
     ISellerSubmissionRepository repository,
+    ISellerNotificationRepository notifications,
     ICommerceUnitOfWork unitOfWork,
     IClock clock) : ICommandHandler<RequestSellerSubmissionChangesCommand, Result<SellerSubmissionDto>>
 {
@@ -121,6 +126,7 @@ public sealed class RequestSellerSubmissionChangesHandler(
             return Result.Failure<SellerSubmissionDto>(result.Error);
         }
 
+        notifications.Add(SellerNotification.ForReview(submission, submission.ReviewedAt ?? clock.UtcNow));
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Result.Success(SellerSubmissionDto.FromDomain(submission));
     }

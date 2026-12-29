@@ -235,6 +235,79 @@ public static class SellerSubmissionsEndpoints
             .Produces(StatusCodes.Status200OK, contentType: "image/webp")
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
+
+        group.MapGet("/notifications", async Task<IResult> (
+                ListSellerNotificationsHandler handler,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                bool unreadOnly = false,
+                int limit = 50,
+                CancellationToken cancellationToken = default) =>
+            {
+                if (currentUser.UserId is not { } ownerUserId)
+                {
+                    return UnauthorizedActor();
+                }
+
+                authorization.RequireAccess("SellerSubmission", "read", ownerUserId);
+                var items = await handler.HandleAsync(
+                    new ListSellerNotificationsQuery(ownerUserId, unreadOnly, limit),
+                    cancellationToken);
+                return TypedResults.Ok(items);
+            })
+            .RequireAuthorization()
+            .WithName("ListSellerNotifications")
+            .WithSummary("Lists the caller's own seller-submission decision notifications.")
+            .Produces<IReadOnlyList<SellerNotificationDto>>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        group.MapPost("/notifications/read-all", async Task<IResult> (
+                MarkAllSellerNotificationsReadHandler handler,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } ownerUserId)
+                {
+                    return UnauthorizedActor();
+                }
+
+                authorization.RequireAccess("SellerSubmission", "read", ownerUserId);
+                var changed = await handler.HandleAsync(
+                    new MarkAllSellerNotificationsReadCommand(ownerUserId),
+                    cancellationToken);
+                return TypedResults.Ok(changed);
+            })
+            .RequireAuthorization()
+            .WithName("MarkAllSellerNotificationsRead")
+            .WithSummary("Marks all of the caller's own seller-submission notifications as read.")
+            .Produces<int>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized);
+
+        group.MapPost("/notifications/{notificationId:guid}/read", async Task<IResult> (
+                Guid notificationId,
+                MarkSellerNotificationReadHandler handler,
+                ICurrentUser currentUser,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                if (currentUser.UserId is not { } ownerUserId)
+                {
+                    return UnauthorizedActor();
+                }
+
+                authorization.RequireAccess("SellerSubmission", "read", ownerUserId);
+                var found = await handler.HandleAsync(
+                    new MarkSellerNotificationReadCommand(ownerUserId, notificationId),
+                    cancellationToken);
+                return found ? TypedResults.NoContent() : TypedResults.NotFound();
+            })
+            .RequireAuthorization()
+            .WithName("MarkSellerNotificationRead")
+            .WithSummary("Marks one of the caller's own seller-submission notifications as read.")
+            .Produces(StatusCodes.Status204NoContent)
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static void MapStaffEndpoints(IEndpointRouteBuilder app)

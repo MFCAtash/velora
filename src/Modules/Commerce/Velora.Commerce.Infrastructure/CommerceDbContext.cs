@@ -44,6 +44,8 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
 
     public DbSet<SellerSubmissionPhotoUpload> SellerSubmissionPhotoUploads => Set<SellerSubmissionPhotoUpload>();
 
+    public DbSet<SellerNotification> SellerNotifications => Set<SellerNotification>();
+
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
     public DbSet<InboxEntry> InboxEntries => Set<InboxEntry>();

@@ -711,3 +711,88 @@ test('Persian seller page and staff queue render RTL with localized labels and n
   await expect(detail).toContainText(fa['seller.mine.status.Submitted']);
   await expectNoBlockingAxe(page, '#admin-seller-queue', 'Persian staff seller queue');
 });
+
+test('seller decision notifications merge into the header inbox with owner-scoped source links and mark-read', async ({
+  page,
+  context,
+}) => {
+  await context.addCookies(CUSTOMER_COOKIES);
+  await applyFixedTheme(page);
+  await openSellFromHome(page);
+  await expect(page.locator('#seller-mine')).toBeVisible();
+  await fillCustomerVehicle(page);
+  await page.getByRole('button', { name: en['seller.next'] }).click();
+  await expect(page.getByRole('heading', { name: en['seller.photos.title'] })).toBeVisible();
+  await uploadThreePhotos(page);
+  await page.getByRole('button', { name: en['seller.next'] }).click();
+  await expect(page.getByRole('heading', { name: en['seller.review.title'] })).toBeVisible();
+  const submitResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/v1/commerce/seller/submissions',
+  );
+  await page.getByRole('button', { name: en['seller.submit'] }).click();
+  const submitted = await submitResponse;
+  expect(submitted.status()).toBe(201);
+  const created = (await submitted.json()) as { id: string; reference: string; revision: number };
+
+  // Staff request changes with a reason; Commerce stores the owner notification atomically.
+  await context.addCookies([{ name: 'velora_mock_role', value: 'SalesManager', url: BASE_URL }]);
+  const decision = await page.evaluate(
+    async ({ id, revision }) => {
+      const res = await fetch(`/api/v1/commerce/staff/seller-submissions/${id}/changes-requested`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Idempotency-Key': `notify-${id}-1`,
+          'If-Match': `"seller-submission-${id}-${revision}"`,
+          'X-CSRF-TOKEN': 'mock-antiforgery-token',
+        },
+        body: JSON.stringify({ reason: 'Please add interior photos.' }),
+      });
+      return { status: res.status, body: (await res.json()) as { revision: number } };
+    },
+    { id: created.id, revision: created.revision },
+  );
+  expect(decision.status).toBe(200);
+
+  // Back to the seller: the next drawer open re-syncs both real inboxes.
+  await context.addCookies([{ name: 'velora_mock_role', value: 'Customer', url: BASE_URL }]);
+  const bell = page.locator('.header-bell');
+  await expect(bell).toBeVisible();
+  await bell.click();
+  const row = page.locator('.notif-item').first();
+  await expect(row).toBeVisible();
+  await expect(row.locator('.notif-title')).toContainText(created.reference);
+  await expect(row).toContainText(en['seller.mine.status.ChangesRequested']);
+  await expect(row).toContainText('Please add interior photos.');
+  await expect(row).toContainText(en['notify.event.sellerReviewed']);
+  await expect(row.locator('.notif-body')).toHaveAttribute('href', /\/sell#seller-mine$/);
+  await expect(page.locator('.header-bell-count')).toHaveText('1');
+
+  // Per-row mark-read targets the Commerce endpoint and re-syncs truthfully.
+  await row.locator('.notif-read-toggle').click();
+  await expect(page.locator('.header-bell-count')).toHaveCount(0);
+  await expect(row).toHaveClass(/is-read/);
+  const inbox = await page.evaluate(async () => {
+    const res = await fetch('/api/v1/commerce/seller/notifications?unreadOnly=false&limit=10');
+    return {
+      status: res.status,
+      cacheControl: res.headers.get('cache-control'),
+      items: (await res.json()) as { isRead: boolean; reason: string | null }[],
+    };
+  });
+  expect(inbox.status).toBe(200);
+  expect(inbox.cacheControl).toContain('no-store');
+  expect(inbox.items).toHaveLength(1);
+  expect(inbox.items[0]?.isRead).toBe(true);
+  expect(inbox.items[0]?.reason).toBe('Please add interior photos.');
+
+  // A role without seller access still gets a working alerts inbox (403 is ignored, not an error).
+  await page.keyboard.press('Escape');
+  await context.addCookies([{ name: 'velora_mock_role', value: 'ContentEditor', url: BASE_URL }]);
+  await bell.click();
+  await expect(page.locator('.notif-panel')).toBeVisible();
+  await expect(page.locator('.notif-state')).toContainText(en['notify.empty']);
+  await expect(page.locator('.notif-panel')).not.toContainText(en['notify.failed']);
+});

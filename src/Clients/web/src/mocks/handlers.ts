@@ -827,6 +827,50 @@ interface MockSellerSubmission {
 
 const mockSellerUploads = new Map<string, MockSellerUpload>();
 const mockSellerSubmissions: MockSellerSubmission[] = [];
+
+interface MockSellerNotification {
+  id: string;
+  ownerUserId: string;
+  submissionId: string;
+  reference: string;
+  decision: 'Approved' | 'Rejected' | 'ChangesRequested';
+  reason: string | null;
+  eventType: 'SellerSubmissionReviewed';
+  title: string;
+  body: string;
+  createdAt: string;
+  isRead: boolean;
+  readAt: string | null;
+}
+
+const mockSellerNotifications: MockSellerNotification[] = [];
+
+function mockRecordSellerNotification(submission: MockSellerSubmission): void {
+  if (
+    submission.status !== 'Approved' &&
+    submission.status !== 'Rejected' &&
+    submission.status !== 'ChangesRequested'
+  ) {
+    return;
+  }
+
+  const reason = submission.reviewReason;
+  const fallback = `Your seller submission ${submission.reference} was ${submission.status}.`;
+  mockSellerNotifications.unshift({
+    id: mockUuid(),
+    ownerUserId: submission.ownerUserId,
+    submissionId: submission.id,
+    reference: submission.reference,
+    decision: submission.status,
+    reason,
+    eventType: 'SellerSubmissionReviewed',
+    title: `${submission.reference}: ${submission.status}`,
+    body: reason ?? fallback,
+    createdAt: submission.reviewedAt ?? new Date().toISOString(),
+    isRead: false,
+    readAt: null
+  });
+}
 let mockSellerSequence = 0;
 
 function mockUuid(): string {
@@ -3328,6 +3372,61 @@ export const handlers = [
 
   // ---- Commerce seller submissions (I-20): owner-scoped staging/submit/withdraw ----
 
+  http.get('/api/v1/commerce/seller/notifications', ({ cookies, request }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'read', user.userId, user.userId)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const url = new URL(request.url);
+    const unreadOnly = url.searchParams.get('unreadOnly') === 'true';
+    const rawLimit = Number(url.searchParams.get('limit') ?? 50);
+    const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, Math.trunc(rawLimit))) : 50;
+    const items = mockSellerNotifications
+      .filter((item) => item.ownerUserId === user.userId)
+      .filter((item) => !unreadOnly || !item.isRead)
+      .sort((left, right) => right.createdAt.localeCompare(left.createdAt) || right.id.localeCompare(left.id))
+      .slice(0, limit);
+    return mockSellerJson(200, items);
+  }),
+
+  http.post('/api/v1/commerce/seller/notifications/read-all', ({ cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'read', user.userId, user.userId)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const now = new Date().toISOString();
+    let changed = 0;
+    for (const item of mockSellerNotifications) {
+      if (item.ownerUserId === user.userId && !item.isRead) {
+        item.isRead = true;
+        item.readAt = now;
+        changed += 1;
+      }
+    }
+    return mockSellerJson(200, changed);
+  }),
+
+  http.post('/api/v1/commerce/seller/notifications/:id/read', ({ params, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'read', user.userId, user.userId)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const item = mockSellerNotifications.find(
+      (notification) => notification.id === params.id && notification.ownerUserId === user.userId
+    );
+    if (!item) {
+      return mockProblem(404, 'seller_notification.not_found', 'The notification was not found.');
+    }
+    if (!item.isRead) {
+      item.isRead = true;
+      item.readAt = new Date().toISOString();
+    }
+    return new HttpResponse(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  }),
+
   http.post('/api/v1/commerce/seller/photos', async ({ request, cookies }) => {
     const user = mockSellerAuthUser(cookies);
     if (!user) return mockUnauthorizedProblem();
@@ -3787,6 +3886,7 @@ export const handlers = [
       submission.reviewReason = null;
       submission.updatedAt = nowIso;
       submission.revision += 1;
+      mockRecordSellerNotification(submission);
       return mockIdempotentJson(context, 200, mockSellerDto(submission), {
         ETag: mockSellerEtag(submission)
       });
@@ -3818,6 +3918,7 @@ export const handlers = [
       submission.reviewReason = reason;
       submission.updatedAt = nowIso;
       submission.revision += 1;
+      mockRecordSellerNotification(submission);
       return mockIdempotentJson(context, 200, mockSellerDto(submission), {
         ETag: mockSellerEtag(submission)
       });
@@ -3849,6 +3950,7 @@ export const handlers = [
       submission.reviewReason = reason;
       submission.updatedAt = nowIso;
       submission.revision += 1;
+      mockRecordSellerNotification(submission);
       return mockIdempotentJson(context, 200, mockSellerDto(submission), {
         ETag: mockSellerEtag(submission)
       });

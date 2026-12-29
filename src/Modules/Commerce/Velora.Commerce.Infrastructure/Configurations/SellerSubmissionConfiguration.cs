@@ -73,6 +73,36 @@ public sealed class SellerSubmissionPhotoConfiguration : IEntityTypeConfiguratio
     }
 }
 
+public sealed class SellerNotificationConfiguration : IEntityTypeConfiguration<SellerNotification>
+{
+    public void Configure(EntityTypeBuilder<SellerNotification> builder)
+    {
+        builder.ToTable("seller_notifications", "commerce");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Id).HasColumnName("id");
+        builder.Property(x => x.OwnerUserId).HasColumnName("owner_user_id").IsRequired();
+        builder.Property(x => x.SubmissionId).HasColumnName("submission_id").IsRequired();
+        builder.Property(x => x.Reference).HasColumnName("reference").HasMaxLength(80).IsRequired();
+        builder.Property(x => x.Decision).HasColumnName("decision").HasMaxLength(32).IsRequired();
+        builder.Property(x => x.Reason).HasColumnName("reason").HasMaxLength(500);
+        builder.Property(x => x.EventType).HasColumnName("event_type").HasMaxLength(60).IsRequired();
+        builder.Property(x => x.Title).HasColumnName("title").HasMaxLength(240).IsRequired();
+        builder.Property(x => x.Body).HasColumnName("body").HasMaxLength(500).IsRequired();
+        builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
+        builder.Property(x => x.IsRead).HasColumnName("is_read").IsRequired();
+        builder.Property(x => x.ReadAt).HasColumnName("read_at").HasColumnType("timestamptz");
+
+        builder.HasIndex(x => new { x.OwnerUserId, x.CreatedAt })
+            .HasDatabaseName("ix_seller_notifications_owner");
+        builder.HasIndex(x => new { x.OwnerUserId, x.IsRead })
+            .HasDatabaseName("ix_seller_notifications_unread");
+        builder.HasIndex(x => new { x.SubmissionId, x.EventType })
+            .IsUnique()
+            .HasDatabaseName("ux_seller_notifications_submission_event");
+    }
+}
+
 public sealed class SellerSubmissionPhotoUploadConfiguration : IEntityTypeConfiguration<SellerSubmissionPhotoUpload>
 {
     public void Configure(EntityTypeBuilder<SellerSubmissionPhotoUpload> builder)

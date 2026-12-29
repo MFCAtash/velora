@@ -46,7 +46,9 @@ public sealed class PlatformOutboxAdminApiTests : IAsyncDisposable
         var plainPendingId = Guid.CreateVersion7();
         var processedId = Guid.CreateVersion7();
         var deadId = Guid.CreateVersion7();
-        var now = DateTimeOffset.UtcNow;
+        // PostgreSQL timestamptz stores microseconds; align the expectation to the DB precision.
+        var rawNow = DateTimeOffset.UtcNow;
+        var now = rawNow.AddTicks(-(rawNow.Ticks % TimeSpan.TicksPerMicrosecond));
         await SeedOutboxAsync(db =>
         {
             db.OutboxMessages.Add(new OutboxMessage
