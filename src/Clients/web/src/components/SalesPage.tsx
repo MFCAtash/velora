@@ -679,7 +679,7 @@ export function SalesPage() {
             <FormDraftBar
               status={purchaseDraft.status}
               messageKey={purchaseDraft.messageKey}
-              hintKey="form.draft.memoryHint"
+              hintKey={user ? 'form.draft.serverHint' : 'form.draft.memoryHint'}
               canDiscard={hasPurchaseDraftContent}
               onDiscard={purchaseDraft.discard}
             />

@@ -1,7 +1,29 @@
 import { ApiError, type ApiClient, type FormDraftDto } from '../api/sdk';
-import type { DraftEnvelope, ServerDraftTransport } from './formDraft';
+import { SERVER_DRAFT_KEYS, type DraftEnvelope, type ServerDraftTransport } from './formDraft';
 
 type DraftApi = Pick<ApiClient, 'getDraft' | 'saveDraft' | 'deleteDraft'>;
+
+export interface ClearServerDraftsResult {
+  ok: boolean;
+  failedKeys: string[];
+}
+
+/**
+ * Clears every server-backed form draft for the signed-in owner (used by the
+ * Privacy Center drafts category and "clear all"). Deletions run in parallel and
+ * a single failure is reported instead of claiming the drafts were cleared.
+ */
+export async function clearServerDrafts(
+  client: Pick<ApiClient, 'deleteDraft'>,
+  keys: readonly string[] = SERVER_DRAFT_KEYS,
+): Promise<ClearServerDraftsResult> {
+  const settled = await Promise.allSettled(keys.map((key) => client.deleteDraft(key)));
+  const failedKeys: string[] = [];
+  settled.forEach((result, index) => {
+    if (result.status === 'rejected') failedKeys.push(keys[index]!);
+  });
+  return { ok: failedKeys.length === 0, failedKeys };
+}
 
 function parseServerTime(value: string): number {
   const parsed = Date.parse(value);

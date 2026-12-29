@@ -1,11 +1,14 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { api } from '../../api/sdk';
+import { AuthContext } from '../../auth/authContext';
 import {
   clearAllPreferences,
   clearPreferenceCategory,
   preferenceCategories,
   type PreferenceCategoryId
 } from '../../experience/cookieInventory';
+import { clearServerDrafts } from '../../forms/serverDraftTransport';
 import { useI18n } from '../../i18n/useI18n';
 
 interface PrivacyCenterProps {
@@ -16,22 +19,30 @@ interface PrivacyCenterProps {
 type ClearStatus =
   | { kind: 'idle' }
   | { kind: 'category'; categoryId: PreferenceCategoryId }
-  | { kind: 'all' };
+  | { kind: 'all' }
+  | { kind: 'error' };
 
 /**
- * Accessible local Privacy Center. It lists only the allowlisted first-party
+ * Accessible Privacy Center. It lists only the allowlisted first-party
  * preference cookies from `cookieInventory` and clears them through the same
- * public store reset functions the UI uses. HttpOnly session cookies are not
- * accessible here and are explicitly documented as outside this inventory.
+ * public store reset functions the UI uses. Signed-in users also clear their
+ * server-backed form drafts (alerts, purchase requests and seller submissions),
+ * so no draft survives only on the server after a privacy reset. HttpOnly
+ * session cookies are not accessible here and are explicitly documented as
+ * outside this inventory.
  */
 export function PrivacyCenter({ open, onClose }: PrivacyCenterProps) {
   const { t } = useI18n();
+  // Optional context: Storybook renders the dialog without the app AuthProvider.
+  const auth = useContext(AuthContext);
+  const signedIn = Boolean(auth?.user);
   const titleId = useId();
   const descriptionId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const onCloseRef = useRef(onClose);
   const [status, setStatus] = useState<ClearStatus>({ kind: 'idle' });
+  const [busy, setBusy] = useState<PreferenceCategoryId | 'all' | null>(null);
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -78,7 +89,40 @@ export function PrivacyCenter({ open, onClose }: PrivacyCenterProps) {
 
   function handleClose(): void {
     setStatus({ kind: 'idle' });
+    setBusy(null);
     onClose();
+  }
+
+  async function clearCategory(categoryId: PreferenceCategoryId): Promise<void> {
+    if (busy !== null) return;
+    setBusy(categoryId);
+    clearPreferenceCategory(categoryId);
+    if (categoryId === 'drafts' && signedIn) {
+      const result = await clearServerDrafts(api);
+      if (!result.ok) {
+        setBusy(null);
+        setStatus({ kind: 'error' });
+        return;
+      }
+    }
+    setBusy(null);
+    setStatus({ kind: 'category', categoryId });
+  }
+
+  async function clearAll(): Promise<void> {
+    if (busy !== null) return;
+    setBusy('all');
+    clearAllPreferences();
+    if (signedIn) {
+      const result = await clearServerDrafts(api);
+      if (!result.ok) {
+        setBusy(null);
+        setStatus({ kind: 'error' });
+        return;
+      }
+    }
+    setBusy(null);
+    setStatus({ kind: 'all' });
   }
 
   if (!open) return null;
@@ -88,11 +132,13 @@ export function PrivacyCenter({ open, onClose }: PrivacyCenterProps) {
       ? preferenceCategories.find((category) => category.id === status.categoryId)
       : undefined;
   const statusText =
-    status.kind === 'all'
-      ? t('privacy.clearedAll')
-      : clearedCategory
-        ? t('privacy.cleared', { category: t(clearedCategory.labelKey) })
-        : t('privacy.statusIdle');
+    status.kind === 'error'
+      ? t('privacy.clearFailed')
+      : status.kind === 'all'
+        ? t('privacy.clearedAll')
+        : clearedCategory
+          ? t('privacy.cleared', { category: t(clearedCategory.labelKey) })
+          : t('privacy.statusIdle');
 
   const content = (
     <div
@@ -140,10 +186,8 @@ export function PrivacyCenter({ open, onClose }: PrivacyCenterProps) {
                 type="button"
                 data-privacy-clear={category.id}
                 aria-label={`${t('privacy.clearCategory')} — ${t(category.labelKey)}`}
-                onClick={() => {
-                  clearPreferenceCategory(category.id);
-                  setStatus({ kind: 'category', categoryId: category.id });
-                }}
+                disabled={busy !== null}
+                onClick={() => void clearCategory(category.id)}
               >
                 {t('privacy.clearCategory')}
               </button>
@@ -156,10 +200,8 @@ export function PrivacyCenter({ open, onClose }: PrivacyCenterProps) {
           <button
             type="button"
             data-privacy-clear-all="true"
-            onClick={() => {
-              clearAllPreferences();
-              setStatus({ kind: 'all' });
-            }}
+            disabled={busy !== null}
+            onClick={() => void clearAll()}
           >
             {t('privacy.clearAll')}
           </button>

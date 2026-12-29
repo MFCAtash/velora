@@ -14,6 +14,9 @@ import {
   type ServerErrorMap
 } from '../forms/formValidation';
 import type { MessageKey } from '../i18n/messages';
+import { SELLER_DRAFT_KEY } from '../forms/formDraft';
+
+export { SELLER_DRAFT_KEY };
 
 /**
  * Seller listing assistant contract (I-20), mirrored from
@@ -22,7 +25,6 @@ import type { MessageKey } from '../i18n/messages';
  * ids (photos are staged transiently in component memory and claimed on submit).
  */
 
-export const SELLER_DRAFT_KEY = 'seller-submission';
 export const SELLER_FORM_ID = 'seller-submission';
 
 export const SELLER_MIN_PHOTOS = 3;

@@ -6,10 +6,11 @@
  *   supplies a sensitive-content guard and oversized envelopes are rejected.
  * - Memory storage is for PII-bearing forms (e.g. purchase requests) so that
  *   personal data is never written to a cookie or any web storage.
- * - A pluggable async `ServerDraftTransport` contract exists for future
- *   authenticated server persistence (ownership/version/TTL handled by the
- *   server), but no backend draft endpoint exists yet, so the pilots use the
- *   local stores and the limitation is documented in the roadmap guide.
+ * - Authenticated forms use the async `ServerDraftTransport` backed by the
+ *   owner-scoped Platform drafts API (24h server TTL, strong ETag/If-Match).
+ *   The local cookie/memory store is only the offline fallback and the
+ *   guest/memory scope, so a successful server save never leaves a duplicate
+ *   local copy behind.
  * - No browser storage APIs are used beyond first-party cookies and in-memory maps.
  */
 
@@ -23,6 +24,14 @@ export const DRAFT_OWNER_GUEST = 'guest';
 export const ALERT_RULE_DRAFT_KEY = 'alert-rule';
 export const ALERT_RULE_DRAFT_COOKIE = 'velora_draft_alert_rule';
 export const PURCHASE_REQUEST_DRAFT_KEY = 'purchase-request';
+export const SELLER_DRAFT_KEY = 'seller-submission';
+
+/** Every server-backed form draft; Privacy Center clears all of them together. */
+export const SERVER_DRAFT_KEYS = [
+  ALERT_RULE_DRAFT_KEY,
+  PURCHASE_REQUEST_DRAFT_KEY,
+  SELLER_DRAFT_KEY
+] as const;
 
 export interface DraftEnvelope<T> {
   version: number;
@@ -267,7 +276,7 @@ export function resetDraftPreferences(): void {
   sharedMemoryDrafts.clear();
 }
 
-/** Async server transport contract for future authenticated server drafts. */
+/** Async server transport contract for authenticated server drafts. */
 export interface ServerDraftTransport<T> {
   load(input: {
     key: string;

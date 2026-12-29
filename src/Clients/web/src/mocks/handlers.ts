@@ -3308,6 +3308,9 @@ export const handlers = [
         'Draft key must be 1-64 lowercase letters, digits or hyphens and start with a letter or digit.'
       );
     }
+    if (cookies[MOCK_FAIL_COOKIE] === 'drafts-delete') {
+      return mockProblem(503, 'form_draft.unavailable', 'Draft storage is temporarily unavailable.');
+    }
     const existing = mockDraftForOwner(user.userId, key, Date.now());
     if (existing) {
       const ifMatchHeader = request.headers.get('If-Match');

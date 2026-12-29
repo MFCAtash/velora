@@ -28,7 +28,7 @@ export interface UseFormDraftOptions<T extends Record<string, unknown>> {
   /** Applies restored/reset values to the form state. */
   onRestore: (values: T) => void;
   store: DraftStore;
-  /** Optional authenticated server persistence (not wired while no endpoint exists). */
+  /** Optional authenticated server persistence (Platform drafts API, owner-scoped with ETag). */
   transport?: ServerDraftTransport<T>;
   enabled?: boolean;
   debounceMs?: number;

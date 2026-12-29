@@ -372,7 +372,7 @@ export function AlertsPage() {
             <FormDraftBar
               status={draft.status}
               messageKey={draft.messageKey}
-              hintKey="form.draft.cookieHint"
+              hintKey={user ? 'form.draft.serverHint' : 'form.draft.cookieHint'}
               canDiscard={hasDraftContent}
               onDiscard={draft.discard}
             />

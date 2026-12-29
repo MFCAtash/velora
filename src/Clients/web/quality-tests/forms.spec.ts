@@ -15,7 +15,7 @@ import {
   type DraftEnvelope
 } from '../src/forms/formDraft';
 import { clearSubmissionKey, stableIdempotencyKey } from '../src/forms/formSubmission';
-import { createServerDraftTransport } from '../src/forms/serverDraftTransport';
+import { clearServerDrafts, createServerDraftTransport } from '../src/forms/serverDraftTransport';
 import { ApiError, type ApiResponse, type FormDraftDto } from '../src/api/sdk';
 import {
   ALERT_RULE_EMPTY,
@@ -53,7 +53,8 @@ type FailMode =
   | 'sales'
   | 'sales-email'
   | 'sales-card'
-  | 'sales-vehicle';
+  | 'sales-vehicle'
+  | 'drafts-delete';
 
 const VALID_PURCHASE: PurchaseRequestFormValues = {
   vehicleId: 'bmw-m5-g90-2026',
@@ -130,6 +131,32 @@ async function seedAlertDraft(
   await context.addCookies([
     { name: ALERT_RULE_DRAFT_COOKIE, value: encodedJson(envelope), url: BASE_URL }
   ]);
+}
+
+async function readServerDraft(
+  page: Page,
+  key: string = ALERT_RULE_DRAFT_KEY
+): Promise<FormDraftDto | null> {
+  return page.evaluate(async (draftKey) => {
+    const response = await fetch(`/api/v1/platform/drafts/${encodeURIComponent(draftKey)}`);
+    if (response.status === 404) return null;
+    if (!response.ok) throw new Error(`Unexpected draft status ${response.status}`);
+    return (await response.json()) as FormDraftDto;
+  }, key);
+}
+
+async function createServerDraft(page: Page, key: string, data: Record<string, unknown>): Promise<number> {
+  return page.evaluate(
+    async ({ draftKey, draftData, schemaVersion }) => {
+      const response = await fetch(`/api/v1/platform/drafts/${encodeURIComponent(draftKey)}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ schemaVersion, data: draftData })
+      });
+      return response.status;
+    },
+    { draftKey: key, draftData: data, schemaVersion: DRAFT_VERSION }
+  );
 }
 
 async function installStorageWriteSpy(page: Page): Promise<void> {
@@ -595,6 +622,30 @@ test.describe('forms pure validation, mapping and drafts', () => {
     expect(calls.at(-1)?.method).toBe('DELETE');
   });
 
+  test('clearing server drafts reports every failed key instead of claiming success', async () => {
+    const deleted: string[] = [];
+    const ok = await clearServerDrafts(
+      {
+        deleteDraft: async (key) => {
+          deleted.push(key);
+        }
+      },
+      ['alert-rule', 'purchase-request']
+    );
+    expect(ok).toEqual({ ok: true, failedKeys: [] });
+    expect(deleted).toEqual(['alert-rule', 'purchase-request']);
+
+    const partial = await clearServerDrafts(
+      {
+        deleteDraft: async (key) => {
+          if (key === 'seller-submission') throw new ApiError(503, { status: 503 });
+        }
+      },
+      ['alert-rule', 'seller-submission']
+    );
+    expect(partial).toEqual({ ok: false, failedKeys: ['seller-submission'] });
+  });
+
   test('idempotency keys stay stable per payload and rotate after clear', () => {
     const ref: { current: { signature: string; key: string } | null } = { current: null };
     const first = stableIdempotencyKey(ref, '{"a":1}');
@@ -609,7 +660,7 @@ test.describe('forms pure validation, mapping and drafts', () => {
 });
 
 test.describe('form drafts and validation', () => {
-  test('alert-rule draft saves non-sensitive fields in a 24h owner cookie, restores and discards', async ({
+  test('alert-rule draft saves non-sensitive fields to the owner server draft, restores and discards', async ({
     page,
     context
   }) => {
@@ -624,14 +675,19 @@ test.describe('form drafts and validation', () => {
       timeout: 5000
     });
     await expect(status).toHaveText('Draft saved.');
+    await expect(form.locator('.form-draft-hint')).toHaveText(
+      'The draft is saved to your account and expires after 24 hours without edits.'
+    );
 
-    const envelope = await readAlertDraft(context);
-    expect(envelope).not.toBeNull();
-    expect(envelope!.version).toBe(DRAFT_VERSION);
-    expect(envelope!.key).toBe(ALERT_RULE_DRAFT_KEY);
-    expect(envelope!.owner).toBe(STAFF_USER_ID);
-    expect(envelope!.expiresAt - envelope!.updatedAt).toBe(DRAFT_TTL_MS);
-    expect(envelope!.data).toEqual({
+    // Signed-in drafts live on the owner-scoped server endpoint, never in a local cookie.
+    expect(await cookieValue(context, ALERT_RULE_DRAFT_COOKIE)).toBeNull();
+    await expect.poll(async () => (await readServerDraft(page))?.revision).toBe(1);
+    const saved = await readServerDraft(page);
+    expect(saved).not.toBeNull();
+    expect(saved!.key).toBe(ALERT_RULE_DRAFT_KEY);
+    expect(saved!.schemaVersion).toBe(DRAFT_VERSION);
+    expect(Date.parse(saved!.expiresAt) - Date.parse(saved!.updatedAt)).toBe(DRAFT_TTL_MS);
+    expect(saved!.data).toEqual({
       name: 'Weekend M5',
       query: '',
       brand: 'BMW',
@@ -639,8 +695,14 @@ test.describe('form drafts and validation', () => {
       fuelType: '',
       isActive: true
     });
+    expect(await storageWrites(page)).toBe(0);
 
-    await page.reload();
+    // Leaving and returning through the SPA reloads the server draft on mount.
+    await page.locator('nav.site-nav a[href="/en/catalog"]').click();
+    await expect(page).toHaveURL(/\/en\/catalog/);
+    await waitForStablePage(page);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/en\/alerts/);
     await waitForStablePage(page);
     await expect(page.locator('.account-email')).toBeVisible();
     await expect(page.locator('#alert-rule-name')).toHaveValue('Weekend M5');
@@ -653,12 +715,13 @@ test.describe('form drafts and validation', () => {
     await expect(page.locator('#alert-rule-name')).toHaveValue('');
     await expect(page.locator('#alert-rule-brand')).toHaveValue('');
     await expect(page.locator('.alerts-create .form-draft-status')).toHaveText('');
-    expect(await readAlertDraft(context)).toBeNull();
+    await expect.poll(async () => readServerDraft(page)).toBeNull();
+    expect(await cookieValue(context, ALERT_RULE_DRAFT_COOKIE)).toBeNull();
     expect(await storageWrites(page)).toBe(0);
     await expectNoBlockingAxe(page, 'alerts form restored state');
   });
 
-  test('alert-rule draft blocks sensitive content and clears the stored cookie', async ({
+  test('alert-rule draft blocks sensitive content and clears the account server draft', async ({
     page,
     context
   }) => {
@@ -668,7 +731,8 @@ test.describe('form drafts and validation', () => {
     await expect(form.locator('.form-draft-bar')).toHaveAttribute('data-draft-status', 'saved', {
       timeout: 5000
     });
-    expect(await readAlertDraft(context)).not.toBeNull();
+    await expect.poll(async () => readServerDraft(page)).not.toBeNull();
+    expect(await cookieValue(context, ALERT_RULE_DRAFT_COOKIE)).toBeNull();
 
     await name.fill('call 09121234567');
     await expect(form.locator('.form-draft-bar')).toHaveAttribute('data-draft-status', 'blocked', {
@@ -677,13 +741,15 @@ test.describe('form drafts and validation', () => {
     await expect(form.locator('.form-draft-status')).toHaveText(
       'Draft not saved because it contains sensitive data.'
     );
-    expect(await readAlertDraft(context)).toBeNull();
+    await expect.poll(async () => readServerDraft(page)).toBeNull();
+    expect(await cookieValue(context, ALERT_RULE_DRAFT_COOKIE)).toBeNull();
 
     await name.fill('Weekend');
     await expect(form.locator('.form-draft-bar')).toHaveAttribute('data-draft-status', 'saved', {
       timeout: 5000
     });
-    expect(await readAlertDraft(context)).not.toBeNull();
+    await expect.poll(async () => readServerDraft(page)).not.toBeNull();
+    expect(await cookieValue(context, ALERT_RULE_DRAFT_COOKIE)).toBeNull();
   });
 
   test('expired, stale-version, malformed and another owner cookie drafts are not restored', async ({
@@ -782,7 +848,8 @@ test.describe('form drafts and validation', () => {
     await expect(page.locator('.alerts-rules .saved-list li')).toContainText('Weekend');
     await expect(page.locator('#alert-rule-name')).toHaveValue('');
     await expect(page.locator('#alert-rule-brand')).toHaveValue('');
-    expect(await readAlertDraft(context)).toBeNull();
+    await expect.poll(async () => readServerDraft(page)).toBeNull();
+    expect(await cookieValue(context, ALERT_RULE_DRAFT_COOKIE)).toBeNull();
   });
 
   test('alert-rule server errors map to summary and idempotency keys retry, rotate and reset', async ({
@@ -838,7 +905,8 @@ test.describe('form drafts and validation', () => {
     expect(keys).toHaveLength(5);
     expect(keys[4]).toBe(changedKey);
     await expect(page.locator('#alert-rule-name')).toHaveValue('');
-    expect(await readAlertDraft(context)).toBeNull();
+    await expect.poll(async () => readServerDraft(page)).toBeNull();
+    expect(await cookieValue(context, ALERT_RULE_DRAFT_COOKIE)).toBeNull();
     await expect(submit).toHaveAttribute('data-action-status', 'idle', { timeout: 4000 });
 
     await page.locator('#alert-rule-name').fill('Another rule');
@@ -851,7 +919,7 @@ test.describe('form drafts and validation', () => {
     expect(keys[5]).not.toBe(keys[4]);
   });
 
-  test('purchase request keeps PII only in a memory draft, restores across SPA navigation and clears on reload', async ({
+  test('purchase request keeps signed-in PII only in the owner server draft, restores across SPA navigation and discards', async ({
     page,
     context
   }) => {
@@ -864,8 +932,20 @@ test.describe('form drafts and validation', () => {
       timeout: 5000
     });
     await expect(form.locator('.form-draft-status')).toHaveText('Draft saved.');
-    await expect(form.locator('.form-draft-hint')).toContainText('memory');
+    await expect(form.locator('.form-draft-hint')).toHaveText(
+      'The draft is saved to your account and expires after 24 hours without edits.'
+    );
 
+    // Signed-in drafts never touch cookies or web storage; the owner-scoped server copy is canonical.
+    const serverDraft = await readServerDraft(page, 'purchase-request');
+    expect(serverDraft).not.toBeNull();
+    expect(serverDraft!.data).toEqual({
+      vehicleId: 'bmw-m5-g90-2026',
+      customerName: 'Test Customer',
+      customerEmail: 'customer@example.com',
+      customerPhone: '+10000000000',
+      note: 'Please call me'
+    });
     const cookies = await context.cookies(BASE_URL);
     expect(cookies.some((cookie) => cookie.name === ALERT_RULE_DRAFT_COOKIE)).toBe(false);
     expect(cookies.some((cookie) => /purchase/i.test(cookie.name))).toBe(false);
@@ -892,21 +972,18 @@ test.describe('form drafts and validation', () => {
     await expect(remounted.locator('textarea')).toHaveValue('Please call me');
     await expect(remounted.locator('.form-draft-status')).toHaveText('Saved draft restored.');
 
-    await page.reload();
-    await waitForStablePage(page);
-    await expect(page.locator('.account-email')).toBeVisible();
-    const reloaded = page.locator('.sales-grid form.auth-form').first();
-    await expect(reloaded).toBeVisible();
-    await expect(reloaded.locator('select option[value="bmw-m5-g90-2026"]')).toHaveCount(1);
-    await expect(reloaded.locator('select')).toHaveValue('');
-    await expect(reloaded.locator('input[type="text"]')).toHaveValue('');
-    await expect(reloaded.locator('input[type="email"]')).toHaveValue('');
-    await expect(reloaded.locator('input[type="tel"]')).toHaveValue('');
-    await expect(reloaded.locator('textarea')).toHaveValue('');
-    await expect(reloaded.locator('.form-draft-status')).toHaveText('');
+    await remounted.locator('.form-draft-discard').click();
+    await expect(remounted.locator('select')).toHaveValue('');
+    await expect(remounted.locator('input[type="text"]')).toHaveValue('');
+    await expect(remounted.locator('input[type="email"]')).toHaveValue('');
+    await expect(remounted.locator('input[type="tel"]')).toHaveValue('');
+    await expect(remounted.locator('textarea')).toHaveValue('');
+    await expect(remounted.locator('.form-draft-status')).toHaveText('');
+    await expect.poll(async () => readServerDraft(page, 'purchase-request')).toBeNull();
     expect((await context.cookies(BASE_URL)).some((cookie) => /purchase/i.test(cookie.name))).toBe(
       false
     );
+    expect(await storageWrites(page)).toBe(0);
   });
 
   test('purchase request client validation blocks card data, focuses errors and shows field errors', async ({
@@ -1062,7 +1139,11 @@ test.describe('form drafts and validation', () => {
     await expect(form.locator('.form-draft-bar')).toHaveAttribute('data-draft-status', 'saved', {
       timeout: 5000
     });
-    expect(await readAlertDraft(context)).not.toBeNull();
+    await expect.poll(async () => readServerDraft(page)).not.toBeNull();
+
+    // Seed the other owner-scoped server drafts to prove the category clears all of them.
+    expect(await createServerDraft(page, 'purchase-request', { customerName: 'Seeded' })).toBe(201);
+    expect(await createServerDraft(page, 'seller-submission', { make: 'Seeded' })).toBe(201);
 
     await page.locator('.pref-panel summary').click();
     await page.locator('[data-privacy-open="true"]').click();
@@ -1072,14 +1153,48 @@ test.describe('form drafts and validation', () => {
     await expect(drafts).toContainText('Form drafts');
     await expect(drafts.locator('code')).toHaveText(ALERT_RULE_DRAFT_COOKIE);
     await expect(drafts).toContainText('24 hours');
+    await expect(drafts).toContainText('account');
 
     await dialog.locator('[data-privacy-clear="drafts"]').click();
-    expect(await readAlertDraft(context)).toBeNull();
-    const cookiesAfter = await context.cookies(BASE_URL);
-    expect(cookiesAfter.some((cookie) => cookie.name === 'velora_theme')).toBe(true);
     await expect(dialog.locator('[data-privacy-status]')).toContainText('Form drafts');
     await expect(dialog.locator('[data-privacy-status]')).toContainText('cleared');
+    await expect.poll(async () => readServerDraft(page)).toBeNull();
+    expect(await readServerDraft(page, 'purchase-request')).toBeNull();
+    expect(await readServerDraft(page, 'seller-submission')).toBeNull();
+    expect(await cookieValue(context, ALERT_RULE_DRAFT_COOKIE)).toBeNull();
+    const cookiesAfter = await context.cookies(BASE_URL);
+    expect(cookiesAfter.some((cookie) => cookie.name === 'velora_theme')).toBe(true);
     await expectNoBlockingAxe(page, 'privacy center drafts category');
+  });
+
+  test('privacy center reports account draft clear failures honestly and retries', async ({
+    page,
+    context
+  }) => {
+    const form = await openAlerts(page, context);
+    await page.locator('#alert-rule-name').fill('Keep on failure');
+    await expect(form.locator('.form-draft-bar')).toHaveAttribute('data-draft-status', 'saved', {
+      timeout: 5000
+    });
+    await expect.poll(async () => readServerDraft(page)).not.toBeNull();
+
+    await setFailMode(context, 'drafts-delete');
+    await page.locator('.pref-panel summary').click();
+    await page.locator('[data-privacy-open="true"]').click();
+    const dialog = page.locator('.privacy-dialog');
+    await expect(dialog).toBeVisible();
+    await dialog.locator('[data-privacy-clear="drafts"]').click();
+    await expect(dialog.locator('[data-privacy-status]')).toContainText(
+      'Some account drafts could not be cleared. Check your connection and try again.'
+    );
+    expect(await readServerDraft(page)).not.toBeNull();
+
+    await setFailMode(context, 'none');
+    await dialog.locator('[data-privacy-clear="drafts"]').click();
+    await expect(dialog.locator('[data-privacy-status]')).toContainText('Form drafts');
+    await expect(dialog.locator('[data-privacy-status]')).toContainText('cleared');
+    await expect.poll(async () => readServerDraft(page)).toBeNull();
+    await expectNoBlockingAxe(page, 'privacy center clear failure state');
   });
 
   test.describe('RTL and zoom', () => {
