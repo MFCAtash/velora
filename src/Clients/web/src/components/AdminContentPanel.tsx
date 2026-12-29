@@ -1,5 +1,16 @@
-import { useCallback, useEffect, useId, useState, type FormEvent } from 'react';
-import { ApiError, type Paged } from '../api/sdk';
+import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from 'react';
+import { ApiError, api, type Paged } from '../api/sdk';
+import {
+  CONTENT_DRAFT_FIELDS,
+  EMPTY_CONTENT_DRAFT,
+  hasSensitiveContentDraft,
+  sanitizeContentDraft,
+  type ContentDraftValues,
+} from '../admin/contentDraft';
+import { useAuth } from '../auth/useAuth';
+import { ADMIN_CONTENT_DRAFT_KEY, memoryDraftStore, sameDraftFields } from '../forms/formDraft';
+import { createServerDraftTransport } from '../forms/serverDraftTransport';
+import { useFormDraft } from '../forms/useFormDraft';
 import {
   archiveArticle,
   cancelScheduledArticle,
@@ -102,6 +113,7 @@ function preferredTranslation<T extends { locale: string }>(
  */
 export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelProps) {
   const { t, language, formatNumber, formatDateTime } = useI18n();
+  const { user } = useAuth();
   const fieldPrefix = useId();
 
   const [draftFilters, setDraftFilters] = useState<ContentFilters>(EMPTY_FILTERS);
@@ -126,9 +138,53 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
 
   const [editor, setEditor] = useState<{ mode: 'create' } | { mode: 'edit'; resource: ArticleResource } | null>(null);
   const [form, setForm] = useState<ArticleFormState | null>(null);
+  const [editorInitial, setEditorInitial] = useState<ContentDraftValues | null>(null);
+  const [editorSession, setEditorSession] = useState(0);
   const [formErrors, setFormErrors] = useState<ArticleFormErrors>({});
   const [saving, setSaving] = useState(false);
   const [dialogError, setDialogError] = useState<MessageKey | null>(null);
+
+  // Owner-scoped server draft for the open editorial dialog (24h TTL, single active draft).
+  // The local fallback is memory-only because an article can exceed the cookie size limit.
+  const contentDraftTransport = useMemo(
+    () => createServerDraftTransport<ContentDraftValues>(api),
+    [],
+  );
+  const draftInitial = editorInitial ?? EMPTY_CONTENT_DRAFT;
+  const draftValues = useMemo<ContentDraftValues>(
+    () => (editorInitial && form ? { ...editorInitial, form } : draftInitial),
+    [editorInitial, form, draftInitial],
+  );
+  const draftSanitize = useCallback(
+    (raw: unknown): ContentDraftValues | null => {
+      const parsed = sanitizeContentDraft(raw);
+      if (!parsed || !editorInitial) return null;
+      if (parsed.target !== editorInitial.target || parsed.articleId !== editorInitial.articleId) {
+        return null;
+      }
+      return parsed;
+    },
+    [editorInitial],
+  );
+  const contentDraft = useFormDraft<ContentDraftValues>({
+    draftKey: ADMIN_CONTENT_DRAFT_KEY,
+    owner: user?.userId ?? 'guest',
+    scope: `editor-${editorSession}`,
+    fields: CONTENT_DRAFT_FIELDS,
+    sanitize: draftSanitize,
+    values: draftValues,
+    initialValues: draftInitial,
+    onRestore: (next) => {
+      setForm(next.form);
+      setFormErrors({});
+      setDialogError(null);
+    },
+    store: memoryDraftStore,
+    transport: user ? contentDraftTransport : undefined,
+    enabled: editor !== null,
+    hasSensitiveContent: hasSensitiveContentDraft,
+  });
+  const hasContentDraft = !sameDraftFields(draftValues, draftInitial, CONTENT_DRAFT_FIELDS);
 
   const [preview, setPreview] = useState<PreviewState>({
     open: false,
@@ -335,25 +391,34 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
   }
 
   function openCreate(): void {
+    const initialForm = emptyArticleForm(language);
     setPanelMessage(null);
+    setEditorInitial({ target: 'create', articleId: '', form: initialForm });
+    setForm(initialForm);
+    setEditorSession((session) => session + 1);
     setEditor({ mode: 'create' });
-    setForm(emptyArticleForm(language));
     setFormErrors({});
     setDialogError(null);
   }
 
   function openEdit(): void {
     if (!detail) return;
+    const initialForm = formFromArticle(detail.article);
     setPanelMessage(null);
+    setEditorInitial({ target: 'edit', articleId: detail.article.id, form: initialForm });
+    setForm(initialForm);
+    setEditorSession((session) => session + 1);
     setEditor({ mode: 'edit', resource: detail });
-    setForm(formFromArticle(detail.article));
     setFormErrors({});
     setDialogError(null);
   }
 
   function closeEditor(): void {
     if (saving) return;
+    // Keep the draft when cancelling so reopening the editor restores the work.
+    void contentDraft.flush();
     setEditor(null);
+    setEditorInitial(null);
     setForm(null);
     setFormErrors({});
     setDialogError(null);
@@ -375,7 +440,9 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
       const inputs = toTranslationInputs(form.translations);
       if (editor.mode === 'create') {
         const saved = await createStaffArticle(inputs);
+        contentDraft.clear();
         setEditor(null);
+        setEditorInitial(null);
         setForm(null);
         setFormErrors({});
         setDetail(null);
@@ -390,9 +457,11 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
           form.changeSummary,
           editor.resource.etag,
         );
+        contentDraft.clear();
         setDetail(saved);
         setDetailState('ready');
         setEditor(null);
+        setEditorInitial(null);
         setForm(null);
         setFormErrors({});
         resetDiff();
@@ -402,7 +471,11 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
     } catch (error) {
       const info = articleErrorInfo(error);
       if (info.conflict || info.notFound) {
+        // The form is discarded after a stale/missing article conflict; never leave a
+        // draft that would resurrect edits against the old revision.
+        contentDraft.clear();
         setEditor(null);
+        setEditorInitial(null);
         setForm(null);
         setFormErrors({});
         setPanelMessage({ kind: 'alert', key: info.key });
@@ -1072,6 +1145,10 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
         }}
         onSubmit={() => void saveEditor()}
         onCancel={closeEditor}
+        draftStatus={contentDraft.status}
+        draftMessageKey={contentDraft.messageKey}
+        draftCanDiscard={hasContentDraft}
+        onDiscardDraft={contentDraft.discard}
       />
 
       <Dialog

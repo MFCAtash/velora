@@ -300,3 +300,82 @@ test('Persian admin renders the editorial panel RTL with Persian workflow labels
     axe.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical'),
   ).toEqual([]);
 });
+
+test('editorial drafts save to the owner account, restore the active article and discard cleanly', async ({ page }) => {
+  const section = await openSection(page);
+  const readDraft = async () =>
+    page.evaluate(async () => {
+      const response = await fetch('/api/v1/platform/drafts/admin-content-article');
+      if (response.status === 404) return null;
+      if (!response.ok) throw new Error(`Unexpected draft status ${response.status}`);
+      return (await response.json()) as {
+        key: string;
+        revision: number;
+        data: { target: string; articleId: string; form: { translations: Array<{ slug: string; title: string; blocks: Array<{ text: string }> }> } };
+      };
+    });
+
+  await section.getByRole('button', { name: 'New article' }).click();
+  const dialog = page.getByRole('dialog', { name: 'New article' });
+  const draftBar = dialog.locator('.form-draft-bar');
+  await expect(draftBar).toBeVisible();
+  await expect(draftBar.locator('.form-draft-hint')).toContainText('saved to your account');
+  await dialog.getByLabel('Slug').fill('draft-tyre-guide');
+  await dialog.getByLabel('Title').fill('Draft tyre guide');
+  await dialog.getByLabel('Text').fill('Draft body that must survive closing the dialog.');
+  await expect(draftBar).toHaveAttribute('data-draft-status', 'saved', { timeout: 6000 });
+  await expect(draftBar.locator('.form-draft-status')).toHaveText('Draft saved.');
+
+  await expect.poll(async () => (await readDraft())?.revision).toBe(1);
+  const saved = await readDraft();
+  expect(saved?.key).toBe('admin-content-article');
+  expect(saved?.data.target).toBe('create');
+  expect(saved?.data.articleId).toBe('');
+  expect(saved?.data.form.translations[0]?.slug).toBe('draft-tyre-guide');
+  expect(saved?.data.form.translations[0]?.title).toBe('Draft tyre guide');
+  expect(saved?.data.form.translations[0]?.blocks[0]?.text).toBe(
+    'Draft body that must survive closing the dialog.'
+  );
+
+  // Cancelling keeps the draft; reopening the editor restores the saved work.
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toHaveCount(0);
+  await section.getByRole('button', { name: 'New article' }).click();
+  const reopened = page.getByRole('dialog', { name: 'New article' });
+  await expect(reopened.getByLabel('Title')).toHaveValue('Draft tyre guide');
+  await expect(reopened.getByLabel('Slug')).toHaveValue('draft-tyre-guide');
+  await expect(reopened.locator('.form-draft-bar')).toHaveAttribute('data-draft-status', 'restored');
+  await expect(reopened.locator('.form-draft-status')).toHaveText('Saved draft restored.');
+
+  // Discard clears the form and deletes the account draft.
+  await reopened.getByRole('button', { name: 'Discard draft' }).click();
+  await expect(reopened.getByLabel('Title')).toHaveValue('');
+  await expect(reopened.getByLabel('Slug')).toHaveValue('');
+  await expect(reopened.locator('.form-draft-bar')).toHaveAttribute('data-draft-status', 'idle');
+  await expect.poll(async () => readDraft()).toBeNull();
+  await reopened.getByRole('button', { name: 'Cancel' }).click();
+  await expect(reopened).toHaveCount(0);
+
+  // A draft for one article is never restored into another article's edit dialog.
+  const firstRow = section.locator('tbody tr', { hasText: 'Future mobility guide' });
+  await firstRow.getByRole('button', { name: 'Open' }).click();
+  const detail = section.locator('.admin-content-detail');
+  await detail.getByRole('button', { name: 'Edit content' }).click();
+  const editDialog = page.getByRole('dialog', { name: 'Edit article' });
+  await editDialog.getByLabel('Title').fill('Scoped edit draft');
+  await expect(editDialog.locator('.form-draft-bar')).toHaveAttribute('data-draft-status', 'saved', {
+    timeout: 6000
+  });
+  await expect.poll(async () => (await readDraft())?.data.target).toBe('edit');
+  await editDialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(editDialog).toHaveCount(0);
+
+  const otherRow = section.locator('tbody tr', { hasText: 'Five-year ownership cost' });
+  await otherRow.getByRole('button', { name: 'Open' }).click();
+  await expect(detail).toContainText('Five-year ownership cost: what to include');
+  await detail.getByRole('button', { name: 'Edit content' }).click();
+  const otherDialog = page.getByRole('dialog', { name: 'Edit article' });
+  await expect(otherDialog.getByLabel('Title')).toHaveValue('Five-year ownership cost: what to include');
+  await expect(otherDialog.getByLabel('Title')).not.toHaveValue('Scoped edit draft');
+  await otherDialog.getByRole('button', { name: 'Cancel' }).click();
+});

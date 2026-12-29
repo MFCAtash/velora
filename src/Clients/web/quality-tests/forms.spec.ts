@@ -1,10 +1,19 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import {
+  ADMIN_CONTENT_DRAFT_KEY,
+  CONTENT_DRAFT_FIELDS,
+  hasSensitiveContentDraft,
+  sanitizeContentDraft,
+  type ContentDraftValues
+} from '../src/admin/contentDraft';
+import { emptyArticleForm } from '../src/admin/contentAdminForm';
+import {
   ALERT_RULE_DRAFT_COOKIE,
   ALERT_RULE_DRAFT_KEY,
   DRAFT_TTL_MS,
   DRAFT_VERSION,
+  SERVER_DRAFT_KEYS,
   createCookieDraftStore,
   createMemoryDraftStore,
   memoryDraftStore,
@@ -644,6 +653,103 @@ test.describe('forms pure validation, mapping and drafts', () => {
       ['alert-rule', 'seller-submission']
     );
     expect(partial).toEqual({ ok: false, failedKeys: ['seller-submission'] });
+    expect(SERVER_DRAFT_KEYS).toContain(ADMIN_CONTENT_DRAFT_KEY);
+  });
+
+  test('editorial article draft sanitizer is allowlisted, scoped and bounded', () => {
+    const form = emptyArticleForm('en');
+    form.translations[0]!.slug = 'winter-guide';
+    form.translations[0]!.title = 'Winter guide';
+    form.translations[0]!.blocks[0]!.text = 'Check the tyre date code.';
+    const valid: ContentDraftValues = {
+      form,
+      target: 'create',
+      articleId: ''
+    };
+    expect(CONTENT_DRAFT_FIELDS).toEqual(['form', 'target', 'articleId']);
+    expect(sanitizeContentDraft(valid)).toEqual(valid);
+
+    // Unknown keys, wrong types, invalid block types and out-of-range sizes are rejected whole.
+    expect(sanitizeContentDraft({ ...valid, extra: true })).toBeNull();
+    expect(sanitizeContentDraft({ ...valid, target: 'publish' })).toBeNull();
+    expect(sanitizeContentDraft({ ...valid, target: 'edit', articleId: '' })).toBeNull();
+    expect(sanitizeContentDraft({ ...valid, target: 'create', articleId: 'a1' })).toBeNull();
+    expect(
+      sanitizeContentDraft({
+        ...valid,
+        form: { ...form, translations: [] }
+      })
+    ).toBeNull();
+    expect(
+      sanitizeContentDraft({
+        ...valid,
+        form: {
+          ...form,
+          translations: [
+            {
+              ...form.translations[0]!,
+              blocks: [{ ...form.translations[0]!.blocks[0]!, type: 'html' }]
+            }
+          ]
+        }
+      })
+    ).toBeNull();
+    expect(
+      sanitizeContentDraft({
+        ...valid,
+        form: { ...form, changeSummary: 'x'.repeat(8001) }
+      })
+    ).toBeNull();
+    expect(
+      sanitizeContentDraft({
+        ...valid,
+        form: {
+          ...form,
+          translations: [
+            {
+              ...form.translations[0]!,
+              blocks: [{ ...form.translations[0]!.blocks[0]!, text: 'x'.repeat(8001) }]
+            }
+          ]
+        }
+      })
+    ).toBeNull();
+    expect(
+      sanitizeContentDraft({
+        ...valid,
+        form: {
+          ...form,
+          translations: [
+            {
+              ...form.translations[0]!,
+              blocks: [{ ...form.translations[0]!.blocks[0]!, text: 'x', unexpected: 1 }]
+            }
+          ]
+        }
+      })
+    ).toBeNull();
+    expect(sanitizeContentDraft('not-an-object')).toBeNull();
+
+    // Card-like numbers and secret markers are never drafted; public phone/email text is allowed.
+    const sensitiveCard: ContentDraftValues = {
+      ...valid,
+      form: {
+        ...form,
+        changeSummary: 'Card 4111 1111 1111 1111'
+      }
+    };
+    expect(hasSensitiveContentDraft(sensitiveCard)).toBe(true);
+    const sensitiveSecret: ContentDraftValues = {
+      ...valid,
+      form: {
+        ...form,
+        translations: [
+          { ...form.translations[0]!, summary: 'api_key=secret-value' }
+        ]
+      }
+    };
+    expect(hasSensitiveContentDraft(sensitiveSecret)).toBe(true);
+    expect(hasSensitiveContentDraft(valid)).toBe(false);
   });
 
   test('idempotency keys stay stable per payload and rotate after clear', () => {
@@ -1144,6 +1250,13 @@ test.describe('form drafts and validation', () => {
     // Seed the other owner-scoped server drafts to prove the category clears all of them.
     expect(await createServerDraft(page, 'purchase-request', { customerName: 'Seeded' })).toBe(201);
     expect(await createServerDraft(page, 'seller-submission', { make: 'Seeded' })).toBe(201);
+    expect(
+      await createServerDraft(page, ADMIN_CONTENT_DRAFT_KEY, {
+        target: 'create',
+        articleId: '',
+        form: emptyArticleForm('en')
+      })
+    ).toBe(201);
 
     await page.locator('.pref-panel summary').click();
     await page.locator('[data-privacy-open="true"]').click();
@@ -1161,6 +1274,7 @@ test.describe('form drafts and validation', () => {
     await expect.poll(async () => readServerDraft(page)).toBeNull();
     expect(await readServerDraft(page, 'purchase-request')).toBeNull();
     expect(await readServerDraft(page, 'seller-submission')).toBeNull();
+    expect(await readServerDraft(page, ADMIN_CONTENT_DRAFT_KEY)).toBeNull();
     expect(await cookieValue(context, ALERT_RULE_DRAFT_COOKIE)).toBeNull();
     const cookiesAfter = await context.cookies(BASE_URL);
     expect(cookiesAfter.some((cookie) => cookie.name === 'velora_theme')).toBe(true);

@@ -22,6 +22,14 @@ export interface UseFormDraftOptions<T extends Record<string, unknown>> {
   ttlMs?: number;
   /** Allowlisted form fields; nothing outside this list is stored or restored. */
   fields: readonly (keyof T & string)[];
+  /**
+   * Optional full-value sanitizer for nested form state (e.g. the editorial article
+   * editor). When provided it replaces the flat `sanitizeDraftData` allowlist and must
+   * return the complete sanitized value or `null` to reject the draft.
+   */
+  sanitize?: (raw: unknown) => T | null;
+  /** Opaque session identifier; include it to force a fresh load on each editor open. */
+  scope?: string;
   values: T;
   /** Must be referentially stable (module-level constant). */
   initialValues: T;
@@ -78,6 +86,8 @@ export function useFormDraft<T extends Record<string, unknown>>(
     version = DRAFT_VERSION,
     ttlMs = DRAFT_TTL_MS,
     fields,
+    sanitize,
+    scope,
     values,
     initialValues,
     onRestore,
@@ -91,7 +101,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
   const [status, setStatus] = useState<DraftStatus>('idle');
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
-  const token = `${draftKey}:${owner}:${version}`;
+  const token = `${draftKey}:${owner}:${version}:${scope ?? ''}`;
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   const loaded = enabled && loadedFor === token;
 
@@ -136,9 +146,16 @@ export function useFormDraft<T extends Record<string, unknown>>(
     lastSignatureRef.current = null;
 
     const applyFound = (data: unknown, updatedAt: number): void => {
-      const sanitized = sanitizeDraftData(initialValues, data, fields);
-      if (!sanitized) return;
-      const next = { ...initialValues, ...sanitized } as T;
+      let next: T;
+      if (sanitize) {
+        const restored = sanitize(data);
+        if (!restored) return;
+        next = restored;
+      } else {
+        const sanitized = sanitizeDraftData(initialValues, data, fields);
+        if (!sanitized) return;
+        next = { ...initialValues, ...sanitized } as T;
+      }
       if (sameDraftFields(next, initialValues, fields)) return;
       lastSignatureRef.current = valuesSignature(next, fields);
       onRestoreRef.current(next);
@@ -197,7 +214,7 @@ export function useFormDraft<T extends Record<string, unknown>>(
     return () => {
       cancelled = true;
     };
-  }, [draftKey, owner, version, store, transport, enabled, initialValues, fields, token]);
+  }, [draftKey, owner, version, store, transport, enabled, initialValues, fields, sanitize, token]);
 
   const signature = valuesSignature(values, fields);
 

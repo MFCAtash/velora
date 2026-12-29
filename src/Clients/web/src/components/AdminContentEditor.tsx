@@ -11,6 +11,8 @@ import {
   type ArticleFormState,
   type ArticleTranslationForm,
 } from '../admin/contentAdminForm';
+import { FormDraftBar } from '../forms/FormDraftBar';
+import type { DraftStatus } from '../forms/useFormDraft';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
 import { Dialog } from './ui/Dialog';
@@ -28,6 +30,10 @@ interface AdminContentEditorProps {
   onChange: (next: ArticleFormState) => void;
   onSubmit: () => void;
   onCancel: () => void;
+  draftStatus: DraftStatus;
+  draftMessageKey: MessageKey | null;
+  draftCanDiscard: boolean;
+  onDiscardDraft: () => void;
 }
 
 /**
@@ -44,6 +50,10 @@ export function AdminContentEditor({
   onChange,
   onSubmit,
   onCancel,
+  draftStatus,
+  draftMessageKey,
+  draftCanDiscard,
+  onDiscardDraft,
 }: AdminContentEditorProps) {
   const { t, formatNumber } = useI18n();
   const fieldPrefix = useId();
@@ -159,6 +169,14 @@ export function AdminContentEditor({
       className="admin-content-editor-dialog"
     >
       <form className="admin-content-editor-form" onSubmit={handleSubmit}>
+        <FormDraftBar
+          status={draftStatus}
+          messageKey={draftMessageKey}
+          hintKey="form.draft.serverHint"
+          canDiscard={draftCanDiscard}
+          onDiscard={onDiscardDraft}
+          className="admin-content-draft"
+        />
         {errors.translations ? (
           <p className="admin-content-field-error" role="alert">{t(errors.translations)}</p>
         ) : null}

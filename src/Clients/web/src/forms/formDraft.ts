@@ -25,12 +25,14 @@ export const ALERT_RULE_DRAFT_KEY = 'alert-rule';
 export const ALERT_RULE_DRAFT_COOKIE = 'velora_draft_alert_rule';
 export const PURCHASE_REQUEST_DRAFT_KEY = 'purchase-request';
 export const SELLER_DRAFT_KEY = 'seller-submission';
+export const ADMIN_CONTENT_DRAFT_KEY = 'admin-content-article';
 
 /** Every server-backed form draft; Privacy Center clears all of them together. */
 export const SERVER_DRAFT_KEYS = [
   ALERT_RULE_DRAFT_KEY,
   PURCHASE_REQUEST_DRAFT_KEY,
-  SELLER_DRAFT_KEY
+  SELLER_DRAFT_KEY,
+  ADMIN_CONTENT_DRAFT_KEY
 ] as const;
 
 export interface DraftEnvelope<T> {
