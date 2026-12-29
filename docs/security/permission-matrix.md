@@ -91,15 +91,15 @@
 
 | نقش | منابع و اکشن‌های اعطاشده در کد |
 |---|---|
-| `Customer` | `Order: read` · `Catalog: read` |
-| `SalesAgent` | `Lead: read, update` · `Order: read, update` · `Catalog: read` · `Quotation: read, create, update` · `Listing: read` |
-| `SalesManager` | `Lead: *` · `Order: *` · `Quotation: *` · `Listing: *` · `Price: read` |
-| `InventoryManager` | `Reservation: *` · `Inspection: *` · `Catalog: read` · `Listing: read` |
+| `Customer` | `Order: read` · `Catalog: read` · `SellerSubmission: read, create, withdraw` (فقط مالک) |
+| `SalesAgent` | `Lead: read, update` · `Order: read, update` · `Catalog: read` · `Quotation: read, create, update` · `Listing: read` · `SellerSubmission: read` |
+| `SalesManager` | `Lead: *` · `Order: *` · `Quotation: *` · `Listing: *` · `Price: read` · `SellerSubmission: read, review` |
+| `InventoryManager` | `Reservation: *` · `Inspection: *` · `Catalog: read` · `Listing: read` · `SellerSubmission: read` |
 | `ContentEditor` | `Catalog: *` · `Media: *` · `Content: read, write, submit` · `Listing: read` |
 | `DataReviewer` | `Catalog: read, update` · `Listing: read` |
 | `ContentManager` | `Catalog: *` · `Media: *` · `Content: *` · `FeatureFlag: read, update` · `Listing: read` |
 | `Finance` | `Payment: read, confirm` · `Price: read, approve` · `Listing: read` |
-| `Support` | `Lead: read, update` · `Order: read` · `Outbox: read` · `Listing: read` |
+| `Support` | `Lead: read, update` · `Order: read` · `Outbox: read` · `Listing: read` · `SellerSubmission: read` |
 | `Admin` | `*: *` (همهٔ منابع/اکشن‌ها) |
 
 **نکتهٔ wildcard:** فقط `Admin` منبع `*` دارد. `SalesManager` دیگر `FeatureFlag`، `Outbox`،
@@ -154,6 +154,10 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
 | `Content: publish` | `ContentManager`، `Admin` | publish/reject/schedule/cancel/archive؛ `ContentEditor` نمی‌تواند publish کند (تست دارد) |
 | `FeatureFlag: read` | `ContentManager`، `Admin` | admin list/single؛ `ContentEditor`/`Customer`/`SalesManager` ۴۰۳ (تست دارد) |
 | `FeatureFlag: update` | `ContentManager`، `Admin` | PUT admin با ETag/If-Match/audit |
+| `SellerSubmission: read` | `Customer` (فقط own)، `SalesAgent`، `SalesManager`، `InventoryManager`، `Support`، `Admin` | `GET /api/v1/commerce/seller/submissions*` با `ownerId=userId` (Customer فقط رکوردهای خودش؛ غیرمالک ۴۰۴ یکنواخت)؛ فهرست/جزئیات/عکس staff با `ownerId=null` (فقط staff)؛ `Finance`/`ContentEditor`/`DataReviewer` بدون grant ۴۰۳؛ همه پاسخ‌ها `Cache-Control: no-store` |
+| `SellerSubmission: create` | `Customer` (فقط own)، `Admin` | `POST /api/v1/commerce/seller/photos` و `POST /api/v1/commerce/seller/submissions`؛ `ownerId` همیشه `ICurrentUser.UserId` است؛ staff بدون grant صریح `create` نیست (Admin wildcard دارد) |
+| `SellerSubmission: withdraw` | `Customer` (فقط own)، `Admin` | `POST /api/v1/commerce/seller/submissions/{id}/withdraw` با Idempotency + `If-Match`؛ بررسی مالکیت پیش از ETag (نبود/غیرمالک ۴۰۴ یکنواخت)؛ فقط Submitted/InReview/ChangesRequested وگرنه ۴۰۹ `seller_submission.not_withdrawable` |
+| `SellerSubmission: review` | `SalesManager`، `Admin` | `POST /api/v1/commerce/staff/seller-submissions/{id}/start-review`، `/approve`، `/reject`، `/changes-requested` با Idempotency + `If-Match` (428/412)؛ reviewer از `ICurrentUser` نه body؛ دلیل رد/درخواست تغییر الزامی trimmed ≤۵۰۰؛ تأیید هیچ Listing عمومی یا خودروی کاتالوگ نمی‌سازد (ADR-006) |
 | `Outbox: read` | `Support`، `Admin` | stats/dead-letters/detail؛ `SalesManager` ۴۰۳ (تست دارد) |
 | `Outbox: replay` | `Admin` | فقط Admin؛ Support ۴۰۳ (تست دارد) |
 | `Outbox: purge` | `Admin` | فقط Admin؛ Support/Customer ۴۰۳ (تست دارد) |
@@ -192,6 +196,9 @@ wildcard)؛ محدودیت‌های اضافه‌شده با policy/مالکیت
 | Commerce (آگهی) | `POST /listings/{id}/price/reject` | `Price:approve` + `Policies.StepUp` + Idempotency + احراز هویت | رد درخواست در انتظار با `changeId`+`revision` و دلیل اختیاری؛ قیمت فعال تغییر نمی‌کند؛ همان خطاهای ۴۰۹ |
 | Commerce (آگهی) | `POST /listings/{id}/approve`، `/publish` | `Listing:approve` / `Listing:publish` + احراز هویت + Idempotency | `SalesManager`/`Admin`؛ `SalesAgent` approve ۴۰۳ (تست دارد) |
 | Commerce (قیمت) | `GET /api/v1/commerce/price-book` | `Price:read` + احراز هویت | `Finance`/`SalesManager` (grant صریح)/`Admin`؛ Customer/ناشناس رد (تست دارد) |
+| Commerce (فروشنده) | `POST /api/v1/commerce/seller/photos` | `SellerSubmission:create` (`ownerId=userId`) + احراز هویت + antiforgery | آپلود تک‌فایلی `file` (JPEG/PNG/WebP ≤۱۰MB، ≤۴۰ مگاپیکسل)؛ مالک فقط آپلودهای خودش را در submit مصرف می‌کند؛ سقف ۲۴ آپلود مصرف‌نشده/۲۴ ساعت؛ پردازش SkiaSharp به WebP بدون متادیتا؛ ۴۰۱ ناشناس/۴۰۳ غیرمجاز، ۴۰۹ سقف، ۴۰۰ نوع/حجم نامعتبر؛ `no-store` |
+| Commerce (فروشنده) | `POST /api/v1/commerce/seller/submissions`، `GET /api/v1/commerce/seller/submissions`، `GET /submissions/{id}`، `POST /submissions/{id}/withdraw`، `GET /submissions/{id}/photos/{photoId}` | `SellerSubmission:read/create/withdraw` (`ownerId=userId`) + احراز هویت + antiforgery + Idempotency (mutation) + `If-Match` (withdraw) | فقط داده‌های خود کاربر؛ مالکیت در handler هم بررسی می‌شود و پاسخ غیرمالک/نبود یکنواخت ۴۰۴ `seller_submission.not_found` است (ضد IDOR)؛ حداقل ۳ و حداکثر ۱۲ عکس، اسلات `front` الزامی، uploadId یکتا/متعلق به مالک/مصرف‌نشده؛ `If-Match` غایب ۴۲۸ و کهنه ۴۱۲؛ پاسخ/جزئیات ETag قوی `"seller-submission-{id}-{revision}"`؛ `no-store` |
+| Commerce (بازبینی staff) | `GET /api/v1/commerce/staff/seller-submissions`، `GET /{id}`، `GET /{id}/photos/{photoId}`، `POST /{id}/start-review`، `/approve`، `/reject`، `/changes-requested` | `SellerSubmission:read` برای خواندن و `SellerSubmission:review` برای اقدام‌ها (`ownerId=null`) + احراز هویت + antiforgery + Idempotency + `If-Match` روی mutationها | `SalesManager`/`Admin` مجاز؛ `SalesAgent`/`InventoryManager`/`Support` فقط خواندن (۴۰۳ روی اقدام)؛ `ContentEditor`/`Finance`/`DataReviewer` ۴۰۳؛ فیلتر وضعیت نامعتبر ۴۰۰ validation روی `status`؛ دلیل رد/درخواست تغییر الزامی (trimmed ≤۵۰۰)؛ گذارهای مجاز: `Submitted→InReview→Approved/Rejected/ChangesRequested` (دیگر وضعیت‌ها ۴۰۹ `not_reviewable`)؛ reviewer از سرور؛ تأیید خودکار Listing/کاتالوگ نمی‌سازد (ADR-006)؛ `no-store` |
 | Commerce (سبد) | `/api/v1/commerce/cart/*` | نشست کوکی `velora_cart` (HttpOnly)؛ عمومی؛ antiforgery | بدون RBAC/ورود؛ سبد مهمان با session id |
 | Commerce (فروش) | `POST /sales/purchase-requests`، `GET /sales/me/quotations`، `GET /sales/me/orders` | احراز هویت + مالکیت با `currentUser.UserId` | هر کاربر احرازشده درخواست خرید می‌سازد؛ فقط داده‌های خود را در `me` می‌بیند |
 | Commerce (CRM) | `GET /sales/leads`، `/leads/export.csv`، `/leads/{id}/activities` | `Lead:read` + احراز هویت + scope | `SalesAgent` فقط لیدهای assigned خود را در فهرست/CSV/فعالیت‌ها می‌بیند و برای غیرassigned ۴۰۴ می‌گیرد؛ `SalesManager`/`Support`/`Admin` همه را می‌بینند |
