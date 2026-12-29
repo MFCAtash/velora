@@ -125,6 +125,23 @@ public sealed class TestAuth : IAsyncDisposable
         return await Client.SendAsync(request);
     }
 
+    /// <summary>Posts JSON with a conditional <c>If-Match</c> header (optimistic concurrency).</summary>
+    public async Task<HttpResponseMessage> PostJsonAsync<T>(string path, T body, string? ifMatch)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, path)
+        {
+            Content = JsonContent.Create(body),
+        };
+        request.Headers.Add(CsrfHeader, await RefreshCsrfAsync());
+        request.Headers.Add(IdempotencyHeader, Guid.NewGuid().ToString("N"));
+        if (ifMatch is not null)
+        {
+            request.Headers.TryAddWithoutValidation("If-Match", ifMatch);
+        }
+
+        return await Client.SendAsync(request);
+    }
+
     public async Task<HttpResponseMessage> PutJsonAsync<T>(string path, T body, string? ifMatch = null)
     {
         var request = new HttpRequestMessage(HttpMethod.Put, path)

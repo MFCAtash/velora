@@ -188,6 +188,9 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 // B-06 uploads land in a per-class temp store, never the repo media-store.
                 ["Media:StorePath"] = Path.Combine(
                     Path.GetTempPath(), "velora-media-tests", Sanitize(_testClassType.Name)),
+                // I-20 private seller photos also stay out of the repo artifacts folder.
+                ["Storage:SellerPhotosRoot"] = Path.Combine(
+                    Path.GetTempPath(), "velora-seller-photo-tests", Sanitize(_testClassType.Name)),
             };
 
             if (_s3Media is not null)
