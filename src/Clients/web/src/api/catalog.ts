@@ -69,9 +69,12 @@ export interface VehicleSeo {
 
 export interface VehicleQuery {
   brand?: string;
+  model?: string;
+  year?: number;
   search?: string;
   bodyType?: string;
   fuelType?: string;
+  transmission?: string;
   page?: number;
   pageSize?: number;
   sort?: string;
@@ -168,9 +171,12 @@ export function fetchVehicles(query: VehicleQuery, signal?: AbortSignal): Promis
   return api.listVehicles(
     {
       brand: query.brand,
+      model: query.model,
+      year: query.year,
       search: query.search,
       bodyType: query.bodyType,
       fuelType: query.fuelType,
+      transmission: query.transmission,
       page: query.page,
       pageSize: query.pageSize,
       sort: query.sort,

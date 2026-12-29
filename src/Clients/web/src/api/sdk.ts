@@ -558,16 +558,30 @@ export function createApiClient(options: ApiClientOptions = {}) {
       return get(`/api/v1/catalog/brands/${encodeURIComponent(id)}`, signal);
     },
     listVehicles(
-      query: { brand?: string; search?: string; bodyType?: string; fuelType?: string; page?: number; pageSize?: number; sort?: string } = {},
+      query: {
+        brand?: string;
+        model?: string;
+        year?: number;
+        search?: string;
+        bodyType?: string;
+        fuelType?: string;
+        transmission?: string;
+        page?: number;
+        pageSize?: number;
+        sort?: string;
+      } = {},
       signal?: AbortSignal,
     ): Promise<PagedResultOfVehicleCardDto> {
       const params = new URLSearchParams();
       params.set('page', String(query.page ?? 1));
       params.set('pageSize', String(query.pageSize ?? 24));
       if (query.brand) params.set('brand', query.brand);
+      if (query.model) params.set('model', query.model);
+      if (query.year != null) params.set('year', String(query.year));
       if (query.search?.trim()) params.set('search', query.search.trim());
       if (query.bodyType) params.set('bodyType', query.bodyType);
       if (query.fuelType) params.set('fuelType', query.fuelType);
+      if (query.transmission) params.set('transmission', query.transmission);
       if (query.sort) params.set('sort', query.sort);
       return get(`/api/v1/catalog/vehicles?${params.toString()}`, signal);
     },

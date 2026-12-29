@@ -1807,6 +1807,65 @@ function mockFluentSellerErrors(input: Record<string, unknown>): Record<string, 
   return errors;
 }
 
+// Mirrors VehicleTransmissionFilter (I-13): canonical transmission kinds plus raw substring.
+function matchesTransmissionKind(transmission: string, filter: string): boolean {
+  const value = transmission.toLowerCase();
+  const trimmed = filter.trim().toLowerCase();
+  const kind =
+    trimmed === 'automatic' || trimmed === 'auto' || trimmed === 'automatics'
+      ? 'automatic'
+      : trimmed === 'dual-clutch' || trimmed === 'dualclutch' || trimmed === 'dual_clutch' || trimmed === 'dct'
+        ? 'dual-clutch'
+        : trimmed === 'manual'
+          ? 'manual'
+          : trimmed === 'single-speed' || trimmed === 'single_speed' || trimmed === 'singlespeed' || trimmed === 'single'
+            ? 'single-speed'
+            : null;
+  if (kind == null) return value.includes(trimmed);
+  if (kind === 'single-speed') return value.includes('single-speed');
+  if (kind === 'manual') return value.includes('manual');
+  if (kind === 'dual-clutch') {
+    return value.includes('dual-clutch') || value.includes('pdk') || value.includes('m steptronic');
+  }
+  return (
+    !value.includes('single-speed') &&
+    !value.includes('manual') &&
+    !value.includes('dual-clutch') &&
+    !value.includes('pdk') &&
+    !value.includes('m steptronic')
+  );
+}
+
+function sortMockVehicles(items: VehicleCard[], sort: string | null): VehicleCard[] {
+  const direction = (sort ?? 'relevance').trim().toLowerCase();
+  const byPrice = (a: VehicleCard, b: VehicleCard) =>
+    (a.price.amount ?? Number.MAX_SAFE_INTEGER) - (b.price.amount ?? Number.MAX_SAFE_INTEGER);
+  const compareText = (a: string, b: string) => a.localeCompare(b);
+  return [...items].sort((a, b) => {
+    if (direction === 'brand') {
+      return (
+        compareText(a.brandName, b.brandName) ||
+        compareText(a.modelName, b.modelName) ||
+        a.id.localeCompare(b.id)
+      );
+    }
+    if (direction === 'model') {
+      return (
+        compareText(a.modelName, b.modelName) ||
+        compareText(a.brandName, b.brandName) ||
+        a.id.localeCompare(b.id)
+      );
+    }
+    if (direction === 'year') {
+      return b.modelYear - a.modelYear || compareText(a.brandSlug, b.brandSlug) || a.id.localeCompare(b.id);
+    }
+    if (direction === 'power') {
+      return (b.powerHp ?? -1) - (a.powerHp ?? -1) || compareText(a.brandSlug, b.brandSlug) || a.id.localeCompare(b.id);
+    }
+    return byPrice(a, b);
+  });
+}
+
 export const handlers = [
   http.get('/api/v1/catalog/brands', async ({ request }) => {
     await delay(180);
@@ -1822,22 +1881,42 @@ export const handlers = [
   http.get('/api/v1/catalog/vehicles', async ({ request }) => {
     await delay(240);
     const url = new URL(request.url);
-    const brand = url.searchParams.get('brand');
+    const brand = (url.searchParams.get('brand') ?? '').trim();
+    const model = (url.searchParams.get('model') ?? '').trim().toLowerCase();
+    const yearText = (url.searchParams.get('year') ?? '').trim();
+    const year = /^\d{4}$/.test(yearText) ? Number(yearText) : null;
+    const bodyType = (url.searchParams.get('bodyType') ?? '').trim();
+    const fuelType = (url.searchParams.get('fuelType') ?? '').trim();
+    const transmission = (url.searchParams.get('transmission') ?? '').trim();
     const search = (url.searchParams.get('search') ?? '').trim();
     const tokenSets = expandedTokens(search);
 
     const filtered = vehicles
-      .filter((vehicle) => !brand || vehicle.brandSlug === brand)
+      .filter(
+        (vehicle) =>
+          !brand ||
+          vehicle.brandSlug.toLowerCase() === brand.toLowerCase() ||
+          vehicle.brandName.toLowerCase() === brand.toLowerCase()
+      )
+      .filter(
+        (vehicle) =>
+          !model ||
+          vehicle.modelSlug.toLowerCase() === model ||
+          vehicle.modelName.toLowerCase() === model
+      )
+      .filter((vehicle) => year == null || vehicle.modelYear === year)
+      .filter((vehicle) => !bodyType || vehicle.bodyType === bodyType)
+      .filter((vehicle) => !fuelType || vehicle.fuelType === fuelType)
+      .filter((vehicle) => !transmission || matchesTransmissionKind(vehicle.transmission, transmission))
       .filter((vehicle) => {
         if (tokenSets.length === 0) {
           return true;
         }
         const haystack = vehicleHaystack(vehicle);
         return tokenSets.some((tokens) => matchesAllTokens(haystack, tokens));
-      })
-      .sort((a, b) => (a.price.amount ?? Number.MAX_SAFE_INTEGER) - (b.price.amount ?? Number.MAX_SAFE_INTEGER));
+      });
 
-    return HttpResponse.json(paginate(filtered, url));
+    return HttpResponse.json(paginate(sortMockVehicles(filtered, url.searchParams.get('sort')), url));
   }),
 
   http.get('/api/v1/catalog/facets', async () => {

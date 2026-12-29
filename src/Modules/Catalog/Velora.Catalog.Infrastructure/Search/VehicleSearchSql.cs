@@ -208,6 +208,42 @@ internal static class VehicleSearchSql
             parameters.Add(new("@fuel_type", query.FuelType.Trim()));
         }
 
+        if (!string.IsNullOrWhiteSpace(query.Model))
+        {
+            var model = query.Model.Trim().ToLowerInvariant();
+            sql.Append(" AND (v.model_slug = @model_slug OR lower(v.model_name) = @model_slug)");
+            parameters.Add(new("@model_slug", model));
+        }
+
+        if (query.Year is int year)
+        {
+            sql.Append(" AND v.model_year = @model_year");
+            parameters.Add(new("@model_year", year));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Transmission))
+        {
+            var transmission = query.Transmission.Trim();
+            var kind = VehicleTransmissionFilter.NormalizeKind(transmission);
+            if (kind is not null)
+            {
+                sql.Append(
+                    " AND CASE" +
+                    " WHEN lower(v.transmission) LIKE '%single-speed%' THEN 'single-speed'" +
+                    " WHEN lower(v.transmission) LIKE '%manual%' THEN 'manual'" +
+                    " WHEN lower(v.transmission) LIKE '%dual-clutch%'" +
+                    " OR lower(v.transmission) LIKE '%pdk%'" +
+                    " OR lower(v.transmission) LIKE '%m steptronic%' THEN 'dual-clutch'" +
+                    " ELSE 'automatic' END = @transmission_kind");
+                parameters.Add(new("@transmission_kind", kind));
+            }
+            else
+            {
+                sql.Append(" AND position(lower(@transmission_value) in lower(v.transmission)) > 0");
+                parameters.Add(new("@transmission_value", transmission.ToLowerInvariant()));
+            }
+        }
+
         return sql.ToString();
     }
 

@@ -12,27 +12,43 @@ export interface BrandKeywords {
 }
 
 export const BRAND_KEYWORDS: BrandKeywords[] = [
-  { name: 'BMW', slug: 'bmw', aliases: ['bmw', 'بی ام و', 'ب ام و', 'ب‌ام‌و'] },
+  {
+    name: 'BMW',
+    slug: 'bmw',
+    aliases: ['bmw', 'بی ام و', 'ب ام و', 'بی‌ام‌و', 'بی ام وی', 'بی‌ام‌وی', 'bavarian motor works']
+  },
   {
     name: 'Mercedes-Benz',
     slug: 'mercedes-benz',
-    aliases: ['mercedes-benz', 'mercedes benz', 'mercedes', 'benz', 'مرسدس', 'مرسدس بنز', 'بنز']
+    aliases: [
+      'mercedes-benz',
+      'mercedes benz',
+      'mercedes',
+      'benz',
+      'مرسدس',
+      'مرسدس بنز',
+      'مرسدس‌بنز',
+      'مرسیدس',
+      'مرسیدس بنز',
+      'مرسیدس‌بنز',
+      'بنز'
+    ]
   },
-  { name: 'Porsche', slug: 'porsche', aliases: ['porsche', 'پورشه'] },
-  { name: 'Jaguar', slug: 'jaguar', aliases: ['jaguar', 'جگوار'] },
+  { name: 'Porsche', slug: 'porsche', aliases: ['porsche', 'پورشه', 'پورش'] },
+  { name: 'Jaguar', slug: 'jaguar', aliases: ['jaguar', 'جگوار', 'جاگوار'] },
   { name: 'Maserati', slug: 'maserati', aliases: ['maserati', 'مازراتی'] },
   {
     name: 'Rolls-Royce',
     slug: 'rolls-royce',
-    aliases: ['rolls-royce', 'rolls royce', 'رولز رویس', 'رولزرویس']
+    aliases: ['rolls-royce', 'rolls royce', 'رولز رویس', 'رولزرویس', 'رولز‌رویس']
   },
   { name: 'Tesla', slug: 'tesla', aliases: ['tesla', 'تسلا'] },
-  { name: 'Hyundai', slug: 'hyundai', aliases: ['hyundai', 'هیوندای'] },
-  { name: 'BYD', slug: 'byd', aliases: ['byd'] },
-  { name: 'Denza', slug: 'denza', aliases: ['denza'] },
-  { name: 'NIO', slug: 'nio', aliases: ['nio'] },
-  { name: 'Xiaomi', slug: 'xiaomi', aliases: ['xiaomi'] },
-  { name: 'Zeekr', slug: 'zeekr', aliases: ['zeekr'] }
+  { name: 'Hyundai', slug: 'hyundai', aliases: ['hyundai', 'هیوندای', 'هیوندا'] },
+  { name: 'BYD', slug: 'byd', aliases: ['byd', 'بی وای دی', 'بی‌وای‌دی'] },
+  { name: 'Denza', slug: 'denza', aliases: ['denza', 'دنزا'] },
+  { name: 'NIO', slug: 'nio', aliases: ['nio', 'نیو'] },
+  { name: 'Xiaomi', slug: 'xiaomi', aliases: ['xiaomi', 'شیائومی'] },
+  { name: 'Zeekr', slug: 'zeekr', aliases: ['zeekr', 'زیکر'] }
 ];
 
 /** Known catalog models keep extraction conservative: free text is never guessed as a model. */
@@ -93,3 +109,129 @@ export const FUEL_PATTERNS = {
 };
 
 export const EXPLICIT_SPECS_PATTERN = /(?:^|\s)(?:مشخصات|specs?)(?:\s|$)/;
+
+/** Structured Persian search (I-13): body/fuel/transmission aliases mapped to catalog facet values. */
+export interface StructuredKeyword {
+  /** Canonical value sent to the catalog API. */
+  value: string;
+  /** Human-readable canonical label (used in suggestions). */
+  label: string;
+  aliases: string[];
+}
+
+export const BODY_KEYWORDS: StructuredKeyword[] = [
+  {
+    value: 'Sedan',
+    label: 'Sedan',
+    aliases: ['sedan', 'saloon', 'سدان', 'صندوق دار', 'صندوق‌دار', 'چهار درب']
+  },
+  {
+    value: 'Coupe',
+    label: 'Coupe',
+    aliases: ['coupe', 'coupé', 'کوپه']
+  },
+  {
+    value: 'SUV',
+    label: 'SUV',
+    aliases: ['suv', 'شاسی بلند', 'شاسی‌بلند', 'اس یو وی']
+  },
+  {
+    value: 'Convertible',
+    label: 'Convertible',
+    aliases: ['convertible', 'cabriolet', 'roadster', 'کروک', 'کانورتیبل', 'روف باز']
+  },
+  {
+    value: 'Crossover',
+    label: 'Crossover',
+    aliases: ['crossover', 'کراس اور', 'کراس‌اور']
+  },
+  {
+    value: 'Shooting Brake',
+    label: 'Shooting Brake',
+    aliases: ['shooting brake', 'شوتینگ بریک', 'شوتینگ‌بریک']
+  }
+];
+
+export const FUEL_KEYWORDS: StructuredKeyword[] = [
+  {
+    value: 'Plug-in Hybrid',
+    label: 'Plug-in Hybrid',
+    aliases: [
+      'plug-in hybrid',
+      'plug in hybrid',
+      'phev',
+      'پلاگین هیبرید',
+      'پلاگین‌هیبرید',
+      'هیبرید برقی',
+      'هایبرید برقی'
+    ]
+  },
+  {
+    value: 'Petrol / Hybrid',
+    label: 'Petrol / Hybrid',
+    aliases: ['petrol / hybrid', 'petrol hybrid', 'hybrid', 'هیبرید', 'هایبرید']
+  },
+  {
+    value: 'Electric',
+    label: 'Electric',
+    aliases: ['electric', 'ev', 'برقی', 'الکتریکی', 'تمام برقی']
+  },
+  {
+    value: 'EREV',
+    label: 'EREV',
+    aliases: ['erev', 'range extended', 'برد افزا', 'بردافزا']
+  },
+  {
+    value: 'Petrol',
+    label: 'Petrol',
+    aliases: ['petrol', 'gasoline', 'بنزین', 'بنزینی']
+  },
+  {
+    value: 'Diesel',
+    label: 'Diesel',
+    aliases: ['diesel', 'دیزل', 'گازوئیل']
+  }
+];
+
+export const TRANSMISSION_KEYWORDS: StructuredKeyword[] = [
+  {
+    value: 'dual-clutch',
+    label: 'Dual-clutch',
+    aliases: ['dual-clutch', 'dual clutch', 'dct', 'pdk', 'دو کلاچه', 'دوکلاچه', 'دو‌کلاچه']
+  },
+  {
+    value: 'single-speed',
+    label: 'Single-speed',
+    aliases: ['single-speed', 'single speed', 'تک سرعته', 'تک‌سرعته']
+  },
+  {
+    value: 'manual',
+    label: 'Manual',
+    aliases: ['manual', 'دستی', 'گیربکس دستی']
+  },
+  {
+    value: 'automatic',
+    label: 'Automatic',
+    aliases: ['automatic', 'auto', 'اتوماتیک', 'اتومات', 'خودکار']
+  }
+];
+
+/** Price cues are recognized only to explain honestly that Catalog cannot filter by price (ADR-006). */
+export const PRICE_PREFIX_PATTERN =
+  /^(?:زیر|کمتر از|کمتر|تا|حداکثر|بودجه|قیمت|حدود|around|under|below|max|up to|price)\s*[:=]?\s*/;
+export const PRICE_NUMBER_PATTERN = /^(\d[\d,]*)\s*(هزار|میلیون|k|m)?\s*(دلار|درهم|تومان|تومن|ریال|usd|aed|dollars?)?/;
+export const PRICE_SUFFIX_PATTERN = /(دلار|درهم|تومان|تومن|ریال|usd|aed|dollars?)$/;
+export const PRICE_THOUSAND_UNITS = ['هزار', 'k'];
+export const PRICE_MILLION_UNITS = ['میلیون', 'm'];
+export const PRICE_CURRENCY_CODES: Record<string, string> = {
+  دلار: 'USD',
+  usd: 'USD',
+  dollars: 'USD',
+  dollar: 'USD',
+  درهم: 'AED',
+  aed: 'AED',
+  تومان: 'IRT',
+  تومن: 'IRT',
+  ریال: 'IRR'
+};
+export const YEAR_PREFIX_PATTERN = /^(?:سال|مدل|year)\s+((?:19[89]|20[0-3])\d)$/;

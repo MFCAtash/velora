@@ -28,15 +28,28 @@ public static class VehiclesEndpoints
                 string? bodyType = null,
                 string? fuelType = null,
                 string? sort = null,
+                string? model = null,
+                int? year = null,
+                string? transmission = null,
                 CancellationToken cancellationToken = default) =>
             {
                 var result = await handler.HandleAsync(
-                    new ListVehiclesQuery(page, pageSize, brand, search, bodyType, fuelType, sort),
+                    new ListVehiclesQuery(
+                        page,
+                        pageSize,
+                        brand,
+                        search,
+                        bodyType,
+                        fuelType,
+                        sort,
+                        model,
+                        year,
+                        transmission),
                     cancellationToken);
                 return TypedResults.Ok(result);
             })
             .WithName("ListVehicles")
-            .WithSummary("Lists vehicles with pagination + brand/search/bodyType/fuelType/sort. Reference-only price; no listing.")
+            .WithSummary("Lists vehicles with pagination + brand/model/year/search/bodyType/fuelType/transmission/sort. Reference-only price; no listing.")
             .Produces<PagedResult<VehicleCardDto>>();
 
         app.MapGroup("/api/v1/catalog/vehicles").WithTags(Tag)

@@ -13,6 +13,13 @@ import { mocksEnabled } from '../config/env';
 import { addRecentSearch, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
 import { useI18n } from '../i18n/useI18n';
 import { hasFoldableSearchCharacters, sanitizeSearchQuery } from '../search/searchText';
+import {
+  paramSearchSegment,
+  parseStructuredSearch,
+  removeSearchSegment,
+  replaceSearchSegment,
+  type SearchSegment
+} from '../search/structuredSearch';
 import { SearchAssist } from './SearchAssist';
 import { useServerData } from '../ssr/serverData';
 import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
@@ -24,7 +31,15 @@ export function Home() {
 
   const serverHome = useServerData()?.home;
   const hasInitialFilter =
-    Boolean(params.get('brand') || params.get('search')?.trim() || params.get('bodyType') || params.get('fuelType')) ||
+    Boolean(
+      params.get('brand') ||
+        params.get('search')?.trim() ||
+        params.get('bodyType') ||
+        params.get('fuelType') ||
+        params.get('model') ||
+        params.get('year') ||
+        params.get('transmission')
+    ) ||
     (params.get('sort') ?? 'relevance') !== 'relevance';
   const initialHome = hasInitialFilter ? undefined : serverHome;
   const skipBrandsFetch = useRef(Boolean(initialHome));
@@ -50,36 +65,186 @@ export function Home() {
   const search = sanitizeSearchQuery(params.get('search') ?? '');
   const bodyType = params.get('bodyType') ?? '';
   const fuelType = params.get('fuelType') ?? '';
+  const modelParam = params.get('model') ?? '';
+  const yearParam = params.get('year') ?? '';
+  const transmissionParam = params.get('transmission') ?? '';
   const rawSort = params.get('sort') ?? 'relevance';
   const sort: SortOrder = ['relevance', 'brand', 'model', 'year', 'power'].includes(rawSort) ? (rawSort as SortOrder) : 'relevance';
   const viewMode: ViewMode = params.get('view') === 'list' ? 'list' : 'grid';
+  const structured = useMemo(() => parseStructuredSearch(search), [search]);
 
-  function updateParams(patch: Record<string, string | null>): void {
-    setParams(
-      (previous) => {
-        const next = new URLSearchParams(previous);
-        for (const [key, value] of Object.entries(patch)) {
-          if (value && value.trim()) next.set(key, value);
-          else next.delete(key);
-        }
-        return next;
-      },
-      { replace: true },
-    );
-  }
+  const explicitYear = /^(?:19[89]|20[0-3])\d$/.test(yearParam) ? Number(yearParam) : undefined;
+  const effectiveBrand = activeBrand || structured.filters.brand || '';
+  const effectiveModel = modelParam || structured.filters.model || '';
+  const effectiveYear = explicitYear ?? structured.filters.year;
+  const effectiveBodyType = bodyType || structured.filters.bodyType || '';
+  const effectiveFuelType = fuelType || structured.filters.fuelType || '';
+  const effectiveTransmission = transmissionParam || structured.filters.transmission || '';
+  const hasActiveFilter = Boolean(
+    effectiveBrand ||
+      effectiveModel ||
+      effectiveYear != null ||
+      effectiveBodyType ||
+      effectiveFuelType ||
+      effectiveTransmission
+  );
+
+  const explicitSegments = useMemo(() => {
+    const segments: SearchSegment[] = [];
+    const matchesStructured = (kind: SearchSegment['kind'], value: string) =>
+      structured.segments.some(
+        (segment) => segment.kind === kind && segment.value.toLowerCase() === value.toLowerCase()
+      );
+    const add = (
+      kind: 'brand' | 'model' | 'year' | 'body' | 'fuel' | 'transmission',
+      raw: string,
+      value: string
+    ) => {
+      if (!raw.trim()) return;
+      if (matchesStructured(kind, value)) return;
+      segments.push(paramSearchSegment(kind, raw, value, segments.length));
+    };
+    add('brand', brands.find((brand) => brand.slug === activeBrand)?.name ?? activeBrand, activeBrand);
+    add('model', modelParam, modelParam);
+    add('year', yearParam, yearParam);
+    add('body', bodyType, bodyType);
+    add('fuel', fuelType, fuelType);
+    add('transmission', transmissionParam, transmissionParam);
+    return segments;
+  }, [activeBrand, bodyType, brands, fuelType, modelParam, structured.segments, transmissionParam, yearParam]);
+
+  const updateParams = useCallback(
+    (patch: Record<string, string | null>) => {
+      setParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          for (const [key, value] of Object.entries(patch)) {
+            if (value && value.trim()) next.set(key, value);
+            else next.delete(key);
+          }
+          return next;
+        },
+        { replace: true },
+      );
+    },
+    [setParams]
+  );
 
   const clearFilters = useCallback(() => setParams(new URLSearchParams(), { replace: true }), [setParams]);
 
   const currentParams = useMemo(() => {
     const entries: Record<string, string> = {};
     if (activeBrand) entries.brand = activeBrand;
+    if (modelParam) entries.model = modelParam;
+    if (yearParam) entries.year = yearParam;
     if (search.trim()) entries.search = search.trim();
     if (bodyType) entries.bodyType = bodyType;
     if (fuelType) entries.fuelType = fuelType;
+    if (transmissionParam) entries.transmission = transmissionParam;
     if (sort !== 'relevance') entries.sort = sort;
     if (viewMode !== 'grid') entries.view = viewMode;
     return entries;
-  }, [activeBrand, bodyType, fuelType, search, sort, viewMode]);
+  }, [activeBrand, bodyType, fuelType, modelParam, search, sort, transmissionParam, viewMode, yearParam]);
+
+  const paramByKind = useMemo(
+    () =>
+      ({
+        brand: 'brand',
+        model: 'model',
+        year: 'year',
+        body: 'bodyType',
+        fuel: 'fuelType',
+        transmission: 'transmission'
+      }) as const,
+    []
+  );
+
+  const removeSegment = useCallback(
+    (segment: SearchSegment) => {
+      if (segment.source === 'param') {
+        if (segment.kind !== 'unknown' && segment.kind !== 'price') {
+          updateParams({ [paramByKind[segment.kind]]: null });
+        }
+        return;
+      }
+      const nextSearch = removeSearchSegment(search, segment);
+      const patch: Record<string, string | null> = { search: nextSearch || null };
+      if (
+        segment.kind === 'brand' &&
+        activeBrand &&
+        activeBrand.toLowerCase() === segment.value.toLowerCase()
+      ) {
+        patch.brand = null;
+      }
+      if (
+        segment.kind === 'model' &&
+        modelParam &&
+        modelParam.toLowerCase() === segment.value.toLowerCase()
+      ) {
+        patch.model = null;
+      }
+      if (segment.kind === 'year' && yearParam === segment.value) {
+        patch.year = null;
+      }
+      if (segment.kind === 'body' && bodyType.toLowerCase() === segment.value.toLowerCase()) {
+        patch.bodyType = null;
+      }
+      if (segment.kind === 'fuel' && fuelType.toLowerCase() === segment.value.toLowerCase()) {
+        patch.fuelType = null;
+      }
+      if (
+        segment.kind === 'transmission' &&
+        transmissionParam &&
+        transmissionParam.toLowerCase() === segment.value.toLowerCase()
+      ) {
+        patch.transmission = null;
+      }
+      updateParams(patch);
+    },
+    [
+      activeBrand,
+      bodyType,
+      fuelType,
+      modelParam,
+      paramByKind,
+      search,
+      transmissionParam,
+      updateParams,
+      yearParam
+    ]
+  );
+
+  const replaceSegment = useCallback(
+    (segment: SearchSegment, value: string) => {
+      if (segment.source === 'param') {
+        if (segment.kind !== 'unknown' && segment.kind !== 'price') {
+          updateParams({ [paramByKind[segment.kind]]: value.trim() || null });
+        }
+        return;
+      }
+      const nextSearch = replaceSearchSegment(search, segment, value);
+      updateParams({ search: nextSearch || null });
+    },
+    [paramByKind, search, updateParams]
+  );
+
+  // Explicit facet controls (brand/body/fuel) take precedence over the same filter kind
+  // typed in search, so switching them strips the parsed token instead of leaving a
+  // contradictory chip behind.
+  const handleFacetChange = useCallback(
+    (kind: SearchSegment['kind'], paramKey: string, value: string) => {
+      let nextSearch = search;
+      for (const segment of [...structured.segments].reverse()) {
+        if (segment.kind === kind && segment.source === 'search') {
+          nextSearch = removeSearchSegment(nextSearch, segment);
+        }
+      }
+      const patch: Record<string, string | null> = { [paramKey]: value.trim() || null };
+      if (nextSearch !== search) patch.search = nextSearch || null;
+      updateParams(patch);
+    },
+    [search, structured.segments, updateParams]
+  );
 
   useEffect(() => {
     if (skipBrandsFetch.current) {
@@ -133,7 +298,16 @@ export function Home() {
       if (searchValue.length >= 2) addRecentSearch(searchValue);
 
       fetchVehicles(
-        { brand: activeBrand || undefined, search, bodyType: bodyType || undefined, fuelType: fuelType || undefined, sort },
+        {
+          brand: effectiveBrand || undefined,
+          model: effectiveModel || undefined,
+          year: effectiveYear,
+          search: structured.residual || undefined,
+          bodyType: effectiveBodyType || undefined,
+          fuelType: effectiveFuelType || undefined,
+          transmission: effectiveTransmission || undefined,
+          sort,
+        },
         controller.signal,
       )
         .then((page) => {
@@ -143,7 +317,7 @@ export function Home() {
           setTotalCapped(page.totalCapped ?? false);
           setFailed(false);
 
-          if (searchValue.length >= 2 || activeBrand || bodyType || fuelType) {
+          if (searchValue.length >= 2 || hasActiveFilter) {
             trackEngagement('Search', undefined, page.totalCount);
           }
         })
@@ -162,7 +336,19 @@ export function Home() {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [activeBrand, search, bodyType, fuelType, sort, reloadKey]);
+  }, [
+    effectiveBrand,
+    effectiveBodyType,
+    effectiveFuelType,
+    effectiveModel,
+    effectiveTransmission,
+    effectiveYear,
+    hasActiveFilter,
+    reloadKey,
+    search,
+    sort,
+    structured.residual
+  ]);
 
   const closeQuickView = useCallback(() => setQuickView(null), []);
 
@@ -214,16 +400,20 @@ export function Home() {
           <div id="brands">
             <FilterBar
               brands={brands}
-              activeBrand={activeBrand}
+              activeBrand={effectiveBrand}
               search={search}
-              bodyType={bodyType}
-              fuelType={fuelType}
+              bodyType={effectiveBodyType}
+              fuelType={effectiveFuelType}
+              structured={structured}
+              explicitSegments={explicitSegments}
+              onRemoveSegment={removeSegment}
+              onReplaceSegment={replaceSegment}
               bodyTypeOptions={bodyTypeOptions}
               fuelTypeOptions={fuelTypeOptions}
-              onBrandChange={(value) => updateParams({ brand: value || null })}
+              onBrandChange={(value) => handleFacetChange('brand', 'brand', value)}
               onSearchChange={(value) => updateParams({ search: value || null })}
-              onBodyTypeChange={(value) => updateParams({ bodyType: value || null })}
-              onFuelTypeChange={(value) => updateParams({ fuelType: value || null })}
+              onBodyTypeChange={(value) => handleFacetChange('body', 'bodyType', value)}
+              onFuelTypeChange={(value) => handleFacetChange('fuel', 'fuelType', value)}
               sort={sort}
               onSortChange={(value) => updateParams({ sort: value === 'relevance' ? null : value })}
               view={viewMode}
@@ -261,7 +451,7 @@ export function Home() {
               ) : null}
               <SearchAssist
                 search={search}
-                hasActiveFilter={Boolean(activeBrand || bodyType || fuelType)}
+                hasActiveFilter={hasActiveFilter}
                 onApplyBrand={(brand) => updateParams({ brand, search: null })}
                 onApplySearch={(query) => updateParams({ search: query })}
               />
@@ -316,7 +506,7 @@ export function Home() {
             </div>
           ) : (
             <>
-              <p className="search-summary" role="status">
+              <p className="search-summary" role="status" aria-atomic="true">
                 <span className="search-summary-count">
                   {totalCapped
                     ? t('catalog.results.countCapped', { count: formatNumber(totalCount) })

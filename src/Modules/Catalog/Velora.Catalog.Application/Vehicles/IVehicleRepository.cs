@@ -9,7 +9,10 @@ public sealed record VehicleQuery(
     string? Search,
     string? BodyType,
     string? FuelType,
-    string? Sort = null);
+    string? Sort = null,
+    string? Model = null,
+    int? Year = null,
+    string? Transmission = null);
 
 /// <summary>
 /// Catalog list result. <see cref="TotalCapped"/> is true when the free-text search ranked a

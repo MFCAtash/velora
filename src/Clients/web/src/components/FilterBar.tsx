@@ -17,7 +17,7 @@ import {
   removeSavedSearchWithToast,
   saveSearchWithToast
 } from '../discovery/discoveryToasts';
-import { queryChips, removeQueryChip } from '../search/searchAssist';
+import type { SearchSegment, StructuredSearchResult } from '../search/structuredSearch';
 
 export type ViewMode = 'grid' | 'list';
 export type SortOrder = 'relevance' | 'brand' | 'model' | 'year' | 'power';
@@ -28,6 +28,10 @@ interface FilterBarProps {
   search: string;
   bodyType: string;
   fuelType: string;
+  structured: StructuredSearchResult;
+  explicitSegments: SearchSegment[];
+  onRemoveSegment: (segment: SearchSegment) => void;
+  onReplaceSegment: (segment: SearchSegment, value: string) => void;
   bodyTypeOptions: string[];
   fuelTypeOptions: string[];
   onBrandChange: (slug: string) => void;
@@ -50,12 +54,27 @@ const suggestionLabelKeys: Record<string, MessageKey> = {
   vehicle: 'filter.suggestion.vehicle',
 };
 
+const segmentKindKeys: Record<SearchSegment['kind'], MessageKey> = {
+  brand: 'search.structured.kind.brand',
+  model: 'search.structured.kind.model',
+  year: 'search.structured.kind.year',
+  price: 'search.structured.kind.price',
+  body: 'search.structured.kind.body',
+  fuel: 'search.structured.kind.fuel',
+  transmission: 'search.structured.kind.transmission',
+  unknown: 'search.structured.kind.unknown',
+};
+
 export function FilterBar({
   brands,
   activeBrand,
   search,
   bodyType,
   fuelType,
+  structured,
+  explicitSegments,
+  onRemoveSegment,
+  onReplaceSegment,
   bodyTypeOptions,
   fuelTypeOptions,
   onBrandChange,
@@ -78,10 +97,39 @@ export function FilterBar({
   const [suggestionsQuery, setSuggestionsQuery] = useState('');
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
+  const [editing, setEditing] = useState<{ id: string; value: string } | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
+  const editInputRef = useRef<HTMLInputElement>(null);
+  const editDoneRef = useRef(false);
 
   const trimmedSearch = search.trim();
-  const searchChips = queryChips(search);
+  const allSegments = useMemo(
+    () => [...structured.segments, ...explicitSegments],
+    [explicitSegments, structured.segments]
+  );
+  const structuredHints = structured.segments.filter((segment) => segment.suggestions.length > 0);
+
+  function beginEdit(segment: SearchSegment): void {
+    editDoneRef.current = false;
+    setEditing({ id: segment.id, value: segment.raw });
+    window.requestAnimationFrame(() => {
+      editInputRef.current?.focus();
+      editInputRef.current?.select();
+    });
+  }
+
+  function cancelEdit(): void {
+    editDoneRef.current = true;
+    setEditing(null);
+  }
+
+  function commitEdit(segment: SearchSegment): void {
+    if (!editing || editDoneRef.current) return;
+    editDoneRef.current = true;
+    const nextValue = editing.value.trim();
+    setEditing(null);
+    if (nextValue !== segment.raw) onReplaceSegment(segment, nextValue);
+  }
 
   // Suggestions are only valid for the query they were fetched for. Deriving the visible list
   // (rather than clearing state inside the effect) keeps it honest while typing and avoids a
@@ -124,6 +172,11 @@ export function FilterBar({
 
   const suggestionKindLabel = useMemo(
     () => (kind: string) => t(suggestionLabelKeys[kind] ?? 'filter.suggestion.vehicle'),
+    [t],
+  );
+
+  const segmentKindLabel = useMemo(
+    () => (kind: SearchSegment['kind']) => t(segmentKindKeys[kind]),
     [t],
   );
 
@@ -247,21 +300,119 @@ export function FilterBar({
             spellCheck={false}
           />
 
-          {searchChips.length > 0 ? (
+          {allSegments.length > 0 ? (
             <div className="search-chips" role="group" aria-label={t('search.chips.aria')}>
-              {searchChips.map((chip) => (
-                <button
-                  key={`${chip.index}-${chip.term}`}
-                  type="button"
-                  className="chip search-chip"
-                  aria-label={t('search.chips.remove', { term: chip.term })}
-                  onClick={() => onSearchChange(removeQueryChip(search, chip.index))}
+              {allSegments.map((segment) =>
+                editing?.id === segment.id ? (
+                  <span key={segment.id} className="search-chip-editor">
+                    <input
+                      ref={editInputRef}
+                      type="text"
+                      className="search-chip-input"
+                      aria-label={t('search.chips.editInput', { term: segment.raw })}
+                      value={editing.value}
+                      onChange={(event) =>
+                        setEditing((current) =>
+                          current ? { ...current, value: event.target.value } : current
+                        )
+                      }
+                      onKeyDown={(event) => {
+                        if (event.key === 'Enter') {
+                          event.preventDefault();
+                          commitEdit(segment);
+                        } else if (event.key === 'Escape') {
+                          event.preventDefault();
+                          cancelEdit();
+                        }
+                      }}
+                      onBlur={() => commitEdit(segment)}
+                      dir="auto"
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                  </span>
+                ) : (
+                  <span key={segment.id} className="search-chip-item">
+                    <span className="search-chip-kind">{segmentKindLabel(segment.kind)}</span>
+                    <button
+                      type="button"
+                      className="chip search-chip"
+                      aria-label={t('search.chips.remove', { term: segment.raw })}
+                      onClick={() => onRemoveSegment(segment)}
+                    >
+                      <span>{segment.raw}</span>
+                      <svg
+                        className="search-chip-close"
+                        viewBox="0 0 12 12"
+                        width="10"
+                        height="10"
+                        aria-hidden="true"
+                      >
+                        <path
+                          d="M2 2l8 8M10 2l-8 8"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.6"
+                          strokeLinecap="round"
+                        />
+                      </svg>
+                    </button>
+                    <button
+                      type="button"
+                      className="search-chip-edit"
+                      aria-label={t('search.chips.edit', { term: segment.raw })}
+                      onClick={() => beginEdit(segment)}
+                    >
+                      <svg viewBox="0 0 16 16" width="11" height="11" aria-hidden="true">
+                        <path
+                          d="M11.5 1.5l3 3-8.5 8.5-3.5.5.5-3.5 8.5-8.5z"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="1.3"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </button>
+                  </span>
+                )
+              )}
+            </div>
+          ) : null}
+
+          {structuredHints.length > 0 ? (
+            <div className="search-structured-hints">
+              {structuredHints.map((segment) => (
+                <div
+                  key={segment.id}
+                  className="search-structured-hint"
+                  role="group"
+                  aria-label={t('search.structured.suggestions.aria', { term: segment.raw })}
                 >
-                  <span>{chip.term}</span>
-                  <span aria-hidden="true">×</span>
-                </button>
+                  <span className="search-structured-hint-term">{segment.raw}</span>
+                  <span className="search-structured-suggestions">
+                    {segment.suggestions.map((suggestion) => (
+                      <button
+                        key={`${suggestion.kind}-${suggestion.value}`}
+                        type="button"
+                        className="chip"
+                        aria-label={t('search.structured.suggestApply', {
+                          suggestion: suggestion.label,
+                        })}
+                        onClick={() => onReplaceSegment(segment, suggestion.replacement)}
+                      >
+                        {suggestion.label}
+                      </button>
+                    ))}
+                  </span>
+                </div>
               ))}
             </div>
+          ) : null}
+
+          {structured.price ? (
+            <p className="search-structured-note" role="note">
+              {t('search.structured.priceNote', { query: structured.price.raw })}
+            </p>
           ) : null}
 
           {suggestionsOpen && suggestionItems.length > 0 ? (

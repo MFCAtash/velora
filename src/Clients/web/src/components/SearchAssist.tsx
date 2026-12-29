@@ -97,7 +97,7 @@ export function SearchAssist({ search, hasActiveFilter, onApplyBrand, onApplySea
               <button
                 type="button"
                 className="link-button"
-                aria-label={t('search.assist.removeToken', { term: relaxed.term })}
+                aria-label={`${t('search.assist.removeToken', { term: relaxed.term })} — ${t('search.applySuggestion', { suggestion: relaxed.query })}`}
                 onClick={() => onApplySearch(relaxed.query)}
               >
                 {t('search.applySuggestion', { suggestion: relaxed.query })}

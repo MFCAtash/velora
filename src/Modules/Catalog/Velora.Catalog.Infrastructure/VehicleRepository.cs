@@ -139,6 +139,9 @@ public sealed class VehicleRepository(
             : source;
     }
 
+    // Case-insensitive model matching is expressed with ToLower() so EF can translate it
+    // consistently for both in-memory and PostgreSQL providers (CA1304/CA1311/CA1862).
+#pragma warning disable CA1304, CA1311, CA1862
     private static IQueryable<Vehicle> ApplyFacetFilters(IQueryable<Vehicle> source, VehicleQuery query)
     {
         if (!string.IsNullOrWhiteSpace(query.Brand))
@@ -159,8 +162,25 @@ public sealed class VehicleRepository(
             source = source.Where(v => v.FuelType == fuelType);
         }
 
+        if (!string.IsNullOrWhiteSpace(query.Model))
+        {
+            var model = query.Model.Trim().ToLowerInvariant();
+            source = source.Where(v => v.ModelSlug == model || v.ModelName.ToLower() == model);
+        }
+
+        if (query.Year is int year)
+        {
+            source = source.Where(v => v.ModelYear == year);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Transmission))
+        {
+            source = source.Where(VehicleTransmissionFilter.Match(query.Transmission));
+        }
+
         return source;
     }
+#pragma warning restore CA1304, CA1311, CA1862
 
     private static IQueryable<Vehicle> ApplySort(IQueryable<Vehicle> source, string? sort)
     {
