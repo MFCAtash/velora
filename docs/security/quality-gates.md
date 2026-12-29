@@ -161,7 +161,7 @@ node tools/security/dast-lite.mjs --api http://127.0.0.1:5080 --web http://127.0
   `coverage-gate.mjs` پس از integration، آپلود گزارش‌ها در آرتیفکت `test-results`.
 - `web`: اجرای `pnpm quality:test` (تست‌های خالص Node برای منطق گیت‌ها)، `lint`، `lint:css`،
   `lint:i18n`، `lint:forbidden`، `typecheck`، `build` و `web:size`.
-- `web-quality`: همهٔ ۱۶ spec مستقل از پلتفرم Quality Suite روی دادهٔ mock — axe مسیرها
+- `web-quality`: همهٔ ۲۲ spec مستقل از پلتفرم Quality Suite روی دادهٔ mock — axe مسیرها
   (شامل پنج تم روشن و پنل باز تم/دستورهای نور)، View Transitions، ممیزی کنتراست محاسبه‌شدهٔ
   ۴۲ تم و تعامل هفت Light Recipe، کیبورد، چاپ، فرم‌ها/skeleton/toast/button-state/experience،
   `experience-primitives`، `identity`، `search-command`، `compare-share`، `content-flags` و
