@@ -7,6 +7,7 @@ using Velora.Commerce.Domain.Listings;
 using Velora.Commerce.Domain.Orders;
 using Velora.Commerce.Domain.Pricing;
 using Velora.Commerce.Domain.Sales;
+using Velora.Commerce.Domain.SellerSubmissions;
 
 namespace Velora.Commerce.Infrastructure;
 
@@ -36,6 +37,12 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     public DbSet<OrderDelivery> OrderDeliveries => Set<OrderDelivery>();
 
     public DbSet<OrderNumberCounter> OrderNumberCounters => Set<OrderNumberCounter>();
+
+    public DbSet<SellerSubmission> SellerSubmissions => Set<SellerSubmission>();
+
+    public DbSet<SellerSubmissionPhoto> SellerSubmissionPhotos => Set<SellerSubmissionPhoto>();
+
+    public DbSet<SellerSubmissionPhotoUpload> SellerSubmissionPhotoUploads => Set<SellerSubmissionPhotoUpload>();
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 

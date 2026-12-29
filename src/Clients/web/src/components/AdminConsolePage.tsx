@@ -6,6 +6,8 @@ import { useAuth } from '../auth/useAuth';
 import {
   adminCanPublishCatalog,
   adminCanPublishContent,
+  adminCanReadSellerSubmissions,
+  adminCanReviewSellerSubmissions,
   adminCanUpdateCatalog,
   adminCanWriteContent,
   adminHasRole,
@@ -38,6 +40,7 @@ import { mediaUrl } from '../media/media';
 import type { OrderDto } from '../orders/ordersApi';
 import { AdminContentPanel } from './AdminContentPanel';
 import { AdminFeatureFlagsPanel } from './AdminFeatureFlagsPanel';
+import { AdminSellerQueuePanel } from './AdminSellerQueuePanel';
 import { AdminStaffCockpit } from './AdminStaffCockpit';
 import { DataGrid, type DataGridColumn } from './ui/DataGrid';
 import { KpiCard } from './ui/KpiCard';
@@ -63,6 +66,7 @@ const SIDE_ITEMS: { key: MessageKey; href?: string }[] = [
   { key: 'admin.side.listings', href: '#admin-listings' },
   { key: 'admin.side.publication', href: '#admin-publication' },
   { key: 'admin.side.cockpit', href: '#admin-cockpit' },
+  { key: 'admin.side.sellerQueue', href: '#admin-seller-queue' },
   { key: 'admin.side.content', href: '#admin-content' },
   { key: 'admin.side.flags', href: '#admin-flags' },
   { key: 'admin.side.leads', href: '/crm' },
@@ -199,6 +203,8 @@ export function AdminConsolePage() {
   const canPublishPublication = user ? adminCanPublishCatalog(user.roles) : false;
   const canWriteContent = user ? adminCanWriteContent(user.roles) : false;
   const canPublishContent = user ? adminCanPublishContent(user.roles) : false;
+  const canReadSellerSubmissions = user ? adminCanReadSellerSubmissions(user.roles) : false;
+  const canReviewSellerSubmissions = user ? adminCanReviewSellerSubmissions(user.roles) : false;
 
   const reload = useCallback(() => {
     setPhase('loading');
@@ -820,6 +826,11 @@ export function AdminConsolePage() {
         </section>
 
         <AdminStaffCockpit roles={user.roles} />
+
+        <AdminSellerQueuePanel
+          canRead={canReadSellerSubmissions}
+          canReview={canReviewSellerSubmissions}
+        />
 
         <AdminContentPanel canWrite={canWriteContent} canPublish={canPublishContent} />
 

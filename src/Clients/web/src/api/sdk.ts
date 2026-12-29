@@ -219,6 +219,114 @@ export interface FormDraftDto {
   expiresAt: string;
 }
 
+/** Seller-submitted vehicle offer (I-20), never a public listing (ADR-006). */
+export type SellerSubmissionStatus =
+  | 'Draft'
+  | 'Submitted'
+  | 'InReview'
+  | 'ChangesRequested'
+  | 'Approved'
+  | 'Rejected'
+  | 'Withdrawn';
+
+export type SellerPhotoSlot = 'front' | 'rear' | 'side' | 'interior' | 'dashboard' | 'other';
+
+export interface SellerSubmissionPhotoDto {
+  id: string;
+  originalName: string;
+  contentType: string;
+  sizeBytes: number;
+  width: number;
+  height: number;
+  slot: string;
+  sortOrder: number;
+}
+
+export interface SellerSubmissionDto {
+  id: string;
+  reference: string;
+  ownerUserId: string;
+  status: SellerSubmissionStatus | string;
+  make: string;
+  model: string;
+  trim: string | null;
+  year: number;
+  mileageKm: number | null;
+  vin: string | null;
+  color: string | null;
+  bodyType: string | null;
+  transmission: string | null;
+  fuelType: string | null;
+  location: string | null;
+  description: string | null;
+  askingPrice: number | null;
+  currency: string;
+  photos: SellerSubmissionPhotoDto[];
+  submittedAt: string;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  reviewReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}
+
+export interface SellerSubmissionSummaryDto {
+  id: string;
+  reference: string;
+  ownerUserId: string;
+  status: SellerSubmissionStatus | string;
+  make: string;
+  model: string;
+  trim: string | null;
+  year: number;
+  mileageKm: number | null;
+  askingPrice: number | null;
+  currency: string;
+  photoCount: number;
+  coverPhotoId: string | null;
+  submittedAt: string;
+  reviewedAt: string | null;
+  reviewReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}
+
+export interface SellerPhotoUploadDto {
+  id: string;
+  originalName: string;
+  contentType: string;
+  sizeBytes: number;
+  width: number;
+  height: number;
+  createdAt: string;
+}
+
+export interface SellerSubmissionPhotoInput {
+  uploadId: string;
+  slot: SellerPhotoSlot;
+  sortOrder: number;
+}
+
+export interface CreateSellerSubmissionInput {
+  make: string;
+  model: string;
+  trim: string | null;
+  year: number;
+  mileageKm: number | null;
+  vin: string | null;
+  color: string | null;
+  bodyType: string | null;
+  transmission: string | null;
+  fuelType: string | null;
+  location: string | null;
+  description: string | null;
+  askingPrice: number | null;
+  currency: string;
+  photos: SellerSubmissionPhotoInput[];
+}
+
 export interface ArticleBlockDto {
   type: string;
   text: string | null;
@@ -549,6 +657,136 @@ export function createApiClient(options: ApiClientOptions = {}) {
     },
     deleteDraft(key: string, signal?: AbortSignal): Promise<void> {
       return send<void>('DELETE', `/api/v1/platform/drafts/${encodeURIComponent(key)}`, undefined, signal);
+    },
+
+    // Commerce seller submissions (I-20): owner-scoped staging + submit + withdraw, and the
+    // RBAC-gated staff review queue. Approval is a review outcome only and never publishes.
+    uploadSellerPhoto(file: File, signal?: AbortSignal): Promise<SellerPhotoUploadDto> {
+      const formData = new FormData();
+      formData.append('file', file);
+      return postForm<SellerPhotoUploadDto>('/api/v1/commerce/seller/photos', formData, signal);
+    },
+    createSellerSubmission(
+      input: CreateSellerSubmissionInput,
+      idempotencyKey: string,
+      signal?: AbortSignal,
+    ): Promise<ApiResponse<SellerSubmissionDto>> {
+      return sendWithMeta<SellerSubmissionDto>(
+        'POST',
+        '/api/v1/commerce/seller/submissions',
+        input,
+        signal,
+        { idempotencyKey },
+      );
+    },
+    listMySellerSubmissions(
+      query: { page?: number; pageSize?: number } = {},
+      signal?: AbortSignal,
+    ): Promise<Paged<SellerSubmissionSummaryDto>> {
+      const params = new URLSearchParams();
+      params.set('page', String(query.page ?? 1));
+      params.set('pageSize', String(query.pageSize ?? 20));
+      return get(`/api/v1/commerce/seller/submissions?${params.toString()}`, signal);
+    },
+    getSellerSubmission(id: string, signal?: AbortSignal): Promise<ApiResponse<SellerSubmissionDto>> {
+      return getWithMeta<SellerSubmissionDto>(
+        `/api/v1/commerce/seller/submissions/${encodeURIComponent(id)}`,
+        signal,
+      );
+    },
+    withdrawSellerSubmission(
+      id: string,
+      ifMatch: string,
+      idempotencyKey: string,
+      signal?: AbortSignal,
+    ): Promise<ApiResponse<SellerSubmissionDto>> {
+      return sendWithMeta<SellerSubmissionDto>(
+        'POST',
+        `/api/v1/commerce/seller/submissions/${encodeURIComponent(id)}/withdraw`,
+        undefined,
+        signal,
+        { ifMatch, idempotencyKey },
+      );
+    },
+    sellerSubmissionPhotoUrl(submissionId: string, photoId: string): string {
+      return `/api/v1/commerce/seller/submissions/${encodeURIComponent(submissionId)}/photos/${encodeURIComponent(photoId)}`;
+    },
+    listStaffSellerSubmissions(
+      query: { status?: string; page?: number; pageSize?: number } = {},
+      signal?: AbortSignal,
+    ): Promise<Paged<SellerSubmissionSummaryDto>> {
+      const params = new URLSearchParams();
+      if (query.status) params.set('status', query.status);
+      params.set('page', String(query.page ?? 1));
+      params.set('pageSize', String(query.pageSize ?? 20));
+      return get(`/api/v1/commerce/staff/seller-submissions?${params.toString()}`, signal);
+    },
+    getStaffSellerSubmission(id: string, signal?: AbortSignal): Promise<ApiResponse<SellerSubmissionDto>> {
+      return getWithMeta<SellerSubmissionDto>(
+        `/api/v1/commerce/staff/seller-submissions/${encodeURIComponent(id)}`,
+        signal,
+      );
+    },
+    startSellerSubmissionReview(
+      id: string,
+      ifMatch: string,
+      idempotencyKey: string,
+      signal?: AbortSignal,
+    ): Promise<ApiResponse<SellerSubmissionDto>> {
+      return sendWithMeta<SellerSubmissionDto>(
+        'POST',
+        `/api/v1/commerce/staff/seller-submissions/${encodeURIComponent(id)}/start-review`,
+        undefined,
+        signal,
+        { ifMatch, idempotencyKey },
+      );
+    },
+    approveSellerSubmission(
+      id: string,
+      ifMatch: string,
+      idempotencyKey: string,
+      signal?: AbortSignal,
+    ): Promise<ApiResponse<SellerSubmissionDto>> {
+      return sendWithMeta<SellerSubmissionDto>(
+        'POST',
+        `/api/v1/commerce/staff/seller-submissions/${encodeURIComponent(id)}/approve`,
+        undefined,
+        signal,
+        { ifMatch, idempotencyKey },
+      );
+    },
+    rejectSellerSubmission(
+      id: string,
+      reason: string,
+      ifMatch: string,
+      idempotencyKey: string,
+      signal?: AbortSignal,
+    ): Promise<ApiResponse<SellerSubmissionDto>> {
+      return sendWithMeta<SellerSubmissionDto>(
+        'POST',
+        `/api/v1/commerce/staff/seller-submissions/${encodeURIComponent(id)}/reject`,
+        { reason },
+        signal,
+        { ifMatch, idempotencyKey },
+      );
+    },
+    requestSellerSubmissionChanges(
+      id: string,
+      reason: string,
+      ifMatch: string,
+      idempotencyKey: string,
+      signal?: AbortSignal,
+    ): Promise<ApiResponse<SellerSubmissionDto>> {
+      return sendWithMeta<SellerSubmissionDto>(
+        'POST',
+        `/api/v1/commerce/staff/seller-submissions/${encodeURIComponent(id)}/changes-requested`,
+        { reason },
+        signal,
+        { ifMatch, idempotencyKey },
+      );
+    },
+    staffSellerSubmissionPhotoUrl(submissionId: string, photoId: string): string {
+      return `/api/v1/commerce/staff/seller-submissions/${encodeURIComponent(submissionId)}/photos/${encodeURIComponent(photoId)}`;
     },
 
     // Identity (cookie session; CSRF on every unsafe verb; uniform error bodies).

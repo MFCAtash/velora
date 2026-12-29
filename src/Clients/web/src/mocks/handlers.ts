@@ -1,4 +1,4 @@
-import { http, HttpResponse, delay } from 'msw';
+import { http, HttpResponse, delay, type JsonBodyType } from 'msw';
 import brandsFixture from './fixtures/brands.json';
 import vehiclesFixture from './fixtures/vehicles.json';
 import facetsFixture from './fixtures/facets.json';
@@ -21,9 +21,15 @@ import type {
   ArticleTranslationDto
 } from '../admin/contentAdminApi';
 import type {
+  FormDraftDto,
   OfflinePackDto,
   PublicArticleDto,
-  PublicArticleSummaryDto
+  PublicArticleSummaryDto,
+  SellerPhotoSlot,
+  SellerSubmissionDto,
+  SellerSubmissionPhotoDto,
+  SellerSubmissionStatus,
+  SellerSubmissionSummaryDto
 } from '../api/sdk';
 import { containsProhibitedAlertContent } from '../forms/formValidation';
 import { normalizeSearchText } from '../search/searchText';
@@ -530,14 +536,15 @@ function staffMutationGuard(cookies: Record<string, string>) {
 // ---- I-14 staff cockpit mocks: role matrix mirrors Identity AuthorizationService ----
 
 const MOCK_ROLE_PERMISSIONS: Record<string, Record<string, string[]>> = {
-  Support: { Lead: ['read', 'update'], Order: ['read'], Outbox: ['read'], Listing: ['read'] },
+  Customer: { Order: ['read'], Catalog: ['read'], SellerSubmission: ['read', 'create', 'withdraw'] },
+  Support: { Lead: ['read', 'update'], Order: ['read'], Outbox: ['read'], Listing: ['read'], SellerSubmission: ['read'] },
   ContentEditor: { Catalog: ['*'], Media: ['*'], Content: ['read', 'write', 'submit'], Listing: ['read'] },
   ContentManager: { Catalog: ['*'], Media: ['*'], Content: ['*'], FeatureFlag: ['read', 'update'], Listing: ['read'] },
   DataReviewer: { Catalog: ['read', 'update'], Listing: ['read'] },
-  SalesManager: { Lead: ['*'], Order: ['*'], Quotation: ['*'], Listing: ['*'], Price: ['read'] },
-  SalesAgent: { Lead: ['read', 'update'], Order: ['read', 'update'], Catalog: ['read'], Quotation: ['read', 'create', 'update'], Listing: ['read'] },
+  SalesManager: { Lead: ['*'], Order: ['*'], Quotation: ['*'], Listing: ['*'], Price: ['read'], SellerSubmission: ['read', 'review'] },
+  SalesAgent: { Lead: ['read', 'update'], Order: ['read', 'update'], Catalog: ['read'], Quotation: ['read', 'create', 'update'], Listing: ['read'], SellerSubmission: ['read'] },
   Finance: { Payment: ['read', 'confirm'], Price: ['read', 'approve'], Listing: ['read'] },
-  InventoryManager: { Reservation: ['*'], Inspection: ['*'], Catalog: ['read'], Listing: ['read'] }
+  InventoryManager: { Reservation: ['*'], Inspection: ['*'], Catalog: ['read'], Listing: ['read'], SellerSubmission: ['read'] }
 };
 
 function mockRoles(cookies: Record<string, string>): string[] {
@@ -561,6 +568,648 @@ function cockpitRoleGuard(cookies: Record<string, string>, resource: string, act
   if (!mockCan(cookies, resource, action)) return staffError('auth.forbidden', 403);
   return null;
 }
+
+// ---- I-20 seller listing assistant + server form drafts (mock contract mirror) ----
+
+const MOCK_USER_ID = '00000000-0000-0000-0000-000000000001';
+const MOCK_USER_EMAIL = 'staff@velora.test';
+const MOCK_SELLER_FOREIGN_OWNER = '00000000-0000-0000-0000-0000000000ff';
+const MOCK_SELLER_OTHER_OWNER_A = '00000000-0000-0000-0000-0000000000a1';
+const MOCK_SELLER_OTHER_OWNER_B = '00000000-0000-0000-0000-0000000000a2';
+const MOCK_SELLER_PHOTO_LIMIT_BYTES = 10 * 1024 * 1024;
+const MOCK_SELLER_MAX_UNCLAIMED = 24;
+const MOCK_SELLER_UNCLAIMED_LIFETIME_MS = 24 * 60 * 60 * 1000;
+const MOCK_SELLER_SLOTS: readonly SellerPhotoSlot[] = [
+  'front',
+  'rear',
+  'side',
+  'interior',
+  'dashboard',
+  'other'
+];
+const MOCK_SELLER_STATUSES: readonly SellerSubmissionStatus[] = [
+  'Draft',
+  'Submitted',
+  'InReview',
+  'ChangesRequested',
+  'Approved',
+  'Rejected',
+  'Withdrawn'
+];
+const MOCK_DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
+const MOCK_DRAFT_MAX_PAYLOAD = 20_000;
+
+/** Owner- or staff-aware permission check mirroring Identity's object-level authorization. */
+function mockCanAccess(
+  cookies: Record<string, string>,
+  resource: string,
+  action: string,
+  ownerId: string | null,
+  userId: string | null
+): boolean {
+  return mockRoles(cookies).some((role) => {
+    if (role === 'Admin') return true;
+    const resources = MOCK_ROLE_PERMISSIONS[role];
+    if (!resources) return false;
+    const actions = resources[resource] ?? resources['*'];
+    if (!actions || !(actions.includes('*') || actions.includes(action))) return false;
+    if (role !== 'Customer') return true;
+    return ownerId !== null && userId !== null && ownerId === userId;
+  });
+}
+
+function mockIsStaff(cookies: Record<string, string>): boolean {
+  return mockCanAccess(cookies, 'SellerSubmission', 'read', null, null);
+}
+
+function mockProblem(
+  status: number,
+  code: string,
+  detail?: string,
+  extraHeaders: Record<string, string> = {}
+) {
+  const titles: Record<number, string> = {
+    400: 'Bad Request',
+    401: 'Unauthorized',
+    403: 'Forbidden',
+    404: 'Not Found',
+    409: 'Conflict',
+    412: 'Precondition Failed',
+    428: 'Precondition Required',
+    500: 'Internal Server Error',
+    503: 'Service Unavailable'
+  };
+  return HttpResponse.json(
+    {
+      type: `urn:velora:problem:${code}`,
+      title: titles[status] ?? 'Error',
+      status,
+      detail: detail ?? code,
+      code
+    },
+    { status, headers: { 'Cache-Control': 'no-store', ...extraHeaders } }
+  );
+}
+
+function mockUnauthorizedProblem() {
+  return mockProblem(401, 'auth.required', 'An authenticated caller is required.');
+}
+
+// Server form drafts are owner-scoped, in-memory per page session (mirrors Platform drafts).
+interface MockFormDraft {
+  ownerUserId: string;
+  key: string;
+  schemaVersion: number;
+  revision: number;
+  data: Record<string, unknown>;
+  updatedAt: number;
+  expiresAt: number;
+}
+
+const mockFormDrafts = new Map<string, MockFormDraft>();
+
+function mockDraftEtag(draft: { key: string; revision: number }): string {
+  return `"form-draft:${draft.key}:${draft.revision}"`;
+}
+
+function mockDraftDto(draft: MockFormDraft): FormDraftDto {
+  return {
+    key: draft.key,
+    schemaVersion: draft.schemaVersion,
+    revision: draft.revision,
+    data: draft.data,
+    updatedAt: new Date(draft.updatedAt).toISOString(),
+    expiresAt: new Date(draft.expiresAt).toISOString()
+  };
+}
+
+function mockIfMatchMatches(request: Request, currentEtag: string): boolean {
+  const header = request.headers.get('If-Match');
+  if (!header || !header.trim()) return false;
+  return header
+    .split(',')
+    .map((part) => part.trim())
+    .some((part) => part === '*' || part === currentEtag);
+}
+
+// Idempotency replay store mirroring the durable IdempotencyMiddleware contract (ADR-022).
+interface MockIdempotencyRecord {
+  fingerprint: string;
+  status: number;
+  body: JsonBodyType;
+  headers: Record<string, string>;
+}
+
+const mockIdempotency = new Map<string, MockIdempotencyRecord>();
+
+interface MockIdempotencyContext {
+  key: string;
+  fingerprint: string;
+}
+
+function mockIdempotencyGuard(
+  request: Request,
+  bodyText: string
+): { error: Response } | { replay: Response } | { context: MockIdempotencyContext } {
+  const rawKey = request.headers.get('Idempotency-Key');
+  if (!rawKey || !rawKey.trim()) {
+    return {
+      error: mockProblem(
+        400,
+        'idempotency-key.required',
+        "The 'Idempotency-Key' header is required for this request."
+      )
+    };
+  }
+  const path = new URL(request.url).pathname;
+  const key = `${request.method} ${path}:${rawKey.trim()}`;
+  const fingerprint = `${request.method} ${path}|${bodyText}`;
+  const existing = mockIdempotency.get(key);
+  if (existing) {
+    if (existing.fingerprint !== fingerprint) {
+      return {
+        error: mockProblem(
+          409,
+          'idempotency-key.conflict',
+          `Idempotency-Key '${rawKey.trim()}' was already used with a different request body.`
+        )
+      };
+    }
+    return {
+      replay: HttpResponse.json(existing.body, {
+        status: existing.status,
+        headers: {
+          'Cache-Control': 'no-store',
+          'Idempotency-Replayed': 'true',
+          ...existing.headers
+        }
+      })
+    };
+  }
+  return { context: { key, fingerprint } };
+}
+
+function mockIdempotentJson(
+  context: MockIdempotencyContext,
+  status: number,
+  body: JsonBodyType,
+  headers: Record<string, string> = {}
+) {
+  if (status < 500) {
+    mockIdempotency.set(context.key, {
+      fingerprint: context.fingerprint,
+      status,
+      body,
+      headers
+    });
+  }
+  return HttpResponse.json(body, {
+    status,
+    headers: { 'Cache-Control': 'no-store', ...headers }
+  });
+}
+
+interface MockSellerPhotoRecord {
+  id: string;
+  originalName: string;
+  contentType: string;
+  servedContentType: string;
+  sizeBytes: number;
+  width: number;
+  height: number;
+  slot: string;
+  sortOrder: number;
+  bytes: Uint8Array;
+}
+
+interface MockSellerUpload {
+  id: string;
+  ownerUserId: string;
+  originalName: string;
+  contentType: string;
+  servedContentType: string;
+  sizeBytes: number;
+  width: number;
+  height: number;
+  createdAt: number;
+  claimed: boolean;
+  bytes: Uint8Array;
+}
+
+interface MockSellerSubmission {
+  id: string;
+  reference: string;
+  ownerUserId: string;
+  status: SellerSubmissionStatus;
+  make: string;
+  model: string;
+  trim: string | null;
+  year: number;
+  mileageKm: number | null;
+  vin: string | null;
+  color: string | null;
+  bodyType: string | null;
+  transmission: string | null;
+  fuelType: string | null;
+  location: string | null;
+  description: string | null;
+  askingPrice: number | null;
+  currency: string;
+  photos: MockSellerPhotoRecord[];
+  submittedAt: string;
+  reviewedAt: string | null;
+  reviewedBy: string | null;
+  reviewReason: string | null;
+  createdAt: string;
+  updatedAt: string;
+  revision: number;
+}
+
+const mockSellerUploads = new Map<string, MockSellerUpload>();
+const mockSellerSubmissions: MockSellerSubmission[] = [];
+let mockSellerSequence = 0;
+
+function mockUuid(): string {
+  const cryptoObj = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  if (cryptoObj && typeof cryptoObj.randomUUID === 'function') return cryptoObj.randomUUID();
+  mockSellerSequence += 1;
+  const suffix = String(mockSellerSequence).padStart(12, '0');
+  return `00000000-0000-4000-8000-${suffix}`;
+}
+
+function mockSellerEtag(submission: { id: string; revision: number }): string {
+  return `"seller-submission-${submission.id}-${submission.revision}"`;
+}
+
+function mockSellerPhotoDto(photo: MockSellerPhotoRecord): SellerSubmissionPhotoDto {
+  return {
+    id: photo.id,
+    originalName: photo.originalName,
+    contentType: photo.contentType,
+    sizeBytes: photo.sizeBytes,
+    width: photo.width,
+    height: photo.height,
+    slot: photo.slot,
+    sortOrder: photo.sortOrder
+  };
+}
+
+function mockSellerDto(submission: MockSellerSubmission): SellerSubmissionDto {
+  return {
+    id: submission.id,
+    reference: submission.reference,
+    ownerUserId: submission.ownerUserId,
+    status: submission.status,
+    make: submission.make,
+    model: submission.model,
+    trim: submission.trim,
+    year: submission.year,
+    mileageKm: submission.mileageKm,
+    vin: submission.vin,
+    color: submission.color,
+    bodyType: submission.bodyType,
+    transmission: submission.transmission,
+    fuelType: submission.fuelType,
+    location: submission.location,
+    description: submission.description,
+    askingPrice: submission.askingPrice,
+    currency: submission.currency,
+    photos: [...submission.photos]
+      .sort((a, b) => a.sortOrder - b.sortOrder)
+      .map(mockSellerPhotoDto),
+    submittedAt: submission.submittedAt,
+    reviewedAt: submission.reviewedAt,
+    reviewedBy: submission.reviewedBy,
+    reviewReason: submission.reviewReason,
+    createdAt: submission.createdAt,
+    updatedAt: submission.updatedAt,
+    revision: submission.revision
+  };
+}
+
+function mockSellerSummary(submission: MockSellerSubmission): SellerSubmissionSummaryDto {
+  const cover = [...submission.photos].sort((a, b) => a.sortOrder - b.sortOrder)[0] ?? null;
+  return {
+    id: submission.id,
+    reference: submission.reference,
+    ownerUserId: submission.ownerUserId,
+    status: submission.status,
+    make: submission.make,
+    model: submission.model,
+    trim: submission.trim,
+    year: submission.year,
+    mileageKm: submission.mileageKm,
+    askingPrice: submission.askingPrice,
+    currency: submission.currency,
+    photoCount: submission.photos.length,
+    coverPhotoId: cover?.id ?? null,
+    submittedAt: submission.submittedAt,
+    reviewedAt: submission.reviewedAt,
+    reviewReason: submission.reviewReason,
+    createdAt: submission.createdAt,
+    updatedAt: submission.updatedAt,
+    revision: submission.revision
+  };
+}
+
+function mockSellerPage<T>(items: T[], url: URL) {
+  const page = Math.max(1, Number(url.searchParams.get('page') ?? 1) || 1);
+  const pageSize = Math.min(50, Math.max(1, Number(url.searchParams.get('pageSize') ?? 20) || 20));
+  const start = (page - 1) * pageSize;
+  const pageItems = items.slice(start, start + pageSize);
+  const totalPages = Math.ceil(items.length / pageSize);
+  return {
+    items: pageItems,
+    page,
+    pageSize,
+    totalCount: items.length,
+    totalPages,
+    hasPrevious: page > 1,
+    hasNext: page < totalPages,
+    totalCapped: false
+  };
+}
+
+function mockSellerJson(
+  status: number,
+  body: JsonBodyType,
+  headers: Record<string, string> = {}
+) {
+  return HttpResponse.json(body, {
+    status,
+    headers: { 'Cache-Control': 'no-store', ...headers }
+  });
+}
+
+function mockSellerPhotoResponse(photo: MockSellerPhotoRecord) {
+  const buffer = photo.bytes.buffer.slice(
+    photo.bytes.byteOffset,
+    photo.bytes.byteOffset + photo.bytes.byteLength
+  ) as ArrayBuffer;
+  return new HttpResponse(buffer, {
+    status: 200,
+    headers: {
+      'Content-Type': photo.servedContentType,
+      'Cache-Control': 'no-store'
+    }
+  });
+}
+
+function mockPngBytes(): Uint8Array {
+  const base64 =
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
+const MOCK_SELLER_PNG = mockPngBytes();
+
+function mockDetectImage(bytes: Uint8Array): { contentType: string; width: number; height: number } | null {
+  const starts = (signature: number[], offset = 0) =>
+    bytes.length >= offset + signature.length &&
+    signature.every((value, index) => bytes[offset + index] === value);
+
+  if (starts([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) {
+    let width = 0;
+    let height = 0;
+    if (bytes.length >= 24) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      width = view.getUint32(16);
+      height = view.getUint32(20);
+    }
+    return { contentType: 'image/png', width: width || 800, height: height || 600 };
+  }
+
+  if (starts([0xff, 0xd8, 0xff])) {
+    let offset = 2;
+    while (offset + 9 < bytes.length) {
+      if (bytes[offset] !== 0xff) {
+        offset += 1;
+        continue;
+      }
+      const marker = bytes[offset + 1];
+      if (marker === 0xd8 || marker === 0xd9 || (marker !== undefined && marker >= 0xd0 && marker <= 0xd7)) {
+        offset += 2;
+        continue;
+      }
+      const length = ((bytes[offset + 2] ?? 0) << 8) | (bytes[offset + 3] ?? 0);
+      if (marker !== undefined && marker >= 0xc0 && marker <= 0xc3) {
+        const height = ((bytes[offset + 5] ?? 0) << 8) | (bytes[offset + 6] ?? 0);
+        const width = ((bytes[offset + 7] ?? 0) << 8) | (bytes[offset + 8] ?? 0);
+        return { contentType: 'image/jpeg', width: width || 800, height: height || 600 };
+      }
+      offset += 2 + Math.max(1, length);
+    }
+    return { contentType: 'image/jpeg', width: 800, height: 600 };
+  }
+
+  if (
+    bytes.length >= 12 &&
+    starts([0x52, 0x49, 0x46, 0x46]) &&
+    starts([0x57, 0x45, 0x42, 0x50], 8)
+  ) {
+    return { contentType: 'image/webp', width: 800, height: 600 };
+  }
+
+  return null;
+}
+
+function mockSanitizeFileName(raw: string | undefined): string {
+  const source = raw ?? '';
+  const separatorIndex = Math.max(source.lastIndexOf('/'), source.lastIndexOf('\\'));
+  const name = separatorIndex >= 0 ? source.slice(separatorIndex + 1) : source;
+  const cleaned = Array.from(name)
+    .filter((character) => {
+      const code = character.charCodeAt(0);
+      return code >= 32 && code !== 127;
+    })
+    .join('')
+    .trim();
+  const fallback = cleaned.length > 0 ? cleaned : 'photo.webp';
+  return fallback.length > 200 ? fallback.slice(0, 200) : fallback;
+}
+
+function mockPruneSellerUploads(now: number): void {
+  for (const [id, upload] of mockSellerUploads) {
+    if (!upload.claimed && now - upload.createdAt > MOCK_SELLER_UNCLAIMED_LIFETIME_MS) {
+      mockSellerUploads.delete(id);
+    }
+  }
+}
+
+function mockCreateSellerPhoto(
+  id: string,
+  originalName: string,
+  bytes: Uint8Array,
+  slot: string,
+  sortOrder: number,
+  servedContentType = 'image/png'
+): MockSellerPhotoRecord {
+  return {
+    id,
+    originalName,
+    contentType: 'image/webp',
+    servedContentType,
+    sizeBytes: bytes.byteLength,
+    width: 1600,
+    height: 1000,
+    slot,
+    sortOrder,
+    bytes
+  };
+}
+
+function mockSeedSellerSubmission(
+  input: Omit<MockSellerSubmission, 'reference' | 'photos'> & {
+    photos: { id: string; name: string; slot: string }[];
+  }
+): void {
+  const photos = input.photos.map((photo, index) =>
+    mockCreateSellerPhoto(
+      photo.id,
+      photo.name,
+      MOCK_SELLER_PNG,
+      photo.slot,
+      index
+    )
+  );
+  mockSellerSubmissions.push({
+    ...input,
+    reference: `sel_${input.id.replace(/-/g, '')}`,
+    photos
+  });
+}
+
+mockSeedSellerSubmission({
+  id: '11111111-1111-7111-8111-111111111111',
+  ownerUserId: MOCK_SELLER_OTHER_OWNER_A,
+  status: 'Submitted',
+  make: 'BMW',
+  model: 'M5',
+  trim: 'Competition',
+  year: 2026,
+  mileageKm: 12000,
+  vin: 'WBSJF0C50NCK12345',
+  color: 'Black',
+  bodyType: 'Sedan',
+  transmission: 'Automatic',
+  fuelType: 'Petrol',
+  location: 'Dubai',
+  description: 'One owner, full service history.',
+  askingPrice: 125000,
+  currency: 'USD',
+  submittedAt: '2026-12-20T10:00:00.000Z',
+  reviewedAt: null,
+  reviewedBy: null,
+  reviewReason: null,
+  createdAt: '2026-12-20T10:00:00.000Z',
+  updatedAt: '2026-12-20T10:00:00.000Z',
+  revision: 1,
+  photos: [
+    { id: 'a1111111-1111-7111-8111-111111111111', name: 'm5-front.png', slot: 'front' },
+    { id: 'a2222222-2222-7222-8222-222222222222', name: 'm5-rear.png', slot: 'rear' },
+    { id: 'a3333333-3333-7333-8333-333333333333', name: 'm5-interior.png', slot: 'interior' }
+  ]
+});
+
+mockSeedSellerSubmission({
+  id: '22222222-2222-7222-8222-222222222222',
+  ownerUserId: MOCK_SELLER_OTHER_OWNER_B,
+  status: 'InReview',
+  make: 'Mercedes-Benz',
+  model: 'EQS',
+  trim: '580 4MATIC',
+  year: 2025,
+  mileageKm: 8000,
+  vin: null,
+  color: 'Silver',
+  bodyType: 'Sedan',
+  transmission: 'Automatic',
+  fuelType: 'Electric',
+  location: 'Abu Dhabi',
+  description: null,
+  askingPrice: 98000,
+  currency: 'USD',
+  submittedAt: '2026-12-21T09:30:00.000Z',
+  reviewedAt: null,
+  reviewedBy: null,
+  reviewReason: null,
+  createdAt: '2026-12-21T09:30:00.000Z',
+  updatedAt: '2026-12-21T10:00:00.000Z',
+  revision: 2,
+  photos: [
+    { id: 'b1111111-1111-7111-8111-111111111111', name: 'eqs-front.png', slot: 'front' },
+    { id: 'b2222222-2222-7222-8222-222222222222', name: 'eqs-side.png', slot: 'side' },
+    { id: 'b3333333-3333-7333-8333-333333333333', name: 'eqs-dashboard.png', slot: 'dashboard' }
+  ]
+});
+
+mockSeedSellerSubmission({
+  id: '33333333-3333-7333-8333-333333333333',
+  ownerUserId: MOCK_SELLER_OTHER_OWNER_A,
+  status: 'Rejected',
+  make: 'Audi',
+  model: 'RS e-tron GT',
+  trim: null,
+  year: 2025,
+  mileageKm: 15000,
+  vin: null,
+  color: 'Grey',
+  bodyType: 'Sedan',
+  transmission: 'Automatic',
+  fuelType: 'Electric',
+  location: null,
+  description: null,
+  askingPrice: 87000,
+  currency: 'USD',
+  submittedAt: '2026-12-18T08:00:00.000Z',
+  reviewedAt: '2026-12-19T11:00:00.000Z',
+  reviewedBy: 'staff@velora.test',
+  reviewReason: 'Photos are too blurry to verify the vehicle.',
+  createdAt: '2026-12-18T08:00:00.000Z',
+  updatedAt: '2026-12-19T11:00:00.000Z',
+  revision: 2,
+  photos: [
+    { id: 'c1111111-1111-7111-8111-111111111111', name: 'gt-front.png', slot: 'front' },
+    { id: 'c2222222-2222-7222-8222-222222222222', name: 'gt-rear.png', slot: 'rear' },
+    { id: 'c3333333-3333-7333-8333-333333333333', name: 'gt-side.png', slot: 'side' }
+  ]
+});
+
+// Owned by a foreign seller: used to prove uniform 404 anti-IDOR on owner endpoints.
+mockSeedSellerSubmission({
+  id: '44444444-4444-7444-8444-444444444444',
+  ownerUserId: MOCK_SELLER_FOREIGN_OWNER,
+  status: 'Submitted',
+  make: 'Porsche',
+  model: 'Taycan',
+  trim: 'Turbo',
+  year: 2026,
+  mileageKm: 3000,
+  vin: null,
+  color: 'White',
+  bodyType: 'Sedan',
+  transmission: 'Automatic',
+  fuelType: 'Electric',
+  location: 'Riyadh',
+  description: null,
+  askingPrice: 145000,
+  currency: 'USD',
+  submittedAt: '2026-12-22T12:00:00.000Z',
+  reviewedAt: null,
+  reviewedBy: null,
+  reviewReason: null,
+  createdAt: '2026-12-22T12:00:00.000Z',
+  updatedAt: '2026-12-22T12:00:00.000Z',
+  revision: 1,
+  photos: [
+    { id: 'd1111111-1111-7111-8111-111111111111', name: 'taycan-front.png', slot: 'front' },
+    { id: 'd2222222-2222-7222-8222-222222222222', name: 'taycan-rear.png', slot: 'rear' },
+    { id: 'd3333333-3333-7333-8333-333333333333', name: 'taycan-side.png', slot: 'side' }
+  ]
+});
 
 const mockDeadLetters = createMockDeadLetters();
 const mockDeferredOutbox = createMockDeferredOutbox();
@@ -931,6 +1580,231 @@ function mergeTrimConstraints(raw: unknown): TrimConstraints {
     maxLengthMm: numberOrNull('maxLengthMm', true),
     fuel
   };
+}
+
+// ---- I-20 mock helpers: auth, validation, drafts, seller review transitions ----
+
+function mockSellerAuthUser(cookies: Record<string, string>): { userId: string; email: string } | null {
+  if (cookies[MOCK_STAFF_COOKIE] !== '1') return null;
+  return { userId: MOCK_USER_ID, email: MOCK_USER_EMAIL };
+}
+
+function mockValidationProblem(errors: Record<string, string[]>) {
+  return HttpResponse.json(
+    { title: 'validation.failed', status: 400, errors },
+    { status: 400, headers: { 'Cache-Control': 'no-store' } }
+  );
+}
+
+function mockDraftKeyValid(key: string): boolean {
+  return /^[a-z0-9][a-z0-9-]{0,63}$/.test(key);
+}
+
+function mockDraftForOwner(ownerUserId: string, key: string, now: number): MockFormDraft | null {
+  const mapKey = `${ownerUserId}:${key}`;
+  const draft = mockFormDrafts.get(mapKey);
+  if (!draft) return null;
+  if (draft.expiresAt <= now) {
+    mockFormDrafts.delete(mapKey);
+    return null;
+  }
+  return draft;
+}
+
+function mockSellerPrecondition(request: Request, submission: MockSellerSubmission): Response | null {
+  const ifMatch = request.headers.get('If-Match');
+  if (!ifMatch || !ifMatch.trim()) {
+    return mockProblem(
+      428,
+      'seller_submission.precondition_required',
+      'Reload the submission and send its ETag in If-Match before changing it.'
+    );
+  }
+  if (!mockIfMatchMatches(request, mockSellerEtag(submission))) {
+    return mockProblem(
+      412,
+      'seller_submission.version_conflict',
+      'The submission was changed. Reload it and try again.'
+    );
+  }
+  return null;
+}
+
+interface MockStaffReviewSetup {
+  error?: Response;
+  replay?: Response;
+  submission?: MockSellerSubmission;
+  context?: MockIdempotencyContext;
+  body?: Record<string, unknown>;
+}
+
+async function mockStaffReviewSetup(
+  request: Request,
+  cookies: Record<string, string>,
+  rawId: unknown
+): Promise<MockStaffReviewSetup> {
+  const user = mockSellerAuthUser(cookies);
+  if (!user) return { error: mockUnauthorizedProblem() };
+  if (!mockCanAccess(cookies, 'SellerSubmission', 'review', null, null)) {
+    return { error: mockProblem(403, 'auth.forbidden', 'Forbidden.') };
+  }
+  const bodyText = await request.text();
+  const idem = mockIdempotencyGuard(request, bodyText);
+  if ('error' in idem) return { error: idem.error };
+  if ('replay' in idem) return { replay: idem.replay };
+  let body: Record<string, unknown> = {};
+  if (bodyText.trim()) {
+    try {
+      const parsed: unknown = JSON.parse(bodyText);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        body = parsed as Record<string, unknown>;
+      }
+    } catch {
+      body = {};
+    }
+  }
+  const ifMatch = request.headers.get('If-Match');
+  if (!ifMatch || !ifMatch.trim()) {
+    return {
+      error: mockProblem(
+        428,
+        'seller_submission.precondition_required',
+        'Reload the submission and send its ETag in If-Match before changing it.'
+      )
+    };
+  }
+  const submission = mockSellerSubmissions.find((item) => item.id === rawId);
+  if (!submission) {
+    return { error: mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.') };
+  }
+  if (!mockIfMatchMatches(request, mockSellerEtag(submission))) {
+    return {
+      error: mockProblem(
+        412,
+        'seller_submission.version_conflict',
+        'The submission was changed by another reviewer. Reload it and try again.'
+      )
+    };
+  }
+  if (cookies[MOCK_FAIL_COOKIE] === 'seller-stale') {
+    return {
+      error: mockProblem(
+        412,
+        'seller_submission.version_conflict',
+        'The submission was changed by another reviewer. Reload it and try again.'
+      )
+    };
+  }
+  return { submission, context: idem.context, body };
+}
+
+const MOCK_SELLER_SLOT_SET = new Set<string>(MOCK_SELLER_SLOTS);
+
+function mockNormalizeSellerSlot(value: unknown): string {
+  if (typeof value !== 'string') return 'other';
+  const trimmed = value.trim().toLowerCase();
+  return trimmed.length > 0 ? trimmed : 'other';
+}
+
+function mockFluentSellerErrors(input: Record<string, unknown>): Record<string, string[]> {
+  const errors: Record<string, string[]> = {};
+  const add = (field: string, message: string): void => {
+    (errors[field] ??= []).push(message);
+  };
+  const isString = (value: unknown): value is string => typeof value === 'string';
+  const checkOptionalString = (field: string, value: unknown, max: number): void => {
+    if (value === undefined || value === null) return;
+    if (!isString(value)) {
+      add(field, `${field} must be a string.`);
+      return;
+    }
+    if (value.length > max) add(field, `${field} must be at most ${max} characters.`);
+  };
+  const checkOptionalInt = (field: string, value: unknown): number | null | undefined => {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== 'number' || !Number.isInteger(value)) {
+      add(field, `${field} must be an integer.`);
+      return undefined;
+    }
+    return value;
+  };
+
+  if (!isString(input.make) || input.make.trim().length === 0) {
+    add('Make', 'The vehicle make is required.');
+  } else if (input.make.length > 80) {
+    add('Make', 'Make must be at most 80 characters.');
+  }
+  if (!isString(input.model) || input.model.trim().length === 0) {
+    add('Model', 'The vehicle model is required.');
+  } else if (input.model.length > 80) {
+    add('Model', 'Model must be at most 80 characters.');
+  }
+  checkOptionalString('Trim', input.trim, 80);
+
+  const year = checkOptionalInt('Year', input.year);
+  if (year === null) {
+    add('Year', 'The model year is required.');
+  } else if (year !== undefined && (year < 1900 || year > 2100)) {
+    add('Year', 'The model year must be between 1900 and 2100.');
+  }
+
+  const mileage = checkOptionalInt('MileageKm', input.mileageKm);
+  if (mileage !== null && mileage !== undefined && (mileage < 0 || mileage > 2_000_000)) {
+    add('MileageKm', 'Mileage must be between 0 and 2000000 km.');
+  }
+
+  checkOptionalString('Vin', input.vin, 32);
+  checkOptionalString('Color', input.color, 40);
+  checkOptionalString('BodyType', input.bodyType, 30);
+  checkOptionalString('Transmission', input.transmission, 30);
+  checkOptionalString('FuelType', input.fuelType, 30);
+  checkOptionalString('Location', input.location, 120);
+  if (input.description !== undefined && input.description !== null) {
+    if (!isString(input.description)) add('Description', 'Description must be a string.');
+    else if (input.description.length > 2000) add('Description', 'Description must be at most 2000 characters.');
+  }
+
+  if (input.askingPrice !== undefined && input.askingPrice !== null) {
+    if (typeof input.askingPrice !== 'number' || !Number.isFinite(input.askingPrice)) {
+      add('AskingPrice', 'The asking price must be a number.');
+    } else if (input.askingPrice < 0 || input.askingPrice > 100_000_000) {
+      add('AskingPrice', 'The asking price must be between 0 and 100000000.');
+    }
+  }
+
+  if (input.currency !== undefined && input.currency !== null) {
+    if (!isString(input.currency)) add('Currency', 'Currency must be a 3-letter ISO code.');
+    else if (input.currency.trim().length > 0 && !/^[A-Za-z]{3}$/.test(input.currency.trim())) {
+      add('Currency', 'Currency must be a 3-letter ISO code.');
+    }
+  }
+
+  const photos = input.photos;
+  if (!Array.isArray(photos)) {
+    add('Photos', 'Photos are required.');
+  } else {
+    if (photos.length < 3 || photos.length > 12) {
+      add('Photos', 'A submission requires between 3 and 12 photos.');
+    }
+    photos.forEach((raw, index) => {
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+        add(`Photos[${index}]`, 'Photo metadata is required.');
+        return;
+      }
+      const photo = raw as Record<string, unknown>;
+      if (typeof photo.uploadId !== 'string' || photo.uploadId.trim().length === 0) {
+        add(`Photos[${index}].UploadId`, 'A staged photo id is required.');
+      }
+      if (typeof photo.slot !== 'string' || !MOCK_SELLER_SLOT_SET.has(photo.slot.trim().toLowerCase())) {
+        add(`Photos[${index}].Slot`, 'The photo checklist slot is not recognised.');
+      }
+      if (typeof photo.sortOrder !== 'number' || !Number.isInteger(photo.sortOrder) || photo.sortOrder < 0) {
+        add(`Photos[${index}].SortOrder`, 'Photo order cannot be negative.');
+      }
+    });
+  }
+
+  return errors;
 }
 
 export const handlers = [
@@ -2221,5 +3095,681 @@ export const handlers = [
     return HttpResponse.json(passportResponse(loaded.detail, loaded.facts), {
       headers: DECISION_CACHE_HEADERS
     });
-  })
+  }),
+
+  // ---- Platform server drafts (F2 capability 107): owner-scoped, 24h TTL, strong ETag ----
+
+  http.get('/api/v1/platform/drafts/:key', ({ params, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockProblem(401, 'auth.unauthenticated', 'Sign in to access server drafts.');
+    const key = String(params.key ?? '');
+    if (!mockDraftKeyValid(key)) {
+      return mockProblem(
+        400,
+        'form_draft.key.invalid',
+        'Draft key must be 1-64 lowercase letters, digits or hyphens and start with a letter or digit.'
+      );
+    }
+    const draft = mockDraftForOwner(user.userId, key, Date.now());
+    if (!draft) return mockProblem(404, 'form_draft.not_found', 'Draft was not found.');
+    return mockSellerJson(200, mockDraftDto(draft), { ETag: mockDraftEtag(draft) });
+  }),
+
+  http.put('/api/v1/platform/drafts/:key', async ({ params, request, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockProblem(401, 'auth.unauthenticated', 'Sign in to access server drafts.');
+    const key = String(params.key ?? '');
+    if (!mockDraftKeyValid(key)) {
+      return mockProblem(
+        400,
+        'form_draft.key.invalid',
+        'Draft key must be 1-64 lowercase letters, digits or hyphens and start with a letter or digit.'
+      );
+    }
+
+    let body: { schemaVersion?: unknown; data?: unknown };
+    try {
+      const parsed: unknown = await request.json();
+      body =
+        parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+          ? (parsed as { schemaVersion?: unknown; data?: unknown })
+          : {};
+    } catch {
+      return mockProblem(400, 'form_draft.data.invalid', 'Draft data must be a JSON object.');
+    }
+
+    const schemaVersion = body.schemaVersion;
+    if (
+      typeof schemaVersion !== 'number' ||
+      !Number.isInteger(schemaVersion) ||
+      schemaVersion < 1 ||
+      schemaVersion > 100
+    ) {
+      return mockProblem(
+        400,
+        'form_draft.schema_version.invalid',
+        'Draft schema version must be between 1 and 100.'
+      );
+    }
+    const data = body.data;
+    if (typeof data !== 'object' || data === null || Array.isArray(data)) {
+      return mockProblem(400, 'form_draft.data.invalid', 'Draft data must be a JSON object.');
+    }
+    let raw: string;
+    try {
+      raw = JSON.stringify(data);
+    } catch {
+      return mockProblem(400, 'form_draft.data.invalid', 'Draft data must be a JSON object.');
+    }
+    if (raw.length > MOCK_DRAFT_MAX_PAYLOAD) {
+      return mockProblem(
+        400,
+        'form_draft.data.too_large',
+        `Draft data must not exceed ${MOCK_DRAFT_MAX_PAYLOAD} characters.`
+      );
+    }
+
+    const now = Date.now();
+    const existing = mockDraftForOwner(user.userId, key, now);
+    const ifMatchHeader = request.headers.get('If-Match');
+    if (existing) {
+      if (!ifMatchHeader || !ifMatchHeader.trim()) {
+        return mockProblem(
+          428,
+          'precondition.required',
+          'Updating an existing draft requires its current revision.'
+        );
+      }
+      if (!mockIfMatchMatches(request, mockDraftEtag(existing))) {
+        return mockProblem(
+          412,
+          'precondition.failed',
+          'The draft was updated by another session. Reload it before saving.'
+        );
+      }
+      existing.schemaVersion = schemaVersion;
+      existing.data = { ...(data as Record<string, unknown>) };
+      existing.revision += 1;
+      existing.updatedAt = now;
+      existing.expiresAt = now + MOCK_DRAFT_TTL_MS;
+      return mockSellerJson(200, mockDraftDto(existing), { ETag: mockDraftEtag(existing) });
+    }
+
+    if (ifMatchHeader && ifMatchHeader.trim()) {
+      return mockProblem(
+        412,
+        'precondition.failed',
+        'The draft was removed by another session. Reload it before saving.'
+      );
+    }
+    const created: MockFormDraft = {
+      ownerUserId: user.userId,
+      key,
+      schemaVersion,
+      revision: 1,
+      data: { ...(data as Record<string, unknown>) },
+      updatedAt: now,
+      expiresAt: now + MOCK_DRAFT_TTL_MS
+    };
+    mockFormDrafts.set(`${user.userId}:${key}`, created);
+    return mockSellerJson(201, mockDraftDto(created), {
+      ETag: mockDraftEtag(created),
+      Location: `/api/v1/platform/drafts/${encodeURIComponent(key)}`
+    });
+  }),
+
+  http.delete('/api/v1/platform/drafts/:key', ({ params, request, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockProblem(401, 'auth.unauthenticated', 'Sign in to access server drafts.');
+    const key = String(params.key ?? '');
+    if (!mockDraftKeyValid(key)) {
+      return mockProblem(
+        400,
+        'form_draft.key.invalid',
+        'Draft key must be 1-64 lowercase letters, digits or hyphens and start with a letter or digit.'
+      );
+    }
+    const existing = mockDraftForOwner(user.userId, key, Date.now());
+    if (existing) {
+      const ifMatchHeader = request.headers.get('If-Match');
+      if (ifMatchHeader && ifMatchHeader.trim() && !mockIfMatchMatches(request, mockDraftEtag(existing))) {
+        return mockProblem(
+          412,
+          'precondition.failed',
+          'The draft was updated by another session. Reload it before deleting.'
+        );
+      }
+      mockFormDrafts.delete(`${user.userId}:${key}`);
+    }
+    return new HttpResponse(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
+  }),
+
+  // ---- Commerce seller submissions (I-20): owner-scoped staging/submit/withdraw ----
+
+  http.post('/api/v1/commerce/seller/photos', async ({ request, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'create', user.userId, user.userId)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    if (cookies[MOCK_FAIL_COOKIE] === 'seller-upload') {
+      return mockProblem(503, 'seller_submission.photo.unavailable', 'Photo upload is temporarily unavailable.');
+    }
+
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch {
+      return mockProblem(400, 'seller_submission.photo.empty', 'The uploaded file is empty.');
+    }
+    const entry = form.get('file');
+    if (!entry || typeof entry === 'string') {
+      return mockProblem(400, 'seller_submission.photo.empty', 'The uploaded file is empty.');
+    }
+    const bytes = new Uint8Array(await entry.arrayBuffer());
+    if (bytes.byteLength === 0) {
+      return mockProblem(400, 'seller_submission.photo.empty', 'The uploaded file is empty.');
+    }
+    if (bytes.byteLength > MOCK_SELLER_PHOTO_LIMIT_BYTES) {
+      return mockProblem(400, 'seller_submission.photo.too_large', 'The photo must be 10 MB or smaller.');
+    }
+
+    const now = Date.now();
+    mockPruneSellerUploads(now);
+    const unclaimed = [...mockSellerUploads.values()].filter(
+      (upload) => upload.ownerUserId === user.userId && !upload.claimed
+    ).length;
+    if (unclaimed >= MOCK_SELLER_MAX_UNCLAIMED) {
+      return mockProblem(
+        409,
+        'seller_submission.photo.limit',
+        'Too many pending photo uploads. Submit or wait for older uploads to expire.'
+      );
+    }
+    const detected = mockDetectImage(bytes);
+    if (!detected) {
+      return mockProblem(
+        400,
+        'seller_submission.photo.unsupported',
+        'Only valid JPEG, PNG or WebP images are accepted.'
+      );
+    }
+
+    const id = mockUuid();
+    const upload: MockSellerUpload = {
+      id,
+      ownerUserId: user.userId,
+      originalName: mockSanitizeFileName(entry.name),
+      contentType: 'image/webp',
+      servedContentType: detected.contentType,
+      sizeBytes: bytes.byteLength,
+      width: detected.width,
+      height: detected.height,
+      createdAt: now,
+      claimed: false,
+      bytes
+    };
+    mockSellerUploads.set(id, upload);
+    return mockSellerJson(200, {
+      id,
+      originalName: upload.originalName,
+      contentType: upload.contentType,
+      sizeBytes: upload.sizeBytes,
+      width: upload.width,
+      height: upload.height,
+      createdAt: new Date(now).toISOString()
+    });
+  }),
+
+  http.post('/api/v1/commerce/seller/submissions', async ({ request, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'create', user.userId, user.userId)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+
+    const bodyText = await request.text();
+    const idem = mockIdempotencyGuard(request, bodyText);
+    if ('error' in idem) return idem.error;
+    if ('replay' in idem) return idem.replay;
+
+    let parsed: unknown;
+    try {
+      parsed = bodyText.trim() ? JSON.parse(bodyText) : null;
+    } catch {
+      parsed = null;
+    }
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+      return mockValidationProblem({ '': ['A request body is required.'] });
+    }
+    const input = parsed as Record<string, unknown>;
+    const fluentErrors = mockFluentSellerErrors(input);
+    if (Object.keys(fluentErrors).length > 0) return mockValidationProblem(fluentErrors);
+
+    const photosInput = input.photos as { uploadId: string; slot: string; sortOrder: number }[];
+    if (photosInput.length < 3) {
+      return mockProblem(400, 'seller_submission.photos.minimum', 'At least 3 photos are required.');
+    }
+    if (photosInput.length > 12) {
+      return mockProblem(400, 'seller_submission.photos.maximum', 'At most 12 photos are allowed.');
+    }
+    const distinctIds = new Set(photosInput.map((photo) => photo.uploadId));
+    if (distinctIds.size !== photosInput.length) {
+      return mockProblem(
+        400,
+        'seller_submission.photo.duplicate_upload',
+        'A staged photo can only be used once per submission.'
+      );
+    }
+    if (photosInput.some((photo) => photo.sortOrder < 0)) {
+      return mockProblem(400, 'seller_submission.photo.sort_order_invalid', 'Photo order cannot be negative.');
+    }
+
+    const nowMs = Date.now();
+    mockPruneSellerUploads(nowMs);
+    const expiryCutoff = nowMs - MOCK_SELLER_UNCLAIMED_LIFETIME_MS;
+    for (const photo of photosInput) {
+      const upload = mockSellerUploads.get(photo.uploadId);
+      if (
+        !upload ||
+        upload.ownerUserId !== user.userId ||
+        upload.claimed ||
+        upload.createdAt < expiryCutoff
+      ) {
+        return mockProblem(
+          400,
+          'seller_submission.photo.upload_not_found',
+          'One or more selected photos are missing or expired. Please upload them again.'
+        );
+      }
+    }
+
+    const make = String(input.make).trim();
+    const model = String(input.model).trim();
+    const cleanOptional = (value: unknown): string | null => {
+      if (typeof value !== 'string') return null;
+      const trimmed = value.trim();
+      return trimmed.length > 0 ? trimmed : null;
+    };
+    const trim = cleanOptional(input.trim);
+    if (make.length > 80 || model.length > 80 || (trim !== null && trim.length > 80)) {
+      return mockProblem(400, 'seller_submission.name_too_long', 'Make, model and trim must be at most 80 characters.');
+    }
+    const year = input.year as number;
+    const maxYear = new Date().getFullYear() + 1;
+    if (!Number.isInteger(year) || year < 1900 || year > maxYear) {
+      return mockProblem(400, 'seller_submission.year_invalid', `The model year must be between 1900 and ${maxYear}.`);
+    }
+    const mileageKm =
+      typeof input.mileageKm === 'number' && Number.isInteger(input.mileageKm) ? input.mileageKm : null;
+    if (mileageKm !== null && (mileageKm < 0 || mileageKm > 2_000_000)) {
+      return mockProblem(400, 'seller_submission.mileage_invalid', 'Mileage must be between 0 and 2000000 km.');
+    }
+    let vin: string | null = null;
+    if (typeof input.vin === 'string' && input.vin.trim().length > 0) {
+      vin = input.vin.trim().replace(/[\s-]+/g, '').toUpperCase();
+      if (vin.length !== 17 || !/^[A-Z0-9]+$/.test(vin) || /[IOQ]/.test(vin)) {
+        return mockProblem(
+          400,
+          'seller_submission.vin_invalid',
+          'A VIN must be 17 letters/digits and cannot contain I, O or Q.'
+        );
+      }
+    }
+    const color = cleanOptional(input.color);
+    const bodyType = cleanOptional(input.bodyType);
+    const transmission = cleanOptional(input.transmission);
+    const fuelType = cleanOptional(input.fuelType);
+    const location = cleanOptional(input.location);
+    const description = cleanOptional(input.description);
+    if (
+      (color !== null && color.length > 40) ||
+      (bodyType !== null && bodyType.length > 30) ||
+      (transmission !== null && transmission.length > 30) ||
+      (fuelType !== null && fuelType.length > 30) ||
+      (location !== null && location.length > 120) ||
+      (description !== null && description.length > 2000)
+    ) {
+      return mockProblem(
+        400,
+        'seller_submission.details_too_long',
+        'One of the vehicle detail fields exceeds its maximum length.'
+      );
+    }
+    const askingPrice =
+      typeof input.askingPrice === 'number' && Number.isFinite(input.askingPrice) ? input.askingPrice : null;
+    if (askingPrice !== null && (askingPrice < 0 || askingPrice > 100_000_000)) {
+      return mockProblem(400, 'seller_submission.asking_price_invalid', 'The asking price must be between 0 and 100000000.');
+    }
+    const rawCurrency = cleanOptional(input.currency);
+    const currency = rawCurrency ? rawCurrency.toUpperCase() : 'USD';
+    if (!/^[A-Z]{3}$/.test(currency)) {
+      return mockProblem(400, 'seller_submission.currency_invalid', 'Currency must be a 3-letter ISO code.');
+    }
+
+    const normalizedSlots = photosInput.map((photo) => mockNormalizeSellerSlot(photo.slot));
+    if (!normalizedSlots.includes('front')) {
+      return mockProblem(
+        400,
+        'seller_submission.photos.front_required',
+        'A front photo is required so staff can identify the vehicle.'
+      );
+    }
+
+    const ordered = [...photosInput]
+      .map((photo, index) => ({ photo, slot: normalizedSlots[index] ?? 'other' }))
+      .sort((a, b) => {
+        if (a.photo.sortOrder !== b.photo.sortOrder) return a.photo.sortOrder - b.photo.sortOrder;
+        if (a.slot === b.slot) return 0;
+        return a.slot < b.slot ? -1 : 1;
+      });
+
+    const id = mockUuid();
+    const nowIso = new Date(nowMs).toISOString();
+    const submissionPhotos: MockSellerPhotoRecord[] = ordered.map((entry, index) => {
+      const upload = mockSellerUploads.get(entry.photo.uploadId)!;
+      upload.claimed = true;
+      return {
+        id: mockUuid(),
+        originalName: upload.originalName,
+        contentType: upload.contentType,
+        servedContentType: upload.servedContentType,
+        sizeBytes: upload.sizeBytes,
+        width: upload.width,
+        height: upload.height,
+        slot: entry.slot,
+        sortOrder: index,
+        bytes: upload.bytes
+      };
+    });
+    const submission: MockSellerSubmission = {
+      id,
+      reference: `sel_${id.replace(/-/g, '')}`,
+      ownerUserId: user.userId,
+      status: 'Submitted',
+      make,
+      model,
+      trim,
+      year,
+      mileageKm,
+      vin,
+      color,
+      bodyType,
+      transmission,
+      fuelType,
+      location,
+      description,
+      askingPrice,
+      currency,
+      photos: submissionPhotos,
+      submittedAt: nowIso,
+      reviewedAt: null,
+      reviewedBy: null,
+      reviewReason: null,
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      revision: 1
+    };
+    mockSellerSubmissions.push(submission);
+    const response = mockIdempotentJson(idem.context, 201, mockSellerDto(submission), {
+      ETag: mockSellerEtag(submission),
+      Location: `/api/v1/commerce/seller/submissions/${submission.id}`
+    });
+    if (cookies[MOCK_FAIL_COOKIE] === 'seller-create-drop') {
+      // Simulate a lost response after the server committed: a retry with the same key replays the
+      // stored response instead of creating a duplicate submission.
+      return HttpResponse.error();
+    }
+    return response;
+  }),
+
+  http.get('/api/v1/commerce/seller/submissions', ({ request, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'read', user.userId, user.userId)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const url = new URL(request.url);
+    const items = mockSellerSubmissions
+      .filter((submission) => submission.ownerUserId === user.userId)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map(mockSellerSummary);
+    return mockSellerJson(200, mockSellerPage(items, url));
+  }),
+
+  http.get('/api/v1/commerce/seller/submissions/:id', ({ params, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'read', user.userId, user.userId)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const submission = mockSellerSubmissions.find((item) => item.id === params.id);
+    const isStaff = mockIsStaff(cookies);
+    if (!submission || (!isStaff && submission.ownerUserId !== user.userId)) {
+      return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+    }
+    return mockSellerJson(200, mockSellerDto(submission), { ETag: mockSellerEtag(submission) });
+  }),
+
+  http.post('/api/v1/commerce/seller/submissions/:id/withdraw', async ({ params, request, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'withdraw', user.userId, user.userId)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const idem = mockIdempotencyGuard(request, '');
+    if ('error' in idem) return idem.error;
+    if ('replay' in idem) return idem.replay;
+
+    const submission = mockSellerSubmissions.find((item) => item.id === params.id);
+    if (!submission || submission.ownerUserId !== user.userId) {
+      // Anti-IDOR: a foreign submission is indistinguishable from a missing one.
+      return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+    }
+    const precondition = mockSellerPrecondition(request, submission);
+    if (precondition) return precondition;
+    if (cookies[MOCK_FAIL_COOKIE] === 'seller-stale') {
+      return mockProblem(
+        412,
+        'seller_submission.version_conflict',
+        'The submission was changed elsewhere. Reload it and try again.'
+      );
+    }
+    if (!['Submitted', 'InReview', 'ChangesRequested'].includes(submission.status)) {
+      return mockProblem(409, 'seller_submission.not_withdrawable', 'This submission can no longer be withdrawn.');
+    }
+    submission.status = 'Withdrawn';
+    submission.updatedAt = new Date().toISOString();
+    submission.revision += 1;
+    return mockIdempotentJson(idem.context, 200, mockSellerDto(submission), {
+      ETag: mockSellerEtag(submission)
+    });
+  }),
+
+  http.get('/api/v1/commerce/seller/submissions/:id/photos/:photoId', ({ params, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'read', user.userId, user.userId)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const submission = mockSellerSubmissions.find((item) => item.id === params.id);
+    const isStaff = mockIsStaff(cookies);
+    if (!submission || (!isStaff && submission.ownerUserId !== user.userId)) {
+      return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+    }
+    const photo = submission.photos.find((item) => item.id === params.photoId);
+    if (!photo) {
+      return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+    }
+    return mockSellerPhotoResponse(photo);
+  }),
+
+  // ---- Commerce staff seller review queue (I-20): RBAC-gated, ETag/If-Match, reason required ----
+
+  http.get('/api/v1/commerce/staff/seller-submissions', ({ request, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'read', null, null)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const url = new URL(request.url);
+    const statusParam = url.searchParams.get('status');
+    let statusFilter: SellerSubmissionStatus | null = null;
+    if (statusParam && statusParam.trim()) {
+      const match = MOCK_SELLER_STATUSES.find(
+        (status) => status.toLowerCase() === statusParam.trim().toLowerCase()
+      );
+      if (!match) {
+        return mockValidationProblem({
+          status: [`Unknown seller submission status '${statusParam}'.`]
+        });
+      }
+      statusFilter = match;
+    }
+    const items = mockSellerSubmissions
+      .filter((submission) => !statusFilter || submission.status === statusFilter)
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map(mockSellerSummary);
+    return mockSellerJson(200, mockSellerPage(items, url));
+  }),
+
+  http.get('/api/v1/commerce/staff/seller-submissions/:id', ({ params, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'read', null, null)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const submission = mockSellerSubmissions.find((item) => item.id === params.id);
+    if (!submission) {
+      return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+    }
+    return mockSellerJson(200, mockSellerDto(submission), { ETag: mockSellerEtag(submission) });
+  }),
+
+  http.get('/api/v1/commerce/staff/seller-submissions/:id/photos/:photoId', ({ params, cookies }) => {
+    const user = mockSellerAuthUser(cookies);
+    if (!user) return mockUnauthorizedProblem();
+    if (!mockCanAccess(cookies, 'SellerSubmission', 'read', null, null)) {
+      return mockProblem(403, 'auth.forbidden', 'Forbidden.');
+    }
+    const submission = mockSellerSubmissions.find((item) => item.id === params.id);
+    if (!submission) {
+      return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+    }
+    const photo = submission.photos.find((item) => item.id === params.photoId);
+    if (!photo) {
+      return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+    }
+    return mockSellerPhotoResponse(photo);
+  }),
+
+  http.post(
+    '/api/v1/commerce/staff/seller-submissions/:id/start-review',
+    async ({ params, request, cookies }) => {
+      const setup = await mockStaffReviewSetup(request, cookies, params.id);
+      if (setup.error) return setup.error;
+      if (setup.replay) return setup.replay;
+      const { submission, context } = setup;
+      if (!submission || !context) return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+      if (submission.status !== 'Submitted') {
+        return mockProblem(
+          409,
+          'seller_submission.not_reviewable',
+          'Only a newly submitted seller submission can be moved into review.'
+        );
+      }
+      submission.status = 'InReview';
+      submission.updatedAt = new Date().toISOString();
+      submission.revision += 1;
+      return mockIdempotentJson(context, 200, mockSellerDto(submission), {
+        ETag: mockSellerEtag(submission)
+      });
+    }
+  ),
+
+  http.post(
+    '/api/v1/commerce/staff/seller-submissions/:id/approve',
+    async ({ params, request, cookies }) => {
+      const setup = await mockStaffReviewSetup(request, cookies, params.id);
+      if (setup.error) return setup.error;
+      if (setup.replay) return setup.replay;
+      const { submission, context } = setup;
+      if (!submission || !context) return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+      if (submission.status !== 'Submitted' && submission.status !== 'InReview') {
+        return mockProblem(409, 'seller_submission.not_reviewable', 'This submission is not awaiting a staff decision.');
+      }
+      const nowIso = new Date().toISOString();
+      submission.status = 'Approved';
+      submission.reviewedBy = MOCK_USER_EMAIL;
+      submission.reviewedAt = nowIso;
+      submission.reviewReason = null;
+      submission.updatedAt = nowIso;
+      submission.revision += 1;
+      return mockIdempotentJson(context, 200, mockSellerDto(submission), {
+        ETag: mockSellerEtag(submission)
+      });
+    }
+  ),
+
+  http.post(
+    '/api/v1/commerce/staff/seller-submissions/:id/reject',
+    async ({ params, request, cookies }) => {
+      const setup = await mockStaffReviewSetup(request, cookies, params.id);
+      if (setup.error) return setup.error;
+      if (setup.replay) return setup.replay;
+      const { submission, context, body } = setup;
+      if (!submission || !context) return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+      if (submission.status !== 'Submitted' && submission.status !== 'InReview') {
+        return mockProblem(409, 'seller_submission.not_reviewable', 'This submission is not awaiting a staff decision.');
+      }
+      const reason = typeof body?.reason === 'string' ? body.reason.trim() : '';
+      if (reason.length === 0) {
+        return mockProblem(400, 'seller_submission.reason_required', 'A rejection or change request requires a reason.');
+      }
+      if (reason.length > 500) {
+        return mockProblem(400, 'seller_submission.reason_too_long', 'The reason must be at most 500 characters.');
+      }
+      const nowIso = new Date().toISOString();
+      submission.status = 'Rejected';
+      submission.reviewedBy = MOCK_USER_EMAIL;
+      submission.reviewedAt = nowIso;
+      submission.reviewReason = reason;
+      submission.updatedAt = nowIso;
+      submission.revision += 1;
+      return mockIdempotentJson(context, 200, mockSellerDto(submission), {
+        ETag: mockSellerEtag(submission)
+      });
+    }
+  ),
+
+  http.post(
+    '/api/v1/commerce/staff/seller-submissions/:id/changes-requested',
+    async ({ params, request, cookies }) => {
+      const setup = await mockStaffReviewSetup(request, cookies, params.id);
+      if (setup.error) return setup.error;
+      if (setup.replay) return setup.replay;
+      const { submission, context, body } = setup;
+      if (!submission || !context) return mockProblem(404, 'seller_submission.not_found', 'The seller submission was not found.');
+      if (submission.status !== 'Submitted' && submission.status !== 'InReview') {
+        return mockProblem(409, 'seller_submission.not_reviewable', 'This submission is not awaiting a staff decision.');
+      }
+      const reason = typeof body?.reason === 'string' ? body.reason.trim() : '';
+      if (reason.length === 0) {
+        return mockProblem(400, 'seller_submission.reason_required', 'A rejection or change request requires a reason.');
+      }
+      if (reason.length > 500) {
+        return mockProblem(400, 'seller_submission.reason_too_long', 'The reason must be at most 500 characters.');
+      }
+      const nowIso = new Date().toISOString();
+      submission.status = 'ChangesRequested';
+      submission.reviewedBy = MOCK_USER_EMAIL;
+      submission.reviewedAt = nowIso;
+      submission.reviewReason = reason;
+      submission.updatedAt = nowIso;
+      submission.revision += 1;
+      return mockIdempotentJson(context, 200, mockSellerDto(submission), {
+        ETag: mockSellerEtag(submission)
+      });
+    }
+  )
 ];

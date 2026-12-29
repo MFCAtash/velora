@@ -70,6 +70,28 @@ export function adminCanManageMedia(roles: string[]): boolean {
   return roles.some((role) => (MEDIA_MANAGE_ROLES as readonly string[]).includes(role));
 }
 
+/**
+ * Seller submission review hints mirroring Identity `AuthorizationService`:
+ * `SellerSubmission:read` for Support/SalesAgent/SalesManager/InventoryManager/Admin and
+ * `SellerSubmission:review` for SalesManager/Admin. The server remains the source of truth.
+ */
+const SELLER_SUBMISSION_READ_ROLES = [
+  'SalesAgent',
+  'SalesManager',
+  'InventoryManager',
+  'Support',
+  'Admin',
+] as const;
+const SELLER_SUBMISSION_REVIEW_ROLES = ['SalesManager', 'Admin'] as const;
+
+export function adminCanReadSellerSubmissions(roles: string[]): boolean {
+  return roles.some((role) => (SELLER_SUBMISSION_READ_ROLES as readonly string[]).includes(role));
+}
+
+export function adminCanReviewSellerSubmissions(roles: string[]): boolean {
+  return roles.some((role) => (SELLER_SUBMISSION_REVIEW_ROLES as readonly string[]).includes(role));
+}
+
 const DAY_MS = 86_400_000;
 
 export interface WeeklyBucket {

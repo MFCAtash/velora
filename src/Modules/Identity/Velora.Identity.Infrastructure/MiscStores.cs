@@ -34,6 +34,8 @@ public sealed class AuthorizationService : IAuthorizationService
         {
             ["Order"] = ["read"],
             ["Catalog"] = ["read"],
+            // I-20: owner-scoped seller submissions (create/read/withdraw require ownership).
+            ["SellerSubmission"] = ["read", "create", "withdraw"],
         },
         [Roles.SalesAgent] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -42,6 +44,7 @@ public sealed class AuthorizationService : IAuthorizationService
             ["Catalog"] = ["read"],
             ["Quotation"] = ["read", "create", "update"],
             ["Listing"] = ["read"],
+            ["SellerSubmission"] = ["read"],
         },
         [Roles.SalesManager] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -50,6 +53,7 @@ public sealed class AuthorizationService : IAuthorizationService
             ["Quotation"] = ["*"],
             ["Listing"] = ["*"],
             ["Price"] = ["read"],
+            ["SellerSubmission"] = ["read", "review"],
         },
         [Roles.InventoryManager] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -57,6 +61,7 @@ public sealed class AuthorizationService : IAuthorizationService
             ["Inspection"] = ["*"],
             ["Catalog"] = ["read"],
             ["Listing"] = ["read"],
+            ["SellerSubmission"] = ["read"],
         },
         [Roles.ContentEditor] = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -90,6 +95,7 @@ public sealed class AuthorizationService : IAuthorizationService
             ["Order"] = ["read"],
             ["Outbox"] = ["read"],
             ["Listing"] = ["read"],
+            ["SellerSubmission"] = ["read"],
         },
         [Roles.Admin] = new(StringComparer.OrdinalIgnoreCase) { ["*"] = ["*"] },
     };

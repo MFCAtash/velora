@@ -24,6 +24,7 @@ const AdminConsolePage = lazy(() => import('./components/AdminConsolePage').then
 const CrmPipelinePage = lazy(() => import('./components/CrmPipelinePage').then((m) => ({ default: m.CrmPipelinePage })));
 const OrderTrackingPage = lazy(() => import('./components/OrderTrackingPage').then((m) => ({ default: m.OrderTrackingPage })));
 const SalesPage = lazy(() => import('./components/SalesPage').then((m) => ({ default: m.SalesPage })));
+const SellerPage = lazy(() => import('./components/SellerPage').then((m) => ({ default: m.SellerPage })));
 const NotFound = lazy(() => import('./components/NotFound').then((m) => ({ default: m.NotFound })));
 const LoginPage = lazy(() => import('./components/auth/LoginPage').then((m) => ({ default: m.LoginPage })));
 const RegisterPage = lazy(() => import('./components/auth/RegisterPage').then((m) => ({ default: m.RegisterPage })));
@@ -63,6 +64,7 @@ const siteRoutes: AppRoute[] = [
   { path: '/admin', element: <AdminConsolePage /> },
   { path: '/crm', element: <CrmPipelinePage /> },
   { path: '/sales', element: <SalesPage /> },
+  { path: '/sell', element: <SellerPage /> },
 ];
 
 const authRoutes: AppRoute[] = [

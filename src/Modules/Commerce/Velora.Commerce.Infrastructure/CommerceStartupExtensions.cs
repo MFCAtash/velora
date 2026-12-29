@@ -6,6 +6,7 @@ using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Application.Pricing;
 using Velora.Commerce.Application.Sales;
+using Velora.Commerce.Application.SellerSubmissions;
 
 namespace Velora.Commerce.Infrastructure;
 
@@ -55,12 +56,17 @@ public static class DependencyInjection
         services.AddScoped<ISalesService, SalesService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderSagaService, OrderSagaService>();
+        services.AddScoped<ISellerSubmissionRepository, SellerSubmissionRepository>();
+        services.AddSingleton<ISellerPhotoProcessor, SkiaSharpSellerPhotoProcessor>();
+        services.AddSingleton<ISellerPhotoStore>(provider =>
+            new LocalSellerPhotoStore(provider.GetService<IConfiguration>() ?? new ConfigurationBuilder().Build()));
         services.AddSingleton<IDatabaseApplyPolicy, DatabaseApplyPolicy>();
 
         services.AddHealthChecks()
             .AddDbContextCheck<CommerceDbContext>("commerce-db", tags: ["ready", "db"]);
 
         services.AddHostedService<SalesExpiryHostedService>();
+        services.AddHostedService<SellerPhotoCleanupHostedService>();
 
         // The Commerce outbox relay is intentionally not registered here: the
         // building block registers a single relay source, and Catalog already

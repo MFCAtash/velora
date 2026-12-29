@@ -79,6 +79,10 @@ export async function preloadRoute(pathname: string): Promise<void> {
     await import('../components/SalesPage');
     return;
   }
+  if (logical === '/sell') {
+    await import('../components/SellerPage');
+    return;
+  }
   if (logical === '/login') {
     await import('../components/auth/LoginPage');
     return;

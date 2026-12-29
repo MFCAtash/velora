@@ -5,6 +5,7 @@ using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Commerce.Application.Listings;
 using Velora.Commerce.Domain.Listings;
 using Velora.Commerce.Domain.Pricing;
+using Velora.Commerce.Domain.SellerSubmissions;
 
 namespace Velora.Commerce.Infrastructure;
 
@@ -25,6 +26,10 @@ public sealed class CommerceUnitOfWork(CommerceDbContext dbContext) : ICommerceU
             .Select(entry => (AggregateRoot<Guid>)entry.Entity)
             .Concat(dbContext.ChangeTracker
                 .Entries<PriceBookEntry>()
+                .Where(entry => entry.Entity.DomainEvents.Count > 0)
+                .Select(entry => (AggregateRoot<Guid>)entry.Entity))
+            .Concat(dbContext.ChangeTracker
+                .Entries<SellerSubmission>()
                 .Where(entry => entry.Entity.DomainEvents.Count > 0)
                 .Select(entry => (AggregateRoot<Guid>)entry.Entity))
             .ToList();

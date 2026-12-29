@@ -64,6 +64,25 @@ public sealed class ResourceAuthorizationTests
     [InlineData(Roles.Finance, "Report", "read", false)]
     [InlineData(Roles.Support, "Kb", "read", false)]
     [InlineData(Roles.Support, "Dispute", "read", false)]
+    // I-20 seller submissions: customer grants are owner-scoped (a null owner is denied, see the
+    // dedicated owner-scoped test); only SalesManager/Admin may review; staff read as listed.
+    [InlineData(Roles.Customer, "SellerSubmission", "create", false)]
+    [InlineData(Roles.Customer, "SellerSubmission", "read", false)]
+    [InlineData(Roles.Customer, "SellerSubmission", "withdraw", false)]
+    [InlineData(Roles.Customer, "SellerSubmission", "review", false)]
+    [InlineData(Roles.SalesAgent, "SellerSubmission", "read", true)]
+    [InlineData(Roles.SalesAgent, "SellerSubmission", "create", false)]
+    [InlineData(Roles.SalesAgent, "SellerSubmission", "review", false)]
+    [InlineData(Roles.SalesManager, "SellerSubmission", "read", true)]
+    [InlineData(Roles.SalesManager, "SellerSubmission", "review", true)]
+    [InlineData(Roles.SalesManager, "SellerSubmission", "withdraw", false)]
+    [InlineData(Roles.InventoryManager, "SellerSubmission", "read", true)]
+    [InlineData(Roles.InventoryManager, "SellerSubmission", "review", false)]
+    [InlineData(Roles.Support, "SellerSubmission", "read", true)]
+    [InlineData(Roles.Support, "SellerSubmission", "review", false)]
+    [InlineData(Roles.Finance, "SellerSubmission", "read", false)]
+    [InlineData(Roles.ContentEditor, "SellerSubmission", "read", false)]
+    [InlineData(Roles.Admin, "SellerSubmission", "review", true)]
     // Deliberate gaps: Support has no Payment or Catalog read grant; Finance has no Catalog grant.
     [InlineData(Roles.Support, "Payment", "read", false)]
     [InlineData(Roles.Support, "Catalog", "read", false)]
@@ -127,6 +146,34 @@ public sealed class ResourceAuthorizationTests
     {
         Assert.True(Matrix.CanAccess(Roles.SalesManager, "Order", "read", Guid.NewGuid(), Guid.NewGuid()));
         Assert.True(Matrix.CanAccess(Roles.Admin, "Order", "delete", Guid.NewGuid(), Guid.NewGuid()));
+    }
+
+    [Fact]
+    public void Customer_seller_submission_access_is_owner_scoped_only()
+    {
+        var owner = Guid.NewGuid();
+        var other = Guid.NewGuid();
+
+        Assert.True(Matrix.CanAccess(Roles.Customer, "SellerSubmission", "create", owner, owner));
+        Assert.True(Matrix.CanAccess(Roles.Customer, "SellerSubmission", "read", owner, owner));
+        Assert.True(Matrix.CanAccess(Roles.Customer, "SellerSubmission", "withdraw", owner, owner));
+        Assert.False(Matrix.CanAccess(Roles.Customer, "SellerSubmission", "read", other, owner));
+        Assert.False(Matrix.CanAccess(Roles.Customer, "SellerSubmission", "withdraw", other, owner));
+        Assert.False(Matrix.CanAccess(Roles.Customer, "SellerSubmission", "read", null, owner));
+    }
+
+    [Fact]
+    public void Only_review_capable_staff_may_decide_seller_submissions()
+    {
+        var owner = Guid.NewGuid();
+        var reviewer = Guid.NewGuid();
+
+        Assert.True(Matrix.CanAccess(Roles.SalesManager, "SellerSubmission", "review", owner, reviewer));
+        Assert.True(Matrix.CanAccess(Roles.Admin, "SellerSubmission", "review", owner, reviewer));
+        Assert.False(Matrix.CanAccess(Roles.SalesAgent, "SellerSubmission", "review", owner, reviewer));
+        Assert.False(Matrix.CanAccess(Roles.Support, "SellerSubmission", "review", owner, reviewer));
+        Assert.False(Matrix.CanAccess(Roles.InventoryManager, "SellerSubmission", "review", owner, reviewer));
+        Assert.True(Matrix.CanAccess(Roles.SalesAgent, "SellerSubmission", "read", owner, reviewer));
     }
 
     private static ObjectLevelAuthorization CreateAuthorization(params string[] roles)

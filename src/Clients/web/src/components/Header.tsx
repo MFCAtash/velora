@@ -47,6 +47,7 @@ export function Header() {
     { to: '/#catalog', label: 'header.nav.products', hash: '#catalog' },
     { to: '/favorites', label: 'header.nav.favorites', count: discovery.favoriteIds.length },
     { to: '/catalog', label: 'header.nav.catalog' },
+    { to: '/sell', label: 'header.nav.sell' },
     { to: '/cart', label: 'header.nav.cart', count: cartCount },
     { to: '/login', label: 'header.nav.account' },
     ...(flags['content.articles'] ? [{ to: '/articles', label: 'header.nav.articles' as const }] : []),

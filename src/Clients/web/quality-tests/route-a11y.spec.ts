@@ -29,6 +29,7 @@ const routes: RouteDefinition[] = [
   { name: 'cart', path: '/en/cart', faPath: '/cart' },
   { name: 'compare', path: '/en/compare', faPath: '/compare' },
   { name: 'favorites', path: '/en/favorites', faPath: '/favorites' },
+  { name: 'sell', path: '/en/sell', faPath: '/sell' },
   // Public content and offline routes (gated by public flags; enabled in mock fixtures).
   { name: 'articles', path: '/en/articles', faPath: '/articles' },
   { name: 'article reader', path: '/en/articles/trim-comparison-guide', faPath: '/articles/trim-comparison-guide' },
