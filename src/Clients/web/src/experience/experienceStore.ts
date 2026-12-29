@@ -32,7 +32,7 @@ export interface ExperienceSnapshot {
 }
 
 /**
- * SSR snapshot uses the selected showcase default and a conservative static
+ * SSR snapshot uses the safe calm default and a conservative static
  * tier: the server never guesses device capability. The client store adopts
  * cookies and media queries before React reads its snapshot, and `theme-init.js`
  * applies the effective reduced-motion override before first paint.

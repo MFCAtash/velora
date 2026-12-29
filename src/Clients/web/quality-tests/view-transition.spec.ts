@@ -19,9 +19,10 @@ function spyOnViewTransitions() {
 test.describe('view transitions enabled', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('SPA navigation starts a view transition by default (showcase)', async ({ page }) => {
+  test('SPA navigation starts a view transition when the visitor opts into showcase', async ({ page }) => {
     await page.addInitScript(spyOnViewTransitions);
     await applyFixedTheme(page);
+    await applyExperienceCookie(page, { preset: 'showcase', calm: false });
     await page.goto('/en');
     await waitForStablePage(page);
     await expect(page.locator('html')).toHaveAttribute('data-experience', 'showcase');
@@ -83,6 +84,7 @@ test.describe('view transitions enabled', () => {
   test('theme sunrise runs only outside calm/reduced motion and falls back to a plain swap', async ({ page }) => {
     await page.addInitScript(spyOnViewTransitions);
     await applyFixedTheme(page);
+    await applyExperienceCookie(page, { preset: 'showcase', calm: false });
     await page.goto('/en');
     await waitForStablePage(page);
 

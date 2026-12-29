@@ -10253,6 +10253,57 @@ img {
 
 /* ---------- Experience, density, focus mode, privacy center, experiment lab ---------- */
 
+html[data-density="spacious"] {
+  --space-4: 20px;
+  --space-5: 30px;
+  --space-6: 40px;
+  --space-7: 58px;
+  --space-8: 78px;
+}
+
+html[data-density="spacious"] .header-inner {
+  padding-block: 18px;
+}
+
+html[data-density="spacious"] .catalog {
+  padding-block: 60px 92px;
+}
+
+html[data-density="spacious"] .page-head {
+  padding-block: 54px 30px;
+}
+
+html[data-density="spacious"] .section-heading {
+  margin-bottom: 32px;
+}
+
+html[data-density="spacious"] .vehicle-grid {
+  gap: 30px;
+}
+
+html[data-density="spacious"] .vehicle-body {
+  gap: 14px;
+  padding: 22px 22px 24px;
+}
+
+html[data-density="spacious"] .ui-glass {
+  padding: var(--space-5);
+}
+
+html[data-density="spacious"] .ui-gallery {
+  gap: var(--space-5);
+  margin-block: 10px var(--space-5);
+}
+
+html[data-density="spacious"] .pref-block {
+  padding-block: 12px;
+}
+
+html[data-density="spacious"] .data-grid th,
+html[data-density="spacious"] .data-grid td {
+  padding-block: 14px;
+}
+
 html[data-density="compact"] {
   --space-4: 12px;
   --space-5: 18px;
@@ -10828,6 +10879,15 @@ html[dir="rtl"] .toast-host {
 .toast-close:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 2px;
+}
+
+html[data-density="spacious"] .toast-host {
+  gap: 14px;
+}
+
+html[data-density="spacious"] .toast {
+  gap: 10px 14px;
+  padding: 14px 18px;
 }
 
 html[data-density="compact"] .toast-host {

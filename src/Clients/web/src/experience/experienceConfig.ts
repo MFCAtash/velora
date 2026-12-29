@@ -1,10 +1,12 @@
 /**
  * Experience presets, density and persisted preference shape. These values are
  * local-only presentation choices stored in first-party cookies (no Web Storage).
- * The selected default is the showcase preset: allowed effects stay active until
- * the visitor chooses calm/balanced, while reduced motion and Save-Data always
- * collapse the effective preset to calm. The SSR tier stays conservative because
- * the server never pretends a device capability was detected.
+ * The default is the safe calm preset: decorative effects stay off until the
+ * visitor explicitly opts into balanced/showcase, while reduced motion and
+ * Save-Data always collapse the effective preset to calm. Density stays
+ * comfortable with spacious/compact as opt-in reading preferences. The SSR
+ * tier stays conservative because the server never pretends a device capability
+ * was detected.
  */
 
 export const experienceTierIds = ['static', 'low', 'medium', 'high'] as const;
@@ -13,16 +15,16 @@ export type ExperienceTier = (typeof experienceTierIds)[number];
 export const experiencePresetIds = ['calm', 'balanced', 'showcase'] as const;
 export type ExperiencePreset = (typeof experiencePresetIds)[number];
 
-export const densityIds = ['comfortable', 'compact'] as const;
+export const densityIds = ['comfortable', 'compact', 'spacious'] as const;
 export type Density = (typeof densityIds)[number];
 
 export const experienceCookieName = 'velora_experience';
 export const focusModeCookieName = 'velora_focus_mode';
 export const experienceCookieVersion = 1;
 
-export const defaultPreset: ExperiencePreset = 'showcase';
+export const defaultPreset: ExperiencePreset = 'calm';
 export const defaultDensity: Density = 'comfortable';
-export const defaultCalm = false;
+export const defaultCalm = true;
 
 export const experiencePresets = {
   calm: { particles: false, parallax: false, tilt: false, three: 'poster', ambient: false },

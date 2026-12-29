@@ -36,9 +36,13 @@ const presetKeys: Record<
   showcase: 'experience.preset.showcase'
 };
 
-const densityKeys: Record<Density, 'experience.density.comfortable' | 'experience.density.compact'> = {
+const densityKeys: Record<
+  Density,
+  'experience.density.comfortable' | 'experience.density.compact' | 'experience.density.spacious'
+> = {
   comfortable: 'experience.density.comfortable',
-  compact: 'experience.density.compact'
+  compact: 'experience.density.compact',
+  spacious: 'experience.density.spacious'
 };
 
 const tierKeys: Record<ExperienceTier, MessageKey> = {

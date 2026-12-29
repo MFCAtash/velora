@@ -39,6 +39,18 @@ export const ShowcaseCompact = meta.story({
   )
 });
 
+export const Spacious = meta.story({
+  render: () => (
+    <ExperimentLab
+      initialPreset="calm"
+      initialCalm
+      initialDensity="spacious"
+      initialTier="static"
+      initialFocusMode={false}
+    />
+  )
+});
+
 export const FocusMode = meta.story({
   render: () => (
     <ExperimentLab

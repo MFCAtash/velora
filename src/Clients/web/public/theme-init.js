@@ -99,11 +99,11 @@
       root.setAttribute('data-contrast', 'more');
     }
 
-    // Experience defaults are showcase/comfortable, with reduced motion and
-    // Save-Data still forcing calm. The cookie is a versioned JSON payload;
+    // Experience defaults are calm/comfortable, with reduced motion and
+    // Save-Data also forcing calm. The cookie is a versioned JSON payload;
     // malformed or unknown values fall back to those defaults.
-    var experiencePreset = 'showcase';
-    var experienceCalm = false;
+    var experiencePreset = 'calm';
+    var experienceCalm = true;
     var experienceDensity = 'comfortable';
     var experienceMatch = document.cookie.match(/(?:^|;\s*)velora_experience=([^;]+)/);
     if (experienceMatch) {
@@ -113,7 +113,7 @@
           experience &&
           experience.version === 1 &&
           ['calm', 'balanced', 'showcase'].indexOf(experience.preset) !== -1 &&
-          ['comfortable', 'compact'].indexOf(experience.density) !== -1
+          ['comfortable', 'compact', 'spacious'].indexOf(experience.density) !== -1
         ) {
           experiencePreset = experience.preset;
           experienceCalm =
@@ -123,7 +123,7 @@
           experienceDensity = experience.density;
         }
       } catch (experienceError) {
-        /* Keep showcase/comfortable defaults. */
+        /* Keep calm/comfortable defaults. */
       }
     }
     var reducedMotion =

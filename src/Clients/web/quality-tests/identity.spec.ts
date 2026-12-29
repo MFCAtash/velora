@@ -22,6 +22,7 @@ test.describe('F4 identity ornaments in showcase', () => {
     page
   }) => {
     await applyFixedTheme(page);
+    await applyExperienceCookie(page, { preset: 'showcase', calm: false });
     await page.goto('/en');
     await waitForStablePage(page);
     await expect(page.locator('html')).toHaveAttribute('data-experience', 'showcase');
@@ -99,6 +100,7 @@ test.describe('F4 identity ornaments in showcase', () => {
     page
   }) => {
     await applyFixedTheme(page);
+    await applyExperienceCookie(page, { preset: 'showcase', calm: false });
     await page.goto('/en?motionDebug=1');
     await waitForStablePage(page);
     await expect(page.locator('.particle-field-canvas')).toHaveCount(1);
@@ -130,6 +132,7 @@ test.describe('F4 identity ornaments in showcase', () => {
       });
     });
     await applyFixedTheme(page);
+    await applyExperienceCookie(page, { preset: 'showcase', calm: false });
     await page.goto('/en');
     await waitForStablePage(page);
     await expect(page.locator('.particle-field-canvas')).toHaveCount(0);

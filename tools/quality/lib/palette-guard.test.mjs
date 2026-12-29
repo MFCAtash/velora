@@ -57,7 +57,7 @@ test('server palette guard allowlists match the web catalogue', () => {
   const densityBlock = experienceSource.match(/export const densityIds = \[([\s\S]*?)\] as const;/);
   assert.ok(densityBlock, 'densityIds not found');
   const densities = [...densityBlock[1].matchAll(/'([a-z0-9-]+)'/g)].map((match) => match[1]);
-  assert.deepEqual(densities, ['comfortable', 'compact']);
+  assert.deepEqual(densities, ['comfortable', 'compact', 'spacious']);
 
   assert.deepEqual(parseIds(seasonSource, 'seasonIds'), [
     'off',
@@ -183,6 +183,13 @@ test('saved palette cookies are validated strictly', () => {
     isValidPaletteCookieValue(
       'velora_experience',
       JSON.stringify({ version: 1, preset: 'showcase', density: 'comfortable', tier: 'low' }),
+    ),
+    true,
+  );
+  assert.equal(
+    isValidPaletteCookieValue(
+      'velora_experience',
+      JSON.stringify({ version: 1, preset: 'calm', density: 'spacious' }),
     ),
     true,
   );

@@ -114,6 +114,11 @@ test.describe('experience pure policy', () => {
     expect(parseStoredExperience(JSON.stringify({ version: 2, preset: 'calm', density: 'comfortable' }))).toBeNull();
     expect(parseStoredExperience(JSON.stringify({ version: 1, preset: 'turbo', density: 'comfortable' }))).toBeNull();
     expect(parseStoredExperience(JSON.stringify({ version: 1, preset: 'calm', density: 'tiny' }))).toBeNull();
+    expect(parseStoredExperience(JSON.stringify({ version: 1, preset: 'calm', density: 'spacious' }))).toMatchObject({
+      preset: 'calm',
+      density: 'spacious',
+      calm: true
+    });
 
     const serialized = serializeStoredExperience({
       preset: 'showcase',
@@ -238,13 +243,16 @@ test.describe('experience pure policy', () => {
     registry.register(heavy('heavy-two'));
 
     const target = {} as HTMLElement;
-    expect(director.mount('heavy-one', target)).toBe(true);
-    expect(director.mount('heavy-two', target)).toBe(false);
+    // The safe default is calm, so heavy effects stay off until showcase is chosen.
+    expect(director.mount('heavy-one', target)).toBe(false);
+    expect(mounted).toEqual([]);
+    expect(director.mount('heavy-one', target, { preset: 'showcase' })).toBe(true);
+    expect(director.mount('heavy-two', target, { preset: 'showcase' })).toBe(false);
     expect(director.snapshot().mountedIds).toEqual(['heavy-one']);
     expect(mounted).toEqual(['heavy-one']);
 
     director.unmount('heavy-one');
-    expect(director.mount('heavy-two', target)).toBe(true);
+    expect(director.mount('heavy-two', target, { preset: 'showcase' })).toBe(true);
     expect(mounted).toEqual(['heavy-two']);
 
     director.pause();
@@ -257,14 +265,14 @@ test.describe('experience pure policy', () => {
 test.describe('experience defaults, calm, density and focus', () => {
   test.use({ reducedMotion: 'no-preference' });
 
-  test('defaults to showcase/comfortable pre-paint without cookies or Web Storage writes', async ({ page }) => {
+  test('defaults to calm/comfortable pre-paint without cookies or Web Storage writes', async ({ page }) => {
     await installStorageWriteSpy(page);
     await applyFixedTheme(page);
     await page.goto('/en');
     await waitForStablePage(page);
 
     const root = page.locator('html');
-    await expect(root).toHaveAttribute('data-experience', 'showcase');
+    await expect(root).toHaveAttribute('data-experience', 'calm');
     await expect(root).toHaveAttribute('data-density', 'comfortable');
     expect(await page.evaluate(() => document.documentElement.hasAttribute('data-focus-mode'))).toBe(false);
 
@@ -282,9 +290,9 @@ test.describe('experience defaults, calm, density and focus', () => {
       element.remove();
       return result;
     });
-    expect(probe.animationName).toBe('spin');
-    expect(probe.animationDuration).toBe('1s');
-    expect(probe.transitionDuration).toBe('0.3s');
+    expect(probe.animationName).toBe('none');
+    expect(probe.animationDuration).toBe('0s');
+    expect(probe.transitionDuration).toBe('0s');
 
     const cookie = await page.evaluate(() => document.cookie);
     expect(cookie).not.toContain('velora_experience=');
@@ -530,7 +538,8 @@ test.describe('privacy center', () => {
     expect(afterAppearance).toContain(`${discoveryCookieNames.compareIds}=`);
 
     await page.locator('[data-privacy-clear="experience"]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-experience', 'showcase');
+    await expect(page.locator('html')).toHaveAttribute('data-experience', 'calm');
+    await expect(page.locator('html')).toHaveAttribute('data-density', 'comfortable');
     const afterExperience = await page.evaluate(() => document.cookie);
     expect(afterExperience).not.toContain('velora_experience=');
     expect(afterExperience).not.toContain('velora_focus_mode=');

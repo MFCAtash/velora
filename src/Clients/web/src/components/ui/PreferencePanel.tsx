@@ -58,9 +58,13 @@ const experiencePresetKey: Record<
   showcase: 'experience.preset.showcase'
 };
 
-const densityKey: Record<Density, 'experience.density.comfortable' | 'experience.density.compact'> = {
+const densityKey: Record<
+  Density,
+  'experience.density.comfortable' | 'experience.density.compact' | 'experience.density.spacious'
+> = {
   comfortable: 'experience.density.comfortable',
-  compact: 'experience.density.compact'
+  compact: 'experience.density.compact',
+  spacious: 'experience.density.spacious'
 };
 
 const seasonKey: Record<
@@ -169,7 +173,7 @@ export function PreferencePanel({ initialOpen = false }: PreferencePanelProps = 
 
             <div className="pref-block">
               <span className="pref-label">{t('experience.density')}</span>
-              <div className="pref-segment is-two" role="group" aria-label={t('experience.density')}>
+              <div className="pref-segment" role="group" aria-label={t('experience.density')}>
                 {densityIds.map((id) => (
                   <button
                     key={id}
