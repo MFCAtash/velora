@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
+using Velora.BuildingBlocks.Application;
 using Velora.Catalog.Application.Vehicles;
 using Velora.Identity.Domain;
 using Velora.IntegrationTests.Infrastructure;
@@ -51,6 +53,61 @@ public sealed class CatalogVehicleMediaApiTests : IAsyncDisposable
         Assert.True(servedBytes.Length > 12);
         Assert.Equal((byte)'R', servedBytes[0]);
         Assert.Equal((byte)'W', servedBytes[8]);
+    }
+
+    [DatabaseFact]
+    public async Task Quarantine_listing_requires_media_read_and_shows_only_unscanned_uploads()
+    {
+        await using var editor = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
+        var uploadResponse = await PostUploadAsync(
+            editor, "bmw-m5-g90-2026", CreatePng(120, 80), "quarantine.png");
+        Assert.Equal(HttpStatusCode.OK, uploadResponse.StatusCode);
+        var upload = await uploadResponse.Content.ReadFromJsonAsync<VehicleMediaUploadDto>();
+        Assert.NotNull(upload);
+        Assert.Equal("Quarantined", upload!.Status);
+
+        using var anonymous = _factory.CreateSecureClient();
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            (await anonymous.GetAsync("/api/v1/catalog/admin/media/quarantine")).StatusCode);
+
+        await using var customer = await TestAuth.SignInAsync(_factory, Roles.Customer);
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            (await customer.Client.GetAsync("/api/v1/catalog/admin/media/quarantine")).StatusCode);
+
+        await using var reviewer = await TestAuth.SignInAsync(_factory, Roles.DataReviewer);
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            (await reviewer.Client.GetAsync("/api/v1/catalog/admin/media/quarantine")).StatusCode);
+
+        var listResponse = await editor.Client.GetAsync("/api/v1/catalog/admin/media/quarantine");
+        Assert.Equal(HttpStatusCode.OK, listResponse.StatusCode);
+        Assert.Contains("no-store", listResponse.Headers.CacheControl?.ToString() ?? string.Empty);
+        var rows = await listResponse.Content.ReadFromJsonAsync<List<QuarantinedVehicleMediaDto>>();
+        Assert.NotNull(rows);
+        Assert.Contains(
+            rows!,
+            row => row.Id == upload.Id
+                && row.VehicleId == "bmw-m5-g90-2026"
+                && row.Status == "Quarantined"
+                && row.OriginalFileName == "quarantine.png");
+
+        var processResponse = await editor.PostJsonAsync(
+            $"/api/v1/catalog/vehicles/bmw-m5-g90-2026/media/{upload.Id}/process", new { });
+        Assert.Equal(HttpStatusCode.OK, processResponse.StatusCode);
+
+        var after = await editor.Client.GetFromJsonAsync<List<QuarantinedVehicleMediaDto>>(
+            "/api/v1/catalog/admin/media/quarantine");
+        Assert.NotNull(after);
+        Assert.DoesNotContain(after!, row => row.Id == upload.Id);
+
+        using var scope = _factory.Services.CreateScope();
+        var audit = scope.ServiceProvider.GetRequiredService<IAuditQuery>();
+        var events = await audit.SearchAsync(new AuditQuery(Module: "Catalog", Action: "media.process"));
+        Assert.Contains(
+            events.Items,
+            item => item.ResourceId == $"bmw-m5-g90-2026:{upload.Id}" && item.Outcome == "success");
     }
 
     [DatabaseFact]

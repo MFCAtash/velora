@@ -377,15 +377,59 @@ public static class VehiclesEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        app.MapGroup("/api/v1/catalog/admin/media").WithTags(Tag)
+            .MapGet("/quarantine", async (
+                    HttpContext http,
+                    ListQuarantinedMediaHandler handler,
+                    IResourceAuthorization authorization,
+                    int? take = null,
+                    CancellationToken cancellationToken = default) =>
+                {
+                    authorization.RequireAccess("Media", "read");
+                    http.Response.Headers.CacheControl = "no-store";
+                    var rows = await handler.HandleAsync(new ListQuarantinedMediaQuery(take ?? 50), cancellationToken);
+                    return TypedResults.Ok(rows);
+                })
+            .RequireAuthorization()
+            .WithName("ListQuarantinedVehicleMedia")
+            .WithSummary("Lists vehicle media awaiting scan in quarantine (staff with Media:read).")
+            .Produces<IReadOnlyList<QuarantinedVehicleMediaDto>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
         group.MapPost("/{id}/media/{mediaId}/process", async Task<IResult> (
                 string id,
                 long mediaId,
+                HttpContext http,
                 ProcessVehicleMediaHandler handler,
                 IResourceAuthorization authorization,
+                IAuditRecorder audit,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Media", "update");
                 var result = await handler.HandleAsync(new ProcessVehicleMediaCommand(id, mediaId), cancellationToken);
+                if (result.IsSuccess)
+                {
+                    Guid? userId = Guid.TryParse(
+                        http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+                        out var parsed)
+                        ? parsed
+                        : null;
+                    var actor = http.User.Identity?.Name ?? userId?.ToString();
+                    await audit.RecordAsync(
+                        new AuditRecord(
+                            AuditCategories.Security,
+                            "Catalog",
+                            "media.process",
+                            "Media",
+                            $"{id}:{mediaId}",
+                            "success",
+                            userId,
+                            actor,
+                            http.TraceIdentifier,
+                            http.Connection.RemoteIpAddress?.ToString()),
+                        cancellationToken);
+                }
+
                 return result.ToHttpResult(TypedResults.Ok);
             })
             .WithMetadata(new RequireAntiforgeryTokenAttribute(true))

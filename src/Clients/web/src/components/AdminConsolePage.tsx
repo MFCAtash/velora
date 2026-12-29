@@ -38,6 +38,7 @@ import { mediaUrl } from '../media/media';
 import type { OrderDto } from '../orders/ordersApi';
 import { AdminContentPanel } from './AdminContentPanel';
 import { AdminFeatureFlagsPanel } from './AdminFeatureFlagsPanel';
+import { AdminStaffCockpit } from './AdminStaffCockpit';
 import { DataGrid, type DataGridColumn } from './ui/DataGrid';
 import { KpiCard } from './ui/KpiCard';
 import { MoneyText } from './ui/MoneyText';
@@ -61,6 +62,7 @@ const SIDE_ITEMS: { key: MessageKey; href?: string }[] = [
   { key: 'admin.side.dashboard', href: '#admin-overview' },
   { key: 'admin.side.listings', href: '#admin-listings' },
   { key: 'admin.side.publication', href: '#admin-publication' },
+  { key: 'admin.side.cockpit', href: '#admin-cockpit' },
   { key: 'admin.side.content', href: '#admin-content' },
   { key: 'admin.side.flags', href: '#admin-flags' },
   { key: 'admin.side.leads', href: '/crm' },
@@ -816,6 +818,8 @@ export function AdminConsolePage() {
             </div>
           ) : null}
         </section>
+
+        <AdminStaffCockpit roles={user.roles} />
 
         <AdminContentPanel canWrite={canWriteContent} canPublish={canPublishContent} />
 

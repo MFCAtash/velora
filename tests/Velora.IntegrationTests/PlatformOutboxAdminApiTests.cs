@@ -40,6 +40,78 @@ public sealed class PlatformOutboxAdminApiTests : IAsyncDisposable
     }
 
     [DatabaseFact]
+    public async Task Deferred_outbox_rows_are_listed_for_readers_only()
+    {
+        var delayedId = Guid.CreateVersion7();
+        var plainPendingId = Guid.CreateVersion7();
+        var processedId = Guid.CreateVersion7();
+        var deadId = Guid.CreateVersion7();
+        var now = DateTimeOffset.UtcNow;
+        await SeedOutboxAsync(db =>
+        {
+            db.OutboxMessages.Add(new OutboxMessage
+            {
+                Id = delayedId,
+                Module = "content",
+                Type = "ArticlePublishScheduled",
+                Payload = "{}",
+                OccurredAt = now.AddMinutes(-5),
+                NextAttemptAt = now.AddHours(2),
+            });
+            db.OutboxMessages.Add(new OutboxMessage
+            {
+                Id = plainPendingId,
+                Module = "Catalog",
+                Type = "catalog.vehicle.published",
+                Payload = "{}",
+                OccurredAt = now,
+            });
+            db.OutboxMessages.Add(new OutboxMessage
+            {
+                Id = processedId,
+                Module = "Catalog",
+                Type = "catalog.vehicle.published",
+                Payload = "{}",
+                OccurredAt = now.AddMinutes(-5),
+                ProcessedAt = now,
+                NextAttemptAt = now.AddHours(1),
+            });
+            db.OutboxMessages.Add(new OutboxMessage
+            {
+                Id = deadId,
+                Module = "Catalog",
+                Type = "catalog.vehicle.published",
+                Payload = "{}",
+                OccurredAt = now.AddMinutes(-5),
+                DeadLetteredAt = now,
+                Attempts = 10,
+                NextAttemptAt = now.AddHours(1),
+            });
+        });
+
+        using var anonymous = _factory.CreateSecureClient();
+        Assert.Equal(
+            HttpStatusCode.Unauthorized,
+            (await anonymous.GetAsync("/api/v1/platform/outbox/deferred")).StatusCode);
+
+        await using var customer = await TestAuth.SignInAsync(_factory, Roles.Customer);
+        Assert.Equal(
+            HttpStatusCode.Forbidden,
+            (await customer.Client.GetAsync("/api/v1/platform/outbox/deferred")).StatusCode);
+
+        await using var support = await TestAuth.SignInAsync(_factory, Roles.Support);
+        var response = await support.Client.GetAsync("/api/v1/platform/outbox/deferred");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("no-store", response.Headers.CacheControl?.ToString() ?? string.Empty);
+        var rows = await response.Content.ReadFromJsonAsync<List<OutboxMessageView>>();
+        Assert.NotNull(rows);
+        Assert.Contains(rows!, row => row.Id == delayedId && row.NextAttemptAt == now.AddHours(2));
+        Assert.DoesNotContain(rows!, row => row.Id == plainPendingId);
+        Assert.DoesNotContain(rows!, row => row.Id == processedId);
+        Assert.DoesNotContain(rows!, row => row.Id == deadId);
+    }
+
+    [DatabaseFact]
     public async Task Dead_letters_can_be_inspected_replayed_once_and_audited()
     {
         var deadId = Guid.CreateVersion7();

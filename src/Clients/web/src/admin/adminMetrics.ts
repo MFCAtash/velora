@@ -54,6 +54,22 @@ export function adminCanPublishContent(roles: string[]): boolean {
   return roles.some((role) => (CONTENT_PUBLISH_ROLES as readonly string[]).includes(role));
 }
 
+/**
+ * Staff cockpit hints mirroring Identity `AuthorizationService`: `Outbox:read` for Support/Admin,
+ * `Outbox:replay` for Admin, and `Media:read|update` for editors/managers/Admin. The server
+ * remains the source of truth; these only hide actions that would certainly be refused.
+ */
+const OUTBOX_REPLAY_ROLES = ['Admin'] as const;
+const MEDIA_MANAGE_ROLES = ['ContentEditor', 'ContentManager', 'Admin'] as const;
+
+export function adminCanReplayOutbox(roles: string[]): boolean {
+  return roles.some((role) => (OUTBOX_REPLAY_ROLES as readonly string[]).includes(role));
+}
+
+export function adminCanManageMedia(roles: string[]): boolean {
+  return roles.some((role) => (MEDIA_MANAGE_ROLES as readonly string[]).includes(role));
+}
+
 const DAY_MS = 86_400_000;
 
 export interface WeeklyBucket {

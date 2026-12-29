@@ -61,6 +61,24 @@ public static class OutboxAdminEndpoints
             .Produces<IReadOnlyList<OutboxMessageView>>()
             .ProducesProblem(StatusCodes.Status403Forbidden);
 
+        group.MapGet("/deferred", async (
+                HttpContext http,
+                int? take,
+                IOutboxAdminStore store,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Outbox", "read");
+                http.Response.Headers.CacheControl = "no-store";
+                var rows = await store.ListDeferredAsync(take ?? 50, cancellationToken);
+                return Results.Ok(rows);
+            })
+            .RequireAuthorization()
+            .WithName("ListOutboxDeferred")
+            .WithSummary("Pending outbox rows with delayed delivery (authorized staff only).")
+            .Produces<IReadOnlyList<OutboxMessageView>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
         group.MapGet("/{id:guid}", async (
                 Guid id,
                 HttpContext http,

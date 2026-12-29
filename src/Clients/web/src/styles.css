@@ -14569,3 +14569,146 @@ html[data-focus-mode="on"] .girih-divider {
     grid-template-columns: 1fr;
   }
 }
+
+/* Admin staff operations cockpit (I-14) */
+
+.admin-cockpit-refresh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.admin-cockpit-refresh-note {
+  margin: 0 0 var(--space-4);
+}
+
+.admin-cockpit-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.admin-cockpit-toolbar > :first-child {
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+
+.admin-cockpit-block {
+  margin-top: var(--space-5);
+}
+
+.admin-cockpit-block h4 {
+  margin: 0 0 var(--space-2);
+  font-size: 15px;
+}
+
+.admin-cockpit-block > .admin-muted {
+  margin: 0 0 var(--space-3);
+}
+
+.admin-cockpit-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.admin-cockpit-stats > div {
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.admin-cockpit-stats dt {
+  margin: 0 0 4px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.admin-cockpit-stats dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.admin-cockpit-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.admin-cockpit-error {
+  display: inline-block;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.admin-cockpit-detail {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.admin-cockpit-detail h5 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.admin-cockpit-detail-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.admin-cockpit-detail-list dt {
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.admin-cockpit-detail-list dd {
+  margin: 2px 0 0;
+  color: var(--ink);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-cockpit-notice {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 12.5px;
+  line-height: 1.8;
+}
+
+.admin-cockpit-notice.is-error {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger);
+}
+
+.admin-cockpit-failure {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.admin-cockpit-confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}

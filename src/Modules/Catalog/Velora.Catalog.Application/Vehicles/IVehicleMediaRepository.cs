@@ -10,6 +10,11 @@ public interface IVehicleMediaRepository
         long mediaId,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<VehicleMedia>> ListByStatusAsync(
+        MediaStatus status,
+        int take = 50,
+        CancellationToken cancellationToken = default);
+
     void Add(VehicleMedia media);
 }
 

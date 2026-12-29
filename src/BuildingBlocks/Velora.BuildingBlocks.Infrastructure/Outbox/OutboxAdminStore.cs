@@ -54,6 +54,21 @@ public sealed class EfOutboxAdminStore<TContext>(TContext dbContext, IClock cloc
         return rows.Select(ToView).ToList();
     }
 
+    public async Task<IReadOnlyList<OutboxMessageView>> ListDeferredAsync(
+        int take = 50,
+        CancellationToken cancellationToken = default)
+    {
+        var limit = Math.Clamp(take, 1, 200);
+        var rows = await dbContext.OutboxMessages
+            .AsNoTracking()
+            .Where(m => m.ProcessedAt == null && m.DeadLetteredAt == null && m.NextAttemptAt != null)
+            .OrderBy(m => m.NextAttemptAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        return rows.Select(ToView).ToList();
+    }
+
     public async Task<OutboxMessageView?> GetAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var row = await dbContext.OutboxMessages

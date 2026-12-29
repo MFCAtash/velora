@@ -101,6 +101,9 @@ public interface IOutboxAdminStore
 
     Task<IReadOnlyList<OutboxMessageView>> ListDeadLettersAsync(int take = 50, CancellationToken cancellationToken = default);
 
+    /// <summary>Pending rows with a future <c>NextAttemptAt</c> (delayed/scheduled delivery), soonest first.</summary>
+    Task<IReadOnlyList<OutboxMessageView>> ListDeferredAsync(int take = 50, CancellationToken cancellationToken = default);
+
     Task<OutboxMessageView?> GetAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>Returns a dead-lettered row to the pending queue with attempts reset; false when not found/not dead-lettered.</summary>

@@ -6,6 +6,12 @@ import listingsFixture from './fixtures/listings.json';
 import specsFixture from './fixtures/specs.json';
 import { mockArticles } from './fixtures/articles';
 import { createMockStaffArticles } from './fixtures/staffArticles';
+import {
+  createMockDeadLetters,
+  createMockDeferredOutbox,
+  createMockQuarantinedMedia,
+  MOCK_OUTBOX_STATS_SEED
+} from './fixtures/cockpit';
 import type { Brand, VehicleCard, VehicleDetail, VehicleSuggestion } from '../api/catalog';
 import type { ListingCard } from '../api/listings';
 import type {
@@ -520,6 +526,45 @@ function staffMutationGuard(cookies: Record<string, string>) {
   if (cookies[MOCK_FAIL_COOKIE] === 'content-forbidden') return staffError('auth.forbidden', 403);
   return null;
 }
+
+// ---- I-14 staff cockpit mocks: role matrix mirrors Identity AuthorizationService ----
+
+const MOCK_ROLE_PERMISSIONS: Record<string, Record<string, string[]>> = {
+  Support: { Lead: ['read', 'update'], Order: ['read'], Outbox: ['read'], Listing: ['read'] },
+  ContentEditor: { Catalog: ['*'], Media: ['*'], Content: ['read', 'write', 'submit'], Listing: ['read'] },
+  ContentManager: { Catalog: ['*'], Media: ['*'], Content: ['*'], FeatureFlag: ['read', 'update'], Listing: ['read'] },
+  DataReviewer: { Catalog: ['read', 'update'], Listing: ['read'] },
+  SalesManager: { Lead: ['*'], Order: ['*'], Quotation: ['*'], Listing: ['*'], Price: ['read'] },
+  SalesAgent: { Lead: ['read', 'update'], Order: ['read', 'update'], Catalog: ['read'], Quotation: ['read', 'create', 'update'], Listing: ['read'] },
+  Finance: { Payment: ['read', 'confirm'], Price: ['read', 'approve'], Listing: ['read'] },
+  InventoryManager: { Reservation: ['*'], Inspection: ['*'], Catalog: ['read'], Listing: ['read'] }
+};
+
+function mockRoles(cookies: Record<string, string>): string[] {
+  const role = cookies.velora_mock_role;
+  return role ? [role] : ['Admin'];
+}
+
+function mockCan(cookies: Record<string, string>, resource: string, action: string): boolean {
+  const roles = mockRoles(cookies);
+  return roles.some((role) => {
+    if (role === 'Admin') return true;
+    const resources = MOCK_ROLE_PERMISSIONS[role];
+    if (!resources) return false;
+    const actions = resources[resource] ?? resources['*'];
+    return Boolean(actions && (actions.includes('*') || actions.includes(action)));
+  });
+}
+
+function cockpitRoleGuard(cookies: Record<string, string>, resource: string, action: string) {
+  if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
+  if (!mockCan(cookies, resource, action)) return staffError('auth.forbidden', 403);
+  return null;
+}
+
+const mockDeadLetters = createMockDeadLetters();
+const mockDeferredOutbox = createMockDeferredOutbox();
+const mockQuarantinedMedia = createMockQuarantinedMedia();
 
 function staffArticlePrecondition(
   article: ArticleDto,
@@ -1929,6 +1974,92 @@ export const handlers = [
   http.delete('/api/v1/commerce/cart', async () => {
     cartIds.clear();
     return HttpResponse.json(cartPayload());
+  }),
+
+  // I-14 staff operations cockpit: role-gated reads (Outbox:read, Media:read) and limited
+  // confirmed actions (Outbox:replay, Media:update). Failure cookies simulate outages/conflicts.
+  http.get('/api/v1/platform/outbox/stats', async ({ cookies }) => {
+    const guard = cockpitRoleGuard(cookies, 'Outbox', 'read');
+    if (guard) return guard;
+    if (cookies[MOCK_FAIL_COOKIE] === 'outbox') return staffError('outbox.unavailable', 503);
+    return HttpResponse.json(
+      {
+        pending: MOCK_OUTBOX_STATS_SEED.pending + mockDeferredOutbox.length,
+        retrying: mockDeferredOutbox.filter((row) => row.attempts > 0).length,
+        deadLettered: mockDeadLetters.length,
+        processed: MOCK_OUTBOX_STATS_SEED.processed,
+        oldestPendingAt: MOCK_OUTBOX_STATS_SEED.oldestPendingAt
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }),
+
+  http.get('/api/v1/platform/outbox/dead-letters', async ({ cookies }) => {
+    const guard = cockpitRoleGuard(cookies, 'Outbox', 'read');
+    if (guard) return guard;
+    if (cookies[MOCK_FAIL_COOKIE] === 'outbox') return staffError('outbox.unavailable', 503);
+    return HttpResponse.json(mockDeadLetters, { headers: { 'Cache-Control': 'no-store' } });
+  }),
+
+  http.get('/api/v1/platform/outbox/deferred', async ({ cookies }) => {
+    const guard = cockpitRoleGuard(cookies, 'Outbox', 'read');
+    if (guard) return guard;
+    if (cookies[MOCK_FAIL_COOKIE] === 'outbox') return staffError('outbox.unavailable', 503);
+    return HttpResponse.json(mockDeferredOutbox, { headers: { 'Cache-Control': 'no-store' } });
+  }),
+
+  http.post('/api/v1/platform/outbox/:id/replay', async ({ params, cookies }) => {
+    const guard = cockpitRoleGuard(cookies, 'Outbox', 'replay');
+    if (guard) return guard;
+    if (cookies[MOCK_FAIL_COOKIE] === 'outbox-replay') {
+      return staffError('outbox.replay_failed', 503);
+    }
+    const index = mockDeadLetters.findIndex((row) => row.id === params.id);
+    if (index < 0) return staffError('outbox.not_found', 404);
+    const conflict = cookies[MOCK_FAIL_COOKIE] === 'outbox-replay-conflict';
+    const [replayed] = mockDeadLetters.splice(index, 1);
+    if (replayed) {
+      const now = new Date().toISOString();
+      // Mirrors the real replay: dead-lettered rows return to pending with a fresh budget.
+      mockDeferredOutbox.unshift({
+        ...replayed,
+        attempts: 0,
+        nextAttemptAt: now,
+        deadLetteredAt: null,
+        lastError: null
+      });
+    }
+    if (conflict) return staffError('outbox.replay_conflict', 409);
+    return HttpResponse.json(
+      { id: params.id, replayed: true },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }),
+
+  http.get('/api/v1/catalog/admin/media/quarantine', async ({ cookies }) => {
+    const guard = cockpitRoleGuard(cookies, 'Media', 'read');
+    if (guard) return guard;
+    if (cookies[MOCK_FAIL_COOKIE] === 'media') return staffError('media.unavailable', 503);
+    return HttpResponse.json(mockQuarantinedMedia, { headers: { 'Cache-Control': 'no-store' } });
+  }),
+
+  http.post('/api/v1/catalog/vehicles/:id/media/:mediaId/process', async ({ params, cookies }) => {
+    const guard = cockpitRoleGuard(cookies, 'Media', 'update');
+    if (guard) return guard;
+    if (cookies[MOCK_FAIL_COOKIE] === 'media-scan') {
+      return staffError('media.scan.unavailable', 503);
+    }
+    const mediaId = Number(params.mediaId);
+    const index = mockQuarantinedMedia.findIndex(
+      (row) => row.vehicleId === params.id && row.id === mediaId
+    );
+    if (index < 0) return staffError('media.not_found', 404);
+    const [processed] = mockQuarantinedMedia.splice(index, 1);
+    const infected = cookies[MOCK_FAIL_COOKIE] === 'media-infected';
+    return HttpResponse.json(
+      { ...processed, status: infected ? 'Rejected' : 'Processed' },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
   }),
 
   // F6A decision endpoints: server-side flag gate (fail closed), explicit assumptions,
