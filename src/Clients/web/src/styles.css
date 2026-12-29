@@ -14319,6 +14319,38 @@ html[data-focus-mode="on"] .girih-divider {
   color: var(--danger);
 }
 
+.admin-content-rejection {
+  margin: 0 0 var(--space-3);
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, var(--line));
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+
+.admin-content-rejection strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--danger);
+  font-size: 12.5px;
+}
+
+.admin-content-rejection p {
+  margin: 0 0 4px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.admin-content-rejection small,
+.admin-content-retention {
+  display: block;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.admin-content-retention {
+  margin: 0 0 var(--space-2);
+}
+
 .admin-content-locales {
   display: inline-flex;
   gap: 4px;

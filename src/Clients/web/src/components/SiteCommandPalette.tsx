@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { adminHasRole } from '../admin/adminMetrics';
 import { fetchVehicleSuggestions, type VehicleSuggestion } from '../api/catalog';
+import { api, type PublicArticleSummaryDto } from '../api/sdk';
 import { useAuth } from '../auth/useAuth';
 import { addRecentSearch, useDiscovery } from '../discovery/discoveryStore';
 import { useExperience } from '../experience/experienceStore';
@@ -16,11 +17,17 @@ import { CommandPalette, type CommandItem, type CommandStatus } from './ui/Comma
 
 interface SuggestionState {
   key: string;
-  items: VehicleSuggestion[];
+  vehicles: VehicleSuggestion[];
+  articles: PublicArticleSummaryDto[];
   status: 'loading' | 'ready' | 'error';
 }
 
-const emptySuggestionState: SuggestionState = { key: '', items: [], status: 'ready' };
+const emptySuggestionState: SuggestionState = {
+  key: '',
+  vehicles: [],
+  articles: [],
+  status: 'ready',
+};
 
 /**
  * Header launcher for the quick-navigation palette. Shortcut: Ctrl+K / Cmd+K.
@@ -73,30 +80,41 @@ export function SiteCommandPalette() {
   const trimmed = query.trim();
   const queryKey = normalizeSearchText(trimmed);
 
-  // Server-backed product suggestions: debounced, aborted on edit/close, and
-  // keyed by the normalized query so stale results are never displayed.
+  // Server-backed product and editorial suggestions: debounced, aborted on edit/close,
+  // and keyed by the normalized query so stale results are never displayed. Article
+  // search is requested only when the public content flag is enabled server-side.
   useEffect(() => {
     if (!open || queryKey.length < 2) return;
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
-      setSuggestionState({ key: queryKey, items: [], status: 'loading' });
-      fetchVehicleSuggestions(trimmed, controller.signal, 6)
-        .then((items) => {
-          if (!controller.signal.aborted) {
-            setSuggestionState({ key: queryKey, items, status: 'ready' });
-          }
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) {
-            setSuggestionState({ key: queryKey, items: [], status: 'error' });
-          }
+      setSuggestionState({ key: queryKey, vehicles: [], articles: [], status: 'loading' });
+      const vehicleRequest = fetchVehicleSuggestions(trimmed, controller.signal, 6);
+      const articleRequest = articlesEnabled
+        ? api.listPublicArticles(
+            { locale: language, search: trimmed, page: 1, pageSize: 5 },
+            controller.signal,
+          )
+        : Promise.resolve(null);
+      void Promise.allSettled([vehicleRequest, articleRequest]).then(([vehicleResult, articleResult]) => {
+        if (controller.signal.aborted) return;
+        const vehicleFailed = vehicleResult.status === 'rejected';
+        const articleFailed = articleResult.status === 'rejected';
+        setSuggestionState({
+          key: queryKey,
+          vehicles: vehicleResult.status === 'fulfilled' ? vehicleResult.value : [],
+          articles:
+            articleResult.status === 'fulfilled' && articleResult.value
+              ? articleResult.value.items
+              : [],
+          status: vehicleFailed || articleFailed ? 'error' : 'ready',
         });
+      });
     }, 180);
     return () => {
       window.clearTimeout(timer);
       controller.abort();
     };
-  }, [open, queryKey, trimmed]);
+  }, [articlesEnabled, language, open, queryKey, trimmed]);
 
   const currentSuggestions =
     queryKey.length >= 2 && suggestionState.key === queryKey ? suggestionState : null;
@@ -107,7 +125,11 @@ export function SiteCommandPalette() {
         ? 'error'
         : 'idle';
   const suggestions = useMemo(
-    () => (currentSuggestions?.status === 'ready' ? currentSuggestions.items : []),
+    () => (currentSuggestions ? currentSuggestions.vehicles : []),
+    [currentSuggestions]
+  );
+  const articleSuggestions = useMemo(
+    () => (currentSuggestions ? currentSuggestions.articles : []),
     [currentSuggestions]
   );
 
@@ -214,6 +236,23 @@ export function SiteCommandPalette() {
     [navigate, suggestions, t]
   );
 
+  const articleItems = useMemo<CommandItem[]>(
+    () =>
+      articlesEnabled
+        ? articleSuggestions.map((article) => ({
+            id: `article:${article.id}`,
+            label: article.title,
+            hint: article.summary || t('command.hint.article'),
+            keywords: [article.slug, article.locale],
+            group: t('command.group.articles'),
+            icon: '¶',
+            serverMatched: true,
+            run: () => navigate(`/articles/${article.slug}`),
+          }))
+        : [],
+    [articleSuggestions, articlesEnabled, navigate, t]
+  );
+
   const recentItems = useMemo<CommandItem[]>(
     () =>
       discovery.recentSearches.slice(0, 5).map((recent, index) => ({
@@ -229,8 +268,8 @@ export function SiteCommandPalette() {
   );
 
   const items = useMemo(
-    () => [...routeItems, ...actionItems, ...suggestionItems, ...recentItems],
-    [actionItems, recentItems, routeItems, suggestionItems]
+    () => [...routeItems, ...actionItems, ...suggestionItems, ...articleItems, ...recentItems],
+    [actionItems, articleItems, recentItems, routeItems, suggestionItems]
   );
 
   function handleSmartPaste(raw: string): void {

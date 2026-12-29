@@ -38,6 +38,7 @@ import { Dialog } from './ui/Dialog';
 import { Input } from './ui/Input';
 import { Select } from './ui/Select';
 import { Skeleton } from './ui/Skeleton';
+import { Textarea } from './ui/Textarea';
 
 interface AdminContentPanelProps {
   canWrite: boolean;
@@ -62,7 +63,7 @@ const STATUS_LABELS: Record<string, MessageKey> = {
   Archived: 'admin.content.status.Archived',
 };
 
-type WorkflowAction = 'submit' | 'publish' | 'reject' | 'cancel-schedule' | 'archive';
+type WorkflowAction = 'submit' | 'publish' | 'cancel-schedule' | 'archive';
 type BusyAction = WorkflowAction | 'schedule';
 
 interface PreviewState {
@@ -75,8 +76,11 @@ interface PreviewState {
 
 type ConfirmState =
   | { kind: 'archive' }
+  | { kind: 'reject' }
   | { kind: 'restore'; revision: ArticleRevisionDto }
   | null;
+
+const MAX_REJECTION_REASON = 500;
 
 function contentPillClass(status: string): string {
   if (status === 'Published') return 'is-ok';
@@ -138,6 +142,7 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
   const [confirmBusy, setConfirmBusy] = useState(false);
   const [confirmError, setConfirmError] = useState<MessageKey | null>(null);
   const [restoreSummary, setRestoreSummary] = useState('');
+  const [rejectReason, setRejectReason] = useState('');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -276,7 +281,6 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
       let next: ArticleResource;
       if (action === 'submit') next = await submitArticleForReview(id, etag);
       else if (action === 'publish') next = await publishArticle(id, etag);
-      else if (action === 'reject') next = await rejectArticle(id, etag);
       else if (action === 'cancel-schedule') next = await cancelScheduledArticle(id, etag);
       else next = await archiveArticle(id, etag);
       setDetail(next);
@@ -461,11 +465,18 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
     setConfirm({ kind: 'archive' });
   }
 
+  function openReject(): void {
+    setRejectReason('');
+    setConfirmError(null);
+    setConfirm({ kind: 'reject' });
+  }
+
   function closeConfirm(): void {
     if (confirmBusy) return;
     setConfirm(null);
     setConfirmError(null);
     setRestoreSummary('');
+    setRejectReason('');
   }
 
   async function runConfirm(): Promise<void> {
@@ -473,6 +484,17 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
     if (confirm.kind === 'restore' && restoreSummary.trim().length > 300) {
       setConfirmError('admin.content.error.changeSummary');
       return;
+    }
+    if (confirm.kind === 'reject') {
+      const reason = rejectReason.trim();
+      if (reason.length === 0) {
+        setConfirmError('admin.content.action.rejectReasonRequired');
+        return;
+      }
+      if (reason.length > MAX_REJECTION_REASON) {
+        setConfirmError('admin.content.action.rejectReasonTooLong');
+        return;
+      }
     }
     setConfirmBusy(true);
     setConfirmError(null);
@@ -488,6 +510,11 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
         setDetailState('ready');
         resetDiff();
         setPanelMessage({ kind: 'status', key: 'admin.content.notice.restored' });
+      } else if (confirm.kind === 'reject') {
+        const next = await rejectArticle(detail.article.id, rejectReason, detail.etag);
+        setDetail(next);
+        setDetailState('ready');
+        setPanelMessage({ kind: 'status', key: 'admin.content.notice.rejected' });
       } else {
         const next = await archiveArticle(detail.article.id, detail.etag);
         setDetail(next);
@@ -496,12 +523,14 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
       }
       setConfirm(null);
       setRestoreSummary('');
+      setRejectReason('');
       refreshList();
     } catch (error) {
       const info = articleErrorInfo(error);
       if (info.conflict || info.notFound) {
         setConfirm(null);
         setRestoreSummary('');
+        setRejectReason('');
         setPanelMessage({ kind: 'alert', key: info.key });
         refreshList();
         if (info.notFound) {
@@ -564,8 +593,16 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
     : [];
 
   const summaryError =
-    confirmError === 'admin.content.error.changeSummary' ? confirmError : null;
-  const confirmDialogError = confirmError && !summaryError ? confirmError : null;
+    confirm?.kind === 'restore' && confirmError === 'admin.content.error.changeSummary'
+      ? confirmError
+      : null;
+  const rejectReasonError =
+    confirm?.kind === 'reject' &&
+    (confirmError === 'admin.content.action.rejectReasonRequired' ||
+      confirmError === 'admin.content.action.rejectReasonTooLong')
+      ? confirmError
+      : null;
+  const confirmDialogError = confirmError && !summaryError && !rejectReasonError ? confirmError : null;
 
   return (
     <section id="admin-content" className="admin-table-card card" aria-labelledby="admin-content-title">
@@ -782,6 +819,19 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
                 </span>
               </p>
 
+              {article.rejectionReason ? (
+                <div className="admin-content-rejection" role="note">
+                  <strong>{t('admin.content.detail.rejectionTitle')}</strong>
+                  <p>{article.rejectionReason}</p>
+                  <small>
+                    {t('admin.content.detail.rejectionMeta', {
+                      by: article.rejectedBy ?? '—',
+                      date: article.rejectedAt ? formatDateTime(article.rejectedAt) : '—',
+                    })}
+                  </small>
+                </div>
+              ) : null}
+
               <div className="admin-content-detail-tools">
                 <button type="button" className="button button-ghost" onClick={() => void loadPreview()}>
                   {t('admin.content.detail.preview')}
@@ -817,6 +867,9 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
 
               <div className="admin-content-section">
                 <h5>{t('admin.content.detail.revisions')}</h5>
+                <p className="admin-muted admin-content-retention">
+                  {t('admin.content.detail.retentionNote')}
+                </p>
                 {revisions.length === 0 ? (
                   <p className="admin-muted">{t('admin.content.detail.noRevisions')}</p>
                 ) : (
@@ -940,12 +993,10 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
                   <button
                     type="button"
                     className="button button-ghost"
-                    disabled={actionBusy !== null}
-                    onClick={() => void runWorkflowAction('reject')}
+                    disabled={actionBusy !== null || confirmBusy}
+                    onClick={openReject}
                   >
-                    {actionBusy === 'reject'
-                      ? t('admin.content.action.working')
-                      : t('admin.content.action.reject')}
+                    {t('admin.content.action.reject')}
                   </button>
                 ) : null}
                 {canCancelSchedule ? (
@@ -1075,12 +1126,16 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
             ? t('admin.content.action.confirmTitle', {
                 number: formatNumber(confirm.revision.revisionNumber),
               })
-            : t('admin.content.action.confirmArchiveTitle')
+            : confirm?.kind === 'reject'
+              ? t('admin.content.action.confirmRejectTitle')
+              : t('admin.content.action.confirmArchiveTitle')
         }
         description={
           confirm?.kind === 'restore'
             ? t('admin.content.action.confirmDescription')
-            : t('admin.content.action.confirmArchiveDescription')
+            : confirm?.kind === 'reject'
+              ? t('admin.content.action.confirmRejectDescription')
+              : t('admin.content.action.confirmArchiveDescription')
         }
         onClose={closeConfirm}
         busy={confirmBusy}
@@ -1108,6 +1163,22 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
             }}
           />
         ) : null}
+        {confirm?.kind === 'reject' ? (
+          <Textarea
+            id={`${fieldPrefix}-reject-reason`}
+            label={t('admin.content.action.rejectReason')}
+            hint={t('admin.content.action.rejectReasonHint')}
+            value={rejectReason}
+            required
+            maxLength={MAX_REJECTION_REASON}
+            disabled={confirmBusy}
+            error={rejectReasonError ? t(rejectReasonError) : undefined}
+            onChange={(event) => {
+              setRejectReason(event.target.value);
+              setConfirmError(null);
+            }}
+          />
+        ) : null}
         <div className="admin-content-editor-actions">
           <button type="button" className="button button-ghost" disabled={confirmBusy} onClick={closeConfirm}>
             {t('admin.content.action.cancel')}
@@ -1123,7 +1194,9 @@ export function AdminContentPanel({ canWrite, canPublish }: AdminContentPanelPro
               : t(
                   confirm?.kind === 'restore'
                     ? 'admin.content.action.confirmRestore'
-                    : 'admin.content.action.confirmArchive',
+                    : confirm?.kind === 'reject'
+                      ? 'admin.content.action.confirmReject'
+                      : 'admin.content.action.confirmArchive',
                 )}
           </button>
         </div>

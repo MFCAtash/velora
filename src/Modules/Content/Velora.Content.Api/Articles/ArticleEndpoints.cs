@@ -46,6 +46,7 @@ public static class ArticleEndpoints
                 ListPublicArticlesHandler handler,
                 IPublicFeatureFlagGate featureGate,
                 string? locale = null,
+                string? search = null,
                 int page = 1,
                 int pageSize = 20,
                 CancellationToken cancellationToken = default) =>
@@ -58,7 +59,7 @@ public static class ArticleEndpoints
                 }
 
                 var result = await handler.HandleAsync(
-                    new ListPublicArticlesQuery(locale, page, pageSize),
+                    new ListPublicArticlesQuery(locale, page, pageSize, search),
                     cancellationToken);
                 if (result.IsSuccess)
                 {
@@ -69,7 +70,7 @@ public static class ArticleEndpoints
             })
             .AllowAnonymous()
             .WithName("ListPublicArticles")
-            .WithSummary("Lists published editorial articles for a locale (F6/6B); gated by content.articles server-side.")
+            .WithSummary("Lists published editorial articles for a locale with optional title/slug/summary search (F6/6B); gated by content.articles server-side.")
             .Produces<PagedResult<PublicArticleSummaryDto>>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound);
@@ -339,6 +340,7 @@ public static class ArticleEndpoints
 
         group.MapPost("/articles/{id:guid}/reject", async Task<IResult> (
                 Guid id,
+                RejectArticleRequest request,
                 HttpContext http,
                 RejectArticleHandler handler,
                 IArticleRepository repository,
@@ -353,7 +355,7 @@ public static class ArticleEndpoints
                 }
 
                 var result = await handler.HandleAsync(
-                    new RejectArticleCommand(id, GetActor(http), precondition.Version),
+                    new RejectArticleCommand(id, request.Reason, GetActor(http), precondition.Version),
                     cancellationToken);
                 return ArticleResult(http, result);
             })
@@ -361,7 +363,7 @@ public static class ArticleEndpoints
             .RequireAuthorization()
             .RequireIdempotencyKey()
             .WithName("RejectArticle")
-            .WithSummary("Returns an in-review or scheduled article to draft; requires If-Match (412/428).")
+            .WithSummary("Returns an in-review or scheduled article to draft with a required editorial reason; requires If-Match (412/428).")
             .Produces<ArticleDto>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status403Forbidden)
@@ -698,6 +700,8 @@ public sealed record CreateArticleRequest(IReadOnlyList<ArticleTranslationReques
 public sealed record UpdateArticleRequest(
     IReadOnlyList<ArticleTranslationRequest>? Translations,
     string? ChangeSummary = null);
+
+public sealed record RejectArticleRequest(string? Reason);
 
 public sealed record ScheduleArticlePublishRequest(DateTimeOffset ScheduledAt);
 

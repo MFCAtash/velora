@@ -202,6 +202,52 @@ test('staff inspects revision diffs and restores an older revision into draft', 
   await expect(detail.locator('.admin-content-translation-list li')).toHaveCount(1);
 });
 
+test('rejecting requires a reason, shows the notice and clears it on publish', async ({ page }) => {
+  const section = await openSection(page);
+  const row = section.locator('tbody tr', { hasText: 'Five-year ownership cost' });
+  await row.getByRole('button', { name: 'Open' }).click();
+  const detail = section.locator('.admin-content-detail');
+  let rejectBody: unknown = null;
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && request.url().endsWith('/reject')) {
+      rejectBody = request.postDataJSON();
+    }
+  });
+
+  await detail.getByRole('button', { name: 'Reject to draft' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Return article to draft' });
+  await expect(dialog).toContainText('your reason is recorded');
+  await dialog.getByRole('button', { name: 'Return to draft' }).click();
+  await expect(dialog.getByText('Enter a rejection reason.')).toBeVisible();
+  await expect(detail.getByText('In review', { exact: true })).toBeVisible();
+  await expect(rejectBody).toBeNull();
+
+  await dialog
+    .getByLabel('Rejection reason (required)')
+    .fill('  Add a dated source for the ownership cost claim.  ');
+  await dialog.getByRole('button', { name: 'Return to draft' }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(section.locator('.admin-content-notice')).toContainText('returned to draft');
+  await expect(detail.getByText('Draft', { exact: true })).toBeVisible();
+  expect(rejectBody).toEqual({ reason: 'Add a dated source for the ownership cost claim.' });
+
+  const rejection = detail.locator('.admin-content-rejection');
+  await expect(rejection).toContainText('Last rejection reason');
+  await expect(rejection).toContainText('Add a dated source for the ownership cost claim.');
+  await expect(rejection).toContainText('Rejected by staff@velora.test');
+  await expect(detail.locator('.admin-content-retention')).toContainText(
+    'Revision 1 and the 99 newest revisions are kept',
+  );
+
+  // Resubmitting keeps the notice visible until publication clears it.
+  await detail.getByRole('button', { name: 'Submit for review' }).click();
+  await expect(detail.getByText('In review', { exact: true })).toBeVisible();
+  await expect(detail.locator('.admin-content-rejection')).toBeVisible();
+  await detail.getByRole('button', { name: 'Publish' }).click();
+  await expect(detail.getByText('Published', { exact: true })).toBeVisible();
+  await expect(detail.locator('.admin-content-rejection')).toHaveCount(0);
+});
+
 test('content API failures and unauthorized roles show honest copy instead of a broken panel', async ({ page, context }) => {
   await context.addCookies([{ name: 'velora_mock_fail', value: 'content-forbidden', url: 'http://127.0.0.1:5175' }]);
   await applyFixedTheme(page);

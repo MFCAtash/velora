@@ -246,6 +246,64 @@ public sealed class ArticleDomainTests
     }
 
     [Fact]
+    public void Reject_requires_reason_records_metadata_and_publish_clears_it()
+    {
+        var clock = new FixedClock(Now);
+        var article = Article.Create(ValidTranslations(), "editor", clock).Value;
+        Assert.True(article.SubmitForReview("editor", 1, clock).IsSuccess);
+
+        var missing = article.Reject("manager", "   ", 2, clock);
+        Assert.True(missing.IsFailure);
+        Assert.Equal("article.rejection_reason.required", missing.Error.Code);
+        Assert.Equal(nameof(ArticleStatus.InReview), article.Status);
+
+        var tooLong = article.Reject("manager", new string('x', Article.MaxRejectionReasonLength + 1), 2, clock);
+        Assert.True(tooLong.IsFailure);
+        Assert.Equal("article.rejection_reason.too_long", tooLong.Error.Code);
+
+        var rejected = article.Reject("manager", "  Add a dated source for the depreciation claim.  ", 2, clock);
+        Assert.True(rejected.IsSuccess, rejected.Error?.Message);
+        Assert.Equal(nameof(ArticleStatus.Draft), article.Status);
+        Assert.Equal("Add a dated source for the depreciation claim.", article.RejectionReason);
+        Assert.Equal("manager", article.RejectedBy);
+        Assert.Equal(Now, article.RejectedAt);
+        Assert.Equal(3, article.Version);
+
+        // The reason stays visible while the draft is resubmitted and only clears on publish.
+        Assert.True(article.SubmitForReview("editor", 3, clock).IsSuccess);
+        Assert.Equal("Add a dated source for the depreciation claim.", article.RejectionReason);
+        Assert.True(article.Publish("manager", 4, clock).IsSuccess);
+        Assert.Null(article.RejectionReason);
+        Assert.Null(article.RejectedBy);
+        Assert.Null(article.RejectedAt);
+    }
+
+    [Fact]
+    public void Revision_retention_keeps_initial_revision_and_newest_revisions()
+    {
+        var clock = new FixedClock(Now);
+        var article = Article.Create(ValidTranslations(), "editor", clock).Value;
+        var updates = Article.MaxRetainedRevisions + 5;
+        for (var index = 1; index <= updates; index++)
+        {
+            var changed = ValidTranslations();
+            changed[1] = new ArticleTranslationInput(
+                "en", "sample-guide", $"Changed title {index}", "Sample summary",
+                [new ArticleBlock("paragraph", $"Changed body {index}.")]);
+            var result = article.Update(changed, $"Edit {index}", "editor", article.Version, clock);
+            Assert.True(result.IsSuccess, result.Error?.Message);
+        }
+
+        Assert.Equal(Article.MaxRetainedRevisions, article.Revisions.Count);
+        Assert.Contains(article.Revisions, revision => revision.RevisionNumber == 1);
+        Assert.DoesNotContain(article.Revisions, revision => revision.RevisionNumber == 2);
+        Assert.Equal(1 + updates, article.Revisions.Max(revision => revision.RevisionNumber));
+        Assert.Contains(article.Revisions, revision => revision.RevisionNumber == 1 + updates - 10);
+        Assert.True(article.RestoreRevision(1, "Restore original", "editor", article.Version, clock).IsSuccess);
+        Assert.Equal("Sample guide", article.Translations.Single(t => t.Locale == "en").Title);
+    }
+
+    [Fact]
     public void Revisions_support_diff_against_previous_and_explicit_baseline()
     {
         var clock = new FixedClock(Now);

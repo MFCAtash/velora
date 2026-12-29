@@ -736,6 +736,8 @@ function mockSlugConflict(translations: ArticleTranslationDto[], excludeId?: str
   );
 }
 
+const MOCK_MAX_RETAINED_REVISIONS = 100;
+
 function mockAddRevision(
   article: ArticleDto,
   changeSummary: string,
@@ -752,6 +754,15 @@ function mockAddRevision(
     createdAt: now,
     translations: cloneStaffTranslations(translations)
   });
+  // Mirror the domain retention budget: revision 1 plus the newest N - 1 revisions.
+  const overflow = article.revisions.length - MOCK_MAX_RETAINED_REVISIONS;
+  if (overflow > 0) {
+    const removable = article.revisions
+      .filter((item) => item.revisionNumber !== 1)
+      .sort((left, right) => left.revisionNumber - right.revisionNumber)
+      .slice(0, overflow);
+    article.revisions = article.revisions.filter((item) => !removable.includes(item));
+  }
 }
 
 function mockFormatBlock(block: ArticleBlockDto): string {
@@ -1649,7 +1660,10 @@ export const handlers = [
       publishedAt: null,
       translations,
       revisions: [],
-      publications: []
+      publications: [],
+      rejectionReason: null,
+      rejectedBy: null,
+      rejectedAt: null
     };
     mockAddRevision(article, 'Initial draft', translations, now);
     mockStaffArticles.unshift(article);
@@ -1730,6 +1744,9 @@ export const handlers = [
     article.status = 'Published';
     article.publishedAt = now;
     article.scheduledPublishAt = null;
+    article.rejectionReason = null;
+    article.rejectedBy = null;
+    article.rejectedAt = null;
     article.version += 1;
     article.updatedAt = now;
     article.updatedBy = MOCK_STAFF_ACTOR;
@@ -1756,10 +1773,24 @@ export const handlers = [
     if (article.status !== 'InReview' && article.status !== 'Scheduled') {
       return staffError('article.invalid_transition', 400);
     }
+    let body: unknown = null;
+    try {
+      body = await request.json();
+    } catch {
+      body = null;
+    }
+    const payload = mockAsRecord(body);
+    const reason = mockAsString(payload?.reason).trim();
+    if (reason.length === 0) return staffError('article.rejection_reason.required', 400);
+    if (reason.length > 500) return staffError('article.rejection_reason.too_long', 400);
+    const now = new Date().toISOString();
     article.status = 'Draft';
     article.scheduledPublishAt = null;
+    article.rejectionReason = reason;
+    article.rejectedBy = MOCK_STAFF_ACTOR;
+    article.rejectedAt = now;
     article.version += 1;
-    article.updatedAt = new Date().toISOString();
+    article.updatedAt = now;
     article.updatedBy = MOCK_STAFF_ACTOR;
     return staffArticleResponse(article);
   }),
@@ -1902,8 +1933,14 @@ export const handlers = [
     const url = new URL(request.url);
     const locale = mockContentLocale(url);
     if (!locale) return HttpResponse.json({ title: 'validation.failed' }, { status: 400 });
+    const search = (url.searchParams.get('search') ?? '').trim().toLowerCase();
     const summaries = mockArticles
       .filter((article) => article.locale === locale)
+      .filter((article) => {
+        if (!search) return true;
+        const haystack = `${article.title} ${article.slug} ${article.summary ?? ''}`.toLowerCase();
+        return haystack.includes(search);
+      })
       .map(summarizeArticle);
     return HttpResponse.json(paginate(summaries, url), {
       headers: { 'Cache-Control': 'public, max-age=60' }

@@ -352,6 +352,10 @@ function problemCodeKey(code: string | undefined): MessageKey | null {
       return 'admin.content.error.blockSource';
     case 'article.change_summary.too_long':
       return 'admin.content.error.changeSummary';
+    case 'article.rejection_reason.required':
+      return 'admin.content.action.rejectReasonRequired';
+    case 'article.rejection_reason.too_long':
+      return 'admin.content.action.rejectReasonTooLong';
     case 'article.publication.schedule_in_future':
     case 'article.publish.schedule_not_due':
       return 'admin.content.action.scheduleFuture';

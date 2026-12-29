@@ -156,12 +156,22 @@ public sealed class ContentArticleWorkflowApiTests : IAsyncDisposable
         var submitted = await submitResp.Content.ReadFromJsonAsync<ArticleDto>();
         var etag2 = submitResp.Headers.ETag?.Tag;
 
-        // Reject → Draft
+        // Reject without a reason is rejected and leaves the article untouched.
+        var missingReason = await PostWithIfMatch(manager,
+            $"/api/v1/content/articles/{created.Id}/reject", new { reason = "   " }, etag2!);
+        Assert.Equal(HttpStatusCode.BadRequest, missingReason.StatusCode);
+        AssertProblemCode(missingReason, "article.rejection_reason.required");
+
+        // Reject → Draft with structured editorial reason
         var rejectResp = await PostWithIfMatch(manager,
-            $"/api/v1/content/articles/{created.Id}/reject", new { }, etag2!);
+            $"/api/v1/content/articles/{created.Id}/reject",
+            new { reason = "  Add a dated source for the ownership cost claim.  " }, etag2!);
         Assert.Equal(HttpStatusCode.OK, rejectResp.StatusCode);
         var rejected = await rejectResp.Content.ReadFromJsonAsync<ArticleDto>();
         Assert.Equal(nameof(ArticleStatus.Draft), rejected!.Status);
+        Assert.Equal("Add a dated source for the ownership cost claim.", rejected.RejectionReason);
+        Assert.False(string.IsNullOrWhiteSpace(rejected.RejectedBy));
+        Assert.NotNull(rejected.RejectedAt);
         var etag3 = rejectResp.Headers.ETag?.Tag;
 
         // Re-submit and schedule
@@ -186,6 +196,68 @@ public sealed class ContentArticleWorkflowApiTests : IAsyncDisposable
         var cancelled = await cancelResp.Content.ReadFromJsonAsync<ArticleDto>();
         Assert.Equal(nameof(ArticleStatus.InReview), cancelled!.Status);
         Assert.Null(cancelled.ScheduledPublishAt);
+        Assert.Equal("Add a dated source for the ownership cost claim.", cancelled.RejectionReason);
+        var etag6 = cancelResp.Headers.ETag?.Tag;
+
+        // Publishing clears the rejection notice.
+        var publishResp = await PostWithIfMatch(manager,
+            $"/api/v1/content/articles/{created.Id}/publish", new { }, etag6!);
+        Assert.Equal(HttpStatusCode.OK, publishResp.StatusCode);
+        var published = await publishResp.Content.ReadFromJsonAsync<ArticleDto>();
+        Assert.Equal(nameof(ArticleStatus.Published), published!.Status);
+        Assert.Null(published.RejectionReason);
+        Assert.Null(published.RejectedBy);
+        Assert.Null(published.RejectedAt);
+    }
+
+    [DatabaseFact]
+    public async Task Public_list_search_filters_published_articles_in_the_requested_locale()
+    {
+        await using var manager = await TestAuth.SignInAsync(_factory, Roles.ContentManager);
+        var translations = new[]
+        {
+            new
+            {
+                locale = "fa",
+                slug = "searchable-guide",
+                title = "راهنمای ترمزگیری",
+                summary = "خلاصه",
+                blocks = new[] { new { type = "paragraph", text = "متن" } },
+            },
+            new
+            {
+                locale = "en",
+                slug = "searchable-guide",
+                title = "Braking distance checklist",
+                summary = "How to measure stopping distance.",
+                blocks = new[] { new { type = "paragraph", text = "Body" } },
+            },
+        };
+        var createResp = await manager.PostJsonAsync("/api/v1/content/articles", new { translations });
+        var created = await createResp.Content.ReadFromJsonAsync<ArticleDto>();
+        var etag1 = createResp.Headers.ETag?.Tag;
+        var submitResp = await PostWithIfMatch(manager,
+            $"/api/v1/content/articles/{created!.Id}/submit-review", new { }, etag1!);
+        var etag2 = submitResp.Headers.ETag?.Tag;
+        var publishResp = await PostWithIfMatch(manager,
+            $"/api/v1/content/articles/{created.Id}/publish", new { }, etag2!);
+        Assert.Equal(HttpStatusCode.OK, publishResp.StatusCode);
+
+        var english = await manager.Client.GetAsync("/api/v1/content/articles?locale=en&search=braking");
+        var englishList = await english.Content.ReadFromJsonAsync<PagedResult<PublicArticleSummaryDto>>();
+        Assert.Contains(englishList!.Items, item => item.Id == created.Id);
+
+        var wrongLocale = await manager.Client.GetAsync("/api/v1/content/articles?locale=fa&search=braking");
+        var wrongLocaleList = await wrongLocale.Content.ReadFromJsonAsync<PagedResult<PublicArticleSummaryDto>>();
+        Assert.DoesNotContain(wrongLocaleList!.Items, item => item.Id == created.Id);
+
+        var persian = await manager.Client.GetAsync("/api/v1/content/articles?locale=fa&search=ترمزگیری");
+        var persianList = await persian.Content.ReadFromJsonAsync<PagedResult<PublicArticleSummaryDto>>();
+        Assert.Contains(persianList!.Items, item => item.Id == created.Id);
+
+        var none = await manager.Client.GetAsync("/api/v1/content/articles?locale=en&search=zzzz-no-match");
+        var noneList = await none.Content.ReadFromJsonAsync<PagedResult<PublicArticleSummaryDto>>();
+        Assert.DoesNotContain(noneList!.Items, item => item.Id == created.Id);
     }
 
     [DatabaseFact]

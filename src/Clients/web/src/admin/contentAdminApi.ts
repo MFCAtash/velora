@@ -65,6 +65,9 @@ export interface ArticleDto {
   translations: ArticleTranslationDto[];
   revisions: ArticleRevisionDto[];
   publications: ArticlePublicationDto[];
+  rejectionReason: string | null;
+  rejectedBy: string | null;
+  rejectedAt: string | null;
 }
 
 export interface ArticleListItemDto {
@@ -233,13 +236,14 @@ export async function publishArticle(
 
 export async function rejectArticle(
   id: string,
+  reason: string,
   etag: string,
   signal?: AbortSignal,
 ): Promise<ArticleResource> {
   return resourceOf(
     await api.postWithMeta<ArticleDto>(
       `${contentBase}/articles/${encodeURIComponent(id)}/reject`,
-      undefined,
+      { reason: reason.trim() },
       signal,
       { ifMatch: etag },
     ),

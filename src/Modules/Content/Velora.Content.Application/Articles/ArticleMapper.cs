@@ -50,7 +50,10 @@ public static class ArticleMapper
         article.Publications
             .OrderByDescending(item => item.PublishedAt)
             .Select(item => new ArticlePublicationDto(item.Id, item.Locale, item.Version, item.PublishedAt, item.PublishedBy))
-            .ToList());
+            .ToList(),
+        article.RejectionReason,
+        article.RejectedBy,
+        article.RejectedAt);
 
     public static ArticleRevisionDto ToDto(ArticleRevision revision)
     {

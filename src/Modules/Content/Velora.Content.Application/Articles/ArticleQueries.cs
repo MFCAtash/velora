@@ -4,7 +4,7 @@ using Velora.Content.Domain.Articles;
 
 namespace Velora.Content.Application.Articles;
 
-public sealed record ListPublicArticlesQuery(string? Locale, int Page = 1, int PageSize = 20)
+public sealed record ListPublicArticlesQuery(string? Locale, int Page = 1, int PageSize = 20, string? Search = null)
     : IQuery<Result<PagedResult<PublicArticleSummaryDto>>>;
 
 public sealed class ListPublicArticlesHandler(IArticleRepository repository)
@@ -22,6 +22,7 @@ public sealed class ListPublicArticlesHandler(IArticleRepository repository)
 
         return Result.Success(await repository.ListPublishedAsync(
             locale.Value,
+            string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(),
             Math.Max(1, query.Page),
             Math.Clamp(query.PageSize, 1, 50),
             cancellationToken));

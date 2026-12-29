@@ -158,7 +158,7 @@ public sealed class PublishArticleHandler(
     }
 }
 
-public sealed record RejectArticleCommand(Guid Id, string? ActorId, int? ExpectedVersion)
+public sealed record RejectArticleCommand(Guid Id, string? Reason, string? ActorId, int? ExpectedVersion)
     : ICommand<Result<ArticleDto>>;
 
 public sealed class RejectArticleHandler(
@@ -177,7 +177,7 @@ public sealed class RejectArticleHandler(
             return Result.Failure<ArticleDto>(Error.NotFound("article.not_found", "Article was not found."));
         }
 
-        var result = article.Reject(command.ActorId, command.ExpectedVersion, clock);
+        var result = article.Reject(command.ActorId, command.Reason, command.ExpectedVersion, clock);
         if (result.IsFailure)
         {
             return Result.Failure<ArticleDto>(result.Error);

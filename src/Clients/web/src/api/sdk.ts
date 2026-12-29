@@ -510,11 +510,12 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
     // Content (published public reading only; offline pack is cached only after explicit opt-in).
     listPublicArticles(
-      query: { locale?: string; page?: number; pageSize?: number } = {},
+      query: { locale?: string; search?: string; page?: number; pageSize?: number } = {},
       signal?: AbortSignal,
     ): Promise<PagedResultOfPublicArticleSummaryDto> {
       const params = new URLSearchParams();
       if (query.locale) params.set('locale', query.locale);
+      if (query.search?.trim()) params.set('search', query.search.trim());
       params.set('page', String(query.page ?? 1));
       params.set('pageSize', String(query.pageSize ?? 20));
       return get(`/api/v1/content/articles?${params.toString()}`, signal);

@@ -58,6 +58,9 @@ function article(input: {
   publishedAt?: string | null;
   scheduledPublishAt?: string | null;
   updatedAt?: string;
+  rejectionReason?: string | null;
+  rejectedBy?: string | null;
+  rejectedAt?: string | null;
 }): ArticleDto {
   return {
     id: input.id,
@@ -80,6 +83,9 @@ function article(input: {
           publishedBy: 'staff@velora.test',
         }))
       : [],
+    rejectionReason: input.rejectionReason ?? null,
+    rejectedBy: input.rejectedBy ?? null,
+    rejectedAt: input.rejectedAt ?? null,
   };
 }
 

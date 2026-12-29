@@ -55,7 +55,10 @@ public sealed record ArticleDto(
     DateTimeOffset? PublishedAt,
     IReadOnlyList<ArticleTranslationDto> Translations,
     IReadOnlyList<ArticleRevisionDto> Revisions,
-    IReadOnlyList<ArticlePublicationDto> Publications);
+    IReadOnlyList<ArticlePublicationDto> Publications,
+    string? RejectionReason,
+    string? RejectedBy,
+    DateTimeOffset? RejectedAt);
 
 public sealed record ArticleListItemDto(
     Guid Id,
@@ -136,6 +139,7 @@ public interface IArticleRepository
 
     Task<PagedResult<PublicArticleSummaryDto>> ListPublishedAsync(
         string locale,
+        string? search,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default);

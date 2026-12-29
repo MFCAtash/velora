@@ -118,11 +118,22 @@ public sealed class ArticleRepository(ContentDbContext dbContext) : IArticleRepo
 
     public async Task<PagedResult<PublicArticleSummaryDto>> ListPublishedAsync(
         string locale,
+        string? search,
         int page,
         int pageSize,
         CancellationToken cancellationToken = default)
     {
         var query = PublishedQuery(locale);
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            var pattern = $"%{EscapeLike(search.Trim())}%";
+            query = query.Where(article => article.Translations.Any(translation =>
+                translation.Locale == locale &&
+                (EF.Functions.ILike(translation.Title, pattern, "\\") ||
+                 EF.Functions.ILike(translation.Slug, pattern, "\\") ||
+                 (translation.Summary != null && EF.Functions.ILike(translation.Summary, pattern, "\\")))));
+        }
+
         var total = await query.CountAsync(cancellationToken).ConfigureAwait(false);
         var articles = await query
             .OrderByDescending(article => article.PublishedAt)

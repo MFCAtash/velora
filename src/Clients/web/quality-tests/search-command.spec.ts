@@ -391,6 +391,43 @@ test.describe('D1 search assist and D2 smart paste', () => {
     await expect(smart.getByRole('button', { name: 'Apply to search' })).toHaveCount(0);
   });
 
+  test('command palette searches published articles server-side and respects the content flag', async ({
+    page,
+    context
+  }) => {
+    await applyFixedTheme(page);
+    await page.goto('/en');
+    await waitForStablePage(page);
+    await openPalette(page);
+    const input = page.locator('.command-input');
+    await input.fill('ownership cost');
+
+    const articleItem = page.locator('.command-item', { hasText: 'Five-year ownership cost' });
+    await expect(articleItem.first()).toBeVisible({ timeout: 5_000 });
+    await expect(articleItem.first()).toContainText('Articles');
+    await articleItem.first().click();
+    await expect(page).toHaveURL(/\/en\/articles\/ownership-cost-basics$/);
+    await expect(page.locator('h1')).toContainText('Five-year ownership cost');
+
+    // Flag disabled: no article search request is sent and no content suggestion appears.
+    let contentRequests = 0;
+    page.on('request', (request) => {
+      if (request.url().includes('/api/v1/content/articles?')) contentRequests += 1;
+    });
+    await context.addCookies([
+      { name: 'velora_mock_flag_content.articles', value: '0', url: 'http://127.0.0.1:5175' }
+    ]);
+    await page.goto('/en');
+    await waitForStablePage(page);
+    await openPalette(page);
+    await page.locator('.command-input').fill('ownership cost');
+    await expect(
+      page.locator('.command-item', { hasText: 'Five-year ownership cost' }),
+    ).toHaveCount(0);
+    await page.waitForTimeout(350);
+    expect(contentRequests).toBe(0);
+  });
+
   test('command palette lists article and offline routes only while their public flags are enabled', async ({
     page,
     context

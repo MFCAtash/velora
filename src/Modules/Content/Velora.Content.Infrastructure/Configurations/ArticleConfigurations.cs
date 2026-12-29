@@ -29,6 +29,11 @@ public sealed class ArticleConfiguration : IEntityTypeConfiguration<Article>
         builder.Property(x => x.UpdatedBy).HasColumnName("updated_by").HasMaxLength(Article.MaxActorLength).IsRequired();
         builder.Property(x => x.ScheduledPublishAt).HasColumnName("scheduled_publish_at").HasColumnType("timestamptz");
         builder.Property(x => x.PublishedAt).HasColumnName("published_at").HasColumnType("timestamptz");
+        builder.Property(x => x.RejectionReason)
+            .HasColumnName("rejection_reason")
+            .HasMaxLength(Article.MaxRejectionReasonLength);
+        builder.Property(x => x.RejectedBy).HasColumnName("rejected_by").HasMaxLength(Article.MaxActorLength);
+        builder.Property(x => x.RejectedAt).HasColumnName("rejected_at").HasColumnType("timestamptz");
         builder.Property(x => x.CreatedAt).HasColumnName("created_at").HasColumnType("timestamptz").IsRequired();
         builder.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasColumnType("timestamptz").IsRequired();
 

@@ -34,7 +34,13 @@ public sealed class Article : AggregateRoot<Guid>, IAuditable
     public const int MaxActorLength = 160;
     public const int MaxChangeSummaryLength = 300;
     public const int MaxBlocks = 60;
+    public const int MaxRejectionReasonLength = 500;
     public const int MaxRevisionsReturned = 100;
+    /// <summary>
+    /// Stored revision budget: revision 1 is always preserved as the original draft and the
+    /// newest revisions fill the remaining slots. Older intermediate revisions are pruned.
+    /// </summary>
+    public const int MaxRetainedRevisions = 100;
 
     private static readonly HashSet<string> SupportedLocales = new(StringComparer.Ordinal) { "fa", "en" };
 
@@ -53,6 +59,13 @@ public sealed class Article : AggregateRoot<Guid>, IAuditable
     public DateTimeOffset? ScheduledPublishAt { get; private set; }
 
     public DateTimeOffset? PublishedAt { get; private set; }
+
+    /// <summary>Editorial reason from the most recent rejection; cleared when the article is published.</summary>
+    public string? RejectionReason { get; private set; }
+
+    public string? RejectedBy { get; private set; }
+
+    public DateTimeOffset? RejectedAt { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -199,7 +212,7 @@ public sealed class Article : AggregateRoot<Guid>, IAuditable
         return Result.Success();
     }
 
-    public Result Reject(string? actorId, int? expectedVersion, IClock clock)
+    public Result Reject(string? actorId, string? reason, int? expectedVersion, IClock clock)
     {
         ArgumentNullException.ThrowIfNull(clock);
         if (CheckVersion(expectedVersion) is { IsFailure: true } versionError)
@@ -218,9 +231,18 @@ public sealed class Article : AggregateRoot<Guid>, IAuditable
             return actor;
         }
 
+        var normalizedReason = NormalizeRejectionReason(reason);
+        if (normalizedReason.IsFailure)
+        {
+            return normalizedReason;
+        }
+
         var now = clock.UtcNow;
         Status = nameof(ArticleStatus.Draft);
         ScheduledPublishAt = null;
+        RejectionReason = normalizedReason.Value;
+        RejectedBy = actor.Value;
+        RejectedAt = now;
         Version += 1;
         UpdatedBy = actor.Value;
         UpdatedAt = now;
@@ -258,6 +280,9 @@ public sealed class Article : AggregateRoot<Guid>, IAuditable
         Status = nameof(ArticleStatus.Published);
         PublishedAt = now;
         ScheduledPublishAt = null;
+        RejectionReason = null;
+        RejectedBy = null;
+        RejectedAt = null;
         Version += 1;
         UpdatedBy = actor.Value;
         UpdatedAt = now;
@@ -477,6 +502,28 @@ public sealed class Article : AggregateRoot<Guid>, IAuditable
             changeSummary,
             editedBy,
             now));
+        PruneRevisions();
+    }
+
+    private void PruneRevisions()
+    {
+        var overflow = Revisions.Count - MaxRetainedRevisions;
+        if (overflow <= 0)
+        {
+            return;
+        }
+
+        // Revision 1 is the immutable initial draft and is never pruned; older intermediate
+        // revisions are removed first so the newest MaxRetainedRevisions - 1 remain available.
+        var removable = Revisions
+            .Where(item => item.RevisionNumber != 1)
+            .OrderBy(item => item.RevisionNumber)
+            .Take(overflow)
+            .ToList();
+        foreach (var revision in removable)
+        {
+            Revisions.Remove(revision);
+        }
     }
 
     private static Result<string> NormalizeActor(string? actorId)
@@ -487,6 +534,26 @@ public sealed class Article : AggregateRoot<Guid>, IAuditable
             return Result.Failure<string>(Error.Validation(
                 "article.actor.too_long",
                 $"Actor must be at most {MaxActorLength} characters."));
+        }
+
+        return Result.Success(value);
+    }
+
+    private static Result<string> NormalizeRejectionReason(string? reason)
+    {
+        var value = (reason ?? string.Empty).Trim();
+        if (value.Length == 0)
+        {
+            return Result.Failure<string>(Error.Validation(
+                "article.rejection_reason.required",
+                "A rejection reason is required."));
+        }
+
+        if (value.Length > MaxRejectionReasonLength)
+        {
+            return Result.Failure<string>(Error.Validation(
+                "article.rejection_reason.too_long",
+                $"Rejection reason must be at most {MaxRejectionReasonLength} characters."));
         }
 
         return Result.Success(value);
