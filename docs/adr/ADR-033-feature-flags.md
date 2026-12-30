@@ -1,6 +1,6 @@
 # ADR-033 — Feature Flags: کاتالوگ کد-مالک، ارزیابی سرور و پیش‌فرض خاموش
 
-- **وضعیت:** پذیرفته‌شده — **backend پیاده‌سازی‌شده (F5B/Platform)**؛ اعمال پرچم در endpointهای دامنه، UI و پنل مدیریت باقی است
+- **وضعیت:** پذیرفته‌شده — **backend، UI/P1 و پنل ادمین/P2 پیاده‌سازی‌شده**؛ اعمال پرچم در endpointهای Content/Catalog و UI ابزارهای تصمیم انجام شده و پرچم‌های خصوصی 6C پیش‌فرض خاموش/غیرعمومی‌اند؛ پرچم عمومی `decision.market-pulse` نیز اضافه شد (۱۳ کلید: ۷ عمومی/۶ خصوصی)
 - **تاریخ:** ۲۰۲۶-۱۲-۲۶
 - **موعد تصمیم:** F0 — ۲۰۲۶-۱۲-۲۶ (تصمیم پذیرفته شد؛ تحویل backend در F5B)
 - **تصمیم‌گیرنده:** تیم معماری + ماژول Platform
@@ -17,9 +17,9 @@ Passkey، Hybrid Search، AI، 3D/AR و تحلیل حریم‌محور) نبای
 
 ## تصمیم
 
-1. **کاتالوگ کد-مالک:** `FeatureFlagCatalog.All` تنها منبع کلیدهای مجاز است و ۱۲ کلید دارد:
-   - **عمومی (۶):** `decision.compare`، `decision.tco`، `decision.evidence`، `content.reading`،
-     `content.offline-pack`، `content.articles`.
+1. **کاتالوگ کد-مالک:** `FeatureFlagCatalog.All` تنها منبع کلیدهای مجاز است و ۱۳ کلید دارد:
+   - **عمومی (۷):** `decision.compare`، `decision.tco`، `decision.evidence`،
+     `decision.market-pulse`، `content.reading`، `content.offline-pack`، `content.articles`.
    - **خصوصی/6C (۶):** `realtime.sse`، `auth.passkey`، `search.hybrid`، `ai.assistant`،
      `experience.3d`، `analytics.privacy`.
    endpoint عمومی فقط پرچم‌های allowlist عمومی را برمی‌گرداند و حتی اگر ستون `is_public` در
