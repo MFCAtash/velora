@@ -70,7 +70,7 @@ F6A شامل نمودارها، شمارنده‌ها، کاوشگر TCO پنج�
 
 ### وضعیت پیاده‌سازی و محدودیت‌ها
 
-- **وضعیت (به‌روزرسانی ۲۰۲۶-۱۲-۳۰، commit `224e7bf`):** این ADR سیاست داده/حریم برای F6A
+- **وضعیت (به‌روزرسانی ۲۰۲۶-۱۲-۳۰، پس از `224e7bf`):** این ADR سیاست داده/حریم برای F6A
   است و اجرای آن اکنون **جزئی** است:
   - **نبض بازار عمومی (I-05) پیاده‌شده:** endpoint پرچم‌دار `GET /api/v1/catalog/market-pulse`
     با پرچم عمومی خاموش‌پیش‌فرض `decision.market-pulse` (سمت سرور fail-closed با
@@ -83,11 +83,22 @@ F6A شامل نمودارها، شمارنده‌ها، کاوشگر TCO پنج�
     `CatalogDecisionApiTests` (۷/۷ روی PostgreSQL پرتابل ۱۷.۱۲)، `market-pulse.spec.ts`
     (۷/۷) و `contrast.spec.ts` (۳/۳). تغییر هفتگی/Sparkline تا وجود تاریخچهٔ واقعی قیمت
     `null` و با نشانگر گمشده است.
+  - **نمای تجمیعی staff (نبض بازار) پیاده‌شده:** endpoint `GET /api/v1/catalog/admin/market-pulse`
+    پشت احراز هویت + `Catalog:read` (نقش‌های staff؛ `Customer`/`Support` ۴۰۳ و ناشناس ۴۰۱) و
+    همان پرچم `decision.market-pulse` (۴۰۴ fail-closed) قرار دارد و دقیقاً همان projection
+    تجمیعی k=10 را برمی‌گرداند؛ هیچ ردیف خام، شناسهٔ آگهی، فروشنده یا VIN برنمی‌گرداند و
+    همیشه `Cache-Control: no-store` دارد. پنل `#admin-market-pulse` در کنسول ادمین با حالت‌های
+    متمایز disabled/denied/insufficient/error، بازخوانی دستی و جدول دسترس‌پذیر اضافه شد؛
+    پوشش: assertionهای جدید `CatalogDecisionApiTests` (۴۰۱/۴۰۳/۴۰۴/no-store/بدون PII) و
+    سه تست staff در `market-pulse.spec.ts` (۱۰/۱۰).
   - **TCO/مقایسه/گذرنامه (I-01/I-07/I-08/I-15):** بک‌اند قطعی و endpointهای پرچم‌دار دارند و
-    UI محاسبهٔ محلی هم‌فرمول انجام می‌دهد؛ دادهٔ واقعی قیمت/مصرف انرژی کاتالوگ کامل نیست.
-  - **هنوز نیست/بیرونی:** نمای تجمیعی staff برای نبض بازار، تاریخچهٔ واقعی قیمت برای تغییر
-    هفتگی، قیمت‌نگهبان با دادهٔ تأییدشده، DNA نسبی سگمنت، و تأیید Legal/DataReviewer برای
-    retention/رضایت. هیچ ادعای KPI، رضایت حقوقی، staging یا production وجود ندارد.
+    UI آن‌ها (`TcoExplorer`/`CompareDecisionPanel`/`TrimFinder`/`ReverseBudget`/`EvidencePassport`)
+    endpointها را مصرف می‌کند و وزن‌ها/قیدهای مقایسه را در URL همگام می‌کند؛ دادهٔ واقعی
+    قیمت/مصرف انرژی کاتالوگ کامل نیست.
+  - **هنوز نیست/بیرونی:** تاریخچهٔ واقعی قیمت برای تغییر هفتگی، قیمت‌نگهبان با دادهٔ تأییدشده،
+    DNA نسبی سگمنت، و تأیید Legal/DataReviewer برای retention/رضایت. نمای staff فقط تجمیعی
+    است و به‌درخواست ADR دادهٔ خام/PII برنمی‌گرداند. هیچ ادعای KPI، رضایت حقوقی، staging یا
+    production وجود ندارد.
 
 ## معیار بازبینی
 
