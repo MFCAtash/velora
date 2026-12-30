@@ -59,6 +59,36 @@ public static class DecisionEndpoints
             .Produces<MarketPulseDto>()
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        // Staff aggregate view (ADR-037): the same k>=10, non-identifying projection behind
+        // `Catalog:read` + the `decision.market-pulse` flag. Raw listing rows, listing ids,
+        // seller data and VINs are never exposed here either, and responses are never cacheable.
+        group.MapGet("/admin/market-pulse", async (
+                HttpContext http,
+                GetMarketPulseHandler handler,
+                IPublicFeatureFlagGate featureGate,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Catalog", "read");
+                var disabled = await RequirePublicFeatureAsync(http, featureGate, MarketPulseFlag, cancellationToken);
+                if (disabled is not null)
+                {
+                    return disabled;
+                }
+
+                var result = await handler.HandleAsync(new GetMarketPulseQuery(), cancellationToken);
+                var response = Respond(http, result);
+                http.Response.Headers.CacheControl = "no-store";
+                return response;
+            })
+            .RequireAuthorization()
+            .WithName("GetStaffMarketPulse")
+            .WithSummary("Staff aggregate market pulse with the same k>=10 suppression and no raw/PII data (Catalog:read, flag decision.market-pulse).")
+            .Produces<MarketPulseDto>()
+            .ProducesProblem(StatusCodes.Status401Unauthorized)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         group.MapPost("/tco/estimate", async (
                 TcoEstimateRequest? request,
                 HttpContext http,

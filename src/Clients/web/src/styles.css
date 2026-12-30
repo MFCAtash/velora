@@ -14442,6 +14442,19 @@ html[data-focus-mode="on"] .girih-divider {
   margin-top: 0;
 }
 
+.decision-market-staff-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.decision-market-staff-bar p {
+  margin: 0 0 4px;
+}
+
 .decision-market-insufficient {
   margin: 0;
 }

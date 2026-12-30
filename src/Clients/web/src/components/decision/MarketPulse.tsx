@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { getMarketPulse } from '../../api/decision';
+import { getMarketPulse, getStaffMarketPulse } from '../../api/decision';
+import { ApiError } from '../../api/sdk';
 import { enumLabel } from '../../i18n/enumLabels';
 import type { MessageKey } from '../../i18n/messages';
 import { useI18n } from '../../i18n/useI18n';
@@ -26,7 +27,7 @@ const missingLabels: Record<MarketPulseMissingKey, MessageKey> = {
   weekly_change_history: 'decision.market.missing.weekly_change_history'
 };
 
-type LoadState = 'loading' | 'ready' | 'error' | 'disabled';
+type LoadState = 'loading' | 'ready' | 'error' | 'disabled' | 'denied';
 
 interface MarketPulseLoaded {
   key: number;
@@ -34,17 +35,31 @@ interface MarketPulseLoaded {
   state: Exclude<LoadState, 'loading'>;
 }
 
+export type MarketPulseVariant = 'public' | 'staff';
+
+interface MarketPulseProps {
+  /**
+   * `public` renders the Home section behind the public `decision.market-pulse` flag.
+   * `staff` renders the same aggregate projection for staff inside the admin console; the
+   * server enforces `Catalog:read` + the flag itself, so the client calls the endpoint
+   * directly and surfaces 401/403 as `denied` and 404 as `disabled`.
+   */
+  variant?: MarketPulseVariant;
+}
+
 /**
- * Public market pulse (F6A, ADR-037). The aggregate is computed on the server behind the
+ * Market pulse (F6A, ADR-037). The aggregate is computed on the server behind the
  * `decision.market-pulse` flag; this component only renders the returned segments when the
  * server reports sufficient data at k>=10, and otherwise states that no aggregate is
  * available (never zero, never an estimate). Every figure carries source, as-of, sample,
  * basis, calculation version and missing-data markers, with the table as the primary view.
  */
-export function MarketPulse() {
+export function MarketPulse({ variant = 'public' }: MarketPulseProps) {
   const { t, formatNumber, formatDateTime } = useI18n();
   const hydrated = useHydrated();
-  const enabled = useFeatureFlag('decision.market-pulse');
+  const publicEnabled = useFeatureFlag('decision.market-pulse');
+  const isStaff = variant === 'staff';
+  const enabled = isStaff ? true : publicEnabled;
   const [loaded, setLoaded] = useState<MarketPulseLoaded | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
@@ -53,22 +68,23 @@ export function MarketPulse() {
     const controller = new AbortController();
     const key = reloadKey;
 
-    void getMarketPulse(controller.signal)
+    void (isStaff ? getStaffMarketPulse(controller.signal) : getMarketPulse(controller.signal))
       .then((dto) => {
         if (controller.signal.aborted) return;
         setLoaded({ key, view: marketPulseFromDto(dto), state: 'ready' });
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
+        const denied = isStaff && error instanceof ApiError && (error.status === 401 || error.status === 403);
         setLoaded({
           key,
           view: null,
-          state: isDecisionFeatureDisabled(error) ? 'disabled' : 'error'
+          state: isDecisionFeatureDisabled(error) ? 'disabled' : denied ? 'denied' : 'error'
         });
       });
 
     return () => controller.abort();
-  }, [hydrated, enabled, reloadKey]);
+  }, [hydrated, enabled, isStaff, reloadKey]);
 
   if (!hydrated || !enabled) return null;
 
@@ -113,20 +129,43 @@ export function MarketPulse() {
   return (
     <section
       className="decision-market"
-      aria-labelledby="decision-market-title"
+      aria-labelledby={isStaff ? undefined : 'decision-market-title'}
+      aria-label={isStaff ? t('decision.market.staffTitle') : undefined}
       aria-busy={state === 'loading'}
     >
-      <header className="decision-head">
-        <p className="decision-eyebrow">{t('decision.eyebrow')}</p>
-        <h2 id="decision-market-title">{t('decision.market.title')}</h2>
-        <p className="decision-subtitle">{t('decision.market.subtitle')}</p>
-      </header>
+      {isStaff ? (
+        <div className="decision-market-staff-bar">
+          <div>
+            <p className="decision-subtitle">{t('decision.market.staffSubtitle')}</p>
+            <p className="decision-note">{t('decision.market.staffNote')}</p>
+          </div>
+          <button
+            type="button"
+            className="button button-ghost"
+            disabled={state === 'loading'}
+            onClick={() => setReloadKey((key) => key + 1)}
+          >
+            {t('admin.cockpit.refresh')}
+          </button>
+        </div>
+      ) : (
+        <header className="decision-head">
+          <p className="decision-eyebrow">{t('decision.eyebrow')}</p>
+          <h2 id="decision-market-title">{t('decision.market.title')}</h2>
+          <p className="decision-subtitle">{t('decision.market.subtitle')}</p>
+        </header>
+      )}
 
       <div className="decision-panel decision-market-panel">
         {state === 'loading' && !view ? (
           <p className="decision-note" role="status">
             {t('decision.status.loading')}
           </p>
+        ) : null}
+        {state === 'denied' ? (
+          <div className="decision-warning" role="alert">
+            <p>{t('decision.market.staffDenied')}</p>
+          </div>
         ) : null}
         {state === 'disabled' || state === 'error' ? (
           <div className="decision-warning" role="alert">

@@ -157,7 +157,7 @@ jobs:
 
       # Deterministic mock-data checks. Pixel baselines are platform-specific
       # (`-chromium-win32.png`) and are kept as a local/Windows gate
-      # (`pnpm web:quality:visual`); all 22 platform-independent specs run here, then
+      # (`pnpm web:quality:visual`); all 24 platform-independent specs run here, then
       # Storybook with separate CI-only HTML/JUnit reports. The production PWA build
       # runs in its own step below.
       - name: Quality specs — accessibility, keyboard, content, flows (mock data)
@@ -166,7 +166,7 @@ jobs:
             route-a11y keyboard-a11y print view-transition contrast experience \
             toast button-state skeleton forms experience-primitives identity \
             search-command structured-search compare-share content-flags admin-publication \
-            admin-content admin-cockpit media-metadata decision-tools seller
+            admin-content admin-cockpit admin-console media-metadata decision-tools market-pulse seller
       - name: Storybook accessibility
         run: pnpm --dir src/Clients/web run test:storybook
       - name: PWA shell (production build + preview)

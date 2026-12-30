@@ -2847,6 +2847,57 @@
         }
       }
     },
+    "/api/v1/catalog/admin/market-pulse": {
+      "get": {
+        "tags": [
+          "Catalog - Decision"
+        ],
+        "summary": "Staff aggregate market pulse with the same k>=10 suppression and no raw/PII data (Catalog:read, flag decision.market-pulse).",
+        "operationId": "GetStaffMarketPulse",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketPulseDto"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/tco/estimate": {
       "post": {
         "tags": [

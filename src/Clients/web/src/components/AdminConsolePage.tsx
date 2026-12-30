@@ -40,6 +40,7 @@ import { mediaUrl } from '../media/media';
 import type { OrderDto } from '../orders/ordersApi';
 import { AdminContentPanel } from './AdminContentPanel';
 import { AdminFeatureFlagsPanel } from './AdminFeatureFlagsPanel';
+import { AdminMarketPulsePanel } from './AdminMarketPulsePanel';
 import { AdminSellerQueuePanel } from './AdminSellerQueuePanel';
 import { AdminStaffCockpit } from './AdminStaffCockpit';
 import { DataGrid, type DataGridColumn } from './ui/DataGrid';
@@ -66,6 +67,7 @@ const SIDE_ITEMS: { key: MessageKey; href?: string }[] = [
   { key: 'admin.side.listings', href: '#admin-listings' },
   { key: 'admin.side.publication', href: '#admin-publication' },
   { key: 'admin.side.cockpit', href: '#admin-cockpit' },
+  { key: 'admin.side.marketPulse', href: '#admin-market-pulse' },
   { key: 'admin.side.sellerQueue', href: '#admin-seller-queue' },
   { key: 'admin.side.content', href: '#admin-content' },
   { key: 'admin.side.flags', href: '#admin-flags' },
@@ -845,6 +847,8 @@ export function AdminConsolePage() {
         </section>
 
         <AdminStaffCockpit roles={user.roles} />
+
+        <AdminMarketPulsePanel />
 
         <AdminSellerQueuePanel
           canRead={canReadSellerSubmissions}

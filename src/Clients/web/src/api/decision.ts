@@ -289,3 +289,11 @@ export function getVehiclePassport(
 export function getMarketPulse(signal?: AbortSignal): Promise<MarketPulseDto> {
   return api.get<MarketPulseDto>('/api/v1/catalog/market-pulse', signal);
 }
+
+/**
+ * Staff aggregate view of the market pulse (ADR-037): same k>=10 non-identifying projection,
+ * gated server-side by `Catalog:read` and the `decision.market-pulse` flag; never cached.
+ */
+export function getStaffMarketPulse(signal?: AbortSignal): Promise<MarketPulseDto> {
+  return api.get<MarketPulseDto>('/api/v1/catalog/admin/market-pulse', signal);
+}

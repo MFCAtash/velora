@@ -770,8 +770,17 @@ test('seller decision notifications merge into the header inbox with owner-scope
   await expect(row.locator('.notif-body')).toHaveAttribute('href', /\/sell#seller-mine$/);
   await expect(page.locator('.header-bell-count')).toHaveText('1');
 
-  // Per-row mark-read targets the Commerce endpoint and re-syncs truthfully.
+  // Per-row mark-read targets the Commerce endpoint and re-syncs truthfully. The UI is
+  // optimistic (the row flips to read immediately), so wait for the POST itself before
+  // asserting the server-side inbox state.
+  const readRequest = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      /\/api\/v1\/commerce\/seller\/notifications\/[^/]+\/read$/.test(new URL(response.url()).pathname),
+  );
   await row.locator('.notif-read-toggle').click();
+  const readResponse = await readRequest;
+  expect(readResponse.status()).toBe(204);
   await expect(page.locator('.header-bell-count')).toHaveCount(0);
   await expect(row).toHaveClass(/is-read/);
   const inbox = await page.evaluate(async () => {

@@ -58,6 +58,7 @@ public sealed class DatabaseResetAttribute : BeforeAfterTestAttribute
         psi.ArgumentList.Add(repoRoot);
         psi.ArgumentList.Add("-Seed");
         psi.ArgumentList.Add("-CreateIfNotExists");
+        psi.ArgumentList.Add("-UseTemplate");
 
         using var process = Process.Start(psi) ?? throw new InvalidOperationException("Could not start test reset.");
         var stdout = process.StandardOutput.ReadToEndAsync();

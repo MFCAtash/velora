@@ -61,6 +61,18 @@ async function marketPulseApi(page: Page) {
   });
 }
 
+async function staffMarketPulseApi(page: Page) {
+  return page.evaluate(async () => {
+    const response = await fetch('/api/v1/catalog/admin/market-pulse');
+    const body = (await response.json().catch(() => null)) as Record<string, unknown> | null;
+    return {
+      status: response.status,
+      cacheControl: response.headers.get('cache-control'),
+      body
+    };
+  });
+}
+
 test.describe('market pulse mapper (pure, ADR-037)', () => {
   test('rejects under-k, unsupported median and history-free sparkline data', () => {
     const view = marketPulseFromDto(
@@ -321,5 +333,123 @@ test.describe('public market pulse (F6A / ADR-037)', () => {
     expect(
       axe.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
     ).toEqual([]);
+  });
+});
+
+test.describe('staff market pulse view (F6A / ADR-037)', () => {
+  test('staff endpoint requires authentication, Catalog:read and the flag, and is never cached', async ({
+    page,
+    context
+  }) => {
+    await applyFixedTheme(page);
+    await page.goto('/en/');
+    await waitForStablePage(page);
+
+    // Anonymous caller is rejected before any aggregate is read.
+    const anonymous = await staffMarketPulseApi(page);
+    expect(anonymous.status).toBe(401);
+    expect(anonymous.body?.segments).toBeUndefined();
+
+    // Staff role without Catalog:read (Support) gets 403.
+    await context.addCookies([
+      { name: 'velora_mock_staff', value: '1', url: BASE_URL },
+      { name: 'velora_mock_role', value: 'Support', url: BASE_URL },
+      { name: 'velora_mock_flag_decision.market-pulse', value: '1', url: BASE_URL }
+    ]);
+    const forbidden = await staffMarketPulseApi(page);
+    expect(forbidden.status).toBe(403);
+    expect(forbidden.body?.segments).toBeUndefined();
+
+    // DataReviewer has Catalog:read; the flag still fails closed with the same 404.
+    await context.addCookies([
+      { name: 'velora_mock_role', value: 'DataReviewer', url: BASE_URL },
+      { name: 'velora_mock_flag_decision.market-pulse', value: '0', url: BASE_URL }
+    ]);
+    const disabled = await staffMarketPulseApi(page);
+    expect(disabled.status).toBe(404);
+    expect(disabled.cacheControl).toBe('no-store');
+    expect(disabled.body?.code).toBe('decision.feature_disabled');
+
+    await context.addCookies([
+      { name: 'velora_mock_flag_decision.market-pulse', value: '1', url: BASE_URL },
+      { name: 'velora_mock_market_pulse', value: 'sufficient', url: BASE_URL }
+    ]);
+    const allowed = await staffMarketPulseApi(page);
+    expect(allowed.status).toBe(200);
+    expect(allowed.cacheControl).toBe('no-store');
+    expect(allowed.body?.calculationVersion).toBe('market-pulse@1');
+    expect(allowed.body?.minimumSample).toBe(10);
+    expect(allowed.body?.hasSufficientData).toBe(true);
+    const bodyText = JSON.stringify(allowed.body);
+    expect(bodyText).not.toMatch(/listingId|sellerId|vin["':]|email|phone/i);
+  });
+
+  test('admin console renders the staff aggregate table and refresh control with zero axe violations', async ({
+    page,
+    context
+  }) => {
+    await applyFixedTheme(page);
+    await context.addCookies([
+      { name: 'velora_mock_staff', value: '1', url: BASE_URL },
+      { name: 'velora_mock_role', value: 'Admin', url: BASE_URL },
+      { name: 'velora_mock_flag_decision.market-pulse', value: '1', url: BASE_URL },
+      { name: 'velora_mock_market_pulse', value: 'sufficient', url: BASE_URL }
+    ]);
+    await page.goto('/en/admin');
+    await waitForStablePage(page);
+
+    const panel = page.locator('#admin-market-pulse');
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole('heading', { name: 'Market pulse — staff view' })).toBeVisible();
+    await expect(panel).toContainText('same k>=10 suppression');
+    const table = panel.getByRole('table', {
+      name: 'Market pulse aggregate segments with a minimum sample of 10'
+    });
+    await expect(table).toBeVisible();
+    await expect(table.locator('tbody tr')).toHaveCount(4);
+    await expect(panel.locator('.decision-market-meta')).toContainText('market-pulse@1');
+    await expect(panel.locator('.decision-market-meta')).toContainText(
+      'commerce.listings+commerce.listing_prices+catalog.vehicles'
+    );
+    await expect(panel.locator('.decision-market-missing')).toContainText(
+      'Weekly change history has not been recorded'
+    );
+    await expect(panel.getByRole('button', { name: 'Refresh' })).toBeVisible();
+    await expect(panel).toContainText('Access is enforced server-side by the Catalog:read permission');
+    expect(await table.innerText()).not.toMatch(/\bVIN\b|@|listingId/i);
+
+    const axe = await new AxeBuilder({ page }).include('#admin-market-pulse').analyze();
+    expect(
+      axe.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical')
+    ).toEqual([]);
+  });
+
+  test('staff panel surfaces flag-off as disabled and missing Catalog:read as denied', async ({
+    page,
+    context
+  }) => {
+    await applyFixedTheme(page);
+    await context.addCookies([{ name: 'velora_mock_staff', value: '1', url: BASE_URL }]);
+    await page.goto('/en/admin');
+    await waitForStablePage(page);
+
+    const panel = page.locator('#admin-market-pulse');
+    await expect(panel.locator('.decision-warning')).toContainText(
+      'This decision feature is not available right now.'
+    );
+    await expect(panel.locator('.decision-market-table')).toHaveCount(0);
+
+    await context.addCookies([
+      { name: 'velora_mock_role', value: 'Support', url: BASE_URL },
+      { name: 'velora_mock_flag_decision.market-pulse', value: '1', url: BASE_URL },
+      { name: 'velora_mock_market_pulse', value: 'sufficient', url: BASE_URL }
+    ]);
+    await page.reload();
+    await waitForStablePage(page);
+    const deniedPanel = page.locator('#admin-market-pulse');
+    await expect(deniedPanel.locator('.decision-warning')).toContainText(
+      'Your account is not permitted to read the staff market pulse.'
+    );
+    await expect(deniedPanel.locator('table')).toHaveCount(0);
   });
 });

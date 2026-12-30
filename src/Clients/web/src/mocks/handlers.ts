@@ -574,9 +574,15 @@ function mockCan(cookies: Record<string, string>, resource: string, action: stri
   });
 }
 
+const MOCK_STAFF_ROLES = new Set([
+  'SalesAgent', 'SalesManager', 'InventoryManager', 'ContentEditor', 'Finance', 'Support', 'Admin', 'DataReviewer', 'ContentManager'
+]);
+
+// Mirrors Identity `ObjectLevelAuthorization`: null owner requires a staff role, not just a
+// matrix grant (Customer has `Catalog:read` but must be refused staff endpoints).
 function cockpitRoleGuard(cookies: Record<string, string>, resource: string, action: string) {
   if (cookies[MOCK_STAFF_COOKIE] !== '1') return alertsUnauthorized();
-  if (!mockCan(cookies, resource, action)) return staffError('auth.forbidden', 403);
+  if (!mockIsStaff(cookies) || !mockCan(cookies, resource, action)) return staffError('auth.forbidden', 403);
   return null;
 }
 
@@ -630,7 +636,7 @@ function mockCanAccess(
 }
 
 function mockIsStaff(cookies: Record<string, string>): boolean {
-  return mockCanAccess(cookies, 'SellerSubmission', 'read', null, null);
+  return mockRoles(cookies).some((role) => MOCK_STAFF_ROLES.has(role));
 }
 
 function mockProblem(
@@ -3129,6 +3135,21 @@ export const handlers = [
         ? marketPulseSufficientResponse()
         : marketPulseInsufficientResponse();
     return HttpResponse.json(response, { headers: DECISION_CACHE_HEADERS });
+  }),
+
+  // Staff aggregate market pulse (ADR-037): Catalog:read + flag, same k>=10 projection,
+  // never cacheable.
+  http.get('/api/v1/catalog/admin/market-pulse', async ({ cookies }) => {
+    await delay(70);
+    const guard = cockpitRoleGuard(cookies, 'Catalog', 'read');
+    if (guard) return guard;
+    if (!decisionFlagEnabled(cookies, 'decision.market-pulse')) return decisionDisabled();
+    if (cookies[MOCK_FAIL_COOKIE] === 'decision') return decisionUnavailable();
+    const response =
+      cookies[MOCK_MARKET_PULSE_COOKIE] === 'sufficient'
+        ? marketPulseSufficientResponse()
+        : marketPulseInsufficientResponse();
+    return HttpResponse.json(response, { headers: { 'Cache-Control': 'no-store' } });
   }),
 
   http.post('/api/v1/catalog/tco/estimate', async ({ request, cookies }) => {

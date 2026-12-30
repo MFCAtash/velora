@@ -28,6 +28,7 @@ public sealed class CatalogDecisionApiTests : IAsyncDisposable
     private const string TrimFinderPath = "/api/v1/catalog/compare/trim-finder";
     private const string ReverseBudgetPath = "/api/v1/catalog/compare/reverse-budget";
     private const string MarketPulsePath = "/api/v1/catalog/market-pulse";
+    private const string StaffMarketPulsePath = "/api/v1/catalog/admin/market-pulse";
     private const string FirstVehicle = "bmw-m5-g90-2026";
     private const string SecondVehicle = "bmw-m4-competition-2026";
 
@@ -49,6 +50,8 @@ public sealed class CatalogDecisionApiTests : IAsyncDisposable
         }));
         await AssertFeatureDisabledAsync(await PostJsonAsync(anon, ReverseBudgetPath, new { monthlyPayment = 500, months = 60 }));
         await AssertFeatureDisabledAsync(await anon.GetAsync(MarketPulsePath));
+        Assert.Equal(HttpStatusCode.Unauthorized, (await anon.GetAsync(StaffMarketPulsePath)).StatusCode);
+        await AssertFeatureDisabledAsync(await manager.Client.GetAsync(StaffMarketPulsePath));
         await AssertFeatureDisabledAsync(await anon.GetAsync($"/api/v1/catalog/vehicles/{FirstVehicle}/trust-signals"));
         await AssertFeatureDisabledAsync(await anon.GetAsync($"/api/v1/catalog/vehicles/{FirstVehicle}/passport"));
 
@@ -414,6 +417,39 @@ public sealed class CatalogDecisionApiTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
         Assert.Contains("private", signedIn.Headers.CacheControl?.ToString() ?? string.Empty);
         Assert.Contains("max-age=30", signedIn.Headers.CacheControl?.ToString() ?? string.Empty);
+
+        // Staff aggregate view (ADR-037): same non-identifying aggregate projection behind
+        // Catalog:read, never publicly cached, and denied to non-staff callers.
+        var staffResponse = await manager.Client.GetAsync(StaffMarketPulsePath);
+        Assert.Equal(HttpStatusCode.OK, staffResponse.StatusCode);
+        Assert.Equal("no-store", staffResponse.Headers.CacheControl?.ToString());
+        var staffBody = await staffResponse.Content.ReadAsStringAsync();
+        using var staffDocument = JsonDocument.Parse(staffBody);
+        var staffRoot = staffDocument.RootElement;
+        Assert.Equal(MarketPulseCalculator.CalculationVersion, staffRoot.GetProperty("calculationVersion").GetString());
+        Assert.Equal(MarketPulseCalculator.MinimumSample, staffRoot.GetProperty("minimumSample").GetInt32());
+        Assert.True(staffRoot.GetProperty("hasSufficientData").GetBoolean());
+        var staffSegments = staffRoot.GetProperty("segments").EnumerateArray().ToArray();
+        Assert.Equal(2, staffSegments.Length);
+        var staffSuv = Assert.Single(staffSegments, segment =>
+            segment.GetProperty("dimension").GetString() == "bodyType"
+            && segment.GetProperty("key").GetString() == "SUV");
+        Assert.Equal(expectedSuvMedian, staffSuv.GetProperty("medianPrice").GetDecimal());
+        Assert.DoesNotContain("\"vin\"", staffBody, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"vehicleId\"", staffBody, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"listingId\"", staffBody, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"seller\"", staffBody, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("bmw-", staffBody, StringComparison.OrdinalIgnoreCase);
+
+        using var customer = _factory.CreateSecureClient();
+        await using var customerAuth = await TestAuth.SignInAsync(_factory, Roles.Customer);
+        Assert.Equal(HttpStatusCode.Forbidden, (await customerAuth.Client.GetAsync(StaffMarketPulsePath)).StatusCode);
+        await using var support = await TestAuth.SignInAsync(_factory, Roles.Support);
+        Assert.Equal(HttpStatusCode.Forbidden, (await support.Client.GetAsync(StaffMarketPulsePath)).StatusCode);
+        await using var reviewer = await TestAuth.SignInAsync(_factory, Roles.DataReviewer);
+        var reviewerResponse = await reviewer.Client.GetAsync(StaffMarketPulsePath);
+        Assert.Equal(HttpStatusCode.OK, reviewerResponse.StatusCode);
+        Assert.Equal("no-store", reviewerResponse.Headers.CacheControl?.ToString());
     }
 
     [DatabaseFact]
