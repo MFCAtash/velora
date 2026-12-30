@@ -211,6 +211,33 @@ export interface EvidencePassportDto {
   asOf: string;
 }
 
+export interface MarketPulseSegmentDto {
+  dimension: string;
+  key: string;
+  sampleSize: number;
+  verifiedPriceSample: number | null;
+  medianPrice: number | null;
+  currency: string;
+  medianListingAgeDays: number | null;
+  listingAgeBasis: string;
+  weeklyChangePct: number | null;
+  sparkline: number[];
+  priceBasis: string;
+  missing: string[];
+}
+
+export interface MarketPulseDto {
+  asOf: string;
+  basis: string;
+  calculationVersion: string;
+  source: string;
+  minimumSample: number;
+  currency: string;
+  hasSufficientData: boolean;
+  segments: MarketPulseSegmentDto[];
+  missing: string[];
+}
+
 export function estimateTco(
   request: TcoEstimateRequest,
   signal?: AbortSignal,
@@ -257,4 +284,8 @@ export function getVehiclePassport(
     `/api/v1/catalog/vehicles/${encodeURIComponent(vehicleId)}/passport`,
     signal,
   );
+}
+
+export function getMarketPulse(signal?: AbortSignal): Promise<MarketPulseDto> {
+  return api.get<MarketPulseDto>('/api/v1/catalog/market-pulse', signal);
 }

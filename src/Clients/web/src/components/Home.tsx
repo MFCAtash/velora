@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { fetchBrands, fetchVehicleFacets, fetchVehicles, type Brand, type VehicleCard as Vehicle } from '../api/catalog';
 import { FilterBar, type SortOrder, type ViewMode } from './FilterBar';
 import { Marketplace } from './Marketplace';
+import { MarketPulse } from './decision/MarketPulse';
 import { QuickView } from './QuickView';
 import { VehicleCard } from './VehicleCard';
 import { Skeleton } from './ui/Skeleton';
@@ -535,6 +536,7 @@ export function Home() {
         </section>
 
         <Marketplace />
+        <MarketPulse />
       </main>
 
       {quickView ? <QuickView vehicle={quickView} onClose={closeQuickView} /> : null}

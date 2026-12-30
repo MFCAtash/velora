@@ -11,6 +11,7 @@ export const PUBLIC_FLAG_KEYS = [
   'decision.compare',
   'decision.tco',
   'decision.evidence',
+  'decision.market-pulse',
   'content.reading',
   'content.offline-pack',
   'content.articles'
@@ -36,6 +37,7 @@ function emptyFlags(): PublicFlagMap {
     'decision.compare': false,
     'decision.tco': false,
     'decision.evidence': false,
+    'decision.market-pulse': false,
     'content.reading': false,
     'content.offline-pack': false,
     'content.articles': false

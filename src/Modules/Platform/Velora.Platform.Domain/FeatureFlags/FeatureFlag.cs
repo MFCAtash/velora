@@ -19,6 +19,7 @@ public static class FeatureFlagCatalog
         new("decision.compare", true, "Comparison decision support and difference-only view."),
         new("decision.tco", true, "Five-year total-cost-of-ownership explorer with sourced assumptions."),
         new("decision.evidence", true, "Verifiable vehicle evidence passport and inspection tour."),
+        new("decision.market-pulse", true, "Public aggregate market pulse with k>=10 suppression and honest source/as-of metadata."),
         new("content.reading", true, "Enhanced reading experience (progress, time lens, annotations)."),
         new("content.offline-pack", true, "Explicit opt-in offline public content pack.", DefaultEnabled: true),
         new("content.articles", true, "Public editorial articles and guides.", DefaultEnabled: true),

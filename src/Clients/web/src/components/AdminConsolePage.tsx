@@ -191,6 +191,7 @@ export function AdminConsolePage() {
   const [snapshot, setSnapshot] = useState<AdminSnapshot | null>(null);
   const [phase, setPhase] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [reloadKey, setReloadKey] = useState(0);
+  const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
   const [selectedVehicleId, setSelectedVehicleId] = useState<string | null>(null);
   const [checklistResource, setChecklistResource] = useState<VehiclePublicationChecklistResource | null>(null);
   const [checklistPhase, setChecklistPhase] = useState<'idle' | 'loading' | 'ready' | 'failed'>('idle');
@@ -239,6 +240,9 @@ export function AdminConsolePage() {
           publication: collect(publication),
           flags: collect(flags),
         });
+        // This is the browser time of the completed read, not a server data as-of timestamp.
+        // The label says "last refreshed" so it is never mistaken for source freshness.
+        setLastRefreshedAt(new Date().toISOString());
         setPhase('ready');
       } catch {
         if (!cancelled) setPhase('failed');
@@ -381,6 +385,11 @@ export function AdminConsolePage() {
   const hasChartData = buckets.some((bucket) => bucket.count > 0);
 
   const denied = t('admin.deniedShort');
+  const unavailable = t('admin.errorShort');
+  const stateValue = (state: ResourceState, value: string): string =>
+    state === 'ok' ? value : state === 'denied' ? denied : unavailable;
+  const stateMessage = (state: ResourceState): string =>
+    state === 'denied' ? t('admin.denied') : t('admin.error');
   const leadTrend = snapshot.leads.state === 'ok' ? buckets.map((bucket) => bucket.count) : undefined;
 
   const listingColumns: DataGridColumn<ListingDto>[] = [
@@ -576,21 +585,31 @@ export function AdminConsolePage() {
             <h2 id="admin-title">{t('admin.title')}</h2>
             <p>{t('admin.subtitle')}</p>
           </div>
-          <span className="admin-identity">
-            {t('admin.signedInAs')} <strong className="account-email" title={user.email}>{user.email}</strong>
-          </span>
+          <div className="admin-head-actions">
+            {lastRefreshedAt ? (
+              <span className="admin-refreshed" role="status">
+                {t('admin.refreshedAt', { date: formatDateTime(lastRefreshedAt) })}
+              </span>
+            ) : null}
+            <button type="button" className="button button-ghost" onClick={reload}>
+              {t('admin.refresh')}
+            </button>
+            <span className="admin-identity">
+              {t('admin.signedInAs')} <strong className="account-email" title={user.email}>{user.email}</strong>
+            </span>
+          </div>
         </header>
 
         <section id="admin-overview" className="admin-kpis" aria-label={t('admin.title')}>
           <KpiCard
             label={t('admin.kpi.listings')}
-            value={snapshot.listings.state === 'ok' ? formatNumber(listingsTotal) : denied}
+            value={stateValue(snapshot.listings.state, formatNumber(listingsTotal))}
             sub={snapshot.listings.state === 'ok' ? `${formatNumber(referenceCount)} ${t('admin.kpi.listingsSub')}` : undefined}
             muted={snapshot.listings.state !== 'ok'}
           />
           <KpiCard
             label={t('admin.kpi.leads')}
-            value={snapshot.leads.state === 'ok' ? formatNumber(leads.length) : denied}
+            value={stateValue(snapshot.leads.state, formatNumber(leads.length))}
             sub={snapshot.leads.state === 'ok' ? `+${formatNumber(leadsThisWeek)} ${t('admin.kpi.weekDelta')}` : undefined}
             muted={snapshot.leads.state !== 'ok'}
             trend={leadTrend}
@@ -598,13 +617,13 @@ export function AdminConsolePage() {
           />
           <KpiCard
             label={t('admin.kpi.quotations')}
-            value={snapshot.quotations.state === 'ok' ? formatNumber(quotations.length) : denied}
+            value={stateValue(snapshot.quotations.state, formatNumber(quotations.length))}
             sub={snapshot.quotations.state === 'ok' ? `+${formatNumber(quotationsThisWeek)} ${t('admin.kpi.weekDelta')}` : undefined}
             muted={snapshot.quotations.state !== 'ok'}
           />
           <KpiCard
             label={t('admin.kpi.orders')}
-            value={snapshot.orders.state === 'ok' ? formatNumber(orders.length) : denied}
+            value={stateValue(snapshot.orders.state, formatNumber(orders.length))}
             sub={snapshot.orders.state === 'ok' ? `${formatNumber(ordersInProgress)} ${t('admin.kpi.inProgress')}` : undefined}
             muted={snapshot.orders.state !== 'ok'}
           />
@@ -613,7 +632,7 @@ export function AdminConsolePage() {
         <section className="admin-chart card" aria-labelledby="admin-chart-title">
           <h3 id="admin-chart-title">{t('admin.chart.title')}</h3>
           {snapshot.leads.state !== 'ok' ? (
-            <p className="admin-chart-empty">{t('admin.denied')}</p>
+            <p className="admin-chart-empty">{stateMessage(snapshot.leads.state)}</p>
           ) : hasChartData ? (
             <>
               <div className="admin-bars" role="img" aria-label={t('admin.chart.note')}>
@@ -642,7 +661,7 @@ export function AdminConsolePage() {
           </header>
 
           {snapshot.listings.state !== 'ok' ? (
-            <p className="admin-empty">{t('admin.denied')}</p>
+            <p className="admin-empty">{stateMessage(snapshot.listings.state)}</p>
           ) : items.length === 0 ? (
             <p className="admin-empty">{t('admin.empty')}</p>
           ) : (
@@ -668,7 +687,7 @@ export function AdminConsolePage() {
           </header>
 
           {snapshot.publication.state !== 'ok' ? (
-            <p className="admin-empty">{t('admin.denied')}</p>
+            <p className="admin-empty">{stateMessage(snapshot.publication.state)}</p>
           ) : publicationItems.length === 0 ? (
             <p className="admin-empty">{t('admin.empty')}</p>
           ) : (

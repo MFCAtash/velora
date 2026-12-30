@@ -54,6 +54,8 @@ public static class DependencyInjection
         services.AddScoped<ReverseBudgetHandler>();
         services.AddScoped<GetVehiclePassportHandler>();
         services.AddScoped<GetTrustSignalsHandler>();
+        services.AddScoped<IMarketPulseDataSource, NullMarketPulseDataSource>();
+        services.AddScoped<GetMarketPulseHandler>();
 
         services.AddScoped<ListUserCollectionsHandler>();
         services.AddScoped<CreateUserCollectionHandler>();

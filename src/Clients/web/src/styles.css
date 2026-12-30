@@ -6645,6 +6645,19 @@ img {
   font-size: 13px;
 }
 
+.admin-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.admin-refreshed {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .admin-identity {
   color: var(--muted);
   font-size: 12px;
@@ -14414,6 +14427,73 @@ html[data-focus-mode="on"] .girih-divider {
 
 .decision-missing-list {
   margin-bottom: 8px;
+}
+
+.decision-market {
+  margin: 32px 0;
+}
+
+.decision-market-panel {
+  display: grid;
+  gap: 12px;
+}
+
+.decision-market-panel .decision-table-wrap {
+  margin-top: 0;
+}
+
+.decision-market-insufficient {
+  margin: 0;
+}
+
+.decision-market-insufficient strong {
+  display: block;
+  margin-bottom: 4px;
+}
+
+.decision-market-insufficient p {
+  margin: 0;
+}
+
+.decision-market-meta {
+  margin-bottom: 0;
+}
+
+.decision-market-meta code,
+.decision-market-table code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.decision-market-dimension {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.decision-market-basis {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.decision-market-missing {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
+.decision-market-missing strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+
+.decision-market-missing .decision-missing-list {
+  margin-bottom: 0;
 }
 
 @media (max-width: 720px) {

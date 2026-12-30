@@ -12,6 +12,7 @@ using Velora.BuildingBlocks.Api;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Infrastructure;
 using Velora.Catalog.Api;
+using Velora.Catalog.Application.Decision;
 using Velora.Catalog.Application.Vehicles;
 using Velora.Catalog.Infrastructure;
 using Velora.Commerce.Api;
@@ -91,6 +92,8 @@ builder.Services.AddScoped<IVehicleInfoLookup, CatalogVehicleInfoLookup>();
 builder.Services.AddScoped<IPublicListingSitemapSource, CommerceListingSitemapSource>();
 // Public Content routes (articles/offline pack) for the Catalog sitemap endpoint; overrides NullPublicRouteSitemapSource.
 builder.Services.AddScoped<IPublicRouteSitemapSource, ContentRouteSitemapSource>();
+// Aggregate public market pulse (Commerce listings/prices + Catalog body/fuel, k>=10); overrides NullMarketPulseDataSource.
+builder.Services.AddScoped<IMarketPulseDataSource, CommerceMarketPulseDataSource>();
 builder.Services.AddInventoryModule(builder.Configuration);
 builder.Services.AddPlatformModule(builder.Configuration);
 builder.Services.AddContentModule(builder.Configuration);

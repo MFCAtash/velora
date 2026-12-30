@@ -43,6 +43,8 @@ import {
 import { DEFAULT_TCO_ASSUMPTIONS, type TcoAssumptions } from '../decision/tco';
 import {
   compareSummaryResponse,
+  marketPulseInsufficientResponse,
+  marketPulseSufficientResponse,
   passportResponse,
   reverseBudgetResponse,
   tcoDtoResponse,
@@ -219,6 +221,13 @@ const cartIds = new Set<string>();
 const MOCK_STAFF_COOKIE = 'velora_mock_staff';
 // Dev-only failure switch for deterministic button-state quality tests.
 const MOCK_FAIL_COOKIE = 'velora_mock_fail';
+// Dev-only fixture selector for the public market pulse quality tests.
+const MOCK_MARKET_PULSE_COOKIE = 'velora_mock_market_pulse';
+// Dev-only per-read failure switches for admin overview honesty tests. Each resource has its
+// own boolean cookie so a test can combine denial and server-error states deterministically.
+function mockAdminFail(cookies: Record<string, string>, token: string): boolean {
+  return cookies[`velora_mock_admin_fail_${token}`] === '1';
+}
 
 interface MockSavedSearch {
   id: string;
@@ -287,6 +296,7 @@ const mockPublicFlagKeys = [
   'decision.compare',
   'decision.tco',
   'decision.evidence',
+  'decision.market-pulse',
   'content.reading',
   'content.offline-pack',
   'content.articles'
@@ -317,6 +327,7 @@ const mockFeatureFlags: MockFeatureFlag[] = [
   mockFlag('decision.compare', false, 'Comparison decision support and difference-only view.'),
   mockFlag('decision.tco', false, 'Five-year total-cost-of-ownership explorer with sourced assumptions.'),
   mockFlag('decision.evidence', false, 'Verifiable vehicle evidence passport and inspection tour.'),
+  mockFlag('decision.market-pulse', false, 'Public aggregate market pulse with k>=10 suppression and honest source/as-of metadata.'),
   mockFlag('content.reading', true, 'Enhanced reading experience (progress, time lens, annotations).'),
   mockFlag('content.offline-pack', true, 'Explicit opt-in offline public content pack.'),
   mockFlag('content.articles', true, 'Public editorial articles and reader.')
@@ -2140,9 +2151,19 @@ export const handlers = [
     return new HttpResponse(null, { status: 204 });
   }),
 
-  http.get('/api/v1/commerce/sales/leads', () => HttpResponse.json([])),
-  http.get('/api/v1/commerce/sales/quotations', () => HttpResponse.json([])),
-  http.get('/api/v1/commerce/sales/orders', () => HttpResponse.json([])),
+  http.get('/api/v1/commerce/sales/leads', ({ cookies }) => {
+    if (mockAdminFail(cookies, 'leads-forbidden')) return staffError('auth.forbidden', 403);
+    if (mockAdminFail(cookies, 'leads-error')) return staffError('admin.read_failed', 500);
+    return HttpResponse.json([]);
+  }),
+  http.get('/api/v1/commerce/sales/quotations', ({ cookies }) => {
+    if (mockAdminFail(cookies, 'quotations-error')) return staffError('admin.read_failed', 500);
+    return HttpResponse.json([]);
+  }),
+  http.get('/api/v1/commerce/sales/orders', ({ cookies }) => {
+    if (mockAdminFail(cookies, 'orders-error')) return staffError('admin.read_failed', 500);
+    return HttpResponse.json([]);
+  }),
   http.get('/api/v1/commerce/sales/me/quotations', () => HttpResponse.json([])),
   http.get('/api/v1/commerce/sales/me/orders', () => HttpResponse.json([])),
   http.get('/api/v1/commerce/sales/finance-quotations', () => HttpResponse.json([])),
@@ -2232,8 +2253,9 @@ export const handlers = [
     });
   }),
 
-  http.get('/api/v1/commerce/listings', async ({ request }) => {
+  http.get('/api/v1/commerce/listings', async ({ request, cookies }) => {
     await delay(220);
+    if (mockAdminFail(cookies, 'listings-error')) return staffError('admin.read_failed', 500);
     const url = new URL(request.url);
     const status = url.searchParams.get('status');
     const vehicleId = url.searchParams.get('vehicleId');
@@ -3098,6 +3120,17 @@ export const handlers = [
 
   // F6A decision endpoints: server-side flag gate (fail closed), explicit assumptions,
   // public 30s cache on success and no-store on validation/flag errors.
+  http.get('/api/v1/catalog/market-pulse', async ({ cookies }) => {
+    await delay(70);
+    if (!decisionFlagEnabled(cookies, 'decision.market-pulse')) return decisionDisabled();
+    if (cookies[MOCK_FAIL_COOKIE] === 'decision') return decisionUnavailable();
+    const response =
+      cookies[MOCK_MARKET_PULSE_COOKIE] === 'sufficient'
+        ? marketPulseSufficientResponse()
+        : marketPulseInsufficientResponse();
+    return HttpResponse.json(response, { headers: DECISION_CACHE_HEADERS });
+  }),
+
   http.post('/api/v1/catalog/tco/estimate', async ({ request, cookies }) => {
     await delay(70);
     if (!decisionFlagEnabled(cookies, 'decision.tco')) return decisionDisabled();

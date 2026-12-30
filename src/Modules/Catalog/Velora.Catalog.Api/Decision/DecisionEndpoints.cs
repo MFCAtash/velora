@@ -24,6 +24,7 @@ public static class DecisionEndpoints
     private const string CompareFlag = "decision.compare";
     private const string TcoFlag = "decision.tco";
     private const string EvidenceFlag = "decision.evidence";
+    private const string MarketPulseFlag = "decision.market-pulse";
     private const string CacheSeconds = "30";
 
     public static IEndpointRouteBuilder MapDecisionEndpoints(this IEndpointRouteBuilder app)
@@ -36,6 +37,27 @@ public static class DecisionEndpoints
     private static void MapCalculators(IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/catalog").WithTags(Tag);
+
+        group.MapGet("/market-pulse", async (
+                HttpContext http,
+                GetMarketPulseHandler handler,
+                IPublicFeatureFlagGate featureGate,
+                CancellationToken cancellationToken) =>
+            {
+                var disabled = await RequirePublicFeatureAsync(http, featureGate, MarketPulseFlag, cancellationToken);
+                if (disabled is not null)
+                {
+                    return disabled;
+                }
+
+                var result = await handler.HandleAsync(new GetMarketPulseQuery(), cancellationToken);
+                return Respond(http, result);
+            })
+            .AllowAnonymous()
+            .WithName("GetMarketPulse")
+            .WithSummary("Public aggregate market pulse with k>=10 suppression, source/as-of/calculation-version metadata and missing-data markers (F6A, flag decision.market-pulse).")
+            .Produces<MarketPulseDto>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         group.MapPost("/tco/estimate", async (
                 TcoEstimateRequest? request,

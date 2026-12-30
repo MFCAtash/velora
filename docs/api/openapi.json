@@ -2816,6 +2816,37 @@
         }
       }
     },
+    "/api/v1/catalog/market-pulse": {
+      "get": {
+        "tags": [
+          "Catalog - Decision"
+        ],
+        "summary": "Public aggregate market pulse with k>=10 suppression, source/as-of/calculation-version metadata and missing-data markers (F6A, flag decision.market-pulse).",
+        "operationId": "GetMarketPulse",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketPulseDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/catalog/tco/estimate": {
       "post": {
         "tags": [
@@ -11648,6 +11679,156 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "MarketPulseDto": {
+        "required": [
+          "asOf",
+          "basis",
+          "calculationVersion",
+          "source",
+          "minimumSample",
+          "currency",
+          "hasSufficientData",
+          "segments",
+          "missing"
+        ],
+        "type": "object",
+        "properties": {
+          "asOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "basis": {
+            "type": "string"
+          },
+          "calculationVersion": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "minimumSample": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "hasSufficientData": {
+            "type": "boolean"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarketPulseSegmentDto"
+            }
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MarketPulseSegmentDto": {
+        "required": [
+          "dimension",
+          "key",
+          "sampleSize",
+          "verifiedPriceSample",
+          "medianPrice",
+          "currency",
+          "medianListingAgeDays",
+          "listingAgeBasis",
+          "weeklyChangePct",
+          "sparkline",
+          "priceBasis",
+          "missing"
+        ],
+        "type": "object",
+        "properties": {
+          "dimension": {
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "sampleSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "verifiedPriceSample": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "medianPrice": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "medianListingAgeDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "listingAgeBasis": {
+            "type": "string"
+          },
+          "weeklyChangePct": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "sparkline": {
+            "type": "array",
+            "items": {
+              "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+              "type": [
+                "number",
+                "string"
+              ],
+              "format": "double"
+            }
+          },
+          "priceBasis": {
+            "type": "string"
+          },
+          "missing": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },

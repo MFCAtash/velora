@@ -3,6 +3,8 @@ import type {
   CompareSummaryDto,
   EvidencePassportDto,
   HeadToHeadResultDto,
+  MarketPulseDto,
+  MarketPulseSegmentDto,
   ReverseBudgetInputDto,
   ReverseBudgetResultDto,
   ScatterResultDto,
@@ -224,6 +226,101 @@ export function passportResponse(detail: VehicleDetail, facts: DecisionVehicleFa
     missing: evidenceMissing(trust),
     basis: 'catalog-provenance-and-media',
     asOf: trust.asOf
+  };
+}
+
+function marketPulseMetadata(now: Date) {
+  return {
+    asOf: toIso(now),
+    basis:
+      'public-non-concept-listings-active-or-reference; price=verified-amount; listing-age=created-at',
+    calculationVersion: 'market-pulse@1',
+    source: 'commerce.listings+commerce.listing_prices+catalog.vehicles',
+    minimumSample: 10,
+    currency: 'USD'
+  };
+}
+
+/** Default MSW fixture: every public listing group is below k=10, so no figure is shown. */
+export function marketPulseInsufficientResponse(now = new Date()): MarketPulseDto {
+  return {
+    ...marketPulseMetadata(now),
+    hasSufficientData: false,
+    segments: [],
+    missing: [
+      'insufficient_data',
+      'verified_price',
+      'suppressed_small_samples',
+      'weekly_change_history'
+    ]
+  };
+}
+
+/** Explicit sufficient fixture for tests; one segment keeps verified price missing. */
+export function marketPulseSufficientResponse(now = new Date()): MarketPulseDto {
+  const segments: MarketPulseSegmentDto[] = [
+    {
+      dimension: 'bodyType',
+      key: 'SUV',
+      sampleSize: 12,
+      verifiedPriceSample: 12,
+      medianPrice: 52_000,
+      currency: 'USD',
+      medianListingAgeDays: 14.5,
+      listingAgeBasis: 'listing_created_at',
+      weeklyChangePct: null,
+      sparkline: [],
+      priceBasis: 'verified_listing_price',
+      missing: ['weekly_change_history']
+    },
+    {
+      dimension: 'bodyType',
+      key: 'Sedan',
+      sampleSize: 11,
+      verifiedPriceSample: 11,
+      medianPrice: 38_500,
+      currency: 'USD',
+      medianListingAgeDays: 21.2,
+      listingAgeBasis: 'listing_created_at',
+      weeklyChangePct: null,
+      sparkline: [],
+      priceBasis: 'verified_listing_price',
+      missing: ['weekly_change_history']
+    },
+    {
+      dimension: 'fuelType',
+      key: 'Petrol',
+      sampleSize: 16,
+      verifiedPriceSample: 16,
+      medianPrice: 45_000,
+      currency: 'USD',
+      medianListingAgeDays: 17.3,
+      listingAgeBasis: 'listing_created_at',
+      weeklyChangePct: null,
+      sparkline: [],
+      priceBasis: 'verified_listing_price',
+      missing: ['weekly_change_history']
+    },
+    {
+      dimension: 'fuelType',
+      key: 'Electric',
+      sampleSize: 10,
+      verifiedPriceSample: null,
+      medianPrice: null,
+      currency: 'USD',
+      medianListingAgeDays: 9,
+      listingAgeBasis: 'listing_created_at',
+      weeklyChangePct: null,
+      sparkline: [],
+      priceBasis: 'verified_listing_price',
+      missing: ['verified_price', 'weekly_change_history']
+    }
+  ];
+  return {
+    ...marketPulseMetadata(now),
+    hasSufficientData: true,
+    segments,
+    missing: ['suppressed_small_samples', 'weekly_change_history']
   };
 }
 

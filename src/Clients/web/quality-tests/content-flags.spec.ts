@@ -166,7 +166,7 @@ test.describe('admin feature flags (P2)', () => {
     const section = page.locator('#admin-flags');
     await expect(section).toBeVisible();
     const rows = section.locator('tbody tr');
-    await expect(rows).toHaveCount(6);
+    await expect(rows).toHaveCount(7);
     await expect(section).not.toContainText('experience.');
 
     const row = section.locator('tbody tr', { hasText: 'decision.tco' });

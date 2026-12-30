@@ -1,6 +1,14 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Velora.BuildingBlocks.Domain;
+using Velora.Catalog.Application.Decision;
+using Velora.Catalog.Infrastructure;
+using Velora.Commerce.Domain.Listings;
+using Velora.Commerce.Infrastructure;
 using Velora.Identity.Domain;
 using Velora.IntegrationTests.Infrastructure;
 
@@ -19,6 +27,7 @@ public sealed class CatalogDecisionApiTests : IAsyncDisposable
     private const string CompareSummaryPath = "/api/v1/catalog/compare/summary";
     private const string TrimFinderPath = "/api/v1/catalog/compare/trim-finder";
     private const string ReverseBudgetPath = "/api/v1/catalog/compare/reverse-budget";
+    private const string MarketPulsePath = "/api/v1/catalog/market-pulse";
     private const string FirstVehicle = "bmw-m5-g90-2026";
     private const string SecondVehicle = "bmw-m4-competition-2026";
 
@@ -39,6 +48,7 @@ public sealed class CatalogDecisionApiTests : IAsyncDisposable
             constraints = new { fuel = "electric" },
         }));
         await AssertFeatureDisabledAsync(await PostJsonAsync(anon, ReverseBudgetPath, new { monthlyPayment = 500, months = 60 }));
+        await AssertFeatureDisabledAsync(await anon.GetAsync(MarketPulsePath));
         await AssertFeatureDisabledAsync(await anon.GetAsync($"/api/v1/catalog/vehicles/{FirstVehicle}/trust-signals"));
         await AssertFeatureDisabledAsync(await anon.GetAsync($"/api/v1/catalog/vehicles/{FirstVehicle}/passport"));
 
@@ -267,6 +277,212 @@ public sealed class CatalogDecisionApiTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.OK, allowed.StatusCode);
         Assert.Contains("private", allowed.Headers.CacheControl?.ToString() ?? string.Empty);
         Assert.Contains("max-age=30", allowed.Headers.CacheControl?.ToString() ?? string.Empty);
+    }
+
+    [DatabaseFact]
+    public async Task Market_pulse_aggregates_public_listings_with_k10_suppression_and_verified_medians()
+    {
+        var suvAmounts = new List<decimal>();
+        var petrolAmounts = new List<decimal>();
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var commerce = scope.ServiceProvider.GetRequiredService<CommerceDbContext>();
+            var catalog = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+            var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+
+            var vehicleSegments = await catalog.Vehicles
+                .AsNoTracking()
+                .Select(vehicle => new { vehicle.Id, vehicle.BodyType, vehicle.FuelType })
+                .ToDictionaryAsync(vehicle => vehicle.Id, StringComparer.Ordinal);
+            var listings = await commerce.Listings
+                .Include(listing => listing.Price)
+                .Where(listing => listing.Status == ListingStatus.Reference && listing.Type != ListingType.Concept)
+                .ToListAsync();
+
+            // Verify every SUV and every Petrol listing (the seeded overlap makes 21 rows) so both
+            // dimensions expose a k>=10 group with a real verified-price median.
+            var selected = listings
+                .Where(listing => vehicleSegments.TryGetValue(listing.VehicleId, out var segment)
+                    && (segment.BodyType == "SUV" || segment.FuelType == "Petrol"))
+                .ToArray();
+            Assert.Equal(21, selected.Length);
+
+            var index = 0;
+            foreach (var listing in selected)
+            {
+                var basePrice = 100_000m + index * 1_000m;
+                var estimatedLanded = basePrice + 2_000m;
+                var result = listing.SetPrice(
+                    new ListingPriceInput(
+                        basePrice,
+                        basePrice + 500m,
+                        estimatedLanded,
+                        null,
+                        "USD",
+                        "integration-test",
+                        clock.UtcNow,
+                        IsEstimated: false,
+                        Sellable: false,
+                        VerifiedBy: "Integration Test"),
+                    clock);
+                Assert.True(result.IsSuccess, result.Error?.Message);
+                var segment = vehicleSegments[listing.VehicleId];
+                if (segment.BodyType == "SUV")
+                {
+                    suvAmounts.Add(estimatedLanded);
+                }
+
+                if (segment.FuelType == "Petrol")
+                {
+                    petrolAmounts.Add(estimatedLanded);
+                }
+
+                index++;
+            }
+
+            await commerce.SaveChangesAsync();
+        }
+
+        Assert.Equal(12, suvAmounts.Count);
+        Assert.Equal(16, petrolAmounts.Count);
+        var expectedSuvMedian = Median([.. suvAmounts]);
+        var expectedPetrolMedian = Median([.. petrolAmounts]);
+
+        using var anon = _factory.CreateSecureClient();
+        await using var manager = await TestAuth.SignInAsync(_factory, Roles.ContentManager);
+        await SetFlagAsync(manager, "decision.market-pulse", enabled: true, rollout: 100);
+
+        var response = await anon.GetAsync(MarketPulsePath);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("public", response.Headers.CacheControl?.ToString() ?? string.Empty);
+        Assert.Contains("max-age=30", response.Headers.CacheControl?.ToString() ?? string.Empty);
+
+        var body = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(body);
+        var root = document.RootElement;
+        Assert.Equal(MarketPulseCalculator.MinimumSample, root.GetProperty("minimumSample").GetInt32());
+        Assert.Equal(MarketPulseCalculator.CalculationVersion, root.GetProperty("calculationVersion").GetString());
+        Assert.Equal(MarketPulseCalculator.Basis, root.GetProperty("basis").GetString());
+        Assert.Equal(MarketPulseCalculator.Source, root.GetProperty("source").GetString());
+        Assert.Equal(MarketPulseCalculator.SettlementCurrency, root.GetProperty("currency").GetString());
+        Assert.True(root.GetProperty("hasSufficientData").GetBoolean());
+        Assert.True(root.TryGetProperty("asOf", out _));
+
+        var segments = root.GetProperty("segments").EnumerateArray().ToArray();
+        Assert.Equal(2, segments.Length);
+        var suv = Assert.Single(segments, segment =>
+            segment.GetProperty("dimension").GetString() == "bodyType"
+            && segment.GetProperty("key").GetString() == "SUV");
+        Assert.Equal(12, suv.GetProperty("sampleSize").GetInt32());
+        Assert.Equal(12, suv.GetProperty("verifiedPriceSample").GetInt32());
+        Assert.Equal(expectedSuvMedian, suv.GetProperty("medianPrice").GetDecimal());
+        Assert.Equal("verified_listing_price", suv.GetProperty("priceBasis").GetString());
+        Assert.Equal("listing_created_at", suv.GetProperty("listingAgeBasis").GetString());
+        Assert.True(suv.GetProperty("medianListingAgeDays").GetDecimal() >= 0);
+        Assert.Equal(JsonValueKind.Null, suv.GetProperty("weeklyChangePct").ValueKind);
+        Assert.Equal(0, suv.GetProperty("sparkline").GetArrayLength());
+        Assert.Contains("weekly_change_history", suv.GetProperty("missing").EnumerateArray().Select(item => item.GetString()));
+        Assert.DoesNotContain("verified_price", suv.GetProperty("missing").EnumerateArray().Select(item => item.GetString()));
+
+        var petrol = Assert.Single(segments, segment =>
+            segment.GetProperty("dimension").GetString() == "fuelType"
+            && segment.GetProperty("key").GetString() == "Petrol");
+        Assert.Equal(16, petrol.GetProperty("sampleSize").GetInt32());
+        Assert.Equal(16, petrol.GetProperty("verifiedPriceSample").GetInt32());
+        Assert.Equal(expectedPetrolMedian, petrol.GetProperty("medianPrice").GetDecimal());
+        Assert.Equal(JsonValueKind.Null, petrol.GetProperty("weeklyChangePct").ValueKind);
+        Assert.Equal(0, petrol.GetProperty("sparkline").GetArrayLength());
+
+        var missing = root.GetProperty("missing").EnumerateArray().Select(item => item.GetString()).ToArray();
+        Assert.DoesNotContain("insufficient_data", missing);
+        Assert.DoesNotContain("verified_price", missing);
+        Assert.Contains("suppressed_small_samples", missing);
+        Assert.Contains("weekly_change_history", missing);
+
+        // No listing identifiers, selling references, VINs, seller data or hidden counts are exposed.
+        Assert.DoesNotContain("\"vin\"", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"reference\"", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"vehicleId\"", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"listingId\"", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"seller\"", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("bmw-", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"total", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"hidden", body, StringComparison.OrdinalIgnoreCase);
+
+        var signedIn = await manager.Client.GetAsync(MarketPulsePath);
+        Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);
+        Assert.Contains("private", signedIn.Headers.CacheControl?.ToString() ?? string.Empty);
+        Assert.Contains("max-age=30", signedIn.Headers.CacheControl?.ToString() ?? string.Empty);
+    }
+
+    [DatabaseFact]
+    public async Task Market_pulse_reports_insufficient_data_explicitly_without_zeroes_or_hidden_counts()
+    {
+        await using var manager = await TestAuth.SignInAsync(_factory, Roles.ContentManager);
+        await SetFlagAsync(manager, "decision.market-pulse", enabled: true, rollout: 100);
+
+        using var smallFactory = _factory.WithWebHostBuilder(builder =>
+            builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<IMarketPulseDataSource>();
+                services.AddScoped<IMarketPulseDataSource>(_ => new FixedMarketPulseDataSource(
+                [
+                    new MarketPulseListing("SUV", "Petrol", "USD", DateTimeOffset.UtcNow.AddDays(-2), 50_000m, true),
+                    new MarketPulseListing("SUV", "Petrol", "USD", DateTimeOffset.UtcNow.AddDays(-3), 51_000m, true),
+                    new MarketPulseListing("Sedan", "Petrol", "USD", DateTimeOffset.UtcNow.AddDays(-4), 40_000m, false),
+                ]));
+            }));
+        using var anon = smallFactory.CreateClient();
+
+        var response = await anon.GetAsync(MarketPulsePath);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadAsStringAsync();
+        using var document = JsonDocument.Parse(body);
+        var root = document.RootElement;
+
+        Assert.False(root.GetProperty("hasSufficientData").GetBoolean());
+        Assert.Equal(0, root.GetProperty("segments").GetArrayLength());
+        Assert.Equal(10, root.GetProperty("minimumSample").GetInt32());
+        var missing = root.GetProperty("missing").EnumerateArray().Select(item => item.GetString()).ToArray();
+        Assert.Contains("insufficient_data", missing);
+        Assert.Contains("suppressed_small_samples", missing);
+        Assert.Contains("verified_price", missing);
+        Assert.Contains("weekly_change_history", missing);
+        Assert.DoesNotContain("\"sampleSize\"", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"medianPrice\"", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"verifiedPriceSample\"", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"sample_size\"", body, StringComparison.OrdinalIgnoreCase);
+
+        var killSwitchResponse = await manager.PutJsonAsync(
+            $"{FlagsAdminPath}/decision.market-pulse",
+            new
+            {
+                enabled = true,
+                rolloutPercentage = 100,
+                allowedRoles = Array.Empty<string>(),
+                killSwitch = true,
+                description = "decision endpoint gate integration test",
+            },
+            ifMatch: (await manager.Client.GetAsync($"{FlagsAdminPath}/decision.market-pulse")).Headers.ETag!.Tag);
+        Assert.Equal(HttpStatusCode.OK, killSwitchResponse.StatusCode);
+        await AssertFeatureDisabledAsync(await anon.GetAsync(MarketPulsePath));
+    }
+
+    private sealed class FixedMarketPulseDataSource(IReadOnlyList<MarketPulseListing> listings)
+        : IMarketPulseDataSource
+    {
+        public Task<IReadOnlyList<MarketPulseListing>> GetPublicListingsAsync(
+            CancellationToken cancellationToken = default) => Task.FromResult(listings);
+    }
+
+    private static decimal Median(decimal[] values)
+    {
+        Array.Sort(values);
+        var middle = values.Length / 2;
+        return values.Length % 2 == 1
+            ? values[middle]
+            : (values[middle - 1] + values[middle]) / 2m;
     }
 
     private static async Task<HttpResponseMessage> PostJsonAsync(HttpClient client, string path, object body) =>
