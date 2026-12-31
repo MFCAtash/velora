@@ -1,10 +1,12 @@
 # Payments — MVP-1 Hosted Checkout seam (ADR-007)
 
 Status: **implemented code + tests, provider contract not signed**. MVP-0 manual bank transfer remains
-the production path until a real PSP contract and sandbox proof exist. The `stripe` adapter is
-implemented as a **sandbox-ready candidate** (Checkout Sessions + refunds + webhook normalization);
-it has not been exercised against live Stripe sandbox credentials in this workspace. No card data
-is accepted, stored or logged anywhere in this slice.
+the production path until a real PSP contract and sandbox proof exist. ADR-007 (2026-12-31) selects
+**Stripe** as the primary PSP (conditional on contract, Legal/PCI review and real Sandbox proof).
+The `stripe` adapter is implemented as **sandbox-ready** (Checkout Sessions + refunds + webhook
+normalization) and covered by an offline simulator/contract harness; it has not been exercised
+against live Stripe sandbox credentials in this workspace. No card data is accepted, stored or
+logged anywhere in this slice.
 
 ## What is implemented
 
@@ -27,7 +29,8 @@ is accepted, stored or logged anywhere in this slice.
 | Expiry | `SalesExpiryHostedService` also expires stale Pending intents; a provider capture that lands after local expiry is still accepted as Paid for reconciliation |
 | API | `src/Modules/Commerce/Velora.Commerce.Api/Payments/PaymentsEndpoints.cs` — customer create/list own intents (anti-IDOR 404), staff read list/get (`Payment:read`), invoice PDF, reconciliation CSV (`Velora.Finance`, drives/refunds capped at 5000 with a `#TRUNCATED` marker), manual refund/dispute (`Payment:confirm`, `Velora.Finance`, idempotency key), CSRF on the authenticated group; webhook mapped outside antiforgery |
 | SQL | migration `AddMvp1PaymentIntents` + concurrency-token migrations + regenerated idempotent `artifacts/sql/commerce.sql`; `tools/db/lib/sql-artifacts.mjs` requires `payment_intents` and `payment_webhook_receipts` |
-| Tests | `tests/Velora.UnitTests/Commerce/PaymentIntentTests.cs` (state machine, options guard, HMAC verifier), `PaymentIntentTests`/`StripeCheckoutPaymentMethodTests` (session creation, refund, event normalization, signature header) and `tests/Velora.IntegrationTests/Phase7PaymentsTests.cs` (full flow + order saga, replay, bad signature, amount mismatch, anti-IDOR/RBAC/CSRF, deposit, balance, failed retry, dispute/refund, CSV, invoice PDF). The payment integration class was executed locally and passed 5/5 against PostgreSQL 55432; real Stripe sandbox calls were not executed |
+| Tests | `tests/Velora.UnitTests/Commerce/PaymentIntentTests.cs` (state machine, options guard, HMAC verifier), `StripeCheckoutPaymentMethodTests` (session creation, refund, event normalization, signature header), `StripeSandboxContractTests` (stateful Stripe simulator: checkout create + idempotent replay, signed webhook, capture, full refund + idempotent replay/failure mapping, `async_payment_*`/`expired` normalization, dispute/refund `ignored.*`, tampered/stale signatures) and `tests/Velora.IntegrationTests/Phase7PaymentsTests.cs` (full flow + order saga, replay, bad signature, amount mismatch, anti-IDOR/RBAC/CSRF, deposit, balance, failed retry, dispute/refund, CSV, invoice PDF). The payment integration class was executed locally and passed 5/5 against PostgreSQL 55432; real Stripe sandbox calls were not executed (use the harness below) |
+| Sandbox harness | `tools/payments/stripe-sandbox-harness.mjs` — offline `--simulator` contract scenario (also covered by `tools/quality/lib/stripe-sandbox-harness.test.mjs`) and live Stripe Sandbox mode with env credentials; see below |
 
 ## Configuration
 
@@ -58,6 +61,99 @@ is accepted, stored or logged anywhere in this slice.
   `Payments__StripeSecretKey` (and any provider credentials) from the secret manager; never commit
   real secrets.
 
+## Stripe Sandbox contract harness
+
+ADR-007 selects **Stripe** as the primary PSP (accepted 2026-12-31, conditional on contract and
+real Sandbox verification). The harness exercises the same request/response shapes as
+`StripeCheckoutPaymentMethod`:
+
+```bash
+# 1) Offline simulator (no credentials; also runs in CI via pnpm run quality:test)
+node tools/payments/stripe-sandbox-harness.mjs --simulator
+# → checks: checkout.create, checkout.idempotent_replay, webhook.signature_self_check,
+#   session.payment_captured, refund.full_and_idempotent_replay, refund.failed_status_surfaces,
+#   events.lifecycle_normalization, events.dispute_and_refund_ignored
+
+# 2) Live Stripe Sandbox (test-mode keys only; never commit or paste keys into tickets/logs)
+STRIPE_SECRET_KEY=sk_test_... \
+  node tools/payments/stripe-sandbox-harness.mjs \
+  --stripe-base https://api.stripe.com --skip-webhooks
+# → creates a real test Checkout Session and proves idempotent replay of
+#   POST /v1/checkout/sessions.
+
+# 3) Complete the printed checkout URL with test card 4242 4242 4242 4242, then test full refund:
+STRIPE_SECRET_KEY=sk_test_... \
+  node tools/payments/stripe-sandbox-harness.mjs --session-id cs_test_... --skip-webhooks
+
+# 4) Signed webhook delivery against the VELORA API (API must run with Payments__Provider=stripe
+#    and Payments__WebhookSecret equal to STRIPE_WEBHOOK_SECRET):
+STRIPE_SECRET_KEY=sk_test_... STRIPE_WEBHOOK_SECRET=whsec_... \
+  node tools/payments/stripe-sandbox-harness.mjs \
+  --api https://staging.example.com --session-id cs_test_...
+# → delivers signed checkout.session.completed (expects 200 + received=true), a tampered body
+#   (expects 401), a stale timestamp (expects 401) and charge.dispute.created (expects 200,
+#   outcome=IgnoredUnsupported).
+```
+
+- Environment variables: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `STRIPE_BASE_URL`
+  (default `https://api.stripe.com`), `VELORA_BASE_URL` (default target for webhook checks).
+- The live webhook checks record ignored receipts for synthetic session ids (outcome
+  `IgnoredUnknownPayment`/`IgnoredUnsupported`) — they do not create payment intents or orders.
+  Run them against staging/sandbox, not against production data.
+- A real end-to-end payment (checkout completed by a customer → signed Stripe delivery →
+  `payment.succeeded` → finance/order) still requires a payment intent created through the API
+  and a Stripe webhook endpoint configured with the secret; that is the remaining Sandbox proof.
+- Full Stripe CLI delivery drill: forward events to
+  `${VELORA_BASE_URL}/api/v1/commerce/payments/webhooks/stripe` with the same
+  `Payments__WebhookSecret` used as the endpoint's signing secret.
+
+## Daily reconciliation checklist (MVP-1 manual path)
+
+Automated statement ingestion is out of MVP-1 scope; Finance runs this daily (UTC business date):
+
+1. Export the PSP settlement/payout report (Stripe Dashboard → Balance/Reports, or equivalent)
+   for the previous UTC day, including gross amount, fees, currency, provider payment/session id,
+   refunds and disputes.
+2. Export `GET /api/v1/commerce/payments/reconciliation.csv` as `Velora.Finance` for the same
+   period. The CSV exposes intent id, quotation reference, provider payment id, status, amount,
+   currency, refund/dispute reference and timestamps (no card data). Row sets for drivers and
+   refunds are capped at 5000 each with a `#TRUNCATED` marker — split the period if truncated.
+3. Match each PSP capture to a CSV row by **provider payment id + amount + currency**:
+   - PSP capture present and CSV `Paid`, finance confirmed, order created → OK.
+   - PSP capture present but CSV shows `Paid` with a mismatch flag/RequiresReview (no automatic
+     finance confirmation) → open the quotation/CRM activity, resolve manually
+     (`Payment:confirm`), never re-run checkout for the same intent.
+   - PSP capture present but no CSV row → search the payment intent by provider session id in
+     the API/admin; record an incident note and investigate webhook receipts
+     (`payment_webhook_receipts`).
+   - CSV `Pending` and PSP unpaid → OK; regenerate a new intent only after the old one expires or
+     is cancelled.
+4. Reconcile refunds/disputes: compare PSP refund/dispute records with CSV `Refunded`/`Disputed`
+   rows and `PaymentRefunded`/`PaymentDisputed` CRM activities. `charge.dispute.created` and
+   `charge.refunded` provider webhooks are currently acknowledged as `ignored.*` (receipts
+   recorded) — Finance must mirror the state manually via `POST .../dispute` or
+   `POST .../refund` until automatic mapping is sandbox-verified. Refunds/disputes never roll back
+   the quotation or order automatically: review stock and order state manually.
+5. Match payout totals: PSP net payout = captures − refunds − fees ± adjustments. Any unexplained
+   difference is recorded as a reconciliation exception with owner + due date.
+6. File the exported CSV, PSP report and exception list in the finance archive for audit; do not
+   email raw exports containing customer references outside approved storage.
+7. Escalate same-day: unresolved amount mismatch above the finance threshold, repeated webhook
+   signature failures (check `payment.webhook_signature_*` 401 rate), or missing PSP payouts.
+
+## Explicitly out of MVP-1 scope (deferred / C1)
+
+- Partial or multiple partial refunds (MVP-1 supports full refund only; refund amount is validated
+  against the full intent amount).
+- Automatic order/quotation/stock rollback on refund, dispute or chargeback.
+- Automated daily PSP statement import/reconciliation job (manual checklist above is the MVP-1
+  control).
+- Automatic mapping of provider-originated `charge.dispute.*` / `charge.refunded` events to
+  intent state (currently `ignored.*` + manual finance endpoints).
+- Escrow / letter of credit (C1) and KYC/sanctions automation (C1).
+- Official tax/fiscal invoice numbering (the PDF is a payment record from the immutable quotation
+  snapshot).
+
 ## Adding / validating the real PSP adapter (after ADR-007 evaluation)
 
 1. Implement `IPaymentMethod` in `Velora.Commerce.Infrastructure` (provider-hosted checkout only;
@@ -73,15 +169,20 @@ is accepted, stored or logged anywhere in this slice.
 
 ## Remaining external blockers / known limits
 
-- Provider choice + weighted evaluation matrix + signed contract + Legal/PCI/KYC review.
-- Real PSP Sandbox credentials, real webhook secret in Secret Manager, staging end-to-end proof
-  against the sandbox, and a real webhook delivery drill.
-- Provider-originated refund/chargeback mapping is not complete: the Stripe candidate parser handles
-  `checkout.session.*` events only; `charge.refunded` / `charge.dispute.created` currently normalize
-  to `ignored.*` and must be mapped and sandbox-tested before relying on automatic chargeback/refund
-  state. Finance manual refund/dispute endpoints remain the MVP-1 path.
+- Signed Stripe contract + Legal/PCI/KYC/sanctions review for target markets (the weighted
+  evaluation and decision are recorded in ADR-007; desk scores are not a contract).
+- Real Stripe Sandbox credentials, real webhook secret in Secret Manager, staging end-to-end proof
+  against the sandbox (including a real hosted-checkout completion and Stripe webhook delivery),
+  and a real webhook delivery drill. The offline simulator and harness are ready and tested, but
+  live Sandbox execution has not run in this workspace.
+- Provider-originated refund/chargeback mapping is not complete: the Stripe adapter parser handles
+  `checkout.session.*` events; `charge.refunded` / `charge.dispute.created` currently normalize to
+  `ignored.*` and must be mapped (by `payment_intent` lookup, since those objects carry charge or
+  dispute ids rather than the checkout session id stored on the intent) and sandbox-tested before
+  relying on automatic chargeback/refund state. Finance manual refund/dispute endpoints remain the
+  MVP-1 path.
 - Partial refunds, multiple partial refunds, automatic order/quotation rollback on refund/dispute,
-  scheduled reconciliation against the PSP settlement report (the CSV export is operator-facing),
-  and Escrow/LC (C1) are not implemented.
+  automated scheduled reconciliation against the PSP settlement report (the CSV export +
+  daily manual checklist are the MVP-1 control), and Escrow/LC (C1) are not implemented.
 - Cloud deployment + observability runtime verification (Prometheus/Alertmanager/Grafana firing)
   require Docker/cloud access not available in this workspace.

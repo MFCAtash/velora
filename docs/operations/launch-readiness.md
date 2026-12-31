@@ -3,6 +3,52 @@
 Owner: product + engineering + finance + legal. Status values are **evidence-based**: an item is
 only checked when it has run against the target environment, not merely because code/config exists.
 
+## Role owners (recorded 2026-12-31)
+
+| Role | Owner | Status |
+|---|---|---|
+| Product | MFC Atash | assigned |
+| Engineering | MFC Atash | assigned |
+| Security | — | **unassigned — must be assigned before Production** |
+| Legal / Compliance | — | **unassigned — must be assigned before Production** |
+| Finance / Payments operations | — | **unassigned — must be assigned before Production** |
+
+Unassigned roles are not treated as approved by default; the Go/No-Go meeting requires all five
+roles assigned and signed off.
+
+## Release candidate evidence (2026-12-31)
+
+- **Branch:** `release/2026-12` (not pushed; no remote operations performed).
+- **Base candidate commit:** `6dd040de7fa995e7eb8f5aa1ebf2154719a82b0c`.
+- **Build on candidate:** `dotnet build Velora.slnx --no-restore --configuration Release` —
+  **0 warnings / 0 errors** (re-run after the follow-up test-only change: 0/0).
+- **Unit tests:** **719/719** on `6dd040d`; **728/728** after adding the Stripe contract/simulator
+  tests (`StripeSandboxContractTests`, test-only change; no production code changed after
+  `6dd040d`).
+- **Architecture tests:** **15/15** passed.
+- **Integration tests:** **182/182 passed** on `6dd040d` (20m29s, Release no-build, `--blame-hang-timeout 5m`,
+  `VELORA_TEST_DB` on local PostgreSQL 17 at `127.0.0.1:55432`); 0 failed, 0 skipped.
+- **JS / security / DB gates:** `quality:test` **83/83** on `6dd040d` and **88/88** after adding
+  the Stripe harness tests; `db:test` **40/40**; `db:check-sql` OK; `db:check-migration-safety` OK
+  (41 migrations, 2 grandfathered `CREATE INDEX` warnings); `security:terraform` OK (3 tfvars
+  examples); `security:runtime` OK; `lint:i18n` OK; `lint:forbidden` OK; `link-check` OK (134
+  markdown files).
+- **Web gates:** `typecheck`, `lint`, `lint:css`, `build`, `web:size` all OK (JS 349.4/380 kB,
+  CSS 42.2/60 kB, largest asset 115.8/220 kB).
+- **API runtime gates (release build, Development profile, PostgreSQL 55432):**
+  `openapi:check` no drift (**172 paths / 176 schemas**); `security:headers` OK for
+  `/health/live` and `/api/v1/catalog/vehicles` with `--api-env development --no-web`.
+- **Style/format:** `dotnet format Velora.slnx --no-restore --verify-no-changes` exit 0;
+  `git diff --check` exit 0.
+- **Stripe harness (offline):** `node tools/payments/stripe-sandbox-harness.mjs --simulator`
+  **8/8** checks; Node tests for the harness **5/5**.
+- **Deliberately not claimed as verified here:** GitHub Actions run on `HEAD`, Docker/compose
+  runtime (Prometheus/Grafana/Alertmanager/alert-forwarder firing/delivery), `terraform
+  validate/plan/apply` in this environment, real Stripe Sandbox/contract/legal, E2E Playwright
+  against staging, k6/Lighthouse on staging, DAST/ZAP/pen-test, PITR drill on RDS, cloud deployment.
+  The follow-up commit on `release/2026-12` adds only docs, the Stripe harness/tests and
+  ADR-007/governance updates (no production code).
+
 ## Automated gates (local/CI runnable)
 
 - [x] `dotnet build Velora.slnx` clean; unit + architecture + integration suites pass (integration
@@ -21,9 +67,17 @@ only checked when it has run against the target environment, not merely because 
 - [x] Local read-load probe (`pnpm perf:probe`, see `docs/operations/load-testing.md`) against the
       local API for tooling sanity only — not a capacity baseline.
 - [x] Payments MVP-0 + MVP-1 seam tests (`Phase6Mvp0SalesTests`, `Phase7PaymentsTests`,
-      `PaymentIntentTests`, `StripeCheckoutPaymentMethodTests`); no card data stored. The `stripe`
-      adapter (hosted checkout, webhook signature `t=...,v1=...`, full refund via provider, payment
-      invoice PDF) is sandbox-ready in code, but no real Stripe sandbox/contract test has run.
+      `PaymentIntentTests`, `StripeCheckoutPaymentMethodTests`, `StripeSandboxContractTests`) and
+      the offline Stripe harness (`tools/payments/stripe-sandbox-harness.mjs --simulator`, Node
+      tests in `tools/quality/lib/stripe-sandbox-harness.test.mjs`); no card data stored. The
+      `stripe` adapter (hosted checkout, webhook signature `t=...,v1=...`, full refund via provider,
+      payment invoice PDF) is sandbox-ready in code, but no real Stripe sandbox/contract test has run.
+- [x] ADR-007 PSP decision recorded (desk weighted evaluation 2026-12-31): **Stripe** selected as
+      primary PSP (Stripe 4.50 vs Adyen 4.40) conditional on contract, Legal/PCI review and real
+      Sandbox proof; MVP-1 scope decisions recorded (full refund only, partial refund / Escrow / LC /
+      automated PSP reconciliation / provider-originated charge+refund auto-mapping deferred to C1;
+      daily manual reconciliation checklist in `payments-mvp1.md`). Desk scores are not a contract
+      or legal approval.
 - [x] Catalog media presigned upload backend (`/media/presign` + `/media/complete`, direct PUT to
       quarantine, Local returns explicit `409 media.presign.unavailable` with multipart fallback)
       covered by `CatalogVehicleMediaApiTests` and `CatalogVehicleMediaS3ApiTests` against fake S3;
@@ -68,11 +122,12 @@ only checked when it has run against the target environment, not merely because 
 
 ## Payments / legal / content
 
-- [ ] Real PSP chosen (ADR-007 two-provider weighted evaluation + Sandbox + contract); real
-      `IPaymentMethod` adapter + webhook secret in secret manager; Production refuses `demo-hosted`
-      (already enforced at startup). A `stripe` adapter is implemented and unit-tested as
-      sandbox-ready (not a signed contract), but it has not run against Stripe sandbox; webhook
-      secret/keys must be injected via secret manager.
+- [ ] Real PSP contract signed and Sandbox-proven: Stripe selected in ADR-007 (2026-12-31), adapter
+      implemented and unit/simulator-tested, Production refuses `demo-hosted` (already enforced at
+      startup). Still required: signed contract, Legal/PCI review, real test-mode keys + real
+      webhook secret only in the secret manager, hosted-checkout completion in the real Sandbox,
+      real Stripe webhook delivery/refund runs (`tools/payments/stripe-sandbox-harness.mjs`), and
+      switching Production from MVP-0 manual bank transfer to Stripe.
 - [ ] Legal/privacy/terms/refund/consent reviewed for target markets; KYC/sanctions decision
       recorded; PCI SAQ-A scope confirmed with the PSP.
 - [ ] Public catalog publication gate on (`Catalog:Visibility:RequirePublishedForPublicReads=true`)
