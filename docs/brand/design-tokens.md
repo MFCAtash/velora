@@ -127,7 +127,10 @@
 
 | توکن | مقدار |
 |---|---|
-| `--font-sans` | `"Vazirmatn", "Segoe UI", "Tahoma", system-ui, sans-serif` |
+| `--font-fa` | `"Amiri", "Scheherazade New", "Times New Roman", serif` (فارسی، Naskh ادبی) |
+| `--font-en` | `"DM Sans", "Segoe UI", system-ui, sans-serif` (متن انگلیسی) |
+| `--font-sans` | `"DM Sans", "Amiri", "Scheherazade New", "Segoe UI", system-ui, sans-serif` |
+| `--font-display` | فارسی: `"Amiri", …`؛ انگلیسی (`html[lang="en"]`): `"Cormorant Garamond", "DM Sans", Georgia, serif` |
 | `--text-display` | `clamp(28px, 4.4vw, 44px)` |
 | `--text-title` | `clamp(20px, 2.4vw, 28px)` |
 | `--text-body` | `15px` |

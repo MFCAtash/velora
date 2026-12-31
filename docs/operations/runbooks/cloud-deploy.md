@@ -6,9 +6,33 @@
 `terraform validate` برای root و `bootstrap`؛ به‌علاوهٔ بررسی‌های ایستای
 `check-terraform-data-protection.mjs`، `check-terraform-media.mjs`،
 `check-terraform-seller-photos.mjs`، `check-terraform-budget.mjs`،
-`check-terraform-observability.mjs` و `check-runtime-wiring.mjs`.
+`check-terraform-observability.mjs`، `check-terraform-policy.mjs` و `check-runtime-wiring.mjs`.
 `plan/apply` واقعی نیازمند حساب AWS، credential و تأیید بودجه/Soft Launch است. این سند مراحل را
 طوری می‌نویسد که هنگام تأیید قابل اجرا باشد.
+
+**مسیر جدید P5 (فقط static/unit-tested، هنوز روی AWS/GitHub اجرا نشده):**
+- `.github/workflows/infra-deploy.yml`: `workflow_dispatch` با ورودی `environment` (`staging`/`prod`) و
+  `action` (`plan`/`apply`)؛ احراز هویت فقط با GitHub OIDC (`id-token: write`, بدون کلید ثابت AWS)؛
+  plan با `secrets.TF_VARS` و `TF_VAR_redis_auth_token` و backend-config از `vars.TF_STATE_BUCKET`/
+  `vars.TF_LOCK_TABLE` ساخته و `tfplan-<env>` را آپلود می‌کند؛ apply فقط برای `action=apply` و روی
+  همان plan ذخیره‌شده اجرا می‌شود و `environment: production` برای `prod` لازم است (required reviewers).
+- `infra/terraform/migrate.tf`: task definition یک‌بارمصرف `<name>-migrate` (نه سرویس ECS، نه startup اپ)
+  با همان ECR API image، secrets و mount کلیدهای Data Protection؛ پیکربندی `Velora__MigrateOnly=true`
+  در `Program.cs` ماژول‌ها را به ترتیب Catalog → Commerce → Inventory → Identity → Platform → Content
+  migrate و seeders idempotent را اجرا می‌کند و بدون باز کردن پورت خارج می‌شود.
+- `tools/deploy/ecs-deploy.mjs` و `tools/deploy/ecs-migrate.mjs`: استقرار digest-pinned روی ECS
+  (register revision، update service، انتظار stability، rollback خودکار به revision قبلی) و اجرای
+  migration task در subnet خصوصی با `aws ecs run-task` (نیازمند `DEPLOY_TARGET=ecs`، `vars.ECR_REGISTRY`،
+  `vars.AWS_DEPLOY_ROLE_ARN`؛ جزئیات در [`ci-cd.md`](ci-cd.md)). تست‌های واحد این دو ابزار در
+  `tools/quality/lib/deploy-ecs.test.mjs` با runner تزریقی AWS CLI اجرا می‌شوند؛ خود AWS CLI/ECS/ECR
+  واقعی آزموده نشده است.
+- `.github/workflows/drift.yml` (P0/P1، فقط static/unit-tested): هفتگی/دستی با همان OIDC و
+  backend، `terraform plan -detailed-exitcode` بدون apply؛ exit code `2` به‌معنای drift است و
+  job را fail می‌کند، خروجی plan/خلاصه در آرتیفکت `drift-<env>` (۱۴ روز) ذخیره می‌شود.
+  `prod` به environment `production` نگاشت می‌شود.
+- `tools/release/preflight.mjs` (P0/P1): بررسی presence/placeholder متغیرها/secrets لازم، فایل‌های
+  حیاتی و مالکان Go/No-Go؛ هیچ secretی را چاپ نمی‌کند. پیش از `infra-deploy`/`cd` واقعی با
+  `node tools/release/preflight.mjs --environment staging --deploy-target ecs` اجرا شود.
 
 ## ۰. پیش‌نیازها (بیرون از repo)
 
@@ -30,9 +54,26 @@ public access داشته باشد (در bootstrap تنظیم شده).
 cd infra/terraform
 terraform init -backend-config="bucket=..." -backend-config="key=velora/staging/terraform.tfstate" `
   -backend-config="region=eu-central-1" -backend-config="dynamodb_table=velora-terraform-locks" -backend-config="encrypt=true"
-terraform plan -var-file=envs/staging.tfvars
-terraform apply <plan-file>
+terraform plan -var-file=envs/staging.tfvars -out=tfplan
+terraform apply tfplan
 ```
+
+همین چرخه به‌صورت دستی از Actions → `infra-deploy` نیز قابل اجراست: `environment=staging` و
+`action=plan` برای بازبینی plan artifact، سپس `action=apply` پس از تأیید (برای `prod` محیط
+`production` باید required reviewers داشته باشد). پیش‌نیاز GitHub: در هر environment مقادیر
+`vars.TF_STATE_BUCKET`، `vars.TF_LOCK_TABLE`، `vars.AWS_INFRA_ROLE_ARN` (OIDC role)، اختیاری
+`vars.AWS_REGION` و secrets `TF_VARS` (محتوای کامل tfvars شامل مقدار `environment` صحیح) و
+`TF_REDIS_AUTH_TOKEN`. اگر این متغیرها/secretها تنظیم نشده باشند workflow در گام check fail می‌کند.
+هیچ کلید ثابت AWS در workflow ذخیره نمی‌شود؛ role باید `s3`/`dynamodb` state و سرویس‌های Terraform را
+مجاز کند. plan ذخیره‌شده ممکن است مقادیر حساس (از جمله token موقتاً در TF_VAR) داشته باشد؛ artifact
+با retention 7 روز و دسترسی محدود repo نگه‌داری می‌شود و نباید دانلود/بازنشر شود.
+تا امروز این workflow فقط با `security:ci` و تست ایستای CI Guardian بررسی شده و روی GitHub/AWS اجرا نشده است.
+همچنین `drift.yml` (plan هفتگی/دستی بدون apply) و `tools/release/preflight.mjs` (بررسی
+پیکربندی/مالکان) اضافه شده‌اند اما آن‌ها نیز فقط static/unit-tested هستند و اجرای واقعی‌شان
+نیازمند محیط GitHub/AWS است. `check-terraform-policy.mjs` گارد ایستای سراسری (RDS/Redis،
+S3، ECR، TLS/WAF، ECS خصوصی/rollback، migrate task، لاگ‌ها، autoscaling، secrets و tfvars
+تولید) را اضافه می‌کند؛ این اسکن متنی جای `terraform plan` یا ابزارهای خارجی policy-as-code را
+نمی‌گیرد.
 
 خروجی‌های مهم: `api_ecr_repository_url`, `web_ecr_repository_url`, `db_endpoint`,
 `db_master_secret_arn`, `db_backup_retention_days`, `db_url_secret_arn`, `smtp_password_secret_arn`, `alb_dns_name`, `media_bucket_name`,
@@ -214,6 +255,15 @@ Terraform (در `storage.tf`/`compute.tf`) و `compose.yaml` این بخش را 
 
 1. اجرای job مهاجرت با ایمیج API (طبق `docs/operations/runbooks/migration-job.md`) روی
    سابنت private با دسترسی به RDS؛ ترتیب Catalog → Commerce → Inventory → Identity → Platform → Content.
+   RDS `publicly_accessible=false` است، بنابراین GitHub runner نمی‌تواند مستقیم وصل شود. در مسیر
+   AWS، `cd.yml` با `vars.DEPLOY_TARGET=ecs` در staging (job `deploy-staging`) و production (job
+   `migrate-production`) دستور `node tools/deploy/ecs-migrate.mjs --image <api>@<digest> --environment ...`
+   را اجرا می‌کند؛ این ابزار task definition `<name>-migrate` را با network configuration سرویس API
+   (subnet خصوصی، SG، `assignPublicIp=DISABLED`) و override ایمیج digest جدید اجرا می‌کند و فقط با
+   exit code صفر کانتینر `migrate` موفق اعلام می‌کند. task definition در `infra/terraform/migrate.tf`
+   تعریف شده است و با `Velora__MigrateOnly=true` همان ترتیب migration + seeders را بدون باز کردن پورت
+   اجرا می‌کند. مسیر مستقیم `apply-migrations.sh` فقط برای deploy با hook/دسترسی DB (غیر ECS) باقی است.
+   وضعیت: کد و static/unit tests سبز، اجرای واقعی ECS run-task/RDS هنوز تأیید نشده است.
 2. تأیید locale/افزونه‌ها (`UTF-8`، `LC_CTYPE` غیر-C، `pg_trgm`، `unaccent`) و سپس Seed
    داده‌ی معتبر (یا داده‌ی واقعی با مجوز).
 3. پس از موفقیت و `verify`، متغیر `database_applied=true` (و `Commerce__DatabaseApplied=true`)
@@ -222,8 +272,16 @@ Terraform (در `storage.tf`/`compute.tf`) و `compose.yaml` این بخش را 
 
 ## ۵. ایمیج‌ها و سرویس‌ها
 
-1. build/push ایمیج‌های GitHub Actions (`.github/workflows/cd.yml`) به ECR با تگ `git-sha`.
-2. `api_image` و `web_image` را در tfvars به همان تگ‌های immutable ست کنید و `apply` کنید.
+1. build/push ایمیج‌های GitHub Actions (`.github/workflows/cd.yml`) به GHCR و (در صورت
+   `vars.DEPLOY_TARGET=ecs` و login به ECR) به مخازن ECR همین Terraform
+   (`velora-staging/api|web` و `velora-prod/api|web`) با تگ `git-sha`؛ digest هر دو رجیستری یکسان است.
+2. `api_image` و `web_image` در tfvars فقط برای bootstrap اولیه/تعریف task definitionها استفاده
+   می‌شوند (باید immutable/digest‌دار باشند). سرویس‌های ECS اکنون `lifecycle.ignore_changes =
+   [desired_count, task_definition]` دارند تا pipeline مالک revision مستقر باشد؛ در هر انتشار
+   `tools/deploy/ecs-deploy.mjs` task definition جدید با ایمیج digest-pinned ثبت می‌کند، هر دو سرویس
+   را به آن اشاره می‌دهد، تا `services-stable`/COMPLETED صبر می‌کند و در خطا/timeout به revision قبلی
+   برمی‌گردد. برای مسیر ECS باید یک بار Terraform را با task definitionهای پایه و `migrate.tf` apply
+   کرده باشید تا خانواده‌ها و نقش‌های IAM وجود داشته باشند.
 3. سرویس‌های ECS با deployment circuit breaker (rollback) و ALB target groups ساخته می‌شوند.
 4. **نکته‌ی health check / HostAllowlist:** ALB هدر `Host` را IP خصوصی target می‌فرستد.
    فیلتر پیش‌فرض ASP.NET معافیت مسیر ندارد؛ به‌همین‌دلیل `HostAllowlistMiddleware` همان
@@ -286,25 +344,35 @@ Terraform (در `storage.tf`/`compute.tf`) و `compose.yaml` این بخش را 
    connection string را از Secrets Manager تزریق می‌کند، اما مقدار واقعی secret/هم‌راستایی آن
    پس از apply باید تأیید شود؛ RBAC/ACL الستیکی پیاده نشده و رفتار واقعی Redis/ElastiCache چند
    task پس از apply و در برابر قطعی باید تأیید شود. در fallback، cart بین instanceها مشترک نیست.
-5. OTel collector/backend در Terraform نیست؛ `otel_endpoint` خالی = صادرات خاموش. استک
-   محلی compose (collector با exporter Prometheus، Prometheus، Alertmanager، blackbox-exporter،
-   Grafana و alert-forwarder) فقط config/static/unit تأیید شده؛ scrape/firing واقعی و تحویل به
-   receiver paging/email/chat تأیید نشده است (`ALERT_FORWARD_URL` واقعی لازم است؛ بدون آن
-   forwarder صریحاً local-sink است). alert `VeloraCartRedisFallback` اضافه شده اما firing آن
-   تأیید نشده است.
+5. مانیتورینگ ابری در Terraform تعریف شده (اختیاری با `enable_cloud_observability=true`:
+   AMP workspace، Alertmanager/SNS، rule namespace از `alert-rules.yaml`، سیاست محدود
+   `aps:RemoteWrite`، sidecar `adot-collector` با SigV4، CloudWatch operations dashboard و
+   Managed Grafana اختیاری؛ به‌علاوه alarmهای ECS/ALB/SNS-delivery در `alarms.tf`) اما **apply
+   نشده و remote-write/تحویل واقعی SNS آزموده نشده است**؛ `otel_endpoint` خالی فقط وقتی cloud
+   observability خاموش است صادرات را خاموش می‌کند. استک محلی compose (collector با exporter
+   Prometheus، Prometheus، Alertmanager، blackbox-exporter، Grafana و alert-forwarder) فقط
+   config/static/unit تأیید شده؛ scrape/firing واقعی و تحویل به receiver paging/email/chat تأیید
+   نشده است (`ALERT_FORWARD_URL` واقعی لازم است؛ بدون آن forwarder صریحاً local-sink است). alert
+   `VeloraCartRedisFallback` اضافه شده اما firing آن تأیید نشده است.
 6. admin BFF/allowlist/step-up/impersonation در کد نیست (در MVP-0 مدیریت از طریق CLI/DB
    با کنترل عملیاتی انجام می‌شود و باید محدود بماند).
 7. WAFv2، autoscaling ECS، CloudWatch alarms/SNS، storage autoscaling، Performance Insights،
    Enhanced Monitoring، VPC flow logs، S3 lifecycle/access logging و DynamoDB PITR در Terraform
    اضافه شده‌اند (فقط static؛ apply نشده)؛ image signing/provenance/SBOM attestation و Trivy gate
    روی digest در `cd.yml` (cosign/attestation) تعریف شده‌اند اما اجرای واقعی GitHub Actions
-   تأییدنشده است (رویه/تنظیمات در [`ci-cd.md`](ci-cd.md))؛ هشدار هزینه اکنون از طریق AWS Budgets
+   تأییدنشده است (رویه/تنظیمات در [`ci-cd.md`](ci-cd.md)). مسیر واقعی Terraform plan/apply
+   (`.github/workflows/infra-deploy.yml` با OIDC) و مسیر ECS deploy/migrate/rollback
+   (`DEPLOY_TARGET=ecs`، `tools/deploy/ecs-deploy.mjs`، `tools/deploy/ecs-migrate.mjs`،
+   `infra/terraform/migrate.tf`) اضافه و با CI Guardian/تست واحد/`terraform validate` بررسی شده‌اند
+   اما هیچ‌کدام روی GitHub/AWS اجرا نشده‌اند؛ OIDC roleها، ECR push واقعی، run-task مهاجرت روی RDS
+   خصوصی، register/update سرویس ECS و rollback واقعی همچنان تأییدنشده‌اند؛ هشدار هزینه اکنون از طریق AWS Budgets
    اختیاری (`monthly_budget_limit_usd`، بخش ۳.۵؛ سطح حساب و بدون فیلتر تگ) پشتیبانی می‌شود اما
    مقدار مصوب بودجه هنوز باز است (G0-OD-03) و اجرای واقعی آن روی حساب AWS تأییدنشده است؛
-   policy-as-code و rate-limit لبه‌ای هنوز کامل نیستند.
+   گارد سیاست داخلی `check-terraform-policy.mjs` اضافه شده اما ابزارهای خارجی policy-as-code،
+   drift واقعی (اجرای هفتگی `drift.yml`) و rate-limit لبه‌ای هنوز کامل/تأییدنشده نیستند.
 8. locale/افزونه‌های PG 17 در ایجاد دیتابیس واقعی باید تأیید شوند.
 9. key ring مشترک Data Protection (EFS/KMS/access point) و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` در Terraform پیاده و با `validate`/بررسی ایستا تأیید شده است، اما **apply نشده** و mount واقعی Fargate با IAM auth/TLS، نوشتن کلید توسط UID 1654، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup هنوز روی AWS تأیید نشده‌اند؛ چند instance ECS تا این آزمون‌ها قابل اتکا نیستند. هزینه‌ی EFS/KMS CMK نیز باید در بودجه لحاظ شود.
-10. PITR/بکاپ: رترنشن RDS، `delete_automated_backups` در prod، ابزار `tools/db/restore-pitr.mjs`، رویهٔ فصلی PITR/جدول شواهد در `database-restore.md` و قالب/‏wrapper ‏pgBackRest فقط با `validate`/static و unit test تأیید شده‌اند؛ هیچ restore واقعی روی نمونه‌ی جدا، WAL archiving واقعی یا اندازه‌گیری RTO/RPO انجام نشده است. runtime compose (Docker/WSL) نیز اجرا نشده و CI روی HEAD فعلی پس از این تغییرات اجرا نشده است (آخرین CI سبز ثبت‌شده `48981884915` روی `c5f12d2`).
+10. PITR/بکاپ: رترنشن RDS، `delete_automated_backups` در prod، ابزار `tools/db/restore-pitr.mjs`، رویهٔ فصلی PITR/جدول شواهد در `database-restore.md` و قالب/‏wrapper ‏pgBackRest فقط با `validate`/static و unit test تأیید شده‌اند؛ هیچ restore واقعی روی نمونه‌ی جدا، WAL archiving واقعی یا اندازه‌گیری RTO/RPO انجام نشده است. runtime compose (Docker/WSL) نیز اجرا نشده و اجرای واقعی CI/GitHub Actions روی HEAD فعلی پس از این تغییرات انجام نشده است.
 11. Seller photos (I-20): bucket خصوصی S3 با KMS CMK اختصاصی، سیاست TLS/بدون‌عمومی، logging، IAM محدود task role و envهای `Storage__SellerPhotos*` در Terraform و bucket خصوصی MinIO در compose سیم‌کشی و با `terraform validate`/`check-terraform-seller-photos.mjs` ایستا تأیید شده‌اند؛ اما apply نشده و تست runtime آپلود/خواندن/حذف/پاک‌سازی و کارکرد واقعی KMS/S3/MinIO هنوز انجام نشده است. پیش‌فرض Development/تست (بدون envهای compose) همچنان دیسک محلی است؛ در compose عمداً S3/MinIO خصوصی فعال شده است.
 
 ## ۸. تکمیل/به‌روزرسانی

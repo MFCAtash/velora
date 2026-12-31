@@ -623,6 +623,8 @@ jobs:
         run: node tools/security/check-terraform-budget.mjs
       - name: Static cloud observability Terraform guardrails (no credentials)
         run: node tools/security/check-terraform-observability.mjs
+      - name: Static cross-cutting Terraform policy guardrails (no credentials)
+        run: node tools/security/check-terraform-policy.mjs
       - name: Static runtime wiring guardrails (no credentials)
         run: node tools/security/check-runtime-wiring.mjs
       - name: Observability wiring guardrails (no credentials)

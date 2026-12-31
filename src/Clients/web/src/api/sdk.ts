@@ -584,8 +584,13 @@ export function createApiClient(options: ApiClientOptions = {}) {
     return (await sendWithMeta<T>(method, path, body, signal, options)).data;
   }
 
-  /** Multipart upload with CSRF; no `Content-Type` header (browser sets boundary). */
-  async function postForm<T>(path: string, formData: FormData, signal?: AbortSignal): Promise<T> {
+  /** Multipart upload with CSRF + idempotency; no `Content-Type` header (browser sets boundary). */
+  async function postForm<T>(
+    path: string,
+    formData: FormData,
+    signal?: AbortSignal,
+    options?: UnsafeRequestOptions,
+  ): Promise<T> {
     const tokenResponse = await fetchFn(joinUrl(baseUrl, '/api/v1/auth/antiforgery'), {
       method: 'GET',
       credentials: 'same-origin',
@@ -597,6 +602,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
     const headers = new Headers({ Accept: 'application/json' });
     headers.set(token.headerName ?? CSRF_HEADER, token.token);
+    headers.set(IDEMPOTENCY_HEADER, options?.idempotencyKey ?? createIdempotencyKey());
 
     return request<T>(path, {
       method: 'POST',
@@ -959,8 +965,8 @@ export function createApiClient(options: ApiClientOptions = {}) {
         body: body === undefined ? undefined : JSON.stringify(body),
       });
     },
-    postForm<T>(path: string, formData: FormData, signal?: AbortSignal): Promise<T> {
-      return postForm<T>(path, formData, signal);
+    postForm<T>(path: string, formData: FormData, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
+      return postForm<T>(path, formData, signal, options);
     },
     patch<T>(path: string, body?: unknown, signal?: AbortSignal, options?: UnsafeRequestOptions): Promise<T> {
       return send<T>('PATCH', path, body, signal, options);

@@ -10,8 +10,12 @@ migration job are separate deploy steps:
 3. only then does it write `artifacts/db-apply.json`, which Commerce reads before it allows a
    listing to leave `Draft`.
 
-Order is mandatory: **Catalog → Commerce → Inventory → Identity**. Catalog owns the shared
-`infra` schema (outbox/inbox), so it must run first.
+Order is mandatory: **Catalog → Commerce → Inventory → Identity → Platform → Content**. Catalog
+owns the shared `infra` schema (outbox/inbox), so it must run first. The same order is encoded in
+`StartupPlan` (`src/Host/Velora.Api/Infrastructure/StartupPlan.cs`) and guarded by
+`StartupPlanTests` (8 unit tests): `Velora__MigrateOnly=true` applies every module in that order,
+while legacy `Velora__SeedOnly=true` only seeds Catalog/Commerce/Platform/Content without mutating
+schema.
 
 ## Preconditions
 
@@ -65,9 +69,10 @@ export VELORA_DB_URL='Host=localhost;Port=5432;Database=velora;Username=velora;P
    factory that reads the same environment variables.
 6. Runs `node tools/db/check-migrations.mjs`: all four schemas exist, every required table is
    readable, and each module has at least one applied migration. Writes `artifacts/db-verify.json`.
-7. With `--seed`: starts the API with `Velora:SeedOnly=true` (seeds Catalog + Commerce, exits
-   without binding a port), then runs `verify.mjs --strict` (29 vehicles, 105 vehicle media,
-   29 listings, 105 listing images — the counts committed in `data/seed` and `data/listings`).
+7. With `--seed`: starts the API with `Velora:SeedOnly=true` (seeds the reference data of
+   Catalog + Commerce + Platform + Content, exits without binding a port), then runs
+   `verify.mjs --strict` (29 vehicles, 105 vehicle media, 29 listings, 105 listing images — the
+   counts committed in `data/seed` and `data/listings`).
 8. Writes `artifacts/db-apply.json` **only if** step 6 (and step 7 when seeding) passed.
 
 ## The marker
@@ -131,13 +136,46 @@ look like production.
 - `.github/workflows/ci.yml` → job `migrations`: real PostgreSQL 17 service, offline tooling
   tests, `apply-migrations.sh --seed`, `verify.mjs --strict`, then a backup → restore into
   `velora_restore_check` → `verify.mjs --strict` drill. Uploads the marker as an artifact.
-- `.github/workflows/cd.yml` → job `migrate`: runs the same script against staging with
-  `ASPNETCORE_ENVIRONMENT=Staging`, uploads `db-apply-staging`, and the deploy job runs only after
-  this job succeeds.
+- `.github/workflows/cd.yml` → job `migrate` (legacy hook path): runs the same script against
+  staging with `ASPNETCORE_ENVIRONMENT=Staging`, uploads `db-apply-staging`, and the deploy job runs
+  only after this job succeeds. `migrate-production` runs the same job for production behind the
+  `production` environment approval.
+
+## P5 cloud path — ECS one-off migration task (static/unit-tested only)
+
+For the real AWS deployment (`vars.DEPLOY_TARGET=ecs` in `cd.yml`), RDS is private
+(`publicly_accessible = false`), so the GitHub-hosted runner cannot reach PostgreSQL directly:
+
+- `infra/terraform/migrate.tf` defines a one-off task definition `<project>-<env>-migrate` (a task
+  definition, **not** an ECS service and **not** app startup) using the same API image digest,
+  private-subnet network configuration, secrets/env and EFS Data Protection key-ring mount as the
+  API task. Its container runs `dotnet Velora.Api.dll` with `Velora__MigrateOnly=true`, which
+  migrates all six modules in order Catalog → Commerce → Inventory → Identity → Platform → Content
+  plus idempotent reference seeders, then exits without binding a port. Log group:
+  `/ecs/<cluster>/migrate`; Terraform creates the definition only.
+- `tools/deploy/ecs-migrate.mjs` copies the API service's `awsvpcConfiguration`, runs
+  `aws ecs run-task` on that revision, waits up to 900s for the task to stop and fails unless the
+  `migrate` container exited with code 0. It writes a JSON result artifact (e.g.
+  `artifacts/ecs-migrate-staging.json` / `ecs-migrate-production.json`); `cd.yml` uploads
+  `ecs-migrate-production` and (when present) staging results. No AWS SDK is used — only explicit
+  `aws` CLI argument arrays.
+- Wire-up in `cd.yml`: when `DEPLOY_TARGET=ecs`, the legacy `migrate` job steps are skipped;
+  staging migration runs inside `deploy-staging` with the new API digest immediately before
+  `ecs-deploy.mjs`; production migration runs in `migrate-production` (manual `production`
+  environment approval) before `deploy-production`. If migration fails, deploy does not start;
+  schema rollback is not automatic (forward-fix or restore per `database-restore.md`).
+- **Evidence:** `tools/deploy/ecs-migrate.mjs` / `ecs-deploy.mjs` are covered by unit tests with
+  an injected AWS CLI runner in `tools/quality/lib/deploy-ecs.test.mjs`; YAML/static checks pass.
+  **Not verified:** `terraform apply`, real ECS task scheduling, RDS connectivity from the private
+  subnets, IAM `iam:PassRole`/ECS permissions, EFS mount in the migrate task, CloudWatch logs, and
+  exit-code/rollback behavior on AWS. The legacy `apply-migrations.sh`/`ps1` + `Velora:SeedOnly`
+  path and its marker remain unchanged for local/CI/legacy hook deployments.
 
 ## Local environment limits (honest)
 
 This repository was developed on a machine where Docker/WSL was unavailable. The offline checks
-(`db:test`, `db:check-sql`, `apply-migrations --dry-run`) were executed there; the PostgreSQL
-runtime steps above were **not** executed locally and must be run by whoever has Docker or a
-reachable database. CI is the first place they run end-to-end.
+(`db:test`, `db:check-sql`, `apply-migrations --dry-run`) and the `StartupPlanTests` (8/8) were
+executed there; the PostgreSQL runtime steps above, the ECS migrate task, and all real
+Terraform/AWS/ECS execution were **not** executed locally and must be run by whoever has Docker or
+a reachable database/AWS account. GitHub Actions is the first place the CI migration path runs
+end-to-end.

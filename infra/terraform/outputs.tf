@@ -20,6 +20,21 @@ output "web_service_name" {
   value = aws_ecs_service.web.name
 }
 
+output "api_task_definition_family" {
+  description = "ECS task definition family for the API (the release pipeline registers digest-pinned revisions)."
+  value       = aws_ecs_task_definition.api.family
+}
+
+output "web_task_definition_family" {
+  description = "ECS task definition family for the web container."
+  value       = aws_ecs_task_definition.web.family
+}
+
+output "migrate_task_definition_family" {
+  description = "ECS task definition family for the one-off migration task run inside the private subnets."
+  value       = aws_ecs_task_definition.migrate.family
+}
+
 output "api_ecr_repository_url" {
   value = aws_ecr_repository.api.repository_url
 }

@@ -1,6 +1,6 @@
 // Static CI/CD workflow guardrails (CI Guardian).
 //
-// Text-level checks over .github/workflows/{ci,nightly,cd}.yml and Dependabot config.
+// Text-level checks over .github/workflows/{ci,nightly,cd,infra-deploy}.yml and Dependabot config.
 // No GitHub API, workflow runner or credentials are needed. These checks cannot prove a
 // workflow executes on GitHub; they protect the release invariants that are easy to break
 // silently (pinned actions, job timeouts, least-privilege tokens, migration ordering,
@@ -170,6 +170,7 @@ function requiredCiGates(ci, failures) {
     'check-terraform-seller-photos.mjs',
     'check-terraform-budget.mjs',
     'check-terraform-observability.mjs',
+    'check-terraform-policy.mjs',
     'check-runtime-wiring.mjs',
     'check-observability-wiring.mjs',
     'check-ci-workflows.mjs',
@@ -413,6 +414,256 @@ function cdGraphChecks(cdJobs, failures) {
   }
 }
 
+function ecsDeployChecks(cdJobs, failures) {
+  const docker = cdJobs.docker ?? '';
+  requireText(failures, 'cd.yml docker', docker, 'aws-actions/amazon-ecr-login@');
+  requireText(failures, 'cd.yml docker', docker, 'vars.ECR_REGISTRY');
+  requireText(failures, 'cd.yml docker', docker, '/velora-staging/api:${GITHUB_SHA}');
+  requireText(failures, 'cd.yml docker', docker, '/velora-prod/web:${GITHUB_SHA}');
+  requirePattern(
+    failures,
+    'cd.yml docker',
+    docker,
+    /if:\s*vars\.DEPLOY_TARGET == 'ecs'/,
+    'ECR push/login steps must be opt-in via vars.DEPLOY_TARGET == \'ecs\'',
+  );
+
+  for (const [jobName, imagePrefix, stateArtifact] of [
+    ['deploy-staging', '${ECR_REGISTRY}/velora-staging', 'ecs-deploy-staging'],
+    ['deploy-production', '${ECR_REGISTRY}/velora-prod', 'ecs-deploy-production'],
+  ]) {
+    const job = cdJobs[jobName] ?? '';
+    requireText(failures, `cd.yml ${jobName}`, job, 'tools/deploy/ecs-deploy.mjs');
+    requireText(failures, `cd.yml ${jobName}`, job, `${imagePrefix}/api@\${API_DIGEST}`);
+    requireText(failures, `cd.yml ${jobName}`, job, `${imagePrefix}/web@\${WEB_DIGEST}`);
+    requireText(failures, `cd.yml ${jobName}`, job, `name: ${stateArtifact}`);
+    requireText(failures, `cd.yml ${jobName}`, job, 'actions/upload-artifact@');
+    requireText(failures, `cd.yml ${jobName}`, job, 'aws-actions/configure-aws-credentials@');
+    requireText(failures, `cd.yml ${jobName}`, job, 'role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}');
+    requirePattern(
+      failures,
+      `cd.yml ${jobName}`,
+      job,
+      /^\s+id-token:\s*write\s*$/m,
+      'ECS deploy must grant id-token: write for AWS OIDC',
+    );
+    requirePattern(
+      failures,
+      `cd.yml ${jobName}`,
+      job,
+      /if:\s*vars\.DEPLOY_TARGET != 'ecs'/,
+      'legacy hook deploy must be skipped when DEPLOY_TARGET=ecs',
+    );
+  }
+
+  const stagingDeploy = cdJobs['deploy-staging'] ?? '';
+  requireText(failures, 'cd.yml deploy-staging', stagingDeploy, 'tools/deploy/ecs-migrate.mjs');
+  requireText(failures, 'cd.yml deploy-staging', stagingDeploy, '--environment staging');
+  const productionMigrate = cdJobs['migrate-production'] ?? '';
+  requireText(failures, 'cd.yml migrate-production', productionMigrate, 'tools/deploy/ecs-migrate.mjs');
+  requireText(failures, 'cd.yml migrate-production', productionMigrate, '--environment production');
+  requireText(failures, 'cd.yml migrate-production', productionMigrate, '${ECR_REGISTRY}/velora-prod/api@${API_DIGEST}');
+
+  for (const [jobName, stateArtifact, envName] of [
+    ['rollback-staging', 'ecs-deploy-staging', 'staging'],
+    ['rollback-production', 'ecs-deploy-production', 'production'],
+  ]) {
+    const job = cdJobs[jobName] ?? '';
+    requireText(failures, `cd.yml ${jobName}`, job, 'actions/download-artifact@');
+    requireText(failures, `cd.yml ${jobName}`, job, `name: ${stateArtifact}`);
+    requireText(failures, `cd.yml ${jobName}`, job, 'tools/deploy/ecs-deploy.mjs');
+    requireText(failures, `cd.yml ${jobName}`, job, '--rollback');
+    requireText(failures, `cd.yml ${jobName}`, job, 'aws-actions/configure-aws-credentials@');
+    requireText(failures, `cd.yml ${jobName}`, job, 'role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}');
+    requirePattern(
+      failures,
+      `cd.yml ${jobName}`,
+      job,
+      /^\s+id-token:\s*write\s*$/m,
+      'ECS rollback must grant id-token: write for AWS OIDC',
+    );
+    requirePattern(
+      failures,
+      `cd.yml ${jobName}`,
+      job,
+      /if:\s*vars\.DEPLOY_TARGET != 'ecs'/,
+      'legacy hook rollback must be skipped when DEPLOY_TARGET=ecs',
+    );
+    requirePattern(
+      failures,
+      `cd.yml ${jobName}`,
+      job,
+      new RegExp(`--environment ${envName} --rollback`),
+      `ECS rollback must target ${envName}`,
+    );
+  }
+  forbidPattern(
+    failures,
+    'cd.yml',
+    docker,
+    /aws-access-key-id:|aws-secret-access-key:/,
+    'long-lived AWS access keys are not allowed in workflows (use OIDC)',
+  );
+}
+
+function infraDeployChecks(infraDeploy, failures) {
+  const label = 'infra-deploy.yml';
+  if (!infraDeploy || infraDeploy.trim() === '') {
+    fail(failures, `${label}: file is missing`);
+    return;
+  }
+  const on = topLevelBlock(infraDeploy, 'on');
+  if (on === null) {
+    fail(failures, `${label}: on: block is missing`);
+  } else {
+    if (!/^\s+workflow_dispatch:/m.test(on)) fail(failures, `${label}: must be manually dispatched (workflow_dispatch)`);
+    for (const trigger of ['push', 'pull_request', 'schedule']) {
+      if (new RegExp(`^\\s+${trigger}:`, 'm').test(on)) {
+        fail(failures, `${label}: must not trigger automatically on ${trigger}`);
+      }
+    }
+  }
+  forbidPattern(failures, label, infraDeploy, /pull_request_target/, 'pull_request_target is not allowed');
+  if (!hasReadOnlyTopPermissions(infraDeploy)) {
+    fail(failures, `${label}: top-level permissions must be read-only (contents: read)`);
+  }
+  const concurrency = topLevelBlock(infraDeploy, 'concurrency') ?? '';
+  requirePattern(failures, label, concurrency, /cancel-in-progress:\s*false/, 'concurrency must not cancel an in-flight terraform run');
+  forbidPattern(
+    failures,
+    label,
+    infraDeploy,
+    /aws-access-key-id:|aws-secret-access-key:/,
+    'long-lived AWS access keys are not allowed (use OIDC)',
+  );
+
+  const jobs = parseJobs(infraDeploy);
+  for (const name of ['plan', 'apply']) {
+    if (!(name in jobs)) fail(failures, `${label}: missing job ${name}`);
+  }
+  const plan = jobs.plan ?? '';
+  const apply = jobs.apply ?? '';
+  const planLabel = `${label} plan`;
+  const applyLabel = `${label} apply`;
+  requirePattern(
+    failures,
+    planLabel,
+    plan,
+    /^\s+id-token:\s*write\s*$/m,
+    'plan must grant id-token: write for AWS OIDC',
+  );
+  requirePattern(
+    failures,
+    planLabel,
+    plan,
+    /environment:\s*\$\{\{\s*inputs\.environment == 'prod' && 'production' \|\| 'staging'\s*\}\}/,
+    "plan must map inputs.environment 'prod' to the production GitHub environment",
+  );
+  requireText(failures, planLabel, plan, 'aws-actions/configure-aws-credentials@');
+  requireText(failures, planLabel, plan, 'role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}');
+  requireText(failures, planLabel, plan, 'terraform fmt -check -recursive infra/terraform');
+  requireText(failures, planLabel, plan, 'terraform validate -no-color');
+  requireText(failures, planLabel, plan, '-backend-config="bucket=${TF_STATE_BUCKET}"');
+  requireText(failures, planLabel, plan, '-backend-config="dynamodb_table=${TF_LOCK_TABLE}"');
+  requireText(failures, planLabel, plan, '-backend-config="encrypt=true"');
+  requireText(failures, planLabel, plan, 'key=velora/${TF_ENVIRONMENT}/terraform.tfstate');
+  requireText(failures, planLabel, plan, 'secrets.TF_VARS');
+  requireText(failures, planLabel, plan, 'TF_VAR_redis_auth_token: ${{ secrets.TF_REDIS_AUTH_TOKEN }}');
+  requireText(failures, planLabel, plan, 'terraform plan -input=false -no-color');
+  requireText(failures, planLabel, plan, 'terraform show -no-color tfplan');
+  requireText(failures, planLabel, plan, 'name: tfplan-${{ inputs.environment }}');
+
+  requireText(failures, applyLabel, apply, 'needs: plan');
+  requirePattern(failures, applyLabel, apply, /^\s+if:\s*inputs\.action == 'apply'\s*$/m, "apply must run only when inputs.action == 'apply'");
+  requirePattern(
+    failures,
+    applyLabel,
+    apply,
+    /^\s+id-token:\s*write\s*$/m,
+    'apply must grant id-token: write for AWS OIDC',
+  );
+  requirePattern(
+    failures,
+    applyLabel,
+    apply,
+    /environment:\s*\$\{\{\s*inputs\.environment == 'prod' && 'production' \|\| 'staging'\s*\}\}/,
+    "apply must map inputs.environment 'prod' to the production GitHub environment",
+  );
+  requireText(failures, applyLabel, apply, 'aws-actions/configure-aws-credentials@');
+  requireText(failures, applyLabel, apply, 'role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}');
+  requireText(failures, applyLabel, apply, 'actions/download-artifact@');
+  requireText(failures, applyLabel, apply, 'name: tfplan-${{ inputs.environment }}');
+  requireText(failures, applyLabel, apply, 'key=velora/${TF_ENVIRONMENT}/terraform.tfstate');
+  requireText(failures, applyLabel, apply, 'terraform apply -input=false -no-color -lock-timeout=60s tfplan');
+  forbidPattern(
+    failures,
+    applyLabel,
+    apply,
+    /terraform apply[^\n]*(?:-auto-approve|-var-file)/,
+    'apply must apply the saved plan only (no -auto-approve or -var-file)',
+  );
+}
+
+function driftChecks(drift, failures) {
+  const label = 'drift.yml';
+  if (!drift || drift.trim() === '') {
+    fail(failures, `${label}: file is missing`);
+    return;
+  }
+  const on = topLevelBlock(drift, 'on');
+  if (on === null) {
+    fail(failures, `${label}: on: block is missing`);
+  } else {
+    requirePattern(failures, label, on, /^\s+schedule:/m, 'must be scheduled for drift detection');
+    requirePattern(failures, label, drift, /- cron:/, 'schedule must define a cron entry');
+    requirePattern(failures, label, on, /^\s+workflow_dispatch:/m, 'must expose workflow_dispatch');
+  }
+  forbidPattern(failures, label, drift, /pull_request_target/, 'pull_request_target is not allowed');
+  if (!hasReadOnlyTopPermissions(drift)) {
+    fail(failures, `${label}: top-level permissions must be read-only (contents: read)`);
+  }
+  forbidPattern(
+    failures,
+    label,
+    drift,
+    /aws-access-key-id:|aws-secret-access-key:/,
+    'long-lived AWS access keys are not allowed (use OIDC)',
+  );
+  const jobs = parseJobs(drift);
+  const job = jobs.drift ?? '';
+  if (!job) fail(failures, `${label}: missing job drift`);
+  const jobLabel = `${label} drift`;
+  requirePattern(
+    failures,
+    jobLabel,
+    job,
+    /^\s+id-token:\s*write\s*$/m,
+    'drift job must grant id-token: write for AWS OIDC',
+  );
+  requirePattern(
+    failures,
+    jobLabel,
+    job,
+    /environment:\s*\$\{\{\s*\(github\.event\.inputs\.environment \|\| 'staging'\) == 'prod' && 'production' \|\| 'staging'\s*\}\}/,
+    "drift job must map prod to the production GitHub environment",
+  );
+  requireText(failures, jobLabel, job, 'aws-actions/configure-aws-credentials@');
+  requireText(failures, jobLabel, job, 'role-to-assume: ${{ vars.AWS_INFRA_ROLE_ARN }}');
+  requireText(failures, jobLabel, job, 'key=velora/${TF_ENVIRONMENT}/terraform.tfstate');
+  requireText(failures, jobLabel, job, 'secrets.TF_VARS');
+  requireText(failures, jobLabel, job, 'TF_VAR_redis_auth_token: ${{ secrets.TF_REDIS_AUTH_TOKEN }}');
+  requireText(failures, jobLabel, job, '-detailed-exitcode', 'drift plan must use -detailed-exitcode');
+  requireText(failures, jobLabel, job, 'actions/upload-artifact@');
+  requireText(failures, jobLabel, job, 'if: always()', 'drift report must upload even when drift is detected');
+  forbidPattern(
+    failures,
+    jobLabel,
+    drift,
+    /\bterraform\s+(?:apply|destroy|import|taint|state)\b/,
+    'drift detection must be plan-only (no apply/destroy/state mutation)',
+  );
+}
+
 function hasReadOnlyTopPermissions(yaml) {
   const block = topLevelBlock(yaml, 'permissions');
   if (block === null) return false;
@@ -421,7 +672,7 @@ function hasReadOnlyTopPermissions(yaml) {
 
 export function ciGuardianFailures(files) {
   const failures = [];
-  const { ci = '', nightly = '', cd = '', dependabot = '' } = files ?? {};
+  const { ci = '', nightly = '', cd = '', infraDeploy = '', drift = '', dependabot = '' } = files ?? {};
 
   // ---- CI ----
   const ciOn = topLevelBlock(ci, 'on') ?? '';
@@ -496,12 +747,21 @@ export function ciGuardianFailures(files) {
   migrationJobChecks(cd, cdJobs, failures);
   dockerJobChecks(cdJobs, failures);
   deployAndRollbackChecks(cdJobs, failures);
+  ecsDeployChecks(cdJobs, failures);
+
+  // ---- Terraform plan/apply workflow (real cloud deploy path) ----
+  infraDeployChecks(infraDeploy, failures);
+
+  // ---- Scheduled drift detection (plan only; never apply) ----
+  driftChecks(drift, failures);
 
   // ---- All workflows: pinned actions, job timeouts, least privilege ----
   const parsed = [
     ['ci.yml', ci],
     ['nightly.yml', nightly],
     ['cd.yml', cd],
+    ['infra-deploy.yml', infraDeploy],
+    ['drift.yml', drift],
   ];
   for (const [file, yaml] of parsed) {
     if (!yaml) continue;

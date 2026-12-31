@@ -20,6 +20,7 @@ import type {
   ArticleListItemDto,
   ArticleTranslationDto
 } from '../admin/contentAdminApi';
+import type { VehicleMediaUploadDto } from '../admin/mediaUploadApi';
 import type {
   FormDraftDto,
   OfflinePackDto,
@@ -1276,6 +1277,67 @@ const mockDeadLetters = createMockDeadLetters();
 const mockDeferredOutbox = createMockDeferredOutbox();
 const mockQuarantinedMedia = createMockQuarantinedMedia();
 
+// Mirrors the Catalog presigned/multipart vehicle media contract for the quality suite.
+const MOCK_MEDIA_MAX_BYTES = 10 * 1024 * 1024;
+const MOCK_MEDIA_TYPES: Record<string, string> = {
+  'image/jpeg': '.jpg',
+  'image/png': '.png',
+  'image/webp': '.webp'
+};
+
+interface MockStagedVehicleMedia {
+  vehicleId: string;
+  storedName: string;
+  contentType: string;
+  sizeBytes: number;
+  uploaded: boolean;
+}
+
+const mockStagedVehicleMedia = new Map<string, MockStagedVehicleMedia>();
+let mockQuarantineMediaIdSeq = 100;
+let mockStoredMediaSeq = 0;
+
+function mockNextStoredMediaName(extension: string): string {
+  mockStoredMediaSeq += 1;
+  return `${mockStoredMediaSeq.toString(16).padStart(32, '0')}${extension}`;
+}
+
+function mockNextQuarantineMediaId(): number {
+  mockQuarantineMediaIdSeq += 1;
+  return mockQuarantineMediaIdSeq;
+}
+
+function mockIsIsoDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parts = value.split('-');
+  const year = Number(parts[0]);
+  const month = Number(parts[1]);
+  const day = Number(parts[2]);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day
+  );
+}
+
+function mockVehicleMediaUploadDto(row: (typeof mockQuarantinedMedia)[number]): VehicleMediaUploadDto {
+  return {
+    id: row.id,
+    vehicleId: row.vehicleId,
+    file: row.file,
+    status: row.status,
+    contentType: row.contentType,
+    sizeBytes: row.sizeBytes,
+    width: row.width,
+    height: row.height,
+    accentColor: null,
+    blurhash: null,
+    variants: {},
+    exifRemoved: false
+  };
+}
+
 function staffArticlePrecondition(
   article: ArticleDto,
   request: Request,
@@ -2109,6 +2171,62 @@ export const handlers = [
     item.scheduledPublishAt = new Date(timestamp).toISOString();
     item.version += 1;
     return new HttpResponse(null, { status: 204 });
+  }),
+
+  http.post('/api/v1/catalog/vehicles/:id/media', async ({ params, request, cookies }) => {
+    const guard = cockpitRoleGuard(cookies, 'Media', 'update');
+    if (guard) return guard;
+    const vehicleId = String(params.id);
+    if (!vehicles.some((vehicle) => vehicle.id === vehicleId)) {
+      return staffError('vehicle.not_found', 404);
+    }
+    if (cookies[MOCK_FAIL_COOKIE] === 'media-upload') {
+      return staffError('media.storage.unavailable', 503);
+    }
+    let form: FormData;
+    try {
+      form = await request.formData();
+    } catch {
+      return staffError('media.file.empty', 400);
+    }
+    const file = form.get('file');
+    if (!(file instanceof File) || file.size === 0) {
+      return staffError('media.file.empty', 400);
+    }
+    if (file.size > MOCK_MEDIA_MAX_BYTES) return staffError('media.file.too_large', 400);
+    const contentType = file.type.toLowerCase();
+    const extension = MOCK_MEDIA_TYPES[contentType];
+    if (!extension) return staffError('media.file.unsupported_type', 400);
+    const alt = String(form.get('alt') ?? '').trim();
+    if (!alt || alt.length > 512) return staffError('media.alt.invalid', 400);
+    const licenseExpiresAt = String(form.get('licenseExpiresAt') ?? '').trim();
+    if (licenseExpiresAt && !mockIsIsoDate(licenseExpiresAt)) {
+      return staffError('media.license_expires_at.invalid', 400);
+    }
+    const optionalText = (name: string) => {
+      const value = form.get(name);
+      return typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+    };
+    const storedName = mockNextStoredMediaName(extension);
+    const id = mockNextQuarantineMediaId();
+    const row = {
+      id,
+      vehicleId,
+      file: `/media/quarantine/${storedName}`,
+      status: 'Quarantined',
+      contentType,
+      sizeBytes: file.size,
+      width: 1600,
+      height: 900,
+      originalFileName: file.name,
+      alt,
+      angle: optionalText('angle'),
+      licenseExpiresAt: licenseExpiresAt || null
+    };
+    mockQuarantinedMedia.push(row);
+    return HttpResponse.json(mockVehicleMediaUploadDto(row), {
+      headers: { 'Cache-Control': 'no-store' }
+    });
   }),
 
   http.post('/api/v1/catalog/vehicles/:id/:action', async ({ params, request, cookies }) => {
@@ -3299,6 +3417,115 @@ export const handlers = [
       { ...processed, status: infected ? 'Rejected' : 'Processed' },
       { headers: { 'Cache-Control': 'no-store' } }
     );
+  }),
+
+  http.post('/api/v1/catalog/vehicles/:id/media/presign', async ({ params, request, cookies }) => {
+    const guard = cockpitRoleGuard(cookies, 'Media', 'update');
+    if (guard) return guard;
+    const vehicleId = String(params.id);
+    if (!vehicles.some((vehicle) => vehicle.id === vehicleId)) {
+      return staffError('vehicle.not_found', 404);
+    }
+    const body = (await request.json().catch(() => null)) as
+      | { contentType?: unknown; sizeBytes?: unknown }
+      | null;
+    const contentType = typeof body?.contentType === 'string' ? body.contentType.trim().toLowerCase() : '';
+    const extension = MOCK_MEDIA_TYPES[contentType];
+    if (!extension) return staffError('media.file.unsupported_type', 400);
+    const sizeBytes = typeof body?.sizeBytes === 'number' ? body.sizeBytes : Number.NaN;
+    if (!Number.isFinite(sizeBytes) || sizeBytes <= 0 || sizeBytes > MOCK_MEDIA_MAX_BYTES) {
+      return staffError('media.file.too_large', 400);
+    }
+    if (cookies[MOCK_FAIL_COOKIE] === 'media-presign-unavailable') {
+      return staffError('media.presign.unavailable', 409);
+    }
+    if (cookies[MOCK_FAIL_COOKIE] === 'media-upload') {
+      return staffError('media.storage.unavailable', 503);
+    }
+    const storedName = mockNextStoredMediaName(extension);
+    mockStagedVehicleMedia.set(storedName, {
+      vehicleId,
+      storedName,
+      contentType,
+      sizeBytes,
+      uploaded: false
+    });
+    return HttpResponse.json(
+      {
+        storedName,
+        file: `/media/quarantine/${storedName}`,
+        uploadUrl: `/media/quarantine/direct/${storedName}`,
+        method: 'PUT',
+        contentType,
+        headers: { 'Content-Type': contentType },
+        expiresAt: new Date(Date.now() + 10 * 60 * 1000).toISOString()
+      },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }),
+
+  // Mirror of the object-store PUT target returned by the S3 presign implementation.
+  http.put('/media/quarantine/direct/:name', async ({ params, request }) => {
+    const storedName = String(params.name);
+    const staged = mockStagedVehicleMedia.get(storedName);
+    if (!staged) return new HttpResponse(null, { status: 404 });
+    const bytes = await request.arrayBuffer();
+    if (bytes.byteLength === 0) return new HttpResponse(null, { status: 400 });
+    if (bytes.byteLength > MOCK_MEDIA_MAX_BYTES) return new HttpResponse(null, { status: 413 });
+    staged.uploaded = true;
+    staged.sizeBytes = bytes.byteLength;
+    return new HttpResponse(null, { status: 200 });
+  }),
+
+  http.post('/api/v1/catalog/vehicles/:id/media/complete', async ({ params, request, cookies }) => {
+    const guard = cockpitRoleGuard(cookies, 'Media', 'update');
+    if (guard) return guard;
+    const vehicleId = String(params.id);
+    if (!vehicles.some((vehicle) => vehicle.id === vehicleId)) {
+      return staffError('vehicle.not_found', 404);
+    }
+    if (cookies[MOCK_FAIL_COOKIE] === 'media-upload') {
+      return staffError('media.storage.unavailable', 503);
+    }
+    const body = (await request.json().catch(() => null)) as Record<string, unknown> | null;
+    const storedName = typeof body?.storedName === 'string' ? body.storedName : '';
+    const staged = mockStagedVehicleMedia.get(storedName);
+    if (!staged || !staged.uploaded || staged.vehicleId !== vehicleId) {
+      return staffError('media.upload.not_found', 404);
+    }
+    const alt = typeof body?.alt === 'string' ? body.alt.trim() : '';
+    if (!alt || alt.length > 512) {
+      mockStagedVehicleMedia.delete(storedName);
+      return staffError('media.alt.invalid', 400);
+    }
+    const licenseExpiresAt =
+      typeof body?.licenseExpiresAt === 'string' ? body.licenseExpiresAt.trim() : '';
+    if (licenseExpiresAt && !mockIsIsoDate(licenseExpiresAt)) {
+      mockStagedVehicleMedia.delete(storedName);
+      return staffError('media.license_expires_at.invalid', 400);
+    }
+    mockStagedVehicleMedia.delete(storedName);
+    const optionalText = (value: unknown) =>
+      typeof value === 'string' && value.trim().length > 0 ? value.trim() : null;
+    const id = mockNextQuarantineMediaId();
+    const row = {
+      id,
+      vehicleId,
+      file: `/media/quarantine/${storedName}`,
+      status: 'Quarantined',
+      contentType: staged.contentType,
+      sizeBytes: staged.sizeBytes,
+      width: 1600,
+      height: 900,
+      originalFileName: optionalText(body?.fileName) ?? storedName,
+      alt,
+      angle: optionalText(body?.angle),
+      licenseExpiresAt: licenseExpiresAt || null
+    };
+    mockQuarantinedMedia.push(row);
+    return HttpResponse.json(mockVehicleMediaUploadDto(row), {
+      headers: { 'Cache-Control': 'no-store' }
+    });
   }),
 
   // F6A decision endpoints: server-side flag gate (fail closed), explicit assumptions,

@@ -28,6 +28,7 @@ infra/
     data_protection.tf # key ring مشترک Data Protection: EFS رمزنگاری‌شده با KMS CMK، access point، سیاست TLS، backup
     ecr.tf             # مخازن API/Web، IMMUTABLE، scan-on-push، lifecycle
     compute.tf         # CloudWatch Logs، IAM execution/task، ECS Fargate، ALB + routing، Route53
+    migrate.tf         # task definition یک‌بارمصرف `<name>-migrate` (MigrateOnly؛ نه سرویس ECS) + log group
     alarms.tf          # SNS alerts، بودجه اختیاری AWS و CloudWatch alarmها (RDS/Redis/ALB/ECS)
     observability.tf   # AMP اختیاری (enable_cloud_observability): workspace، Alertmanager/SNS، rule namespace، IAM remote-write
     secrets.tf         # فقط «ظرف» secret برای VELORA_DB_URL و SMTP (مقدار خارج از state)
@@ -68,6 +69,14 @@ wiring محلی/ابری مرتبط بیرون از `infra/terraform` اینجا
   رمز اتصال از Secrets Manager با نام `VELORA_DB_URL` تزریق می‌شود (Program.cs آن را به
   `ConnectionStrings__*` همه‌ی ماژول‌ها map می‌کند).
 - **Web:** ایمیج `docker/web.Dockerfile` (nginx پورت 80، خروجی SSG ADR-003).
+- **چرخهٔ استقرار ECS:** سرویس‌های `aws_ecs_service` (API/Web) در `compute.tf` روی
+  `lifecycle.ignore_changes = [desired_count, task_definition]` تنظیم شده‌اند؛ Terraform فقط
+  زیرساخت/تعریف اولیه را مدیریت می‌کند و به‌روزرسانی revision و rollback در `cd.yml` با
+  `tools/deploy/ecs-deploy.mjs` (digest-pinned) انجام می‌شود. task definition یک‌بارمصرف
+  `<project>-<env>-migrate` در `migrate.tf` فقط برای job مهاجرت است (نه سرویس/startup اپ) و با
+  `Velora__MigrateOnly=true` هر شش ماژول را به‌ترتیب migrate/seed و سپس exit می‌کند؛
+  `tools/deploy/ecs-migrate.mjs` آن را داخل subnet خصوصی اجرا می‌کند. جزئیات در
+  [`docs/operations/runbooks/ci-cd.md`](../docs/operations/runbooks/ci-cd.md).
 - **داده:** RDS PostgreSQL 17 با `manage_master_user_password=true` (رمز ساخته و چرخش‌شده
   توسط RDS در Secrets Manager؛ **رمز در state نیست**)، `rds.force_ssl=1`، `storage_encrypted=true`،
   `backup_retention_period=var.db_backup_retention_days` (اعتبارسنجی ۱–۳۵ روز، پیش‌فرض ۱۴؛
@@ -153,6 +162,36 @@ terraform apply tfplan   # فقط پس از تأیید بودجه/حساب/حس�
 > `versions.tf` عمداً backend خالی (`backend "s3" {}`) دارد تا مقادیر حساب در repo نباشد؛
 > `-backend-config` اجباری است. حالت `-backend=false` فقط برای `validate` در CI/محلی است.
 
+### Pipeline دستی `infra-deploy.yml` (OIDC؛ static فقط)
+
+`.github/workflows/infra-deploy.yml` فقط `workflow_dispatch` با `environment` (`staging`/`prod`) و
+`action` (`plan`/`apply`) است. هر دو job با `id-token: write` یک role کوتاه‌مدت OIDC را assume
+می‌کنند (هیچ کلید ثابت AWS ذخیره نمی‌شود). job `plan` با backend-config از
+`vars.TF_STATE_BUCKET`/`vars.TF_LOCK_TABLE`/`vars.AWS_REGION`، نوشتن `secrets.TF_VARS` در
+`envs/<env>.tfvars` و `TF_VAR_redis_auth_token: secrets.TF_REDIS_AUTH_TOKEN`، پلن را ساخته و
+`tfplan-<env>` (شامل `tfplan`/`plan.txt`) را با retention ۷ روز آپلود می‌کند. job `apply` فقط
+وقتی `action=apply` باشد اجرا می‌شود، همان آرتیفکت را دانلود و `terraform apply tfplan` را روی
+plan ذخیره‌شده اجرا می‌کند و `tf-outputs-<env>` را آپلود می‌کند. `environment=prod` به GitHub
+environment `production` (با required reviewers) نگاشت می‌شود. `cd.yml` با `vars.DEPLOY_TARGET=ecs`
+از `vars.ECR_REGISTRY`/`vars.AWS_DEPLOY_ROLE_ARN`/`vars.AWS_REGION` استفاده می‌کند.
+تا امروز این pipeline فقط YAML/static (`security:ci` و CI Guardian) بررسی شده و هیچ اجرای واقعی
+روی GitHub/AWS نداشته است.
+
+### تشخیص drift و preflight (فقط plan؛ static/unit-tested)
+
+`.github/workflows/drift.yml` هفتگی (دوشنبه ۰۴:۰۰ UTC) و با `workflow_dispatch` (`staging`/`prod`)
+همان backend/OIDC/`TF_VARS` را می‌گیرد و `terraform plan -detailed-exitcode` را **بدون apply**
+اجرا می‌کند؛ exit code `2` (drift) job را fail می‌کند و `plan.txt`/`drift-summary.txt` در آرتیفکت
+`drift-<env>` با retention ۱۴ روز ذخیره می‌شوند. CI Guardian وجود schedule/dispatch، OIDC،
+نگاشت `prod` به environment `production`، `-detailed-exitcode`، آپلود آرتیفکت با `if: always()` و
+ممنوعیت apply/destroy/state mutation را ایستا تست می‌کند.
+
+`node tools/release/preflight.mjs --environment staging --deploy-target ecs|hook` نام متغیرها/secrets
+لازم `cd.yml`/`infra-deploy.yml`/`drift.yml` را (فقط presence/placeholder، بدون چاپ مقدار)،
+فایل‌های حیاتی repo و مالکان نقش‌های Go/No-Go را بررسی می‌کند؛ `--strict-owners` برای پیش از
+Go/No-Go استفاده می‌شود. تست‌های این ابزار در `tools/quality/lib/release-preflight.test.mjs` و
+بخشی از `pnpm quality:test` هستند. هیچ‌کدام جای اجرای واقعی GitHub/AWS را نمی‌گیرند.
+
 ## بررسی محلی و CI (بدون credential)
 
 ```powershell
@@ -166,21 +205,31 @@ node tools/security/check-terraform-media.mjs
 node tools/security/check-terraform-seller-photos.mjs
 node tools/security/check-terraform-budget.mjs
 node tools/security/check-terraform-observability.mjs
+node tools/security/check-terraform-policy.mjs
 node tools/security/check-runtime-wiring.mjs
 node tools/security/check-observability-wiring.mjs
 node --test tools/security/lib/terraform-data-protection.test.mjs
 node --test tools/security/lib/terraform-media.test.mjs
 node --test tools/security/lib/terraform-observability.test.mjs
+node --test tools/security/lib/terraform-policy.test.mjs
 node --test tools/security/lib/runtime-wiring.test.mjs
+node --test tools/quality/lib/release-preflight.test.mjs
 ```
 
 همین مراحل در job `infra` در `.github/workflows/ci.yml` با `hashicorp/setup-terraform@v3`
-و نسخه‌ی pin‌شده اجرا می‌شوند؛ بررسی‌های ایستای Data Protection، media و runtime wiring
-(بدون credential) هم در همان job و در `pnpm quality:test` (تست‌های
-`tools/security/lib/terraform-data-protection.test.mjs`، `terraform-media.test.mjs` و
-`runtime-wiring.test.mjs`) هستند. `pnpm security:runtime` فقط همین بررسی ایستا را اجرا می‌کند.
-**`validate` و بررسی ایستا به‌معنای بررسی ابری/apply نیست**؛ policy
-scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین حساب و credential اضافه می‌شوند.
+و نسخه‌ی pin‌شده اجرا می‌شوند؛ بررسی‌های ایستای Data Protection، media، policy سراسری و runtime
+wiring (بدون credential) هم در همان job و در `pnpm quality:test` (تست‌های
+`tools/security/lib/terraform-data-protection.test.mjs`، `terraform-media.test.mjs`،
+`terraform-policy.test.mjs`، `runtime-wiring.test.mjs` و `release-preflight.test.mjs`) هستند.
+`pnpm security:terraform` همهٔ گاردهای Terraform از جمله `check-terraform-policy.mjs` را اجرا
+می‌کند و `pnpm security:runtime` فقط بررسی ایستای runtime wiring را.
+**`validate` و بررسی ایستا به‌معنای بررسی ابری/apply نیست**؛ workflow دستی
+`infra-deploy.yml`، `drift.yml` (فقط plan) و مسیر ECS در `cd.yml` نوشته و با تست‌های ایستا/واحد
+بررسی شده‌اند، اما `terraform plan/apply` واقعی و اجرای AWS/ECS/ECR پس از تأمین حساب، OIDC role
+و credential انجام نشده است؛ گارد سراسری `check-terraform-policy.mjs` (RDS/Redis خصوصی و رمزنگاری،
+S3 block-public/SSE/logging، ECR IMMUTABLE/scan-on-push، TLS/WAF، ECS خصوصی با circuit-breaker،
+migrate task یک‌بارمصرف، retention لاگ‌ها، autoscaling، secret container و پیش‌فرض‌های prod tfvars)
+یک اسکن متنی داخلی است و جای checkov/tfsec/OPA یا `terraform plan` واقعی را نمی‌گیرد.
 
 ## محدودیت‌های شناخته‌شده (صادقانه)
 
@@ -210,8 +259,10 @@ scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین ح
    receiver واقعی paging/email ندارد. هزینهٔ AMP/CloudWatch/SNS باید در بودجه لحاظ شود.
 6. **پیکربندی دیتابیس:** locale/افزونه‌های PG 17 (UTF-8، `LC_CTYPE` غیر-C، `pg_trgm`,
    `unaccent`) باید در ایجاد/مهاجرت پایگاه‌داده‌ی واقعی تأیید و مستند شوند.
-7. **WAF/DAST/امضا/FinOps:** WAF، image signing، cost alarms و policy-as-code هنوز اضافه
-   نشده‌اند.
+7. **WAF/DAST/امضا/FinOps:** WAF، image signing و cost alarms در Terraform/workflow تعریف
+   شده‌اند (فقط static؛ apply/اجرای واقعی تأییدنشده)؛ گارد سیاست داخلی
+   `check-terraform-policy.mjs` اضافه شده اما ابزارهای خارجی policy-as-code (checkov/tfsec/OPA)
+   و plan/apply واقعی هنوز نه.
 8. **PostgreSQL extensions:** RDS اجازه‌ی `CREATE EXTENSION` برای `pg_trgm`/`unaccent` را
    می‌دهد اما باید در migration/دیتابیس عملیاتی اجرا و تست شود.
 9. **Data Protection روی AWS:** EFS/KMS/access point/سیاست‌ها/تزریق متغیرها در Terraform
@@ -224,6 +275,14 @@ scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین ح
 10. **PITR:** retention/delete-backups در Terraform و ابزار restore/pgBackRest آماده‌اند اما
     apply ابری، WAL archiving واقعی، اجرای restore روی نمونه‌ی جدا و اندازه‌گیری RTO/RPO
     انجام نشده؛ فقط dry-run/command builder و تست‌ها بررسی شده‌اند.
+11. **ECS deploy/migrate، drift و presign UI:** pipeline `infra-deploy.yml` (OIDC plan/apply)،
+    `drift.yml` (فقط plan هفتگی/دستی با `-detailed-exitcode`)، `migrate.tf`،
+    `ecs-deploy.mjs`/`ecs-migrate.mjs` و `tools/release/preflight.mjs` فقط static/unit-tested
+    هستند؛ `terraform plan/apply`، تشخیص drift واقعی، ثبت task definition جدید، اجرای migrate
+    task در subnet خصوصی با دسترسی RDS/EFS/Secrets Manager، انتظار stability و rollback خودکار
+    روی ECS واقعی تأیید نشده‌اند. UI آپلود رسانهٔ خودرو (presign + multipart fallback) با
+    MSW/Playwright تست شده اما اتصال به presign واقعی S3/MinIO و اسکن/پردازش end-to-end در
+    مرورگر واقعی تأیید نشده است.
 
 ## پیوندها
 

@@ -237,35 +237,41 @@ app.MapContentEndpoints();
 app.MapIdentityEndpoints(app.Environment, builder.Configuration);
 
 var openApiOnly = builder.Configuration.GetValue<bool>("Velora:OpenApiOnly");
+var migrateOnly = builder.Configuration.GetValue<bool>("Velora:MigrateOnly");
 var seedOnly = builder.Configuration.GetValue<bool>("Velora:SeedOnly");
+var startupMode = StartupPlan.ResolveMode(
+    openApiOnly,
+    migrateOnly,
+    seedOnly,
+    app.Environment.IsDevelopment());
 
-if (seedOnly)
+// One-off cloud migration task path (ECS task definition `<project>-<env>-migrate`):
+// RDS is private, so the release pipeline runs this image inside the VPC with
+// `Velora__MigrateOnly=true`. Apply each module's migrations in the documented order
+// (Catalog -> Commerce -> Inventory -> Identity -> Platform -> Content) and run the
+// idempotent reference seeders, then exit without binding a port or starting hosted
+// services. The API never auto-migrates in Production.
+//
+// SeedOnly is the legacy migration-job path: `dotnet ef` already applied the schema, so it
+// seeds reference data only and exits. Explicit job flags take precedence over the
+// Development auto-initialize branch.
+if (startupMode is StartupMode.MigrateOnly or StartupMode.SeedOnly)
 {
-    // Migration job path: `dotnet ef` already applied the schema, so seed reference data only
-    // and exit without binding a port. `applyMigrations: false` keeps the job from mutating
-    // schema outside the reviewed migration step.
-    await app.Services.InitializeCatalogAsync(applyMigrations: false);
-    await app.Services.InitializeCommerceAsync(applyMigrations: false, builder.Configuration);
-    await app.Services.InitializePlatformAsync(applyMigrations: false, builder.Configuration);
-    await app.Services.InitializeContentAsync(applyMigrations: false);
+    await StartupPlanExecutor.RunAsync(app.Services, startupMode, builder.Configuration);
     return;
 }
 
-if (app.Environment.IsDevelopment() && !openApiOnly)
+if (startupMode == StartupMode.DevelopmentInitialize)
 {
     // A local portable cluster can still be starting (57P03) when the API boots; wait it out
     // instead of crashing. Migrations and the reference-data seed are idempotent, so retrying
     // the whole batch is safe.
     await StartupDatabaseRetry.RunAsync(
-        async cancellationToken =>
-        {
-            await app.Services.InitializeCatalogAsync(applyMigrations: true, cancellationToken);
-            await app.Services.InitializeCommerceAsync(applyMigrations: true, builder.Configuration, cancellationToken);
-            await app.Services.InitializeInventoryAsync(applyMigrations: true, cancellationToken);
-            await app.Services.InitializePlatformAsync(applyMigrations: true, builder.Configuration, cancellationToken);
-            await app.Services.InitializeContentAsync(applyMigrations: true, cancellationToken);
-            await app.Services.InitializeIdentityAsync(applyMigrations: true, cancellationToken);
-        },
+        cancellationToken => StartupPlanExecutor.RunAsync(
+            app.Services,
+            startupMode,
+            builder.Configuration,
+            cancellationToken),
         app.Logger);
 }
 

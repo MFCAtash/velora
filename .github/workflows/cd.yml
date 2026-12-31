@@ -11,6 +11,16 @@ name: cd
 # -> rollback job per environment on deploy/smoke failure.
 # All `uses:` action references are pinned to commit SHAs (with a version comment).
 #
+# Optional real AWS ECS release path: set variable DEPLOY_TARGET=ecs and configure
+# vars.ECR_REGISTRY, vars.AWS_DEPLOY_ROLE_ARN (GitHub OIDC, no static AWS keys) and
+# vars.AWS_REGION. The docker job then also pushes both images to the Terraform ECR
+# repositories (`velora-staging/*` and `velora-prod/*`), staging migration runs as the
+# private-subnet ECS task (`tools/deploy/ecs-migrate.mjs`) in deploy-staging with the new
+# API digest, production migration runs in migrate-production, and deploy/rollback use
+# `tools/deploy/ecs-deploy.mjs` (digest-pinned task-definition revisions + automatic
+# rollback) instead of the generic provider hook. When DEPLOY_TARGET is unset the legacy
+# hook path below runs unchanged.
+#
 # Honest status: the workflow steps are complete and YAML-validated, but real execution
 # still requires external infrastructure and secrets:
 #   - GHCR/ECR push credentials (GITHUB_TOKEN works for GHCR) + Docker-capable runner (GitHub-hosted is)
@@ -145,13 +155,18 @@ jobs:
         run: node tools/db/check-migration-safety.mjs
 
       # Order: Catalog (owns infra) -> Commerce -> Inventory -> Identity -> Platform -> Content.
+      # Direct DB connection is used only for the legacy hook path (RDS is private in AWS).
+      # With DEPLOY_TARGET=ecs the same new API digest runs the migration inside the VPC via
+      # `aws ecs run-task` in deploy-staging, right before the ECS service update.
       - name: Apply staging migrations + seed + verify + marker
+        if: vars.DEPLOY_TARGET != 'ecs'
         env:
           ASPNETCORE_ENVIRONMENT: Staging
           VELORA_DB_URL: "${{ secrets.STAGING_DB }}"
         run: bash tools/db/apply-migrations.sh --seed
 
       - name: Upload staging apply marker
+        if: vars.DEPLOY_TARGET != 'ecs'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: db-apply-staging
@@ -175,8 +190,37 @@ jobs:
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with: { registry: "${{ env.REGISTRY }}", username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - name: Configure AWS credentials for ECR (OIDC)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - name: Login to Amazon ECR
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2
       - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
         with: { cosign-release: "v2.4.1" }
+
+      - name: Compute API image tags
+        id: tags_api
+        env:
+          DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+        run: |
+          tags="${REGISTRY}/${GITHUB_REPOSITORY_OWNER}/velora-api:${GITHUB_SHA}"
+          if [ "$DEPLOY_TARGET" = "ecs" ]; then
+            if [ -z "$ECR_REGISTRY" ]; then
+              echo "::error::vars.ECR_REGISTRY must be set when vars.DEPLOY_TARGET=ecs"
+              exit 1
+            fi
+            tags="${tags}"$'\n'"${ECR_REGISTRY}/velora-staging/api:${GITHUB_SHA}"$'\n'"${ECR_REGISTRY}/velora-prod/api:${GITHUB_SHA}"
+          fi
+          {
+            echo "tags<<EOF"
+            printf '%s\n' "$tags"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Build + push API image
         id: push_api
@@ -185,7 +229,7 @@ jobs:
           context: .
           file: docker/Dockerfile
           push: true
-          tags: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api:${{ github.sha }}
+          tags: ${{ steps.tags_api.outputs.tags }}
       - name: Scan API image (Critical/High gate)
         uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
         with:
@@ -233,6 +277,26 @@ jobs:
           pnpm install --frozen-lockfile --filter @velora/web...
           pnpm --dir src/Clients/web run build:ssg
           node tools/seo/check-ssr.mjs
+      - name: Compute web image tags
+        id: tags_web
+        env:
+          DEPLOY_TARGET: ${{ vars.DEPLOY_TARGET }}
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+        run: |
+          tags="${REGISTRY}/${GITHUB_REPOSITORY_OWNER}/velora-web:${GITHUB_SHA}"
+          if [ "$DEPLOY_TARGET" = "ecs" ]; then
+            if [ -z "$ECR_REGISTRY" ]; then
+              echo "::error::vars.ECR_REGISTRY must be set when vars.DEPLOY_TARGET=ecs"
+              exit 1
+            fi
+            tags="${tags}"$'\n'"${ECR_REGISTRY}/velora-staging/web:${GITHUB_SHA}"$'\n'"${ECR_REGISTRY}/velora-prod/web:${GITHUB_SHA}"
+          fi
+          {
+            echo "tags<<EOF"
+            printf '%s\n' "$tags"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
       - name: Build + push web image
         id: push_web
         uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
@@ -240,7 +304,7 @@ jobs:
           context: .
           file: docker/web.Dockerfile
           push: true
-          tags: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web:${{ github.sha }}
+          tags: ${{ steps.tags_web.outputs.tags }}
       - name: Scan web image (Critical/High gate)
         uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
         with:
@@ -285,9 +349,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: staging
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Deploy release via provider hook
+        if: vars.DEPLOY_TARGET != 'ecs'
         env:
           DEPLOY_HOOK: ${{ secrets.STAGING_DEPLOY_HOOK }}
           DEPLOY_TOKEN: ${{ secrets.STAGING_DEPLOY_TOKEN }}
@@ -296,13 +364,55 @@ jobs:
           WEB_DIGEST: ${{ needs.docker.outputs.web_digest }}
         run: |
           if [ -z "$DEPLOY_HOOK" ]; then
-            echo "::error::STAGING_DEPLOY_HOOK is not configured. Configure the chosen provider deployment hook (or replace this step with ECS/Helm CLI) and re-run."
+            echo "::error::STAGING_DEPLOY_HOOK is not configured. Set vars.DEPLOY_TARGET=ecs for the ECS path or configure the provider hook and re-run."
             exit 1
           fi
           curl -fsS --retry 3 --max-time 60 -X POST "$DEPLOY_HOOK" \
             -H "Authorization: Bearer $DEPLOY_TOKEN" \
             -H "Content-Type: application/json" \
             -d "{\"action\":\"deploy\",\"environment\":\"staging\",\"sha\":\"$RELEASE_SHA\",\"apiDigest\":\"$API_DIGEST\",\"webDigest\":\"$WEB_DIGEST\"}"
+      - name: Configure AWS credentials (OIDC)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - name: Migrate staging database via ECS task (new API digest)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+          API_DIGEST: ${{ needs.docker.outputs.api_digest }}
+        run: |
+          if [ -z "$ECR_REGISTRY" ]; then
+            echo "::error::vars.ECR_REGISTRY must be set when vars.DEPLOY_TARGET=ecs"
+            exit 1
+          fi
+          node tools/deploy/ecs-migrate.mjs --environment staging \
+            --image "${ECR_REGISTRY}/velora-staging/api@${API_DIGEST}" \
+            --out artifacts/ecs-migrate-staging.json
+      - name: Deploy release to ECS (digest-pinned API + web)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+          API_DIGEST: ${{ needs.docker.outputs.api_digest }}
+          WEB_DIGEST: ${{ needs.docker.outputs.web_digest }}
+        run: |
+          if [ -z "$ECR_REGISTRY" ]; then
+            echo "::error::vars.ECR_REGISTRY must be set when vars.DEPLOY_TARGET=ecs"
+            exit 1
+          fi
+          node tools/deploy/ecs-deploy.mjs --environment staging \
+            --api-image "${ECR_REGISTRY}/velora-staging/api@${API_DIGEST}" \
+            --web-image "${ECR_REGISTRY}/velora-staging/web@${WEB_DIGEST}" \
+            --out artifacts/ecs-deploy-staging.json
+      - name: Upload ECS deployment state (for rollback)
+        if: always() && vars.DEPLOY_TARGET == 'ecs'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ecs-deploy-staging
+          path: artifacts/ecs-deploy-staging.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Smoke (health, readiness, catalog, headers)
         env:
           SMOKE_BASE: ${{ vars.STAGING_BASE_URL }}
@@ -330,14 +440,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Download ECS deployment state
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ecs-deploy-staging
+          path: artifacts
+      - name: Configure AWS credentials (OIDC)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
       - name: Roll back to last known good SHA
+        if: vars.DEPLOY_TARGET != 'ecs'
         env:
           ROLLBACK_HOOK: ${{ secrets.STAGING_ROLLBACK_HOOK }}
           DEPLOY_TOKEN: ${{ secrets.STAGING_DEPLOY_TOKEN }}
           LAST_GOOD_SHA: ${{ vars.STAGING_LAST_GOOD_SHA }}
         run: bash tools/deploy/rollback.sh
+      - name: Roll back ECS services to previous task definitions
+        if: vars.DEPLOY_TARGET == 'ecs'
+        run: |
+          if [ ! -f artifacts/ecs-deploy-staging.json ]; then
+            echo "::error::ECS rollback state artifact is missing"
+            exit 1
+          fi
+          node tools/deploy/ecs-deploy.mjs --environment staging --rollback \
+            --rollback-file artifacts/ecs-deploy-staging.json \
+            --out artifacts/ecs-rollback-staging.json
       - name: Verify rollback health
         env:
           SMOKE_BASE: ${{ vars.STAGING_BASE_URL }}
@@ -347,10 +483,13 @@ jobs:
   # `production` GitHub environment (required reviewers) approved the migration.
   migrate-production:
     name: Production migration job (manual approval)
-    needs: deploy-staging
+    needs: [docker, deploy-staging]
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
@@ -366,16 +505,45 @@ jobs:
         run: node tools/db/check-migration-safety.mjs
 
       - name: Apply production migrations + seed + verify + marker
+        if: vars.DEPLOY_TARGET != 'ecs'
         env:
           ASPNETCORE_ENVIRONMENT: Production
           VELORA_DB_URL: "${{ secrets.PRODUCTION_DB }}"
         run: bash tools/db/apply-migrations.sh --seed
 
       - name: Upload production apply marker
+        if: vars.DEPLOY_TARGET != 'ecs'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: db-apply-production
           path: artifacts/db-apply.json
+
+      - name: Configure AWS credentials (OIDC)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - name: Apply production migrations via ECS task (new API digest)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+          API_DIGEST: ${{ needs.docker.outputs.api_digest }}
+        run: |
+          if [ -z "$ECR_REGISTRY" ]; then
+            echo "::error::vars.ECR_REGISTRY must be set when vars.DEPLOY_TARGET=ecs"
+            exit 1
+          fi
+          node tools/deploy/ecs-migrate.mjs --environment production \
+            --image "${ECR_REGISTRY}/velora-prod/api@${API_DIGEST}" \
+            --out artifacts/ecs-migrate-production.json
+      - name: Upload production ECS migration marker
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ecs-migrate-production
+          path: artifacts/ecs-migrate-production.json
+          retention-days: 7
 
   deploy-production:
     name: Deploy production + smoke + k6 (manual approval)
@@ -383,9 +551,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: production
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Deploy release via provider hook
+        if: vars.DEPLOY_TARGET != 'ecs'
         env:
           DEPLOY_HOOK: ${{ secrets.PRODUCTION_DEPLOY_HOOK }}
           DEPLOY_TOKEN: ${{ secrets.PRODUCTION_DEPLOY_TOKEN }}
@@ -394,13 +566,42 @@ jobs:
           WEB_DIGEST: ${{ needs.docker.outputs.web_digest }}
         run: |
           if [ -z "$DEPLOY_HOOK" ]; then
-            echo "::error::PRODUCTION_DEPLOY_HOOK is not configured. Configure the chosen provider deployment hook (or replace this step with ECS/Helm CLI) and re-run."
+            echo "::error::PRODUCTION_DEPLOY_HOOK is not configured. Set vars.DEPLOY_TARGET=ecs for the ECS path or configure the provider hook and re-run."
             exit 1
           fi
           curl -fsS --retry 3 --max-time 60 -X POST "$DEPLOY_HOOK" \
             -H "Authorization: Bearer $DEPLOY_TOKEN" \
             -H "Content-Type: application/json" \
             -d "{\"action\":\"deploy\",\"environment\":\"production\",\"sha\":\"$RELEASE_SHA\",\"apiDigest\":\"$API_DIGEST\",\"webDigest\":\"$WEB_DIGEST\"}"
+      - name: Configure AWS credentials (OIDC)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
+      - name: Deploy release to ECS (digest-pinned API + web)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        env:
+          ECR_REGISTRY: ${{ vars.ECR_REGISTRY }}
+          API_DIGEST: ${{ needs.docker.outputs.api_digest }}
+          WEB_DIGEST: ${{ needs.docker.outputs.web_digest }}
+        run: |
+          if [ -z "$ECR_REGISTRY" ]; then
+            echo "::error::vars.ECR_REGISTRY must be set when vars.DEPLOY_TARGET=ecs"
+            exit 1
+          fi
+          node tools/deploy/ecs-deploy.mjs --environment production \
+            --api-image "${ECR_REGISTRY}/velora-prod/api@${API_DIGEST}" \
+            --web-image "${ECR_REGISTRY}/velora-prod/web@${WEB_DIGEST}" \
+            --out artifacts/ecs-deploy-production.json
+      - name: Upload ECS deployment state (for rollback)
+        if: always() && vars.DEPLOY_TARGET == 'ecs'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ecs-deploy-production
+          path: artifacts/ecs-deploy-production.json
+          if-no-files-found: warn
+          retention-days: 7
       - name: Smoke (health, readiness, catalog, headers)
         env:
           SMOKE_BASE: ${{ vars.PRODUCTION_BASE_URL }}
@@ -428,14 +629,40 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: production
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Download ECS deployment state
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: ecs-deploy-production
+          path: artifacts
+      - name: Configure AWS credentials (OIDC)
+        if: vars.DEPLOY_TARGET == 'ecs'
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION || 'eu-central-1' }}
       - name: Roll back to last known good SHA
+        if: vars.DEPLOY_TARGET != 'ecs'
         env:
           ROLLBACK_HOOK: ${{ secrets.PRODUCTION_ROLLBACK_HOOK }}
           DEPLOY_TOKEN: ${{ secrets.PRODUCTION_DEPLOY_TOKEN }}
           LAST_GOOD_SHA: ${{ vars.PRODUCTION_LAST_GOOD_SHA }}
         run: bash tools/deploy/rollback.sh
+      - name: Roll back ECS services to previous task definitions
+        if: vars.DEPLOY_TARGET == 'ecs'
+        run: |
+          if [ ! -f artifacts/ecs-deploy-production.json ]; then
+            echo "::error::ECS rollback state artifact is missing"
+            exit 1
+          fi
+          node tools/deploy/ecs-deploy.mjs --environment production --rollback \
+            --rollback-file artifacts/ecs-deploy-production.json \
+            --out artifacts/ecs-rollback-production.json
       - name: Verify rollback health
         env:
           SMOKE_BASE: ${{ vars.PRODUCTION_BASE_URL }}

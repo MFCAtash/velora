@@ -574,8 +574,12 @@ resource "aws_ecs_service" "api" {
     rollback = true
   }
 
+  # The release pipeline owns which task-definition revision the service runs (image
+  # digests are rolled out by tools/deploy/ecs-deploy.mjs with circuit-breaker rollback).
+  # Terraform still registers new revisions when env/secrets/CPU change; the next CD
+  # deploy picks up the latest ACTIVE revision. desired_count is managed by autoscaling.
   lifecycle {
-    ignore_changes = [desired_count]
+    ignore_changes = [desired_count, task_definition]
   }
 
   depends_on = [
@@ -623,8 +627,9 @@ resource "aws_ecs_service" "web" {
     rollback = true
   }
 
+  # See aws_ecs_service.api: the release pipeline owns the deployed task-definition revision.
   lifecycle {
-    ignore_changes = [desired_count]
+    ignore_changes = [desired_count, task_definition]
   }
 
   depends_on = [aws_lb_listener.http]

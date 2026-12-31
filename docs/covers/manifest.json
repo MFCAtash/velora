@@ -1,0 +1,574 @@
+{
+  "generatedBy": "tools/covers/generate-covers.mjs",
+  "hero": "docs/covers/velora-hero-cover.webp",
+  "pages": [
+    {
+      "slug": "home",
+      "route": "/",
+      "theme": "obsidian",
+      "file": "docs/covers/pages/01-home.webp",
+      "en": "VELORA",
+      "fa": "ولورا"
+    },
+    {
+      "slug": "catalog",
+      "route": "/catalog",
+      "theme": "zarrin-qalam",
+      "file": "docs/covers/pages/02-catalog.webp",
+      "en": "Every brand at a glance",
+      "fa": "همهٔ برندها در یک نگاه"
+    },
+    {
+      "slug": "vehicle-detail",
+      "route": "/vehicles/:slug",
+      "theme": "titanium",
+      "file": "docs/covers/pages/03-vehicle-detail.webp",
+      "en": "Vehicle dossier",
+      "fa": "پروندهٔ خودرو"
+    },
+    {
+      "slug": "listing-detail",
+      "route": "/listings/:reference",
+      "theme": "bronze",
+      "file": "docs/covers/pages/04-listing-detail.webp",
+      "en": "Listing detail",
+      "fa": "جزئیات آگهی"
+    },
+    {
+      "slug": "compare",
+      "route": "/compare",
+      "theme": "sapphire",
+      "file": "docs/covers/pages/05-compare.webp",
+      "en": "Compare vehicles",
+      "fa": "مقایسه خودروها"
+    },
+    {
+      "slug": "favorites",
+      "route": "/favorites",
+      "theme": "anar-yalda",
+      "file": "docs/covers/pages/06-favorites.webp",
+      "en": "Favorites & saved cars",
+      "fa": "علاقه‌مندی‌ها و خودروهای ذخیره‌شده"
+    },
+    {
+      "slug": "garage",
+      "route": "/garage",
+      "theme": "orosi-night",
+      "file": "docs/covers/pages/07-garage.webp",
+      "en": "Garage + Collections",
+      "fa": "گاراژ و مجموعه‌ها"
+    },
+    {
+      "slug": "alerts",
+      "route": "/alerts",
+      "theme": "ocean-abyss",
+      "file": "docs/covers/pages/08-alerts.webp",
+      "en": "Alerts + Rules + Notifications",
+      "fa": "هشدارها، قوانین و اعلان‌ها"
+    },
+    {
+      "slug": "orders",
+      "route": "/orders",
+      "theme": "sahar-baran",
+      "file": "docs/covers/pages/09-orders.webp",
+      "en": "Order & delivery tracking",
+      "fa": "پیگیری سفارش و تحویل"
+    },
+    {
+      "slug": "account",
+      "route": "/account",
+      "theme": "abnus-silver",
+      "file": "docs/covers/pages/10-account.webp",
+      "en": "Account settings",
+      "fa": "مدیریت حساب"
+    },
+    {
+      "slug": "payments",
+      "route": "/payments/:id",
+      "theme": "emerald",
+      "file": "docs/covers/pages/11-payments.webp",
+      "en": "Payment tracking",
+      "fa": "پیگیری پرداخت"
+    },
+    {
+      "slug": "admin",
+      "route": "/admin",
+      "theme": "carbon",
+      "file": "docs/covers/pages/12-admin.webp",
+      "en": "Admin console",
+      "fa": "کنسول ادمین"
+    },
+    {
+      "slug": "crm",
+      "route": "/crm",
+      "theme": "indigo",
+      "file": "docs/covers/pages/13-crm.webp",
+      "en": "CRM sales pipeline",
+      "fa": "قیف فروش CRM"
+    },
+    {
+      "slug": "sales",
+      "route": "/sales",
+      "theme": "monaco",
+      "file": "docs/covers/pages/14-sales.webp",
+      "en": "Sales + quotes",
+      "fa": "فروش و پیشنهادها"
+    },
+    {
+      "slug": "sell",
+      "route": "/sell",
+      "theme": "copper",
+      "file": "docs/covers/pages/15-sell.webp",
+      "en": "Sell your car",
+      "fa": "فروش خودرو"
+    },
+    {
+      "slug": "articles",
+      "route": "/articles",
+      "theme": "ivory-sand",
+      "file": "docs/covers/pages/16-articles.webp",
+      "en": "Articles & guides",
+      "fa": "مقالات و راهنماها"
+    },
+    {
+      "slug": "article-reader",
+      "route": "/articles/:slug",
+      "theme": "pearl-daylight",
+      "file": "docs/covers/pages/17-article-reader.webp",
+      "en": "Editorial reader",
+      "fa": "خواندن مقاله"
+    },
+    {
+      "slug": "offline",
+      "route": "/offline",
+      "theme": "abyss",
+      "file": "docs/covers/pages/18-offline.webp",
+      "en": "Offline content pack",
+      "fa": "بستهٔ محتوای آفلاین"
+    },
+    {
+      "slug": "about",
+      "route": "/about",
+      "theme": "celestial-gold",
+      "file": "docs/covers/pages/19-about.webp",
+      "en": "Cars, backed by evidence you can act on",
+      "fa": "خودرو، با اطلاعاتی که می‌توان به آن تکیه کرد"
+    },
+    {
+      "slug": "styleguide",
+      "route": "/styleguide",
+      "theme": "prism-refract",
+      "file": "docs/covers/pages/20-styleguide.webp",
+      "en": "Luminous brand components",
+      "fa": "کامپوننت‌های نوری برند"
+    },
+    {
+      "slug": "cart",
+      "route": "/cart",
+      "theme": "bordeaux",
+      "file": "docs/covers/pages/21-cart.webp",
+      "en": "Cart",
+      "fa": "سبد خرید"
+    },
+    {
+      "slug": "login",
+      "route": "/login",
+      "theme": "velvet",
+      "file": "docs/covers/pages/22-login.webp",
+      "en": "Sign in",
+      "fa": "ورود به حساب"
+    },
+    {
+      "slug": "register",
+      "route": "/register",
+      "theme": "sakura-noir",
+      "file": "docs/covers/pages/23-register.webp",
+      "en": "Create an account",
+      "fa": "ساخت حساب"
+    },
+    {
+      "slug": "verify-email",
+      "route": "/verify-email",
+      "theme": "aurora",
+      "file": "docs/covers/pages/24-verify-email.webp",
+      "en": "Verify email",
+      "fa": "تأیید ایمیل"
+    },
+    {
+      "slug": "forgot-password",
+      "route": "/forgot-password",
+      "theme": "lunar-silver",
+      "file": "docs/covers/pages/25-forgot-password.webp",
+      "en": "Reset password",
+      "fa": "بازیابی رمز عبور"
+    },
+    {
+      "slug": "reset-password",
+      "route": "/reset-password",
+      "theme": "amethyst",
+      "file": "docs/covers/pages/26-reset-password.webp",
+      "en": "Choose a new password",
+      "fa": "تعیین رمز عبور جدید"
+    },
+    {
+      "slug": "mfa",
+      "route": "/mfa",
+      "theme": "firouzeh-dawn",
+      "file": "docs/covers/pages/27-mfa.webp",
+      "en": "Two-factor verification",
+      "fa": "تأیید دومرحله‌ای"
+    },
+    {
+      "slug": "not-found",
+      "route": "*",
+      "theme": "rosso",
+      "file": "docs/covers/pages/28-not-found.webp",
+      "en": "Page not found",
+      "fa": "صفحه پیدا نشد"
+    }
+  ],
+  "themes": [
+    {
+      "id": "obsidian",
+      "index": 1,
+      "file": "docs/covers/themes/01-obsidian.webp",
+      "en": "Obsidian Gold",
+      "fa": "اُبسیدیان طلایی",
+      "dark": true
+    },
+    {
+      "id": "sapphire",
+      "index": 2,
+      "file": "docs/covers/themes/02-sapphire.webp",
+      "en": "Midnight Sapphire",
+      "fa": "سافایر نیمه‌شب",
+      "dark": true
+    },
+    {
+      "id": "rosso",
+      "index": 3,
+      "file": "docs/covers/themes/03-rosso.webp",
+      "en": "Rosso Corsa",
+      "fa": "روسو کورسا",
+      "dark": true
+    },
+    {
+      "id": "emerald",
+      "index": 4,
+      "file": "docs/covers/themes/04-emerald.webp",
+      "en": "Emerald Noir",
+      "fa": "زمرد شب",
+      "dark": true
+    },
+    {
+      "id": "bronze",
+      "index": 5,
+      "file": "docs/covers/themes/05-bronze.webp",
+      "en": "Desert Bronze",
+      "fa": "برنز صحرا",
+      "dark": true
+    },
+    {
+      "id": "amethyst",
+      "index": 6,
+      "file": "docs/covers/themes/06-amethyst.webp",
+      "en": "Amethyst Night",
+      "fa": "آمیتیست شب",
+      "dark": true
+    },
+    {
+      "id": "monaco",
+      "index": 7,
+      "file": "docs/covers/themes/07-monaco.webp",
+      "en": "Monaco Navy",
+      "fa": "موناکو",
+      "dark": true
+    },
+    {
+      "id": "carbon",
+      "index": 8,
+      "file": "docs/covers/themes/08-carbon.webp",
+      "en": "Carbon Lime",
+      "fa": "کربن لایم",
+      "dark": true
+    },
+    {
+      "id": "bordeaux",
+      "index": 9,
+      "file": "docs/covers/themes/09-bordeaux.webp",
+      "en": "Bordeaux Velvet",
+      "fa": "بوردو مخملی",
+      "dark": true
+    },
+    {
+      "id": "teal",
+      "index": 10,
+      "file": "docs/covers/themes/10-teal.webp",
+      "en": "Ocean Teal",
+      "fa": "تیل اقیانوس",
+      "dark": true
+    },
+    {
+      "id": "aurora",
+      "index": 11,
+      "file": "docs/covers/themes/11-aurora.webp",
+      "en": "Obsidian Aurora",
+      "fa": "اوبسیدین شفق",
+      "dark": true
+    },
+    {
+      "id": "nebula",
+      "index": 12,
+      "file": "docs/covers/themes/12-nebula.webp",
+      "en": "Nebula Violet",
+      "fa": "سحابی بنفش",
+      "dark": true
+    },
+    {
+      "id": "voltage",
+      "index": 13,
+      "file": "docs/covers/themes/13-voltage.webp",
+      "en": "Voltage Cyan",
+      "fa": "ولتاژ سایان",
+      "dark": true
+    },
+    {
+      "id": "ember",
+      "index": 14,
+      "file": "docs/covers/themes/14-ember.webp",
+      "en": "Crimson Ember",
+      "fa": "اخگر سرخ",
+      "dark": true
+    },
+    {
+      "id": "solar",
+      "index": 15,
+      "file": "docs/covers/themes/15-solar.webp",
+      "en": "Solar Amber",
+      "fa": "کهربای خورشیدی",
+      "dark": true
+    },
+    {
+      "id": "magenta",
+      "index": 16,
+      "file": "docs/covers/themes/16-magenta.webp",
+      "en": "Neon Magenta",
+      "fa": "سرخابی نئون",
+      "dark": true
+    },
+    {
+      "id": "indigo",
+      "index": 17,
+      "file": "docs/covers/themes/17-indigo.webp",
+      "en": "Electric Indigo",
+      "fa": "نیلی الکتریک",
+      "dark": true
+    },
+    {
+      "id": "copper",
+      "index": 18,
+      "file": "docs/covers/themes/18-copper.webp",
+      "en": "Copper Sunset",
+      "fa": "مس غروب",
+      "dark": true
+    },
+    {
+      "id": "holo",
+      "index": 19,
+      "file": "docs/covers/themes/19-holo.webp",
+      "en": "Holo Prism",
+      "fa": "هولو منشوری",
+      "dark": true
+    },
+    {
+      "id": "solaris",
+      "index": 20,
+      "file": "docs/covers/themes/20-solaris.webp",
+      "en": "Solaris Amber",
+      "fa": "سولاریس کهربایی",
+      "dark": true
+    },
+    {
+      "id": "abyss",
+      "index": 21,
+      "file": "docs/covers/themes/21-abyss.webp",
+      "en": "Abyss Teal",
+      "fa": "اعماق فیروزه‌ای",
+      "dark": true
+    },
+    {
+      "id": "titanium",
+      "index": 22,
+      "file": "docs/covers/themes/22-titanium.webp",
+      "en": "Frost Titanium",
+      "fa": "تیتانیوم یخی",
+      "dark": true
+    },
+    {
+      "id": "velvet",
+      "index": 23,
+      "file": "docs/covers/themes/23-velvet.webp",
+      "en": "Velvet Rouge",
+      "fa": "مخمل یاقوتی",
+      "dark": true
+    },
+    {
+      "id": "liquid-chrome",
+      "index": 24,
+      "file": "docs/covers/themes/24-liquid-chrome.webp",
+      "en": "Liquid Chrome",
+      "fa": "کروم مایع",
+      "dark": true
+    },
+    {
+      "id": "prism-refract",
+      "index": 25,
+      "file": "docs/covers/themes/25-prism-refract.webp",
+      "en": "Prism Refract",
+      "fa": "منشور شکست",
+      "dark": true
+    },
+    {
+      "id": "sakura-noir",
+      "index": 26,
+      "file": "docs/covers/themes/26-sakura-noir.webp",
+      "en": "Sakura Noir",
+      "fa": "ساکورای مخملی",
+      "dark": true
+    },
+    {
+      "id": "ocean-abyss",
+      "index": 27,
+      "file": "docs/covers/themes/27-ocean-abyss.webp",
+      "en": "Ocean Abyss",
+      "fa": "اقیانوس عمیق",
+      "dark": true
+    },
+    {
+      "id": "volcanic-ash",
+      "index": 28,
+      "file": "docs/covers/themes/28-volcanic-ash.webp",
+      "en": "Volcanic Ash",
+      "fa": "خاکستر آتشفشان",
+      "dark": true
+    },
+    {
+      "id": "patina-copper",
+      "index": 29,
+      "file": "docs/covers/themes/29-patina-copper.webp",
+      "en": "Patina Copper",
+      "fa": "مس زنگار",
+      "dark": true
+    },
+    {
+      "id": "lunar-silver",
+      "index": 30,
+      "file": "docs/covers/themes/30-lunar-silver.webp",
+      "en": "Lunar Silver",
+      "fa": "نقرهٔ ماه",
+      "dark": true
+    },
+    {
+      "id": "neon-grid",
+      "index": 31,
+      "file": "docs/covers/themes/31-neon-grid.webp",
+      "en": "Neon Grid",
+      "fa": "شبکهٔ نئون",
+      "dark": true
+    },
+    {
+      "id": "royal-garnet",
+      "index": 32,
+      "file": "docs/covers/themes/32-royal-garnet.webp",
+      "en": "Royal Garnet",
+      "fa": "یاقوت سلطنتی",
+      "dark": true
+    },
+    {
+      "id": "celestial-gold",
+      "index": 33,
+      "file": "docs/covers/themes/33-celestial-gold.webp",
+      "en": "Celestial Gold",
+      "fa": "طلای آسمانی",
+      "dark": true
+    },
+    {
+      "id": "pearl-daylight",
+      "index": 34,
+      "file": "docs/covers/themes/34-pearl-daylight.webp",
+      "en": "Pearl Daylight",
+      "fa": "مروارید روشن",
+      "dark": false
+    },
+    {
+      "id": "ivory-sand",
+      "index": 35,
+      "file": "docs/covers/themes/35-ivory-sand.webp",
+      "en": "Ivory Sand",
+      "fa": "عاج و شن",
+      "dark": false
+    },
+    {
+      "id": "orosi-night",
+      "index": 36,
+      "file": "docs/covers/themes/36-orosi-night.webp",
+      "en": "Orosi Night",
+      "fa": "ارسیِ شب",
+      "dark": true
+    },
+    {
+      "id": "zarrin-qalam",
+      "index": 37,
+      "file": "docs/covers/themes/37-zarrin-qalam.webp",
+      "en": "Zarrin Qalam",
+      "fa": "زرین‌قلم",
+      "dark": false
+    },
+    {
+      "id": "abnus-silver",
+      "index": 38,
+      "file": "docs/covers/themes/38-abnus-silver.webp",
+      "en": "Abnus Silver",
+      "fa": "آبنوس نقره‌ای",
+      "dark": true
+    },
+    {
+      "id": "anar-yalda",
+      "index": 39,
+      "file": "docs/covers/themes/39-anar-yalda.webp",
+      "en": "Anar Yalda",
+      "fa": "انار یلدا",
+      "dark": true
+    },
+    {
+      "id": "mah-kavir",
+      "index": 40,
+      "file": "docs/covers/themes/40-mah-kavir.webp",
+      "en": "Mah Kavir",
+      "fa": "ماه کویر",
+      "dark": false
+    },
+    {
+      "id": "sahar-baran",
+      "index": 41,
+      "file": "docs/covers/themes/41-sahar-baran.webp",
+      "en": "Sahar Baran",
+      "fa": "سحر باران",
+      "dark": true
+    },
+    {
+      "id": "firouzeh-dawn",
+      "index": 42,
+      "file": "docs/covers/themes/42-firouzeh-dawn.webp",
+      "en": "Firouzeh Dawn",
+      "fa": "فیروزهٔ سپیده",
+      "dark": false
+    }
+  ],
+  "gallery": [
+    "docs/covers/gallery/pages-overview.webp",
+    "docs/covers/gallery/themes-overview-1.webp",
+    "docs/covers/gallery/themes-overview-2.webp",
+    "docs/covers/gallery/themes-overview-3.webp"
+  ]
+}

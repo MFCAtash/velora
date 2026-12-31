@@ -225,3 +225,72 @@ AdminBff، تأیید دو‌نفره قیمت و پوشش کامل ماتریس
 - **تأییدنشده/باقی‌مانده:** اجرای E2E جدید `theme.spec.ts` و کل مجموعهٔ web:quality در
   این دور پس از تغییرات گارد/مستندات اجرا نشده؛ CI روی HEAD، staging، ZAP/DAST و
   بازبینی چندمرورگری انجام نشده؛ commit موج ۱.۴ در زمان نگارش این بخش هنوز ثبت نشده بود.
+
+## دور P5 — هم‌گام‌سازی استقرار ابری، StartupPlan و UI آپلود رسانه (۲۰۲۶-۱۲-۳۱، محلی/static و بدون commit)
+
+- **کد/عملیات اضافه‌شده:** `StartupPlan`/`StartupPlanExecutor` در
+  `src/Host/Velora.Api/Infrastructure/StartupPlan.cs` (استخراج حالت‌های MigrateOnly/SeedOnly/
+  Development/OpenApiOnly با حفظ رفتار قبلی `Program.cs`) + `StartupPlanTests` (۸/۸)؛
+  `infra/terraform/migrate.tf` (task definition یک‌بارمصرف `<name>-migrate` با
+  `Velora__MigrateOnly=true`؛ نه سرویس/startup اپ)؛ `tools/deploy/ecs-deploy.mjs` و
+  `tools/deploy/ecs-migrate.mjs` + `tools/deploy/lib/` با تست‌های
+  `tools/quality/lib/deploy-ecs.test.mjs` (digest-pinned، انتظار stability، rollback، انتظار
+  exit code صفر migrate در ۹۰۰ ثانیه)؛ `.github/workflows/infra-deploy.yml` (فقط
+  `workflow_dispatch` با `environment`/`action`، OIDC بدون کلید ثابت، plan ذخیره‌شده
+  `tfplan-<env>` و apply فقط روی همان plan، environment `production` برای prod)؛ مسیر ECS در
+  `cd.yml` پشت `vars.DEPLOY_TARGET=ecs` (push به ECR، migrate سپس deploy، مسیر legacy hook دست‌نخورده)؛
+  گاردهای `tools/security/check-ci-workflows.mjs` / `ci-guardian.test.mjs` (۱۱/۱۱) به‌روز شدند؛
+  `lifecycle.ignore_changes=[desired_count, task_definition]` روی سرویس‌های ECS.
+- **UI آپلود رسانه:** `src/Clients/web/src/admin/mediaUploadApi.ts` (اعتبارسنجی فایل/فراداده،
+  presign→PUT مستقیم با `credentials: omit`، complete، تشخیص `409 media.presign.unavailable` و
+  fallback خودکار multipart با CSRF/Idempotency)؛ `components/AdminMediaUploadPanel.tsx`
+  (`#admin-media`، نقش‌محور با `adminCanManageMedia`، datalist خودروها، فیلدهای alt/angle/credit/
+  license/sourceUrl/licenseExpiresAt، پیام شفاف transport و قرنطینه)؛ اتصال در
+  `AdminConsolePage.tsx`؛ کلیدهای fa/en در `messages.ts`؛ handlerهای MSW
+  (presign/PUT/complete/multipart و کوکی‌های خطای `media-presign-unavailable`/`media-upload`)؛
+  `sdk.ts` (`postForm` با Idempotency-Key)؛ تست‌های Playwright در `admin-cockpit.spec.ts`
+  (**۹/۹** شامل presign مستقیم، fallback multipart، outage/403/اعتبارسنجی و axe).
+- **مستندات هم‌گام‌شده:** `docs/operations/runbooks/ci-cd.md`، `cloud-deploy.md`،
+  `migration-job.md`، `infra/README.md`، `P5-P6-Deployment-Launch.md`، `launch-readiness.md`،
+  `docs/roadmap/reality-matrix.md` (ردیف‌های ۱۰۹/۱۲۴/۱۲۵) و همین فایل.
+- **همچنان باز/تأییدنشده (بیرونی):** `terraform plan/apply` واقعی و AWS/ECS/ECR/EFS/RDS/S3/
+  CloudFront/ElastiCache runtime، AMP/Alertmanager/SNS/Grafana firing/تحویل، GitHub Actions روی
+  HEAD و environment/branch protection/secrets/vars، presign واقعی S3/MinIO + CORS + اسکن/پردازش
+  end-to-end در مرورگر واقعی، Docker/WSL compose، تست‌های integration (نیازمند PostgreSQL/`VELORA_TEST_DB`)،
+  Stripe Sandbox/قرارداد/حقوقی/PCI، DAST/PenTest، SMTP واقعی، k6/Lighthouse روی staging و
+  بازبینی دستی a11y/مرورگر/دستگاه. همهٔ تغییرات این دور در working tree و بدون commit/push است.
+
+## دور P0/P1 — ابزارهای آمادگی انتشار (۲۰۲۶-۱۲-۳۱، محلی/static و بدون commit)
+
+- **گارد سراسری سیاست Terraform:** `tools/security/lib/terraform-policy.mjs` +
+  `tools/security/check-terraform-policy.mjs` (تست‌های `terraform-policy.test.mjs` **۵/۵**) —
+  RDS/Redis خصوصی و رمزنگاری‌شده با TLS/PITR، S3ها با block-public/SSE/logging و CloudFront
+  HTTPS، ECR با IMMUTABLE/scan-on-push، ALB با drop-invalid-headers/logging و redirect HTTP→HTTPS
+  و TLS 1.2+، WAF با سه managed rule و association به ALB، ECSها در subnet خصوصی بدون public IP
+  با circuit-breaker rollback و ignore_changes، migrate task یک‌بارمصرف با `Velora__MigrateOnly`
+  و EFS TLS/secrets، retention همهٔ log groupها، autoscaling هر دو سرویس، secretها فقط container
+  (بدون مقدار در Terraform) و پیش‌فرض‌های امن `prod.tfvars.example`. در `security:terraform`،
+  job `infra` در CI و CI Guardian سیم‌کشی شد.
+- **تشخیص drift بدون apply:** `.github/workflows/drift.yml` با `schedule` هفتگی (دوشنبه ۰۴:۰۰ UTC)
+  و `workflow_dispatch` (`staging`/`prod`)، OIDC بدون کلید ثابت، `terraform plan -detailed-exitcode`
+  (exit `2` = drift و fail)، آرتیفکت `plan.txt`/`drift-summary.txt` با `if: always()` و retention
+  ۱۴ روز، نگاشت `prod` به environment `production` و ممنوعیت کامل apply/destroy/state mutation.
+  CI Guardian (`ci-guardian.mjs` + تست منفی؛ **۱۲/۱۲**) این invariantها را ایستا تست می‌کند.
+- **Preflight انتشار:** `tools/release/preflight.mjs` + `tools/release/lib/preflight.mjs`
+  (`release-preflight.test.mjs` **۶/۶**) — بررسی presence/placeholder متغیرها/secrets مسیر
+  `cd.yml` (ecs یا hook)، `infra-deploy.yml` و `drift.yml` برای محیط staging/production بدون چاپ
+  یا ذخیرهٔ مقدار secret، بررسی فایل‌های حیاتی repo و پارس مالکان نقش‌های Go/No-Go از
+  `launch-readiness.md`؛ `--strict-owners` برای گیت نهایی. اسکریپت `release:preflight` اضافه شد.
+- **همگام‌سازی مستندات و شمارش‌ها:** `docs/operations/runbooks/ci-cd.md`، `cloud-deploy.md`،
+  `infra/README.md`، `docs/operations/P5-P6-Deployment-Launch.md`، `docs/security/quality-gates.md`،
+  `docs/operations/launch-readiness.md`، `docs/roadmap/reality-matrix.md` (شمارش مستقیم جدول:
+  **۳۵ موجود / ۳۸ جزئی / ۲۹ نیست / ۱۸ تعویق / ۷ نامنطبق**؛ ردیف ۱۲۵ با `drift.yml`/preflight/
+  گارد سیاست و `quality:test` **۱۴۴/۱۴۴** به‌روز شد).
+- **تأیید این دور:** `pnpm run quality:test` **۱۴۴/۱۴۴**؛ `security:terraform` OK (هر شش گارد)؛
+  `security:ci` OK؛ CI Guardian **۱۲/۱۲**؛ تست‌های سیاست **۵/۵**؛ تست‌های preflight **۶/۶**.
+- **همچنان باز/تأییدنشده (بیرونی):** اجرای واقعی GitHub Actions روی HEAD، `terraform plan/apply`
+  و drift هفتگی روی AWS با remote state/OIDC، تأیید نقش‌ها و محیط‌های GitHub، مالکان Security/
+  Legal/Finance (unassigned)، قرارداد/حقوقی/PCI و Stripe Sandbox واقعی، DAST/PenTest، داده/عکس
+  واقعی، SMTP واقعی، k6/Lighthouse روی staging، integration (نیازمند PostgreSQL/`VELORA_TEST_DB`)،
+  Docker/WSL compose و بازبینی دستی صفحه‌خوان/مرورگر/دستگاه. گارد سیاست یک اسکن متنی داخلی است و
+  جای checkov/tfsec/OPA یا plan واقعی را نمی‌گیرد. همهٔ تغییرات بدون commit/push باقی مانده‌اند.

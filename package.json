@@ -2,6 +2,8 @@
   "name": "velora",
   "version": "0.1.0",
   "private": true,
+  "author": "Mohammad Atash",
+  "license": "UNLICENSED",
   "description": "VELORA — modular monolith for a curated car catalog and commerce platform.",
   "scripts": {
     "data:validate": "pnpm --dir tools/vehicle-data run validate",
@@ -29,12 +31,13 @@
     "lint:forbidden": "node tools/lint/no-forbidden-patterns.mjs",
     "web:size": "node tools/perf/size-budget.mjs",
     "web:brand": "pnpm --dir src/Clients/web run brand:assets",
+    "covers:generate": "node tools/covers/generate-covers.mjs",
     "ssr:check": "node tools/seo/check-ssr.mjs",
     "coverage:gate": "node tools/quality/coverage-gate.mjs",
     "quality:test": "node --test \"tools/quality/lib/*.test.mjs\" \"tools/security/lib/*.test.mjs\"",
     "security:headers": "node tools/security/check-headers.mjs",
     "security:dast": "node tools/security/dast-lite.mjs",
-    "security:terraform": "node tools/security/check-terraform-data-protection.mjs && node tools/security/check-terraform-media.mjs && node tools/security/check-terraform-seller-photos.mjs && node tools/security/check-terraform-budget.mjs && node tools/security/check-terraform-observability.mjs",
+    "security:terraform": "node tools/security/check-terraform-data-protection.mjs && node tools/security/check-terraform-media.mjs && node tools/security/check-terraform-seller-photos.mjs && node tools/security/check-terraform-budget.mjs && node tools/security/check-terraform-observability.mjs && node tools/security/check-terraform-policy.mjs",
     "security:runtime": "node tools/security/check-runtime-wiring.mjs",
     "security:observability": "node tools/security/check-observability-wiring.mjs",
     "security:ci": "node tools/security/check-ci-workflows.mjs",
@@ -66,7 +69,9 @@
     "search:poc:gate": "node tools/search-poc/run-poc.mjs --gate",
     "search:poc:test": "node --test \"tools/search-poc/lib/*.test.mjs\"",
     "openapi:export": "node tools/openapi/export.mjs",
-    "openapi:check": "node tools/openapi/export.mjs --check"
+    "openapi:check": "node tools/openapi/export.mjs --check",
+    "security:policy": "node tools/security/check-terraform-policy.mjs",
+    "release:preflight": "node tools/release/preflight.mjs"
   },
   "packageManager": "pnpm@9.12.0",
   "devDependencies": {

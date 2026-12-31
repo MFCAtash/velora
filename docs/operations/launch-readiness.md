@@ -20,6 +20,39 @@ roles assigned and signed off.
 
 - **Branch:** `release/2026-12` (not pushed; no remote operations performed).
 - **Base candidate commit:** `6dd040de7fa995e7eb8f5aa1ebf2154719a82b0c`.
+- **Working-tree follow-up (2026-12-31, uncommitted): P5 delivery round.** Added
+  `StartupPlan`/`StartupPlanExecutor` with `StartupPlanTests` **8/8** (MigrateOnly order
+  Catalog→Commerce→Inventory→Identity→Platform→Content, SeedOnly scope, Development and
+  OpenApiOnly precedence), `infra/terraform/migrate.tf` (`<name>-migrate` task definition),
+  `tools/deploy/ecs-deploy.mjs` + `ecs-migrate.mjs` + unit tests
+  (`tools/quality/lib/deploy-ecs.test.mjs`), `.github/workflows/infra-deploy.yml` (OIDC
+  plan/apply), ECS route in `cd.yml` behind `vars.DEPLOY_TARGET=ecs`, and the admin media upload UI
+  (`mediaUploadApi.ts`, `AdminMediaUploadPanel.tsx`, `#admin-media` in `AdminConsolePage.tsx`)
+  with MSW handlers and Playwright tests (`admin-cockpit.spec.ts` **9/9**). Evidence in this round
+  is local/static only: `dotnet build Velora.slnx --no-restore --configuration Release`
+  **0 warnings / 0 errors**, `Velora.UnitTests` **736/736** (Release, no-build),
+  `quality:test` **132/132**, `security:ci` OK, `lint:i18n`/`lint:forbidden` OK,
+  `terraform fmt -check -recursive` + `init -backend=false` + `validate` OK, `git diff --check` OK.
+  No Terraform plan/apply, no AWS/ECS/ECR run, no GitHub Actions run on this working tree, and the
+  full web:quality suite was not re-run after the media UI change (only `admin-cockpit.spec.ts`
+  and typecheck).
+- **Working-tree follow-up (2026-12-31, uncommitted): P0/P1 release-readiness tooling round.**
+  Added cross-cutting Terraform policy guardrail (`tools/security/check-terraform-policy.mjs` +
+  `tools/security/lib/terraform-policy.mjs`, **5/5** tests; RDS/Redis private+encrypted, S3
+  block-public/SSE/logging, ECR IMMUTABLE/scan-on-push, TLS/WAF, private ECS with circuit-breaker
+  rollback, one-off migrate task, log retention, autoscaling, secret containers and safe prod
+  tfvars defaults), scheduled/manual plan-only drift workflow (`.github/workflows/drift.yml`,
+  OIDC, `terraform plan -detailed-exitcode`, artifact `drift-<env>`, no apply; CI Guardian
+  **12/12** including negative drift tests), release preflight (`tools/release/preflight.mjs` +
+  `tools/release/lib/preflight.mjs`, **6/6** tests; checks required variables/secrets by
+  presence/placeholder without printing values, repository files and Go/No-Go owners, with
+  `--strict-owners` for the final gate), and wired the policy guard into `security:terraform`,
+  the CI `infra` job and CI Guardian. Local evidence after this round: `quality:test`
+  **144/144**, `security:terraform` OK (data-protection, media, seller-photos, budget,
+  observability, policy), `security:ci` OK, `drift.yml`/preflight static/unit only. No GitHub
+  Actions run, Terraform plan/apply, drift run, AWS/AWS-role check or owner sign-off was performed;
+  Security/Legal/Finance owners remain unassigned and external infrastructure/payments/legal/DAST/
+  data/device verification remains open. All changes remain uncommitted in the working tree.
 - **Build on candidate:** `dotnet build Velora.slnx --no-restore --configuration Release` —
   **0 warnings / 0 errors** (re-run after the follow-up test-only change: 0/0).
 - **Unit tests:** **719/719** on `6dd040d`; **728/728** after adding the Stripe contract/simulator
@@ -103,9 +136,14 @@ roles assigned and signed off.
 - [x] Terraform static gates green locally with portable Terraform 1.17.3 (same version as CI, no
       credentials): `fmt -check -recursive`, `init -backend=false` + `validate` for root and
       `bootstrap`; static guardrails for data protection, media, private seller-photo
-      S3/KMS/IAM/compose wiring, optional AWS Budgets cost alarm and opt-in cloud observability
-      (AMP/Alertmanager/SNS/IAM, ECS/ALB alarms; unit-tested). No plan/apply; cloud account,
-      applied infrastructure and remote state remain pending.
+      S3/KMS/IAM/compose wiring, optional AWS Budgets cost alarm, opt-in cloud observability
+      (AMP/Alertmanager/SNS/IAM, ECS/ALB alarms) and cross-cutting policy
+      (`check-terraform-policy.mjs`: private/encrypted data stores, S3/ECR/ALB/WAF, private ECS
+      with rollback, one-off migrate task, log retention, autoscaling, secret containers, prod
+      tfvars; unit-tested). `drift.yml` (plan-only `-detailed-exitcode`, no apply) and
+      `tools/release/preflight.mjs` are static/unit-tested and wired into `security:ci`/
+      `quality:test`. No plan/apply or real drift run; cloud account, applied infrastructure and
+      remote state remain pending.
 - [x] Local read-load probe (`pnpm perf:probe`, see `docs/operations/load-testing.md`) against the
       local API for tooling sanity only — not a capacity baseline.
 - [x] Payments MVP-0 + MVP-1 seam tests (`Phase6Mvp0SalesTests`, `Phase7PaymentsTests`,
@@ -123,7 +161,10 @@ roles assigned and signed off.
 - [x] Catalog media presigned upload backend (`/media/presign` + `/media/complete`, direct PUT to
       quarantine, Local returns explicit `409 media.presign.unavailable` with multipart fallback)
       covered by `CatalogVehicleMediaApiTests` and `CatalogVehicleMediaS3ApiTests` against fake S3;
-      real S3/MinIO runtime and a web UI client for presign remain unverified.
+      admin UI upload panel (`AdminMediaUploadPanel.tsx` + `mediaUploadApi.ts`: role-gated,
+      presign→direct PUT→complete, automatic multipart fallback on 409, metadata validation) covered
+      by `admin-cockpit.spec.ts` **9/9** against MSW; real S3/MinIO runtime, bucket CORS and the
+      real-browser upload against a live backend remain unverified.
 - [ ] AVIF encoding, media tiles and 360 views are **explicitly deferred**: no AVIF encoder exists
       in the current SkiaSharp/dependency set, and tiles/360 need a separate product/pipeline
       decision (recorded in `docs/roadmap/reality-matrix.md` row 109).
@@ -137,13 +178,17 @@ roles assigned and signed off.
 
 - [ ] Cloud account/region per ADR-009; Terraform plan reviewed and applied; remote state locked.
       (Static side is green locally: `fmt`/`validate` root+bootstrap with 1.17.3 and static
-      guardrails including private seller-photo storage and optional AWS Budgets cost alarm; no
-      plan/apply run yet.)
+      guardrails including private seller-photo storage, optional AWS Budgets cost alarm and the
+      cross-cutting policy guard; the manual `infra-deploy.yml` OIDC plan/apply workflow,
+      plan-only `drift.yml`, `tools/release/preflight.mjs` and ECS deploy/migrate scripts are
+      static/unit-tested only; no plan/apply or real drift run yet.)
 - [ ] RDS PostgreSQL 17 with PITR retention ≥ 14 days, encryption, deletion protection; a timed
       restore drill with recorded evidence (RPO ≤ 15m / RTO ≤ 60m target; see
       `runbooks/database-restore.md`).
 - [ ] Migration job run separately from app startup; marker `artifacts/db-apply.json` verified;
-      rollback/forward-fix procedure rehearsed.
+      rollback/forward-fix procedure rehearsed. P5 path now defined: `infra/terraform/migrate.tf`
+      one-off task `<name>-migrate` running `Velora__MigrateOnly=true` in private subnets via
+      `tools/deploy/ecs-migrate.mjs` (static/unit-tested only; no AWS/ECS/RDS run yet).
 - [ ] Staging deploy hook (`STAGING_DEPLOY_HOOK`/`STAGING_ROLLBACK_HOOK`), `tools/deploy/smoke.sh`
       passing, rollback to `vars.STAGING_LAST_GOOD_SHA` proven. `cd.yml` now also defines the
       production gated path (`production` environment/manual approval, `migrate-production`,

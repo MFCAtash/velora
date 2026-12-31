@@ -1,8 +1,9 @@
 # Runbook — CI/CD، انتشار و Rollback
 
 - **Severity:** عملیاتی/انتشار · **Owner:** Engineering / Release · **On-call:** طبق `on-call.md`
-- **Workflowها:** [`ci.yml`](../../../.github/workflows/ci.yml)، [`nightly.yml`](../../../.github/workflows/nightly.yml)، [`cd.yml`](../../../.github/workflows/cd.yml)
+- **Workflowها:** [`ci.yml`](../../../.github/workflows/ci.yml)، [`nightly.yml`](../../../.github/workflows/nightly.yml)، [`cd.yml`](../../../.github/workflows/cd.yml)، [`infra-deploy.yml`](../../../.github/workflows/infra-deploy.yml)، [`drift.yml`](../../../.github/workflows/drift.yml)
 - **گارد ایستا:** `pnpm run security:ci` (`tools/security/check-ci-workflows.mjs` + `tools/security/lib/ci-guardian.mjs`)
+- **Preflight انتشار:** `pnpm run release:preflight -- --environment staging --deploy-target ecs` (`tools/release/preflight.mjs`)
 - **مستندات مرتبط:** [`quality-gates.md`](../../security/quality-gates.md) · [`launch-readiness.md`](../launch-readiness.md) · [`cloud-deploy.md`](cloud-deploy.md) · [`migration-job.md`](migration-job.md) · [`database-restore.md`](database-restore.md)
 
 > **وضعیت صادقانه (۲۰۲۶-۱۲-۳۱):** همهٔ ویرایش‌های این فاز static هستند: YAML با PyYAML parse شد،
@@ -10,6 +11,13 @@
 > GitHub Actions روی HEAD، build/push ایمیج در GHCR، publish به registry، اسکن Trivy روی ایمیج
 > واقعی، cosign/attestation واقعی، branch protection یا محیط‌های GitHub تأیید نشده‌اند.**
 > پیکربندی‌های Settings/environments/secrets در GitHub UI انجام می‌شوند و در repo قابل تأیید نیستند.
+> مسیر P5 (`infra-deploy.yml` با OIDC plan/apply، task definition ماژول migrate در `migrate.tf`، و
+> پوشش ECS در `cd.yml` با `ecs-deploy.mjs`/`ecs-migrate.mjs`) فقط static/unit-tested است؛
+> هیچ‌کدام روی GitHub/AWS واقعی اجرا نشده و `terraform plan/apply` نیز انجام نشده است.
+> در دور P0/P1 (همان تاریخ، بدون commit) `drift.yml` (فقط plan هفتگی/دستی با `-detailed-exitcode`،
+> بدون apply)، گارد سیاست سراسری Terraform (`check-terraform-policy.mjs`) و ابزار preflight
+> انتشار (`tools/release/preflight.mjs`) اضافه شدند؛ این‌ها هم فقط static/unit-tested هستند و
+> اجرای واقعی آن‌ها روی GitHub/AWS نیازمند محیط بیرونی است.
 
 ## ۱) نقشهٔ workflowها
 
@@ -34,7 +42,7 @@ Triggerها: `pull_request`، `push` روی `main`، `workflow_dispatch` · conc
 | `docker` | Docker artifacts (config + nginx) | `docker compose config -q`، `nginx -t`، build ایمیج API |
 | `openapi` | OpenAPI contract artifact | export و `--check` بدون drift |
 | `lighthouse` | Lighthouse (preview) | headers/DAST-lite، `build:ssg`، `verify-ssr`، Lighthouse، build web image |
-| `infra` | Infra (terraform fmt + validate + static security checks) | Terraform 1.17.3 (root + bootstrap)، گاردهای data-protection/media/seller-photos/budget/runtime/CI |
+| `infra` | Infra (terraform fmt + validate + static security checks) | Terraform 1.17.3 (root + bootstrap)، گاردهای data-protection/media/seller-photos/budget/observability/policy/runtime/CI |
 | `perf-smoke` | Perf smoke (k6, manual) | فقط `workflow_dispatch`؛ از `vars.STAGING_BASE_URL` استفاده می‌کند (نه `VELORA_STAGING_URL`) |
 
 ### `nightly.yml` — بررسی‌های عمیق شبانه
@@ -62,10 +70,13 @@ verify
 
 - `verify`: build + تست‌های Unit/Architecture/Integration با PG 17 هم‌locale CI، coverage gate،
   vulnerable packages، gitleaks، SBOM سطح repo، و گارد `check-ci-workflows.mjs`.
-- `migrate` / `migrate-production`: **جدا از app startup**؛ به‌ترتیب تست‌های آفلاین DB →
-  `check-sql` → `check-migration-safety` → `apply-migrations.sh --seed` (backup، migration، seed،
-  verify strict، marker `artifacts/db-apply.json`) → آپلود marker. `velora_dev` در Staging/Production
-  رد می‌شود.
+- `migrate` / `migrate-production`: **جدا از app startup**؛ در مسیر قدیمی hook، به‌ترتیب تست‌های
+  آفلاین DB → `check-sql` → `check-migration-safety` → `apply-migrations.sh --seed` (backup،
+  migration، seed، verify strict، marker `artifacts/db-apply.json`) → آپلود marker. `velora_dev` در
+  Staging/Production رد می‌شود. در مسیر ECS (`vars.DEPLOY_TARGET=ecs`) گام‌های legacy در job `migrate`
+  skip می‌شوند و migration staging در `deploy-staging` و migration production در
+  `migrate-production` با `tools/deploy/ecs-migrate.mjs` و ایمیج digest همان run داخل subnet خصوصی
+  اجرا می‌شود (جزئیات پایین‌تر).
 - `docker`: build/push ایمیج‌های `velora-api` و `velora-web` با تگ `github.sha`؛ Trivy scan
   Critical/High با `ignore-unfixed: true` و `exit-code: "1"` روی **digest**؛ تولید SBOM
   CycloneDX برای هر ایمیج؛ `cosign sign --yes` keyless روی digest؛
@@ -80,6 +91,91 @@ verify
 - rollbackها فقط با شرط `failure() && needs.<deploy>.result == 'failure'` اجرا می‌شوند؛
   `tools/deploy/rollback.sh` به `ROLLBACK_HOOK`، `DEPLOY_TOKEN` و `LAST_GOOD_SHA` (باید SHA معتبر
   و متفاوت از SHA فعلی باشد) نیاز دارد و سپس smoke سلامت را چک می‌کند.
+- **مسیر واقعی AWS ECS (اختیاری، فقط وقتی `vars.DEPLOY_TARGET=ecs`):** با تنظیم
+  `vars.DEPLOY_TARGET=ecs`، `vars.ECR_REGISTRY`، `vars.AWS_DEPLOY_ROLE_ARN` (OIDC، بدون کلید ثابت)
+  و `vars.AWS_REGION` (پیش‌فرض `eu-central-1`):
+  1. job `docker` علاوه بر GHCR، هر دو ایمیج را با تگ `${GITHUB_SHA}` به ECR مخازن Terraform
+     (`${ECR_REGISTRY}/velora-staging/{api,web}` و `${ECR_REGISTRY}/velora-prod/{api,web}`) push
+     می‌کند.
+  2. staging: `ecs-migrate.mjs --environment staging --image .../api@<API_DIGEST>` (کپی شبکهٔ
+     خصوصی سرویس API، اجرای task `<name>-migrate` با `Velora__MigrateOnly=true`، انتظار تا
+     `STOPPED` و بررسی exit code، timeout 900s) پیش از `ecs-deploy.mjs --environment staging`
+     اجرا می‌شود. deploy revisionهای task definition را با digest پین می‌کند، سرویس را update
+     می‌کند، تا `COMPLETED`/`desired==running` صبر می‌کند و در خطا به revision قبلی rollback
+     می‌کند. آرتیفکت‌ها: `ecs-migrate-staging` (در صورت خطا `always()` آپلود می‌شود) و
+     `ecs-deploy-staging` (با `always()` برای rollback).
+  3. production: `migrate-production` (محیط `production` با required reviewers) همان
+     `ecs-migrate.mjs --environment production --image .../velora-prod/api@<API_DIGEST>` را اجرا
+     و `ecs-migrate-production` را آپلود می‌کند؛ سپس `deploy-production` با `ecs-deploy.mjs` سرویس
+     production را به‌روزرسانی و در خطا با `--rollback --rollback-file` به revision قبلی برمی‌گرداند.
+  4. `rollback-staging`/`rollback-production` در حالت ECS آرتیفکت deploy همان محیط را دانلود و
+     `ecs-deploy.mjs --rollback` را اجرا می‌کنند؛ در حالت legacy همان hook قبلی حفظ شده است.
+  اسکریپت‌ها AWS CLI را با آرگومان‌های صریح صدا می‌زنند (بدون SDK) و تست‌های واحد آن‌ها با runner
+  تزریقی در `tools/quality/lib/deploy-ecs.test.mjs` سبز است؛ اجرای واقعی روی AWS/ECS/ECR تأیید
+  نشده است. **هیچ کلید AWS ثابت به workflow اضافه نشده؛ پیکربندی ECR/ECS/دسترسی role باید در
+  GitHub و AWS انجام و تأیید شود.**
+
+### `infra-deploy.yml` — Terraform plan/apply (دستی، OIDC)
+
+فقط `workflow_dispatch` با ورودی‌های `environment` (`staging`/`prod`) و `action` (`plan`/`apply`)؛
+concurrency `infra-deploy-<env>` با `cancel-in-progress: false`؛ مجوز سطح workflow فقط
+`contents: read` و در jobها `id-token: write` برای OIDC. هیچ کلید ثابت AWS استفاده نمی‌شود.
+
+| Job | Environment GitHub | کار |
+|---|---|---|
+| `plan` | `staging` یا `production` (برای `environment=prod`) | `terraform fmt -check`، init با backend-config از `vars.TF_STATE_BUCKET`/`vars.TF_LOCK_TABLE`/`vars.AWS_REGION`، validate، نوشتن `secrets.TF_VARS` در `envs/<env>.tfvars`، plan با `TF_VAR_redis_auth_token` از secret، آپلود آرتیفکت `tfplan-<env>` (شامل `tfplan` و `plan.txt`) با retention ۷ روز |
+| `apply` | همان environment؛ فقط وقتی `inputs.action == 'apply'` | checkout + OIDC + دانلود همان `tfplan-<env>` + init + `terraform apply ... tfplan` (فقط روی plan ذخیره‌شده) و آپلود `tf-outputs-<env>` |
+
+پیش‌نیازهای GitHub environment:
+
+- Variables: `TF_STATE_BUCKET`، `TF_LOCK_TABLE` (پیش‌فرض `velora-terraform-locks`)،
+  `AWS_INFRA_ROLE_ARN` (role با اعتماد OIDC GitHub برای همان repo/environment)، اختیاری
+  `AWS_REGION` (پیش‌فرض `eu-central-1`) و در `cd.yml` مسیر ECS: `DEPLOY_TARGET=ecs`،
+  `ECR_REGISTRY`، `AWS_DEPLOY_ROLE_ARN`، `AWS_REGION`.
+- Secrets: `TF_VARS` (محتوای کامل tfvars محیط؛ هرگز در repo commit نشود) و
+  `TF_REDIS_AUTH_TOKEN` (در plan به `TF_VAR_redis_auth_token` نگاشت می‌شود). در محیط `production`
+  required reviewers اجباری است؛ کلید/دسترسی state و artifact حساس باید محدود بماند.
+- اگر متغیر/secret لازم خالی باشد workflow در گام check پیش از plan fail می‌کند. plan ذخیره‌شده
+  ممکن است مقادیر حساس داشته باشد؛ آرتیفکت با دسترسی محدود repo و retention ۷ روز است و نباید
+  دانلود/بازنشر شود.
+- **صادقانه:** این workflow فقط با `security:ci` و تست‌های ایستای CI Guardian بررسی شده؛ هیچ اجرای
+  واقعی روی GitHub/AWS انجام نشده و backend S3/DynamoDB، role OIDC، `terraform plan/apply` و
+  required reviewers تأیید نشده‌اند.
+
+### `drift.yml` — تشخیص drift زمان‌بندی‌شده (فقط plan، هرگز apply)
+
+- Triggerها: `schedule` هفتگی (دوشنبه ۰۴:۰۰ UTC) و `workflow_dispatch` با ورودی `environment`
+  (`staging`/`prod`، پیش‌فرض `staging`)؛ concurrency `drift-<env>` با `cancel-in-progress: false`.
+- مجوز سطح workflow فقط `contents: read` است و job `drift` برای OIDC `id-token: write` دارد؛
+  هیچ کلید ثابت AWS استفاده نمی‌شود. `prod` به GitHub environment `production` (required reviewers)
+  و `staging` به environment `staging` نگاشت می‌شود.
+- همان متغیرها/secrets محیطی `infra-deploy.yml` را مصرف می‌کند: `vars.TF_STATE_BUCKET`،
+  `vars.TF_LOCK_TABLE`، `vars.AWS_INFRA_ROLE_ARN`، `vars.AWS_REGION` (اختیاری)، `secrets.TF_VARS`
+  و `secrets.TF_REDIS_AUTH_TOKEN`.
+- `terraform plan -detailed-exitcode` اجرا می‌شود: exit code `0` یعنی بدون drift، `2` یعنی drift
+  تشخیص داده شد (job با خطا و پیام صریح fail می‌شود) و سایر کدها خطای plan هستند. خروجی
+  `plan.txt` و `drift-summary.txt` با `if: always()` در آرتیفکت `drift-<env>` با retention ۱۴ روز
+  آپلود می‌شود. **هیچ apply/destroy/state mutation در این workflow وجود ندارد** و CI Guardian
+  (`ci-guardian.mjs` + تست منفی) آن را تضمین می‌کند.
+- **صادقانه:** این workflow فقط YAML/static/unit-tested است؛ اجرای هفتگی واقعی، OIDC role،
+  remote state و آرتیفکت plan روی GitHub/AWS تأیید نشده‌اند.
+
+### Preflight انتشار (محلی/CI، بدون secret واقعی)
+
+`tools/release/preflight.mjs` نام متغیرها/secrets لازم `cd.yml`/`infra-deploy.yml`/`drift.yml` را
+برای محیط و مسیر انتخاب‌شده بررسی می‌کند (فقط presence/placeholder، هیچ مقدار secret را چاپ یا
+ذخیره نمی‌کند)، وجود فایل‌های حیاتی repo را چک می‌کند و مالکان نقش‌های Go/No-Go را از
+`launch-readiness.md` می‌خواند:
+
+```bash
+node tools/release/preflight.mjs --environment staging --deploy-target ecs
+node tools/release/preflight.mjs --environment production --deploy-target hook --strict-owners
+```
+
+پیش‌فرض مالکان unassigned را به‌صورت warning گزارش می‌کند؛ `--strict-owners` آن‌ها را fail
+می‌کند و باید پیش از Go/No-Go واقعی استفاده شود. این ابزار جای اجرای واقعی GitHub/AWS را
+نمی‌گیرد و فقط خطاهای پیکربندی/فایل/مالک را زودتر آشکار می‌کند. تست‌های آن در
+`tools/quality/lib/release-preflight.test.mjs` و بخشی از `pnpm quality:test` هستند.
 
 ### `dependabot.yml`
 
@@ -129,6 +225,12 @@ minor/patch. Dependabot کامنت نسخهٔ کنار SHA پین‌شده را 
 | `STAGING_API_ORIGIN` / `SITE_ORIGIN` | Variable | prerender ایمیج web | API origin staging و origin سایت |
 | `PRODUCTION_BASE_URL` | Variable | `deploy-production`، rollback production | URL پایه production |
 | `STAGING_LAST_GOOD_SHA` / `PRODUCTION_LAST_GOOD_SHA` | Variable | rollbackها | توسط `cd.yml` نوشته می‌شوند؛ مقدار اولیه با دست تعیین شود |
+| `TF_VARS` | Secret (در هر environment) | `infra-deploy.yml` | محتوای کامل tfvars محیط (`staging`/`prod`)؛ در repo نیست |
+| `TF_REDIS_AUTH_TOKEN` | Secret (در هر environment) | `infra-deploy.yml` | فقط در plan به `TF_VAR_redis_auth_token` نگاشت می‌شود؛ باید با `redis_url` هم‌راستا باشد |
+| `TF_STATE_BUCKET` / `TF_LOCK_TABLE` / `AWS_INFRA_ROLE_ARN` | Variable (در هر environment) | `infra-deploy.yml` | backend state/lock و role OIDC با مجوز Terraform |
+| `AWS_REGION` | Variable (اختیاری) | `infra-deploy.yml` و مسیر ECS در `cd.yml` | پیش‌فرض `eu-central-1` |
+| `DEPLOY_TARGET` | Variable | `cd.yml` | `ecs` برای مسیر واقعی ECS؛ خالی/غیر آن مسیر legacy hook |
+| `ECR_REGISTRY` / `AWS_DEPLOY_ROLE_ARN` | Variable | `cd.yml` (فقط `DEPLOY_TARGET=ecs`) | رجیستری ECR Terraform و role OIDC با مجوز ECS/ECR/PassRole |
 
 `GITHUB_TOKEN` خودکار است؛ job `docker` مجوزهای `packages: write`، `id-token: write`،
 `attestations: write`، `contents: read` را دارد. متغیر قدیمی `VELORA_STAGING_URL` دیگر استفاده
@@ -138,8 +240,10 @@ Actions → General به default token read-only و اجازهٔ محدود به
 
 ### Registry / attestation caveats
 
-- پیش‌فرض `cd.yml` رجیستری **GHCR** است (`ghcr.io/<owner>/velora-api` و `velora-web`). اگر ECR
-  انتخاب شد، `REGISTRY`، login و hook باید تغییر کند؛ ECR Immutable را جداگانه فعال کنید.
+- پیش‌فرض ایمیج‌های `cd.yml` رجیستری **GHCR** است (`ghcr.io/<owner>/velora-api` و `velora-web`).
+  با `vars.DEPLOY_TARGET=ecs` علاوه بر GHCR، هر دو ایمیج به ECR مخازن Terraform
+  (`velora-staging/*` و `velora-prod/*`) هم push می‌شوند و login با OIDC انجام می‌شود؛ با این حال
+  ECR Immutable، lifecycle policy و اجرای واقعی push/scan/attestation هنوز تأیید نشده‌اند.
 - **Artifact attestations** گیت‌هاب فقط در repo عمومی (همهٔ پلن‌ها) یا repo خصوصی/داخلی روی
   GitHub Enterprise Cloud در دسترس است. اگر repo خصوصی روی Free/Pro/Team باشد، stepهای
   `attest-build-provenance`/`attest-sbom` ممکن است fail شوند؛ باید repo عمومی شود، GHEC
@@ -151,15 +255,22 @@ Actions → General به default token read-only و اجازهٔ محدود به
 ## ۳) رویهٔ انتشار
 
 1. اطمینان از سبزبودن CI روی **همان SHA** (شاخهٔ انتشار/main) و بازبینی تغییرات migration.
+   پیش از اولین استقرار ECS، زیرساخت با `infra-deploy.yml` (`plan` سپس `apply` روی همان plan
+   ذخیره‌شده) ساخته و secretهای RDS/SMTP/Redis خارج از Terraform پر می‌شوند
+   (به [`cloud-deploy.md`](cloud-deploy.md) مراجعه کنید). پیش از اجرای دستی،
+   `node tools/release/preflight.mjs --environment staging --deploy-target ecs` (و برای
+   Production با `--environment production --strict-owners`) را با متغیرهای محیطی تنظیم‌شده
+   اجرا کنید تا نبود متغیر/secret/فایل یا مالکان تأییدنشده پیش از مصرف وقت GitHub مشخص شود.
 2. اجرای دستی:
    ```bash
    gh workflow run cd.yml --ref release/2026-12
    gh run list --workflow=cd.yml --limit=5
    gh run watch <run-id>
    ```
-3. staging: `migrate` → `docker` → `deploy-staging` (hook + smoke + k6) → ثبت
-   `STAGING_LAST_GOOD_SHA`. در خطای deploy/smoke، `rollback-staging` به last-good hook می‌زند و
-   smoke را دوباره چک می‌کند.
+3. staging: `migrate` (یا در `DEPLOY_TARGET=ecs` اجرای `ecs-migrate.mjs` در `deploy-staging`) →
+   `docker` → `deploy-staging` (hook/ECS + smoke + k6) → ثبت `STAGING_LAST_GOOD_SHA`. در خطای
+   deploy/smoke، `rollback-staging` به last-good hook یا revision قبلی ECS برمی‌گردد و smoke را
+   دوباره چک می‌کند.
 4. production: `migrate-production` پس از تأیید reviewer محیط `production` اجرا می‌شود (backup +
    migrations + seed + verify + marker)؛ سپس `deploy-production` با digestهای همان run، smoke و
    k6؛ در پایان `PRODUCTION_LAST_GOOD_SHA` ثبت می‌شود. در خطای deploy/smoke،
@@ -215,9 +326,15 @@ trivy image --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 \
 ## ۴) محدودیت‌ها
 
 - GitHub Actions روی HEAD اجرا نشده؛ Docker/WSL در این محیط نیست و push/registry/attestation
-  واقعی تأیید نشده است.
+  واقعی تأیید نشده است. `infra-deploy.yml`، `migrate.tf`، `cd.yml` مسیر ECS و اسکریپت‌های
+  `tools/deploy/ecs-*.mjs` فقط static/unit-tested هستند (runner تزریقی AWS CLI)؛ هیچ اجرای واقعی
+  Terraform/AWS/ECS/ECR انجام نشده است.
 - branch protection، محیط‌ها، required reviewers، secrets/vars و immutability رجیستری
   پیکربندی‌های GitHub هستند و باید پیش از اولین انتشار واقعی تنظیم و مستند شوند.
 - Dependabot تا میزبانی repo روی GitHub اجرا نشده و PRهای آن نیازمند review هستند.
 - اجرای CodeQL، Trivy روی ایمیج واقعی، scan-on-push رجیستری و آزمون k6/smoke روی staging
   همچنان به محیط واقعی وابسته‌اند.
+- `drift.yml` و `tools/release/preflight.mjs` نیز فقط از نظر static/unit تأیید شده‌اند؛
+  تشخیص drift واقعی، دسترسی OIDC به remote state و خروجی preflight با مقادیر واقعی GitHub
+  نیازمند محیط بیرونی است. گارد سیاست Terraform (`check-terraform-policy.mjs`) یک اسکن
+  متنی/قاعده‌محور داخلی است و جای ابزارهای خارجی policy-as-code یا `terraform plan` را نمی‌گیرد.

@@ -89,7 +89,7 @@
 
 ## ۴) تایپوگرافی و توکن‌ها
 
-- فونت اصلی: `Vazirmatn` با جایگزین‌های `Segoe UI`, `Tahoma`, `system-ui`, `sans-serif`.
+- فونت‌های خودمیزبان (OFL، در `src/Clients/web/public/fonts`): `Amiri` برای فارسی (متن و نمایش)، `Cormorant Garamond` برای عنوان‌ها و متن ادبی انگلیسی، و `DM Sans` برای متن انگلیسی؛ با جایگزین‌های سیستمی. جزئیات در [`design-tokens.md`](design-tokens.md#۶-تایپوگرافی).
 - مقیاس نمایش/عنوان/متن/کپشن با `--text-display`, `--text-title`, `--text-body`, `--text-caption`.
 - شعاع‌ها از `8px` تا `30px` و pill؛ فاصله‌ها بر پایهٔ شبکهٔ ۴px؛ ارتفاع سه‌سطحی (`--elev-1..3`).
 - هیچ رنگ خامی در `components/ui/*.tsx` مجاز نیست؛ فقط توکن یا `color-mix` روی توکن (نگاشت

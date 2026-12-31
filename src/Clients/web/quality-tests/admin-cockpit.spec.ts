@@ -7,6 +7,11 @@ import { applyFixedTheme, BASE_URL, waitForStablePage } from './support';
  * Catalog quarantine contracts: RBAC-gated reads, confirmed replay/scan actions with
  * CSRF/idempotency headers, per-resource denied/error states and manual refresh fallback.
  */
+const PNG_BYTES = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+  'base64',
+);
+
 test.beforeEach(async ({ context }) => {
   await context.addCookies([{ name: 'velora_mock_staff', value: '1', url: BASE_URL }]);
 });
@@ -242,4 +247,148 @@ test('replay conflict and scanner outage are reported clearly while the refreshe
   await scanDialog.getByRole('button', { name: 'Scan and process' }).click();
   await expect(section.getByRole('status')).toHaveText('The scan was clean and the file was processed.');
   await expect(media.locator('tbody tr')).toHaveCount(1);
+});
+
+
+async function openMediaPanel(page: Page, role?: string) {
+  await openCockpit(page, role);
+  const panel = page.locator('#admin-media');
+  await expect(panel).toBeVisible();
+  return panel;
+}
+
+async function fillMediaForm(page: Page, panel: ReturnType<Page['locator']>) {
+  await panel.getByLabel('Vehicle ID').fill('bmw-m5-g90-2026');
+  await panel.locator('input[type=file]').setInputFiles({
+    name: 'm5-front.png',
+    mimeType: 'image/png',
+    buffer: PNG_BYTES,
+  });
+  await panel.getByLabel('Alt text').fill('Front three-quarter view');
+  await panel.getByLabel('Angle').fill('front');
+  await panel.getByLabel('Credit / photographer').fill('Velora Studio');
+  await panel.getByLabel('Usage license').fill('Editorial');
+  await panel.getByLabel('Source URL').fill('https://example.test/m5-front');
+  await panel.getByLabel('License expiry').fill('2027-01-31');
+}
+
+test('admin uploads vehicle media directly through presign + PUT + complete and sees it in quarantine', async ({ page }) => {
+  const panel = await openMediaPanel(page, 'Admin');
+
+  const requests: { method: string; path: string; headers: Record<string, string> }[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.includes('/api/v1/catalog/vehicles/bmw-m5-g90-2026/media') ||
+        url.pathname.startsWith('/media/quarantine/direct/')) {
+      requests.push({ method: request.method(), path: url.pathname, headers: request.headers() });
+    }
+  });
+
+  await panel.getByRole('button', { name: 'Upload to quarantine' }).click();
+  await expect(panel).toContainText('A vehicle ID is required.');
+  await expect(panel).toContainText('Choose an image file.');
+  await expect(panel).toContainText('Alt text is required');
+  await expect(panel.getByRole('alert')).toHaveCount(1);
+  expect(requests).toHaveLength(0);
+
+  await fillMediaForm(page, panel);
+  const axe = await new AxeBuilder({ page }).include('#admin-media').analyze();
+  expect(
+    axe.violations.filter((violation) => violation.impact === 'serious' || violation.impact === 'critical'),
+  ).toEqual([]);
+
+  await panel.getByRole('button', { name: 'Upload to quarantine' }).click();
+  const status = panel.getByRole('status');
+  await expect(status).toContainText('was stored in quarantine as #101 with status Quarantined');
+  await expect(status).toContainText('via direct upload (presign)');
+  await expect(status).toContainText('Scan and process it from the Quarantined media section');
+
+  const presign = requests.find((entry) => entry.path.endsWith('/media/presign'));
+  const put = requests.find((entry) => entry.method === 'PUT');
+  const complete = requests.find((entry) => entry.path.endsWith('/media/complete'));
+  const multipart = requests.find(
+    (entry) => entry.method === 'POST' && entry.path.endsWith('/media') && !entry.path.endsWith('/presign'),
+  );
+  expect(presign).toBeDefined();
+  expect(presign!.headers['x-csrf-token']).toBe('mock-antiforgery-token');
+  expect(presign!.headers['idempotency-key']).toBeTruthy();
+  expect(put).toBeDefined();
+  expect(put!.path.startsWith('/media/quarantine/direct/')).toBe(true);
+  expect(put!.headers['content-type']).toBe('image/png');
+  expect(put!.headers['x-csrf-token']).toBeUndefined();
+  expect(complete).toBeDefined();
+  expect(complete!.headers['x-csrf-token']).toBe('mock-antiforgery-token');
+  expect(complete!.headers['idempotency-key']).toBeTruthy();
+  expect(multipart).toBeUndefined();
+
+  // The new upload is visible in the quarantine table after an explicit refresh.
+  const cockpit = page.locator('#admin-cockpit');
+  await cockpit.getByRole('button', { name: 'Refresh' }).click();
+  const quarantine = cockpit.getByRole('region', { name: 'Quarantined media' });
+  await expect(quarantine.locator('tbody tr')).toHaveCount(3);
+  await expect(
+    quarantine.locator('tbody tr', { hasText: 'bmw-m5-g90-2026' }).filter({ hasText: 'm5-front.png' }),
+  ).toHaveCount(2);
+});
+
+test('media upload falls back to multipart with CSRF and idempotency when presign is unavailable', async ({ page, context }) => {
+  await context.addCookies([{ name: 'velora_mock_fail', value: 'media-presign-unavailable', url: BASE_URL }]);
+  const panel = await openMediaPanel(page, 'ContentEditor');
+
+  const requests: { method: string; path: string; headers: Record<string, string> }[] = [];
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.pathname.includes('/api/v1/catalog/vehicles/bmw-m5-g90-2026/media') ||
+        url.pathname.startsWith('/media/quarantine/direct/')) {
+      requests.push({ method: request.method(), path: url.pathname, headers: request.headers() });
+    }
+  });
+
+  await fillMediaForm(page, panel);
+  await panel.getByRole('button', { name: 'Upload to quarantine' }).click();
+  const status = panel.getByRole('status');
+  await expect(status).toContainText('with status Quarantined');
+  await expect(status).toContainText('via multipart fallback');
+
+  const presign = requests.find((entry) => entry.path.endsWith('/media/presign'));
+  const put = requests.find((entry) => entry.method === 'PUT');
+  const multipart = requests.find(
+    (entry) => entry.method === 'POST' && entry.path.endsWith('/media') && !entry.path.endsWith('/presign'),
+  );
+  expect(presign).toBeDefined();
+  expect(put).toBeUndefined();
+  expect(multipart).toBeDefined();
+  expect(multipart!.headers['content-type']).toContain('multipart/form-data');
+  expect(multipart!.headers['x-csrf-token']).toBe('mock-antiforgery-token');
+  expect(multipart!.headers['idempotency-key']).toBeTruthy();
+});
+
+test('media upload reports storage outages, and support is denied the form and the API', async ({ page, context }) => {
+  await context.addCookies([{ name: 'velora_mock_fail', value: 'media-upload', url: BASE_URL }]);
+  const panel = await openMediaPanel(page, 'Admin');
+
+  await fillMediaForm(page, panel);
+  await panel.getByRole('button', { name: 'Upload to quarantine' }).click();
+  await expect(panel.getByRole('alert')).toHaveText(
+    'The media storage or upload service is temporarily unavailable.',
+  );
+  await expect(panel.getByRole('status')).toHaveCount(0);
+
+  await context.addCookies([{ name: 'velora_mock_fail', value: 'none', url: BASE_URL }]);
+  await panel.getByRole('button', { name: 'Upload to quarantine' }).click();
+  await expect(panel.getByRole('status')).toContainText('with status Quarantined');
+
+  await context.addCookies([{ name: 'velora_mock_role', value: 'Support', url: BASE_URL }]);
+  const deniedPanel = await openMediaPanel(page, 'Support');
+  await expect(deniedPanel).toContainText('Your account is not permitted to upload media.');
+  await expect(deniedPanel.getByRole('button', { name: 'Upload to quarantine' })).toHaveCount(0);
+  const status = await page.evaluate(async () => {
+    const response = await fetch('/api/v1/catalog/vehicles/bmw-m5-g90-2026/media/presign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contentType: 'image/png', sizeBytes: 128 }),
+    });
+    return response.status;
+  });
+  expect(status).toBe(403);
 });

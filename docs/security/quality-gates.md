@@ -178,6 +178,20 @@ node tools/security/dast-lite.mjs --api http://127.0.0.1:5080 --web http://127.0
   `preview:ssg` و پیش از `verify-ssr`، سپس `build:ssg`/`ssr:check`، `verify-ssr` و فاز
   ۲۸ اجرایی Lighthouse (`tools/perf/lighthouse/run.mjs`) با آستانه‌های بالا.
 
+گاردهای Terraform و انتشار (بدون credential):
+`pnpm run security:terraform` همهٔ گاردهای ایستای Terraform شامل
+`check-terraform-policy.mjs` (RDS/Redis خصوصی/رمزنگاری‌شده، S3 block-public/SSE/logging،
+ECR IMMUTABLE/scan-on-push، TLS/WAF، ECS خصوصی با circuit-breaker، migrate task یک‌بارمصرف،
+retention لاگ، autoscaling، secret container و پیش‌فرض‌های prod tfvars) را اجرا می‌کند؛
+`pnpm run security:ci` علاوه بر `ci`/`nightly`/`cd`/`infra-deploy`، invariantهای
+`drift.yml` (schedule/dispatch، OIDC، `-detailed-exitcode`، آپلود `if: always()`، ممنوعیت
+apply/destroy/state mutation و نگاشت `prod` به `production`) را تست می‌کند.
+`pnpm run release:preflight -- --environment staging --deploy-target ecs` (یا `hook`) نام
+متغیرها/secrets لازم، فایل‌های حیاتی و مالکان Go/No-Go را بدون چاپ مقدار بررسی می‌کند؛ تست‌های
+آن در `tools/quality/lib/release-preflight.test.mjs` و بخشی از `pnpm quality:test` هستند.
+`drift.yml` و preflight فقط static/unit-tested هستند و جای اجرای واقعی GitHub/AWS یا
+`terraform plan/apply` را نمی‌گیرند.
+
 جزئیات ابزارهای کیفیت فرانت‌اند در
 [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md) آمده است.
 جزئیات pipeline انتشار، پیکربندی branch protection/environments/secrets و رویهٔ rollout/rollback

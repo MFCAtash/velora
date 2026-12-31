@@ -44,8 +44,8 @@ export function collectPrecacheUrls(distDirectory = distDir) {
   for (const url of listAssetUrls(path.join(distDirectory, 'assets'), 'assets/')) {
     urls.add(url);
   }
-  // Self-hosted typefaces (Amiri + DM Sans) keep the Persian and Latin UI
-  // legible on the offline fallback and cached shell.
+  // Self-hosted typefaces (Amiri, Cormorant Garamond + DM Sans) keep the
+  // Persian and Latin UI legible on the offline fallback and cached shell.
   for (const url of listAssetUrls(path.join(distDirectory, 'fonts'), 'fonts/')) {
     urls.add(url);
   }

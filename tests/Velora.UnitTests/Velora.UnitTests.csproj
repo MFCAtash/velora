@@ -25,6 +25,7 @@
     <ProjectReference Include="..\..\src\Modules\Content\Velora.Content.Domain\Velora.Content.Domain.csproj" />
     <ProjectReference Include="..\..\src\Modules\Content\Velora.Content.Application\Velora.Content.Application.csproj" />
     <ProjectReference Include="..\..\src\Modules\Content\Velora.Content.Infrastructure\Velora.Content.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Host\Velora.Api\Velora.Api.csproj" />
   </ItemGroup>
 
   <ItemGroup>
@@ -36,6 +37,7 @@
     </PackageReference>
     <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     <PackageReference Include="Microsoft.Extensions.Configuration" />
+    <PackageReference Include="System.Diagnostics.DiagnosticSource" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" />
     <PackageReference Include="coverlet.collector">
       <PrivateAssets>all</PrivateAssets>

@@ -4,6 +4,7 @@ import { ApiError, type ListingDto, type Paged, type PagedResultOfListingDto } f
 import { vehicleTitle } from '../api/vehicleTitle';
 import { useAuth } from '../auth/useAuth';
 import {
+  adminCanManageMedia,
   adminCanPublishCatalog,
   adminCanPublishContent,
   adminCanReadSellerSubmissions,
@@ -41,6 +42,7 @@ import type { OrderDto } from '../orders/ordersApi';
 import { AdminContentPanel } from './AdminContentPanel';
 import { AdminFeatureFlagsPanel } from './AdminFeatureFlagsPanel';
 import { AdminMarketPulsePanel } from './AdminMarketPulsePanel';
+import { AdminMediaUploadPanel } from './AdminMediaUploadPanel';
 import { AdminSellerQueuePanel } from './AdminSellerQueuePanel';
 import { AdminStaffCockpit } from './AdminStaffCockpit';
 import { DataGrid, type DataGridColumn } from './ui/DataGrid';
@@ -72,7 +74,7 @@ const SIDE_ITEMS: { key: MessageKey; href?: string }[] = [
   { key: 'admin.side.content', href: '#admin-content' },
   { key: 'admin.side.flags', href: '#admin-flags' },
   { key: 'admin.side.leads', href: '/crm' },
-  { key: 'admin.side.media' },
+  { key: 'admin.side.media', href: '#admin-media' },
   { key: 'admin.side.brands' },
   { key: 'admin.side.prices' },
   { key: 'admin.side.settings' },
@@ -206,6 +208,7 @@ export function AdminConsolePage() {
   const canPublishPublication = user ? adminCanPublishCatalog(user.roles) : false;
   const canWriteContent = user ? adminCanWriteContent(user.roles) : false;
   const canPublishContent = user ? adminCanPublishContent(user.roles) : false;
+  const canManageMedia = user ? adminCanManageMedia(user.roles) : false;
   const canReadSellerSubmissions = user ? adminCanReadSellerSubmissions(user.roles) : false;
   const canReviewSellerSubmissions = user ? adminCanReviewSellerSubmissions(user.roles) : false;
 
@@ -374,6 +377,16 @@ export function AdminConsolePage() {
 
   const items = snapshot.listings.value?.items ?? [];
   const listingsTotal = snapshot.listings.value?.totalCount ?? items.length;
+  const seenVehicleIds = new Set<string>();
+  const mediaVehicleOptions: { vehicleId: string; label: string }[] = [];
+  for (const item of items) {
+    if (!item.vehicleId || seenVehicleIds.has(item.vehicleId)) continue;
+    seenVehicleIds.add(item.vehicleId);
+    mediaVehicleOptions.push({
+      vehicleId: item.vehicleId,
+      label: [item.brandName, item.modelName, item.modelYear ?? ''].filter(Boolean).join(' '),
+    });
+  }
   const referenceCount = items.filter((listing) => listing.status === 'Reference').length;
   const leads = snapshot.leads.value ?? [];
   const quotations = snapshot.quotations.value ?? [];
@@ -862,6 +875,8 @@ export function AdminConsolePage() {
         </section>
 
         <AdminStaffCockpit roles={user.roles} />
+
+        <AdminMediaUploadPanel canManage={canManageMedia} vehicles={mediaVehicleOptions} />
 
         <AdminMarketPulsePanel />
 

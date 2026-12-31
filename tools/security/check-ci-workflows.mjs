@@ -15,6 +15,8 @@ const failures = ciGuardianFailures({
   ci: workflow('ci.yml'),
   nightly: workflow('nightly.yml'),
   cd: workflow('cd.yml'),
+  infraDeploy: workflow('infra-deploy.yml'),
+  drift: workflow('drift.yml'),
   dependabot: readIfExists(dependabotPath),
 });
 if (existsSync(dependabotPath) === false) {
@@ -26,4 +28,4 @@ if (failures.length > 0) {
   console.error(`security-ci-workflows: FAIL (${failures.length} problem(s))`);
   process.exit(1);
 }
-console.log('security-ci-workflows: OK (ci/nightly/cd pinned actions, timeouts, least-privilege tokens, release gates, migration ordering, SBOM/provenance attestations, rollback, Dependabot)');
+console.log('security-ci-workflows: OK (ci/nightly/cd/infra-deploy/drift pinned actions, timeouts, least-privilege tokens, release gates, migration ordering, SBOM/provenance attestations, OIDC ECS/Terraform paths, plan-only drift detection, rollback, Dependabot)');
