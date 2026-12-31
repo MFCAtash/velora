@@ -60,24 +60,50 @@ Every asset is written under [`docs/covers/`](docs/covers) with a machine-readab
 
 ![Contact sheet of all 28 page covers](docs/covers/gallery/pages-overview.webp)
 
-Selected page covers (all 28 are listed with links in the table below):
+All 28 page covers (also listed with bilingual names and routes in the table below):
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/covers/pages/01-home.webp" alt="Home cover" width="100%"></td>
-    <td width="50%"><img src="docs/covers/pages/02-catalog.webp" alt="Catalog cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/01-home.webp" alt="VELORA page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/02-catalog.webp" alt="Every brand at a glance page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/03-vehicle-detail.webp" alt="Vehicle dossier page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/04-listing-detail.webp" alt="Listing detail page cover" width="100%"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/covers/pages/03-vehicle-detail.webp" alt="Vehicle dossier cover" width="100%"></td>
-    <td width="50%"><img src="docs/covers/pages/05-compare.webp" alt="Compare cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/05-compare.webp" alt="Compare vehicles page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/06-favorites.webp" alt="Favorites & saved cars page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/07-garage.webp" alt="Garage + Collections page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/08-alerts.webp" alt="Alerts + Rules + Notifications page cover" width="100%"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/covers/pages/12-admin.webp" alt="Admin console cover" width="100%"></td>
-    <td width="50%"><img src="docs/covers/pages/15-sell.webp" alt="Seller marketplace cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/09-orders.webp" alt="Order & delivery tracking page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/10-account.webp" alt="Account settings page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/11-payments.webp" alt="Payment tracking page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/12-admin.webp" alt="Admin console page cover" width="100%"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/covers/pages/16-articles.webp" alt="Articles cover" width="100%"></td>
-    <td width="50%"><img src="docs/covers/pages/22-login.webp" alt="Sign in cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/13-crm.webp" alt="CRM sales pipeline page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/14-sales.webp" alt="Sales + quotes page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/15-sell.webp" alt="Sell your car page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/16-articles.webp" alt="Articles & guides page cover" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="25%"><img src="docs/covers/pages/17-article-reader.webp" alt="Editorial reader page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/18-offline.webp" alt="Offline content pack page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/19-about.webp" alt="Cars, backed by evidence you can act on page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/20-styleguide.webp" alt="Luminous brand components page cover" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="25%"><img src="docs/covers/pages/21-cart.webp" alt="Cart page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/22-login.webp" alt="Sign in page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/23-register.webp" alt="Create an account page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/24-verify-email.webp" alt="Verify email page cover" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="25%"><img src="docs/covers/pages/25-forgot-password.webp" alt="Reset password page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/26-reset-password.webp" alt="Choose a new password page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/27-mfa.webp" alt="Two-factor verification page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/28-not-found.webp" alt="Page not found page cover" width="100%"></td>
   </tr>
 </table>
 
@@ -143,6 +169,67 @@ Selected dark-theme posters:
     <td width="20%"><img src="docs/covers/themes/04-emerald.webp" alt="Emerald Noir theme poster" width="100%"></td>
     <td width="20%"><img src="docs/covers/themes/09-bordeaux.webp" alt="Bordeaux Velvet theme poster" width="100%"></td>
     <td width="20%"><img src="docs/covers/themes/33-celestial-gold.webp" alt="Celestial Gold theme poster" width="100%"></td>
+  </tr>
+</table>
+
+All 42 theme posters:
+
+<table>
+  <tr>
+    <td width="16%"><img src="docs/covers/themes/01-obsidian.webp" alt="Obsidian Gold theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/02-sapphire.webp" alt="Midnight Sapphire theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/03-rosso.webp" alt="Rosso Corsa theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/04-emerald.webp" alt="Emerald Noir theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/05-bronze.webp" alt="Desert Bronze theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/06-amethyst.webp" alt="Amethyst Night theme poster" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="16%"><img src="docs/covers/themes/07-monaco.webp" alt="Monaco Navy theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/08-carbon.webp" alt="Carbon Lime theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/09-bordeaux.webp" alt="Bordeaux Velvet theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/10-teal.webp" alt="Ocean Teal theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/11-aurora.webp" alt="Obsidian Aurora theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/12-nebula.webp" alt="Nebula Violet theme poster" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="16%"><img src="docs/covers/themes/13-voltage.webp" alt="Voltage Cyan theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/14-ember.webp" alt="Crimson Ember theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/15-solar.webp" alt="Solar Amber theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/16-magenta.webp" alt="Neon Magenta theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/17-indigo.webp" alt="Electric Indigo theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/18-copper.webp" alt="Copper Sunset theme poster" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="16%"><img src="docs/covers/themes/19-holo.webp" alt="Holo Prism theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/20-solaris.webp" alt="Solaris Amber theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/21-abyss.webp" alt="Abyss Teal theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/22-titanium.webp" alt="Frost Titanium theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/23-velvet.webp" alt="Velvet Rouge theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/24-liquid-chrome.webp" alt="Liquid Chrome theme poster" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="16%"><img src="docs/covers/themes/25-prism-refract.webp" alt="Prism Refract theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/26-sakura-noir.webp" alt="Sakura Noir theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/27-ocean-abyss.webp" alt="Ocean Abyss theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/28-volcanic-ash.webp" alt="Volcanic Ash theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/29-patina-copper.webp" alt="Patina Copper theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/30-lunar-silver.webp" alt="Lunar Silver theme poster" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="16%"><img src="docs/covers/themes/31-neon-grid.webp" alt="Neon Grid theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/32-royal-garnet.webp" alt="Royal Garnet theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/33-celestial-gold.webp" alt="Celestial Gold theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/34-pearl-daylight.webp" alt="Pearl Daylight theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/35-ivory-sand.webp" alt="Ivory Sand theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/36-orosi-night.webp" alt="Orosi Night theme poster" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="16%"><img src="docs/covers/themes/37-zarrin-qalam.webp" alt="Zarrin Qalam theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/38-abnus-silver.webp" alt="Abnus Silver theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/39-anar-yalda.webp" alt="Anar Yalda theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/40-mah-kavir.webp" alt="Mah Kavir theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/41-sahar-baran.webp" alt="Sahar Baran theme poster" width="100%"></td>
+    <td width="16%"><img src="docs/covers/themes/42-firouzeh-dawn.webp" alt="Firouzeh Dawn theme poster" width="100%"></td>
   </tr>
 </table>
 
@@ -284,6 +371,21 @@ Dependency rules enforced on every build by `NetArchTest`:
 - CSRF protection, anti-IDOR ownership checks, role/permission policies, rate limiting with `Retry-After`, audit events and idempotency keys are applied on state-changing endpoints.
 - Security headers, CSP-compatible external hydration payloads, no Web Storage (`lint:forbidden`), no `eval`/`innerHTML`, strict TypeScript, and static guards in CI.
 - Threat model: [`docs/security/threat-model.md`](docs/security/threat-model.md); quality gates: [`docs/security/quality-gates.md`](docs/security/quality-gates.md); permissions: [`docs/security/permission-matrix.md`](docs/security/permission-matrix.md).
+
+### 5.5 Backend architecture and engineering strengths
+
+- **Modular monolith with enforceable boundaries** — six business modules (`Catalog`, `Commerce`, `Content`, `Identity`, `Inventory`, `Platform`) plus shared `BuildingBlocks`; every module owns its Domain / Application / Infrastructure / Contracts layers and its own PostgreSQL schema and migrations. `NetArchTest` enforces dependency direction on every build.
+- **Reliable integration without distributed-transaction complexity** — cross-module communication uses contracts and integration events; the shared `infra` schema owns outbox, inbox, idempotency and audit tables. The outbox claims work with `FOR UPDATE SKIP LOCKED`, leases, exponential backoff and dead-letter handling; a separate durable email outbox handles transactional mail with retries.
+- **Production-minded API engineering** — ASP.NET Core minimal APIs, centralized package management, nullable reference types and warnings-as-errors, explicit `StartupPlan` for migrate-only/seed-only operation, startup production configuration guard, OpenAPI export/check, ETag/If-Match optimistic concurrency, rate limiting with `Retry-After`, anti-IDOR ownership checks and fail-closed feature flags.
+- **Data integrity and provenance** — PostgreSQL 17 with module schemas, `pg_trgm` + full-text search, `citext`, `pgcrypto`, `unaccent`, migration-safety checks, provenance-aware price status, private media quarantine and a seller-photo pipeline with WebP conversion, EXIF/GPS stripping, dominant colour and BlurHash.
+
+### 5.6 Frontend, UI/UX and design-system strengths
+
+- **Modern frontend foundation** — React 19, strict TypeScript 5.9, Vite 7, React Router 7, route-level code splitting, contract-mirrored MSW mocks, production service worker and a bilingual SSR/prerender pipeline.
+- **A real design system, not a skin** — 42 curated themes (37 dark, 5 light), 7 light recipes, surface finishes, halo/reflection controls, Theme Studio with live WCAG AA/AAA contrast measurement, shareable palette links, cookie-only preference storage (no Web Storage) and server/client palette allowlists.
+- **Bilingual typography and layout** — Persian-first RTL with self-hosted `Amiri`, English `/en/...` LTR with `Cormorant Garamond` display headings and `DM Sans` body copy; logical CSS properties, locale-aware `Intl` numbers/dates, 2,340 translation keys with `fa`/`en` parity, and a static `lint:i18n` guard.
+- **Accessibility and interaction quality** — semantic HTML, keyboard paths, focus trapping, visible focus, axe checks with zero serious/critical findings in the quality suite, 320px reflow tests, reduced-motion/transparency preferences, accessible error summaries, form draft recovery, safe Undo toasts and print sheets (brochure, vehicle label, envelope).
+- **Product UX depth** — Ctrl/Cmd+K command palette, URL-synced search and filters with removable chips, side-by-side comparison with best values and missing-data markers, shareable links and QR codes, garage/collections/alerts, saved searches, bilingual editorial reader, opt-in offline article pack, installable PWA and a calm/spacious default experience.
 
 ---
 
@@ -601,6 +703,16 @@ pnpm covers:generate
 
 خروجی‌ها در [`docs/covers/`](docs/covers) همراه با [`manifest.json`](docs/covers/manifest.json) ذخیره می‌شوند.
 
+![کاور اصلی VELORA](docs/covers/velora-hero-cover.webp)
+
+![گالری همهٔ ۲۸ صفحه](docs/covers/gallery/pages-overview.webp)
+
+![گالری تم‌ها ۱](docs/covers/gallery/themes-overview-1.webp)
+
+![گالری تم‌ها ۲](docs/covers/gallery/themes-overview-2.webp)
+
+![گالری تم‌ها ۳](docs/covers/gallery/themes-overview-3.webp)
+
 - **کاور اصلی:** `docs/covers/velora-hero-cover.webp` (بالا نمایش داده شد).
 - **کاور همهٔ ۲۸ صفحه:** `docs/covers/gallery/pages-overview.webp`، کاورهای فردی در `docs/covers/pages/` و جدول کامل ۲۸ صفحه با نام فارسی/انگلیسی در بخش انگلیسی بالا.
 - **پوستر همهٔ ۴۲ تم:** سه ورق گالری `docs/covers/gallery/themes-overview-1.webp` تا `-3.webp`، پوسترهای فردی در `docs/covers/themes/` و جدول کامل ۴۲ تم با نام فارسی/انگلیسی در بخش انگلیسی بالا. پنج تم روشن (`pearl-daylight`، `ivory-sand`، `zarrin-qalam`، `mah-kavir`، `firouzeh-dawn`) و نمونه‌های تیره به‌صورت جداگانه هم نمایش داده شده‌اند.
@@ -698,6 +810,21 @@ docker/ + compose.yaml      استک محلی/Staging، nginx، initdb
 - محافظت CSRF، بررسی مالکیت ضد-IDOR، سیاست نقش/مجوز، Rate Limit با `Retry-After`، رخداد Audit و کلید Idempotency روی endpointهای تغییر حالت.
 - هدرهای امنیتی، payload بیرونی Hydration سازگار با CSP، بدون Web Storage (`lint:forbidden`)، بدون `eval`/`innerHTML`، TypeScript سخت‌گیرانه و گاردهای ایستا در CI.
 - مدل تهدید: [`docs/security/threat-model.md`](docs/security/threat-model.md)؛ گیت‌های کیفیت: [`docs/security/quality-gates.md`](docs/security/quality-gates.md)؛ مجوزها: [`docs/security/permission-matrix.md`](docs/security/permission-matrix.md).
+
+### ۵.۵ معماری بک‌اند و نقاط قوت مهندسی
+
+- **Modular Monolith با مرزهای قابل‌اجرا** — شش ماژول کسب‌وکار (`Catalog`، `Commerce`، `Content`، `Identity`، `Inventory`، `Platform`) به‌همراه `BuildingBlocks` مشترک؛ هر ماژول لایه‌های Domain / Application / Infrastructure / Contracts و Schema و مایگریشن PostgreSQL مستقل خود را دارد و `NetArchTest` جهت وابستگی‌ها را در هر Build تضمین می‌کند.
+- **یکپارچگی پایدار بدون پیچیدگی تراکنش توزیع‌شده** — ارتباط بین ماژول‌ها با Contracts و Integration Eventها انجام می‌شود؛ Schema مشترک `infra` مالک جدول‌های Outbox، Inbox، Idempotency و Audit است. Outbox با `FOR UPDATE SKIP LOCKED`، Lease، Backoff نمایی و Dead-letter کارها را Claim می‌کند و Outbox ایمیل تراکنشی جداگانه با Retry ارسال می‌کند.
+- **مهندسی API با نگاه Production** — ASP.NET Core Minimal APIs، مدیریت متمرکز پکیج، Nullable و Warnings-as-Errors، `StartupPlan` صریح برای MigrateOnly/SeedOnly، گارد پیکربندی Production در Startup، OpenAPI Export/Check، هم‌روندی خوش‌بینانه با ETag/If-Match، Rate Limit با `Retry-After`، بررسی مالکیت ضد-IDOR و Feature Flagهای Fail-Closed.
+- **یکپارچگی داده و منبع‌محوری** — PostgreSQL 17 با Schemaهای ماژول، `pg_trgm` + جست‌وجوی متن کامل، `citext`، `pgcrypto`، `unaccent`، گیت‌های ایمنی مایگریشن، وضعیت قیمت منبع‌محور، قرنطینهٔ خصوصی رسانه و Pipeline عکس فروشنده با تبدیل WebP، حذف EXIF/GPS، رنگ غالب و BlurHash.
+
+### ۵.۶ نقاط قوت فرانت‌اند، UI/UX و سیستم طراحی
+
+- **پایهٔ فرانت‌اند مدرن** — React 19، TypeScript سخت‌گیرانه 5.9، Vite 7، React Router 7، Code Splitting در سطح مسیر، Mockهای MSW آینه‌ای قرارداد، Service Worker تولیدی و Pipeline دوزبانهٔ SSR/Prerender.
+- **یک سیستم طراحی واقعی، نه فقط پوسته** — ۴۲ تم منتخب (۳۷ تیره، ۵ روشن)، ۷ Light Recipe، بافت سطح، کنترل هاله/بازتاب، Theme Studio با سنجش زندهٔ کنتراست WCAG AA/AAA، لینک اشتراک پالت، ذخیرهٔ ترجیح فقط با کوکی (بدون Web Storage) و Allowlist پالت در سرور/کلاینت.
+- **تایپوگرافی و چیدمان دوزبانه** — فارسی‌اول RTL با `Amiri` خودمیزبان، انگلیسی `/en/...` با LTR و عنوان‌های `Cormorant Garamond` و متن `DM Sans`؛ Logical CSS Properties، اعداد/تاریخ `Intl`، ۲٬۳۴۰ کلید ترجمه با برابری `fa`/`en` و گارد ایستای `lint:i18n`.
+- **دسترس‌پذیری و کیفیت تعامل** — HTML معنایی، مسیرهای کیبورد، تلهٔ فوکوس، فوکوس آشکار، تست‌های axe با صفر یافتهٔ serious/critical در مجموعهٔ کیفیت، تست Reflow در ۳۲۰px، ترجیح کاهش حرکت/شفافیت، خلاصهٔ خطای دسترس‌پذیر، بازیابی پیش‌نویس فرم، Toast امن با Undo و برگه‌های چاپ (بروشور، برچسب خودرو، پاکت).
+- **عمق تجربهٔ محصول** — پالت فرمان Ctrl/Cmd+K، جست‌وجو/فیلتر همگام با URL و چیپ‌های قابل حذف، مقایسهٔ کنار هم با بهترین مقدارها و نشانگر دادهٔ ناموجود، لینک اشتراک و QR، گاراژ/مجموعه‌ها/هشدارها، جست‌وجوهای ذخیره‌شده، خوانندهٔ تحریریهٔ دوزبانه، بستهٔ آفلاین Opt-in، PWA قابل نصب و تجربهٔ پیش‌فرض آرام/جادار.
 
 ---
 

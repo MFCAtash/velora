@@ -1,4 +1,45 @@
-# مستندات VELORA
+# VELORA Documentation / مستندات VELORA
+
+## English
+
+| Document | Description |
+|---|---|
+| [Roadmap v4.2](roadmap/VELORA-Roadmap-v4.2.txt) | Product, architecture and phase reference (revised) |
+| [Premium Web Experience analysis and upgrade](roadmap/premium-web-experience-upgrade.md) | Analysis of the 127 capabilities in the Premium Web Experience document, VELORA mapping, prioritised catalogue, additional ideas and E0–E9 roadmap |
+| [Master development and visual roadmap](roadmap/premium-web-experience-master-roadmap.md) | Executable F0–F7 roadmap based on 127 capabilities + 20 ideas: MVP+, full allocation matrix, architecture/API, quality, risk and delivery sequence |
+| [Premium Web Experience implementation guide](roadmap/premium-web-experience-implementation-guide.md) | Technical implementation details: architecture, shared patterns, F0–F7 phases, engineering actions and tests for all sections and 20 ideas, data/API/security |
+| [Project analysis](analysis/VELORA-01-Project-Analysis.md) | Structural weaknesses of the first version and corrections |
+| [Phase 0 and 1 playbook](analysis/VELORA-02-Phase-0-1-Playbook.md) | Scaffold details and work order |
+| [ADRs](adr/README.md) | Architecture decisions and their status |
+| [Definition of Done](definition-of-done.md) | Done criteria for a PR, capability and phase |
+| [Risk Register](risk-register.md) | Risks, owners, mitigations and triggers |
+| [Search PoC](poc/search-poc.md) | Execution plan for search-engine selection |
+| [SEO/SSR PoC](poc/seo-ssr-poc.md) | Execution plan for frontend architecture selection |
+| [Data guide](../data/README.md) | Intake template, validation and seed pipeline |
+| [Brand identity and logo](brand/logo.md) | Concepts A–E, interactive VELORA mark, assets and brand rules |
+| [Brand asset usage guide](brand/usage-guide.md) | Choosing lockup/monogram/favicon/watermark for product, print and email; transactional email template, print system, exhibition kit (QR label/business card/envelope) and Brand Playground |
+| [Document print system](brand/print.md) | Brochure, inspection report, A4 letterhead and exhibition kit print architecture (A5 vehicle QR label, 85×48 mm business card, A4 envelope): `printDocument`, `@page` A4/named `label`/`card`, page separation, single-colour letterhead, watermark, inline QR, Brand Playground and tests |
+| [Brand book](brand/brand-book.md) | Executive summary of visual identity, usage and undelivered scope |
+| [Colour themes](brand/themes.md) | Catalogue of 42 themes (23 earlier + 14 dark + 5 light), 7 light recipes, surface finish/halo/angle controls, automatic system theme and Theme Studio |
+| [Quality gates](security/quality-gates.md) | Test coverage gate, security headers and DAST-lite |
+| [Frontend quality](engineering/frontend-quality.md) | Storybook, visual regression, axe, View Transitions, PWA/offline and print tests |
+| [G0 decision pack](discovery/g0-decision-pack.md) | Options, numerical recommendations and dependencies of open G0 decisions |
+| [G0 open decisions register](governance/open-decisions.md) | Live log of 11 open G0 decisions with options, proposed owners, deadlines, dependencies, status and references |
+| [Step 1 closeout report](governance/step1-closeout-report.md) | Explicit separation of implemented/locally verified/partial/unverified/blocked outputs for F0 and governance |
+| [Legal Gate brief](compliance/legal-gate-brief.md) | Ready questions for US/EU legal counsel (consultation not yet performed) |
+| [Media licensing register](data/media-licensing.md) | Template for recording image/video licences and data SLAs |
+| [IaC (Terraform)](../infra/README.md) | Proposed AWS infrastructure, validation runs and limitations |
+
+### Documentation rules
+
+- Every irreversible decision → a new ADR (from `adr/template.md`).
+- Every phase → update DoD, Risk Register and numerical exit criteria.
+- Code documentation (OpenAPI, XML Doc on public surfaces) is part of DoD.
+- Historical analysis documents are not deleted; new versions are added alongside them.
+
+---
+
+## فارسی
 
 | سند | توضیح |
 |---|---|
@@ -28,7 +69,7 @@
 | [رجیستر مجوز رسانه](data/media-licensing.md) | قالب ثبت مجوز تصاویر/ویدئو و SLA داده |
 | [IaC (Terraform)](../infra/README.md) | زیرساخت AWS پیشنهادی، اجرای validate و محدودیت‌ها |
 
-## قواعد مستندسازی
+### قواعد مستندسازی
 
 - هر تصمیم برگشت‌ناپذیر → ADR جدید (از `adr/template.md`).
 - هر فاز → به‌روزرسانی DoD، Risk Register و معیار خروج عددی.
