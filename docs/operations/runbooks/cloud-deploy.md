@@ -247,8 +247,9 @@ Terraform (در `storage.tf`/`compute.tf`) و `compose.yaml` این بخش را 
    با کنترل عملیاتی انجام می‌شود و باید محدود بماند).
 7. WAFv2، autoscaling ECS، CloudWatch alarms/SNS، storage autoscaling، Performance Insights،
    Enhanced Monitoring، VPC flow logs، S3 lifecycle/access logging و DynamoDB PITR در Terraform
-   اضافه شده‌اند (فقط static؛ apply نشده)؛ image signing/provenance در `cd.yml` (cosign/attestation)
-   تعریف شده اما اجرای واقعی GitHub Actions تأییدنشده است؛ هشدار هزینه اکنون از طریق AWS Budgets
+   اضافه شده‌اند (فقط static؛ apply نشده)؛ image signing/provenance/SBOM attestation و Trivy gate
+   روی digest در `cd.yml` (cosign/attestation) تعریف شده‌اند اما اجرای واقعی GitHub Actions
+   تأییدنشده است (رویه/تنظیمات در [`ci-cd.md`](ci-cd.md))؛ هشدار هزینه اکنون از طریق AWS Budgets
    اختیاری (`monthly_budget_limit_usd`، بخش ۳.۵؛ سطح حساب و بدون فیلتر تگ) پشتیبانی می‌شود اما
    مقدار مصوب بودجه هنوز باز است (G0-OD-03) و اجرای واقعی آن روی حساب AWS تأییدنشده است؛
    policy-as-code و rate-limit لبه‌ای هنوز کامل نیستند.

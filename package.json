@@ -36,6 +36,7 @@
     "security:dast": "node tools/security/dast-lite.mjs",
     "security:terraform": "node tools/security/check-terraform-data-protection.mjs && node tools/security/check-terraform-media.mjs && node tools/security/check-terraform-seller-photos.mjs && node tools/security/check-terraform-budget.mjs",
     "security:runtime": "node tools/security/check-runtime-wiring.mjs",
+    "security:ci": "node tools/security/check-ci-workflows.mjs",
     "web:lighthouse": "node tools/perf/lighthouse/run.mjs",
     "perf:smoke": "k6 run tools/perf/k6/smoke.js",
     "perf:load": "k6 run tools/perf/k6/load.js",

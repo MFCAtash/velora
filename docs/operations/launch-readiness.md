@@ -29,15 +29,28 @@ roles assigned and signed off.
 - **Integration tests:** **182/182 passed** on `6dd040d` (20m29s, Release no-build, `--blame-hang-timeout 5m`,
   `VELORA_TEST_DB` on local PostgreSQL 17 at `127.0.0.1:55432`); 0 failed, 0 skipped.
 - **JS / security / DB gates:** `quality:test` **83/83** on `6dd040d` and **88/88** after adding
-  the Stripe harness tests; after Phase 2 guardrail tests **97/97**; `db:test` **40/40**;
+  the Stripe harness tests; after Phase 2 guardrail tests **97/97**; after Phase 3 CI Guardian
+  tests **103/103**; `db:test` **40/40**;
   `db:check-sql` OK; `db:check-migration-safety` OK (41 migrations, 2 grandfathered `CREATE INDEX`
   warnings); `security:terraform` OK (data-protection, media, private seller-photo storage and
-  cost-budget guardrails across 3 tfvars examples); `security:runtime` OK; `lint:i18n` OK;
-  `lint:forbidden` OK; `link-check` OK (134 markdown files).
+  cost-budget guardrails across 3 tfvars examples); `security:runtime` OK; `security:ci` OK
+  (actions pinned to 40-char SHAs resolved from the GitHub API with version comments, per-job
+  timeouts, least-privilege permissions, ci/nightly quality-spec parity, migration ordering,
+  digest-based signing/SBOM attestations, rollback and Dependabot); `lint:i18n` OK;
+  `lint:forbidden` OK; `link-check` OK (135 markdown files).
 - **Terraform (Phase 2, 2026-12-31, portable Terraform 1.17.3 matching CI, no credentials):**
   `terraform fmt -check -recursive infra/terraform` exit 0; `terraform init -backend=false` +
   `terraform validate` **Success** for the root module and `infra/terraform/bootstrap`.
   No `terraform plan` or `apply` was run (no AWS account/credentials/budget approval).
+- **CI/CD workflow hardening (Phase 3, 2026-12-31, static only):** `ci.yml`/`nightly.yml`/`cd.yml`
+  and `.github/dependabot.yml` parse cleanly with PyYAML; action pins resolve via GitHub API;
+  `security:ci` passes; `cd.yml` now gates `verify` on the merged coverage gate, runs offline DB
+  tests before both migration jobs, uses `SMOKE_BASE` consistently, produces per-image CycloneDX
+  SBOMs plus provenance/SBOM attestations for both images, fixes the verify PostgreSQL locale,
+  and adds `timeout-minutes`/least-privilege tokens. Runbook:
+  [`runbooks/ci-cd.md`](runbooks/ci-cd.md). No GitHub Actions run has executed these changes on
+  HEAD; branch protection, environments/required reviewers, secrets/vars, GHCR/ECR immutability
+  and registry attestations remain manual external configuration.
 - **Web gates:** `typecheck`, `lint`, `lint:css`, `build`, `web:size` all OK (JS 349.4/380 kB,
   CSS 42.2/60 kB, largest asset 115.8/220 kB).
 - **API runtime gates (release build, Development profile, PostgreSQL 55432):**
@@ -52,8 +65,10 @@ roles assigned and signed off.
   plan/apply` (no AWS account/credentials), real Stripe Sandbox/contract/legal, E2E Playwright
   against staging, k6/Lighthouse on staging, DAST/ZAP/pen-test, PITR drill on RDS, cloud deployment.
   The follow-up commits on `release/2026-12` add docs, the Stripe harness/tests, ADR-007/governance
-  updates and Phase 2 Terraform hardening (private seller-photo bucket/KMS/IAM/environment wiring,
-  optional AWS Budgets cost alarm, static guardrails; no production C#/web code changed).
+  updates, Phase 2 Terraform hardening (private seller-photo bucket/KMS/IAM/environment wiring,
+  optional AWS Budgets cost alarm, static guardrails) and Phase 3 CI/CD workflow hardening
+  (SHA-pinned actions, CI Guardian, SBOM/provenance attestations, Dependabot, CI/CD runbook; no
+  production C#/web code changed).
 
 ## Automated gates (local/CI runnable)
 
@@ -119,8 +134,10 @@ roles assigned and signed off.
       deploy + smoke/k6, rollback to `vars.PRODUCTION_LAST_GOOD_SHA`) and orders
       `migrate -> prerender/web image -> deploy`; workflow YAML is validated statically only, no
       GitHub Actions run has executed it on HEAD.
-- [ ] Images signed keyless by digest (cosign), provenance attested, Trivy Critical/High gate
-      clean; registry immutability enabled.
+- [ ] Images signed keyless by digest (cosign), provenance **and SBOM** attested, Trivy
+      Critical/High gate clean; registry immutability enabled. (`cd.yml` now defines digest-pinned
+      scan/sign/provenance+SBOM attestation for both API and web images and uploads per-image
+      CycloneDX SBOMs, but no live GitHub Actions run has executed them yet.)
 - [ ] Prometheus targets healthy; `infra/observability/alert-rules.yaml` loaded; alert firing and
       Alertmanager on-call delivery tested; Grafana provisioning (`infra/observability/grafana`)
       shows the SLO overview dashboard from real scrapes. The wiring now includes the
@@ -158,8 +175,9 @@ roles assigned and signed off.
 ## Soft-launch / incident readiness
 
 - [ ] On-call rotation + escalation contacts + Alertmanager receiver tested (page vs ticket).
-- [ ] Runbooks linked from alerts verified: SLO/incident, deploy/rollback, database restore,
-      outbox relay/replay, email delivery, payment reconciliation, audit log query.
+- [ ] Runbooks linked from alerts verified: SLO/incident, deploy/rollback, CI/CD release/rollback
+      (`runbooks/ci-cd.md`), database restore, outbox relay/replay, email delivery, payment
+      reconciliation, audit log query.
 - [ ] KPI dashboard live (search-to-lead, quotation→payment→order conversion, outbox lag, error
       budget burn); weekly review owner named.
 - [ ] Feature flags / kill switches for payments and public listing publication exercised in
@@ -170,8 +188,9 @@ roles assigned and signed off.
 ## Known local environment limits
 
 Docker/WSL daemon, cloud Terraform apply, real PSP sandbox, staging DNS/TLS, DAST/pen-test,
-GitHub Actions execution on HEAD, a true PITR drill (the drill procedure/evidence template is in
-`runbooks/database-restore.md`), and real S3/MinIO presigned-upload runtime cannot be executed in
-this workspace. AVIF encoding is unavailable in the current dependency set and tiles/360 are
-deferred. Everything marked `[ ]` above is an external verification or decision, not hidden by
-code/tests.
+GitHub Actions execution on HEAD, GitHub branch protection/environments/required reviewers/secrets
+configuration, GHCR/ECR push/sign/SBOM attestation, a true PITR drill (the drill procedure/evidence
+template is in `runbooks/database-restore.md`), and real S3/MinIO presigned-upload runtime cannot
+be executed in this workspace. AVIF encoding is unavailable in the current dependency set and
+tiles/360 are deferred. Everything marked `[ ]` above is an external verification or decision, not
+hidden by code/tests.

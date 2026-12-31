@@ -159,7 +159,9 @@ node tools/security/dast-lite.mjs --api http://127.0.0.1:5080 --web http://127.0
 
 - `backend`: نصب Node 22، جمع‌آوری Cobertura در هر سه پروژهٔ تست، اجرای
   `coverage-gate.mjs` پس از integration، آپلود گزارش‌ها در آرتیفکت `test-results`.
-- `web`: اجرای `pnpm quality:test` (تست‌های خالص Node برای منطق گیت‌ها)، `lint`، `lint:css`،
+- `web`: اجرای `pnpm quality:test` (تست‌های خالص Node برای منطق گیت‌ها)، `security:ci`
+  (گارد ایستای workflowها: پین‌بودن action به SHA، timeout، permissions حداقلی، هم‌ترازی
+  specهای ci/nightly، ترتیب migration، گیت‌های انتشار/rollback و Dependabot)، `lint`، `lint:css`،
   `lint:i18n`، `lint:forbidden`، `typecheck`، `build` و `web:size`.
 - `web-quality`: همهٔ ۲۲ spec مستقل از پلتفرم Quality Suite روی دادهٔ mock — axe مسیرها
   (شامل پنج تم روشن و پنل باز تم/دستورهای نور)، View Transitions، ممیزی کنتراست محاسبه‌شدهٔ
@@ -178,8 +180,12 @@ node tools/security/dast-lite.mjs --api http://127.0.0.1:5080 --web http://127.0
 
 جزئیات ابزارهای کیفیت فرانت‌اند در
 [`docs/engineering/frontend-quality.md`](../engineering/frontend-quality.md) آمده است.
-این تغییرات CI هنوز روی GitHub اجرا نشده‌اند (نیازمند push/دسترسی خارجی)؛ صحت محلی
-اسکریپت‌ها و اجرای گیت‌ها در همین محیط تأیید شده است.
+جزئیات pipeline انتشار، پیکربندی branch protection/environments/secrets و رویهٔ rollout/rollback
+در [`docs/operations/runbooks/ci-cd.md`](../operations/runbooks/ci-cd.md) آمده است. گیت ایستای
+`pnpm run security:ci` (اجرا در jobهای `web`/`infra` و `cd.yml verify`) و تست‌های Node آن محلی
+پاس شده‌اند و SHA اکشن‌ها از GitHub API تأیید شده، اما این تغییرات CI هنوز روی GitHub اجرا
+نشده‌اند (نیازمند push/دسترسی خارجی و پیکربندی Settings)؛ صحت محلی اسکریپت‌ها و اجرای گیت‌ها
+در همین محیط تأیید شده است.
 
 ## ۶) محدودیت‌ها و کارهای باقی‌مانده
 

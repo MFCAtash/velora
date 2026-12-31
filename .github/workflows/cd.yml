@@ -2,11 +2,14 @@ name: cd
 
 # VELORA P5/P6 CD pipeline.
 #
-# Pipeline: verify -> staging migrate -> build + scan + push images (API + prerendered web)
+# Pipeline: verify (tests + coverage + vuln/secret/SBOM + workflow guardrails)
+# -> staging migrate -> build + scan (Critical/High gate) + sign by digest + provenance/SBOM
+#    attestations + push images (API + prerendered web)
 # -> staging deploy hook -> concrete smoke + k6 -> record STAGING_LAST_GOOD_SHA
 # -> production migration (manual approval via the `production` environment)
 # -> production deploy hook -> smoke + k6 -> record PRODUCTION_LAST_GOOD_SHA
 # -> rollback job per environment on deploy/smoke failure.
+# All `uses:` action references are pinned to commit SHAs (with a version comment).
 #
 # Honest status: the workflow steps are complete and YAML-validated, but real execution
 # still requires external infrastructure and secrets:
@@ -38,43 +41,79 @@ env:
 
 jobs:
   verify:
-    name: Build + test + scan + SBOM
+    name: Build + test + coverage + scan + SBOM
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     services:
       postgres:
         image: postgres:17
-        env: { POSTGRES_DB: velora, POSTGRES_USER: velora, POSTGRES_PASSWORD: velora_dev }
+        env:
+          POSTGRES_DB: velora
+          POSTGRES_USER: velora
+          POSTGRES_PASSWORD: velora_dev
+          POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U velora -d velora" --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with: { fetch-depth: 0 }
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with: { global-json-file: global.json }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - name: CI/CD workflow guardrails (static)
+        run: node tools/security/check-ci-workflows.mjs
       - run: dotnet tool restore && dotnet restore Velora.slnx
       - run: dotnet build Velora.slnx --no-restore --configuration Release
-      - name: Tests (unit + integration against the service PostgreSQL)
+      - name: Verify test prerequisites (psql + pwsh)
+        run: |
+          command -v psql
+          command -v pwsh
+          pwsh -NoProfile -Command '$PSVersionTable.PSVersion.ToString()'
+      - name: Unit and architecture tests
+        run: |
+          dotnet test tests/Velora.UnitTests --no-build --configuration Release \
+            --logger "trx;LogFileName=unit.trx" \
+            --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/unit
+          dotnet test tests/Velora.Architecture.Tests --no-build --configuration Release \
+            --logger "trx;LogFileName=architecture.trx" \
+            --collect:"XPlat Code Coverage" --results-directory artifacts/coverage/architecture
+      - name: Integration tests (per-class disposable database)
         env:
           VELORA_TEST_DB: "Host=localhost;Port=5432;Database=velora_test;Username=velora;Password=velora_dev"
-        run: dotnet test Velora.slnx --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+        run: |
+          dotnet test tests/Velora.IntegrationTests \
+            --no-build \
+            --configuration Release \
+            --logger "trx;LogFileName=integration.trx" \
+            --results-directory artifacts/coverage/integration \
+            --collect:"XPlat Code Coverage"
+      - name: Coverage gate (merged unit + architecture + integration)
+        run: node tools/quality/coverage-gate.mjs --root artifacts/coverage --json artifacts/coverage/summary.json
       # Security scans (zero Critical/High gate; not a substitute for review).
       - name: Vulnerable packages
         run: dotnet list Velora.slnx package --vulnerable --include-transitive
       - name: Secret scan
-        uses: gitleaks/gitleaks-action@v2
+        uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
         env:
           GITLEAKS_ENABLE_COMMENTS: "false"
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: SBOM
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@e22c389904149dbc22b58101806040fa8d37a610 # v0
         with: { format: cyclonedx-json, output-file: sbom.cdx.json }
       - name: Upload test results
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
-        with: { name: test-results, path: "**/*.trx" }
+        with:
+          name: test-results
+          path: |
+            **/*.trx
+            artifacts/coverage/**/coverage.cobertura.xml
+            artifacts/coverage/summary.json
+          if-no-files-found: ignore
       - name: Upload SBOM
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: sbom, path: sbom.cdx.json }
 
   # Migrations run BEFORE the image job: the web image prerenders SSG routes against the
@@ -85,14 +124,17 @@ jobs:
     name: Staging migration job (not app startup)
     needs: verify
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: staging
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with: { global-json-file: global.json }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
 
+      - name: Offline migration tooling tests
+        run: node --test "tools/db/lib/*.test.mjs"
       - name: Offline SQL/EF consistency
         run: node tools/db/check-sql.mjs
       - name: Zero-Downtime migration safety gate
@@ -106,15 +148,16 @@ jobs:
         run: bash tools/db/apply-migrations.sh --seed
 
       - name: Upload staging apply marker
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: db-apply-staging
           path: artifacts/db-apply.json
 
   docker:
-    name: Build + scan + sign + push images
+    name: Build + scan + sign + SBOM attest + push images
     needs: [verify, migrate]
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     permissions:
       contents: read
       packages: write
@@ -124,43 +167,55 @@ jobs:
       api_digest: ${{ steps.push_api.outputs.digest }}
       web_digest: ${{ steps.push_web.outputs.digest }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
         with: { registry: "${{ env.REGISTRY }}", username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
-      - uses: sigstore/cosign-installer@v3
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
         with: { cosign-release: "v2.4.1" }
 
       - name: Build + push API image
         id: push_api
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: docker/Dockerfile
           push: true
           tags: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api:${{ github.sha }}
       - name: Scan API image (Critical/High gate)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
         with:
           image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api@${{ steps.push_api.outputs.digest }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-      - name: Sign API image (keyless, by digest) + attest provenance
+      - name: Generate API image SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api@${{ steps.push_api.outputs.digest }}
+          format: cyclonedx
+          output: api-sbom.cdx.json
+      - name: Sign API image (keyless, by digest) + attest provenance/SBOM
         env:
           IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api@${{ steps.push_api.outputs.digest }}
         run: cosign sign --yes "$IMAGE"
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api
           subject-digest: ${{ steps.push_api.outputs.digest }}
           push-to-registry: true
+      - uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api
+          subject-digest: ${{ steps.push_api.outputs.digest }}
+          sbom-path: api-sbom.cdx.json
+          push-to-registry: true
 
       # The web image packages the prerendered SSG build (ADR-003); produce dist against the
       # migrated staging Catalog API first. Prerequisite: the API exposes Seo:BaseUrl = SITE_ORIGIN.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with: { version: 9.12.0 }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
       - name: Prerender web against staging API
         env:
@@ -176,36 +231,58 @@ jobs:
           node tools/seo/check-ssr.mjs
       - name: Build + push web image
         id: push_web
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
         with:
           context: .
           file: docker/web.Dockerfile
           push: true
           tags: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web:${{ github.sha }}
       - name: Scan web image (Critical/High gate)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
         with:
           image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web@${{ steps.push_web.outputs.digest }}
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           exit-code: "1"
-      - name: Sign web image (keyless, by digest) + attest provenance
+      - name: Generate web image SBOM (CycloneDX)
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web@${{ steps.push_web.outputs.digest }}
+          format: cyclonedx
+          output: web-sbom.cdx.json
+      - name: Sign web image (keyless, by digest) + attest provenance/SBOM
         env:
           IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web@${{ steps.push_web.outputs.digest }}
         run: cosign sign --yes "$IMAGE"
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web
           subject-digest: ${{ steps.push_web.outputs.digest }}
           push-to-registry: true
+      - uses: actions/attest-sbom@bd218ad0dbcb3e146bd073d1d9c6d78e08aa8a0b # v2
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web
+          subject-digest: ${{ steps.push_web.outputs.digest }}
+          sbom-path: web-sbom.cdx.json
+          push-to-registry: true
+      - name: Upload image SBOMs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: image-sboms
+          path: |
+            api-sbom.cdx.json
+            web-sbom.cdx.json
+          if-no-files-found: warn
 
   deploy-staging:
     name: Deploy staging + smoke + k6
     needs: [docker, migrate]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Deploy release via provider hook
         env:
           DEPLOY_HOOK: ${{ secrets.STAGING_DEPLOY_HOOK }}
@@ -224,9 +301,9 @@ jobs:
             -d "{\"action\":\"deploy\",\"environment\":\"staging\",\"sha\":\"$RELEASE_SHA\",\"apiDigest\":\"$API_DIGEST\",\"webDigest\":\"$WEB_DIGEST\"}"
       - name: Smoke (health, readiness, catalog, headers)
         env:
-          STAGING_BASE: ${{ vars.STAGING_BASE_URL }}
+          SMOKE_BASE: ${{ vars.STAGING_BASE_URL }}
         run: bash tools/deploy/smoke.sh
-      - uses: grafana/setup-k6-action@v1
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
       - name: k6 smoke
         env:
           VELORA_BASE_URL: ${{ vars.STAGING_BASE_URL }}
@@ -247,9 +324,10 @@ jobs:
     needs: deploy-staging
     if: failure() && needs.deploy-staging.result == 'failure'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: staging
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Roll back to last known good SHA
         env:
           ROLLBACK_HOOK: ${{ secrets.STAGING_ROLLBACK_HOOK }}
@@ -258,7 +336,7 @@ jobs:
         run: bash tools/deploy/rollback.sh
       - name: Verify rollback health
         env:
-          STAGING_BASE: ${{ vars.STAGING_BASE_URL }}
+          SMOKE_BASE: ${{ vars.STAGING_BASE_URL }}
         run: bash tools/deploy/smoke.sh
 
   # Production is a separate gated path: it only starts after staging passed and the
@@ -267,14 +345,17 @@ jobs:
     name: Production migration job (manual approval)
     needs: deploy-staging
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4
         with: { global-json-file: global.json }
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with: { node-version: 22 }
 
+      - name: Offline migration tooling tests
+        run: node --test "tools/db/lib/*.test.mjs"
       - name: Offline SQL/EF consistency
         run: node tools/db/check-sql.mjs
       - name: Zero-Downtime migration safety gate
@@ -287,7 +368,7 @@ jobs:
         run: bash tools/db/apply-migrations.sh --seed
 
       - name: Upload production apply marker
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: db-apply-production
           path: artifacts/db-apply.json
@@ -296,9 +377,10 @@ jobs:
     name: Deploy production + smoke + k6 (manual approval)
     needs: [docker, deploy-staging, migrate-production]
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Deploy release via provider hook
         env:
           DEPLOY_HOOK: ${{ secrets.PRODUCTION_DEPLOY_HOOK }}
@@ -319,7 +401,7 @@ jobs:
         env:
           SMOKE_BASE: ${{ vars.PRODUCTION_BASE_URL }}
         run: bash tools/deploy/smoke.sh
-      - uses: grafana/setup-k6-action@v1
+      - uses: grafana/setup-k6-action@c47136d33d365efbeb9ae7266908b5dcf98cdece # v1
       - name: k6 smoke
         env:
           VELORA_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
@@ -340,9 +422,10 @@ jobs:
     needs: deploy-production
     if: failure() && needs.deploy-production.result == 'failure'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     environment: production
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - name: Roll back to last known good SHA
         env:
           ROLLBACK_HOOK: ${{ secrets.PRODUCTION_ROLLBACK_HOOK }}
