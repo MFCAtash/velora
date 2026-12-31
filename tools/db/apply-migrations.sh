@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # VELORA migration job. NOT application startup.
 #
-# Order: Catalog -> Commerce -> Inventory -> Identity. Backs up, waits for PostgreSQL, verifies
-# the schema, then writes artifacts/db-apply.json only if every module is present.
+# Order: Catalog -> Commerce -> Inventory -> Identity -> Platform -> Content. Backs up, waits
+# for PostgreSQL, verifies the schema, then writes artifacts/db-apply.json only if every module
+# is present.
 #
 #   ./tools/db/apply-migrations.sh --seed
 #   ./tools/db/apply-migrations.sh --dry-run
@@ -60,21 +61,27 @@ export ConnectionStrings__Catalog="$CONNECTION"
 export ConnectionStrings__Commerce="$CONNECTION"
 export ConnectionStrings__Inventory="$CONNECTION"
 export ConnectionStrings__Identity="$CONNECTION"
+export ConnectionStrings__Platform="$CONNECTION"
+export ConnectionStrings__Content="$CONNECTION"
 # Highest-precedence design-time variables: the explicit target must win over the caller's shell.
 export VELORA_CATALOG_CONNECTION="$CONNECTION"
 export VELORA_COMMERCE_CONNECTION="$CONNECTION"
 export VELORA_INVENTORY_CONNECTION="$CONNECTION"
 export VELORA_IDENTITY_CONNECTION="$CONNECTION"
+export VELORA_PLATFORM_CONNECTION="$CONNECTION"
+export VELORA_CONTENT_CONNECTION="$CONNECTION"
 
 step "check SQL artifacts (offline)"
 checked node tools/db/check-sql.mjs
+step "check Zero-Downtime migration safety (offline)"
+checked node tools/db/check-migration-safety.mjs
 
 if [[ "$DRY_RUN" -eq 1 ]]; then
   step "dry run — the following steps would run"
   echo "  1. wait for PostgreSQL (up to ${WAIT_SECONDS}s)"
   [[ "$SKIP_BACKUP" -eq 0 ]] && echo "  2. backup -> $BACKUP_DIR"
   [[ "$SKIP_BUILD" -eq 0 ]] && echo "  3. dotnet restore/build -c Release"
-  echo "  4. dotnet ef database update (Catalog, Commerce, Inventory, Identity)"
+  echo "  4. dotnet ef database update (Catalog, Commerce, Inventory, Identity, Platform, Content)"
   echo "  5. node tools/db/check-migrations.mjs"
   if [[ "$SEED" -eq 1 ]]; then
     echo "  6. seed (Velora:SeedOnly) + verify --strict"
@@ -117,6 +124,8 @@ migrate Catalog
 migrate Commerce
 migrate Inventory
 migrate Identity
+migrate Platform
+migrate Content
 
 step "verify schemas/tables/migration history"
 checked node tools/db/check-migrations.mjs --json --out artifacts/db-verify.json

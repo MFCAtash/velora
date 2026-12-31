@@ -1,15 +1,36 @@
 name: cd
 
-# VELORA P5 — CI/CD scaffold. Honest: not executed; requires registry secrets + cloud.
-# Build + test + scan + SBOM + sign -> push -> staging -> separate migration job -> smoke -> rollback.
+# VELORA P5/P6 CD pipeline.
+#
+# Pipeline: verify -> staging migrate -> build + scan + push images (API + prerendered web)
+# -> staging deploy hook -> concrete smoke + k6 -> record STAGING_LAST_GOOD_SHA
+# -> production migration (manual approval via the `production` environment)
+# -> production deploy hook -> smoke + k6 -> record PRODUCTION_LAST_GOOD_SHA
+# -> rollback job per environment on deploy/smoke failure.
+#
+# Honest status: the workflow steps are complete and YAML-validated, but real execution
+# still requires external infrastructure and secrets:
+#   - GHCR/ECR push credentials (GITHUB_TOKEN works for GHCR) + Docker-capable runner (GitHub-hosted is)
+#   - STAGING_DEPLOY_HOOK / STAGING_ROLLBACK_HOOK / STAGING_DEPLOY_TOKEN
+#   - PRODUCTION_DEPLOY_HOOK / PRODUCTION_ROLLBACK_HOOK / PRODUCTION_DEPLOY_TOKEN
+#   - STAGING_DB / PRODUCTION_DB connection-string secrets
+#   - RELEASE_TOKEN: token allowed to write repository variables (used by `gh variable set`
+#     for STAGING_LAST_GOOD_SHA / PRODUCTION_LAST_GOOD_SHA)
+#   - vars.STAGING_BASE_URL, vars.STAGING_API_ORIGIN, vars.SITE_ORIGIN,
+#     vars.PRODUCTION_BASE_URL, vars.STAGING_LAST_GOOD_SHA, vars.PRODUCTION_LAST_GOOD_SHA
+#   - GitHub environment `production` MUST be configured with required reviewers (manual
+#     approval gate); the `staging` environment should restrict deployments to main.
+#   - staging/production Payments:* secrets (real PSP adapter after ADR-007)
+# It is manual (`workflow_dispatch`) until those exist so pushes do not fail by design.
 on:
-  # Manual only until registry/staging secrets and cloud exist (see header):
-  # firing on every push would fail the migration/deploy jobs by design.
   workflow_dispatch:
 
 concurrency:
   group: cd-${{ github.ref }}
   cancel-in-progress: false
+
+permissions:
+  contents: read
 
 env:
   DOTNET_NOLOGO: "true"
@@ -28,17 +49,23 @@ jobs:
           --health-cmd "pg_isready -U velora -d velora" --health-interval 5s --health-timeout 3s --health-retries 20
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
       - uses: actions/setup-dotnet@v4
         with: { global-json-file: global.json }
       - run: dotnet tool restore && dotnet restore Velora.slnx
       - run: dotnet build Velora.slnx --no-restore --configuration Release
-      - run: dotnet test Velora.slnx --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
+      - name: Tests (unit + integration against the service PostgreSQL)
+        env:
+          VELORA_TEST_DB: "Host=localhost;Port=5432;Database=velora_test;Username=velora;Password=velora_dev"
+        run: dotnet test Velora.slnx --no-build --configuration Release --logger "trx;LogFileName=test-results.trx"
       # Security scans (zero Critical/High gate; not a substitute for review).
       - name: Vulnerable packages
-        run: dotnet list package --vulnerable --include-transitive
+        run: dotnet list Velora.slnx package --vulnerable --include-transitive
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
-        env: { GITLEAKS_ENABLE_COMMENTS: "false" }
+        env:
+          GITLEAKS_ENABLE_COMMENTS: "false"
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: SBOM
         uses: anchore/sbom-action@v0
         with: { format: cyclonedx-json, output-file: sbom.cdx.json }
@@ -46,42 +73,17 @@ jobs:
         uses: actions/upload-artifact@v4
         if: always()
         with: { name: test-results, path: "**/*.trx" }
+      - name: Upload SBOM
+        uses: actions/upload-artifact@v4
+        with: { name: sbom, path: sbom.cdx.json }
 
-  docker:
-    name: Build + sign + push images
-    needs: verify
-    runs-on: ubuntu-latest
-    permissions: { contents: read, packages: write, id-token: write }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/login-action@v3
-        with: { registry: "${{ env.REGISTRY }}", username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
-      - name: Build API + push
-        run: |
-          docker build -f docker/Dockerfile -t $REGISTRY/${{ github.repository_owner }}/velora-api:${{ github.sha }} .
-          docker push $REGISTRY/${{ github.repository_owner }}/velora-api:${{ github.sha }}
-      # The web image packages the prerendered SSG build (ADR-003); produce dist against the
-      # staging Catalog API first. Prerequisite: the API exposes Seo:BaseUrl = SITE_ORIGIN.
-      - uses: pnpm/action-setup@v4
-        with: { version: 9.12.0 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
-      - name: Prerender web against staging API
-        run: |
-          pnpm install --frozen-lockfile --filter @velora/web...
-          API_ORIGIN="${{ vars.STAGING_API_ORIGIN }}" SITE_ORIGIN="${{ vars.SITE_ORIGIN }}" \
-            pnpm --dir src/Clients/web run build:ssg
-          node tools/seo/check-ssr.mjs
-      - name: Build web + push
-        run: |
-          docker build -f docker/web.Dockerfile -t $REGISTRY/${{ github.repository_owner }}/velora-web:${{ github.sha }} .
-          docker push $REGISTRY/${{ github.repository_owner }}/velora-web:${{ github.sha }}
-      # cosign sign (keyless OIDC) in real pipeline.
-
+  # Migrations run BEFORE the image job: the web image prerenders SSG routes against the
+  # migrated staging API, so the schema/read model must exist first (and the API never
+  # auto-migrates at startup). The migration script backs up first, applies in dependency
+  # order, verifies every schema/table/migration and only then writes artifacts/db-apply.json.
   migrate:
-    name: Separate migration job (not app startup)
-    needs: docker
+    name: Staging migration job (not app startup)
+    needs: verify
     runs-on: ubuntu-latest
     environment: staging
     steps:
@@ -93,40 +95,261 @@ jobs:
 
       - name: Offline SQL/EF consistency
         run: node tools/db/check-sql.mjs
+      - name: Zero-Downtime migration safety gate
+        run: node tools/db/check-migration-safety.mjs
 
-      # Order: Catalog (owns infra) -> Commerce -> Inventory -> Identity.
-      # The script backs up first, waits for PostgreSQL, verifies every schema/table/migration,
-      # and only then writes artifacts/db-apply.json. A failure stops before the marker exists,
-      # so Commerce cannot publish a listing against a half-applied database.
-      - name: Apply migrations + seed + verify + marker
+      # Order: Catalog (owns infra) -> Commerce -> Inventory -> Identity -> Platform -> Content.
+      - name: Apply staging migrations + seed + verify + marker
         env:
           ASPNETCORE_ENVIRONMENT: Staging
           VELORA_DB_URL: "${{ secrets.STAGING_DB }}"
         run: bash tools/db/apply-migrations.sh --seed
 
-      - name: Upload apply marker
+      - name: Upload staging apply marker
         uses: actions/upload-artifact@v4
         with:
           name: db-apply-staging
           path: artifacts/db-apply.json
 
+  docker:
+    name: Build + scan + sign + push images
+    needs: [verify, migrate]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    outputs:
+      api_digest: ${{ steps.push_api.outputs.digest }}
+      web_digest: ${{ steps.push_web.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with: { registry: "${{ env.REGISTRY }}", username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
+      - uses: sigstore/cosign-installer@v3
+        with: { cosign-release: "v2.4.1" }
+
+      - name: Build + push API image
+        id: push_api
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api:${{ github.sha }}
+      - name: Scan API image (Critical/High gate)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api@${{ steps.push_api.outputs.digest }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Sign API image (keyless, by digest) + attest provenance
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api@${{ steps.push_api.outputs.digest }}
+        run: cosign sign --yes "$IMAGE"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-api
+          subject-digest: ${{ steps.push_api.outputs.digest }}
+          push-to-registry: true
+
+      # The web image packages the prerendered SSG build (ADR-003); produce dist against the
+      # migrated staging Catalog API first. Prerequisite: the API exposes Seo:BaseUrl = SITE_ORIGIN.
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.12.0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
+      - name: Prerender web against staging API
+        env:
+          API_ORIGIN: ${{ vars.STAGING_API_ORIGIN }}
+          SITE_ORIGIN: ${{ vars.SITE_ORIGIN }}
+        run: |
+          if [ -z "$API_ORIGIN" ] || [ -z "$SITE_ORIGIN" ]; then
+            echo "::error::vars.STAGING_API_ORIGIN and vars.SITE_ORIGIN must be configured before building the web image."
+            exit 1
+          fi
+          pnpm install --frozen-lockfile --filter @velora/web...
+          pnpm --dir src/Clients/web run build:ssg
+          node tools/seo/check-ssr.mjs
+      - name: Build + push web image
+        id: push_web
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/web.Dockerfile
+          push: true
+          tags: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web:${{ github.sha }}
+      - name: Scan web image (Critical/High gate)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web@${{ steps.push_web.outputs.digest }}
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
+      - name: Sign web image (keyless, by digest) + attest provenance
+        env:
+          IMAGE: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web@${{ steps.push_web.outputs.digest }}
+        run: cosign sign --yes "$IMAGE"
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ env.REGISTRY }}/${{ github.repository_owner }}/velora-web
+          subject-digest: ${{ steps.push_web.outputs.digest }}
+          push-to-registry: true
+
   deploy-staging:
-    name: Deploy staging + smoke + rollback
-    needs: migrate
+    name: Deploy staging + smoke + k6
+    needs: [docker, migrate]
     runs-on: ubuntu-latest
     environment: staging
     steps:
       - uses: actions/checkout@v4
-      - name: Deploy (rolling/blue-green; provider-specific)
-        run: echo "deploy staging ${{ github.sha }}"
-      - name: Smoke
+      - name: Deploy release via provider hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.STAGING_DEPLOY_HOOK }}
+          DEPLOY_TOKEN: ${{ secrets.STAGING_DEPLOY_TOKEN }}
+          RELEASE_SHA: ${{ github.sha }}
+          API_DIGEST: ${{ needs.docker.outputs.api_digest }}
+          WEB_DIGEST: ${{ needs.docker.outputs.web_digest }}
         run: |
-          curl -fsS "$STAGING_BASE/health/live"
-          curl -fsS "$STAGING_BASE/health/ready"
-          curl -fsS "$STAGING_BASE/api/v1/catalog/vehicles?page=1&pageSize=1"
-        env: { STAGING_BASE: "${{ vars.STAGING_BASE_URL }}" }
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::STAGING_DEPLOY_HOOK is not configured. Configure the chosen provider deployment hook (or replace this step with ECS/Helm CLI) and re-run."
+            exit 1
+          fi
+          curl -fsS --retry 3 --max-time 60 -X POST "$DEPLOY_HOOK" \
+            -H "Authorization: Bearer $DEPLOY_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"action\":\"deploy\",\"environment\":\"staging\",\"sha\":\"$RELEASE_SHA\",\"apiDigest\":\"$API_DIGEST\",\"webDigest\":\"$WEB_DIGEST\"}"
+      - name: Smoke (health, readiness, catalog, headers)
+        env:
+          STAGING_BASE: ${{ vars.STAGING_BASE_URL }}
+        run: bash tools/deploy/smoke.sh
+      - uses: grafana/setup-k6-action@v1
       - name: k6 smoke
-        uses: grafana/setup-k6-action@v1
-      - run: k6 run tools/perf/k6/smoke.js
-        env: { VELORA_BASE_URL: "${{ vars.STAGING_BASE_URL }}" }
-      # Rollback on failure: redeploy previous SHA (see docs/operations/runbooks).
+        env:
+          VELORA_BASE_URL: ${{ vars.STAGING_BASE_URL }}
+        run: k6 run tools/perf/k6/smoke.js
+      - name: Record last known good staging SHA
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::RELEASE_TOKEN is not configured; cannot update STAGING_LAST_GOOD_SHA."
+            exit 1
+          fi
+          gh variable set STAGING_LAST_GOOD_SHA --repo "${{ github.repository }}" --body "$TARGET_SHA"
+
+  rollback-staging:
+    name: Rollback staging on deploy failure
+    needs: deploy-staging
+    if: failure() && needs.deploy-staging.result == 'failure'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Roll back to last known good SHA
+        env:
+          ROLLBACK_HOOK: ${{ secrets.STAGING_ROLLBACK_HOOK }}
+          DEPLOY_TOKEN: ${{ secrets.STAGING_DEPLOY_TOKEN }}
+          LAST_GOOD_SHA: ${{ vars.STAGING_LAST_GOOD_SHA }}
+        run: bash tools/deploy/rollback.sh
+      - name: Verify rollback health
+        env:
+          STAGING_BASE: ${{ vars.STAGING_BASE_URL }}
+        run: bash tools/deploy/smoke.sh
+
+  # Production is a separate gated path: it only starts after staging passed and the
+  # `production` GitHub environment (required reviewers) approved the migration.
+  migrate-production:
+    name: Production migration job (manual approval)
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+
+      - name: Offline SQL/EF consistency
+        run: node tools/db/check-sql.mjs
+      - name: Zero-Downtime migration safety gate
+        run: node tools/db/check-migration-safety.mjs
+
+      - name: Apply production migrations + seed + verify + marker
+        env:
+          ASPNETCORE_ENVIRONMENT: Production
+          VELORA_DB_URL: "${{ secrets.PRODUCTION_DB }}"
+        run: bash tools/db/apply-migrations.sh --seed
+
+      - name: Upload production apply marker
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-apply-production
+          path: artifacts/db-apply.json
+
+  deploy-production:
+    name: Deploy production + smoke + k6 (manual approval)
+    needs: [docker, deploy-staging, migrate-production]
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy release via provider hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.PRODUCTION_DEPLOY_HOOK }}
+          DEPLOY_TOKEN: ${{ secrets.PRODUCTION_DEPLOY_TOKEN }}
+          RELEASE_SHA: ${{ github.sha }}
+          API_DIGEST: ${{ needs.docker.outputs.api_digest }}
+          WEB_DIGEST: ${{ needs.docker.outputs.web_digest }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::PRODUCTION_DEPLOY_HOOK is not configured. Configure the chosen provider deployment hook (or replace this step with ECS/Helm CLI) and re-run."
+            exit 1
+          fi
+          curl -fsS --retry 3 --max-time 60 -X POST "$DEPLOY_HOOK" \
+            -H "Authorization: Bearer $DEPLOY_TOKEN" \
+            -H "Content-Type: application/json" \
+            -d "{\"action\":\"deploy\",\"environment\":\"production\",\"sha\":\"$RELEASE_SHA\",\"apiDigest\":\"$API_DIGEST\",\"webDigest\":\"$WEB_DIGEST\"}"
+      - name: Smoke (health, readiness, catalog, headers)
+        env:
+          SMOKE_BASE: ${{ vars.PRODUCTION_BASE_URL }}
+        run: bash tools/deploy/smoke.sh
+      - uses: grafana/setup-k6-action@v1
+      - name: k6 smoke
+        env:
+          VELORA_BASE_URL: ${{ vars.PRODUCTION_BASE_URL }}
+        run: k6 run tools/perf/k6/smoke.js
+      - name: Record last known good production SHA
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TARGET_SHA: ${{ github.sha }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::RELEASE_TOKEN is not configured; cannot update PRODUCTION_LAST_GOOD_SHA."
+            exit 1
+          fi
+          gh variable set PRODUCTION_LAST_GOOD_SHA --repo "${{ github.repository }}" --body "$TARGET_SHA"
+
+  rollback-production:
+    name: Rollback production on deploy failure
+    needs: deploy-production
+    if: failure() && needs.deploy-production.result == 'failure'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: Roll back to last known good SHA
+        env:
+          ROLLBACK_HOOK: ${{ secrets.PRODUCTION_ROLLBACK_HOOK }}
+          DEPLOY_TOKEN: ${{ secrets.PRODUCTION_DEPLOY_TOKEN }}
+          LAST_GOOD_SHA: ${{ vars.PRODUCTION_LAST_GOOD_SHA }}
+        run: bash tools/deploy/rollback.sh
+      - name: Verify rollback health
+        env:
+          SMOKE_BASE: ${{ vars.PRODUCTION_BASE_URL }}
+        run: bash tools/deploy/smoke.sh

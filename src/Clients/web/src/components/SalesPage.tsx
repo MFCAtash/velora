@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Link } from '../i18n/LocalizedLink';
 import { fetchVehicles, type VehicleCard } from '../api/catalog';
-import { ApiError, api } from '../api/sdk';
+import { ApiError, api, createIdempotencyKey, type PaymentIntentDto } from '../api/sdk';
 import { useAuth } from '../auth/useAuth';
 import { useI18n } from '../i18n/useI18n';
 import { Button } from './ui/Button';
@@ -153,7 +154,11 @@ const PURCHASE_FORM_ID = 'purchase-request';
 export function SalesPage() {
   const { t, formatNumber, formatDateTime } = useI18n();
   const { user } = useAuth();
+  const navigate = useNavigate();
   const purchaseAction = useActionButton();
+  const [paymentIntents, setPaymentIntents] = useState<PaymentIntentDto[]>([]);
+  const [paymentBusyId, setPaymentBusyId] = useState<string | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
 
   const [vehicles, setVehicles] = useState<VehicleCard[]>([]);
   const [purchaseValues, setPurchaseValues] = useState<PurchaseRequestFormValues>(PURCHASE_REQUEST_EMPTY);
@@ -242,11 +247,15 @@ export function SalesPage() {
   const [financeProofFile, setFinanceProofFile] = useState<File | null>(null);
   const [financeConfirmOpen, setFinanceConfirmOpen] = useState(false);
   const [financeBusy, setFinanceBusy] = useState(false);
+  const [financeError, setFinanceError] = useState<string | null>(null);
 
   // Phase B orders (saga-created after finance confirmation)
   const [orders, setOrders] = useState<OrderDto[]>([]);
   const [selectedOrderId, setSelectedOrderId] = useState('');
-  const [orderTimeline, setOrderTimeline] = useState<OrderTimelineItemDto[]>([]);
+  const [orderTimeline, setOrderTimeline] = useState<{ orderId: string; items: OrderTimelineItemDto[] }>({
+    orderId: '',
+    items: []
+  });
   const [deliveryCity, setDeliveryCity] = useState('');
   const [deliveryAddress, setDeliveryAddress] = useState('');
   const [deliveryScheduledAt, setDeliveryScheduledAt] = useState('');
@@ -255,20 +264,14 @@ export function SalesPage() {
 
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
-  const isStaff = useMemo(() => {
-    const roles = user?.roles ?? [];
-    return roles.some((role) => ['Admin', 'SalesAgent', 'SalesManager', 'Finance', 'Support'].includes(role));
-  }, [user]);
-
-  const isFinance = useMemo(() => {
-    const roles = user?.roles ?? [];
-    return roles.some((role) => ['Admin', 'Finance'].includes(role));
-  }, [user]);
-
-  const canManageOrders = useMemo(() => {
-    const roles = user?.roles ?? [];
-    return roles.some((role) => ['Admin', 'SalesAgent', 'SalesManager'].includes(role));
-  }, [user]);
+  // RBAC mirrors the server matrix: Support reads leads/orders but has no Quotation grant;
+  // Finance confirms payments but has no Lead grant. A 403 on one panel must not blank the page.
+  const roles = user?.roles ?? [];
+  const canReadLeads = roles.some((role) => ['Admin', 'SalesAgent', 'SalesManager', 'Support'].includes(role));
+  const canManageQuotations = roles.some((role) => ['Admin', 'SalesAgent', 'SalesManager'].includes(role));
+  const canReadAllOrders = canReadLeads;
+  const isFinance = roles.some((role) => ['Admin', 'Finance'].includes(role));
+  const canManageOrders = canManageQuotations;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -285,38 +288,52 @@ export function SalesPage() {
 
     let cancelled = false;
     void (async () => {
-      try {
-        const quotations = await api.get<QuotationDto[]>(`${salesBase}/me/quotations`);
-        if (cancelled) return;
-        setMyQuotations(quotations);
-        if (isStaff) {
-          const loadedLeads = await api.get<PurchaseRequestDto[]>(`${salesBase}/leads`);
-          if (!cancelled) setLeads(loadedLeads);
-        }
-        if (isFinance) {
-          const financeQuotations = await api.get<QuotationDto[]>(`${salesBase}/finance-quotations`);
-          if (!cancelled) setStaffQuotations(financeQuotations);
-        }
-        if (canManageOrders) {
-          const loadedOrders = await api.get<OrderDto[]>(`${salesBase}/orders`);
-          if (!cancelled) setOrders(loadedOrders);
-        } else {
-          const myOrders = await api.get<OrderDto[]>(`${salesBase}/me/orders`);
-          if (!cancelled) setOrders(myOrders);
-        }
-        if (!cancelled) setError(null);
-      } catch {
-        if (!cancelled) setError(t('sales.failed'));
-      } finally {
-        if (!cancelled) setLoading(false);
+      // Each section loads independently: a 403 on an optional staff panel must not hide
+      // the user's own quotations/orders.
+      const tasks: Promise<void>[] = [
+        api.get<QuotationDto[]>(`${salesBase}/me/quotations`).then((quotations) => {
+          if (!cancelled) setMyQuotations(quotations);
+        }),
+      ];
+      if (canReadLeads) {
+        tasks.push(
+          api.get<PurchaseRequestDto[]>(`${salesBase}/leads`).then((loadedLeads) => {
+            if (!cancelled) setLeads(loadedLeads);
+          })
+        );
       }
+      if (isFinance) {
+        tasks.push(
+          api.get<QuotationDto[]>(`${salesBase}/finance-quotations`).then((financeQuotations) => {
+            if (!cancelled) setStaffQuotations(financeQuotations);
+          })
+        );
+      }
+      tasks.push(
+        api.get<PaymentIntentDto[]>('/api/v1/commerce/payments/me/intents').then((loadedIntents) => {
+          if (!cancelled) setPaymentIntents(loadedIntents);
+        })
+      );
+      tasks.push(
+        (canReadAllOrders
+          ? api.get<OrderDto[]>(`${salesBase}/orders`)
+          : api.get<OrderDto[]>(`${salesBase}/me/orders`)
+        ).then((loadedOrders) => {
+          if (!cancelled) setOrders(loadedOrders);
+        })
+      );
+      const results = await Promise.allSettled(tasks);
+      if (cancelled) return;
+      const anyFailed = results.some((result) => result.status === 'rejected');
+      setError(anyFailed ? t('sales.failed') : null);
+      setLoading(false);
     })();
 
     return () => {
       cancelled = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [user, reloadKey, isStaff, isFinance, canManageOrders]);
+  }, [user, reloadKey, canReadLeads, canReadAllOrders, isFinance]);
 
   async function submitPurchaseRequest(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -371,6 +388,7 @@ export function SalesPage() {
   function requestFinanceConfirm(event: FormEvent): void {
     event.preventDefault();
     setError(null);
+    setFinanceError(null);
     if (!financeQuotationId) {
       setError(t('sales.failed'));
       return;
@@ -381,6 +399,7 @@ export function SalesPage() {
   async function confirmFinance(): Promise<void> {
     setFinanceBusy(true);
     setError(null);
+    setFinanceError(null);
 
     try {
       let proofAssetId = financeProofAssetId || null;
@@ -389,6 +408,9 @@ export function SalesPage() {
         formData.append('file', financeProofFile);
         const uploaded = await api.postForm<{ proofAssetId: string }>(`${salesBase}/finance-proof`, formData);
         proofAssetId = uploaded.proofAssetId;
+        // Remember the uploaded asset so retrying the confirmation does not upload it again.
+        setFinanceProofAssetId(proofAssetId);
+        setFinanceProofFile(null);
       }
 
       await api.post(`${salesBase}/quotations/${financeQuotationId}/confirm-finance`, {
@@ -413,12 +435,15 @@ export function SalesPage() {
       setFinanceNotes('');
       setFinanceProofFile(null);
       setFinanceQuotationId('');
+      setFinanceConfirmOpen(false);
       reload();
     } catch {
-      setError(t('sales.failed'));
+      // Keep the dialog and the filled fields open so the operator can correct and retry.
+      const message = t('sales.failed');
+      setError(message);
+      setFinanceError(message);
     } finally {
       setFinanceBusy(false);
-      setFinanceConfirmOpen(false);
     }
   }
 
@@ -451,6 +476,27 @@ export function SalesPage() {
     }
   }
 
+  async function startPayment(quotationId: string, kind: 'Deposit' | 'Full'): Promise<void> {
+    if (paymentBusyId) return;
+    setPaymentBusyId(`${quotationId}:${kind}`);
+    setPaymentError(null);
+    try {
+      const intent = await api.post<PaymentIntentDto>(
+        '/api/v1/commerce/payments/intents',
+        { quotationId, kind },
+        undefined,
+        { idempotencyKey: createIdempotencyKey() }
+      );
+      navigate(`/payments/${intent.id}`);
+    } catch (cause) {
+      const detail =
+        cause instanceof ApiError ? cause.problem?.detail || cause.problem?.title : undefined;
+      setPaymentError(detail || t('payments.createFailed'));
+    } finally {
+      setPaymentBusyId(null);
+    }
+  }
+
   useEffect(() => {
     if (!selectedOrderId) {
       return;
@@ -460,7 +506,7 @@ export function SalesPage() {
     void api
       .get<OrderTimelineItemDto[]>(`${salesBase}/orders/${selectedOrderId}/timeline`)
       .then((items) => {
-        if (!cancelled) setOrderTimeline(items);
+        if (!cancelled) setOrderTimeline({ orderId: selectedOrderId, items });
       })
       .catch(() => {
         if (!cancelled) setError(t('sales.failed'));
@@ -519,7 +565,9 @@ export function SalesPage() {
 
   const selectedOrder = orders.find((order) => order.id === selectedOrderId) ?? null;
   const financeQuotation = staffQuotations.find((quotation) => quotation.id === financeQuotationId) ?? null;
-  const visibleTimeline = selectedOrderId ? orderTimeline : [];
+  // Keyed by order id so a previous order's timeline never flashes under the new selection.
+  const visibleTimeline =
+    selectedOrderId && orderTimeline.orderId === selectedOrderId ? orderTimeline.items : [];
   const purchaseStep = orders.length > 0 ? 3 : myQuotations.length > 0 ? 2 : 1;
   const nextOrderStatuses: Record<string, string[]> = {
     Confirmed: ['Preparation', 'Cancelled'],
@@ -710,6 +758,26 @@ export function SalesPage() {
                         <button type="button" className="link-button danger-link" onClick={() => void respond(quotation.id, 'reject')}>{t('sales.reject')}</button>
                       </>
                     ) : null}
+                    {quotation.status === 'Accepted' && !quotation.financeConfirmedAt ? (
+                      <>
+                        <button
+                          type="button"
+                          className="button button-primary"
+                          disabled={paymentBusyId !== null}
+                          onClick={() => void startPayment(quotation.id, 'Full')}
+                        >
+                          {t('payments.payFull')}
+                        </button>
+                        <button
+                          type="button"
+                          className="button"
+                          disabled={paymentBusyId !== null}
+                          onClick={() => void startPayment(quotation.id, 'Deposit')}
+                        >
+                          {t('payments.payDeposit')}
+                        </button>
+                      </>
+                    ) : null}
                     <a className="link-button" href={`${salesBase}/quotations/${quotation.id}/document.html`} target="_blank" rel="noreferrer">
                       {t('sales.openDocument')}
                     </a>
@@ -720,6 +788,25 @@ export function SalesPage() {
                 </li>
               ))}
             </ul>
+            {paymentError ? <p className="auth-error" role="alert">{paymentError}</p> : null}
+            {paymentIntents.length > 0 ? (
+              <div className="sales-payments">
+                <h4>{t('payments.myPayments')}</h4>
+                <ul className="saved-list">
+                  {paymentIntents.map((intent) => (
+                    <li key={intent.id}>
+                      <strong>{intent.kind} — {intent.provider}</strong>
+                      <span className="saved-params">
+                        <MoneyText amount={intent.amount} currency={intent.currency} size="sm" /> · {intent.status}
+                      </span>
+                      <div className="garage-vehicle-actions">
+                        <Link className="link-button" to={`/payments/${intent.id}`}>{t('payments.track')}</Link>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </section>
         </div>
 
@@ -930,81 +1017,83 @@ export function SalesPage() {
           </section>
         ) : null}
 
-        {isStaff ? (
+        {canReadLeads ? (
           <section className="sales-admin" aria-label={t('sales.admin')}>
             <h3>{t('sales.admin')}</h3>
 
             <a className="button" href={`${salesBase}/leads/export.csv`}>{t('sales.exportCsv')}</a>
 
             <div className="sales-grid">
-              <form className="auth-form" onSubmit={(event) => void submitQuotation(event)}>
-                <h4>{t('sales.createQuotation')}</h4>
-                <Select
-                  id="quotation-lead"
-                  label={t('sales.lead')}
-                  value={quoteLeadId}
-                  required
-                  options={[
-                    { value: '', label: t('garage.chooseVehicle') },
-                    ...leads.map((lead) => ({
-                      value: lead.id,
-                      label: `${lead.customerName} — ${lead.vehicleId} — ${lead.status}`
-                    }))
-                  ]}
-                  onChange={(event) => setQuoteLeadId(event.target.value)}
-                />
-                <Input
-                  id="quotation-currency"
-                  label={t('sales.currency')}
-                  value={quoteCurrency}
-                  maxLength={3}
-                  required
-                  onChange={(event) => setQuoteCurrency(event.target.value.toUpperCase())}
-                />
-                <Input
-                  id="quotation-base-price"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  label={t('sales.basePrice')}
-                  value={quoteBase}
-                  required
-                  onChange={(event) => setQuoteBase(event.target.value)}
-                />
-                <Input
-                  id="quotation-additional-price"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  label={t('sales.additionalPrice')}
-                  value={quoteAdditional}
-                  onChange={(event) => setQuoteAdditional(event.target.value)}
-                />
-                <Input
-                  id="quotation-tax"
-                  type="number"
-                  min={0}
-                  step="0.01"
-                  label={t('sales.tax')}
-                  value={quoteTax}
-                  onChange={(event) => setQuoteTax(event.target.value)}
-                />
-                <Input
-                  id="quotation-trim"
-                  label={t('sales.trim')}
-                  value={quoteTrim}
-                  maxLength={120}
-                  onChange={(event) => setQuoteTrim(event.target.value)}
-                />
-                <Textarea
-                  id="quotation-notes"
-                  label={t('sales.notes')}
-                  value={quoteNotes}
-                  maxLength={2000}
-                  onChange={(event) => setQuoteNotes(event.target.value)}
-                />
-                <button type="submit" className="button">{t('sales.createQuotation')}</button>
-              </form>
+              {canManageQuotations ? (
+                <form className="auth-form" onSubmit={(event) => void submitQuotation(event)}>
+                  <h4>{t('sales.createQuotation')}</h4>
+                  <Select
+                    id="quotation-lead"
+                    label={t('sales.lead')}
+                    value={quoteLeadId}
+                    required
+                    options={[
+                      { value: '', label: t('garage.chooseVehicle') },
+                      ...leads.map((lead) => ({
+                        value: lead.id,
+                        label: `${lead.customerName} — ${lead.vehicleId} — ${lead.status}`
+                      }))
+                    ]}
+                    onChange={(event) => setQuoteLeadId(event.target.value)}
+                  />
+                  <Input
+                    id="quotation-currency"
+                    label={t('sales.currency')}
+                    value={quoteCurrency}
+                    maxLength={3}
+                    required
+                    onChange={(event) => setQuoteCurrency(event.target.value.toUpperCase())}
+                  />
+                  <Input
+                    id="quotation-base-price"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    label={t('sales.basePrice')}
+                    value={quoteBase}
+                    required
+                    onChange={(event) => setQuoteBase(event.target.value)}
+                  />
+                  <Input
+                    id="quotation-additional-price"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    label={t('sales.additionalPrice')}
+                    value={quoteAdditional}
+                    onChange={(event) => setQuoteAdditional(event.target.value)}
+                  />
+                  <Input
+                    id="quotation-tax"
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    label={t('sales.tax')}
+                    value={quoteTax}
+                    onChange={(event) => setQuoteTax(event.target.value)}
+                  />
+                  <Input
+                    id="quotation-trim"
+                    label={t('sales.trim')}
+                    value={quoteTrim}
+                    maxLength={120}
+                    onChange={(event) => setQuoteTrim(event.target.value)}
+                  />
+                  <Textarea
+                    id="quotation-notes"
+                    label={t('sales.notes')}
+                    value={quoteNotes}
+                    maxLength={2000}
+                    onChange={(event) => setQuoteNotes(event.target.value)}
+                  />
+                  <button type="submit" className="button">{t('sales.createQuotation')}</button>
+                </form>
+              ) : null}
 
               <ul className="saved-list">
                 {leads.map((lead) => (
@@ -1042,9 +1131,13 @@ export function SalesPage() {
         confirmLabel={t('sales.confirmFinance')}
         onConfirm={() => void confirmFinance()}
         onCancel={() => {
-          if (!financeBusy) setFinanceConfirmOpen(false);
+          if (!financeBusy) {
+            setFinanceConfirmOpen(false);
+            setFinanceError(null);
+          }
         }}
         busy={financeBusy}
+        error={financeError}
       />
 
       {leadPrompt ? (

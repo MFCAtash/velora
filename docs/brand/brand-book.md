@@ -102,7 +102,7 @@
 - **سطوح:** شیشهٔ مات با بازتاب لبه (`GlassPanel`)، رنگ‌تاب منشوری (`PrismSheen`)، دکمه‌های هاله‌ای
   (`GlowButton`)، نشان‌های گرد درخشان (`HaloBadge`)، ورودی با هالهٔ تمرکز (`FocusField`).
 - **خرید و اعتماد:** `MoneyText`/`PriceTag`، `ProvenanceBadge`، `StepProgress`، `UploadDropzone`،
-  `StepUpDialog` (فقط تأیید UI)، `VehicleGalleryPro`.
+  `StepUpDialog` (فقط تأیید UI).
 - **عملیات:** `DataGrid`، `KpiCard`، `Sparkline`، `CommandPalette`، `NotificationCenter`،
   `PreferencePanel`، `CurrencySwitcher`، `CompareDock`.
 - همهٔ دیالوگ‌ها/پالت‌ها تلهٔ فوکوس، بستن با Escape و بازگشت فوکوس دارند؛ آیکن‌های تزئینی

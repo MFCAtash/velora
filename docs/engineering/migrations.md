@@ -14,6 +14,11 @@
 6. هیچ migrationی به schema ماژول دیگر دست نمی‌زند (مالکیت ADR-006)؛ جدول‌های `infra` استثنای
    پلتفرمی‌اند و مالک migration آن ماژول اول (Catalog) است.
 7. هر migration باید در CI روی یک PostgreSQL تازه و روی snapshot تولیدی (بکاپ) تست شود.
+8. دروازهٔ خودکار Zero-Downtime (`node tools/db/check-migration-safety.mjs`) در migration job و
+   `apply-migrations` اجرا می‌شود: `Up` نباید `DropTable`/`DropColumn`/`Rename*`/`AlterColumn`/
+   `DropIndex`، `AddColumn(nullable: false)` بدون default یا SQL حذفی داشته باشد. استثنا فقط با
+   حاشیه‌نویسی بازبینی‌شدهٔ `// migration-safety: allow <reason>` و migrationهای قدیمی در
+   `tools/db/migration-safety-baseline.json` مجاز است.
 
 ## اجرا
 ```powershell
@@ -41,3 +46,4 @@ dotnet ef database update --project src/Modules/Catalog/Velora.Catalog.Infrastru
 - [ ] `Down` تست شده یا صریحاً مستند شده که restore لازم است.
 - [ ] اسکریپت idempotent در artifact CI تولید شده.
 - [ ] بکاپ قبل از contract + `verify.mjs` بعد از restore.
+- [ ] `pnpm db:check-migration-safety` و `pnpm db:check-sql` سبز هستند.

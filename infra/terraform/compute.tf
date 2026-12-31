@@ -42,6 +42,7 @@ data "aws_iam_policy_document" "execution_secrets" {
     resources = [
       aws_secretsmanager_secret.db_url.arn,
       aws_secretsmanager_secret.smtp_password.arn,
+      aws_secretsmanager_secret.redis_url.arn,
     ]
   }
 }
@@ -160,10 +161,10 @@ locals {
     { name = "Media__S3__Region", value = var.aws_region },
     { name = "Media__S3__Prefix", value = var.media_key_prefix },
     { name = "Media__S3__PublicBaseUrl", value = "https://${aws_cloudfront_distribution.media.domain_name}" },
-    # Session carts are shared through ElastiCache Redis (TLS in transit, no auth token
-    # wired yet). StartupConfigurationGuard rejects the in-process store in Production.
+    # Session carts are shared through ElastiCache Redis (TLS + AUTH token). The connection
+    # string is injected from Secrets Manager below so the token never appears in plain env.
+    # StartupConfigurationGuard rejects the in-process store in Production.
     { name = "Cart__Provider", value = "Redis" },
-    { name = "Cart__Redis__ConnectionString", value = "${aws_elasticache_replication_group.this.primary_endpoint_address}:6379,ssl=true,abortConnect=false" },
   ]
 
   api_environment_with_otel = concat(
@@ -187,6 +188,10 @@ locals {
       [{
         name      = "VELORA_DB_URL"
         valueFrom = aws_secretsmanager_secret.db_url.arn
+      },
+      {
+        name      = "Cart__Redis__ConnectionString"
+        valueFrom = aws_secretsmanager_secret.redis_url.arn
       }],
       # Authenticated relays need the password secret; plaintext local sinks do not.
       var.smtp_username == "" ? [] : [{
@@ -202,7 +207,7 @@ locals {
     }]
 
     healthCheck = {
-      command     = ["CMD-SHELL", "curl -fsS http://localhost:8080/health/live || exit 1"]
+      command     = ["CMD-SHELL", "curl -fsS http://localhost:8080/health/ready || exit 1"]
       interval    = 30
       timeout     = 5
       retries     = 3
@@ -311,7 +316,15 @@ resource "aws_lb" "this" {
   enable_deletion_protection = var.environment == "prod"
   drop_invalid_header_fields = true
 
+  access_logs {
+    bucket  = aws_s3_bucket.alb_logs.bucket
+    prefix  = "alb"
+    enabled = true
+  }
+
   tags = { Name = "${local.name}-alb" }
+
+  depends_on = [aws_s3_bucket_policy.alb_logs]
 }
 
 resource "aws_lb_target_group" "api" {
@@ -325,7 +338,7 @@ resource "aws_lb_target_group" "api" {
 
   health_check {
     enabled             = true
-    path                = "/health/live"
+    path                = "/health/ready"
     protocol            = "HTTP"
     matcher             = "200"
     interval            = 30
@@ -469,6 +482,10 @@ resource "aws_ecs_service" "api" {
     rollback = true
   }
 
+  lifecycle {
+    ignore_changes = [desired_count]
+  }
+
   depends_on = [
     aws_lb_listener_rule.api,
     aws_lb_listener_rule.health,
@@ -510,6 +527,10 @@ resource "aws_ecs_service" "web" {
   deployment_circuit_breaker {
     enable   = true
     rollback = true
+  }
+
+  lifecycle {
+    ignore_changes = [desired_count]
   }
 
   depends_on = [aws_lb_listener.http]

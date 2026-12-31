@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { fetchVehicles, type VehicleCard } from '../api/catalog';
+import { fetchVehicle, type VehicleCard } from '../api/catalog';
 
 interface VehicleMapState {
   key: string;
@@ -23,18 +23,26 @@ export function useCartVehicles(vehicleIds: string[]) {
     if (!key) return;
 
     const controller = new AbortController();
-    fetchVehicles({ pageSize: 100 }, controller.signal)
-      .then((page) => {
-        if (controller.signal.aborted) return;
-        const vehicles: Record<string, VehicleCard> = {};
-        for (const vehicle of page.items) vehicles[vehicle.id] = vehicle;
-        setState({ key, vehicles, failed: false });
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setState({ key, vehicles: {}, failed: true });
+    const ids = vehicleIds;
+    // Resolve each cart line directly by id: the old first-page fetch missed vehicles beyond
+    // the first 100 and those without images.
+    void Promise.allSettled(ids.map((id) => fetchVehicle(id, controller.signal))).then((results) => {
+      if (controller.signal.aborted) return;
+      const vehicles: Record<string, VehicleCard> = {};
+      let anyFailed = false;
+      results.forEach((result) => {
+        if (result.status === 'fulfilled') {
+          vehicles[result.value.card.id] = result.value.card;
+        } else {
+          anyFailed = true;
+        }
       });
+      setState({ key, vehicles, failed: anyFailed });
+    });
 
     return () => controller.abort();
+    // idsKey is derived from vehicleIds; key captures membership.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
   const loading = key !== '' && state.key !== key;

@@ -94,6 +94,52 @@ deliberately by updating the connection-string secret; keep the original instanc
 promotion is confirmed. Record the drill timestamp, restore target, verification output, and
 measured RTO here.
 
+## Quarterly PITR drill (procedure + evidence)
+
+Run this drill at least quarterly and before Go/No-Go. **Never target the live instance or a
+prod-looking scratch name**; the tool refuses `prod` identifiers by design.
+
+**Preconditions**
+- [ ] Applied staging/production stack with `db_backup_retention_days >= 14`, `storage_encrypted`,
+      deletion protection, and `delete_automated_backups = false` in prod.
+- [ ] AWS credentials scoped to `rds:DescribeDBInstances` / `rds:RestoreDBInstanceFromPointInTime`
+      / `rds:DeleteDBInstance` (scratch teardown), and the private data subnet group + scratch
+      security group IDs.
+- [ ] A recorded target timestamp (incident simulation, e.g. 10 minutes before a known change) and
+      a named drill owner. No credentials in shell history or evidence files.
+
+**Steps**
+1. Dry-run first (no AWS call) and capture the exact command:
+   `node tools/db/restore-pitr.mjs --source <source-instance> --target velora-pitr-drill-<yyyymmdd> --at <ISO-8601-with-timezone> --subnet-group <private-data-subnet-group> --security-group <scratch-sg-id>`
+2. Record `T0`, then execute the same command with `--execute`. Wait for the new scratch instance
+   to become `available` (`aws rds wait db-instance-available --db-instance-identifier ...`) and
+   record `T1` (restore wall time).
+3. Point `VELORA_RESTORE_URL` at the scratch endpoint and run `node tools/db/verify.mjs --strict`
+   (schemas, tables, EF migration history, seeded counts). Then run the smoke/integration checks
+   against the scratch endpoint (`/health/ready`, catalog list, outbox health). Record `T2`.
+4. Measure: **RTO** = `T2 - T0` (target ≤ 60 minutes); **RPO** = gap between the requested
+   restore time (or latest restorable time) and the last confirmed committed data. Confirm no
+   dead letters and outbox backlog age below SLO.
+5. Tear down the scratch instance (`aws rds delete-db-instance --db-instance-identifier
+   velora-pitr-drill-<yyyymmdd> --skip-final-snapshot --delete-automated-backups`) after evidence
+   is captured. In a real incident, switch the connection-string secret to the restored instance,
+   verify, and keep the original instance read-only until promotion is confirmed.
+
+**Evidence log (fill on each drill; keep outside the repo if it contains internal hostnames)**
+| Date | Environment/source | Target instance | Requested at | Available at | RTO | RPO | Verify result | Performed by | Notes |
+|---|---|---|---|---|---|---|---|---|---|
+| — | — | — | — | — | — | — | — | — | No AWS drill executed yet (no cloud credentials in this workspace); dry-run builder tested by `tools/db/lib/pitr.test.mjs` |
+
+**Local dry-run proof (works without AWS)**
+```powershell
+node --test tools/db/lib/pitr.test.mjs
+$env:VELORA_RDS_SOURCE = 'velora-staging-postgres'
+node tools/db/restore-pitr.mjs --target velora-pitr-drill-local --latest `
+  --subnet-group private-data-subnet-group --security-group sg-scratch
+```
+The dry-run prints the AWS command and never calls AWS. It is **not** a substitute for the timed
+cloud drill above; the evidence table must remain marked unverified until a real restore runs.
+
 ## Self-managed pgBackRest (template; not provisioned or executed)
 1. Copy `infra/backup/pgbackrest.conf.example` outside the repo (e.g. `/etc/velora/pgbackrest.conf`),
    replace the bucket/region/`pg1-*` values, and supply S3 credentials through the IAM instance

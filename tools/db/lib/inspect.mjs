@@ -153,7 +153,7 @@ export async function collectReport(connectionString, options = {}) {
   };
 }
 
-/** Structural gate: all four schemas, required tables, and at least one applied migration each. */
+/** Structural gate: all six schemas, required tables, and at least one applied migration each. */
 export function structuralProblems(report) {
   if (!report.ok && report.unavailable) {
     return [report.error ?? 'database unavailable'];

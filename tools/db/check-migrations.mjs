@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Migration gate: fails unless all four schemas exist, every required table is present and
+// Migration gate: fails unless all six schemas exist, every required table is present and
 // each module has at least one applied migration. Used by the deploy job before the marker.
 //   VELORA_DB_URL=... node tools/db/check-migrations.mjs --json --out artifacts/db-verify.json
 // Exit codes: 0 ok, 1 incomplete, 2 database/client unavailable.

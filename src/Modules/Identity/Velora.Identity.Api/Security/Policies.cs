@@ -32,6 +32,7 @@ public static class Policies
 public static class SecurityClaims
 {
     public const string SecurityStamp = "security_stamp";
+    public const string SessionId = "velora_session_id";
     public const string Amr = "amr";
     public const string AmrMfa = "mfa";
     public const string ObjectOwner = "owner_id";

@@ -114,6 +114,7 @@ public static class DependencyInjection
         {
             services.AddSingleton<IUserRepository, InMemoryUserRepository>();
             services.AddSingleton<ISessionStore, InMemorySessionStore>();
+            services.AddScoped<IUserPrivacyService, InMemoryUserPrivacyService>();
             services.AddSingleton<IOneTimeTokenStore, InMemoryOneTimeTokenStore>();
             services.AddSingleton<IEmailOutbox, InMemoryEmailOutbox>();
             services.AddScoped<IIdentityEmailNotifier, IdentityEmailNotifier>();

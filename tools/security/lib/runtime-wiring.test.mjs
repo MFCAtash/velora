@@ -18,6 +18,9 @@ function actualFiles() {
     blackbox: read('docker/blackbox/blackbox.yml'),
     minioPolicy: read('docker/minio/processed-anonymous.json'),
     alertRules: read('infra/observability/alert-rules.yaml'),
+    grafanaDatasource: read('infra/observability/grafana/provisioning/datasources/prometheus.yml'),
+    grafanaDashboards: read('infra/observability/grafana/provisioning/dashboards/velora.yml'),
+    grafanaDashboard: read('infra/observability/grafana/dashboards/velora-overview.json'),
     diagnostics: read('src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs'),
     cartStore: read('src/Modules/Commerce/Velora.Commerce.Api/Cart/RedisCartSessionStore.cs'),
     emailProcessor: read('src/Modules/Identity/Velora.Identity.Infrastructure/EmailOutboxProcessor.cs'),
@@ -106,6 +109,24 @@ test('rejects a missing cart fallback alert or gauge wiring', () => {
   assert.match(failures, /Redis cart store must update the cart fallback gauge/);
 });
 
+test('rejects missing or unsafe Grafana provisioning', () => {
+  const files = actualFiles();
+  files.compose = files.compose
+    .replace('GF_AUTH_ANONYMOUS_ENABLED: "false"', 'GF_AUTH_ANONYMOUS_ENABLED: "true"')
+    .replace('./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro', './infra/observability/grafana/dashboards:/var/lib/grafana/dashboards');
+  files.grafanaDatasource = files.grafanaDatasource.replace('http://prometheus:9090', 'http://localhost:9090');
+  files.grafanaDashboard = files.grafanaDashboard
+    .replaceAll('velora_outbox_dead_lettered_total', 'outbox_dead_letters')
+    .replace('velora_email_outbox_oldest_pending_age_seconds', 'email_oldest_pending');
+  const failures = runtimeWiringFailures(files).join('\n');
+  assert.match(failures, /must disable anonymous access/);
+  assert.match(failures, /must not enable anonymous access/);
+  assert.match(failures, /must mount dashboards read-only/);
+  assert.match(failures, /datasource must point at the compose Prometheus service/);
+  assert.match(failures, /must show outbox dead letters/);
+  assert.match(failures, /must show email oldest pending age/);
+});
+
 test('rejects missing email outbox metrics, instrumentation, or alerts', () => {
   const files = actualFiles();
   files.alertRules = files.alertRules
@@ -139,13 +160,16 @@ test('rejects missing email outbox metrics, instrumentation, or alerts', () => {
 test('rejects Redis cart credentials in Terraform and unencrypted cache', () => {
   const files = actualFiles();
   files.compute = files.compute.replace(
-    '${aws_elasticache_replication_group.this.primary_endpoint_address}:6379,ssl=true,abortConnect=false',
-    '${aws_elasticache_replication_group.this.primary_endpoint_address}:6379,password=secret,abortConnect=false',
+    'valueFrom = aws_secretsmanager_secret.redis_url.arn',
+    'value = "cache:6379,password=secret"',
   );
-  files.cache = files.cache.replace('transit_encryption_enabled = true', 'transit_encryption_enabled = false');
+  files.cache = files.cache
+    .replace('auth_token                 = var.redis_auth_token', 'auth_token                 = "plaintext-token-value"')
+    .replace('transit_encryption_enabled = true', 'transit_encryption_enabled = false');
   const failures = runtimeWiringFailures(files).join('\n');
-  assert.match(failures, /TLS ElastiCache endpoint connection string/);
+  assert.match(failures, /Redis connection string from Secrets Manager/);
   assert.match(failures, /must not embed credentials/);
+  assert.match(failures, /must require AUTH via the sensitive variable/);
   assert.match(failures, /in-transit encryption/);
 });
 

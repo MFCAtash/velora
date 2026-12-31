@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { fetchVehicles, type VehicleCard } from '../api/catalog';
+import { fetchSimilarVehicles, fetchVehicles, type VehicleCard } from '../api/catalog';
 import { useReferencePrices } from '../reference/useReferencePrice';
 
 export interface SimilarQuery {
@@ -68,19 +68,33 @@ export function useSimilarVehicles({
   const [state, setState] = useState<{ key: string; items: VehicleCard[] }>({ key: '', items: [] });
 
   useEffect(() => {
-    if (!bodyType || !enabled) return;
+    if (!excludeId || !bodyType || !enabled) return;
 
     const controller = new AbortController();
-    fetchVehicles({ bodyType, pageSize: 24, sort: 'relevance' }, controller.signal)
-      .then((page) => {
-        if (!controller.signal.aborted) setState({ key: bodyType, items: page.items });
+    // Prefer the server-side taxonomy ranking (body/fuel/brand/drivetrain, no price/VIN). If it
+    // fails or returns nothing, fall back to the existing same-body catalog query so the rail
+    // keeps working during a partial backend rollout.
+    async function load(): Promise<VehicleCard[]> {
+      try {
+        const similar = await fetchSimilarVehicles(excludeId, Math.max(limit, 12), controller.signal);
+        if (similar.length > 0) return similar;
+      } catch {
+        if (controller.signal.aborted) return [];
+      }
+      const page = await fetchVehicles({ bodyType, pageSize: 24, sort: 'relevance' }, controller.signal);
+      return page.items;
+    }
+
+    load()
+      .then((items) => {
+        if (!controller.signal.aborted) setState({ key: bodyType, items });
       })
       .catch(() => {
         if (!controller.signal.aborted) setState({ key: bodyType, items: [] });
       });
 
     return () => controller.abort();
-  }, [bodyType, enabled]);
+  }, [bodyType, enabled, excludeId, limit]);
 
   return useMemo(() => {
     const pool = state.key === bodyType ? state.items : [];

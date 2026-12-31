@@ -5,7 +5,8 @@ export interface CartContextValue {
   items: CartLine[];
   count: number;
   loading: boolean;
-  error: boolean;
+  loadError: boolean;
+  mutationError: boolean;
   pendingId: string | null;
   drawerOpen: boolean;
   openDrawer: () => void;

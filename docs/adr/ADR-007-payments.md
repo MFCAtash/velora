@@ -46,5 +46,29 @@
 - **C1:** **Escrow کامل + Reconciliation خودکار + Refund + Chargeback + Webhook + KYC/تحریم.** 
 - **no card data**; **no-leak**; secrets. **ارائه‌دهنده‌ی نهایی پس از ارزیابی ۲ گزینه + Legal + بازار.** 
 
+## وضعیت پیاده‌سازی (۲۰۲۶-۱۲-۳۱)
+- **MVP-0** (حواله‌ی دستی + تأیید مالی + CSV + PDF) پیاده‌سازی و تست شده است.
+- **MVP-1 (بستر آماده، ارائه‌دهنده باز):** دامنه‌ی `PaymentIntent` (Deposit/Full/Balance، چرخه‌ی
+  وضعیت، ایندکس‌های یکتای intent فعال و concurrency token)، `IPaymentMethod`، آداپتور غیرتولیدی
+  `demo-hosted` (در Production مسدود)، آداپتور **کاندید sandbox-ready** `stripe` (Checkout Sessions،
+  refund API، پارس رویدادهای `checkout.session.*` و هدر `Stripe-Signature`؛ هنوز با کلید واقعی
+  Sandbox تأیید نشده)، تأیید امضای HMAC-SHA256 با پنجره‌ی replay، inbox تراکنشی
+  `payment_webhook_receipts`، تأیید خودکار مالی در پرداخت کامل/Balance (و صلح‌سازی دستی در عدم
+  تطابق)، webhook برای موفق/ناموفق/منقضی/اعتراض/استرداد، CSV تطبیق، فاکتور PDF پرداخت
+  (`GET .../intents/{id}/invoice.pdf`) و endpoints با RBAC/CSRF/Idempotency/anti-IDOR پیاده و تست
+  شده‌اند.
+- **Refund (MVP-1):** فقط full-refund. در صورت پیاده‌سازی `IPaymentRefundGateway` توسط آداپتور فعال،
+  refund ارائه‌دهنده پیش از ثبت وضعیت محلی درخواست می‌شود؛ خطای ارائه‌دهنده هیچ تغییری ذخیره
+  نمی‌کند و موفقیت ارائه‌دهنده با شکست ذخیره‌ی محلی از طریق idempotency key و CSV/webhook برای
+  تطبیق باقی می‌ماند. **هیچ rollback خودکار quotation/order در refund یا dispute وجود ندارد** و
+  بازبینی دستی مالی/انبار لازم است. refund جزئی پشتیبانی نمی‌شود.
+- **اعتراض/Chargeback:** ثبت دستی dispute و webhook `payment.disputed` وجود دارد؛ نگاشت کامل
+  رویدادهای ارائه‌دهنده مانند `charge.refunded` / `charge.dispute.created` در آداپتور Stripe هنوز
+  انجام/تأیید نشده و در MVP-1 مسیر دستی مالی مبناست.
+- **باز و خارج از این محیط:** انتخاب و قرارداد PSP واقعی، Sandbox/PG و تأیید end-to-end، کلید
+  webhook واقعی در Secret Manager، Escrow/Refund خودکار کامل/Chargeback خودکار، KYC/تحریم (C1)،
+  تطبیق خودکار روزانه با صورت‌حساب PSP و فاکتور مالی/مالیاتی رسمی. تا آن زمان وضعیت ADR «پیشنهادی»
+  است. جزئیات در [`docs/operations/payments-mvp1.md`](../operations/payments-mvp1.md).
+
 ## ارجاعات
 ADR-008/015, §۲۱, §۲۷, §۳۴.۸, §۴۴.۵, `docs/data/state-machines.md`, `docs/security/*`.

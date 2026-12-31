@@ -391,6 +391,43 @@ export interface AuthUser {
   roles: string[];
   mfaEnabled: boolean;
   emailVerified: boolean;
+  displayName?: string;
+}
+
+export interface SessionInfo {
+  id: string;
+  device: string | null;
+  createdAt: string;
+  expiresAt: string;
+  isCurrent: boolean;
+}
+
+export interface MfaEnrollmentResult {
+  base32Secret: string;
+  otpAuthUrl: string;
+  recoveryCodesOnce: string[];
+}
+
+export interface PaymentIntentDto {
+  id: string;
+  quotationId: string;
+  ownerUserId: string | null;
+  provider: string;
+  providerPaymentId: string;
+  kind: string;
+  amount: number;
+  currency: string;
+  status: string;
+  checkoutUrl: string;
+  expiresAt: string;
+  createdAt: string;
+  updatedAt: string;
+  paidAt: string | null;
+  failureReason: string | null;
+  refundedAt: string | null;
+  refundReference: string | null;
+  disputedAt: string | null;
+  disputeNote: string | null;
 }
 
 /**
@@ -484,6 +521,26 @@ export function createApiClient(options: ApiClientOptions = {}) {
 
   async function getWithMeta<T>(path: string, signal?: AbortSignal): Promise<ApiResponse<T>> {
     return requestWithMeta<T>(path, { method: 'GET', signal });
+  }
+
+  async function getBlob(path: string, signal?: AbortSignal): Promise<Blob> {
+    const response = await fetchFn(joinUrl(baseUrl, path), {
+      method: 'GET',
+      credentials: 'same-origin',
+      headers: { Accept: 'application/json' },
+      signal,
+    });
+    if (!response.ok) {
+      let problem: ProblemDetails = { status: response.status };
+      try {
+        const body = (await response.json()) as ProblemDetails;
+        if (body && typeof body === 'object') problem = { status: response.status, ...body };
+      } catch {
+        // Non-JSON error body; keep the status-only problem.
+      }
+      throw new ApiError(response.status, problem);
+    }
+    return response.blob();
   }
 
   /** Unsafe verb with CSRF: fetch `/api/v1/auth/antiforgery`, send `X-CSRF-TOKEN`. */
@@ -591,6 +648,10 @@ export function createApiClient(options: ApiClientOptions = {}) {
     },
     listVehicleFacets(signal?: AbortSignal): Promise<unknown> {
       return get('/api/v1/catalog/facets', signal);
+    },
+    listSimilarVehicles(id: string, limit = 6, signal?: AbortSignal): Promise<unknown[]> {
+      const query = `?limit=${encodeURIComponent(String(limit))}`;
+      return get(`/api/v1/catalog/vehicles/${encodeURIComponent(id)}/similar${query}`, signal);
     },
     getVehicle(id: string, signal?: AbortSignal): Promise<VehicleDetailDto> {
       return get(`/api/v1/catalog/vehicles/${encodeURIComponent(id)}`, signal);
@@ -833,6 +894,33 @@ export function createApiClient(options: ApiClientOptions = {}) {
     },
     resetPassword(token: string, newPassword: string, signal?: AbortSignal): Promise<void> {
       return send('POST', '/api/v1/auth/reset-password', { token, newPassword }, signal);
+    },
+    updateProfile(displayName: string, signal?: AbortSignal): Promise<void> {
+      return send('PUT', '/api/v1/auth/me/profile', { displayName }, signal);
+    },
+    changePassword(currentPassword: string, newPassword: string, signal?: AbortSignal): Promise<void> {
+      return send('POST', '/api/v1/auth/me/change-password', { currentPassword, newPassword }, signal);
+    },
+    listSessions(signal?: AbortSignal): Promise<SessionInfo[]> {
+      return get('/api/v1/auth/me/sessions', signal);
+    },
+    revokeSession(id: string, signal?: AbortSignal): Promise<void> {
+      return send('DELETE', `/api/v1/auth/me/sessions/${encodeURIComponent(id)}`, undefined, signal);
+    },
+    exportAccountData(signal?: AbortSignal): Promise<Blob> {
+      return getBlob('/api/v1/auth/me/export', signal);
+    },
+    deleteAccount(password: string, signal?: AbortSignal): Promise<void> {
+      return send('POST', '/api/v1/auth/me/delete', { password }, signal);
+    },
+    enrollMfaTotp(userId: string, signal?: AbortSignal): Promise<MfaEnrollmentResult> {
+      return send('POST', `/api/v1/auth/mfa/totp/enroll?userId=${encodeURIComponent(userId)}`, undefined, signal);
+    },
+    verifyMfaTotp(userId: string, code: string, signal?: AbortSignal): Promise<void> {
+      return send('POST', `/api/v1/auth/mfa/totp/verify?userId=${encodeURIComponent(userId)}`, { code }, signal);
+    },
+    stepUp(password: string, mfaCode?: string, signal?: AbortSignal): Promise<void> {
+      return send('POST', '/api/v1/auth/step-up', { password, mfaCode: mfaCode ?? null }, signal);
     },
     /**
      * Development-only mail substitute (`Identity:ExposeDevTokens`). Returns a token only when the

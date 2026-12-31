@@ -3,11 +3,15 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Velora.BuildingBlocks.Domain;
+using Velora.Commerce.Domain.Payments;
 using Velora.Commerce.Domain.Sales;
 
 namespace Velora.Commerce.Infrastructure;
 
-/// <summary>Periodically expires unanswered sent quotations. Terminal states are untouched.</summary>
+/// <summary>
+/// Periodically expires unanswered sent quotations and stale pending hosted-checkout intents.
+/// Terminal states (paid, failed, cancelled, refunded) are untouched.
+/// </summary>
 public sealed class SalesExpiryHostedService(IServiceScopeFactory scopeFactory, ILogger<SalesExpiryHostedService> logger) : BackgroundService
 {
     private static readonly TimeSpan Interval = TimeSpan.FromMinutes(5);
@@ -35,10 +39,45 @@ public sealed class SalesExpiryHostedService(IServiceScopeFactory scopeFactory, 
 
                 if (due.Count > 0)
                 {
-                    await db.SaveChangesAsync(stoppingToken);
-                    if (logger.IsEnabled(LogLevel.Information))
+                    try
                     {
-                        logger.LogInformation("Expired {Count} sent quotations", due.Count);
+                        await db.SaveChangesAsync(stoppingToken);
+                        if (logger.IsEnabled(LogLevel.Information))
+                        {
+                            logger.LogInformation("Expired {Count} sent quotations", due.Count);
+                        }
+                    }
+                    catch (DbUpdateConcurrencyException)
+                    {
+                        // Another instance already expired an overlapping row (xmin); drop this
+                        // batch and let the next tick re-read fresh state.
+                        db.ChangeTracker.Clear();
+                    }
+                }
+
+                var stalePayments = await db.PaymentIntents
+                    .Where(p => p.Status == PaymentIntentStatus.Pending && p.ExpiresAt <= now)
+                    .Take(500)
+                    .ToListAsync(stoppingToken);
+
+                foreach (var payment in stalePayments)
+                {
+                    payment.ExpireIfDue(now);
+                }
+
+                if (stalePayments.Count > 0)
+                {
+                    try
+                    {
+                        await db.SaveChangesAsync(stoppingToken);
+                        if (logger.IsEnabled(LogLevel.Information))
+                        {
+                            logger.LogInformation("Expired {Count} pending payment intents", stalePayments.Count);
+                        }
+                    }
+                    catch (DbUpdateConcurrencyException)
+                    {
+                        db.ChangeTracker.Clear();
                     }
                 }
             }

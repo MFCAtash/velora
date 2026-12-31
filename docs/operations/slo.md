@@ -76,7 +76,7 @@ gateهای readiness ‏(60s/600s) عمداً سست‌تر از SLO هستند 
 
 | شدت | موارد | واکنش |
 |---|---|---|
-| **page** | burn-rate سریع/کند، dead-letter ‏>0 (outbox/ایمیل)، readiness probe ‏2m ناموفق، scrape ‏OTel collector ‏2m ناموفق | اقدام فوری (on-call: تعیین‌نشده — مالکیت فعلی یک‌نفرهٔ توسعه) |
+| **page** | burn-rate سریع/کند، dead-letter ‏>0 (outbox/ایمیل)، readiness probe ‏2m ناموفق، scrape ‏OTel collector ‏2m ناموفق | اقدام فوری (نقش‌ها و مسیر تشدید: [`runbooks/on-call.md`](runbooks/on-call.md)؛ receiver واقعی تا soft-launch تنظیم/تست شود) |
 | **ticket** | latency ‏P95 ‏API/Search، نرخ شکست ارسال outbox/ایمیل، relay ایمیل پیکربندی‌نشده، backlog قدیمی ایمیل (>600s)، مدت batch ‏p95 ‏>5s، burn ‏3d ‏>1، scrape ‏blackbox-exporter ‏2m ناموفق، fallback فعال cart (Redis در دسترس نیست) | رسیدگی در ساعات کاری، قبل از اتمام بودجه |
 
 ## SLIهای آینده (تعریف آماده، فعال‌سازی با فاز مربوطه)

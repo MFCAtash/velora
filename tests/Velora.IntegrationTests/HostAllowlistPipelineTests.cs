@@ -47,6 +47,13 @@ public sealed class HostAllowlistPipelineTests : IAsyncDisposable
             ["Media:S3:PublicBaseUrl"] = "https://media.velora.example",
             ["Cart:Provider"] = "Redis",
             ["Cart:Redis:ConnectionString"] = "redis.example.com:6379,ssl=true,abortConnect=false",
+            // Production refuses the demo payment provider at startup (ADR-007); configure a
+            // syntactically valid non-demo provider. No checkout call is made by these tests.
+            ["Payments:Provider"] = "stripe",
+            ["Payments:WebhookSecret"] = "hostallowlist-test-webhook-secret-0001",
+            ["Payments:StripeSecretKey"] = "sk_test_hostallowlist_only",
+            ["Payments:StripeBaseUrl"] = "https://api.stripe.com",
+            ["Payments:CheckoutReturnBaseUrl"] = "https://velora.example",
         };
 
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>

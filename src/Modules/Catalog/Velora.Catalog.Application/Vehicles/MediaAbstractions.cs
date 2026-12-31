@@ -63,3 +63,29 @@ public interface IMediaFileStore
 
     Task DeleteAsync(string file, CancellationToken cancellationToken = default);
 }
+
+/// <summary>
+/// One short-lived direct-to-storage upload URL (browser PUTs the file straight to the
+/// quarantine prefix, then calls the complete endpoint for validation/quarantine).
+/// </summary>
+public sealed record PresignedMediaUpload(
+    string StoredName,
+    string File,
+    string UploadUrl,
+    string Method,
+    string ContentType,
+    IReadOnlyDictionary<string, string> Headers,
+    DateTimeOffset ExpiresAt);
+
+/// <summary>
+/// Optional capability implemented by cloud object stores (S3). Local development uses the
+/// multipart endpoint; the presign endpoint answers 409 when the active store cannot presign.
+/// </summary>
+public interface IMediaPresignedUploadStore
+{
+    Task<PresignedMediaUpload> CreateQuarantineUploadUrlAsync(
+        string extension,
+        string contentType,
+        TimeSpan lifetime,
+        CancellationToken cancellationToken = default);
+}

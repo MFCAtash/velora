@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useId, useMemo, useState, type FormEvent } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Link } from '../i18n/LocalizedLink';
-import { fetchVehicles, type VehicleCard } from '../api/catalog';
+import { fetchVehicle, fetchVehicles, type VehicleCard, type VehicleDetail } from '../api/catalog';
 import { api } from '../api/sdk';
 import {
   showServerSavedSearchRemovedToast,
   showServerSavedSearchSavedToast
 } from '../discovery/discoveryToasts';
+import { localizePath } from '../i18n/locale';
 import { useI18n } from '../i18n/useI18n';
+import { VehicleCard as VehicleCardView } from './VehicleCard';
 import { Input } from './ui/Input';
 import { Select } from './ui/Select';
 import { Textarea } from './ui/Textarea';
@@ -37,8 +40,26 @@ export interface ServerSavedSearch {
 const meCollections = '/api/v1/catalog/me/collections';
 const meSavedSearches = '/api/v1/catalog/me/saved-searches';
 
+function parseSharedCollectionIds(raw: string | null): string[] {
+  if (!raw) return [];
+  const seen = new Set<string>();
+  const ids: string[] = [];
+  for (const part of raw.split(',')) {
+    const value = part.trim().slice(0, 64);
+    if (!value || seen.has(value)) continue;
+    seen.add(value);
+    ids.push(value);
+    if (ids.length >= 50) break;
+  }
+  return ids;
+}
+
 export function GaragePage() {
-  const { t } = useI18n();
+  const { t, formatNumber, language } = useI18n();
+  const [params] = useSearchParams();
+  const sharedIds = useMemo(() => parseSharedCollectionIds(params.get('ids')), [params]);
+  const sharedName = (params.get('name') ?? '').trim().slice(0, 80);
+  const isShared = params.get('share') === '1' || sharedIds.length > 0;
   const [collections, setCollections] = useState<GarageCollection[]>([]);
   const [savedSearches, setSavedSearches] = useState<ServerSavedSearch[]>([]);
   const [vehicleOptions, setVehicleOptions] = useState<VehicleCard[]>([]);
@@ -56,6 +77,7 @@ export function GaragePage() {
   const reload = useCallback(() => setReloadKey((key) => key + 1), []);
 
   useEffect(() => {
+    if (isShared) return undefined;
     const controller = new AbortController();
 
     void (async () => {
@@ -80,7 +102,7 @@ export function GaragePage() {
     })();
 
     return () => controller.abort();
-  }, [reloadKey]);
+  }, [reloadKey, isShared]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -165,6 +187,21 @@ export function GaragePage() {
   }
 
   const hasAnything = useMemo(() => collections.length > 0 || savedSearches.length > 0, [collections, savedSearches]);
+  const vehicleSlugs = useMemo(
+    () => Object.fromEntries(vehicleOptions.map((vehicle) => [vehicle.id, vehicle.seo.slug])),
+    [vehicleOptions]
+  );
+
+  if (isShared) {
+    return (
+      <SharedCollectionView
+        ids={sharedIds}
+        name={sharedName}
+        formatNumber={formatNumber}
+        language={language}
+      />
+    );
+  }
 
   if (loginRequired) {
     return (
@@ -217,7 +254,14 @@ export function GaragePage() {
 
           <div className="garage-grid">
             {collections.map((collection) => (
-              <CollectionCard key={collection.id} collection={collection} vehicleOptions={vehicleOptions} onChanged={reload} onDelete={() => void deleteCollection(collection.id)} />
+              <CollectionCard
+                key={collection.id}
+                collection={collection}
+                vehicleOptions={vehicleOptions}
+                vehicleSlugs={vehicleSlugs}
+                onChanged={reload}
+                onDelete={() => void deleteCollection(collection.id)}
+              />
             ))}
           </div>
 
@@ -295,19 +339,44 @@ export function GaragePage() {
 function CollectionCard({
   collection,
   vehicleOptions,
+  vehicleSlugs,
   onChanged,
   onDelete,
 }: {
   collection: GarageCollection;
   vehicleOptions: VehicleCard[];
+  vehicleSlugs: Record<string, string>;
   onChanged: () => void;
   onDelete: () => void;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const fieldPrefix = useId();
   const [vehicleId, setVehicleId] = useState('');
   const [note, setNote] = useState('');
   const [editNotes, setEditNotes] = useState<Record<string, string>>({});
+  const [actionFailed, setActionFailed] = useState(false);
+  const [copyResult, setCopyResult] = useState<{ url: string; state: 'copied' | 'failed' } | null>(null);
+
+  const shareUrl = useMemo(() => {
+    const origin = typeof window === 'undefined' ? '' : window.location.origin;
+    const query = new URLSearchParams();
+    query.set('share', '1');
+    query.set('name', collection.name);
+    const ids = collection.vehicles.map((vehicle) => vehicle.vehicleId).join(',');
+    if (ids) query.set('ids', ids);
+    return `${origin}${localizePath('/garage', language)}?${query.toString()}`;
+  }, [collection.name, collection.vehicles, language]);
+  const copyState = copyResult?.url === shareUrl ? copyResult.state : 'idle';
+
+  async function copyShareLink(): Promise<void> {
+    try {
+      if (!navigator.clipboard) throw new Error('clipboard-unavailable');
+      await navigator.clipboard.writeText(shareUrl);
+      setCopyResult({ url: shareUrl, state: 'copied' });
+    } catch {
+      setCopyResult({ url: shareUrl, state: 'failed' });
+    }
+  }
 
   async function addVehicle(event: FormEvent): Promise<void> {
     event.preventDefault();
@@ -317,27 +386,32 @@ function CollectionCard({
       await api.post(`${meCollections}/${collection.id}/vehicles/${encodeURIComponent(vehicleId)}`, { note: note || null });
       setVehicleId('');
       setNote('');
+      setActionFailed(false);
       onChanged();
     } catch {
-      /* validation + auth errors surface in parent reload; don't leak details */
+      // Never swallow the failure: the local draft stays so the user can retry.
+      setActionFailed(true);
     }
   }
 
   async function removeVehicle(vehicleIdToRemove: string): Promise<void> {
     try {
       await api.delete(`${meCollections}/${collection.id}/vehicles/${encodeURIComponent(vehicleIdToRemove)}`);
+      setActionFailed(false);
       onChanged();
     } catch {
-      /* noop */
+      setActionFailed(true);
     }
   }
 
   async function saveNote(vehicleIdToSave: string, noteValue: string): Promise<void> {
     try {
       await api.put(`${meCollections}/${collection.id}/vehicles/${encodeURIComponent(vehicleIdToSave)}/note`, { note: noteValue.trim() || null });
+      setActionFailed(false);
       onChanged();
     } catch {
-      /* validation shown by server; keep local text */
+      // Keep the local text so nothing typed is lost, and surface the error.
+      setActionFailed(true);
     }
   }
 
@@ -350,6 +424,20 @@ function CollectionCard({
         <button type="button" className="link-button danger-link" onClick={onDelete}>{t('garage.deleteCollection')}</button>
       </div>
 
+      <div className="compare-share-row">
+        <input
+          className="compare-share-input"
+          readOnly
+          value={shareUrl}
+          aria-label={`${t('garage.share.linkLabel')}: ${collection.name}`}
+          onFocus={(event) => event.currentTarget.select()}
+        />
+        <button type="button" className="button" onClick={() => void copyShareLink()}>{t('garage.share.copy')}</button>
+      </div>
+      {copyState === 'copied' ? <p className="compare-share-status" role="status">{t('garage.share.copied')}</p> : null}
+      {copyState === 'failed' ? <p className="compare-share-status is-error" role="alert">{t('garage.share.copyFailed')}</p> : null}
+
+      {actionFailed ? <p className="field-error" role="alert">{t('garage.failed')}</p> : null}
       {collection.vehicles.length === 0 ? <p className="muted-note">{t('garage.collectionEmpty')}</p> : null}
 
       <ul className="garage-vehicle-list">
@@ -358,7 +446,7 @@ function CollectionCard({
           const draftNote = editNotes[key] ?? vehicle.note ?? '';
           return (
             <li key={vehicle.vehicleId} className="garage-vehicle">
-              <Link className="link-button" to={`/vehicles/${encodeURIComponent(vehicle.vehicleId)}`}>{vehicle.vehicleId}</Link>
+              <Link className="link-button" to={`/vehicles/${encodeURIComponent(vehicleSlugs[vehicle.vehicleId] ?? vehicle.vehicleId)}`}>{vehicle.vehicleId}</Link>
               <Textarea
                 id={`${fieldPrefix}-note-${index}`}
                 label={t('garage.note')}
@@ -403,5 +491,83 @@ function CollectionCard({
         <button type="submit" className="button" disabled={!vehicleId}>{t('garage.add')}</button>
       </form>
     </article>
+  );
+}
+
+function SharedCollectionView({
+  ids,
+  name,
+  formatNumber,
+  language,
+}: {
+  ids: string[];
+  name: string;
+  formatNumber: (value: number) => string;
+  language: 'fa' | 'en';
+}) {
+  const { t } = useI18n();
+  const [state, setState] = useState<{ key: string; vehicles: VehicleCard[]; failed: boolean }>({
+    key: '',
+    vehicles: [],
+    failed: false,
+  });
+  const [reloadKey, setReloadKey] = useState(0);
+  const idsKey = ids.join(',');
+  const requestKey = `${idsKey}#${reloadKey}`;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void Promise.allSettled(ids.map((id) => fetchVehicle(id, controller.signal))).then((results) => {
+      if (controller.signal.aborted) return;
+      const loaded = results
+        .filter((result): result is PromiseFulfilledResult<VehicleDetail> => result.status === 'fulfilled')
+        .map((result) => result.value.card);
+      const order = new Map(ids.map((id, index) => [id, index]));
+      loaded.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+      setState({
+        key: requestKey,
+        vehicles: loaded,
+        failed: results.some((result) => result.status === 'rejected'),
+      });
+    });
+    return () => controller.abort();
+    // requestKey captures membership and reload changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [requestKey]);
+
+  const loading = state.key !== requestKey;
+  const title = name || t('garage.share.sharedName');
+
+  return (
+    <main id="main-content" tabIndex={-1} className="catalog shell garage-page" aria-labelledby="garage-shared-title">
+      <div className="section-heading">
+        <div>
+          <h2 id="garage-shared-title">{title}</h2>
+          <p>{t('garage.share.fromLink')}</p>
+        </div>
+        <Link className="button" to={localizePath('/garage', language)}>{t('garage.share.openMine')}</Link>
+      </div>
+      {loading ? (
+        <div className="state-box" role="status">{t('garage.loading')}</div>
+      ) : (
+        <>
+          {state.failed ? (
+            <div className="state-box" role="alert">
+              <p>{t('garage.failed')}</p>
+              <button type="button" className="button" onClick={() => setReloadKey((key) => key + 1)}>{t('garage.retry')}</button>
+            </div>
+          ) : null}
+          {state.vehicles.length === 0 && !state.failed ? (
+            <div className="state-box"><p>{t('garage.collectionEmpty')}</p></div>
+          ) : null}
+          <div className="vehicle-grid">
+            {state.vehicles.map((vehicle) => <VehicleCardView key={vehicle.id} vehicle={vehicle} />)}
+          </div>
+          <p className="muted-note" role="status">
+            {formatNumber(state.vehicles.length)} / {formatNumber(ids.length)}
+          </p>
+        </>
+      )}
+    </main>
   );
 }

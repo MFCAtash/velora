@@ -17,6 +17,7 @@ import {
   focusModeCookieName
 } from './experienceConfig';
 import { resetExperiencePreferences } from './experienceStore';
+import { onboardingCookieName } from './onboarding';
 import { ALERT_RULE_DRAFT_COOKIE, resetDraftPreferences } from '../forms/formDraft';
 
 export type PreferenceCategoryId =
@@ -48,7 +49,7 @@ const appearanceCookies = [
   currencyCookieName
 ] as const;
 
-const experienceCookies = [experienceCookieName, focusModeCookieName] as const;
+const experienceCookies = [experienceCookieName, focusModeCookieName, onboardingCookieName] as const;
 
 /**
  * Complete allowlist of browser preference cookies VELORA writes on the client.

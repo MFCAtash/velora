@@ -1,0 +1,1048 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VELORA — آزمایشگاه طراحی هدر و هیرو</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root { --font: "Vazirmatn", "Segoe UI", Tahoma, system-ui, sans-serif; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: var(--font); background: var(--lab-bg); color: var(--ink);
+    line-height: 1.7; transition: background .25s ease, color .25s ease;
+  }
+  body.night {
+    --lab-bg: #05070b; --bg: #070a0f; --surface: #0f141c; --surface2: #161e2a;
+    --ink: #f4f7fb; --ink2: #c3ccdb; --muted: #8d9aae; --line: rgba(255,255,255,.10);
+    --gold: #c8a24a; --brand: #c8a24a; --soft: rgba(200,162,74,.15);
+    --cta-bg: linear-gradient(135deg,#efd79e,#c8a24a 55%,#9a7424); --cta-ink: #0a0d12;
+    --overlay: #080a0e; --overlay-ink: #fff; --overlay-muted: rgba(255,255,255,.78);
+    --glass: rgba(15,20,28,.72); --shadow: 0 30px 80px -36px rgba(0,0,0,.9);
+    --card-border: rgba(255,255,255,.09); color-scheme: dark;
+  }
+  body.day {
+    --lab-bg: #ebe6da; --bg: #f6f3ea; --surface: #fff; --surface2: #ede7da;
+    --ink: #1a1a1c; --ink2: #3f4147; --muted: #5e6169; --line: rgba(20,20,25,.14);
+    --gold: #7a5b12; --brand: #8a6d1f; --soft: rgba(122,91,18,.12);
+    --cta-bg: linear-gradient(135deg,#9a7a2c,#7a5b12 60%,#5c430b); --cta-ink: #fff;
+    --overlay: #0a0d12; --overlay-ink: #fff; --overlay-muted: rgba(255,255,255,.82);
+    --glass: rgba(255,255,255,.78); --shadow: 0 30px 80px -40px rgba(30,25,10,.35);
+    --card-border: rgba(20,20,25,.14); color-scheme: light;
+  }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: inherit; text-decoration: none; }
+  img { display: block; max-width: 100%; }
+  .lab-bar {
+    position: sticky; top: 0; z-index: 50; display: flex; flex-wrap: wrap; align-items: center;
+    gap: 10px 16px; padding: 12px 20px; background: var(--bg); border-bottom: 1px solid var(--line);
+    box-shadow: 0 10px 30px -24px #000;
+  }
+  .lab-bar h1 { margin: 0; font-size: 16px; font-weight: 800; }
+  .lab-bar p { margin: 0; font-size: 12px; color: var(--muted); }
+  .lab-bar .spacer { margin-inline-start: auto; }
+  .lab-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); font-size: 12.5px; color: var(--ink2);
+  }
+  .lab-btn:hover { border-color: var(--gold); color: var(--ink); }
+  .lab-btn.is-on { background: var(--cta-bg); color: var(--cta-ink); border-color: transparent; }
+  .lab-wrap { max-width: 1220px; margin: 0 auto; padding: 26px 18px 80px; }
+  .lab-intro {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    padding: 16px 20px; margin-bottom: 26px; border: 1px dashed color-mix(in srgb, var(--gold) 45%, transparent);
+    border-radius: 18px; background: color-mix(in srgb, var(--surface) 65%, transparent); font-size: 13px; color: var(--ink2);
+  }
+  .lab-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lab-chips a { padding: 5px 11px; border-radius: 999px; background: var(--soft); color: var(--ink); font-size: 12px; font-weight: 700; }
+  .concept { margin-bottom: 54px; scroll-margin-top: 90px; }
+  .concept-head { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; justify-content: space-between; margin-bottom: 14px; }
+  .concept-head h2 { margin: 4px 0 4px; font-size: clamp(20px, 2.4vw, 28px); }
+  .concept-head p { margin: 0; max-width: 760px; color: var(--ink2); font-size: 13.5px; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+    background: var(--soft); color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .04em;
+  }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: 11.5px; color: var(--muted); }
+  .pick { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--gold); color: var(--gold); font-size: 12.5px; font-weight: 700; }
+  .pick:hover { background: var(--soft); }
+  .pick.is-picked { background: var(--cta-bg); color: var(--cta-ink); border-color: transparent; }
+  .browser {
+    container-type: inline-size; border-radius: 22px; overflow: hidden; background: var(--bg);
+    border: 1px solid var(--line); box-shadow: var(--shadow);
+  }
+  .browser-chrome {
+    display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--surface2);
+    border-bottom: 1px solid var(--line);
+  }
+  .browser-chrome i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); display: block; }
+  .browser-chrome i:nth-child(1) { background: color-mix(in srgb, var(--gold) 70%, transparent); }
+  .browser-url {
+    flex: 1; max-width: 340px; margin-inline: auto; padding: 3px 14px; border-radius: 999px;
+    background: var(--bg); color: var(--muted); font-size: 10.5px; text-align: center; direction: ltr;
+  }
+  .notes {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px;
+    margin-top: 14px; font-size: 12.5px; color: var(--ink2);
+  }
+  .notes div { padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--surface) 55%, transparent); }
+  .notes strong { display: block; color: var(--ink); font-size: 12px; margin-bottom: 2px; }
+  .picked-banner {
+    position: fixed; inset-inline: 0; bottom: 14px; z-index: 60; display: none; justify-content: center; pointer-events: none;
+  }
+  .picked-banner.is-on { display: flex; }
+  .picked-banner span {
+    pointer-events: auto; background: var(--cta-bg); color: var(--cta-ink); padding: 10px 20px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; box-shadow: var(--shadow);
+  }
+
+  /* ============ Shared mock atoms ============ */
+  .page { background: var(--bg); color: var(--ink); }
+  .m-shell { width: min(1120px, calc(100% - 36px)); margin-inline: auto; }
+  .m-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .16em; font-size: 15px; }
+  .m-logo img { width: 30px; height: 30px; }
+  .m-logo small { display: block; font-weight: 400; font-size: 8.5px; color: var(--muted); letter-spacing: .08em; margin-top: -4px; }
+  .m-icon { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 80%, transparent); position: relative; }
+  .m-icon svg { width: 17px; height: 17px; }
+  .m-icon .dot { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 16px; height: 16px; border-radius: 999px; background: var(--cta-bg); color: var(--cta-ink); font-size: 9px; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
+  .m-cta { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; background: var(--cta-bg); color: var(--cta-ink); font-size: 12.5px; font-weight: 800; box-shadow: 0 14px 30px -18px color-mix(in srgb, var(--gold) 80%, transparent); }
+  .m-ghost { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; border: 1px solid var(--line); font-size: 12.5px; color: var(--ink2); }
+  .m-nav { display: flex; align-items: center; gap: 4px; }
+  .m-nav button { padding: 8px 13px; border-radius: 999px; font-size: 12.5px; color: var(--ink2); white-space: nowrap; }
+  .m-nav button:hover { color: var(--ink); background: var(--soft); }
+  .m-nav button.on { color: var(--ink); background: var(--soft); font-weight: 700; }
+  .m-count { display: inline-grid; place-items: center; min-width: 17px; height: 17px; margin-inline-start: 5px; padding: 0 4px; border-radius: 999px; background: var(--soft); color: var(--gold); font-size: 9.5px; font-weight: 800; }
+  .herolabel { display: inline-flex; align-items: center; gap: 8px; font-size: 11.5px; letter-spacing: .02em; color: var(--gold); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  @container (max-width: 760px) {
+    .cq-hide { display: none !important; }
+    .cq-stack { grid-template-columns: 1fr !important; }
+    .cq-pad { padding-block: 34px 40px !important; }
+  }
+
+  /* ============ A — Aurelia Deck ============ */
+  .a-page { background:
+      radial-gradient(60% 80% at 88% 0%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 65%),
+      radial-gradient(50% 70% at 8% 100%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 60%),
+      var(--bg); }
+  .a-ribbon { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 18px; border-bottom: 1px solid var(--line); font-size: 11px; color: var(--muted); background: color-mix(in srgb, var(--surface) 45%, transparent); }
+  .a-ribbon b { color: var(--gold); font-weight: 600; }
+  .a-ribbon nav { display: flex; gap: 14px; }
+  .a-header { padding: 12px 0 0; }
+  .a-deck {
+    display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 24px;
+    border: 1px solid color-mix(in srgb, var(--line) 70%, var(--gold) 18%);
+    background: color-mix(in srgb, var(--surface) 72%, transparent); backdrop-filter: blur(16px);
+    box-shadow: 0 26px 60px -34px rgba(0,0,0,.6), inset 0 1px 0 color-mix(in srgb, #fff 6%, transparent);
+  }
+  .a-deck .m-logo { padding-inline: 6px 10px; }
+  .a-deck .m-nav { flex: 1; justify-content: center; }
+  .a-deck .a-tools { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; }
+  .a-deck .m-icon { border-radius: 50%; }
+  .a-burger { display: none; }
+  .a-hero { padding: 46px 0 54px; }
+  .a-hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 40px; align-items: center; }
+  .a-hero h1 { margin: 14px 0 0; font-size: clamp(28px, 4.2vw, 52px); line-height: 1.25; letter-spacing: -.01em; }
+  .a-hero h1 em { font-style: normal; background: var(--cta-bg); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .a-hero p.lead { margin: 16px 0 0; max-width: 520px; color: var(--ink2); font-size: 14px; }
+  .a-trust { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); }
+  .a-trust div { display: flex; flex-direction: column; }
+  .a-trust strong { font-size: 20px; color: var(--brand); }
+  .a-trust span { font-size: 10.5px; color: var(--muted); }
+  .a-stage { position: relative; border-radius: 30px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--line) 60%, var(--gold) 30%); box-shadow: 0 40px 90px -44px rgba(0,0,0,.85); aspect-ratio: 4 / 3.1; background: var(--overlay); }
+  .a-stage img { width: 100%; height: 100%; object-fit: cover; }
+  .a-stage::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.05) 35%, rgba(0,0,0,.78) 100%); }
+  .a-chip { position: absolute; z-index: 2; top: 14px; inset-inline-start: 14px; display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: rgba(8,10,14,.55); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.18); color: #fff; font-size: 10.5px; }
+  .a-stage-bar { position: absolute; z-index: 2; inset-inline: 14px; bottom: 14px; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 18px; background: rgba(8,10,14,.56); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.16); color: #fff; }
+  .a-stage-bar strong { display: block; font-size: 14px; }
+  .a-stage-bar small { font-size: 10.5px; color: rgba(255,255,255,.72); }
+  .a-stage-bar ul { display: flex; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .a-stage-bar li { text-align: center; font-size: 9.5px; color: rgba(255,255,255,.7); }
+  .a-stage-bar li b { display: block; font-size: 12.5px; color: #fff; }
+  .a-search { position: relative; z-index: 3; display: flex; align-items: center; gap: 6px; max-width: 760px; margin: -8px auto 0; padding: 7px; border-radius: 22px; background: var(--glass); backdrop-filter: blur(18px); border: 1px solid color-mix(in srgb, var(--line) 60%, var(--gold) 28%); box-shadow: 0 26px 60px -34px rgba(0,0,0,.7); }
+  .a-search button.seg { flex: 1; text-align: start; padding: 9px 14px; border-radius: 16px; font-size: 12px; color: var(--muted); border-inline-end: 1px solid var(--line); }
+  .a-search button.seg b { display: block; font-size: 12.5px; color: var(--ink); font-weight: 600; }
+  .a-search .m-cta { border-radius: 16px; padding: 11px 20px; }
+  @container (max-width: 760px) {
+    .a-deck .m-nav { display: none; }
+    .a-deck { border-radius: 18px; padding: 8px 10px; }
+    .a-burger { display: inline-grid; }
+    .a-tools .m-icon:not(.a-cart):not(.a-burger) { display: none; }
+    .a-hero { padding: 26px 0 36px; }
+    .a-stage { aspect-ratio: 4 / 3; }
+    .a-stage-bar ul { display: none; }
+    .a-search { flex-wrap: wrap; border-radius: 18px; margin-top: 0; }
+    .a-search button.seg { flex: 1 1 40%; border: 0; }
+    .a-search .m-cta { flex: 1 1 100%; justify-content: center; }
+  }
+
+  /* ============ B — Orosi Modern ============ */
+  .b-page {
+    background:
+      radial-gradient(55% 65% at 82% 22%, color-mix(in srgb, var(--gold) 17%, transparent), transparent 68%),
+      radial-gradient(45% 55% at 10% 78%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 70%),
+      var(--bg);
+  }
+  .b-frieze {
+    height: 14px; background:
+      repeating-linear-gradient(45deg, color-mix(in srgb, var(--gold) 38%, transparent) 0 1px, transparent 1px 10px),
+      repeating-linear-gradient(-45deg, color-mix(in srgb, var(--gold) 30%, transparent) 0 1px, transparent 1px 10px),
+      color-mix(in srgb, var(--surface) 60%, transparent);
+    border-bottom: 1px solid var(--line);
+  }
+  .b-top { font-size: 10.5px; color: var(--muted); padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .b-top .m-shell { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+  .b-top .m-shell div { display: flex; gap: 14px; }
+  .b-header { padding-top: 18px; }
+  .b-lockup { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 16px; }
+  .b-arch-mark {
+    display: grid; place-items: center; width: 44px; height: 52px; border: 1px solid color-mix(in srgb, var(--gold) 60%, transparent);
+    border-radius: 50% 50% 10px 10px / 62% 62% 10px 10px; background: var(--logo-tile, #0b0e14); padding-top: 4px;
+    box-shadow: 0 14px 28px -18px color-mix(in srgb, var(--gold) 80%, transparent);
+  }
+  .b-arch-mark img { width: 25px; height: 25px; }
+  .b-word { font-size: 23px; font-weight: 800; letter-spacing: .36em; text-align: center; line-height: 1.25; padding-inline-start: .36em; }
+  .b-word small { display: block; margin-top: 2px; font-size: 8.5px; font-weight: 500; letter-spacing: .2em; color: var(--muted); }
+  .b-navrow { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 9px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .b-nav { flex-wrap: wrap; justify-content: center; gap: 2px 6px; }
+  .b-nav button { position: relative; border-radius: 0; background: none !important; padding: 7px 12px; font-size: 12.5px; }
+  .b-nav button.on { color: var(--ink) !important; font-weight: 700; }
+  .b-nav button.on::after { content: ""; position: absolute; inset-inline: 12px; bottom: -10px; height: 2px; background: var(--cta-bg); border-radius: 2px; }
+  .b-navside { display: flex; align-items: center; gap: 8px; }
+  .b-link { font-size: 12px; color: var(--ink2); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+  .b-hero { padding: 42px 0 30px; }
+  .b-hero-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; align-items: center; }
+  .b-copy h1 { margin: 16px 0 0; font-size: clamp(28px, 4vw, 48px); line-height: 1.35; font-weight: 800; }
+  .b-copy h1 em { font-style: normal; color: var(--brand); }
+  .b-copy p { margin: 14px 0 0; color: var(--ink2); font-size: 13.5px; max-width: 470px; }
+  .b-ornament { color: var(--gold); font-size: 11.5px; letter-spacing: .04em; }
+  .b-search { display: flex; align-items: center; gap: 10px; margin-top: 26px; padding: 6px 4px 6px 6px; border-bottom: 1px solid color-mix(in srgb, var(--gold) 55%, var(--line)); }
+  .b-search span { color: var(--gold); font-size: 18px; }
+  .b-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 13px; }
+  .b-search input::placeholder { color: var(--muted); }
+  .b-search button { padding: 9px 20px; border-radius: 10px; background: var(--cta-bg); color: var(--cta-ink); font-size: 12.5px; font-weight: 800; }
+  .b-stats { display: flex; align-items: center; gap: 18px; margin-top: 24px; }
+  .b-stats div { display: flex; flex-direction: column; }
+  .b-stats b { font-size: 22px; color: var(--brand); line-height: 1.2; }
+  .b-stats span { font-size: 10.5px; color: var(--muted); }
+  .b-stats i { width: 5px; height: 5px; background: color-mix(in srgb, var(--gold) 55%, transparent); transform: rotate(45deg); }
+  .b-arch-wrap { position: relative; justify-self: center; width: min(340px, 88%); padding: 8px; }
+  .b-arch-outline { position: absolute; inset: 0; border: 1px solid color-mix(in srgb, var(--gold) 48%, transparent); border-radius: 999px 999px 30px 30px; transform: translate(-12px, -12px); pointer-events: none; }
+  [dir="ltr"] .b-arch-outline { transform: translate(12px, -12px); }
+  .b-arch { position: relative; aspect-ratio: 4 / 4.7; border-radius: 999px 999px 28px 28px; overflow: hidden; border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); background: var(--overlay); box-shadow: 0 40px 80px -44px rgba(0,0,0,.75); }
+  .b-arch img { width: 100%; height: 100%; object-fit: cover; }
+  .b-plaque { position: absolute; bottom: 26px; inset-inline-start: -22px; width: 240px; padding: 12px 15px; border-radius: 14px; background: var(--glass); backdrop-filter: blur(16px); border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent); box-shadow: var(--shadow); }
+  .b-plaque span { display: block; font-size: 9.5px; color: var(--gold); }
+  .b-plaque strong { display: block; font-size: 13px; margin-top: 2px; }
+  .b-plaque small { display: block; font-size: 10px; color: var(--muted); margin-top: 1px; }
+  .b-girih { display: flex; align-items: center; gap: 12px; padding: 0 18px 24px; color: var(--gold); font-size: 12px; }
+  .b-girih::before, .b-girih::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 45%, transparent), transparent); }
+  @container (max-width: 760px) {
+    .b-navrow .m-nav { display: none; }
+    .b-navrow { justify-content: flex-end; border: 0; padding: 4px 0 0; }
+    .b-lockup { padding-bottom: 10px; }
+    .b-hero { padding: 22px 0 28px; }
+    .b-arch-wrap { width: min(280px, 92%); margin-top: 8px; }
+    .b-plaque { inset-inline-start: 0; bottom: 14px; width: 210px; }
+    .b-arch-outline { transform: translate(-8px, -8px); }
+  }
+
+  /* ============ C — Quiet Gallery ============ */
+  .c-page { background: var(--bg); }
+  .c-header { border-bottom: 1px solid var(--line); background: var(--bg); }
+  .c-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 66px; }
+  .c-brand { font-size: 17px; font-weight: 700; letter-spacing: .42em; padding-inline-start: .42em; }
+  .c-nav { gap: 26px; }
+  .c-nav button { padding: 7px 0; border-radius: 0; font-size: 11.5px; letter-spacing: .05em; color: var(--muted); background: none !important; position: relative; }
+  .c-nav button.on { color: var(--ink) !important; font-weight: 700; }
+  .c-nav button.on::after { content: ""; position: absolute; inset-inline: 0; bottom: 0; height: 1px; background: var(--ink); }
+  .c-tools { display: flex; align-items: center; gap: 12px; }
+  .c-consult { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink2); white-space: nowrap; }
+  .c-consult span { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 50%; }
+  .c-burger { display: none; }
+  .c-hero { position: relative; overflow: hidden; background: var(--overlay); color: var(--overlay-ink); }
+  .c-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .88; }
+  .c-hero::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      radial-gradient(80% 110% at 100% 45%, rgba(0,0,0,.72), transparent 62%),
+      linear-gradient(0deg, rgba(0,0,0,.9) 4%, rgba(0,0,0,.32) 48%, rgba(0,0,0,.12) 100%);
+  }
+  .c-watermark { position: absolute; z-index: 2; top: 18px; inset-inline-end: 26px; font-size: clamp(64px, 12vw, 150px); font-weight: 800; line-height: 1; letter-spacing: .08em; color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.22); pointer-events: none; }
+  .c-hero-inner { position: relative; z-index: 2; padding: 86px 0 30px; min-height: 540px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .c-kicker { display: inline-flex; align-items: center; gap: 12px; font-size: 10.5px; letter-spacing: .16em; color: rgba(255,255,255,.78); }
+  .c-kicker::before { content: ""; width: 34px; height: 1px; background: #e3c98e; }
+  .c-hero h1 { margin: 16px 0 0; max-width: 800px; font-size: clamp(32px, 5.2vw, 64px); font-weight: 800; line-height: 1.16; letter-spacing: -.015em; }
+  .c-hero h1 em { font-style: normal; color: #e8cf98; }
+  .c-hero-lead { margin: 14px 0 0; max-width: 520px; color: rgba(255,255,255,.74); font-size: 13.5px; }
+  .c-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; margin-top: 26px; }
+  .c-round { display: inline-flex; align-items: center; gap: 12px; font-size: 12.5px; font-weight: 700; }
+  .c-round i { display: inline-grid; place-items: center; width: 50px; height: 50px; border-radius: 50%; background: #e8cf98; color: #0a0d12; font-style: normal; font-size: 18px; }
+  .c-textlink { font-size: 12px; color: rgba(255,255,255,.82); border-bottom: 1px solid rgba(255,255,255,.35); padding-bottom: 3px; }
+  .c-meta { display: grid; grid-template-columns: 1.4fr .8fr auto; align-items: end; gap: 22px; margin-top: 38px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.24); }
+  .c-meta .model strong { display: block; font-size: 14px; }
+  .c-meta .model small { color: rgba(255,255,255,.62); font-size: 10.5px; }
+  .c-meta ul { display: flex; flex-wrap: wrap; gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .c-meta li { font-size: 10px; color: rgba(255,255,255,.62); }
+  .c-meta li b { display: block; color: #fff; font-size: 14px; }
+  .c-search { display: flex; align-items: center; gap: 8px; min-width: 220px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,.45); }
+  .c-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 12px; }
+  .c-search input::placeholder { color: rgba(255,255,255,.6); }
+  .c-search span { color: #e8cf98; }
+  @container (max-width: 760px) {
+    .c-nav, .c-consult { display: none; }
+    .c-burger { display: inline-grid; }
+    .c-bar { height: 56px; }
+    .c-hero-inner { min-height: 470px; padding: 66px 0 22px; }
+    .c-meta { grid-template-columns: 1fr; align-items: start; gap: 14px; }
+    .c-meta ul { gap: 16px; }
+    .c-watermark { top: 10px; inset-inline-end: 14px; }
+  }
+
+  /* ============ D — Pulse ============ */
+  .d-page { --d-ink: #f4f7fb; --d-muted: rgba(255,255,255,.62); --d-line: rgba(255,255,255,.14); --d-accent: #e7c77c; --d-surface: #0e1218; background: #080a0e; color: var(--d-ink); }
+  .d-ticker { display: flex; align-items: center; gap: 22px; height: 28px; padding: 0 18px; background: #0b0e13; border-bottom: 1px solid var(--d-line); font-size: 9.5px; letter-spacing: .08em; color: var(--d-muted); overflow: hidden; white-space: nowrap; }
+  .d-ticker b { color: var(--d-accent); font-weight: 700; }
+  .d-ticker span { display: inline-flex; align-items: center; gap: 6px; }
+  .d-ticker i { width: 6px; height: 6px; border-radius: 50%; background: #7fe3be; box-shadow: 0 0 10px #7fe3be; }
+  .d-header { background: rgba(8,10,14,.88); border-bottom: 1px solid var(--d-line); }
+  .d-bar { display: flex; align-items: center; gap: 14px; height: 70px; }
+  .d-brand { display: inline-flex; align-items: center; gap: 10px; }
+  .d-slashes { display: inline-flex; gap: 3px; transform: skewX(-18deg); }
+  .d-slashes i { width: 5px; height: 24px; background: var(--d-accent); display: block; }
+  .d-slashes i:nth-child(2) { opacity: .55; height: 18px; margin-top: 3px; }
+  .d-slashes i:nth-child(3) { opacity: .28; height: 12px; margin-top: 6px; }
+  .d-brand strong { font-size: 15px; letter-spacing: .2em; font-weight: 800; }
+  .d-brand small { display: block; font-size: 8px; letter-spacing: .14em; color: var(--d-muted); margin-top: -4px; }
+  .d-ribbon { display: flex; gap: 2px; margin-inline: auto; padding: 3px; background: #12161d; border: 1px solid var(--d-line); clip-path: polygon(14px 0, 100% 0, calc(100% - 14px) 100%, 0 100%); }
+  .d-ribbon button { padding: 8px 14px; font-size: 11.5px; color: var(--d-muted); white-space: nowrap; }
+  .d-ribbon button.on { background: linear-gradient(135deg, #efd79e, #c8a24a); color: #0a0d12; font-weight: 800; }
+  .d-tools { display: flex; align-items: center; gap: 6px; }
+  .d-sq { display: inline-grid; place-items: center; position: relative; width: 36px; height: 36px; border: 1px solid var(--d-line); border-radius: 4px; color: var(--d-muted); }
+  .d-sq svg { width: 16px; height: 16px; }
+  .d-sq .dot { position: absolute; top: -5px; inset-inline-end: -5px; min-width: 16px; height: 16px; border-radius: 3px; background: var(--d-accent); color: #0a0d12; font-size: 9px; font-weight: 800; display: grid; place-items: center; }
+  .d-cta { display: inline-flex; align-items: center; gap: 8px; padding: 11px 20px; background: linear-gradient(135deg, #efd79e, #c8a24a); color: #0a0d12; font-size: 12px; font-weight: 800; clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%); white-space: nowrap; }
+  .d-burger { display: none; }
+  .d-hero { position: relative; overflow: hidden; padding: 44px 0 48px; background:
+      radial-gradient(55% 75% at 82% 30%, rgba(200,162,74,.17), transparent 70%),
+      radial-gradient(40% 60% at 8% 85%, rgba(142,212,255,.10), transparent 70%),
+      linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px), #080a0e;
+    background-size: auto, auto, 42px 42px, 42px 42px, auto; }
+  .d-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 38px; align-items: center; }
+  .d-live { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border: 1px solid var(--d-line); border-radius: 4px; font-size: 10px; letter-spacing: .08em; color: var(--d-muted); }
+  .d-live i { width: 6px; height: 6px; border-radius: 50%; background: #7fe3be; box-shadow: 0 0 9px #7fe3be; }
+  .d-hero h1 { margin: 16px 0 0; font-size: clamp(30px, 4.8vw, 56px); line-height: 1.18; font-weight: 900; letter-spacing: -.01em; }
+  .d-hero h1 span { color: var(--d-accent); }
+  .d-hero p { margin: 14px 0 0; max-width: 470px; color: var(--d-muted); font-size: 13.5px; }
+  .d-kpis { display: flex; flex-wrap: wrap; gap: 0; margin-top: 26px; border-top: 1px solid var(--d-line); border-bottom: 1px solid var(--d-line); }
+  .d-kpis div { padding: 12px 20px; border-inline-start: 1px solid var(--d-line); }
+  .d-kpis div:first-child { border: 0; padding-inline-start: 0; }
+  .d-kpis b { display: block; font-size: 22px; line-height: 1.2; color: var(--d-accent); }
+  .d-kpis span { font-size: 10px; color: var(--d-muted); }
+  .d-visual { position: relative; }
+  .d-card { position: relative; overflow: hidden; aspect-ratio: 4 / 3.05; border: 1px solid var(--d-line); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%); background: #0e1218; }
+  .d-card img { width: 100%; height: 100%; object-fit: cover; opacity: .92; }
+  .d-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,7,11,.85), transparent 55%); }
+  .d-hud { position: absolute; z-index: 2; padding: 8px 11px; background: rgba(8,10,14,.7); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.16); border-radius: 4px; font-size: 9px; color: rgba(255,255,255,.62); }
+  .d-hud b { display: block; color: #fff; font-size: 13px; line-height: 1.3; }
+  .d-hud.h1 { top: 14px; inset-inline-start: 14px; }
+  .d-hud.h2 { top: 42%; inset-inline-end: 14px; }
+  .d-hud.h3 { bottom: 30px; inset-inline-start: 26px; }
+  .d-card-label { position: absolute; z-index: 2; bottom: 14px; inset-inline-end: 40px; text-align: end; color: #fff; }
+  .d-card-label strong { display: block; font-size: 13px; letter-spacing: .04em; }
+  .d-card-label small { font-size: 9.5px; color: rgba(255,255,255,.65); }
+  .d-corner { position: absolute; z-index: 3; top: -1px; inset-inline-start: -1px; width: 34px; height: 34px; border-top: 2px solid var(--d-accent); border-inline-start: 2px solid var(--d-accent); }
+  .d-strip { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--d-line); font-size: 10px; color: var(--d-muted); }
+  .d-strip b { color: var(--d-ink); font-weight: 600; }
+  @container (max-width: 760px) {
+    .d-ribbon { display: none; }
+    .d-bar { height: 60px; }
+    .d-tools .d-sq:not(.d-cart):not(.d-burger), .d-cta { display: none; }
+    .d-burger { display: inline-grid; }
+    .d-hero { padding: 26px 0 34px; }
+    .d-kpis div { padding: 10px 13px; }
+    .d-card { aspect-ratio: 4 / 3; }
+    .d-strip { display: none; }
+  }
+
+  /* ============ E — Editorial Masthead ============ */
+  .e-page { background: var(--bg); }
+  .e-mast { padding: 12px 0 8px; border-bottom: 1px solid var(--line); }
+  .e-mast-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 9.5px; letter-spacing: .12em; color: var(--muted); }
+  .e-title { margin: 7px 0 4px; text-align: center; font-family: Georgia, "Times New Roman", serif; font-size: clamp(26px, 4.8vw, 46px); font-weight: 500; letter-spacing: .38em; padding-inline-start: .38em; line-height: 1.1; }
+  .e-sub { text-align: center; font-size: 8px; letter-spacing: .28em; color: var(--muted); }
+  .e-index { border-bottom: 1px solid var(--line); }
+  .e-index .m-shell { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+  .e-links { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .e-links button { position: relative; padding: 11px 0; font-size: 11.5px; color: var(--ink2); white-space: nowrap; }
+  .e-links button b { font-size: 8.5px; color: var(--gold); font-weight: 600; margin-inline-end: 4px; }
+  .e-links button.on { color: var(--ink); font-weight: 700; }
+  .e-links button.on::after { content: ""; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: var(--cta-bg); }
+  .e-tools { display: flex; align-items: center; gap: 6px; }
+  .e-tools .m-icon { width: 32px; height: 32px; border-radius: 50%; }
+  .e-hero { padding: 26px 0 32px; }
+  .e-grid { display: grid; grid-template-columns: .94fr 1.06fr; gap: 32px; align-items: stretch; }
+  .e-copy { display: flex; flex-direction: column; justify-content: center; padding: 4px 0; }
+  .e-issue { display: inline-flex; align-items: center; gap: 10px; font-size: 10.5px; letter-spacing: .1em; color: var(--gold); }
+  .e-issue::before { content: ""; width: 26px; height: 1px; background: var(--gold); }
+  .e-copy h1 { margin: 13px 0 0; font-size: clamp(26px, 3.7vw, 44px); font-weight: 800; line-height: 1.3; }
+  .e-copy h1 em { font-style: normal; color: var(--brand); }
+  .e-copy p { margin: 12px 0 0; color: var(--ink2); font-size: 13px; max-width: 440px; }
+  .e-lines { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .e-lines li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: baseline; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+  .e-lines li span:first-child { font-family: Georgia, serif; color: var(--gold); font-size: 11px; letter-spacing: .05em; }
+  .e-lines li small { color: var(--muted); font-size: 9.5px; white-space: nowrap; }
+  .e-cover { display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--surface); padding: 8px; box-shadow: var(--shadow); }
+  .e-photo { position: relative; overflow: hidden; flex: 1; min-height: 280px; background: var(--overlay); }
+  .e-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .e-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.62), transparent 46%); }
+  .e-cover-badge { position: absolute; z-index: 2; top: 12px; inset-inline-start: 12px; padding: 5px 10px; border-radius: 999px; background: rgba(8,10,14,.58); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,.2); color: #fff; font-size: 9.5px; }
+  .e-cover-title { position: absolute; z-index: 2; bottom: 12px; inset-inline: 14px; color: #fff; }
+  .e-cover-title strong { display: block; font-size: 15px; }
+  .e-cover-title small { color: rgba(255,255,255,.72); font-size: 10px; }
+  .e-caption { display: flex; justify-content: space-between; gap: 10px; padding: 8px 2px 2px; font-size: 9.5px; color: var(--muted); }
+  .e-picks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--line); }
+  .e-pick { display: flex; align-items: flex-start; gap: 10px; text-align: start; }
+  .e-pick b { font-family: Georgia, serif; color: var(--gold); font-size: 11px; font-weight: 500; padding-top: 1px; }
+  .e-pick strong { display: block; font-size: 12px; line-height: 1.55; }
+  .e-pick small { display: block; color: var(--muted); font-size: 9.5px; margin-top: 2px; }
+  @container (max-width: 760px) {
+    .e-links { display: none; }
+    .e-index .m-shell { justify-content: space-between; }
+    .e-tools { margin-inline-start: auto; }
+    .e-hero { padding: 18px 0 22px; }
+    .e-photo { min-height: 210px; }
+    .e-picks { grid-template-columns: 1fr; gap: 10px; }
+  }
+
+  /* ============ F — Bento Drive ============ */
+  .f-page {
+    background:
+      radial-gradient(55% 70% at 88% 4%, color-mix(in srgb, var(--brand) 14%, transparent), transparent 65%),
+      radial-gradient(45% 60% at 6% 96%, color-mix(in srgb, var(--gold) 12%, transparent), transparent 65%),
+      var(--bg);
+    padding-bottom: 30px;
+  }
+  .f-header { padding-top: 14px; }
+  .f-island { display: flex; align-items: center; gap: 10px; max-width: 1080px; margin-inline: auto; padding: 8px 10px; border-radius: 22px; border: 1px solid color-mix(in srgb, var(--line) 70%, var(--gold) 18%); background: var(--glass); backdrop-filter: blur(18px); box-shadow: 0 24px 50px -32px rgba(0,0,0,.55); }
+  .f-brand { display: inline-flex; align-items: center; gap: 9px; font-weight: 800; letter-spacing: .14em; font-size: 13px; padding-inline-start: 2px; }
+  .f-brand span.f-tile-logo { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--logo-tile, #0b0e14); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+  .f-brand img { width: 22px; height: 22px; }
+  .f-island .m-nav { margin-inline: auto; gap: 2px; }
+  .f-island .m-nav button { display: inline-flex; align-items: center; gap: 6px; padding: 8px 11px; border-radius: 12px; font-size: 12px; }
+  .f-island .m-nav button svg { width: 15px; height: 15px; }
+  .f-island .m-nav button.on { background: var(--soft); color: var(--ink); }
+  .f-actions { display: flex; align-items: center; gap: 6px; }
+  .f-actions .m-icon { border-radius: 50%; width: 36px; height: 36px; }
+  .f-avatar { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--cta-bg); color: var(--cta-ink); font-size: 11px; font-weight: 800; margin-inline-start: 2px; }
+  .f-burger { display: none; }
+  .f-hero { padding: 18px 0 0; }
+  .f-bento { display: grid; grid-template-columns: 1.12fr .84fr 1fr; grid-template-rows: auto 154px 118px; gap: 12px; }
+  .f-tile { position: relative; overflow: hidden; border-radius: 24px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 82%, transparent); padding: 18px; display: flex; flex-direction: column; justify-content: space-between; transition: transform .25s var(--ease, ease), border-color .25s ease; }
+  .f-tile:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--gold) 48%, transparent); }
+  .f-tile.car { grid-column: 1; grid-row: 1 / span 2; padding: 0; background: var(--overlay); color: #fff; border-color: color-mix(in srgb, var(--gold) 30%, transparent); min-height: 356px; }
+  .f-tile.car > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .f-car-content { position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; padding: 18px; background: linear-gradient(0deg, rgba(0,0,0,.86) 6%, rgba(0,0,0,.28) 55%, rgba(0,0,0,.08) 100%); }
+  .f-chip { align-self: flex-start; padding: 5px 10px; border-radius: 999px; background: rgba(255,255,255,.14); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.2); font-size: 9.5px; margin-bottom: 10px; }
+  .f-car-content h1 { margin: 0; font-size: clamp(24px, 3vw, 36px); line-height: 1.28; font-weight: 800; }
+  .f-car-content p { margin: 8px 0 0; color: rgba(255,255,255,.75); font-size: 12px; max-width: 360px; }
+  .f-car-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; }
+  .f-price { font-size: 10.5px; color: rgba(255,255,255,.75); }
+  .f-tile.search { grid-column: 2 / span 2; grid-row: 1; justify-content: center; gap: 10px; }
+  .f-tile h2 { margin: 0; font-size: 16px; font-weight: 800; }
+  .f-tile .f-kicker { font-size: 10px; color: var(--gold); }
+  .f-search { display: flex; align-items: center; gap: 8px; padding: 5px 5px 5px 12px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); }
+  .f-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink); font: inherit; font-size: 12px; }
+  .f-search input::placeholder { color: var(--muted); }
+  .f-search button { padding: 8px 16px; border-radius: 12px; background: var(--cta-bg); color: var(--cta-ink); font-size: 11.5px; font-weight: 800; white-space: nowrap; }
+  .f-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .f-chips span { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); font-size: 10px; color: var(--ink2); }
+  .f-tile.stat { grid-column: 2; grid-row: 2; }
+  .f-tile.stat strong { font-size: 26px; line-height: 1.15; color: var(--brand); }
+  .f-tile.stat small { display: block; color: var(--muted); font-size: 10.5px; }
+  .f-bars { display: flex; align-items: flex-end; gap: 4px; height: 34px; }
+  .f-bars i { flex: 1; display: block; border-radius: 3px 3px 0 0; background: color-mix(in srgb, var(--gold) 55%, transparent); }
+  .f-bars i:nth-child(1) { height: 35%; } .f-bars i:nth-child(2) { height: 60%; } .f-bars i:nth-child(3) { height: 46%; }
+  .f-bars i:nth-child(4) { height: 78%; } .f-bars i:nth-child(5) { height: 64%; } .f-bars i:nth-child(6) { height: 92%; }
+  .f-tile.market { grid-column: 3; grid-row: 2; flex-direction: row; align-items: center; gap: 12px; }
+  .f-tile.market .f-bars { width: 46%; height: 46px; }
+  .f-tile.market small { font-size: 9.5px; color: var(--muted); }
+  .f-tile.brands { grid-column: 1 / span 2; grid-row: 3; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .f-brandrow { display: flex; flex-wrap: wrap; gap: 6px; }
+  .f-brandrow span { padding: 5px 11px; border-radius: 10px; border: 1px solid var(--line); font-size: 10.5px; color: var(--ink2); }
+  .f-all { font-size: 11px; color: var(--gold); white-space: nowrap; }
+  .f-tile.sell { grid-column: 3; grid-row: 3; background: var(--cta-bg); color: var(--cta-ink); border-color: transparent; justify-content: center; gap: 4px; }
+  .f-tile.sell::after { content: ""; position: absolute; width: 110px; height: 110px; border-radius: 50%; border: 22px solid rgba(255,255,255,.12); top: -42px; inset-inline-end: -32px; }
+  .f-tile.sell strong { font-size: 14px; position: relative; z-index: 1; }
+  .f-tile.sell small { font-size: 10.5px; opacity: .82; position: relative; z-index: 1; }
+  @container (max-width: 860px) {
+    .f-island .m-nav { display: none; }
+    .f-actions .m-icon:not(.f-cart):not(.f-burger) { display: none; }
+    .f-burger { display: inline-grid; }
+    .f-actions { margin-inline-start: auto; }
+    .f-bento { grid-template-columns: 1fr; grid-template-rows: auto; }
+    .f-tile.car, .f-tile.search, .f-tile.stat, .f-tile.market, .f-tile.brands, .f-tile.sell { grid-column: 1; grid-row: auto; }
+    .f-tile.car { min-height: 320px; }
+    .f-tile.market { flex-direction: column; align-items: stretch; }
+    .f-tile.market .f-bars { width: 100%; }
+    .f-tile.brands { align-items: flex-start; }
+    .f-hero { padding-top: 12px; }
+  }
+</style>
+</head>
+<body class="night">
+<div class="lab-bar">
+  <div>
+    <h1>آزمایشگاه طراحی هدر و هیرو VELORA</h1>
+    <p>۶ کانسپت متفاوت — فقط پیش‌نمایش؛ هنوز روی پروژه اعمال نشده است.</p>
+  </div>
+  <div class="spacer"></div>
+  <button class="lab-btn is-on" id="btnNight" type="button">شب</button>
+  <button class="lab-btn" id="btnDay" type="button">روز</button>
+  <button class="lab-btn" id="btnDir" type="button">RTL / فارسی</button>
+</div>
+<div class="lab-wrap">
+  <div class="lab-intro">
+    <span>هر طرح شامل هدر + هیرو صفحهٔ اصلی است. با دکمهٔ «انتخاب این طرح» یکی را علامت بزنید و کد آن (A تا F) را در چت بگویید تا روی پروژه پیاده‌سازی کنم. پیش‌نمایش با عرض پنجره واکنش‌گرا است.</span>
+    <div class="lab-chips">
+      <a href="#concept-a">A · سپر فرمان</a><a href="#concept-b">B · اوروسی</a><a href="#concept-c">C · گالری</a>
+      <a href="#concept-d">D · نبض</a><a href="#concept-e">E · مجله</a><a href="#concept-f">F · بنتو</a>
+    </div>
+  </div>
+
+  <!-- A -->
+  <section class="concept" id="concept-a">
+    <div class="concept-head">
+      <div>
+        <span class="badge">طرح A</span>
+        <h2>سپر فرمان «Aurelia Deck»</h2>
+        <p>هدر شیشه‌ای شناور و جدا از لبهٔ صفحه؛ میکرو‌نوار اعتماد در بالا؛ هیرو دو‌ستونه با قاب خودرو، نوار مشخصات شیشه‌ای و داک جست‌وجوی معلق. حس سالن نمایش لوکس و محصول دیجیتال مدرن.</p>
+      </div>
+      <div class="tags"><span class="tag">شیشه‌ای</span><span class="tag">مینیمال لوکس</span><span class="tag">جست‌وجوی برجسته</span></div>
+      <button class="pick" type="button" data-pick="A">انتخاب این طرح</button>
+    </div>
+    <div class="browser">
+      <div class="browser-chrome"><i></i><i></i><i></i><span class="browser-url">velora.example / home</span></div>
+      <div class="page a-page">
+        <div class="a-ribbon">
+          <span><b>کاتالوگ تأییدشده</b> · بازار خلیج فارس · هر داده با منبع</span>
+          <nav class="cq-hide"><span>راهنمای خرید</span><span>پشتیبانی</span><span>EN</span></nav>
+        </div>
+        <header class="a-header">
+          <div class="m-shell a-deck">
+            <a class="m-logo" href="#!"><img src="/favicon.svg" alt=""><span>VELORA<small>PREMIUM AUTOMOTIVE</small></span></a>
+            <nav class="m-nav">
+              <button class="on" type="button">خانه</button>
+              <button type="button">کاتالوگ</button>
+              <button type="button">برندها</button>
+              <button type="button">فروش خودرو</button>
+              <button type="button">مقالات</button>
+            </nav>
+            <div class="a-tools">
+              <button class="m-icon cq-hide" type="button" aria-label="جست‌وجو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
+              <button class="m-icon cq-hide" type="button" aria-label="علاقه‌مندی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20s-7-4.3-7-9.5A3.7 3.7 0 0 1 12 8a3.7 3.7 0 0 1 7 2.5C19 15.7 12 20 12 20Z"/></svg><span class="dot">۱</span></button>
+              <button class="m-icon a-cart" type="button" aria-label="سبد خرید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg><span class="dot">۱</span></button>
+              <button class="m-icon a-burger" type="button" aria-label="منو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+              <button class="m-cta cq-hide" type="button">دیدن کاتالوگ</button>
+            </div>
+          </div>
+        </header>
+        <section class="a-hero">
+          <div class="m-shell">
+            <div class="a-hero-grid cq-stack">
+              <div>
+                <span class="herolabel">◆ کاتالوگ تأییدشده · بازار خلیج فارس</span>
+                <h1>خودروی بعدی‌ات را<br><em>با اطمینان انتخاب کن.</em></h1>
+                <p class="lead">مشخصات فنی، قیمت مرجع و موجودی — همه در یک‌جا و با منبع مشخص. بدون وعدهٔ مبهم، بدون دادهٔ تأییدنشده.</p>
+                <div class="hero-actions">
+                  <button class="m-cta" type="button">دیدن کاتالوگ <span>←</span></button>
+                  <button class="m-ghost" type="button">گفت‌وگو با مشاور</button>
+                </div>
+                <div class="a-trust">
+                  <div><strong>۱۳</strong><span>برند فعال</span></div>
+                  <div><strong>۲۹</strong><span>خودروی نمایش‌داده‌شده</span></div>
+                  <div><strong>۱۰۰٪</strong><span>دادهٔ دارای منبع</span></div>
+                </div>
+              </div>
+              <div class="a-stage">
+                <img src="/media/curated/porsche-turbos-cover.jpg" alt="پورشه ۹۱۱ توربو اس">
+                <span class="a-chip">✓ منبع‌دار · ۲۰۲۶</span>
+                <div class="a-stage-bar">
+                  <div><strong>Porsche 911 Turbo S</strong><small>قیمت مرجع · پیش از تأیید نهایی</small></div>
+                  <ul>
+                    <li><b>۶۵۰</b>اسب بخار</li>
+                    <li><b>۲.۷s</b>۰ تا ۱۰۰</li>
+                    <li><b>PDK</b>گیربکس</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div class="a-search">
+              <button class="seg" type="button"><b>چه خودرویی؟</b>جست‌وجوی مدل یا برند</button>
+              <button class="seg cq-hide" type="button"><b>برند</b>همه برندها</button>
+              <button class="seg cq-hide" type="button"><b>بدنه</b>کوپه، SUV، سدان…</button>
+              <button class="m-cta" type="button">جست‌وجو</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="notes">
+      <div><strong>هدر دسکتاپ</strong>داک شیشه‌ای شناور با لوگوی مرجع در ابتدا، ۵ لینک اصلی، آیکون‌های گرد و CTA طلایی. نوار بالایی پیام اعتماد و لینک‌های کمکی را جدا می‌کند.</div>
+      <div><strong>موبایل</strong>لوگو + سبد + دکمهٔ منو؛ منوی تمام‌صفحه با همان داک. جست‌وجو به‌صورت دکمهٔ شیشه‌ای در دسترس می‌ماند.</div>
+      <div><strong>نقاط قوت / ریسک</strong>جذاب و متمایز، اما شیشه/بلور باید با تم‌های روشن و حالت Matte سازگار تنظیم شود. پیچیدگی متوسط.</div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="concept" id="concept-b">
+    <div class="concept-head">
+      <div>
+        <span class="badge">طرح B</span>
+        <h2>اوروسی نو «Orosi Modern»</h2>
+        <p>هدر مسطح و تشریفاتی با لوگوی مرکزی و خط طلایی متحرک؛ الهام از نورگیر اوروسی و هندسهٔ گره؛ هیرو با قاب طاقی‌شکل، کتیبهٔ معلق و جست‌وجوی خطی. هویتی ایرانی و اشرافی که شبیه هیچ قالب آماده‌ای نیست.</p>
+      </div>
+      <div class="tags"><span class="tag">هویت ایرانی</span><span class="tag">طاق و گره</span><span class="tag">تئاتریکال</span></div>
+      <button class="pick" type="button" data-pick="B">انتخاب این طرح</button>
+    </div>
+    <div class="browser">
+      <div class="browser-chrome"><i></i><i></i><i></i><span class="browser-url">velora.example / home</span></div>
+      <div class="page b-page">
+        <div class="b-frieze"></div>
+        <div class="b-top">
+          <div class="m-shell">
+            <span>کاتالوگ تأییدشدهٔ خودروهای ممتاز · بازار خلیج فارس</span>
+            <div class="cq-hide"><span>راهنما</span><span>EN</span><span>تم</span><span>حساب</span></div>
+          </div>
+        </div>
+        <header class="b-header">
+          <div class="m-shell b-lockup">
+            <span class="b-arch-mark"><img src="/favicon.svg" alt=""></span>
+            <div class="b-word">VELORA<small>PREMIUM AUTOMOTIVE · انتخاب مطمئن</small></div>
+          </div>
+          <div class="m-shell b-navrow">
+            <nav class="m-nav b-nav">
+              <button class="on" type="button">خانه</button>
+              <button type="button">کاتالوگ</button>
+              <button type="button">برندها</button>
+              <button type="button">فروش خودرو</button>
+              <button type="button">مقالات</button>
+              <button type="button" class="cq-hide">درباره ما</button>
+            </nav>
+            <div class="b-navside">
+              <button class="b-link cq-hide" type="button">علاقه‌مندی‌ها <span class="m-count">۱</span></button>
+              <button class="m-icon" type="button" aria-label="سبد خرید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg><span class="dot">۱</span></button>
+              <button class="m-cta cq-hide" type="button">فروش خودرو</button>
+            </div>
+          </div>
+        </header>
+        <section class="b-hero">
+          <div class="m-shell b-hero-grid cq-stack">
+            <div class="b-copy">
+              <span class="b-ornament">✦ &nbsp; گنجینه‌ای از انتخاب‌های درست &nbsp; ✦</span>
+              <h1>زیبایی را انتخاب کن،<br><em>با سند و اطمینان.</em></h1>
+              <p>مشخصات فنی، قیمت مرجع و موجودی خودروهای ممتاز، در فضایی که برای دیدن و مقایسه ساخته شده است.</p>
+              <div class="b-search">
+                <span>⌕</span>
+                <input type="text" placeholder="نام خودرو، برند یا مدل را بنویسید…" aria-label="جست‌وجوی خودرو">
+                <button type="button">جست‌وجو</button>
+              </div>
+              <div class="b-stats">
+                <div><b>۱۳</b><span>برند فعال</span></div><i></i>
+                <div><b>۲۹</b><span>خودرو</span></div><i></i>
+                <div><b>۱۰۰٪</b><span>منبع‌دار</span></div>
+              </div>
+            </div>
+            <div class="b-arch-wrap">
+              <div class="b-arch-outline"></div>
+              <div class="b-arch">
+                <img src="/media/curated/porsche-gt3rs-cover.jpg" alt="پورشه ۹۱۱ GT3 RS">
+              </div>
+              <div class="b-plaque">
+                <span>ویژهٔ کاتالوگ</span>
+                <strong>Porsche 911 GT3 RS</strong>
+                <small>۲۰۲۶ · ۵۱۸ اسب بخار · ۰ تا ۱۰۰ در ۳.۲ ثانیه</small>
+              </div>
+            </div>
+          </div>
+        </section>
+        <div class="b-girih"><span>◇</span></div>
+      </div>
+    </div>
+    <div class="notes">
+      <div><strong>هدر دسکتاپ</strong>مثل سرلوحهٔ یک بنای تشریفاتی: نوار تزئینی باریک، نشان مرکزی در قاب طاقی، ناوبری زیرین با خط طلایی و CTA جدا در انتها.</div>
+      <div><strong>موبایل</strong>نشان و وردمارک وسط‌چین؛ منوی کشویی تمام‌صفحه با بافت گره و لینک‌های درشت شماره‌دار.</div>
+      <div><strong>نقاط قوت / ریسک</strong>بالاترین تمایز فرهنگی؛ نیاز به دقت در کنتراست خطوط تزئینی و تم‌های روشن. پیچیدگی متوسط تا بالا.</div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="concept" id="concept-c">
+    <div class="concept-head">
+      <div>
+        <span class="badge">طرح C</span>
+        <h2>گالری سکوت «Quiet Gallery»</h2>
+        <p>کمترین نویز، بیشترین وقار: هدر تک‌ردیفه با خط مویی، لینک‌های ریز فاصله‌دار و بدون قرص/گرادیان؛ هیرو تمام‌عرض سینمایی با تیتر بزرگ روی تصویر، واترمارک outline و نوار مشخصات. حس موزه/بروشور برندهای فوق‌لوکس.</p>
+      </div>
+      <div class="tags"><span class="tag">ادیتوریال</span><span class="tag">تمام‌عرض</span><span class="tag">کم‌نویز</span></div>
+      <button class="pick" type="button" data-pick="C">انتخاب این طرح</button>
+    </div>
+    <div class="browser">
+      <div class="browser-chrome"><i></i><i></i><i></i><span class="browser-url">velora.example / home</span></div>
+      <div class="page c-page">
+        <header class="c-header">
+          <div class="m-shell c-bar">
+            <a class="c-brand" href="#!">VELORA</a>
+            <nav class="m-nav c-nav">
+              <button class="on" type="button">خودروها</button>
+              <button type="button">برندها</button>
+              <button type="button">مقالات</button>
+              <button type="button">فروش خودرو</button>
+              <button type="button">دربارهٔ ما</button>
+            </nav>
+            <div class="c-tools">
+              <button class="c-consult cq-hide" type="button">مشاورهٔ خرید <span>↗</span></button>
+              <button class="m-icon cq-hide" type="button" aria-label="جست‌وجو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
+              <button class="m-icon" type="button" aria-label="سبد خرید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg><span class="dot">۱</span></button>
+              <button class="m-icon c-burger" type="button" aria-label="منو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+            </div>
+          </div>
+        </header>
+        <section class="c-hero">
+          <img src="/media/curated/porsche-gt3rs-cover.jpg" alt="پورشه ۹۱۱ GT3 RS در گالری">
+          <span class="c-watermark">2026</span>
+          <div class="m-shell c-hero-inner">
+            <span class="c-kicker">VELORA / کاتالوگ ۲۰۲۶</span>
+            <h1>خودروی بعدی‌ات را<br><em>با اطمینان انتخاب کن.</em></h1>
+            <p class="c-hero-lead">مشخصات، قیمت مرجع و موجودی — با منبع مشخص. بدون وعدهٔ مبهم، بدون دادهٔ تأییدنشده.</p>
+            <div class="c-actions">
+              <a class="c-round" href="#catalog"><i>←</i> دیدن کاتالوگ</a>
+              <a class="c-textlink" href="#brands">مرور برندها</a>
+            </div>
+            <div class="c-meta">
+              <div class="model"><strong>Porsche 911 GT3 RS</strong><small>خودروی ویژهٔ این هفته · تصویر تأییدنشده</small></div>
+              <ul>
+                <li><b>۵۱۸</b>اسب بخار</li>
+                <li><b>۳.۲s</b>۰ تا ۱۰۰</li>
+                <li><b>۲۹۶</b>حداکثر سرعت</li>
+              </ul>
+              <div class="c-search">
+                <input type="text" placeholder="جست‌وجوی خودرو…" aria-label="جست‌وجوی خودرو">
+                <span>←</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="notes">
+      <div><strong>هدر دسکتاپ</strong>یک ردیف ۶۶ پیکسلی، لوگوی حروف‌چینی‌شده، ۵ لینک متنی با زیرخط فعال، ابزارهای کم‌حجم و یک لینک مشاوره. هنگام اسکرول می‌تواند به نسخهٔ چسبان باریک تبدیل شود.</div>
+      <div><strong>موبایل</strong>لوگو + سبد + منو؛ منوی تمام‌صفحه با تیترهای بزرگ شماره‌دار. هیرو با تیتر و کارت مشخصات تک‌ستونی.</div>
+      <div><strong>نقاط قوت / ریسک</strong>بسیار شیک و کم‌ریسک؛ اما شاید برای بازار ایران کم‌رنگ/آرام به نظر برسد. پیاده‌سازی سبک و سریع.</div>
+    </div>
+  </section>
+
+  <!-- D -->
+  <section class="concept" id="concept-d">
+    <div class="concept-head">
+      <div>
+        <span class="badge">طرح D</span>
+        <h2>نبض «Pulse»</h2>
+        <p>هدر ماشین‌محور با نوار مورب، نوار زندهٔ بازار و دکمه‌های گوشه‌بریده؛ هیرو کابین خلبان با گرید تلمتری، کارت خودروی زاویه‌دار و مارکرهای HUD. جسورانه‌ترین و ورزشی‌ترین گزینه با انرژی بالاتر.</p>
+      </div>
+      <div class="tags"><span class="tag">ورزشی</span><span class="tag">HUD</span><span class="tag">پرانرژی</span></div>
+      <button class="pick" type="button" data-pick="D">انتخاب این طرح</button>
+    </div>
+    <div class="browser">
+      <div class="browser-chrome"><i></i><i></i><i></i><span class="browser-url">velora.example / home</span></div>
+      <div class="page d-page">
+        <div class="d-ticker">
+          <span><i></i> <b>LIVE</b> بازار خودرو</span>
+          <span class="cq-hide">۱۳ برند فعال</span>
+          <span class="cq-hide">۲۹ مدل در کاتالوگ</span>
+          <span class="cq-hide">۱۰۰٪ دادهٔ منبع‌دار</span>
+          <span class="cq-hide">به‌روزرسانی زندهٔ نبض بازار</span>
+        </div>
+        <header class="d-header">
+          <div class="m-shell d-bar">
+            <a class="d-brand" href="#!"><span class="d-slashes"><i></i><i></i><i></i></span><span><strong>VELORA</strong><small>PREMIUM AUTOMOTIVE</small></span></a>
+            <nav class="d-ribbon">
+              <button class="on" type="button">خانه</button>
+              <button type="button">کاتالوگ</button>
+              <button type="button">برندها</button>
+              <button type="button">فروش خودرو</button>
+              <button type="button">مقالات</button>
+            </nav>
+            <div class="d-tools">
+              <button class="d-sq cq-hide" type="button" aria-label="جست‌وجو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
+              <button class="d-sq cq-hide" type="button" aria-label="حساب"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.2"/><path d="M5.5 19c1.2-3.2 3.5-4.7 6.5-4.7s5.3 1.5 6.5 4.7"/></svg></button>
+              <button class="d-sq d-cart" type="button" aria-label="سبد خرید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg><span class="dot">۱</span></button>
+              <button class="d-sq d-burger" type="button" aria-label="منو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+              <button class="d-cta" type="button">دیدن کاتالوگ</button>
+            </div>
+          </div>
+        </header>
+        <section class="d-hero">
+          <div class="m-shell">
+            <div class="d-grid cq-stack">
+              <div>
+                <span class="d-live"><i></i> زنده · نبض بازار خودرو</span>
+                <h1>خودروی بعدی‌ات را<br><span>با اطمینان انتخاب کن.</span></h1>
+                <p>مشخصات فنی، قیمت مرجع و موجودی — همه در یک‌جا و با منبع مشخص. بدون وعدهٔ مبهم، بدون دادهٔ تأییدنشده.</p>
+                <div class="hero-actions">
+                  <button class="d-cta" type="button">دیدن کاتالوگ ←</button>
+                  <button class="m-ghost" type="button" style="color:var(--d-ink);border-color:var(--d-line)">مقایسهٔ هوشمند</button>
+                </div>
+                <div class="d-kpis">
+                  <div><b>۱۳</b><span>برند فعال</span></div>
+                  <div><b>۲۹</b><span>خودرو</span></div>
+                  <div><b>۱۰۰٪</b><span>منبع‌دار</span></div>
+                </div>
+              </div>
+              <div class="d-visual">
+                <div class="d-card">
+                  <span class="d-corner"></span>
+                  <img src="/media/curated/mercedes-gt63-cover.jpg" alt="مرسدس AMG GT 63">
+                  <div class="d-hud h1"><b>۶۳۰</b>اسب بخار</div>
+                  <div class="d-hud h2"><b>۳.۲s</b>۰ تا ۱۰۰</div>
+                  <div class="d-hud h3"><b>۲۰۶٬۰۰۰</b>قیمت مرجع USD</div>
+                  <div class="d-card-label"><strong>Mercedes-AMG GT 63</strong><small>۲۰۲۶ · کوپه · ۴Matic+</small></div>
+                </div>
+              </div>
+            </div>
+            <div class="d-strip">
+              <span><b>۰۱</b> کاتالوگ تأییدشده</span>
+              <span><b>۰۲</b> مقایسهٔ فنی</span>
+              <span><b>۰۳</b> فروش خودرو</span>
+              <span><b>۰۴</b> نبض بازار</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="notes">
+      <div><strong>هدر دسکتاپ</strong>نوار تیکر زنده در بالا، برند با خطوط مورب، ناوبری داخل نوار بریده‌گوشه، آیکون‌های مربعی و CTA زاویه‌دار. چسبان با پس‌زمینهٔ تیره و خط طلایی.</div>
+      <div><strong>موبایل</strong>نوار تیکر + برند + سبد + منو؛ ناوبری در کشوی مورب/تمام‌صفحه. کارت خودرو با HUDهای کوچک‌شده.</div>
+      <div><strong>نقاط قوت / ریسک</strong>بیشترین انرژی و تمایز در فضای خودرویی؛ نیازمند دقت در خوانایی و آرام‌سازی برای تم‌های روشن یا حالت کاهش حرکت. پیچیدگی متوسط.</div>
+    </div>
+  </section>
+
+  <!-- E -->
+  <section class="concept" id="concept-e">
+    <div class="concept-head">
+      <div>
+        <span class="badge">طرح E</span>
+        <h2>سرلوحهٔ مجله «Masthead»</h2>
+        <p>هدر دوطبقه مثل سرلوحهٔ یک مجلهٔ لوکس: وردمارک سریف بزرگ وسط‌چین، ایندکس شماره‌دار بخش‌ها، و هیروی جلد مجله با تیترهای پرونده و قاب عکس. روایت‌محور، فکری و متمایز از هر فروشگاه آنلاین معمولی.</p>
+      </div>
+      <div class="tags"><span class="tag">مجله‌ای</span><span class="tag">سرلوحه</span><span class="tag">محتوامحور</span></div>
+      <button class="pick" type="button" data-pick="E">انتخاب این طرح</button>
+    </div>
+    <div class="browser">
+      <div class="browser-chrome"><i></i><i></i><i></i><span class="browser-url">velora.example / home</span></div>
+      <div class="page e-page">
+        <header class="e-mast">
+          <div class="m-shell">
+            <div class="e-mast-top">
+              <span class="cq-hide">دسامبر ۲۰۲۶ · شمارهٔ ۰۱</span>
+              <span class="cq-hide">کاتالوگ زندهٔ خودروهای ممتاز</span>
+              <span>EN · حساب</span>
+            </div>
+            <div class="e-title">VELORA</div>
+            <div class="e-sub">PREMIUM AUTOMOTIVE · SELECTED WITH CONFIDENCE</div>
+          </div>
+        </header>
+        <div class="e-index">
+          <div class="m-shell">
+            <nav class="e-links">
+              <button class="on" type="button"><b>۰۱</b>خودروها</button>
+              <button type="button"><b>۰۲</b>برندها</button>
+              <button type="button"><b>۰۳</b>مقالات</button>
+              <button type="button"><b>۰۴</b>فروش خودرو</button>
+              <button type="button" class="cq-hide"><b>۰۵</b>دربارهٔ ما</button>
+            </nav>
+            <div class="e-tools">
+              <button class="m-icon" type="button" aria-label="جست‌وجو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
+              <button class="m-icon" type="button" aria-label="علاقه‌مندی"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20s-7-4.3-7-9.5A3.7 3.7 0 0 1 12 8a3.7 3.7 0 0 1 7 2.5C19 15.7 12 20 12 20Z"/></svg></button>
+              <button class="m-icon" type="button" aria-label="سبد خرید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg><span class="dot">۱</span></button>
+            </div>
+          </div>
+        </div>
+        <section class="e-hero">
+          <div class="m-shell">
+            <div class="e-grid cq-stack">
+              <div class="e-copy">
+                <span class="e-issue">پروندهٔ این شماره</span>
+                <h1>خودروی بعدی‌ات را<br><em>با اطمینان انتخاب کن.</em></h1>
+                <p>مشخصات فنی، قیمت مرجع و موجودی — همه با منبع مشخص. گلچینی از بازار خلیج فارس برای انتخاب درست.</p>
+                <ul class="e-lines">
+                  <li><span>۰۱</span><span>۹۱۱ GT3 RS؛ آخرین نفس تنفس طبیعی</span><small>۲۵۰٬۰۰۰ USD</small></li>
+                  <li><span>۰۲</span><span>راهنمای واردات و اسناد ۲۰۲۶</span><small class="cq-hide">۷ دقیقه</small></li>
+                  <li><span>۰۳</span><span>نبض بازار؛ چه چیزی واقعاً تغییر کرده؟</span><small class="cq-hide">k≥10</small></li>
+                </ul>
+                <div class="hero-actions">
+                  <button class="m-cta" type="button">خواندن کاتالوگ ←</button>
+                  <button class="m-ghost" type="button">همهٔ مقالات</button>
+                </div>
+              </div>
+              <div class="e-cover">
+                <div class="e-photo">
+                  <img src="/media/curated/porsche-turbos-cover.jpg" alt="پورشه ۹۱۱ توربو اس">
+                  <span class="e-cover-badge">جلد این شماره</span>
+                  <div class="e-cover-title"><strong>Porsche 911 Turbo S</strong><small>۲۰۲۶ · ۶۵۰ اسب بخار · ۰ تا ۱۰۰ در ۲.۷ ثانیه</small></div>
+                </div>
+                <div class="e-caption"><span>عکسی از آرشیو کاتالوگ</span><span>قیمت مرجع · تأییدنشده</span></div>
+              </div>
+            </div>
+            <div class="e-picks">
+              <button class="e-pick" type="button"><b>۰۱</b><span><strong>مقایسهٔ M3 و M4؛ کدام یکی برای تو؟</strong><small>پروندهٔ فنی</small></span></button>
+              <button class="e-pick" type="button"><b>۰۲</b><span><strong>راهنمای کامل مدارک خودروی وارداتی</strong><small>راهنمای خرید</small></span></button>
+              <button class="e-pick" type="button"><b>۰۳</b><span><strong>نبض بازار: گزارش ماهانهٔ قیمت‌ها</strong><small>تحلیل بازار</small></span></button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="notes">
+      <div><strong>هدر دسکتاپ</strong>سرلوحهٔ دوطبقه: تاریخ/شماره در حاشیه، وردمارک سریف وسط‌چین، نوار ایندکس شماره‌دار با ابزارها. در اسکرول، نسخهٔ مینی‌مال چسبان (لوگو + ایندکس + سبد) جایگزین می‌شود.</div>
+      <div><strong>موبایل</strong>وردمارک جمع‌وجور، ایندکس به منوی کشویی با شماره‌های درشت تبدیل می‌شود؛ هیرو تک‌ستونی با قاب عکس.</div>
+      <div><strong>نقاط قوت / ریسک</strong>بسیار خاص و روایت‌ساز؛ وابسته به محتوای تحریریه و تصاویر باکیفیت. پیاده‌سازی متوسط.</div>
+    </div>
+  </section>
+
+  <!-- F -->
+  <section class="concept" id="concept-f">
+    <div class="concept-head">
+      <div>
+        <span class="badge">طرح F</span>
+        <h2>بنتوی رانندگی «Bento Drive»</h2>
+        <p>هدر شبیه یک جزیرهٔ شناور جمع‌وجور با آیکون‌های همراه؛ هیرو به‌شکل شبکهٔ بنتو ماژولار: کارت بزرگ خودرو، کارت جست‌وجو، آمار زنده، نبض بازار، برندها و کارت طلایی فروش. امروزی، محصول‌محور و فوق‌العاده موبایل‌پسند.</p>
+      </div>
+      <div class="tags"><span class="tag">Bento</span><span class="tag">اپ‌مانند</span><span class="tag">موبایل‌اول</span></div>
+      <button class="pick" type="button" data-pick="F">انتخاب این طرح</button>
+    </div>
+    <div class="browser">
+      <div class="browser-chrome"><i></i><i></i><i></i><span class="browser-url">velora.example / home</span></div>
+      <div class="page f-page">
+        <header class="f-header">
+          <div class="m-shell f-island">
+            <a class="f-brand" href="#!"><span class="f-tile-logo"><img src="/favicon.svg" alt=""></span>VELORA</a>
+            <nav class="m-nav">
+              <button class="on" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 11.5 12 5l8 6.5V20h-5v-5H9v5H4z"/></svg>خانه</button>
+              <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16M9 15h6"/></svg>خودروها</button>
+              <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 7h6v10H5zM13 7h6v10h-6z"/><path d="M11 12h2"/></svg>مقایسه</button>
+              <button type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 4h9l4 4v12H6zM15 4v4h4M9 12h7M9 16h5"/></svg>مقالات</button>
+            </nav>
+            <div class="f-actions">
+              <button class="m-icon" type="button" aria-label="جست‌وجو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg></button>
+              <button class="m-icon f-cart" type="button" aria-label="سبد خرید"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h2l2 10h9l2-7H7"/><circle cx="10" cy="19" r="1"/><circle cx="18" cy="19" r="1"/></svg><span class="dot">۱</span></button>
+              <button class="m-icon f-burger" type="button" aria-label="منو"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+              <span class="f-avatar cq-hide">م</span>
+            </div>
+          </div>
+        </header>
+        <section class="f-hero">
+          <div class="m-shell f-bento">
+            <article class="f-tile car">
+              <img src="/media/curated/mercedes-gt63-cover.jpg" alt="مرسدس AMG GT 63">
+              <div class="f-car-content">
+                <span class="f-chip">◆ کاتالوگ تأییدشده · ۲۰۲۶</span>
+                <h1>خودروی بعدی‌ات را<br>با اطمینان انتخاب کن.</h1>
+                <p>مشخصات، قیمت مرجع و موجودی — همه با منبع مشخص.</p>
+                <div class="f-car-actions">
+                  <button class="m-cta" type="button">دیدن کاتالوگ ←</button>
+                  <span class="f-price">Porsche 911 Turbo S · از ۲۵۰٬۰۰۰ USD</span>
+                </div>
+              </div>
+            </article>
+
+            <article class="f-tile search">
+              <span class="f-kicker">جست‌وجوی سریع</span>
+              <h2>دنبال چه خودرویی هستی؟</h2>
+              <div class="f-search">
+                <span>⌕</span>
+                <input type="text" placeholder="مدل، برند یا بودجه…" aria-label="جست‌وجوی خودرو">
+                <button type="button">جست‌وجو</button>
+              </div>
+              <div class="f-chips"><span>پورشه</span><span>BMW</span><span>SUV</span><span>برقی</span><span>زیر ۱۰۰ هزار دلار</span></div>
+            </article>
+
+            <article class="f-tile stat">
+              <span class="f-kicker">کاتالوگ زنده</span>
+              <strong>۱۳ برند · ۲۹ خودرو</strong>
+              <small>همه با منبع مشخص و قابل ردیابی</small>
+              <div class="f-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+
+            <article class="f-tile market">
+              <div>
+                <span class="f-kicker">نبض بازار</span>
+                <strong style="display:block;font-size:16px">روند قیمت‌ها</strong>
+                <small>حداقل نمونه ۱۰ · بدون دادهٔ شخصی</small>
+              </div>
+              <div class="f-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            </article>
+
+            <article class="f-tile brands">
+              <div>
+                <span class="f-kicker">برندها</span>
+                <div class="f-brandrow"><span>Porsche</span><span>BMW</span><span>Mercedes-Benz</span><span>Rolls-Royce</span><span>BYD</span><span>Tesla</span></div>
+              </div>
+              <a class="f-all" href="#brands">همهٔ برندها ←</a>
+            </article>
+
+            <article class="f-tile sell">
+              <span class="f-kicker" style="color:inherit;opacity:.8">فروش خودرو</span>
+              <strong>خودروی خود را بفروشید</strong>
+              <small>ارسال در ۳ مرحله، با پیگیری وضعیت</small>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+    <div class="notes">
+      <div><strong>هدر دسکتاپ</strong>جزیرهٔ شیشه‌ای جمع‌وجور با لوگوی کاشی، ۴ ناوبری آیکون‌دار، آیکون‌های گرد و آواتار. می‌تواند بالای هیرو شناور باشد و در اسکرول چسبان شود.</div>
+      <div><strong>موبایل</strong>جزیره + سبد + منو؛ گزینهٔ نوار ناوبری پایین (خانه، خودروها، مقایسه، سبد) هم قابل افزودن است. کارت‌ها تک‌ستونی می‌شوند.</div>
+      <div><strong>نقاط قوت / ریسک</strong>مدرن‌ترین و دوستانه‌ترین گزینه؛ کارت‌های زیاد نیاز به نظم بصری و کنترل سرعت بارگذاری دارند. پیاده‌سازی متوسط.</div>
+    </div>
+  </section>
+
+</div>
+<div class="picked-banner" id="pickedBanner"><span></span></div>
+<script>
+  const body = document.body;
+  const night = document.getElementById('btnNight');
+  const day = document.getElementById('btnDay');
+  const dirBtn = document.getElementById('btnDir');
+  function setTheme(mode) {
+    body.classList.toggle('night', mode === 'night');
+    body.classList.toggle('day', mode === 'day');
+    night.classList.toggle('is-on', mode === 'night');
+    day.classList.toggle('is-on', mode === 'day');
+  }
+  night.addEventListener('click', () => setTheme('night'));
+  day.addEventListener('click', () => setTheme('day'));
+  let rtl = true;
+  dirBtn.addEventListener('click', () => {
+    rtl = !rtl;
+    document.documentElement.dir = rtl ? 'rtl' : 'ltr';
+    document.documentElement.lang = rtl ? 'fa' : 'en';
+    dirBtn.textContent = rtl ? 'RTL / فارسی' : 'LTR / English';
+  });
+  const banner = document.getElementById('pickedBanner');
+  document.querySelectorAll('.pick').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.pick').forEach((b) => { b.classList.remove('is-picked'); b.textContent = 'انتخاب این طرح'; });
+      btn.classList.add('is-picked');
+      btn.textContent = '✓ انتخاب شد';
+      const code = btn.dataset.pick;
+      banner.querySelector('span').textContent = 'طرح ' + code + ' را انتخاب کردید — همین حرف را در چت بفرستید تا روی پروژه اعمال شود.';
+      banner.classList.add('is-on');
+    });
+  });
+</script>
+</body>
+</html>

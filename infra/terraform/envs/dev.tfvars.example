@@ -13,17 +13,29 @@ web_image = "000000000000.dkr.ecr.eu-central-1.amazonaws.com/velora-dev/web:REPL
 
 api_desired_count = 1
 web_desired_count = 1
+# ECS target-tracking autoscaling upper bounds (must be >= desired counts).
+api_max_count = 2
+web_max_count = 2
 
 db_instance_class          = "db.t4g.micro"
 db_allocated_storage       = 20
+db_max_allocated_storage   = 40 # storage autoscaling ceiling (0 disables autoscaling)
 db_backup_retention_days   = 1
 db_multi_az                = false
 db_deletion_protection     = false
 db_skip_final_snapshot     = true
 redis_num_cache_clusters   = 1
+# Redis AUTH token is NEVER stored here. Export a 16-128 char non-whitespace value as
+# TF_VAR_redis_auth_token from the CI/local secret store, then populate the matching
+# "<project>-<environment>/api/cart-redis-url" (Cart__Redis__ConnectionString) secret
+# out-of-band in Secrets Manager (see docs/operations/runbooks/cloud-deploy.md §3.3).
 single_nat_gateway         = true
 secret_recovery_window_days = 0
 log_retention_days         = 7
+
+# Optional email subscribed to the CloudWatch alarm topic. Empty keeps the topic without a
+# subscription; wire PagerDuty/on-call through the topic in staging/production.
+alarm_email = ""
 
 otel_endpoint                        = ""
 require_published_for_public_reads   = true

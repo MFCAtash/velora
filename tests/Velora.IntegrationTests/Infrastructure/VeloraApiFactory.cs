@@ -191,6 +191,13 @@ public sealed class VeloraApiFactory : WebApplicationFactory<Program>
                 // I-20 private seller photos also stay out of the repo artifacts folder.
                 ["Storage:SellerPhotosRoot"] = Path.Combine(
                     Path.GetTempPath(), "velora-seller-photo-tests", Sanitize(_testClassType.Name)),
+                // Deterministic hosted-checkout demo adapter + webhook secret for payment tests.
+                ["Payments:Provider"] = "demo-hosted",
+                ["Payments:WebhookSecret"] = "velora-integration-test-webhook-secret",
+                ["Payments:DepositPercent"] = "10",
+                ["Payments:WebhookToleranceSeconds"] = "300",
+                ["Payments:CheckoutExpiryMinutes"] = "30",
+                ["Payments:DemoCheckoutBaseUrl"] = "https://checkout.demo.velora.invalid",
             };
 
             if (_s3Media is not null)

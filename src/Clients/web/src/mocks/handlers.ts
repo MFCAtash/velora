@@ -2160,6 +2160,27 @@ export const handlers = [
   http.get('/api/v1/commerce/sales/leads', ({ cookies }) => {
     if (mockAdminFail(cookies, 'leads-forbidden')) return staffError('auth.forbidden', 403);
     if (mockAdminFail(cookies, 'leads-error')) return staffError('admin.read_failed', 500);
+    if (cookies.velora_mock_admin_leads === '1') {
+      const now = Date.now();
+      const daysAgo = [0, 2, 9].map((days) => new Date(now - days * 86_400_000).toISOString());
+      return HttpResponse.json(
+        daysAgo.map((createdAt, index) => ({
+          id: `mock-lead-${index + 1}`,
+          ownerUserId: null,
+          vehicleId: `mock-vehicle-${index + 1}`,
+          customerName: `Mock customer ${index + 1}`,
+          customerEmail: `lead${index + 1}@velora.test`,
+          customerPhone: '00000000000',
+          note: '',
+          status: 'New',
+          createdAt,
+          updatedAt: createdAt,
+          assignedTo: null,
+          followUpAt: null,
+          lostReason: null
+        }))
+      );
+    }
     return HttpResponse.json([]);
   }),
   http.get('/api/v1/commerce/sales/quotations', ({ cookies }) => {
@@ -2219,6 +2240,28 @@ export const handlers = [
       ? HttpResponse.json(detailFor(vehicle))
       : HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
   }),
+
+  http.get('/api/v1/catalog/vehicles/:id/seo', async ({ params, request }) => {
+    const vehicle = vehicles.find((item) => item.id === params.id || item.seo.slug === params.id);
+    if (!vehicle) {
+      return HttpResponse.json({ title: 'vehicle.not_found' }, { status: 404 });
+    }
+    const lang = new URL(request.url).searchParams.get('lang') === 'en' ? 'en' : 'fa';
+    const origin = 'https://velora.example';
+    const canonicalUrl = `${origin}${lang === 'en' ? '/en' : ''}/vehicles/${vehicle.seo.slug}`;
+    return HttpResponse.json({
+      vehicleId: vehicle.id,
+      canonicalUrl,
+      jsonLd: {},
+      breadcrumbJsonLd: {},
+      alternates: [
+        { lang: 'fa', url: `${origin}/vehicles/${vehicle.seo.slug}` },
+        { lang: 'en', url: `${origin}/en/vehicles/${vehicle.seo.slug}` }
+      ]
+    });
+  }),
+
+  http.post('/api/v1/catalog/engagement', () => new HttpResponse(null, { status: 204 })),
 
   http.get('/api/v1/catalog/vehicles/:id', async ({ params }) => {
     await delay(160);
@@ -2307,10 +2350,144 @@ export const handlers = [
         email: 'staff@velora.test',
         roles: roleCookie ? [roleCookie] : ['Admin'],
         mfaEnabled: true,
-        emailVerified: true
+        emailVerified: true,
+        displayName: 'Mock Staff'
       });
     }
     return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+  }),
+
+  http.put('/api/v1/auth/me/profile', ({ cookies }) =>
+    cookies[MOCK_STAFF_COOKIE] === '1'
+      ? new HttpResponse(null, { status: 204 })
+      : HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
+  http.post('/api/v1/auth/me/change-password', ({ cookies }) =>
+    cookies[MOCK_STAFF_COOKIE] === '1'
+      ? new HttpResponse(null, { status: 204 })
+      : HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
+  http.get('/api/v1/auth/me/sessions', ({ cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') {
+      return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+    }
+    return HttpResponse.json([
+      {
+        id: '00000000-0000-0000-0000-0000000000aa',
+        device: 'web',
+        createdAt: '2026-12-30T10:00:00.000Z',
+        expiresAt: '2026-12-30T10:30:00.000Z',
+        isCurrent: true
+      },
+      {
+        id: '00000000-0000-0000-0000-0000000000bb',
+        device: 'mobile',
+        createdAt: '2026-12-29T10:00:00.000Z',
+        expiresAt: '2026-12-29T10:30:00.000Z',
+        isCurrent: false
+      }
+    ]);
+  }),
+
+  http.delete('/api/v1/auth/me/sessions/:id', ({ cookies }) =>
+    cookies[MOCK_STAFF_COOKIE] === '1'
+      ? new HttpResponse(null, { status: 204 })
+      : HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
+  http.get('/api/v1/auth/me/export', ({ cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') {
+      return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+    }
+    return HttpResponse.json({ id: 'mock', email: 'staff@velora.test' });
+  }),
+
+  http.post('/api/v1/auth/me/delete', ({ cookies }) =>
+    cookies[MOCK_STAFF_COOKIE] === '1'
+      ? new HttpResponse(null, { status: 204 })
+      : HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
+  http.post('/api/v1/auth/mfa/totp/enroll', ({ cookies }) =>
+    cookies[MOCK_STAFF_COOKIE] === '1'
+      ? HttpResponse.json({
+          base32Secret: 'JBSWY3DPEHPK3PXP',
+          otpAuthUrl: 'otpauth://totp/Velora:staff@velora.test?secret=JBSWY3DPEHPK3PXP',
+          recoveryCodesOnce: ['AAAA-BBBB', 'CCCC-DDDD']
+        })
+      : HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
+  http.post('/api/v1/auth/mfa/totp/verify', ({ cookies }) =>
+    cookies[MOCK_STAFF_COOKIE] === '1'
+      ? new HttpResponse(null, { status: 204 })
+      : HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 })
+  ),
+
+  http.get('/api/v1/commerce/payments/me/intents', ({ cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') return HttpResponse.json([]);
+    return HttpResponse.json([]);
+  }),
+
+  http.post('/api/v1/commerce/payments/intents', async ({ request, cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') {
+      return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+    }
+    const body = (await request.json()) as { quotationId?: string; kind?: string };
+    const now = '2026-12-30T10:00:00.000Z';
+    return HttpResponse.json(
+      {
+        id: '00000000-0000-0000-0000-0000000000cc',
+        quotationId: body.quotationId ?? '00000000-0000-0000-0000-000000000000',
+        ownerUserId: '00000000-0000-0000-0000-000000000001',
+        provider: 'demo-hosted',
+        providerPaymentId: 'mock-payment',
+        kind: body.kind ?? 'Full',
+        amount: 1000,
+        currency: 'USD',
+        status: 'Pending',
+        checkoutUrl: '/mock-checkout',
+        expiresAt: '2026-12-30T11:00:00.000Z',
+        createdAt: now,
+        updatedAt: now,
+        paidAt: null,
+        failureReason: null,
+        refundedAt: null,
+        refundReference: null,
+        disputedAt: null,
+        disputeNote: null
+      },
+      { status: 201 }
+    );
+  }),
+
+  http.get('/api/v1/commerce/payments/intents/:id', ({ cookies }) => {
+    if (cookies[MOCK_STAFF_COOKIE] !== '1') {
+      return HttpResponse.json({ title: 'auth.unauthorized' }, { status: 401 });
+    }
+    return HttpResponse.json({
+      id: '00000000-0000-0000-0000-0000000000cc',
+      quotationId: '00000000-0000-0000-0000-000000000000',
+      ownerUserId: '00000000-0000-0000-0000-000000000001',
+      provider: 'demo-hosted',
+      providerPaymentId: 'mock-payment',
+      kind: 'Full',
+      amount: 1000,
+      currency: 'USD',
+      status: 'Pending',
+      checkoutUrl: '/mock-checkout',
+      expiresAt: '2026-12-30T11:00:00.000Z',
+      createdAt: '2026-12-30T10:00:00.000Z',
+      updatedAt: '2026-12-30T10:00:00.000Z',
+      paidAt: null,
+      failureReason: null,
+      refundedAt: null,
+      refundReference: null,
+      disputedAt: null,
+      disputeNote: null
+    });
   }),
 
   http.get('/api/v1/auth/antiforgery', () =>

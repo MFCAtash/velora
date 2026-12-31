@@ -52,7 +52,15 @@ export function Marketplace() {
       {failed ? (
         <div className="state-box" role="alert">
           <p>{t('marketplace.error')}</p>
-          <button type="button" className="button" onClick={() => setReloadKey((key) => key + 1)}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              setFailed(false);
+              setLoading(true);
+              setReloadKey((key) => key + 1);
+            }}
+          >
             {t('marketplace.retry')}
           </button>
         </div>

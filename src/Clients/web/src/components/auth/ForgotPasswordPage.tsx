@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from '../../i18n/LocalizedLink';
 import { api } from '../../api/sdk';
+import { authErrorKey } from '../../auth/errors';
 import { useI18n } from '../../i18n/useI18n';
 import type { MessageKey } from '../../i18n/messages';
 import { Button } from '../ui/Button';
@@ -31,8 +32,8 @@ export function ForgotPasswordPage() {
           // No dev endpoint in production; the mail provider owns delivery.
         }
         return true;
-      } catch {
-        setError('auth.error.rateLimited');
+      } catch (cause) {
+        setError(authErrorKey(cause));
         return false;
       }
     });

@@ -9,10 +9,65 @@ namespace Velora.Catalog.Infrastructure;
 /// S3-backed media store (ADR-028). Quarantine objects stay private and are read by the API
 /// through its task role; processed derivatives are served through the configured CDN origin.
 /// </summary>
-public sealed class S3MediaFileStore(IAmazonS3 s3, S3MediaOptions options) : IMediaFileStore
+public sealed class S3MediaFileStore(IAmazonS3 s3, S3MediaOptions options) : IMediaFileStore, IMediaPresignedUploadStore
 {
     private const string QuarantineCacheControl = "private, no-store";
     private const string ProcessedCacheControl = "public, max-age=31536000, immutable";
+
+    public Task<PresignedMediaUpload> CreateQuarantineUploadUrlAsync(
+        string extension,
+        string contentType,
+        TimeSpan lifetime,
+        CancellationToken cancellationToken = default)
+    {
+        if (lifetime <= TimeSpan.Zero || lifetime > TimeSpan.FromMinutes(30))
+        {
+            throw new ArgumentOutOfRangeException(nameof(lifetime), "Presigned upload lifetime must be 1 second to 30 minutes.");
+        }
+
+        options.EnsureValid();
+        var safeExtension = MediaStoragePath.NormalizeUploadExtension(extension);
+        var storedName = MediaStoragePath.NewStoredName(safeExtension);
+        var relative = $"{MediaStoragePath.Quarantine}/{storedName}";
+        var canonicalContentType = MediaStoragePath.ContentTypeFor(safeExtension);
+        if (!string.Equals(contentType, canonicalContentType, StringComparison.OrdinalIgnoreCase))
+        {
+            throw new ArgumentException("Content type does not match the upload extension.", nameof(contentType));
+        }
+
+        var request = new GetPreSignedUrlRequest
+        {
+            BucketName = options.Bucket,
+            Key = BuildKey(relative),
+            Verb = HttpVerb.PUT,
+            Expires = DateTime.UtcNow.Add(lifetime),
+            ContentType = canonicalContentType,
+        };
+        request.Headers.CacheControl = QuarantineCacheControl;
+
+        var url = s3.GetPreSignedURL(request);
+        // Some SDK builds always emit https for pre-signed URLs; keep a plain-http
+        // S3-compatible endpoint (local MinIO/fake) reachable over the scheme it advertises.
+        if (url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            && options.ServiceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+        {
+            url = "http://" + url["https://".Length..];
+        }
+
+        var headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["Content-Type"] = canonicalContentType,
+            ["Cache-Control"] = QuarantineCacheControl,
+        };
+        return Task.FromResult(new PresignedMediaUpload(
+            storedName,
+            $"/media/{relative}",
+            url,
+            "PUT",
+            canonicalContentType,
+            headers,
+            DateTimeOffset.UtcNow.Add(lifetime)));
+    }
 
     public async Task<string> SaveQuarantineAsync(
         byte[] bytes,
@@ -191,6 +246,9 @@ public static class S3MediaClientFactory
         {
             config.ServiceURL = options.ServiceUrl;
             config.AuthenticationRegion = options.Region;
+            // The SDK defaults pre-signed URLs to https regardless of the ServiceURL scheme;
+            // local/on-prem S3-compatible endpoints served over plain http need this flag.
+            config.UseHttp = options.ServiceUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
         }
         else
         {

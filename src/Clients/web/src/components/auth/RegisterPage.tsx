@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { Link } from '../../i18n/LocalizedLink';
 import { api } from '../../api/sdk';
 import { authErrorKey } from '../../auth/errors';
 import { safeReturnTo } from '../../auth/redirect';
+import { useAuth } from '../../auth/useAuth';
 import { useI18n } from '../../i18n/useI18n';
 import type { MessageKey } from '../../i18n/messages';
 import { Button } from '../ui/Button';
@@ -16,6 +17,7 @@ type RegistrationStage = 'form' | 'verified' | 'emailQueued' | 'emailNotQueued';
 export function RegisterPage() {
   const { t } = useI18n();
   const [params] = useSearchParams();
+  const { user } = useAuth();
   const returnTo = safeReturnTo(params.get('returnTo'), '/garage');
 
   const action = useActionButton();
@@ -78,6 +80,8 @@ export function RegisterPage() {
       setResending(false);
     }
   }
+
+  if (user) return <Navigate to={returnTo} replace />;
 
   if (stage !== 'form') {
     const messageKey =

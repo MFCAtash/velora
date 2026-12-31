@@ -75,6 +75,7 @@ export function AlertsPage() {
   const [notifications, setNotifications] = useState<AlertNotification[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [actionFailed, setActionFailed] = useState(false);
   const [loginRequired, setLoginRequired] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [unreadOnly, setUnreadOnly] = useState(false);
@@ -130,6 +131,7 @@ export function AlertsPage() {
         setRules(loadedRules);
         setNotifications(loadedNotifications);
         setFailed(false);
+        setActionFailed(false);
         setLoginRequired(false);
       } catch (error) {
         if (controller.signal.aborted) return;
@@ -207,59 +209,66 @@ export function AlertsPage() {
 
   async function checkRule(ruleId?: string): Promise<void> {
     setChecking(true);
+    setActionFailed(false);
     try {
       if (ruleId) await api.post<number>(`${rulesPath}/${ruleId}/check`);
       else await api.post<number>('/api/v1/catalog/me/alerts/check');
       reload();
     } catch {
-      setFailed(true);
+      // A failed mutation must not replace the loaded lists with the page-level error state.
+      setActionFailed(true);
     } finally {
       setChecking(false);
     }
   }
 
   async function setRuleActive(ruleId: string, active: boolean): Promise<void> {
+    setActionFailed(false);
     try {
       await api.put(`${rulesPath}/${ruleId}/active`, { isActive: active });
       reload();
     } catch {
-      setFailed(true);
+      setActionFailed(true);
     }
   }
 
   async function removeRule(ruleId: string): Promise<void> {
+    setActionFailed(false);
     try {
       await api.delete(`${rulesPath}/${ruleId}`);
       reload();
     } catch {
-      setFailed(true);
+      setActionFailed(true);
     }
   }
 
   async function markRead(notificationId: string): Promise<void> {
+    setActionFailed(false);
     try {
       await api.post(`${notificationsPath}/${notificationId}/read`);
       reload();
     } catch {
-      setFailed(true);
+      setActionFailed(true);
     }
   }
 
   async function markAllRead(): Promise<void> {
+    setActionFailed(false);
     try {
       await api.post<number>(`${notificationsPath}/read-all`);
       reload();
     } catch {
-      setFailed(true);
+      setActionFailed(true);
     }
   }
 
   async function removeNotification(notificationId: string): Promise<void> {
+    setActionFailed(false);
     try {
       await api.delete(`${notificationsPath}/${notificationId}`);
       reload();
     } catch {
-      setFailed(true);
+      setActionFailed(true);
     }
   }
 
@@ -294,6 +303,10 @@ export function AlertsPage() {
         <div className="state-box" role="alert">
           <p>{t('alerts.failed')}</p>
           <button type="button" className="button" onClick={reload}>{t('alerts.retry')}</button>
+        </div>
+      ) : actionFailed ? (
+        <div className="state-box" role="alert">
+          <p>{t('alerts.actionFailed')}</p>
         </div>
       ) : null}
 

@@ -111,7 +111,63 @@ resource "aws_route_table_association" "private_data" {
   route_table_id = aws_route_table.private[count.index].id
 }
 
-# S3 gateway endpoint keeps ECR layer pulls and future media traffic off the NAT gateway.
+# VPC flow logs for traffic auditing (ALL traffic to CloudWatch Logs with retention).
+resource "aws_cloudwatch_log_group" "vpc_flow" {
+  name              = "/vpc/${local.name}/flow-logs"
+  retention_in_days = var.log_retention_days
+
+  tags = { Name = "${local.name}-vpc-flow-logs" }
+}
+
+data "aws_iam_policy_document" "vpc_flow_assume" {
+  statement {
+    actions = ["sts:AssumeRole"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["vpc-flow-logs.amazonaws.com"]
+    }
+  }
+}
+
+resource "aws_iam_role" "vpc_flow" {
+  name               = "${local.name}-vpc-flow"
+  assume_role_policy = data.aws_iam_policy_document.vpc_flow_assume.json
+
+  tags = { Name = "${local.name}-vpc-flow" }
+}
+
+data "aws_iam_policy_document" "vpc_flow" {
+  statement {
+    actions = [
+      "logs:CreateLogGroup",
+      "logs:CreateLogStream",
+      "logs:PutLogEvents",
+      "logs:DescribeLogGroups",
+      "logs:DescribeLogStreams",
+    ]
+    resources = ["${aws_cloudwatch_log_group.vpc_flow.arn}:*"]
+  }
+}
+
+resource "aws_iam_role_policy" "vpc_flow" {
+  name   = "${local.name}-vpc-flow"
+  role   = aws_iam_role.vpc_flow.id
+  policy = data.aws_iam_policy_document.vpc_flow.json
+}
+
+resource "aws_flow_log" "this" {
+  vpc_id               = aws_vpc.this.id
+  traffic_type         = "ALL"
+  log_destination_type = "cloud-watch-logs"
+  log_destination      = aws_cloudwatch_log_group.vpc_flow.arn
+  iam_role_arn         = aws_iam_role.vpc_flow.arn
+
+  tags = { Name = "${local.name}-vpc-flow" }
+}
+
+# S3 gateway endpoint keeps ECR traffic off the NAT gateway; app/private subnets route
+# default 0.0.0.0/0 through the NAT gateway(s) for provider/SMTP egress.
 resource "aws_vpc_endpoint" "s3" {
   vpc_id            = aws_vpc.this.id
   service_name      = "com.amazonaws.${var.aws_region}.s3"

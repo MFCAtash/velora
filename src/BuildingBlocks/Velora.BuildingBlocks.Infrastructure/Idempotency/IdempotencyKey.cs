@@ -9,10 +9,10 @@ namespace Velora.BuildingBlocks.Infrastructure.Idempotency;
 /// </summary>
 public sealed class IdempotencyKey
 {
-    /// <summary>Composed key (<c>{method} {path}:{header}</c>), unique across the whole surface.</summary>
+    /// <summary>Composed key (<c>{method} {path}:{subject}:{header}</c>), unique per authenticated subject.</summary>
     public string Key { get; set; } = string.Empty;
 
-    /// <summary>SHA-256 of method + path + query + body; a mismatch means the key was reused with a different request.</summary>
+    /// <summary>SHA-256 of method + path + query + full body; a mismatch means the key was reused with a different request.</summary>
     public string RequestHash { get; set; } = string.Empty;
 
     /// <summary><c>InProgress</c> until the first response is stored, then <c>Completed</c>.</summary>

@@ -360,7 +360,7 @@ F7 (Release gates/Quality report/k6/Staging firing/Rollout/Docs)
 2. **ترکیب سطح/شیشه:** بهبود Glassmorphism (۱۸) با توکن blur، فقط Nav/Modal/کارت منتخب، fallback مات با `@supports`، احترام به `prefers-reduced-transparency`، عدم مصرف افراطی GPU؛ حفظ `PrismSheen`/finish/angle/halo موجود.
 3. **موتور ذرات/پس‌زمینه (۱، ۱۹):** `ParticleField`/Ambient Engine با presetهای محدود (golden dust/aurora/minimal glow)؛ Canvas سبک، سقف DPR (مثلاً ۱.۵)، `aria-hidden`، `pointer-events:none`، توقف تب پنهان/خارج از دید، آزادسازی منابع، خاموش کامل در calm/Save-Data/reduced-motion؛ حداکثر در Hero/یک بخش شاخص؛ بدون CSS/JS دلخواه از CMS (allowlist).
 4. **افکت‌های تعاملی opt-in:** Tilt (۳) با perspective/متغیرهای CSS و زاویه ۶–۱۰ درجه فقط `(hover:hover) and (pointer:fine)` با فوکوس معادل؛ Magnetic Button (۱۶)/Cursor (۱۵) با جابه‌جایی محدود، عدم حذف نشانگر سیستم و عدم اتکای تنها به اشاره‌گر؛ Parallax (۴) فقط Hero/بنر خاص با CSS scroll-driven و جایگزین ثابت/بدون scroll-jacking؛ Horizontal Scroll (۵) با `scroll-snap` بومی، دکمه‌ی قبلی/بعدی و RTL/LTR؛ Haptic (۶۷)/کج‌کردن گوشی (۷۳) فقط با اجازه/opt-in در موبایل/نمایشگر.
-5. **تصویر و رسانه:** Interactive Image Reveal (۱۷) با `clip-path`/mask، ابعاد ثابت، alt مناسب، LCP بدون lazy، CLS صفر؛ Before/After Slider (۲۵) با کیبورد/ورودی عددی/clip-path/RTL/بدون JS؛ تکمیل `VehicleGalleryPro`/Immersive Viewer (۴۰) با ویدئوی کنترل‌شده (بدون autoplay صدا)، زیرنویس/متن، focus trap/بازگشت، کیبورد و پیش‌بارگذاری محدود؛ ارتقای `Viewer360` تقریبی به تور ۳۶۰ کالیبره‌تر (۶۹) فقط با مدیای مجوزدار/بودجه.
+5. **تصویر و رسانه:** Interactive Image Reveal (۱۷) با `clip-path`/mask، ابعاد ثابت، alt مناسب، LCP بدون lazy، CLS صفر؛ Before/After Slider (۲۵) با کیبورد/ورودی عددی/clip-path/RTL/بدون JS؛ تکمیل Immersive Viewer (۴۰) با ویدئوی کنترل‌شده (بدون autoplay صدا)، زیرنویس/متن، focus trap/بازگشت، کیبورد و پیش‌بارگذاری محدود؛ ارتقای `Viewer360` تقریبی به تور ۳۶۰ کالیبره‌تر (۶۹) فقط با مدیای مجوزدار/بودجه.
 6. **رنگ از تصویر (۱۱۶):** استخراج سمت سرور در pipeline مدیا F5B با SkiaSharp (رنگ غالب/پالت امن) و ذخیره در متادیتا؛ مصرف در UI با نگهبان کنتراست، fallback توکن تم و کش؛ عدم وابستگی به canvas کلاینت/CORS؛ استفاده برای placeholder/blurhash نیز.
 7. **Motion Lab (۸۰):** نسخه‌ی سبک Storybook برای پیش‌نمایش presetها/ذخیره‌ی JSON محدود/اعتبارسنجی؛ خروجی باید بدون JS هم معنا داشته باشد و در calm متوقف شود.
 8. **مرزهای سخت:** هیچ اطلاعات ضروری فقط با انیمیشن/تعامل hover منتقل نشود؛ هیچ میکروفون/دوربین/صدا به‌صورت خودکار فعال نشود؛ هر افکت باید `prefers-reduced-motion`/calm/Save-Data و دستگاه ضعیف را پوشش دهد؛ افکت‌های سنگین تک‌صفحه‌ای و opt-in.
@@ -377,7 +377,7 @@ F7 (Release gates/Quality report/k6/Staging firing/Rollout/Docs)
 
 **تخمین:** M/L.
 
-**وضعیت اقلام در مخزن:** ۱۸ (finish/glass) و ۴۰ (VehicleGalleryPro/لایت‌باکس) و ۶۹ (Viewer360 تقریبی) جزئی/موجود؛ بقیه عمدتاً نیست/جزئی.
+**وضعیت اقلام در مخزن:** ۱۸ (finish/glass) و ۶۹ (Viewer360 تقریبی) جزئی/موجود؛ بقیه عمدتاً نیست/جزئی.
 
 ---
 

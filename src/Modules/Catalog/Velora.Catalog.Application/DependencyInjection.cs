@@ -33,6 +33,8 @@ public static class DependencyInjection
         services.AddScoped<ScheduleVehiclePublishHandler>();
         services.AddScoped<CancelScheduledVehiclePublishHandler>();
         services.AddScoped<UploadVehicleMediaHandler>();
+        services.AddScoped<PresignVehicleMediaUploadHandler>();
+        services.AddScoped<CompleteVehicleMediaUploadHandler>();
         services.AddScoped<ProcessVehicleMediaHandler>();
         services.AddScoped<ListQuarantinedMediaHandler>();
         services.AddScoped<PreviewVehicleImportHandler>();
@@ -45,6 +47,8 @@ public static class DependencyInjection
         services.AddScoped<IPublicRouteSitemapSource, NullPublicRouteSitemapSource>();
         services.AddScoped<ListVehicleFacetsHandler>();
         services.AddScoped<ListVehicleSuggestionsHandler>();
+        services.AddScoped<ListSimilarVehiclesHandler>();
+        services.AddScoped<ListSearchNoResultsHandler>();
         services.AddScoped<RecordEngagementHandler>();
         services.AddScoped<GetEngagementSummaryHandler>();
 

@@ -278,3 +278,28 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM identity.__ef_migrations_history WHERE "MigrationId" = '20261231004357_AddMfaActivationAndConcurrency') THEN
+    ALTER TABLE identity.user_mfa_factors ADD activated_at timestamptz;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM identity.__ef_migrations_history WHERE "MigrationId" = '20261231004357_AddMfaActivationAndConcurrency') THEN
+    UPDATE identity.user_mfa_factors SET activated_at = now() WHERE activated_at IS NULL;
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM identity.__ef_migrations_history WHERE "MigrationId" = '20261231004357_AddMfaActivationAndConcurrency') THEN
+    INSERT INTO identity.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261231004357_AddMfaActivationAndConcurrency', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

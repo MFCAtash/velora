@@ -1773,3 +1773,34 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261230225955_AddSearchNoResultAggregates') THEN
+    CREATE TABLE catalog.search_no_result_aggregates (
+        query_hash character varying(64) NOT NULL,
+        query_text character varying(160) NOT NULL,
+        count bigint NOT NULL,
+        first_seen_at timestamptz NOT NULL,
+        last_seen_at timestamptz NOT NULL,
+        CONSTRAINT "PK_search_no_result_aggregates" PRIMARY KEY (query_hash)
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261230225955_AddSearchNoResultAggregates') THEN
+    CREATE INDEX ix_search_no_result_aggregates_count ON catalog.search_no_result_aggregates (count);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM catalog.__ef_migrations_history WHERE "MigrationId" = '20261230225955_AddSearchNoResultAggregates') THEN
+    INSERT INTO catalog.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261230225955_AddSearchNoResultAggregates', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;

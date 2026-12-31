@@ -1,6 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import { fetchVehicleBySlug, fetchVehicleSeo, type SeoAlternate, type VehicleDetail } from '../api/catalog';
+import {
+  fetchVehicle,
+  fetchVehicleBySlug,
+  fetchVehicleSeo,
+  type SeoAlternate,
+  type VehicleDetail
+} from '../api/catalog';
 import { vehicleTitle } from '../api/vehicleTitle';
 import { useCart } from '../cart/useCart';
 import { MAX_COMPARE, markViewed, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
@@ -13,6 +19,7 @@ import { localizePath } from '../i18n/locale';
 import { vehicleTransitionNames } from '../navigation/viewTransition';
 import type { MessageKey } from '../i18n/messages';
 import { useI18n } from '../i18n/useI18n';
+import { responsiveImage } from '../media/media';
 import { useReferencePrice } from '../reference/useReferencePrice';
 import { useServerData } from '../ssr/serverData';
 import { BrochureSection } from './BrochureSection';
@@ -26,7 +33,6 @@ import { GlowButton } from './ui/GlowButton';
 import { MoneyText } from './ui/MoneyText';
 import { useActionButton } from './ui/useActionButton';
 import { ProvenanceBadge } from './ui/ProvenanceBadge';
-import { VehicleGalleryPro } from './ui/VehicleGalleryPro';
 import { Viewer360 } from './Viewer360';
 
 type State =
@@ -35,14 +41,13 @@ type State =
   | { kind: 'notfound' }
   | { kind: 'ready'; detail: VehicleDetail };
 
+/** Stored vehicle ids arrive as UUIDs from alerts, notifications, orders and cart fallbacks. */
+const VEHICLE_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface DetailMedia {
   src: string;
   alt: string;
   verified?: boolean;
-  accentColor?: string | null;
-  blurhash?: string | null;
-  variants?: Record<string, { src: string; width: number; height: number }> | null;
-  exifRemoved?: boolean;
 }
 
 interface DetailSpecs {
@@ -120,6 +125,11 @@ export function VehicleDetailPage() {
     const controller = new AbortController();
 
     fetchVehicleBySlug(slug, controller.signal)
+      .catch((cause: unknown) => {
+        // Resolve UUID links by id; the SEO payload below then sets the canonical slug URL.
+        if (VEHICLE_UUID.test(slug)) return fetchVehicle(slug, controller.signal);
+        throw cause;
+      })
       .then((detail) => {
         if (controller.signal.aborted) return;
         setState({ kind: 'ready', detail });
@@ -216,15 +226,7 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
     const gallery = (detail.media ?? []).filter((item) => item?.src);
     if (gallery.length > 0) return gallery;
     return card.image
-      ? [{
-          src: card.image.src,
-          alt: card.image.alt,
-          verified: card.image.verified ?? false,
-          accentColor: card.image.accentColor,
-          blurhash: card.image.blurhash,
-          variants: card.image.variants,
-          exifRemoved: card.image.exifRemoved,
-        }]
+      ? [{ src: card.image.src, alt: card.image.alt, verified: card.image.verified ?? false }]
       : [];
   }, [detail.media, card.image]);
 
@@ -271,7 +273,7 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
       </nav>
 
       <div className="detail-layout">
-        <VehicleGalleryPro media={media} viewTransitionName={transitionNames.media} />
+        <Gallery media={media} viewTransitionName={transitionNames.media} />
 
         <aside className="detail-summary">
           <p className="detail-eyebrow">
@@ -354,6 +356,92 @@ function VehicleDetailView({ detail }: { detail: VehicleDetail }) {
 
       <DiscoveryRails currentVehicleId={card.id} bodyType={card.bodyType} priceAmount={amount} />
     </article>
+  );
+}
+
+function Gallery({ media, viewTransitionName }: { media: DetailMedia[]; viewTransitionName?: string }) {
+  const { t, formatNumber } = useI18n();
+  const [index, setIndex] = useState(0);
+
+  const count = media.length;
+  const go = useCallback(
+    (step: number) => setIndex((current) => (count === 0 ? 0 : (current + step + count) % count)),
+    [count]
+  );
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === 'ArrowRight') go(1);
+      if (event.key === 'ArrowLeft') go(-1);
+    }
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [go]);
+
+  if (count === 0) {
+    return <div className="detail-gallery state-box">{t('detail.noImage')}</div>;
+  }
+
+  const active = media[Math.min(index, count - 1)] as DetailMedia;
+  const stage = responsiveImage(active.src);
+
+  return (
+    <section className="detail-gallery" aria-label={t('detail.gallery.label')}>
+      <div className="gallery-stage" style={viewTransitionName ? { viewTransitionName } : undefined}>
+        <img
+          src={stage.src}
+          srcSet={stage.srcSet}
+          sizes="(max-width: 720px) calc(100vw - 32px), 701px"
+          alt={active.alt}
+          width={1280}
+          height={800}
+          fetchPriority="high"
+          decoding="async"
+        />
+        {count > 1 ? (
+          <>
+            <button type="button" className="gallery-arrow gallery-arrow-prev" onClick={() => go(-1)} aria-label={t('detail.gallery.prev')}>
+              <span aria-hidden="true">‹</span>
+            </button>
+            <button type="button" className="gallery-arrow gallery-arrow-next" onClick={() => go(1)} aria-label={t('detail.gallery.next')}>
+              <span aria-hidden="true">›</span>
+            </button>
+          </>
+        ) : null}
+        <span className="gallery-counter">
+          {formatNumber(index + 1)} {t('detail.gallery.of')} {formatNumber(count)}
+        </span>
+      </div>
+
+      {count > 1 ? (
+        <ol className="gallery-thumbs" aria-label={t('detail.gallery.label')}>
+          {media.map((item, position) => {
+            const thumb = responsiveImage(item.src, [320]);
+            return (
+              <li key={`${item.src}-${position}`}>
+                <button
+                  type="button"
+                  className={position === index ? 'gallery-thumb is-active' : 'gallery-thumb'}
+                  onClick={() => setIndex(position)}
+                  aria-label={`${t('detail.gallery.label')} ${formatNumber(position + 1)}`}
+                  aria-current={position === index}
+                >
+                  <img
+                    src={thumb.src}
+                    alt=""
+                    width={160}
+                    height={100}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                  />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+    </section>
   );
 }
 

@@ -51,14 +51,22 @@ public sealed class EfOneTimeTokenStore(IdentityDbContext db) : IOneTimeTokenSto
 
     public async Task<Guid?> ConsumeAsync(string purpose, string tokenHash, DateTimeOffset now, CancellationToken cancellationToken = default)
     {
-        var entity = await db.OneTimeTokens.FirstOrDefaultAsync(t => t.Purpose == purpose && t.TokenHash == tokenHash, cancellationToken);
-        if (entity is null || entity.UsedAt is not null || entity.ExpiresAt <= now)
+        // Single atomic conditional UPDATE: two concurrent consumers of the same token race on
+        // the row lock and exactly one sees a non-zero affected row count.
+        var affected = await db.OneTimeTokens
+            .Where(t => t.Purpose == purpose
+                && t.TokenHash == tokenHash
+                && t.UsedAt == null
+                && t.ExpiresAt > now)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(t => t.UsedAt, now), cancellationToken);
+        if (affected != 1)
         {
             return null;
         }
 
-        entity.UsedAt = now; // single-use
-        await db.SaveChangesAsync(cancellationToken);
-        return entity.UserId;
+        return await db.OneTimeTokens.AsNoTracking()
+            .Where(t => t.Purpose == purpose && t.TokenHash == tokenHash)
+            .Select(t => (Guid?)t.UserId)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 }

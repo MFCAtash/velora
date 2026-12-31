@@ -67,6 +67,19 @@ public sealed class InMemorySessionStore : ISessionStore
     public Task UpdateAsync(Session session, CancellationToken cancellationToken = default)
     {
         _byId[session.Id] = session;
+        // Rotation changes both hashes; drop stale token indices so old tokens no longer resolve.
+        foreach (var pair in _byToken.Where(pair => pair.Value == session.Id).ToArray())
+        {
+            _byToken.TryRemove(pair.Key, out _);
+        }
+
+        foreach (var pair in _byRefresh.Where(pair => pair.Value == session.Id).ToArray())
+        {
+            _byRefresh.TryRemove(pair.Key, out _);
+        }
+
+        _byToken[session.TokenHash] = session.Id;
+        _byRefresh[session.RefreshTokenHash] = session.Id;
         return Task.CompletedTask;
     }
 

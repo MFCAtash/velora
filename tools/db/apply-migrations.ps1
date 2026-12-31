@@ -3,8 +3,9 @@
   VELORA migration job. NOT application startup.
 
 .DESCRIPTION
-  Applies EF migrations in the mandatory order Catalog -> Commerce -> Inventory -> Identity,
-  verifies the result against PostgreSQL, and only then writes artifacts/db-apply.json.
+  Applies EF migrations in the mandatory order Catalog -> Commerce -> Inventory -> Identity ->
+  Platform -> Content, verifies the result against PostgreSQL, and only then writes
+  artifacts/db-apply.json.
 
   Safety properties:
     * refuses a development password when ASPNETCORE_ENVIRONMENT is Production/Staging;
@@ -70,22 +71,29 @@ $env:ConnectionStrings__Catalog = $ConnectionString
 $env:ConnectionStrings__Commerce = $ConnectionString
 $env:ConnectionStrings__Inventory = $ConnectionString
 $env:ConnectionStrings__Identity = $ConnectionString
+$env:ConnectionStrings__Platform = $ConnectionString
+$env:ConnectionStrings__Content = $ConnectionString
 # Highest-precedence design-time variables: an explicit -ConnectionString must always win over
 # anything already present in the operator's shell.
 $env:VELORA_CATALOG_CONNECTION = $ConnectionString
 $env:VELORA_COMMERCE_CONNECTION = $ConnectionString
 $env:VELORA_INVENTORY_CONNECTION = $ConnectionString
 $env:VELORA_IDENTITY_CONNECTION = $ConnectionString
+$env:VELORA_PLATFORM_CONNECTION = $ConnectionString
+$env:VELORA_CONTENT_CONNECTION = $ConnectionString
 
 # --- Offline gate: SQL artifacts must match the EF migrations -------------------------------
 Write-Step 'check SQL artifacts (offline)'
 Invoke-Checked node @('tools/db/check-sql.mjs')
+Invoke-Checked node @('tools/db/check-migration-safety.mjs')
 
 $modules = @(
     @{ Name = 'Catalog'; Project = 'src/Modules/Catalog/Velora.Catalog.Infrastructure' },
     @{ Name = 'Commerce'; Project = 'src/Modules/Commerce/Velora.Commerce.Infrastructure' },
     @{ Name = 'Inventory'; Project = 'src/Modules/Inventory/Velora.Inventory.Infrastructure' },
-    @{ Name = 'Identity'; Project = 'src/Modules/Identity/Velora.Identity.Infrastructure' }
+    @{ Name = 'Identity'; Project = 'src/Modules/Identity/Velora.Identity.Infrastructure' },
+    @{ Name = 'Platform'; Project = 'src/Modules/Platform/Velora.Platform.Infrastructure' },
+    @{ Name = 'Content'; Project = 'src/Modules/Content/Velora.Content.Infrastructure' }
 )
 
 if ($DryRun) {

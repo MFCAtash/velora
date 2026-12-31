@@ -36,6 +36,8 @@ const CatalogPage = lazy(() => import('./components/CatalogPage').then((m) => ({
 const AboutPage = lazy(() => import('./components/AboutPage').then((m) => ({ default: m.AboutPage })));
 const StyleGuidePage = lazy(() => import('./components/StyleGuidePage').then((m) => ({ default: m.StyleGuidePage })));
 const CartPage = lazy(() => import('./components/CartPage').then((m) => ({ default: m.CartPage })));
+const AccountPage = lazy(() => import('./components/AccountPage').then((m) => ({ default: m.AccountPage })));
+const PaymentTrackingPage = lazy(() => import('./components/PaymentTrackingPage').then((m) => ({ default: m.PaymentTrackingPage })));
 const ArticlesPage = lazy(() => import('./components/content/ArticlesPage').then((m) => ({ default: m.ArticlesPage })));
 const ArticleReaderPage = lazy(() => import('./components/content/ArticleReaderPage').then((m) => ({ default: m.ArticleReaderPage })));
 const OfflinePackPage = lazy(() => import('./components/content/OfflinePackPage').then((m) => ({ default: m.OfflinePackPage })));
@@ -61,6 +63,8 @@ const siteRoutes: AppRoute[] = [
   { path: '/garage', element: <GaragePage /> },
   { path: '/alerts', element: <AlertsPage /> },
   { path: '/orders', element: <OrderTrackingPage /> },
+  { path: '/account', element: <AccountPage /> },
+  { path: '/payments/:id', element: <PaymentTrackingPage /> },
   { path: '/admin', element: <AdminConsolePage /> },
   { path: '/crm', element: <CrmPipelinePage /> },
   { path: '/sales', element: <SalesPage /> },

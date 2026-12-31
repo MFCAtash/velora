@@ -1,5 +1,6 @@
 using System.IO;
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Velora.Catalog.Application.Vehicles;
 using Velora.Identity.Domain;
@@ -79,6 +80,60 @@ public sealed class CatalogVehicleMediaS3ApiTests : IAsyncDisposable
         var beforeDetail = await auth.Client.GetFromJsonAsync<VehicleDetailDto>(
             "/api/v1/catalog/vehicles/bmw-m5-g90-2026");
         Assert.Contains(beforeDetail!.Media, media => media.Src == processed.File);
+    }
+
+    [DatabaseFact]
+    public async Task Presign_then_direct_put_and_complete_quarantines_after_validation()
+    {
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
+        var png = CatalogVehicleMediaApiTests.CreatePng(640, 360);
+
+        var presignResponse = await auth.PostJsonAsync(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026/media/presign",
+            new { contentType = "image/png", sizeBytes = png.Length });
+        Assert.Equal(HttpStatusCode.OK, presignResponse.StatusCode);
+        var presigned = await presignResponse.Content.ReadFromJsonAsync<PresignedVehicleMediaUploadDto>();
+        Assert.NotNull(presigned);
+        Assert.Equal("PUT", presigned!.Method);
+        Assert.Equal("image/png", presigned.ContentType);
+        Assert.StartsWith("/media/quarantine/", presigned.File);
+        Assert.Contains("X-Amz-Signature=", presigned.UploadUrl, StringComparison.Ordinal);
+        Assert.True(presigned.ExpiresAt > DateTimeOffset.UtcNow);
+
+        using var direct = new HttpClient();
+        using var put = new HttpRequestMessage(HttpMethod.Put, presigned.UploadUrl)
+        {
+            Content = new ByteArrayContent(png),
+        };
+        put.Content.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        using var putResponse = await direct.SendAsync(put);
+        Assert.True(putResponse.IsSuccessStatusCode, $"Direct PUT failed: {putResponse.StatusCode}");
+
+        var completeResponse = await auth.PostJsonAsync(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026/media/complete",
+            new
+            {
+                storedName = presigned.StoredName,
+                fileName = "presigned.png",
+                alt = "Presigned car",
+            });
+        Assert.Equal(HttpStatusCode.OK, completeResponse.StatusCode);
+        var upload = await completeResponse.Content.ReadFromJsonAsync<VehicleMediaUploadDto>();
+        Assert.NotNull(upload);
+        Assert.Equal("Quarantined", upload!.Status);
+        Assert.Equal(640, upload.Width);
+        Assert.StartsWith("/media/quarantine/", upload.File);
+        Assert.NotEqual(presigned.StoredName, Path.GetFileName(upload.File));
+
+        var stagedKey = FakeS3Server.Key("velora-test-media", $"tenant-a/quarantine/{presigned.StoredName}");
+        Assert.False(_s3.Objects.ContainsKey(stagedKey));
+
+        var processResponse = await auth.PostJsonAsync(
+            $"/api/v1/catalog/vehicles/bmw-m5-g90-2026/media/{upload.Id}/process", new { });
+        Assert.Equal(HttpStatusCode.OK, processResponse.StatusCode);
+        var processed = await processResponse.Content.ReadFromJsonAsync<VehicleMediaUploadDto>();
+        Assert.Equal("Processed", processed!.Status);
+        Assert.StartsWith($"{_publicBaseUrl}/tenant-a/processed/", processed.File, StringComparison.Ordinal);
     }
 
     public ValueTask DisposeAsync() => _factory.DisposeAsync();

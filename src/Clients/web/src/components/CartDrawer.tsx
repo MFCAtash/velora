@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { Link } from '../i18n/LocalizedLink';
 import { useCart } from '../cart/useCart';
 import { useCartVehicles } from '../cart/useCartVehicles';
@@ -6,12 +5,14 @@ import { useI18n } from '../i18n/useI18n';
 import { responsiveImage } from '../media/media';
 import { useReferencePrices } from '../reference/useReferencePrice';
 import { MoneyText } from './ui/MoneyText';
+import { useModalDialog } from './ui/useModalDialog';
 
 export function CartDrawer() {
   const { t } = useI18n();
-  const { items, drawerOpen, closeDrawer, remove, pendingId, error, refresh, loading } = useCart();
-  const { vehicles } = useCartVehicles(items.map((line) => line.vehicleId));
+  const { items, drawerOpen, closeDrawer, remove, pendingId, loadError, mutationError, refresh, loading } = useCart();
+  const { vehicles, failed } = useCartVehicles(items.map((line) => line.vehicleId));
   const { prices } = useReferencePrices();
+  const { dialogRef, initialFocusRef } = useModalDialog(drawerOpen, closeDrawer);
 
   // Cart lines carry only ids; the amount comes from the public reference listing,
   // falling back to the catalog card when it happens to carry a price.
@@ -24,22 +25,6 @@ export function CartDrawer() {
     };
   };
 
-  useEffect(() => {
-    if (!drawerOpen) return;
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') closeDrawer();
-    }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', onKeyDown);
-    };
-  }, [drawerOpen, closeDrawer]);
-
   if (!drawerOpen) return null;
 
   const subtotal = items.reduce((total, line) => total + (priceOf(line.vehicleId).amount ?? 0), 0);
@@ -48,14 +33,14 @@ export function CartDrawer() {
 
   return (
     <div className="cart-drawer-root">
-      <button type="button" className="cart-drawer-scrim" aria-label={t('cart.close')} onClick={closeDrawer} />
-      <aside className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
+      <button type="button" className="cart-drawer-scrim" tabIndex={-1} aria-hidden="true" onClick={closeDrawer} />
+      <aside ref={dialogRef} tabIndex={-1} className="cart-drawer" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
         <header className="cart-drawer-head">
           <div>
             <p className="cart-drawer-kicker">{t('header.nav.cart')}</p>
             <h2 id="cart-drawer-title">{t('cart.drawer.title')}</h2>
           </div>
-          <button type="button" className="icon-chip cart-drawer-close" onClick={closeDrawer} aria-label={t('cart.close')}>
+          <button ref={initialFocusRef} type="button" className="icon-chip cart-drawer-close" onClick={closeDrawer} aria-label={t('cart.close')}>
             <span aria-hidden="true">✕</span>
           </button>
         </header>
@@ -63,7 +48,7 @@ export function CartDrawer() {
         <div className="cart-drawer-body">
           {loading ? (
             <p className="cart-muted">{t('cart.loading')}</p>
-          ) : error ? (
+          ) : loadError ? (
             <div className="cart-error">
               <p>{t('cart.loadError')}</p>
               <button type="button" className="button button-ghost" onClick={refresh}>{t('cart.retry')}</button>
@@ -74,7 +59,13 @@ export function CartDrawer() {
               <Link className="button" to="/#catalog" onClick={closeDrawer}>{t('cart.emptyCta')}</Link>
             </div>
           ) : (
-            <ul className="cart-drawer-list">
+            <>
+              {mutationError || failed ? (
+                <div className="cart-error" role="alert">
+                  <p>{t(mutationError ? 'cart.mutationError' : 'cart.loadError')}</p>
+                </div>
+              ) : null}
+              <ul className="cart-drawer-list">
               {items.map((line) => {
                 const vehicle = vehicles[line.vehicleId];
                 const linePrice = priceOf(line.vehicleId);
@@ -117,7 +108,8 @@ export function CartDrawer() {
                   </li>
                 );
               })}
-            </ul>
+              </ul>
+            </>
           )}
         </div>
 

@@ -105,6 +105,44 @@ public sealed class CatalogVehicleSearchReadModelApiTests : IAsyncDisposable
         Assert.DoesNotContain(page!.Items, item => item.Id == KnownVehicleId);
     }
 
+    [DatabaseFact]
+    public async Task Similar_vehicles_are_ranked_by_taxonomy_and_exclude_the_source()
+    {
+        using var client = _factory.CreateSecureClient();
+        var similar = await client.GetFromJsonAsync<List<VehicleCardDto>>(
+            $"/api/v1/catalog/vehicles/{KnownVehicleId}/similar?limit=6");
+
+        Assert.NotNull(similar);
+        Assert.NotEmpty(similar!);
+        Assert.DoesNotContain(similar!, item => item.Id == KnownVehicleId);
+        Assert.Equal(similar!.Count, similar.Select(item => item.Id).Distinct(StringComparer.Ordinal).Count());
+
+        // Unknown ids use the same 404 contract as public detail (no existence leak).
+        using var response = await client.GetAsync("/api/v1/catalog/vehicles/does-not-exist/similar");
+        Assert.Equal(System.Net.HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Zero_result_search_is_aggregated_without_user_data()
+    {
+        using var client = _factory.CreateSecureClient();
+        const string query = "zzzz-no-such-car-42";
+        var page = await client.GetFromJsonAsync<PagedResult<VehicleCardDto>>(
+            $"/api/v1/catalog/vehicles?search={query}&page=1&pageSize=10");
+        Assert.NotNull(page);
+        Assert.Equal(0, page!.TotalCount);
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CatalogDbContext>();
+        var rows = await db.SearchNoResultAggregates.AsNoTracking()
+            .Where(row => row.QueryText == query)
+            .ToListAsync();
+
+        var row = Assert.Single(rows);
+        Assert.Equal(1, row.Count);
+        Assert.Equal(64, row.QueryHash.Length);
+    }
+
     private static VehicleSnapshot SnapshotWithEngine(Vehicle vehicle, string engineDescription) =>
         new(
             vehicle.Id,

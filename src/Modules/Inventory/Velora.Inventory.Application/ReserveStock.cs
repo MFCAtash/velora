@@ -55,7 +55,7 @@ public sealed class ReserveStockHandler(
         if (result.IsFailure)
         {
             // No reservation was produced, so the same key may be retried.
-            await idempotencyStore.ReleaseAsync(StoreKey(key), cancellationToken);
+            await idempotencyStore.ReleaseAsync(StoreKey(key), reservation.Fence, cancellationToken);
         }
 
         return result;

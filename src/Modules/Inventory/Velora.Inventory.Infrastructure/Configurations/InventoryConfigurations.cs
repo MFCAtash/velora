@@ -97,6 +97,7 @@ public sealed class VehicleReservationConfiguration : IEntityTypeConfiguration<V
             .HasFilter("status = 'Active'");
         builder.HasIndex(x => x.OrderId).HasDatabaseName("ix_vehicle_reservations_order_id");
         builder.HasIndex(x => x.ExpiresAt).HasDatabaseName("ix_vehicle_reservations_expires_at");
+        builder.Property<uint>("xmin").HasColumnName("xmin").IsRowVersion();
     }
 }
 
@@ -129,6 +130,7 @@ public sealed class VehicleInspectionConfiguration : IEntityTypeConfiguration<Ve
 
         // One current report per physical vehicle (unit 4).
         builder.HasIndex(x => x.VehicleId).IsUnique().HasDatabaseName("ux_vehicle_inspections_vehicle_id");
+        builder.Property<uint>("xmin").HasColumnName("xmin").IsRowVersion();
 
         builder.HasMany(x => x.Items).WithOne().HasForeignKey(i => i.InspectionId).OnDelete(DeleteBehavior.Cascade);
         builder.Navigation(x => x.Items).UsePropertyAccessMode(PropertyAccessMode.Field);

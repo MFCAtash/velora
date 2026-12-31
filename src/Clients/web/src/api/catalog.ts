@@ -157,10 +157,9 @@ export function fetchVehicleBySlug(slug: string, signal?: AbortSignal): Promise<
 }
 
 export function fetchVehicle(id: string, signal?: AbortSignal): Promise<VehicleDetail> {
-  return api.getVehicle(id, signal).then((detail) => ({
-    ...(detail as unknown as VehicleDetail),
-    card: normalizeCard((detail as { card: unknown }).card),
-  }));
+  return api.getVehicle(id, signal).then((detail) =>
+    normalizeDetail(detail as unknown as VehicleDetail),
+  );
 }
 
 export function fetchVehicleSeo(id: string, lang?: string, signal?: AbortSignal): Promise<VehicleSeo> {
@@ -184,8 +183,15 @@ export function fetchVehicles(query: VehicleQuery, signal?: AbortSignal): Promis
     signal,
   ).then((page) => ({
     ...page,
-    items: page.items.map((card) => normalizeCard(card)).filter((card) => card.image !== null),
+    items: page.items.map((card) => normalizeCard(card)),
   }) as unknown as Paged<VehicleCard>);
+}
+
+/** Public "more like this" ranked server-side by verified taxonomy (body/fuel/brand/drivetrain). */
+export function fetchSimilarVehicles(id: string, limit = 6, signal?: AbortSignal): Promise<VehicleCard[]> {
+  return api
+    .listSimilarVehicles(id, limit, signal)
+    .then((items) => (items as unknown as unknown[]).map((card) => normalizeCard(card)));
 }
 
 export function fetchVehicleFacets(signal?: AbortSignal): Promise<VehicleFacets> {

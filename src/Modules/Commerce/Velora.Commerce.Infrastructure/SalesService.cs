@@ -188,10 +188,13 @@ public sealed class SalesService(
             actor,
             now);
 
+        var transition = purchaseRequest.Transition(PurchaseRequestStatus.Quoted, now); // allowed from Received/Contacted; terminal states are not reopened
+        if (transition.IsFailure)
+        {
+            return Result.Failure<QuotationDto>(transition.Error);
+        }
+
         dbContext.Quotations.Add(quotation);
-
-        _ = purchaseRequest.Transition(PurchaseRequestStatus.Quoted, now); // allowed from Received/Contacted; terminal states are not reopened
-
         AddActivity(purchaseRequest.Id, "QuotationSent", actor, $"Quotation {reference} sent; sha256={contentSha256}", now);
         AddOutbox(new QuotationSent { QuotationId = id, PurchaseRequestId = purchaseRequestId, Reference = reference, ContentSha256 = contentSha256, OccurredAt = now });
 
@@ -530,8 +533,11 @@ public sealed class SalesService(
     {
         var leads = await ApplyLeadScope(dbContext.PurchaseRequests.AsNoTracking(), scope)
             .OrderByDescending(x => x.CreatedAt)
-            .Take(1000)
+            .Take(1001)
             .ToListAsync(cancellationToken);
+
+        var truncated = leads.Count > 1000;
+        if (truncated) leads.RemoveAt(leads.Count - 1);
 
         var csv = new StringBuilder();
         csv.AppendLine("Id,VehicleId,CustomerName,CustomerEmail,CustomerPhone,Status,CreatedAt,Note");
@@ -550,6 +556,11 @@ public sealed class SalesService(
             }));
         }
 
+        if (truncated)
+        {
+            csv.AppendLine("#TRUNCATED,export limited to the 1000 most recent leads");
+        }
+
         return Result.Success(csv.ToString());
     }
 
@@ -559,8 +570,11 @@ public sealed class SalesService(
             .AsNoTracking()
             .Where(q => q.FinanceConfirmedAt != null)
             .OrderByDescending(q => q.FinanceConfirmedAt)
-            .Take(1000)
+            .Take(1001)
             .ToListAsync(cancellationToken);
+
+        var truncated = quotations.Count > 1000;
+        if (truncated) quotations.RemoveAt(quotations.Count - 1);
 
         var purchaseRequestIds = quotations.Select(q => q.PurchaseRequestId).ToList();
         var purchaseRequests = await dbContext.PurchaseRequests
@@ -602,6 +616,11 @@ public sealed class SalesService(
                 Csv(quotation.FinanceNotes ?? string.Empty),
                 Csv(quotation.ContentSha256),
             }));
+        }
+
+        if (truncated)
+        {
+            csv.AppendLine("#TRUNCATED,export limited to the 1000 most recent finance confirmations");
         }
 
         return Result.Success(csv.ToString());
@@ -725,6 +744,11 @@ public sealed class SalesService(
 
         var vehicleId = snapshot.VehicleId;
         var vehicle = await vehicleInfoLookup.GetAsync(vehicleId, cancellationToken);
+        if (vehicle is null)
+        {
+            return Result.Failure<QuotationDto>(Error.NotFound("vehicle.not_found", "The quoted vehicle was not found."));
+        }
+
         if (IsConceptVehicle(vehicleId, vehicle))
         {
             return Result.Failure<QuotationDto>(Error.Conflict("purchase_request.concept_not_sellable", "Concept vehicles are never sellable."));
@@ -775,7 +799,27 @@ public sealed class SalesService(
             Currency = currency,
         });
 
-        await dbContext.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            dbContext.ChangeTracker.Clear();
+            return Result.Failure<QuotationDto>(Error.Conflict(
+                "quotation.concurrent_update",
+                "The quotation changed concurrently; reload and retry."));
+        }
+        catch (DbUpdateException)
+        {
+            // Concurrent confirmations with the same bank transfer reference race on
+            // ux_quotations_bank_transfer_reference; map the loser to a clean 409.
+            dbContext.ChangeTracker.Clear();
+            return Result.Failure<QuotationDto>(Error.Conflict(
+                "quotation.finance_duplicate_reference",
+                "This bank transfer reference was already used or the quotation changed concurrently."));
+        }
+
         return Result.Success(ToDto(quotation));
     }
 
@@ -914,8 +958,12 @@ public sealed class SalesService(
 
     private static string Csv(string value)
     {
-        // Spreadsheet formula injection protection; then RFC4180 quoting.
-        var safe = value.Length > 0 && value[0] is '=' or '+' or '-' or '@' ? "'" + value : value;
+        // Spreadsheet formula injection protection (including leading whitespace/control chars
+        // that spreadsheets trim before evaluating a formula); then RFC4180 quoting.
+        var trimmed = value.TrimStart();
+        var dangerous = (value.Length > 0 && value[0] is '=' or '+' or '-' or '@' or '\t' or '\r' or '\n')
+            || (trimmed.Length > 0 && trimmed[0] is '=' or '+' or '-' or '@');
+        var safe = dangerous ? "'" + value : value;
         if (safe.Contains('"') || safe.Contains(',') || safe.Contains('\n') || safe.Contains('\r'))
         {
             return '"' + safe.Replace("\"", "\"\"") + '"';

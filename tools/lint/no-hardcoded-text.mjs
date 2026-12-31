@@ -1,19 +1,27 @@
 #!/usr/bin/env node
 // Guards against hard-coded UI copy: user-facing text must live in src/i18n/messages.ts.
 // Scans TS/TSX for Persian/Arabic script outside the dictionary and fixtures.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const root = 'src';
-const excludedSegments = new Set(['i18n', 'mocks']);
+// Only client sources contain UI copy; scanning all of `src` also visits .NET
+// `obj`/`bin` trees that change during builds and can vanish mid-walk.
+const root = join('src', 'Clients', 'web', 'src');
+const excludedSegments = new Set(['i18n', 'mocks', 'node_modules', 'dist', 'bin', 'obj']);
 const scriptRange = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
 const violations = [];
 
 function walk(directory) {
+  if (!existsSync(directory)) return;
   for (const entry of readdirSync(directory)) {
     const full = join(directory, entry);
-    const stats = statSync(full);
+    let stats;
+    try {
+      stats = statSync(full);
+    } catch {
+      continue;
+    }
     if (stats.isDirectory()) {
       walk(full);
       continue;

@@ -30,6 +30,18 @@ COPY src/Modules/Identity/Velora.Identity.Application/Velora.Identity.Applicatio
 COPY src/Modules/Identity/Velora.Identity.Contracts/Velora.Identity.Contracts.csproj src/Modules/Identity/Velora.Identity.Contracts/
 COPY src/Modules/Identity/Velora.Identity.Infrastructure/Velora.Identity.Infrastructure.csproj src/Modules/Identity/Velora.Identity.Infrastructure/
 COPY src/Modules/Identity/Velora.Identity.Api/Velora.Identity.Api.csproj src/Modules/Identity/Velora.Identity.Api/
+# Platform and Content modules are referenced by Velora.Api; their csproj files must be in the
+# restore layer or `dotnet restore` fails inside the image build.
+COPY src/Modules/Platform/Velora.Platform.Domain/Velora.Platform.Domain.csproj src/Modules/Platform/Velora.Platform.Domain/
+COPY src/Modules/Platform/Velora.Platform.Application/Velora.Platform.Application.csproj src/Modules/Platform/Velora.Platform.Application/
+COPY src/Modules/Platform/Velora.Platform.Contracts/Velora.Platform.Contracts.csproj src/Modules/Platform/Velora.Platform.Contracts/
+COPY src/Modules/Platform/Velora.Platform.Infrastructure/Velora.Platform.Infrastructure.csproj src/Modules/Platform/Velora.Platform.Infrastructure/
+COPY src/Modules/Platform/Velora.Platform.Api/Velora.Platform.Api.csproj src/Modules/Platform/Velora.Platform.Api/
+COPY src/Modules/Content/Velora.Content.Domain/Velora.Content.Domain.csproj src/Modules/Content/Velora.Content.Domain/
+COPY src/Modules/Content/Velora.Content.Application/Velora.Content.Application.csproj src/Modules/Content/Velora.Content.Application/
+COPY src/Modules/Content/Velora.Content.Contracts/Velora.Content.Contracts.csproj src/Modules/Content/Velora.Content.Contracts/
+COPY src/Modules/Content/Velora.Content.Infrastructure/Velora.Content.Infrastructure.csproj src/Modules/Content/Velora.Content.Infrastructure/
+COPY src/Modules/Content/Velora.Content.Api/Velora.Content.Api.csproj src/Modules/Content/Velora.Content.Api/
 COPY src/Host/Velora.Api/Velora.Api.csproj src/Host/Velora.Api/
 RUN dotnet restore src/Host/Velora.Api/Velora.Api.csproj
 

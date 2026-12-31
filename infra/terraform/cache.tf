@@ -6,14 +6,13 @@ resource "aws_elasticache_subnet_group" "this" {
 }
 
 # Redis is cache/session infrastructure only; Postgres remains authoritative. The API's
-# Redis-backed cart adapter is wired through Cart__Provider=Redis and
-# Cart__Redis__ConnectionString in compute.tf (TLS enabled, no auth token yet).
-#
-# Apply-time check: ElastiCache may require an auth token / RBAC user for in-transit
-# encryption depending on the engine version. That secret wiring is deliberately left out
-# of Terraform state and must be added with Secrets Manager before production. Until then,
-# the runtime cart store degrades to its in-process fallback and /health/ready reports
-# Degraded; multi-instance cart consistency is not guaranteed during a Redis outage.
+# Redis-backed cart adapter is wired through Cart__Provider=Redis and the
+# Cart__Redis__ConnectionString secret (injected from Secrets Manager in compute.tf).
+# TLS in transit plus AUTH token are enabled; the token comes from the sensitive
+# TF_VAR_redis_auth_token variable (state is in the encrypted, access-logged backend
+# bucket) and the matching connection-string secret is populated out-of-band.
+# If Redis is unreachable the runtime cart store degrades to its in-process fallback and
+# /health/ready reports Degraded; multi-instance cart consistency is not guaranteed then.
 resource "aws_elasticache_replication_group" "this" {
   replication_group_id = substr("${local.name}-redis", 0, 40)
   description          = "VELORA ${var.environment} Redis (cache/session only)"
@@ -32,6 +31,7 @@ resource "aws_elasticache_replication_group" "this" {
 
   at_rest_encryption_enabled = true
   transit_encryption_enabled = true
+  auth_token                 = var.redis_auth_token
 
   apply_immediately = var.environment != "prod"
 

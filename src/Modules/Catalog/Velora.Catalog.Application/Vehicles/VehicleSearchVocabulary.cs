@@ -3,13 +3,13 @@ using System.Diagnostics.CodeAnalysis;
 namespace Velora.Catalog.Application.Vehicles;
 
 /// <summary>
-/// Small, deterministic synonym dictionary for brand search (ADR-032). Keys are normalized
-/// Persian/English aliases; values are canonical brand slugs. This is the single source shared by
-/// relevance scoring, suggestion scoring, read-model text and the SQL query builder, so the four
-/// paths cannot drift.
+/// Small, deterministic synonym dictionary for catalog search (ADR-032). Keys are normalized
+/// Persian/English aliases; values are canonical brand slugs or English taxonomy terms already
+/// stored in the read model. This is the single source shared by relevance scoring, suggestion
+/// scoring, read-model text and the SQL query builder, so the four paths cannot drift.
 ///
 /// The dictionary is intentionally small and honest: it only contains well-known public brand
-/// spellings, not model nicknames or invented terms.
+/// spellings and standard body/fuel/model translations, not model nicknames or invented terms.
 /// </summary>
 public static class VehicleSearchVocabulary
 {
@@ -62,10 +62,33 @@ public static class VehicleSearchVocabulary
         ("toyota", "toyota"),
     ];
 
+    /// <summary>
+    /// Persian taxonomy terms for body type / fuel / model. They expand to English canonical
+    /// values already stored in the read model, but they are deliberately excluded from the
+    /// one-edit typo correction dictionary so a model token such as "su7" never "corrects" to "suv".
+    /// </summary>
+    private static readonly (string Alias, string Canonical)[] TaxonomyEntries =
+    [
+        ("مدل", "model"),
+        ("کوپه", "coupe"),
+        ("سدان", "sedan"),
+        ("شاسی بلند", "suv"),
+        ("شاسی‌بلند", "suv"),
+        ("لند", "land"),
+        ("کروزر", "cruiser"),
+        ("برقی", "electric"),
+        ("الکتریکی", "electric"),
+        ("هیبرید", "hybrid"),
+        ("بنزینی", "petrol"),
+    ];
+
+    private static readonly (string Alias, string Canonical)[] AllEntries =
+        [.. AliasEntries, .. TaxonomyEntries];
+
     private static readonly Dictionary<string, string> AliasMap = BuildAliasMap();
 
     private static readonly (string Normalized, string Canonical)[] NormalizedAliases =
-        AliasEntries
+        AllEntries
             .Select(entry => (Normalized: SearchTextNormalizer.Normalize(entry.Alias), entry.Canonical))
             .Where(entry => entry.Normalized.Length > 0)
             .OrderByDescending(entry => entry.Normalized.Length)
@@ -182,7 +205,7 @@ public static class VehicleSearchVocabulary
     private static Dictionary<string, string> BuildAliasMap()
     {
         var map = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var (alias, canonical) in AliasEntries)
+        foreach (var (alias, canonical) in AllEntries)
         {
             var key = SearchTextNormalizer.Normalize(alias);
             if (key.Length == 0) continue;

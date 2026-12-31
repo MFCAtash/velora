@@ -5,6 +5,7 @@ import { api, type PublicArticleSummaryDto } from '../api/sdk';
 import { useAuth } from '../auth/useAuth';
 import { addRecentSearch, useDiscovery } from '../discovery/discoveryStore';
 import { useExperience } from '../experience/experienceStore';
+import { isEditableTarget, isModalOpen } from '../experience/keyboard';
 import { useFeatureFlags } from '../flags/featureFlags';
 import { useI18n } from '../i18n/useI18n';
 import { useLocalizedNavigate } from '../i18n/useLocalizedNavigate';
@@ -68,14 +69,25 @@ export function SiteCommandPalette() {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault();
-        openPalette();
-      }
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== 'k') return;
+      // Never steal the shortcut from text entry or another open modal (nested focus traps).
+      if (isEditableTarget(event.target)) return;
+      if (!open && isModalOpen()) return;
+      event.preventDefault();
+      if (open) close();
+      else openPalette();
     }
     document.addEventListener('keydown', onKeyDown);
     return () => document.removeEventListener('keydown', onKeyDown);
-  }, [openPalette]);
+  }, [close, open, openPalette]);
+
+  // Reset the copied confirmation after a short delay; the effect cleanup cancels the timer
+  // when the palette closes or unmounts.
+  useEffect(() => {
+    if (!vinCopied) return;
+    const timer = window.setTimeout(() => setVinCopied(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [vinCopied]);
 
   const trimmed = query.trim();
   const queryKey = normalizeSearchText(trimmed);
@@ -283,7 +295,6 @@ export function SiteCommandPalette() {
       if (!navigator.clipboard) throw new Error('clipboard-unavailable');
       await navigator.clipboard.writeText(vin);
       setVinCopied(true);
-      window.setTimeout(() => setVinCopied(false), 2400);
     } catch {
       /* Clipboard is optional; the VIN remains visible for manual copy. */
     }
@@ -411,6 +422,7 @@ export function SiteCommandPalette() {
         className="header-command"
         onClick={openPalette}
         aria-label={t('command.open')}
+        aria-keyshortcuts="Control+K Meta+K"
         aria-haspopup="dialog"
         aria-expanded={open}
         title={`${t('command.open')} (${t('command.shortcut')})`}

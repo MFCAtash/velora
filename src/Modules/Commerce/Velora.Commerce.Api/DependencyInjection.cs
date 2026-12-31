@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -5,6 +6,7 @@ using Microsoft.Extensions.Logging;
 using Velora.Commerce.Api.Cart;
 using Velora.Commerce.Api.Listings;
 using Velora.Commerce.Api.Orders;
+using Velora.Commerce.Api.Payments;
 using Velora.Commerce.Api.Sales;
 using Velora.Commerce.Api.SellerSubmissions;
 using Velora.Commerce.Application;
@@ -30,6 +32,7 @@ public static class DependencyInjection
                 ?? configuration.GetConnectionString("Catalog")
                 ?? throw new InvalidOperationException("ConnectionStrings:Commerce is not configured."),
             configuration);
+        services.AddDataProtection();
         AddCartStore(services);
         services.AddHealthChecks()
             .AddCheck<CartHealthCheck>("cart", failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Degraded, tags: ["ready", "cart"]);
@@ -37,8 +40,8 @@ public static class DependencyInjection
     }
 
     public static IEndpointRouteBuilder MapCommerceEndpoints(this IEndpointRouteBuilder app) =>
-        app.MapListingEndpoints().MapPriceBookEndpoints().MapSalesEndpoints().MapOrderEndpoints().MapCartEndpoints()
-            .MapSellerSubmissionEndpoints();
+        app.MapListingEndpoints().MapPriceBookEndpoints().MapSalesEndpoints().MapOrderEndpoints().MapPaymentEndpoints()
+            .MapCartEndpoints().MapSellerSubmissionEndpoints();
 
     private static void AddCartStore(IServiceCollection services)
     {

@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
@@ -72,14 +73,23 @@ builder.Services.AddRateLimiter(o =>
     // Rejections return the shared RFC 9457 problem + Retry-After, not an empty 429 body (ADR-021).
     o.RejectWithVeloraProblem();
     o.AddFixedWindowLimiter("api", w => { w.PermitLimit = 200; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-    // P4: per-route rate limits for sensitive flows.
-    o.AddFixedWindowLimiter("login", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-    o.AddFixedWindowLimiter("password", w => { w.PermitLimit = 5; w.Window = TimeSpan.FromMinutes(5); w.QueueLimit = 0; });
-    o.AddFixedWindowLimiter("mfa", w => { w.PermitLimit = 10; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
-    o.AddFixedWindowLimiter("payment", w => { w.PermitLimit = 20; w.Window = TimeSpan.FromMinutes(1); w.QueueLimit = 0; });
+    // P4: per-client rate limits for sensitive flows (one client cannot exhaust another's
+    // budget). Authenticated callers are keyed by user id, anonymous callers by remote IP.
+    static string ClientKey(HttpContext ctx) =>
+        ctx.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value is { Length: > 0 } userId
+            ? "u:" + userId
+            : "ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown");
+    static Func<HttpContext, RateLimitPartition<string>> PerClient(int permitLimit, TimeSpan window) =>
+        ctx => RateLimitPartition.GetFixedWindowLimiter(
+            ClientKey(ctx),
+            _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = window, QueueLimit = 0 });
+    o.AddPolicy("login", PerClient(10, TimeSpan.FromMinutes(1)));
+    o.AddPolicy("password", PerClient(5, TimeSpan.FromMinutes(5)));
+    o.AddPolicy("mfa", PerClient(10, TimeSpan.FromMinutes(1)));
+    o.AddPolicy("payment", PerClient(20, TimeSpan.FromMinutes(1)));
     o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
         RateLimitPartition.GetFixedWindowLimiter(
-            ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            ClientKey(ctx),
             _ => new FixedWindowRateLimiterOptions { PermitLimit = 200, Window = TimeSpan.FromMinutes(1) }));
 });
 builder.Services.AddOpenApi(options => options.AddVeloraProblemSchema());

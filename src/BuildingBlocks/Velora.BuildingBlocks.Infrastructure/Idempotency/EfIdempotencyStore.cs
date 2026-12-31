@@ -50,11 +50,25 @@ public sealed class EfIdempotencyStore<TContext>(TContext dbContext, IClock cloc
             response_body = @response_body,
             response_content_type = @response_content_type,
             completed_at = @completed_at
-        WHERE key = @key;
+        WHERE key = @key AND state = 'InProgress';
+        """;
+
+    private const string CompleteFencedSql = """
+        UPDATE infra.idempotency_keys
+        SET state = 'Completed',
+            response_status = @response_status,
+            response_body = @response_body,
+            response_content_type = @response_content_type,
+            completed_at = @completed_at
+        WHERE key = @key AND state = 'InProgress' AND created_at = @created_at;
         """;
 
     private const string ReleaseSql = """
         DELETE FROM infra.idempotency_keys WHERE key = @key AND state = 'InProgress';
+        """;
+
+    private const string ReleaseFencedSql = """
+        DELETE FROM infra.idempotency_keys WHERE key = @key AND state = 'InProgress' AND created_at = @created_at;
         """;
 
     public async Task<IdempotencyReservation> TryReserveAsync(
@@ -73,7 +87,7 @@ public sealed class EfIdempotencyStore<TContext>(TContext dbContext, IClock cloc
         {
             if (await InsertAsync(key, requestHash, now, expiresAt, cancellationToken).ConfigureAwait(false) > 0)
             {
-                return new IdempotencyReservation(IdempotencyOutcome.Started);
+                return new IdempotencyReservation(IdempotencyOutcome.Started, Fence: FenceOf(now));
             }
 
             var row = await ReadAsync(key, cancellationToken).ConfigureAwait(false);
@@ -87,7 +101,7 @@ public sealed class EfIdempotencyStore<TContext>(TContext dbContext, IClock cloc
             {
                 if (await TakeOverAsync(key, requestHash, now, expiresAt, cancellationToken).ConfigureAwait(false) > 0)
                 {
-                    return new IdempotencyReservation(IdempotencyOutcome.Started);
+                    return new IdempotencyReservation(IdempotencyOutcome.Started, Fence: FenceOf(now));
                 }
 
                 continue;
@@ -113,27 +127,44 @@ public sealed class EfIdempotencyStore<TContext>(TContext dbContext, IClock cloc
         int statusCode,
         string? body,
         string? contentType,
+        string? fence = null,
         CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
 
-        await using var command = CreateCommand(CompleteSql);
+        await using var command = CreateCommand(fence is null ? CompleteSql : CompleteFencedSql);
         AddParameter(command, "key", key);
         AddParameter(command, "response_status", statusCode);
         AddParameter(command, "response_body", body);
         AddParameter(command, "response_content_type", contentType);
         AddParameter(command, "completed_at", clock.UtcNow);
+        if (fence is not null)
+        {
+            AddParameter(command, "created_at", ParseFence(fence));
+        }
+
         await ExecuteAsync(command, cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task ReleaseAsync(string key, CancellationToken cancellationToken = default)
+    public async Task ReleaseAsync(string key, string? fence = null, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(key);
 
-        await using var command = CreateCommand(ReleaseSql);
+        await using var command = CreateCommand(fence is null ? ReleaseSql : ReleaseFencedSql);
         AddParameter(command, "key", key);
+        if (fence is not null)
+        {
+            AddParameter(command, "created_at", ParseFence(fence));
+        }
+
         await ExecuteAsync(command, cancellationToken).ConfigureAwait(false);
     }
+
+    private static string FenceOf(DateTimeOffset createdAt) =>
+        createdAt.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+
+    private static DateTimeOffset ParseFence(string fence) =>
+        DateTimeOffset.Parse(fence, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind);
 
     private async Task<int> InsertAsync(string key, string requestHash, DateTimeOffset createdAt, DateTimeOffset expiresAt, CancellationToken cancellationToken)
     {

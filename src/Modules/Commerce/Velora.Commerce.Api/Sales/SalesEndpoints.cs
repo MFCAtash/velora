@@ -405,13 +405,22 @@ public static class SalesEndpoints
 
         group.MapPost("/quotations/{id:guid}/confirm-finance", async (
                 Guid id,
-                ConfirmFinanceInput input,
+                ConfirmFinanceInput? input,
                 ISalesService sales,
                 ICurrentUser currentUser,
                 IResourceAuthorization authorization,
                 CancellationToken cancellationToken) =>
             {
                 authorization.RequireAccess("Payment", "confirm");
+                if (input is null)
+                {
+                    return Results.Problem(VeloraProblems.Build(
+                        StatusCodes.Status400BadRequest,
+                        "quotation.finance_required",
+                        "Request body required.",
+                        exposeInternalDetail: false));
+                }
+
                 if (!string.IsNullOrWhiteSpace(input.ProofAssetId)
                     && !SalesProofStorage.TryGetPath(input.ProofAssetId, out _, out _))
                 {

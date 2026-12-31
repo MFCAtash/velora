@@ -53,6 +53,12 @@ export VELORA_DB_URL='Host=localhost;Port=5432;Database=velora;Username=velora;P
 2. Runs `node tools/db/check-sql.mjs`: the committed `artifacts/sql/*.sql` must contain exactly
    the committed EF migrations, create the history table **inside the module schema**
    (`<schema>.__ef_migrations_history`), and create every required table.
+2b. Runs `node tools/db/check-migration-safety.mjs` (Zero-Downtime gate): the `Up` body of every
+   non-baselined migration must be additive (no `DropTable`/`DropColumn`/`Rename*`/`AlterColumn`/
+   `DropIndex`, no `AddColumn(nullable: false)` without a default, no destructive raw SQL). Legacy
+   migrations are grandfathered in `tools/db/migration-safety-baseline.json`; an intentional
+   exception needs a reviewed `// migration-safety: allow <reason>` annotation. Contract steps
+   (drop/rename/alter) belong in a later deploy after the previous app version is gone.
 3. Waits for PostgreSQL (`node tools/db/wait.mjs`).
 4. Backs up (`node tools/db/backup.mjs`): custom-format dump + SHA-256 sidecar + manifest.
 5. Builds Release and runs `dotnet ef database update` for each module with the design-time

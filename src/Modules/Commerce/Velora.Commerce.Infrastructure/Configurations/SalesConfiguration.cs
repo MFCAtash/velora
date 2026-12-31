@@ -26,6 +26,7 @@ public sealed class PurchaseRequestConfiguration : IEntityTypeConfiguration<Purc
         builder.HasIndex(x => x.OwnerUserId).HasDatabaseName("ix_purchase_requests_owner");
         builder.HasIndex(x => x.Status).HasDatabaseName("ix_purchase_requests_status");
         builder.HasIndex(x => x.VehicleId).HasDatabaseName("ix_purchase_requests_vehicle");
+        builder.Property<uint>("xmin").HasColumnName("xmin").IsRowVersion();
     }
 }
 
@@ -67,6 +68,7 @@ public sealed class QuotationConfiguration : IEntityTypeConfiguration<Quotation>
         builder.HasIndex(x => x.PurchaseRequestId).HasDatabaseName("ix_quotations_purchase_request");
         builder.HasIndex(x => x.OwnerUserId).HasDatabaseName("ix_quotations_owner");
         builder.HasIndex(x => x.Status).HasDatabaseName("ix_quotations_status");
+        builder.Property<uint>("xmin").HasColumnName("xmin").IsRowVersion();
         builder.HasOne<PurchaseRequest>()
             .WithMany()
             .HasForeignKey(x => x.PurchaseRequestId)

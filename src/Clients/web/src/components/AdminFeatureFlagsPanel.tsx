@@ -152,7 +152,10 @@ export function AdminFeatureFlagsPanel({ status, resources, onUpdated }: AdminFe
       {status === 'denied' ? (
         <p className="admin-empty">{t('admin.flags.denied')}</p>
       ) : status === 'error' ? (
-        <p className="admin-empty" role="alert">{t('admin.flags.loadFailed')}</p>
+        <div className="state-box" role="alert">
+          <p>{t('admin.flags.loadFailed')}</p>
+          <button type="button" className="button" onClick={onUpdated}>{t('admin.flags.retry')}</button>
+        </div>
       ) : resources.length === 0 ? (
         <p className="admin-empty">{t('admin.flags.empty')}</p>
       ) : (

@@ -8,6 +8,7 @@ import { useBlurhashPlaceholder } from '../media/useBlurhashPlaceholder';
 import { useReferencePrice } from '../reference/useReferencePrice';
 import { MoneyText } from './ui/MoneyText';
 import { PeekPreview } from './ui/PeekPreview';
+import { Tooltip } from './ui/Tooltip';
 import { vehicleTitle } from '../api/vehicleTitle';
 import { vehicleTransitionNames } from '../navigation/viewTransition';
 import { MAX_COMPARE, trackEngagement, useDiscovery } from '../discovery/discoveryStore';
@@ -93,34 +94,38 @@ export function VehicleCard({ vehicle, onQuickView }: { vehicle: Vehicle; onQuic
         </div>
 
         <div className="card-toolbar vehicle-tools" aria-label={t('discovery.compareTray')}>
-          <button
-            type="button"
-            className={favoriteActive ? 'icon-chip is-pressed' : 'icon-chip'}
-            aria-pressed={favoriteActive}
-            title={favoriteActive ? t('discovery.favoriteRemove') : t('discovery.favorite')}
-            onClick={() => {
-              const adding = !favoriteActive;
-              toggleFavoriteWithToast(vehicle.id, vehicleName);
-              trackEngagement(adding ? 'Favorite' : 'Unfavorite', vehicle.id);
-            }}
+          <Tooltip label={favoriteActive ? t('discovery.favoriteRemove') : t('discovery.favorite')}>
+            <button
+              type="button"
+              className={favoriteActive ? 'icon-chip is-pressed' : 'icon-chip'}
+              aria-pressed={favoriteActive}
+              onClick={() => {
+                const adding = !favoriteActive;
+                toggleFavoriteWithToast(vehicle.id, vehicleName);
+                trackEngagement(adding ? 'Favorite' : 'Unfavorite', vehicle.id);
+              }}
+            >
+              <span aria-hidden="true">{favoriteActive ? '★' : '☆'}</span>
+              <span className="visually-hidden">{favoriteActive ? t('discovery.favoriteRemove') : t('discovery.favorite')}</span>
+            </button>
+          </Tooltip>
+          <Tooltip
+            label={compareFull ? t('discovery.compareMax') : compareActive ? t('discovery.compareRemove') : t('discovery.compare')}
           >
-            <span aria-hidden="true">{favoriteActive ? '★' : '☆'}</span>
-            <span className="visually-hidden">{favoriteActive ? t('discovery.favoriteRemove') : t('discovery.favorite')}</span>
-          </button>
-          <button
-            type="button"
-            className={compareActive ? 'icon-chip is-pressed' : 'icon-chip'}
-            aria-pressed={compareActive}
-            disabled={compareFull}
-            title={compareFull ? t('discovery.compareMax') : compareActive ? t('discovery.compareRemove') : t('discovery.compare')}
-            onClick={() => {
-              toggleCompareWithToast(vehicle.id, vehicleName);
-              trackEngagement('Compare', vehicle.id);
-            }}
-          >
-            <span aria-hidden="true">↔</span>
-            <span className="visually-hidden">{compareActive ? t('discovery.compareRemove') : t('discovery.compare')}</span>
-          </button>
+            <button
+              type="button"
+              className={compareActive ? 'icon-chip is-pressed' : 'icon-chip'}
+              aria-pressed={compareActive}
+              disabled={compareFull}
+              onClick={() => {
+                toggleCompareWithToast(vehicle.id, vehicleName);
+                trackEngagement('Compare', vehicle.id);
+              }}
+            >
+              <span aria-hidden="true">↔</span>
+              <span className="visually-hidden">{compareActive ? t('discovery.compareRemove') : t('discovery.compare')}</span>
+            </button>
+          </Tooltip>
           {onQuickView ? (
             <button type="button" className="icon-chip" onClick={() => onQuickView(vehicle)} title={t('discovery.quickView')}>
               <span aria-hidden="true">⌕</span>

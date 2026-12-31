@@ -52,6 +52,8 @@ public sealed class CatalogDbContext(DbContextOptions<CatalogDbContext> options)
 
     public DbSet<VehicleSearchDocument> VehicleSearchDocuments => Set<VehicleSearchDocument>();
 
+    public DbSet<SearchNoResultAggregate> SearchNoResultAggregates => Set<SearchNoResultAggregate>();
+
     public DbSet<EngagementEventEntity> EngagementEvents => Set<EngagementEventEntity>();
 
     public DbSet<UserCollectionEntity> UserCollections => Set<UserCollectionEntity>();

@@ -1438,6 +1438,39 @@ namespace Velora.Catalog.Infrastructure.Migrations
                     b.ToTable("engagement_events", "catalog");
                 });
 
+            modelBuilder.Entity("Velora.Catalog.Infrastructure.Search.SearchNoResultAggregate", b =>
+                {
+                    b.Property<string>("QueryHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("query_hash");
+
+                    b.Property<long>("Count")
+                        .HasColumnType("bigint")
+                        .HasColumnName("count");
+
+                    b.Property<DateTimeOffset>("FirstSeenAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("first_seen_at");
+
+                    b.Property<DateTimeOffset>("LastSeenAt")
+                        .HasColumnType("timestamptz")
+                        .HasColumnName("last_seen_at");
+
+                    b.Property<string>("QueryText")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("query_text");
+
+                    b.HasKey("QueryHash");
+
+                    b.HasIndex("Count")
+                        .HasDatabaseName("ix_search_no_result_aggregates_count");
+
+                    b.ToTable("search_no_result_aggregates", "catalog");
+                });
+
             modelBuilder.Entity("Velora.Catalog.Infrastructure.Search.VehicleSearchDocument", b =>
                 {
                     b.Property<string>("VehicleId")

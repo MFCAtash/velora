@@ -4,6 +4,16 @@ import type { ControlState } from './controlState';
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
+function focusableElements(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+    (element) =>
+      !element.hasAttribute('hidden') &&
+      element.getClientRects().length > 0 &&
+      !element.closest('[inert]') &&
+      element.closest('[aria-hidden="true"]') === null
+  );
+}
+
 export interface DialogProps {
   open: boolean;
   title: ReactNode;
@@ -63,12 +73,16 @@ export function Dialog({
     const dialog = dialogRef.current;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const preferred = initialFocusRefRef.current?.current;
-    if (preferred && dialog?.contains(preferred)) {
+    if (
+      preferred &&
+      dialog?.contains(preferred) &&
+      !preferred.hasAttribute('hidden') &&
+      !preferred.closest('[inert]') &&
+      preferred.closest('[aria-hidden="true"]') === null
+    ) {
       preferred.focus();
     } else {
-      const focusable = dialog
-        ? Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE))
-        : [];
+      const focusable = dialog ? focusableElements(dialog) : [];
       (focusable[0] ?? dialog)?.focus();
     }
     const previousOverflow = document.body.style.overflow;
@@ -82,9 +96,7 @@ export function Dialog({
         return;
       }
       if (event.key !== 'Tab' || !dialogRef.current) return;
-      const focusable = Array.from(
-        dialogRef.current.querySelectorAll<HTMLElement>(FOCUSABLE)
-      );
+      const focusable = focusableElements(dialogRef.current);
       if (focusable.length === 0) return;
       const first = focusable[0]!;
       const last = focusable[focusable.length - 1]!;

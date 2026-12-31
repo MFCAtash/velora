@@ -1,11 +1,23 @@
 route:
-  receiver: default
+  receiver: oncall-webhook
   group_by: ["alertname", "severity"]
   group_wait: 10s
   group_interval: 1m
   repeat_interval: 4h
+  routes:
+    # Page alerts keep the short repeat; tickets wait until the next business-day queue.
+    - matchers:
+        - severity="ticket"
+      receiver: oncall-webhook
+      repeat_interval: 12h
 
 receivers:
-  # Local sink: alerts are visible in the Alertmanager UI (http://localhost:9093).
-  # Configure a real pager/email/webhook receiver before production on-call (P5/G4).
-  - name: default
+  # All alerts are delivered to the alert-forwarder sidecar (tools/ops/alert-forwarder.mjs).
+  # The sidecar forwards them to the real pager/chat/email webhook from ALERT_FORWARD_URL /
+  # ALERT_FORWARD_TOKEN (deployment secret manager). No URLs or tokens live in this file.
+  # Local compose without ALERT_FORWARD_URL uses the sidecar's explicit local-sink mode.
+  - name: oncall-webhook
+    webhook_configs:
+      - url: http://alert-forwarder:8080/alerts
+        send_resolved: true
+        max_alerts: 50

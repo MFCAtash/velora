@@ -390,6 +390,86 @@ public static class VehiclesEndpoints
             .ProducesProblem(StatusCodes.Status403Forbidden)
             .ProducesProblem(StatusCodes.Status404NotFound);
 
+        group.MapPost("/{id}/media/presign", async Task<IResult> (
+                string id,
+                PresignVehicleMediaRequest request,
+                PresignVehicleMediaUploadHandler handler,
+                IResourceAuthorization authorization,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Media", "update");
+                var result = await handler.HandleAsync(
+                    new PresignVehicleMediaUploadCommand(id, request.ContentType, request.SizeBytes),
+                    cancellationToken);
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("PresignVehicleMediaUpload")
+            .WithSummary("Issues a short-lived direct-to-quarantine PUT URL when the active media store supports presigning (S3); 409 for local storage.")
+            .Produces<PresignedVehicleMediaUploadDto>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound)
+            .ProducesProblem(StatusCodes.Status409Conflict);
+
+        group.MapPost("/{id}/media/complete", async Task<IResult> (
+                string id,
+                CompleteVehicleMediaRequest request,
+                CompleteVehicleMediaUploadHandler handler,
+                IResourceAuthorization authorization,
+                HttpContext http,
+                IAuditRecorder audit,
+                CancellationToken cancellationToken) =>
+            {
+                authorization.RequireAccess("Media", "update");
+                var result = await handler.HandleAsync(
+                    new CompleteVehicleMediaUploadCommand(
+                        id,
+                        request.StoredName,
+                        request.FileName,
+                        request.Alt,
+                        request.Angle,
+                        request.Credit,
+                        request.License,
+                        request.SourceUrl,
+                        request.LicenseExpiresAt),
+                    cancellationToken);
+                if (result.IsSuccess)
+                {
+                    Guid? userId = Guid.TryParse(
+                        http.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+                        out var parsed)
+                        ? parsed
+                        : null;
+                    await audit.RecordAsync(
+                        new AuditRecord(
+                            AuditCategories.Security,
+                            "Catalog",
+                            "media.presign.complete",
+                            "Media",
+                            $"{id}:{result.Value.Id}",
+                            "success",
+                            userId,
+                            http.User.Identity?.Name ?? userId?.ToString(),
+                            http.TraceIdentifier,
+                            http.Connection.RemoteIpAddress?.ToString()),
+                        cancellationToken);
+                }
+
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .WithMetadata(new RequireAntiforgeryTokenAttribute(true))
+            .RequireAuthorization()
+            .RequireIdempotencyKey()
+            .WithName("CompleteVehicleMediaUpload")
+            .WithSummary("Completes a direct-to-quarantine upload after re-validating magic bytes, size and dimensions (B-06).")
+            .Produces<VehicleMediaUploadDto>(StatusCodes.Status200OK)
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden)
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
         app.MapGroup("/api/v1/catalog/admin/media").WithTags(Tag)
             .MapGet("/quarantine", async (
                     HttpContext http,
@@ -502,6 +582,36 @@ public static class VehiclesEndpoints
             .WithName("ListVehicleFacets")
             .Produces<VehicleFacetsDto>();
 
+        group.MapGet("/{id}/similar", async (
+                string id,
+                ListSimilarVehiclesHandler handler,
+                int limit = 6,
+                CancellationToken cancellationToken = default) =>
+            {
+                var result = await handler.HandleAsync(new ListSimilarVehiclesQuery(id, limit), cancellationToken);
+                return result.ToHttpResult(TypedResults.Ok);
+            })
+            .WithName("ListSimilarVehicles")
+            .WithSummary("Public 'more like this' by body/fuel/brand/drivetrain (taxonomy only; no price/VIN).")
+            .Produces<IReadOnlyList<VehicleCardDto>>()
+            .ProducesProblem(StatusCodes.Status404NotFound);
+
+        app.MapGroup("/api/v1/catalog/admin/search").WithTags(Tag)
+            .MapGet("/no-results", async (
+                    ListSearchNoResultsHandler handler,
+                    IResourceAuthorization authorization,
+                    int limit = 20,
+                    CancellationToken cancellationToken = default) =>
+                {
+                    authorization.RequireAccess("Catalog", "read");
+                    return TypedResults.Ok(await handler.HandleAsync(new ListSearchNoResultsQuery(limit), cancellationToken));
+                })
+            .RequireAuthorization()
+            .WithName("ListSearchNoResults")
+            .WithSummary("Aggregate zero-result search queries (staff, Catalog:read; no per-user data).")
+            .Produces<IReadOnlyList<SearchNoResultItemDto>>()
+            .ProducesProblem(StatusCodes.Status403Forbidden);
+
         return app;
     }
 
@@ -554,3 +664,17 @@ public static class VehiclesEndpoints
 
 /// <summary>Body for scheduling a vehicle publication (F5B).</summary>
 public sealed record ScheduleVehiclePublishRequest(DateTimeOffset ScheduledAt);
+
+/// <summary>Request for a direct-to-quarantine presigned upload URL.</summary>
+public sealed record PresignVehicleMediaRequest(string ContentType, long SizeBytes);
+
+/// <summary>Request to finalize a direct-to-quarantine upload with metadata.</summary>
+public sealed record CompleteVehicleMediaRequest(
+    string StoredName,
+    string? FileName,
+    string? Alt,
+    string? Angle,
+    string? Credit,
+    string? License,
+    string? SourceUrl,
+    string? LicenseExpiresAt);

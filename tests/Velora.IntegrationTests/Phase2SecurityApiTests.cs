@@ -7,6 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.Catalog.Application.Vehicles;
+using Velora.Identity.Application;
 using Velora.Identity.Domain;
 using Velora.Identity.Infrastructure;
 using Velora.IntegrationTests.Infrastructure;
@@ -110,6 +111,32 @@ public sealed class Phase2SecurityApiTests : IAsyncDisposable
         var forTarget = events.Items.Where(e => e.ResourceId == target.UserId.ToString()).ToList();
         Assert.Equal(2, forTarget.Count(e => e.Outcome == "success"));
         Assert.Equal(1, forTarget.Count(e => e.Outcome == "failure"));
+    }
+
+    [DatabaseFact]
+    public async Task Revoked_or_password_reset_sessions_invalidate_existing_cookie()
+    {
+        await using var customer = await TestAuth.SignInAsync(_factory, Roles.Customer);
+        Assert.Equal(HttpStatusCode.OK, (await customer.Client.GetAsync("/api/v1/auth/me")).StatusCode);
+
+        var logoutAll = await customer.PostJsonAsync($"/api/v1/auth/logout-all?userId={customer.UserId}", new { });
+        Assert.Equal(HttpStatusCode.NoContent, logoutAll.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await customer.Client.GetAsync("/api/v1/auth/me")).StatusCode);
+
+        await using var second = await TestAuth.SignInAsync(_factory, Roles.Customer);
+        Assert.Equal(HttpStatusCode.OK, (await second.Client.GetAsync("/api/v1/auth/me")).StatusCode);
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var identity = scope.ServiceProvider.GetRequiredService<IIdentityService>();
+            var issued = await identity.ForgotPasswordAsync(second.Email);
+            Assert.True(issued.IsSuccess, issued.Error?.Message);
+            Assert.False(string.IsNullOrWhiteSpace(issued.Value));
+            var reset = await identity.ResetPasswordAsync(issued.Value!, "BrandNew!Pass9Word-Strong");
+            Assert.True(reset.IsSuccess, reset.Error?.Message);
+        }
+
+        // The pre-reset cookie belongs to a session stamped with the old SecurityStamp and must be rejected.
+        Assert.Equal(HttpStatusCode.Unauthorized, (await second.Client.GetAsync("/api/v1/auth/me")).StatusCode);
     }
 
     [DatabaseFact]
@@ -396,6 +423,118 @@ public sealed class Phase2SecurityApiTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.OK, (await manager.Client.GetAsync("/api/v1/commerce/sales/quotations")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await manager.Client.GetAsync("/api/v1/commerce/sales/orders")).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await manager.Client.GetAsync("/api/v1/commerce/price-book")).StatusCode);
+    }
+
+    [DatabaseFact]
+    public async Task Account_self_service_profile_sessions_export_password_and_deletion()
+    {
+        await using var customer = await TestAuth.SignInAsync(_factory, Roles.Customer);
+        await using var other = await TestAuth.SignInAsync(_factory, Roles.Customer);
+
+        // Profile display name is trimmed and bounded.
+        var put = await customer.PutJsonAsync("/api/v1/auth/me/profile", new { displayName = "  Ali Driver  " });
+        Assert.Equal(HttpStatusCode.NoContent, put.StatusCode);
+        var me = await customer.Client.GetFromJsonAsync<JsonElement>("/api/v1/auth/me");
+        Assert.Equal("Ali Driver", me.GetProperty("displayName").GetString());
+        var tooLong = await customer.PutJsonAsync("/api/v1/auth/me/profile", new { displayName = new string('x', 121) });
+        Assert.Equal(HttpStatusCode.BadRequest, tooLong.StatusCode);
+        Assert.Equal("profile.display_name_too_long", await ReadProblemCodeAsync(tooLong));
+
+        // Sessions expose metadata only and revocation is owner-scoped (foreign id -> 404, no IDOR).
+        var sessionsResponse = await customer.Client.GetAsync("/api/v1/auth/me/sessions");
+        Assert.Equal(HttpStatusCode.OK, sessionsResponse.StatusCode);
+        var sessions = (await sessionsResponse.Content.ReadFromJsonAsync<JsonElement>()).EnumerateArray().ToList();
+        var current = Assert.Single(sessions);
+        Assert.True(current.GetProperty("isCurrent").GetBoolean());
+        Assert.Equal("integration-test", current.GetProperty("device").GetString());
+        var sessionId = current.GetProperty("id").GetGuid();
+
+        var foreignRevoke = await other.DeleteAsync($"/api/v1/auth/me/sessions/{sessionId}");
+        Assert.Equal(HttpStatusCode.NotFound, foreignRevoke.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await customer.Client.GetAsync("/api/v1/auth/me")).StatusCode);
+
+        // Data export never leaks secrets or hashes.
+        var exportResponse = await customer.Client.GetAsync("/api/v1/auth/me/export");
+        Assert.Equal(HttpStatusCode.OK, exportResponse.StatusCode);
+        var exportText = await exportResponse.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("Sup3rSecret", exportText);
+        Assert.DoesNotContain("passwordHash", exportText, StringComparison.OrdinalIgnoreCase);
+        var exported = JsonDocument.Parse(exportText).RootElement;
+        Assert.Equal(customer.Email, exported.GetProperty("email").GetString());
+        Assert.Equal("Ali Driver", exported.GetProperty("displayName").GetString());
+
+        // Deletion and password change both require the current password.
+        var badDelete = await customer.PostJsonAsync("/api/v1/auth/me/delete", new { password = "Wrong!Passw0rd9" });
+        Assert.Equal(HttpStatusCode.BadRequest, badDelete.StatusCode);
+        Assert.Equal("password.current_invalid", await ReadProblemCodeAsync(badDelete));
+        Assert.Equal(HttpStatusCode.OK, (await customer.Client.GetAsync("/api/v1/auth/me")).StatusCode);
+
+        var badChange = await customer.PostJsonAsync(
+            "/api/v1/auth/me/change-password",
+            new { currentPassword = "Wrong!Passw0rd9", newPassword = "BrandNew!Pass9Word-Strong" });
+        Assert.Equal(HttpStatusCode.BadRequest, badChange.StatusCode);
+        Assert.Equal("password.current_invalid", await ReadProblemCodeAsync(badChange));
+
+        var weakChange = await customer.PostJsonAsync(
+            "/api/v1/auth/me/change-password",
+            new { currentPassword = TestAuth.DefaultPassword, newPassword = "short" });
+        Assert.Equal(HttpStatusCode.BadRequest, weakChange.StatusCode);
+
+        // A valid change revokes every session and clears the caller's cookies.
+        const string newPassword = "BrandNew!Pass9Word-Strong";
+        var changed = await customer.PostJsonAsync(
+            "/api/v1/auth/me/change-password",
+            new { currentPassword = TestAuth.DefaultPassword, newPassword });
+        Assert.Equal(HttpStatusCode.NoContent, changed.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await customer.Client.GetAsync("/api/v1/auth/me")).StatusCode);
+
+        // The old password no longer works; the new password + TOTP signs in again.
+        using var fresh = _factory.CreateSecureClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, await LoginAsync(fresh, customer.Email, TestAuth.DefaultPassword, customer.MfaCode()));
+        Assert.Equal(HttpStatusCode.OK, await LoginAsync(fresh, customer.Email, newPassword, customer.MfaCode()));
+        Assert.Equal(HttpStatusCode.OK, (await fresh.GetAsync("/api/v1/auth/me")).StatusCode);
+
+        // Deletion disables the account and revokes sessions.
+        var deleted = await PostJsonWithCsrfAsync(fresh, "/api/v1/auth/me/delete", new { password = newPassword });
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await fresh.GetAsync("/api/v1/auth/me")).StatusCode);
+        using var afterDelete = _factory.CreateSecureClient();
+        Assert.Equal(HttpStatusCode.Unauthorized, await LoginAsync(afterDelete, customer.Email, newPassword, customer.MfaCode()));
+
+        // Sensitive self-service actions are audited with the real actor.
+        using var scope = _factory.Services.CreateScope();
+        var audit = scope.ServiceProvider.GetRequiredService<IAuditQuery>();
+        var events = await audit.SearchAsync(new AuditQuery(
+            Module: "Identity",
+            ActorUserId: customer.UserId,
+            PageSize: 200));
+        Assert.Contains(events.Items, e => e.Action == "account.password.change" && e.Outcome == "failure");
+        Assert.Contains(events.Items, e => e.Action == "account.password.change" && e.Outcome == "success");
+        Assert.Contains(events.Items, e => e.Action == "account.delete" && e.Outcome == "success");
+        Assert.Contains(events.Items, e => e.Action == "account.data.export" && e.Outcome == "success");
+    }
+
+    private static async Task<HttpStatusCode> LoginAsync(HttpClient client, string email, string password, string mfaCode)
+    {
+        var csrf = await client.GetFromJsonAsync<JsonElement>("/api/v1/auth/antiforgery");
+        var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/login")
+        {
+            Content = JsonContent.Create(new { email, password, mfaCode, device = "integration-test" }),
+        };
+        request.Headers.Add("X-CSRF-TOKEN", csrf.GetProperty("token").GetString());
+        var response = await client.SendAsync(request);
+        return response.StatusCode;
+    }
+
+    private static async Task<HttpResponseMessage> PostJsonWithCsrfAsync(HttpClient client, string path, object body)
+    {
+        var csrf = await client.GetFromJsonAsync<JsonElement>("/api/v1/auth/antiforgery");
+        var request = new HttpRequestMessage(HttpMethod.Post, path)
+        {
+            Content = JsonContent.Create(body),
+        };
+        request.Headers.Add("X-CSRF-TOKEN", csrf.GetProperty("token").GetString());
+        return await client.SendAsync(request);
     }
 
     private static async Task<Guid> CreateLeadAsync(TestAuth customer, string name, string email)

@@ -1,0 +1,7 @@
+{
+  "note": "Legacy migrations reviewed before the Zero-Downtime safety gate existed. New migrations must be additive (expand/contract) or carry an explicit // migration-safety: allow <reason> annotation. Never add a file here without a reviewed justification in the PR.",
+  "legacyMigrations": [
+    "20261205125349_DurableOutboxInbox.cs",
+    "20261214194525_RetireIdentityAuditEvents.cs"
+  ]
+}

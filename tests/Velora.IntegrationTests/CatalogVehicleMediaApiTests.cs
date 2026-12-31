@@ -132,6 +132,27 @@ public sealed class CatalogVehicleMediaApiTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 
+    [DatabaseFact]
+    public async Task Presign_is_rejected_with_conflict_for_local_store_and_bad_metadata()
+    {
+        await using var auth = await TestAuth.SignInAsync(_factory, Roles.ContentEditor);
+
+        var unsupported = await auth.PostJsonAsync(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026/media/presign",
+            new { contentType = "image/png", sizeBytes = 128 });
+        Assert.Equal(HttpStatusCode.Conflict, unsupported.StatusCode);
+
+        var badType = await auth.PostJsonAsync(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026/media/presign",
+            new { contentType = "application/pdf", sizeBytes = 128 });
+        Assert.Equal(HttpStatusCode.BadRequest, badType.StatusCode);
+
+        var tooLarge = await auth.PostJsonAsync(
+            "/api/v1/catalog/vehicles/bmw-m5-g90-2026/media/presign",
+            new { contentType = "image/png", sizeBytes = UploadVehicleMediaHandler.MaxUploadBytes + 1 });
+        Assert.Equal(HttpStatusCode.BadRequest, tooLarge.StatusCode);
+    }
+
     internal static async Task<HttpResponseMessage> PostUploadAsync(
         TestAuth auth,
         string vehicleId,

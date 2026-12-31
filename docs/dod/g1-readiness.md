@@ -243,7 +243,7 @@
     `velora-watermark.svg`، متادیتای Shell/SEO و کتاب برند
     [`docs/brand/brand-book.md`](../brand/brand-book.md) به‌همراه به‌روزرسانی
     `docs/brand/{logo,themes,design-tokens,components}.md` و `docs/README.md`.
-  - **کامپوننت‌ها:** `VehicleGalleryPro`، `MoneyText`/`PriceTag`، `ProvenanceBadge`،
+  - **کامپوننت‌ها:** `MoneyText`/`PriceTag`، `ProvenanceBadge`،
     `CompareDock`، `StepProgress`، `UploadDropzone`، `CurrencySwitcher`، `DataGrid`،
     `KpiCard`/`Sparkline`، `StepUpDialog` (فقط تأیید UI؛ MFA/step-up سمت سرور وجود ندارد)،
     `NotificationCenter`، `CommandPalette`/`SiteCommandPalette` و `PreferencePanel`؛ اتصال به

@@ -10,8 +10,8 @@ public sealed class UserPrivacyService(IdentityDbContext db, IClock clock) : IUs
 {
     public async Task<string?> ExportAsync(Guid userId, CancellationToken cancellationToken = default)
     {
+        // Owned collections are loaded automatically; the public projections are ignored by EF.
         var user = await db.Users.AsNoTracking()
-            .Include(u => u.Consents).Include(u => u.MfaFactors)
             .FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
 
         if (user is null) return null;
@@ -37,7 +37,7 @@ public sealed class UserPrivacyService(IdentityDbContext db, IClock clock) : IUs
 
     public async Task<bool> RequestDeletionAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        var user = await db.Users.Include(u => u.MfaFactors).FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
+        var user = await db.Users.FirstOrDefaultAsync(u => u.Id == userId, cancellationToken);
         if (user is null) return false;
 
         user.RequestDeletion(clock.UtcNow);

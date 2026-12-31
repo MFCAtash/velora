@@ -45,6 +45,9 @@ public sealed class IdentityDbContext(DbContextOptions<IdentityDbContext> option
             b.HasIndex(x => x.TokenHash).IsUnique().HasDatabaseName("ux_sessions_token_hash");
             b.HasIndex(x => x.RefreshTokenHash).IsUnique().HasDatabaseName("ux_sessions_refresh_token_hash");
             b.HasIndex(x => x.UserId).HasDatabaseName("ix_sessions_user_id");
+            // Optimistic concurrency via Postgres xmin so concurrent /auth/refresh calls cannot
+            // both pass CanRefresh and rotate the single-use refresh token twice.
+            b.Property<uint>("xmin").HasColumnName("xmin").IsRowVersion();
         });
 
         modelBuilder.Entity<OneTimeTokenEntity>(b =>

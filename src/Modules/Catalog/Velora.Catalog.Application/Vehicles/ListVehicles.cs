@@ -41,6 +41,25 @@ public sealed class ListVehiclesHandler(IVehicleRepository repository)
                 query.Transmission),
             cancellationToken);
 
+        // Only a first-page empty result is a genuine "no result" search; a page beyond the end
+        // of a non-empty result set must not inflate the zero-result metric.
+        if (page == 1 && result.Total == 0 && !string.IsNullOrWhiteSpace(query.Search))
+        {
+            var metric = SearchNoResultMetric.Create(query.Search, DateTimeOffset.UtcNow);
+            if (metric is not null)
+            {
+                try
+                {
+                    await repository.RecordNoResultAsync(metric, cancellationToken);
+                }
+                catch
+                {
+                    // Search metrics are best-effort and must never turn a valid empty result
+                    // into an error response for the visitor.
+                }
+            }
+        }
+
         return new PagedResult<VehicleCardDto>(
             result.Items.Select(VehicleDtoMapper.ToCard).ToList(),
             page,

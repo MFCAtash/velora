@@ -68,6 +68,9 @@ export function runtimeWiringFailures(files = {}) {
     blackbox = '',
     minioPolicy = '',
     alertRules = '',
+    grafanaDatasource = '',
+    grafanaDashboards = '',
+    grafanaDashboard = '',
     diagnostics = '',
     cartStore = '',
     emailProcessor = '',
@@ -139,7 +142,15 @@ export function runtimeWiringFailures(files = {}) {
   requirePattern(failures, 'docker/prometheus/prometheus.yml', prometheus, /job_name:\s*blackbox-exporter/, 'prometheus must scrape the blackbox exporter itself');
   requirePattern(failures, 'compose.yaml', compose, /\.\/infra\/observability\/alert-rules\.yaml:\/etc\/prometheus\/velora-alerts\.yaml:ro/, 'compose prometheus must mount the alert rules read-only');
   requirePattern(failures, 'docker/alertmanager/alertmanager.yml', alertmanager, /^route:/m, 'alertmanager route is missing');
-  requirePattern(failures, 'docker/alertmanager/alertmanager.yml', alertmanager, /-\s*name:\s*default/, 'alertmanager default receiver is missing');
+  const routeReceiver = /^route:\s*\n(?:[ \t]+.*\n)*?[ \t]+receiver:\s*([A-Za-z0-9_-]+)/m.exec(alertmanager)?.[1];
+  if (!routeReceiver) {
+    failures.push('docker/alertmanager/alertmanager.yml: route receiver is missing');
+  } else if (!new RegExp(`-\\s*name:\\s*${routeReceiver}\\b`).test(alertmanager)) {
+    failures.push(`docker/alertmanager/alertmanager.yml: route receiver "${routeReceiver}" is not defined`);
+  }
+  requirePattern(failures, 'docker/alertmanager/alertmanager.yml', alertmanager, /url:\s*http:\/\/alert-forwarder:8080\/alerts/, 'alertmanager must deliver to the alert-forwarder sidecar');
+  requirePattern(failures, 'compose.yaml', compose, /^\s{2}alert-forwarder:\s*$/m, 'compose must define the alert-forwarder receiver service');
+  requirePattern(failures, 'compose.yaml', compose, /ALERT_FORWARD_URL:\s*"\$\{ALERT_FORWARD_URL:-\}"/, 'alert-forwarder must read ALERT_FORWARD_URL from deployment env');
   requirePattern(failures, 'docker/blackbox/blackbox.yml', blackbox, /^\s{2}http_2xx:/m, 'blackbox http_2xx module is missing');
   requirePattern(failures, 'docker/blackbox/blackbox.yml', blackbox, /valid_status_codes:\s*\[200\]/, 'blackbox http_2xx must accept only 200');
 
@@ -183,11 +194,27 @@ export function runtimeWiringFailures(files = {}) {
   requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*alert:\s*VeloraEmailOutboxNotConfigured\s*\n\s*expr:[^\n]*velora_email_outbox_not_configured_total/, 'VeloraEmailOutboxNotConfigured must watch the not-configured counter');
   requirePattern(failures, 'infra/observability/alert-rules.yaml', alertRules, /-\s*alert:\s*VeloraEmailOutboxBacklogOld\s*\n\s*expr:[^\n]*velora_email_outbox_oldest_pending_age_seconds/, 'VeloraEmailOutboxBacklogOld must watch the oldest-pending-age gauge');
 
+  // 6c. Grafana provisioning: compose service, read-only mounts, Prometheus datasource and SLO dashboard.
+  requirePattern(failures, 'compose.yaml', compose, /^  grafana:\s*$/m, 'compose must define the grafana service');
+  requirePattern(failures, 'compose.yaml', compose, /\.\/infra\/observability\/grafana\/provisioning:\/etc\/grafana\/provisioning:ro/, 'compose grafana must mount provisioning read-only');
+  requirePattern(failures, 'compose.yaml', compose, /\.\/infra\/observability\/grafana\/dashboards:\/var\/lib\/grafana\/dashboards:ro/, 'compose grafana must mount dashboards read-only');
+  requirePattern(failures, 'compose.yaml', compose, /GF_AUTH_ANONYMOUS_ENABLED:\s*"false"/, 'compose grafana must disable anonymous access');
+  requirePattern(failures, 'compose.yaml', compose, /GF_USERS_ALLOW_SIGN_UP:\s*"false"/, 'compose grafana must disable public sign-up');
+  requirePattern(failures, 'infra/observability/grafana/provisioning/datasources/prometheus.yml', grafanaDatasource, /url:\s*http:\/\/prometheus:9090/, 'grafana datasource must point at the compose Prometheus service');
+  requirePattern(failures, 'infra/observability/grafana/provisioning/datasources/prometheus.yml', grafanaDatasource, /uid:\s*velora-prometheus/, 'grafana datasource uid must be velora-prometheus');
+  requirePattern(failures, 'infra/observability/grafana/provisioning/dashboards/velora.yml', grafanaDashboards, /path:\s*\/var\/lib\/grafana\/dashboards/, 'grafana dashboard provider must load /var/lib/grafana/dashboards');
+  requirePattern(failures, 'infra/observability/grafana/dashboards/velora-overview.json', grafanaDashboard, /"uid":\s*"velora-prometheus"/, 'grafana dashboard must reference the provisioned Prometheus datasource');
+  requirePattern(failures, 'infra/observability/grafana/dashboards/velora-overview.json', grafanaDashboard, /probe_success\{instance=~\\"\.\*\/health\/ready\.\*\\"\}/, 'grafana dashboard must show the readiness probe');
+  requirePattern(failures, 'infra/observability/grafana/dashboards/velora-overview.json', grafanaDashboard, /velora_outbox_dead_lettered_total/, 'grafana dashboard must show outbox dead letters');
+  requirePattern(failures, 'infra/observability/grafana/dashboards/velora-overview.json', grafanaDashboard, /velora_email_outbox_oldest_pending_age_seconds/, 'grafana dashboard must show email oldest pending age');
+  requireAbsent(failures, 'compose.yaml', compose, /GF_AUTH_ANONYMOUS_ENABLED:\s*"true"/, 'compose grafana must not enable anonymous access');
+
   // 7. Terraform: Redis cart injection (TLS, no embedded secret) + ElastiCache encryption.
   requirePattern(failures, 'infra/terraform/compute.tf', compute, /\{\s*name\s*=\s*"Cart__Provider",\s*value\s*=\s*"Redis"\s*\}/, 'task must inject Cart__Provider=Redis');
-  requirePattern(failures, 'infra/terraform/compute.tf', compute, /\{\s*name\s*=\s*"Cart__Redis__ConnectionString",\s*value\s*=\s*"\$\{aws_elasticache_replication_group\.this\.primary_endpoint_address\}:6379,ssl=true,abortConnect=false"\s*\}/, 'task must inject the TLS ElastiCache endpoint connection string');
-  requireAbsent(failures, 'infra/terraform/compute.tf', compute, /Cart__Redis__ConnectionString[^\n]*(password|auth_token|user=)/i, 'Redis connection string must not embed credentials in Terraform state');
+  requirePattern(failures, 'infra/terraform/compute.tf', compute, /name\s*=\s*"Cart__Redis__ConnectionString"\s*\n\s*valueFrom\s*=\s*aws_secretsmanager_secret\.redis_url\.arn/, 'task must inject the Redis connection string from Secrets Manager');
+  requireAbsent(failures, 'infra/terraform/compute.tf', compute, /Cart__Redis__ConnectionString"[^\n]*\n[^\n]*(password|auth_token|user=)/i, 'Redis connection string must not embed credentials in Terraform state');
   requirePattern(failures, 'infra/terraform/compute.tf', compute, /depends_on\s*=\s*\[[\s\S]*?aws_elasticache_replication_group\.this/, 'API task definition should depend on the ElastiCache group');
+  requirePattern(failures, 'infra/terraform/cache.tf', cache, /auth_token\s*=\s*var\.redis_auth_token/, 'ElastiCache must require AUTH via the sensitive variable');
   requirePattern(failures, 'infra/terraform/cache.tf', cache, /transit_encryption_enabled\s*=\s*true/, 'ElastiCache must enable in-transit encryption');
   requirePattern(failures, 'infra/terraform/cache.tf', cache, /at_rest_encryption_enabled\s*=\s*true/, 'ElastiCache must enable at-rest encryption');
 

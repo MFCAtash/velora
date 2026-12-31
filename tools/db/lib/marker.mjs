@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 export const MARKER_PATH = 'artifacts/db-apply.json';
-export const APPLY_ORDER = ['catalog', 'commerce', 'inventory', 'identity'];
+export const APPLY_ORDER = ['catalog', 'commerce', 'inventory', 'identity', 'platform', 'content'];
 
 export class MarkerRefusedError extends Error {
   constructor(problems) {
@@ -27,6 +27,9 @@ export function markerProblems(report) {
   if (report.unavailable) {
     return [report.error ?? 'database unavailable'];
   }
+  if (report.ok === false) {
+    return [...(report.errors?.length ? report.errors : ['verification report is not ok'])];
+  }
   if (!Array.isArray(report.modules) || report.modules.length === 0) {
     return ['verification report has no modules'];
   }
@@ -42,6 +45,9 @@ export function markerProblems(report) {
     }
     if (!entry.schemaExists) {
       problems.push(`${schema}: schema missing`);
+    }
+    if (entry.ok === false) {
+      problems.push(`${schema}: verification failed`);
     }
     if (!entry.migrations || entry.migrations.length === 0) {
       problems.push(`${schema}: no applied migrations`);
@@ -83,7 +89,7 @@ export function buildMarker({ report, gitSha, seed = false, environment = null }
     ),
     counts: report.counts ?? {},
     tool: 'tools/db/apply-migrations',
-    note: 'Written only after the migration job verified all four schemas against PostgreSQL.',
+    note: 'Written only after the migration job verified all six schemas against PostgreSQL.',
   };
 }
 

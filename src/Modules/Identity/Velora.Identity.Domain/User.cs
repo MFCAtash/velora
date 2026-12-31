@@ -50,7 +50,7 @@ public sealed class User : AggregateRoot<Guid>
 
     public IReadOnlyList<MfaFactor> MfaFactors => _mfaFactors;
 
-    public bool MfaEnabled => _mfaFactors.Count > 0;
+    public bool MfaEnabled => _mfaFactors.Any(f => f.ActivatedAt is not null);
 
     public static User Register(Guid id, Email email, string? passwordHash, DateTimeOffset now)
     {
@@ -79,19 +79,42 @@ public sealed class User : AggregateRoot<Guid>
         return Result.Success();
     }
 
+    /// <summary>Updates the optional display name (trimmed, bounded). Empty clears it.</summary>
+    public Result SetDisplayName(string? displayName, DateTimeOffset now)
+    {
+        if (Status == UserStatus.Deleted) return Result.Failure(Error.Validation("user.deleted", "User is deleted."));
+        var trimmed = (displayName ?? string.Empty).Trim();
+        if (trimmed.Length > 120)
+            return Result.Failure(Error.Validation("profile.display_name_too_long", "Display name is too long."));
+        DisplayName = trimmed;
+        UpdatedAt = now;
+        return Result.Success();
+    }
+
     public Result AssignRole(string role, DateTimeOffset now)
     {
         if (string.IsNullOrWhiteSpace(role)) return Result.Failure(Error.Validation("role.required", "Role is required."));
         var canonical = Velora.Identity.Domain.Roles.Canonicalize(role);
         if (canonical is null) return Result.Failure(Error.Validation("role.invalid", "Unknown role."));
-        if (!_roles.Contains(canonical, StringComparer.OrdinalIgnoreCase)) _roles.Add(canonical);
+        if (!_roles.Contains(canonical, StringComparer.OrdinalIgnoreCase))
+        {
+            _roles.Add(canonical);
+            // Roles are baked into the auth cookie; bump the stamp so an existing session with
+            // the old role snapshot is rejected on the next request.
+            SecurityStamp = NewStamp();
+        }
+
         UpdatedAt = now;
         return Result.Success();
     }
 
     public void RemoveRole(string role, DateTimeOffset now)
     {
-        _roles.RemoveAll(r => r.Equals(role, StringComparison.OrdinalIgnoreCase));
+        if (_roles.RemoveAll(r => r.Equals(role, StringComparison.OrdinalIgnoreCase)) > 0)
+        {
+            SecurityStamp = NewStamp();
+        }
+
         UpdatedAt = now;
     }
 
@@ -161,17 +184,64 @@ public sealed class User : AggregateRoot<Guid>
     public Result EnrollMfa(MfaFactor factor, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(factor);
-        if (_mfaFactors.Any(f => f.Type == factor.Type && f.Label == factor.Label))
-            return Result.Failure(Error.Conflict("mfa.alreadyEnrolled", "MFA factor already enrolled."));
+        var existing = _mfaFactors.FirstOrDefault(f => f.Type == factor.Type && f.Label == factor.Label);
+        if (existing is not null)
+        {
+            if (existing.ActivatedAt is not null)
+                return Result.Failure(Error.Conflict("mfa.alreadyEnrolled", "MFA factor already enrolled."));
+            // A pending (never verified) enrollment can be restarted with a fresh secret.
+            _mfaFactors.Remove(existing);
+        }
+
         _mfaFactors.Add(factor);
         UpdatedAt = now;
         return Result.Success();
+    }
+
+    /// <summary>Marks a pending factor active only after the user proved possession of the code.</summary>
+    public Result ActivateMfa(MfaFactorType type, DateTimeOffset now)
+    {
+        var index = _mfaFactors.FindIndex(f => f.Type == type);
+        if (index < 0) return Result.Failure(Error.Validation("mfa.notEnrolled", "MFA not enrolled."));
+        var factor = _mfaFactors[index];
+        if (factor.ActivatedAt is null)
+        {
+            _mfaFactors[index] = factor with { ActivatedAt = now };
+            UpdatedAt = now;
+        }
+
+        return Result.Success();
+    }
+
+    /// <summary>Removes a used one-time recovery code so it can never be replayed.</summary>
+    public bool ConsumeRecoveryCode(string hash, DateTimeOffset now)
+    {
+        if (string.IsNullOrWhiteSpace(hash)) return false;
+        for (var index = 0; index < _mfaFactors.Count; index++)
+        {
+            var factor = _mfaFactors[index];
+            if (factor.ActivatedAt is null) continue;
+            if (!factor.RecoveryCodeHashes.Contains(hash, StringComparer.OrdinalIgnoreCase)) continue;
+            var remaining = factor.RecoveryCodeHashes
+                .Where(code => !code.Equals(hash, StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            _mfaFactors[index] = factor with { RecoveryCodeHashes = remaining };
+            UpdatedAt = now;
+            return true;
+        }
+
+        return false;
     }
 
     private static string NewStamp() => Convert.ToBase64String(Guid.NewGuid().ToByteArray());
 }
 
 /// <summary>MFA factor. Secret is encrypted at rest in infrastructure; never logged.</summary>
-public sealed record MfaFactor(MfaFactorType Type, string Label, string ProtectedSecret, IReadOnlyList<string> RecoveryCodeHashes);
+public sealed record MfaFactor(
+    MfaFactorType Type,
+    string Label,
+    string ProtectedSecret,
+    IReadOnlyList<string> RecoveryCodeHashes,
+    DateTimeOffset? ActivatedAt = null);
 
 

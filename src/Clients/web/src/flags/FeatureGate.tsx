@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link } from '../i18n/LocalizedLink';
 import { useI18n } from '../i18n/useI18n';
-import { ensureFeatureFlags, isFlagSettled, useFeatureFlags, type PublicFlagKey } from './featureFlags';
+import { ensureFeatureFlags, isFlagSettled, refreshFeatureFlags, useFeatureFlags, type PublicFlagKey } from './featureFlags';
 
 interface FeatureGateProps {
   flag: PublicFlagKey;
@@ -40,6 +40,22 @@ export function FeatureGate({ flag, children }: FeatureGateProps) {
     typeof navigator !== 'undefined' &&
     navigator.onLine === false;
   if (offlineArticle) return <>{children}</>;
+
+  // A failed flag check is an error, not "coming soon": fail closed and let the user retry.
+  if (flags.status === 'error') {
+    return (
+      <main id="main-content" tabIndex={-1} className="catalog shell feature-gate-page">
+        <div className="state-box" role="alert">
+          <h1>{t('flag.loadError.title')}</h1>
+          <p>{t('flag.loadError.body')}</p>
+          <button type="button" className="button button-primary" onClick={() => void refreshFeatureFlags()}>
+            {t('flag.retry')}
+          </button>
+          <Link className="button" to="/">{t('flag.home')}</Link>
+        </div>
+      </main>
+    );
+  }
 
   if (!flags.flags[flag]) {
     return (

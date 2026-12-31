@@ -47,6 +47,12 @@ const routes: RouteDefinition[] = [
   { name: 'garage (signed out)', path: '/en/garage', faPath: '/garage' },
   { name: 'alerts (signed out)', path: '/en/alerts', faPath: '/alerts' },
   { name: 'orders (signed out)', path: '/en/orders', faPath: '/orders' },
+  { name: 'account (signed out)', path: '/en/account', faPath: '/account' },
+  {
+    name: 'payment tracking (signed out)',
+    path: '/en/payments/00000000-0000-0000-0000-0000000000cc',
+    faPath: '/payments/00000000-0000-0000-0000-0000000000cc'
+  },
   { name: 'admin (signed out)', path: '/en/admin', faPath: '/admin' },
   { name: 'crm (signed out)', path: '/en/crm', faPath: '/crm' },
   { name: 'sales (signed out)', path: '/en/sales', faPath: '/sales' }

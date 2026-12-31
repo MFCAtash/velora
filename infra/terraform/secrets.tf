@@ -23,3 +23,13 @@ resource "aws_secretsmanager_secret" "smtp_password" {
 
   tags = { Name = "${local.name}-smtp-password" }
 }
+
+# Redis connection string including the AUTH token: host:6379,ssl=true,password=<token>,abortConnect=false
+# Populated out-of-band so the credential never appears in a task-definition environment value.
+resource "aws_secretsmanager_secret" "redis_url" {
+  name                    = "${local.name}/api/redis-url"
+  description             = "StackExchange.Redis connection string injected as Cart__Redis__ConnectionString; populated out-of-band with the same token as TF_VAR_redis_auth_token."
+  recovery_window_in_days = var.secret_recovery_window_days
+
+  tags = { Name = "${local.name}-redis-url" }
+}

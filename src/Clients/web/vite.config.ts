@@ -204,6 +204,23 @@ export default defineConfig({
   },
   build: {
     sourcemap: true,
-    target: 'es2022'
+    target: 'es2022',
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (
+            id.includes('react-router') ||
+            id.includes('/react/') ||
+            id.includes('/react-dom/') ||
+            id.includes('/scheduler/')
+          ) {
+            return 'vendor-react';
+          }
+          if (id.includes('qrcode-generator')) return 'vendor-qr';
+          return 'vendor';
+        }
+      }
+    }
   }
 });

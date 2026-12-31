@@ -290,7 +290,9 @@ export function FilterBar({
             }}
             aria-label={t('filter.search.label')}
             aria-expanded={suggestionsOpen}
-            aria-controls="vehicle-search-suggestions"
+            aria-controls={
+              suggestionsOpen && suggestionItems.length > 0 ? 'vehicle-search-suggestions' : undefined
+            }
             aria-activedescendant={
               suggestionsOpen && activeIndex >= 0 ? `vehicle-search-suggestion-${activeIndex}` : undefined
             }
@@ -420,13 +422,14 @@ export function FilterBar({
               {suggestionItems.map((suggestion, index) => (
                 <li
                   key={`${suggestion.kind}-${suggestion.value}-${index}`}
-                  id={`vehicle-search-suggestion-${index}`}
-                  role="option"
-                  aria-selected={index === activeIndex}
+                  role="presentation"
                   className={index === activeIndex ? 'is-active' : undefined}
                 >
                   <button
                     type="button"
+                    id={`vehicle-search-suggestion-${index}`}
+                    role="option"
+                    aria-selected={index === activeIndex}
                     onMouseDown={(event) => event.preventDefault()}
                     onMouseMove={() => setActiveSuggestion(index)}
                     onClick={() => applySuggestion(suggestion)}

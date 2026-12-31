@@ -53,10 +53,16 @@ public sealed class Session : AggregateRoot<Guid>
         return new Session(id, userId, tokenHash, refreshTokenHash, securityStamp, now, now + sessionLifetime, now + refreshLifetime, device);
     }
 
-    /// <summary>Rotate refresh token (single-use); revoke on replay detection at service level.</summary>
-    public void RotateRefresh(string newRefreshTokenHash, DateTimeOffset now, TimeSpan sessionLifetime, TimeSpan refreshLifetime)
+    /// <summary>
+    /// Rotate both the session and refresh token (single-use); revoke on replay detection at
+    /// service level. Rotating the session token hash too means an old access/session token can
+    /// never be replayed after a refresh.
+    /// </summary>
+    public void RotateRefresh(string newTokenHash, string newRefreshTokenHash, DateTimeOffset now, TimeSpan sessionLifetime, TimeSpan refreshLifetime)
     {
+        Guard.NotNullOrWhiteSpace(newTokenHash, nameof(newTokenHash));
         Guard.NotNullOrWhiteSpace(newRefreshTokenHash, nameof(newRefreshTokenHash));
+        TokenHash = newTokenHash;
         RefreshTokenHash = newRefreshTokenHash;
         ExpiresAt = now + sessionLifetime;
         RefreshExpiresAt = now + refreshLifetime;

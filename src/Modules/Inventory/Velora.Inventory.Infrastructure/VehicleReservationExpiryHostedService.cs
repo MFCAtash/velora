@@ -66,10 +66,19 @@ public sealed class VehicleReservationExpiryHostedService(IServiceScopeFactory s
 
                 if (expired > 0)
                 {
-                    await db.SaveChangesAsync(stoppingToken);
-                    if (logger.IsEnabled(LogLevel.Information))
+                    try
                     {
-                        logger.LogInformation("Expired {Count} vehicle reservations", expired);
+                        await db.SaveChangesAsync(stoppingToken);
+                        if (logger.IsEnabled(LogLevel.Information))
+                        {
+                            logger.LogInformation("Expired {Count} vehicle reservations", expired);
+                        }
+                    }
+                    catch (DbUpdateConcurrencyException)
+                    {
+                        // Another instance expired the same rows first (xmin); its outbox event
+                        // is authoritative, so this pass drops its duplicate events.
+                        logger.LogInformation("Skipped a vehicle reservation expiry batch won by another instance.");
                     }
                 }
             }

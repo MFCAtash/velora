@@ -1,9 +1,14 @@
+using System.Net.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
+using Velora.BuildingBlocks.Application;
 using Velora.BuildingBlocks.Domain;
 using Velora.BuildingBlocks.Infrastructure.Audit;
 using Velora.Commerce.Application.Listings;
+using Velora.Commerce.Application.Payments;
 using Velora.Commerce.Application.Pricing;
 using Velora.Commerce.Application.Sales;
 using Velora.Commerce.Application.SellerSubmissions;
@@ -56,6 +61,54 @@ public static class DependencyInjection
         services.AddScoped<ISalesService, SalesService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderSagaService, OrderSagaService>();
+
+        // MVP-1 payments: provider-neutral hosted checkout seam (ADR-007). The demo adapter is
+        // refused in Production; a real PSP adapter is plugged in after the provider evaluation.
+        if (configuration is not null)
+        {
+            services.Configure<PaymentsOptions>(configuration.GetSection(PaymentsOptions.SectionName));
+        }
+        else
+        {
+            services.Configure<PaymentsOptions>(_ => { });
+        }
+
+        services.AddHttpClient(PaymentsOptions.StripeHttpClientName, client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(20);
+        });
+        services.AddSingleton<IPaymentWebhookVerifier, HmacPaymentWebhookVerifier>();
+        services.AddSingleton<IPaymentMethod>(provider =>
+        {
+            var settings = provider.GetRequiredService<IOptions<PaymentsOptions>>().Value;
+            var environment = provider.GetService<IHostEnvironment>();
+            var isProduction = environment?.IsProduction()
+                ?? string.Equals(
+                    provider.GetRequiredService<IConfiguration>()["ASPNETCORE_ENVIRONMENT"],
+                    Environments.Production,
+                    StringComparison.OrdinalIgnoreCase);
+            settings.EnsureValid(isProduction);
+
+            if (settings.NormalizedProvider == PaymentsOptions.DemoProvider)
+            {
+                return new DemoHostedCheckoutPaymentMethod(settings, provider.GetRequiredService<IClock>());
+            }
+
+            if (settings.NormalizedProvider == PaymentsOptions.StripeProvider)
+            {
+                var httpClient = provider.GetRequiredService<IHttpClientFactory>()
+                    .CreateClient(PaymentsOptions.StripeHttpClientName);
+                return new StripeCheckoutPaymentMethod(settings, provider.GetRequiredService<IClock>(), httpClient);
+            }
+
+            throw new InvalidOperationException(
+                $"No IPaymentMethod adapter is registered for Payments:Provider '{settings.NormalizedProvider}'. "
+                + "Implement and register the provider adapter before enabling it (see docs/adr/ADR-007-payments.md).");
+        });
+        services.AddScoped<IPaymentService, PaymentService>();
+        // Resolve the payment adapter once at host start so invalid/missing production payment
+        // configuration fails fast instead of surfacing on the first checkout request.
+        services.AddHostedService<PaymentsStartupValidation>();
         services.AddScoped<ISellerSubmissionRepository, SellerSubmissionRepository>();
         services.AddScoped<ISellerNotificationRepository, SellerNotificationRepository>();
         services.AddSingleton<ISellerPhotoProcessor, SkiaSharpSellerPhotoProcessor>();

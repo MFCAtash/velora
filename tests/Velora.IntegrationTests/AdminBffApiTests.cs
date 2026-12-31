@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -8,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Domain;
 using Velora.Identity.Api.Security;
 using Velora.Identity.Application;
 using Velora.Identity.Domain;
@@ -31,8 +33,8 @@ public sealed class AdminBffApiTests : IAsyncDisposable
     [DatabaseFact]
     public async Task Role_assignment_requires_csrf_and_persists_valid_role_with_audit()
     {
-        var adminId = Guid.NewGuid();
         var adminEmail = $"admin-{Guid.NewGuid():N}@example.com";
+        var adminId = await RegisterVerifiedUserAsync(adminEmail);
         var targetId = await RegisterUserAsync($"target-{Guid.NewGuid():N}@example.com");
         var rolesPath = $"/admin/users/{targetId}/roles";
 
@@ -98,20 +100,22 @@ public sealed class AdminBffApiTests : IAsyncDisposable
         using var client = _factory.CreateAdminClient();
 
         // Authenticated non-admin with MFA + fresh step-up + valid CSRF is still forbidden.
+        var customerEmail = $"customer-{Guid.NewGuid():N}@example.com";
         var customerAuth = await CreateAuthSessionAsync(
             client,
-            Guid.NewGuid(),
-            $"customer-{Guid.NewGuid():N}@example.com",
+            await RegisterVerifiedUserAsync(customerEmail),
+            customerEmail,
             Roles.Customer,
             DateTimeOffset.UtcNow);
         var customer = await PostRoleAsync(client, rolesPath, customerAuth, Roles.Support);
         Assert.Equal(HttpStatusCode.Forbidden, customer.StatusCode);
 
         // Admin cookie lacking amr=mfa is forbidden (policy requires MFA).
+        var noMfaEmail = $"nomfa-{Guid.NewGuid():N}@example.com";
         var noMfaAuth = await CreateAuthSessionAsync(
             client,
-            Guid.NewGuid(),
-            $"nomfa-{Guid.NewGuid():N}@example.com",
+            await RegisterVerifiedUserAsync(noMfaEmail),
+            noMfaEmail,
             Roles.Admin,
             DateTimeOffset.UtcNow,
             includeMfa: false);
@@ -119,10 +123,11 @@ public sealed class AdminBffApiTests : IAsyncDisposable
         Assert.Equal(HttpStatusCode.Forbidden, noMfa.StatusCode);
 
         // Admin with amr=mfa but a step_up_at older than the 15-minute window is forbidden.
+        var staleEmail = $"stale-{Guid.NewGuid():N}@example.com";
         var staleAuth = await CreateAuthSessionAsync(
             client,
-            Guid.NewGuid(),
-            $"stale-{Guid.NewGuid():N}@example.com",
+            await RegisterVerifiedUserAsync(staleEmail),
+            staleEmail,
             Roles.Admin,
             DateTimeOffset.UtcNow.AddMinutes(-16));
         var stale = await PostRoleAsync(client, rolesPath, staleAuth, Roles.Support);
@@ -138,6 +143,20 @@ public sealed class AdminBffApiTests : IAsyncDisposable
         var identity = scope.ServiceProvider.GetRequiredService<IIdentityService>();
         var registered = await identity.RegisterAsync(new RegisterUser(email, Password));
         Assert.True(registered.IsSuccess, registered.Error?.Message);
+        return registered.Value;
+    }
+
+    /// <summary>Registers and verifies a user so the session revalidation gate accepts the cookie.</summary>
+    private async Task<Guid> RegisterVerifiedUserAsync(string email)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var identity = scope.ServiceProvider.GetRequiredService<IIdentityService>();
+        var registered = await identity.RegisterAsync(new RegisterUser(email, Password));
+        Assert.True(registered.IsSuccess, registered.Error?.Message);
+        var token = await identity.CreateEmailVerificationTokenAsync(registered.Value);
+        Assert.True(token.IsSuccess, token.Error?.Message);
+        var verified = await identity.VerifyEmailAsync(token.Value);
+        Assert.True(verified.IsSuccess, verified.Error?.Message);
         return registered.Value;
     }
 
@@ -165,9 +184,35 @@ public sealed class AdminBffApiTests : IAsyncDisposable
             .GetRequiredService<IOptionsMonitor<CookieAuthenticationOptions>>()
             .Get(CookieAuthenticationDefaults.AuthenticationScheme);
 
+        // The cookie handler revalidates the server-side session on every authenticated request,
+        // so the test principal must reference a real session row for a real verified user.
+        Guid sessionId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var users = scope.ServiceProvider.GetRequiredService<IUserRepository>();
+            var sessions = scope.ServiceProvider.GetRequiredService<ISessionStore>();
+            var clock = scope.ServiceProvider.GetRequiredService<IClock>();
+            var user = await users.GetByIdAsync(userId);
+            Assert.NotNull(user);
+            var now = clock.UtcNow;
+            var session = Session.Create(
+                Guid.NewGuid(),
+                userId,
+                Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+                Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+                user!.SecurityStamp ?? string.Empty,
+                now,
+                TimeSpan.FromMinutes(30),
+                TimeSpan.FromDays(14),
+                "admin-bff-test");
+            await sessions.AddAsync(session);
+            sessionId = session.Id;
+        }
+
         var claims = new List<Claim>
         {
             new(ClaimTypes.NameIdentifier, userId.ToString()),
+            new(SecurityClaims.SessionId, sessionId.ToString()),
             new(ClaimTypes.Name, email),
             new(ClaimTypes.Email, email),
             new(ClaimTypes.Role, role),

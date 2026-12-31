@@ -25,6 +25,7 @@ function isPlainLeftClick(event: MouseEvent<HTMLAnchorElement>): boolean {
     !event.altKey &&
     !event.ctrlKey &&
     !event.shiftKey &&
+    !event.currentTarget.hasAttribute('download') &&
     (event.currentTarget.target === '' || event.currentTarget.target === '_self')
   );
 }
@@ -39,7 +40,10 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link(
   const localized = localizeTo(to, language);
   const href = useHref(localized);
   const nextUrl = new URL(href, 'http://velora.local');
-  const sameLocation = nextUrl.pathname === location.pathname && nextUrl.search === location.search;
+  const sameLocation =
+    nextUrl.pathname === location.pathname &&
+    nextUrl.search === location.search &&
+    nextUrl.hash === location.hash;
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     onClick?.(event);

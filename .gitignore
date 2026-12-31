@@ -49,6 +49,7 @@ backups/
 ## Generated database evidence (must never be committed: it unlocks publishing)
 artifacts/db-apply.json
 artifacts/db-verify.json
+artifacts/perf/
 artifacts/backups/
 artifacts/dev/
 artifacts/proof/

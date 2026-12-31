@@ -129,7 +129,9 @@ CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 
         Set-Item -Path "Env:$prefix" -Value $cs
         Set-Item -Path "Env:ConnectionStrings__$module" -Value $cs
-        & dotnet ef database update --no-build --configuration Release --project $project --startup-project $project
+        # Build in Release (no --no-build): a stale Release assembly silently omits new migrations
+        # and produces a template schema that does not match the sources the signature hashed.
+        & dotnet ef database update --configuration Release --project $project --startup-project $project
         if ($LASTEXITCODE -ne 0) { throw "migration $module failed (exit $LASTEXITCODE)" }
     }
 
@@ -150,7 +152,7 @@ CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
         $env:VELORA_IDENTITY_CONNECTION = $cs
         $env:VELORA_PLATFORM_CONNECTION = $cs
         $env:VELORA_CONTENT_CONNECTION = $cs
-        & dotnet run --project src/Host/Velora.Api -c Release --no-build --no-launch-profile
+        & dotnet run --project src/Host/Velora.Api -c Release --no-launch-profile
         if ($LASTEXITCODE -ne 0) { throw "seed failed (exit $LASTEXITCODE)" }
         Remove-Item Env:\Velora__SeedOnly -ErrorAction SilentlyContinue
     }
@@ -160,7 +162,9 @@ function Get-SourceSignature {
     $files = Get-ChildItem -Path (Join-Path $RepoRoot 'src') -Recurse -Filter '*.cs' -File |
         Where-Object { $_.FullName -notmatch '\\(bin|obj)\\' } |
         Sort-Object FullName
-    $lines = foreach ($file in $files) {
+    $scriptInfo = Get-Item -LiteralPath $PSCommandPath
+    $lines = @("script|$($scriptInfo.Length)|$($scriptInfo.LastWriteTimeUtc.Ticks)")
+    $lines += foreach ($file in $files) {
         $relative = $file.FullName.Substring($RepoRoot.Length).Replace('\', '/')
         "$relative|$($file.Length)|$($file.LastWriteTimeUtc.Ticks)"
     }
@@ -181,31 +185,47 @@ if ($UseTemplate) {
 
     $signature = (Get-SourceSignature) + $(if ($Seed) { ':seed' } else { ':empty' })
     $templateLiteral = $templateDb.Replace("'", "''")
-    $exists = "$(& $psql.Source -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$templateLiteral'")".Trim()
-    $templateValid = $false
-    if ($exists -eq '1') {
-        $metaCheck = (& $psql.Source -d $templateDb -tAc "SELECT to_regclass('public.velora_test_template_meta')") 2>$null
-        if ($LASTEXITCODE -eq 0 -and $metaCheck -and $metaCheck.Trim() -ne '') {
-            $stored = (& $psql.Source -d $templateDb -tAc 'SELECT value FROM public.velora_test_template_meta WHERE id = 1') 2>$null
-            if ($LASTEXITCODE -eq 0 -and $stored -and $stored.Trim() -eq $signature) { $templateValid = $true }
+
+    # xUnit runs test classes in parallel; several resets can hit the same template at once.
+    # Serialize template validation/build/clone across processes with a named mutex so only
+    # one process drops/reseeds the template while the others wait and then reuse it.
+    $mutexName = 'velora-test-template-' + ($templateDb -replace '[^A-Za-z0-9_.-]', '_')
+    $mutex = New-Object System.Threading.Mutex($false, $mutexName)
+    $lockTaken = $false
+    try {
+        $lockTaken = $mutex.WaitOne([TimeSpan]::FromMinutes(10))
+        if (-not $lockTaken) { throw 'Timed out waiting for the test template lock.' }
+
+        $exists = "$(& $psql.Source -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$templateLiteral'")".Trim()
+        $templateValid = $false
+        if ($exists -eq '1') {
+            $metaCheck = (& $psql.Source -d $templateDb -tAc "SELECT to_regclass('public.velora_test_template_meta')") 2>$null
+            if ($LASTEXITCODE -eq 0 -and $metaCheck -and $metaCheck.Trim() -ne '') {
+                $stored = (& $psql.Source -d $templateDb -tAc 'SELECT value FROM public.velora_test_template_meta WHERE id = 1') 2>$null
+                if ($LASTEXITCODE -eq 0 -and $stored -and $stored.Trim() -eq $signature) { $templateValid = $true }
+            }
         }
-    }
 
-    if (-not $templateValid) {
+        if (-not $templateValid) {
+            $quotedTemplate = '"' + $templateDb.Replace('"', '""') + '"'
+            Invoke-Psql 'postgres' @('-v', 'ON_ERROR_STOP=1', '-c', "DROP DATABASE IF EXISTS $quotedTemplate WITH (FORCE);")
+            Invoke-Psql 'postgres' @('-v', 'ON_ERROR_STOP=1', '-c', "CREATE DATABASE $quotedTemplate;")
+            $templateCs = With-Database $ConnectionString $templateDb
+            Reset-SchemaAndMigrate $templateCs $templateDb ([bool]$Seed)
+            $signatureLiteral = $signature.Replace("'", "''")
+            Invoke-Psql $templateDb @('-v', 'ON_ERROR_STOP=1', '-c',
+                "CREATE TABLE public.velora_test_template_meta (id integer PRIMARY KEY, value text NOT NULL); INSERT INTO public.velora_test_template_meta (id, value) VALUES (1, '$signatureLiteral');")
+        }
+
+        $quotedTarget = '"' + $targetDb.Replace('"', '""') + '"'
         $quotedTemplate = '"' + $templateDb.Replace('"', '""') + '"'
-        Invoke-Psql 'postgres' @('-v', 'ON_ERROR_STOP=1', '-c', "DROP DATABASE IF EXISTS $quotedTemplate WITH (FORCE);")
-        Invoke-Psql 'postgres' @('-v', 'ON_ERROR_STOP=1', '-c', "CREATE DATABASE $quotedTemplate;")
-        $templateCs = With-Database $ConnectionString $templateDb
-        Reset-SchemaAndMigrate $templateCs $templateDb ([bool]$Seed)
-        $signatureLiteral = $signature.Replace("'", "''")
-        Invoke-Psql $templateDb @('-v', 'ON_ERROR_STOP=1', '-c',
-            "CREATE TABLE public.velora_test_template_meta (id integer PRIMARY KEY, value text NOT NULL); INSERT INTO public.velora_test_template_meta (id, value) VALUES (1, '$signatureLiteral');")
+        Invoke-Psql 'postgres' @('-v', 'ON_ERROR_STOP=1', '-c', "DROP DATABASE IF EXISTS $quotedTarget WITH (FORCE);")
+        Invoke-Psql 'postgres' @('-v', 'ON_ERROR_STOP=1', '-c', "CREATE DATABASE $quotedTarget TEMPLATE $quotedTemplate;")
     }
-
-    $quotedTarget = '"' + $targetDb.Replace('"', '""') + '"'
-    $quotedTemplate = '"' + $templateDb.Replace('"', '""') + '"'
-    Invoke-Psql 'postgres' @('-v', 'ON_ERROR_STOP=1', '-c', "DROP DATABASE IF EXISTS $quotedTarget WITH (FORCE);")
-    Invoke-Psql 'postgres' @('-v', 'ON_ERROR_STOP=1', '-c', "CREATE DATABASE $quotedTarget TEMPLATE $quotedTemplate;")
+    finally {
+        if ($lockTaken) { $mutex.ReleaseMutex() }
+        $mutex.Dispose()
+    }
 
     Write-Host 'reset-test-db: OK' -ForegroundColor Green
     Write-Host "  database=$targetDb template=$templateDb signature=$signature"

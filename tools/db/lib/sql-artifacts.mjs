@@ -29,6 +29,7 @@ export const MODULES = [
       'vehicle_trim_translations',
       'vehicle_import_batches',
       'vehicle_search_documents',
+      'search_no_result_aggregates',
       'infra.outbox_messages',
       'infra.inbox_messages',
       'infra.audit_events',
@@ -38,7 +39,18 @@ export const MODULES = [
   {
     module: 'Commerce',
     schema: 'commerce',
-    required: ['listings', 'price_book', 'listing_images', 'listing_prices', 'listing_price_changes'],
+    required: [
+      'listings',
+      'price_book',
+      'listing_images',
+      'listing_prices',
+      'listing_price_changes',
+      'purchase_requests',
+      'quotations',
+      'orders',
+      'payment_intents',
+      'payment_webhook_receipts',
+    ],
   },
   {
     module: 'Inventory',

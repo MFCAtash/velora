@@ -385,6 +385,19 @@ export function AdminConsolePage() {
   ).length;
   const chartMax = Math.max(1, ...buckets.map((bucket) => bucket.count));
   const hasChartData = buckets.some((bucket) => bucket.count > 0);
+  const chartTotal = buckets.reduce((sum, bucket) => sum + bucket.count, 0);
+  const peakBucket = buckets.reduce(
+    (best, bucket) => (bucket.count > best.count ? bucket : best),
+    buckets[0]!
+  );
+  const peakWeek = buckets.indexOf(peakBucket) + 1;
+  const chartSummary = t('admin.chart.summary', {
+    weeks: formatNumber(buckets.length),
+    total: formatNumber(chartTotal),
+    peak: formatNumber(peakBucket.count),
+    week: formatNumber(peakWeek)
+  });
+  const chartAlt = `${t('admin.chart.note')} ${chartSummary}`;
 
   const denied = t('admin.deniedShort');
   const unavailable = t('admin.errorShort');
@@ -637,7 +650,7 @@ export function AdminConsolePage() {
             <p className="admin-chart-empty">{stateMessage(snapshot.leads.state)}</p>
           ) : hasChartData ? (
             <>
-              <div className="admin-bars" role="img" aria-label={t('admin.chart.note')}>
+              <div className="admin-bars" role="img" aria-label={chartAlt}>
                 {buckets.map((bucket, index) => (
                   <i
                     key={index}
@@ -647,7 +660,9 @@ export function AdminConsolePage() {
                   />
                 ))}
               </div>
-              <p className="admin-chart-note">{t('admin.chart.note')}</p>
+              <p className="admin-chart-note">
+                {t('admin.chart.note')} {chartSummary}
+              </p>
             </>
           ) : (
             <p className="admin-chart-empty">{t('admin.chart.empty')}</p>

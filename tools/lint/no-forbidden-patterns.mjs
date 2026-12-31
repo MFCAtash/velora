@@ -2,11 +2,12 @@
 // Guards against forbidden client-side practices (G1 / §6.2.6, security baseline):
 // no web-storage access, no script evaluation, no raw HTML injection.
 // Scans src for TS/TSX sources.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-const root = 'src';
-const excludedSegments = new Set(['i18n', 'mocks']);
+const root = join('src', 'Clients', 'web', 'src');
+const excludedSegments = new Set(['i18n', 'mocks', 'node_modules', 'dist', 'bin', 'obj']);
+const skipDirectories = new Set(['node_modules', 'dist', 'bin', 'obj', '.git']);
 const patterns = [
   { regex: /localStorage|sessionStorage|indexedDB/, label: 'web-storage access (use memory/in-memory state or cookies)' },
   { regex: /\beval\s*\(/, label: "eval() usage" },
@@ -17,16 +18,23 @@ const patterns = [
 const violations = [];
 
 function walk(directory) {
+  if (!existsSync(directory)) return;
   for (const entry of readdirSync(directory)) {
+    if (skipDirectories.has(entry)) continue;
     const full = join(directory, entry);
-    const stats = statSync(full);
+    let stats;
+    try {
+      stats = statSync(full);
+    } catch {
+      continue;
+    }
     if (stats.isDirectory()) {
       walk(full);
       continue;
     }
     if (!/\.(ts|tsx)$/.test(entry)) continue;
     const segments = relative(process.cwd(), full).split(/[\\/]/);
-    if (segments.some((segment) => excludedSegments.has(segment) || segment === 'node_modules' || segment === 'dist')) continue;
+    if (segments.some((segment) => excludedSegments.has(segment))) continue;
 
     const lines = readFileSync(full, 'utf8').split('\n');
     lines.forEach((line, index) => {

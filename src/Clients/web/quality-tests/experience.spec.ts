@@ -16,6 +16,7 @@ import {
 import { MotionDirector } from '../src/experience/motionDirector';
 import { resolveDeviceTier, TierHysteresis } from '../src/experience/deviceTier';
 import { discoveryCookieNames } from '../src/discovery/discoveryStore';
+import { onboardingCookieName } from '../src/experience/onboarding';
 import { currencyCookieName } from '../src/currency/currencyStore';
 import { ALERT_RULE_DRAFT_COOKIE } from '../src/forms/formDraft';
 import {
@@ -50,6 +51,7 @@ const allowlistedCookies = [
   currencyCookieName,
   'velora_experience',
   'velora_focus_mode',
+  onboardingCookieName,
   ...Object.values(discoveryCookieNames),
   ALERT_RULE_DRAFT_COOKIE
 ];

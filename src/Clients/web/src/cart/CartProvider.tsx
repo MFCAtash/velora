@@ -9,7 +9,8 @@ import { CartContext, type CartContextValue } from './cartContext';
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartLine[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [loadError, setLoadError] = useState(false);
+  const [mutationError, setMutationError] = useState(false);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
@@ -20,12 +21,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       .then((cart) => {
         if (controller.signal.aborted) return;
         setItems(cart.items);
-        setError(false);
+        setLoadError(false);
+        setMutationError(false);
         setLoading(false);
       })
       .catch(() => {
         if (controller.signal.aborted) return;
-        setError(true);
+        setLoadError(true);
         setLoading(false);
       });
     return () => controller.abort();
@@ -33,7 +35,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const refresh = useCallback(() => {
     setLoading(true);
-    setError(false);
+    setLoadError(false);
+    setMutationError(false);
     setReloadKey((key) => key + 1);
   }, []);
 
@@ -42,11 +45,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const cart = await addCartItem(vehicleId);
       setItems(cart.items);
-      setError(false);
+      setMutationError(false);
       setDrawerOpen(true);
       return true;
     } catch {
-      setError(true);
+      setMutationError(true);
       return false;
     } finally {
       setPendingId(null);
@@ -58,9 +61,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const cart = await removeCartItem(vehicleId);
       setItems(cart.items);
-      setError(false);
+      setMutationError(false);
     } catch {
-      setError(true);
+      setMutationError(true);
     } finally {
       setPendingId(null);
     }
@@ -70,9 +73,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const cart = await clearCart();
       setItems(cart.items);
-      setError(false);
+      setMutationError(false);
     } catch {
-      setError(true);
+      setMutationError(true);
     }
   }, []);
 
@@ -81,7 +84,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
       items,
       count: items.length,
       loading,
-      error,
+      loadError,
+      mutationError,
       pendingId,
       drawerOpen,
       openDrawer: () => setDrawerOpen(true),
@@ -92,7 +96,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       clear,
       has: (vehicleId: string) => items.some((line) => line.vehicleId === vehicleId)
     }),
-    [items, loading, error, pendingId, drawerOpen, refresh, add, remove, clear]
+    [items, loading, loadError, mutationError, pendingId, drawerOpen, refresh, add, remove, clear]
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -1,0 +1,233 @@
+name: nightly
+
+# CI Guardian nightly: deeper, slower checks that are too expensive for every PR.
+# The PR gate (.github/workflows/ci.yml) stays the required fast path; this workflow is
+# scheduled and manually dispatchable, and uploads artifacts for trend/flake review.
+on:
+  schedule:
+    - cron: '30 2 * * *'
+  workflow_dispatch:
+    inputs:
+      load_profile:
+        description: 'Also run the calibrated arrival-rate k6 load profile after smoke'
+        type: boolean
+        default: false
+
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: "true"
+
+jobs:
+  e2e-dast-ssr:
+    name: Nightly E2E + SSR + DAST-lite
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: velora
+          POSTGRES_USER: velora
+          POSTGRES_PASSWORD: velora_dev
+          POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U velora -d velora"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.12.0 }
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
+
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+
+      - run: pnpm install --frozen-lockfile
+      - run: dotnet tool restore && dotnet restore Velora.slnx
+      - run: dotnet build src/Host/Velora.Api --no-restore --configuration Release
+      - name: Install Playwright Chromium
+        run: pnpm --dir src/Clients/web exec playwright install --with-deps chromium
+
+      - name: Boot API, run E2E, prerender, verify SSR and DAST-lite
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__Catalog: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Commerce: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Inventory: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Identity: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          Outbox__Enabled: "false"
+          Seo__BaseUrl: "https://velora.example"
+          SITE_ORIGIN: "https://velora.example"
+        run: |
+          dotnet run --project src/Host/Velora.Api --no-build --configuration Release --urls http://localhost:5080 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:5080/health/live >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:5080/health/live >/dev/null
+
+          pnpm --dir src/Clients/web run test:e2e
+
+          pnpm --dir src/Clients/web run build:ssg
+          node tools/seo/check-ssr.mjs
+
+          pnpm --dir src/Clients/web preview:ssg &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+
+          node tools/security/check-headers.mjs --api http://localhost:5080 --web http://127.0.0.1:4173 --api-env development
+          node tools/security/dast-lite.mjs --api http://localhost:5080 --web http://127.0.0.1:4173
+          node src/Clients/web/scripts/verify-ssr.mjs
+
+      - name: Upload nightly E2E artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-e2e-artifacts
+          path: |
+            src/Clients/web/test-results
+            src/Clients/web/playwright-report
+          if-no-files-found: ignore
+
+  perf:
+    name: Nightly k6 load profile
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: velora
+          POSTGRES_USER: velora
+          POSTGRES_PASSWORD: velora_dev
+          POSTGRES_INITDB_ARGS: "--data-checksums --lc-ctype=C.UTF-8 --lc-collate=C.UTF-8"
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U velora -d velora"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - uses: grafana/setup-k6-action@v1
+
+      - run: dotnet restore Velora.slnx
+      - run: dotnet build src/Host/Velora.Api --no-restore --configuration Release
+
+      - name: Boot API and run k6 smoke profile
+        env:
+          ASPNETCORE_ENVIRONMENT: Development
+          ConnectionStrings__Catalog: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Commerce: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Inventory: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          ConnectionStrings__Identity: "Host=localhost;Port=5432;Database=velora;Username=velora;Password=velora_dev"
+          Outbox__Enabled: "false"
+        run: |
+          dotnet run --project src/Host/Velora.Api --no-build --configuration Release --urls http://localhost:5080 &
+          for i in $(seq 1 90); do
+            if curl -fsS http://localhost:5080/health/live >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -fsS http://localhost:5080/health/live >/dev/null
+          mkdir -p artifacts/k6
+          VELORA_BASE_URL=http://localhost:5080 k6 run tools/perf/k6/smoke.js --summary-export artifacts/k6/summary.json
+
+      - name: Calibrated read-load profile (manual dispatch opt-in)
+        if: github.event_name == 'workflow_dispatch' && inputs.load_profile
+        env:
+          VELORA_BASE_URL: http://localhost:5080
+          VELORA_LOAD_RPS: '10'
+          VELORA_LOAD_HOLD: '45s'
+          VELORA_LOAD_RAMP_DOWN: '15s'
+        run: k6 run tools/perf/k6/load.js --summary-export artifacts/k6/load-summary.json
+
+      - name: Upload k6 summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-k6
+          path: artifacts/k6
+          if-no-files-found: warn
+
+  cross-browser:
+    name: Nightly cross-browser quality
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with: { version: 9.12.0 }
+
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm, cache-dependency-path: pnpm-lock.yaml }
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --dir src/Clients/web exec playwright install --with-deps chromium firefox webkit
+      - name: Cross-browser smoke
+        run: pnpm --dir src/Clients/web run test:cross-browser
+      - name: Quality specs (mock data)
+        run: |
+          pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts \
+            route-a11y keyboard-a11y print view-transition contrast experience onboarding \
+            toast button-state skeleton forms experience-primitives identity \
+            search-command structured-search compare-share content-flags admin-publication \
+            admin-content admin-cockpit admin-console media-metadata decision-tools market-pulse seller
+
+      - name: Upload cross-browser artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nightly-cross-browser
+          path: |
+            src/Clients/web/test-results
+            src/Clients/web/playwright-report
+          if-no-files-found: ignore
+
+  security-audit:
+    name: Nightly security audit (vuln + secret + SBOM)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-dotnet@v4
+        with: { global-json-file: global.json }
+      - run: dotnet restore Velora.slnx
+      - name: Vulnerable packages
+        run: dotnet list Velora.slnx package --vulnerable --include-transitive
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: SBOM (CycloneDX)
+        uses: anchore/sbom-action@v0
+        with:
+          path: .
+          format: cyclonedx-json
+          artifact-name: velora-sbom-nightly.cdx.json

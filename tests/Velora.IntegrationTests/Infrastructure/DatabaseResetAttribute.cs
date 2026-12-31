@@ -72,6 +72,11 @@ public sealed class DatabaseResetAttribute : BeforeAfterTestAttribute
             throw new InvalidOperationException(
                 $"reset-test-db failed ({process.ExitCode}) for test {methodUnderTest.Name}.{Environment.NewLine}{output}{Environment.NewLine}{error}");
         }
+
+        // Resetting drops and recreates the database `WITH (FORCE)`, which terminates server-side
+        // sessions still sitting in this process's Npgsql pool. Drop the stale idle connections so
+        // the next test does not reuse a socket the server has already closed.
+        Npgsql.NpgsqlConnection.ClearAllPools();
     }
 
     private static string FindRepoRoot()

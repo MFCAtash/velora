@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Navigate, useSearchParams } from 'react-router-dom';
 import { api } from '../../api/sdk';
 import { useAuth } from '../../auth/useAuth';
 import { authErrorKey } from '../../auth/errors';
@@ -17,7 +17,7 @@ export function LoginPage() {
   const { t } = useI18n();
   const navigate = useLocalizedNavigate();
   const [params] = useSearchParams();
-  const { beginMfa, completeSignIn } = useAuth();
+  const { user, beginMfa, completeSignIn } = useAuth();
   const action = useActionButton();
 
   const [email, setEmail] = useState('');
@@ -25,6 +25,8 @@ export function LoginPage() {
   const [error, setError] = useState<MessageKey | null>(null);
 
   const returnTo = safeReturnTo(params.get('returnTo'), '/garage');
+
+  if (user) return <Navigate to={returnTo} replace />;
 
   async function submit(event: FormEvent): Promise<void> {
     event.preventDefault();

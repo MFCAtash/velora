@@ -25,8 +25,6 @@ internal static class VehicleSearchSql
     private const string NpgsqlProvider = "Npgsql.EntityFrameworkCore.PostgreSQL";
     private const double TrigramThreshold = 0.42;
 
-    private static readonly string TrigramThresholdSql = TrigramThreshold.ToString(CultureInfo.InvariantCulture);
-
     private const string CandidateColumns =
         "d.vehicle_id, d.search_text, v.model_year, v.brand_name, v.brand_slug, v.model_name, v.model_slug, v.power_hp";
 
@@ -68,12 +66,6 @@ internal static class VehicleSearchSql
         {
             var connection = dbContext.Database.GetDbConnection();
 
-            await ExecuteNonQueryAsync(
-                connection,
-                $"SET pg_trgm.word_similarity_threshold = {TrigramThresholdSql}",
-                [],
-                cancellationToken);
-
             // Phase 1: how many rows does the cheap predicate match? At or below the cap this is a
             // selective query and we keep the exact/relevance path; above it we bound the work.
             var probeSql =
@@ -84,17 +76,44 @@ internal static class VehicleSearchSql
             {
                 // Broad query: rank a bounded candidate slice (all matches share the query token, so
                 // the slice is representative) and report the cap instead of counting every row.
-                var broadPageSql = $"""
-                    WITH candidates AS (
-                        SELECT {CandidateColumns}
-                        FROM {FromClause}
-                        WHERE {broadWhere}
-                        LIMIT {capSql}
-                    )
-                    SELECT vehicle_id FROM candidates
-                    ORDER BY {BuildCandidateOrder(query.Sort)}
-                    LIMIT @take OFFSET @skip
-                    """;
+                var broadPageSql = IsRelevanceSort(query.Sort)
+                    ? $"""
+                       WITH candidates AS (
+                           SELECT {CandidateColumns}
+                           FROM {FromClause}
+                           WHERE {broadWhere}
+                           ORDER BY v.vehicle_id ASC
+                           LIMIT {capSql}
+                       ),
+                       ranked AS (
+                           SELECT vehicle_id,
+                               model_year,
+                               row_number() OVER (
+                                   ORDER BY ts_rank_cd(to_tsvector('simple', search_text), to_tsquery('simple', @tsquery)) DESC,
+                                            vehicle_id ASC) AS lexical_rank,
+                               row_number() OVER (
+                                   ORDER BY word_similarity(@normalized, search_text) DESC,
+                                            vehicle_id ASC) AS trigram_rank
+                           FROM candidates
+                       )
+                       SELECT vehicle_id FROM ranked
+                       ORDER BY (1.0 / (60.0 + lexical_rank) + 1.0 / (60.0 + trigram_rank)) DESC,
+                                model_year DESC,
+                                vehicle_id ASC
+                       LIMIT @take OFFSET @skip
+                       """
+                    : $"""
+                       WITH candidates AS (
+                           SELECT {CandidateColumns}
+                           FROM {FromClause}
+                           WHERE {broadWhere}
+                           ORDER BY v.vehicle_id ASC
+                           LIMIT {capSql}
+                       )
+                       SELECT vehicle_id FROM candidates
+                       ORDER BY {BuildCandidateOrder(query.Sort)}
+                       LIMIT @take OFFSET @skip
+                       """;
                 var broadIds = await ExecuteIdsAsync(
                     connection, broadPageSql, PageParameters(broadParameters, paging, normalized), cancellationToken);
                 return (broadIds, cap, true);
@@ -109,13 +128,33 @@ internal static class VehicleSearchSql
                 connection, $"SELECT count(*) FROM {FromClause} WHERE {fullWhere}", fullParameters, cancellationToken);
             if (total == 0) return ([], 0, false);
 
-            var pageSql = $"""
-                SELECT d.vehicle_id
-                FROM {FromClause}
-                WHERE {fullWhere}
-                ORDER BY {BuildOrder(query.Sort)}
-                LIMIT @take OFFSET @skip
-                """;
+            var pageSql = IsRelevanceSort(query.Sort)
+                ? $"""
+                   WITH ranked AS (
+                       SELECT d.vehicle_id,
+                           v.model_year,
+                           row_number() OVER (
+                               ORDER BY ts_rank_cd(to_tsvector('simple', d.search_text), to_tsquery('simple', @tsquery)) DESC,
+                                        d.vehicle_id ASC) AS lexical_rank,
+                           row_number() OVER (
+                               ORDER BY word_similarity(@normalized, d.search_text) DESC,
+                                        d.vehicle_id ASC) AS trigram_rank
+                       FROM {FromClause}
+                       WHERE {fullWhere}
+                   )
+                   SELECT vehicle_id FROM ranked
+                   ORDER BY (1.0 / (60.0 + lexical_rank) + 1.0 / (60.0 + trigram_rank)) DESC,
+                            model_year DESC,
+                            vehicle_id ASC
+                   LIMIT @take OFFSET @skip
+                   """
+                : $"""
+                   SELECT d.vehicle_id
+                   FROM {FromClause}
+                   WHERE {fullWhere}
+                   ORDER BY {BuildOrder(query.Sort)}
+                   LIMIT @take OFFSET @skip
+                   """;
             var ids = await ExecuteIdsAsync(
                 connection, pageSql, PageParameters(fullParameters, paging, normalized), cancellationToken);
             return (ids, total, false);
@@ -171,10 +210,13 @@ internal static class VehicleSearchSql
             // Typo recovery for short single-token queries ("M55", "پورش"). Multi-token queries
             // deliberately skip this: word_similarity would otherwise match every brand sibling
             // of a query like "BMW M4" because the brand token is an exact substring. The broad
-            // phase also skips it: `<%` is GiST-indexable only and the read model indexes trigrams
-            // with GIN, so the OR forces a scan that a capped/broad query does not need.
-            sql.Append(" OR @normalized <% d.search_text");
+            // phase also skips it: the read model indexes trigrams with GIN, so the OR forces a
+            // scan that a capped/broad query does not need. The threshold is compared explicitly
+            // instead of using the session-scoped `SET pg_trgm.word_similarity_threshold` so a
+            // pooled connection can never leak state across requests.
+            sql.Append(" OR word_similarity(@normalized, d.search_text) >= @trigram_threshold");
             parameters.Add(new("@normalized", normalized));
+            parameters.Add(new("@trigram_threshold", TrigramThreshold));
         }
 
         sql.Append(')');
@@ -247,6 +289,9 @@ internal static class VehicleSearchSql
         return sql.ToString();
     }
 
+    private static bool IsRelevanceSort(string? sort) =>
+        string.IsNullOrWhiteSpace(sort) || string.Equals(sort.Trim(), "relevance", StringComparison.OrdinalIgnoreCase);
+
     /// <summary>Relevance/explicit order over the joined read model (selective, uncapped path).</summary>
     private static string BuildOrder(string? sort) =>
         (sort?.Trim().ToLowerInvariant()) switch
@@ -288,16 +333,6 @@ internal static class VehicleSearchSql
             .Replace("\\", "\\\\", StringComparison.Ordinal)
             .Replace("%", "\\%", StringComparison.Ordinal)
             .Replace("_", "\\_", StringComparison.Ordinal);
-
-    private static async Task ExecuteNonQueryAsync(
-        DbConnection connection,
-        string sql,
-        IReadOnlyList<QueryParameter> parameters,
-        CancellationToken cancellationToken)
-    {
-        await using var command = CreateCommand(connection, sql, parameters);
-        await command.ExecuteNonQueryAsync(cancellationToken);
-    }
 
     private static async Task<long> ExecuteScalarLongAsync(
         DbConnection connection,

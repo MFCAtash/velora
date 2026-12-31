@@ -46,4 +46,23 @@ public interface IVehicleRepository
     Task<IReadOnlyList<Vehicle>> ListAllAsync(CancellationToken cancellationToken = default);
 
     Task<VehicleFacetsDto> GetFacetsAsync(CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Public "more like this" candidates scored only by verified taxonomy
+    /// (body/fuel/brand/drivetrain), excluding the source vehicle. Never uses price or VIN.
+    /// </summary>
+    Task<IReadOnlyList<Vehicle>> ListSimilarAsync(
+        string vehicleId,
+        int limit,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Best-effort aggregate increment for a zero-result search query.</summary>
+    Task RecordNoResultAsync(
+        SearchNoResultAggregateInput input,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Top aggregate zero-result queries for staff (never per-user data).</summary>
+    Task<IReadOnlyList<SearchNoResultItemDto>> ListSearchNoResultsAsync(
+        int limit,
+        CancellationToken cancellationToken = default);
 }

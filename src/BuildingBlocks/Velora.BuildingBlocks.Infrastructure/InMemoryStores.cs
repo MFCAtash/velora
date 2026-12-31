@@ -51,7 +51,7 @@ public sealed class InMemoryInboxStore : IInboxStore
 /// </summary>
 public sealed class InMemoryIdempotencyStore(IClock clock) : IIdempotencyStore
 {
-    private sealed record Entry(string Hash, DateTimeOffset Expires, bool Completed, int? Status, string? Body, string? ContentType);
+    private sealed record Entry(string Hash, DateTimeOffset Expires, bool Completed, int? Status, string? Body, string? ContentType, string Fence = "");
 
     private readonly ConcurrentDictionary<string, Entry> _keys = new();
 
@@ -77,27 +77,31 @@ public sealed class InMemoryIdempotencyStore(IClock clock) : IIdempotencyStore
             }
 
             // TryAdd loses cleanly to a concurrent reservation; the loop then re-evaluates it.
-            if (_keys.TryAdd(key, new Entry(requestHash, now + ttl, Completed: false, Status: null, Body: null, ContentType: null)))
+            var fence = now.ToString("O", System.Globalization.CultureInfo.InvariantCulture);
+            if (_keys.TryAdd(key, new Entry(requestHash, now + ttl, Completed: false, Status: null, Body: null, ContentType: null, fence)))
             {
-                return Task.FromResult(new IdempotencyReservation(IdempotencyOutcome.Started));
+                return Task.FromResult(new IdempotencyReservation(IdempotencyOutcome.Started, Fence: fence));
             }
         }
     }
 
-    public Task CompleteAsync(string key, int statusCode, string? body, string? contentType, CancellationToken cancellationToken = default)
+    public Task CompleteAsync(string key, int statusCode, string? body, string? contentType, string? fence = null, CancellationToken cancellationToken = default)
     {
-        _keys.AddOrUpdate(
-            key,
-            _ => new Entry(string.Empty, clock.UtcNow, Completed: true, statusCode, body, contentType),
-            (_, existing) => existing with { Completed = true, Status = statusCode, Body = body, ContentType = contentType });
+        if (_keys.TryGetValue(key, out var existing))
+        {
+            if (existing.Completed) return Task.CompletedTask;
+            if (fence is not null && existing.Fence != fence) return Task.CompletedTask;
+            _keys.TryUpdate(key, existing with { Completed = true, Status = statusCode, Body = body, ContentType = contentType }, existing);
+        }
+
         return Task.CompletedTask;
     }
 
-    public Task ReleaseAsync(string key, CancellationToken cancellationToken = default)
+    public Task ReleaseAsync(string key, string? fence = null, CancellationToken cancellationToken = default)
     {
-        // Only a still-in-flight reservation is released; the value-compare overload cannot remove a
-        // reservation another thread completed in the meantime.
-        if (_keys.TryGetValue(key, out var entry) && !entry.Completed)
+        // Only a still-in-flight reservation owned by this caller is released; a stale owner can
+        // never delete a reservation that a newer request took over.
+        if (_keys.TryGetValue(key, out var entry) && !entry.Completed && (fence is null || entry.Fence == fence))
         {
             _keys.TryRemove(new KeyValuePair<string, Entry>(key, entry));
         }

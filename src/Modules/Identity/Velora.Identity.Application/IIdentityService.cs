@@ -12,9 +12,15 @@ public sealed record AuthResult(
     string? SessionToken,
     string? RefreshToken,
     DateTimeOffset? ExpiresAt,
-    string[] Roles);
+    string[] Roles,
+    Guid? SessionId = null,
+    bool MfaAuthenticated = false,
+    DateTimeOffset? RefreshExpiresAt = null);
 
 public sealed record MfaEnrollment(string Base32Secret, string OtpAuthUrl, IReadOnlyList<string> RecoveryCodesOnce);
+
+/// <summary>Account-scoped session metadata for the self-service session list (no token material).</summary>
+public sealed record SessionSummary(Guid Id, string? Device, DateTimeOffset CreatedAt, DateTimeOffset ExpiresAt);
 
 /// <summary>Single-use one-time tokens (email verification / password reset), stored hashed + TTL.</summary>
 public interface IOneTimeTokenStore
@@ -69,4 +75,19 @@ public interface IIdentityService
     Task<Result> VerifyAndActivateMfaAsync(Guid userId, string code, CancellationToken cancellationToken = default);
 
     Task<Result> AssignRoleAsync(Guid userId, string role, CancellationToken cancellationToken = default);
+
+    /// <summary>Self-service profile update (display name only; email changes need re-verification).</summary>
+    Task<Result> UpdateProfileAsync(Guid userId, string? displayName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Changes the password after verifying the current one, bumps the security stamp and revokes
+    /// every session (the caller clears cookies; the user signs in again with the new password).
+    /// </summary>
+    Task<Result> ChangePasswordAsync(Guid userId, string currentPassword, string newPassword, CancellationToken cancellationToken = default);
+
+    /// <summary>Lists the caller's active server-side sessions.</summary>
+    Task<Result<IReadOnlyList<SessionSummary>>> ListSessionsAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Revokes one session owned by the caller (anti-IDOR: unknown/foreign session is 404).</summary>
+    Task<Result> RevokeSessionAsync(Guid userId, Guid sessionId, CancellationToken cancellationToken = default);
 }

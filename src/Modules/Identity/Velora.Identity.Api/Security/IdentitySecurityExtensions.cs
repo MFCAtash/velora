@@ -1,3 +1,5 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
@@ -5,6 +7,8 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Velora.BuildingBlocks.Application;
+using Velora.BuildingBlocks.Domain;
+using Velora.Identity.Application;
 
 namespace Velora.Identity.Api.Security;
 
@@ -55,6 +59,39 @@ public static class IdentitySecurityExtensions
                     ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
                     return Task.CompletedTask;
                 };
+                // Revalidate the server-side session on every authenticated request. Without this
+                // the secure HttpOnly cookie (with sliding expiration) would keep working after
+                // logout/logout-all, password reset, disable or deletion, because those actions
+                // revoke the session row and/or bump the security stamp but cannot edit the cookie.
+                options.Events.OnValidatePrincipal = async context =>
+                {
+                    var principal = context.Principal;
+                    var subject = principal?.FindFirstValue(ClaimTypes.NameIdentifier);
+                    var sessionClaim = principal?.FindFirstValue(SecurityClaims.SessionId);
+                    if (!Guid.TryParse(subject, out var userId) || !Guid.TryParse(sessionClaim, out var sessionId))
+                    {
+                        await RejectPrincipalAsync(context).ConfigureAwait(false);
+                        return;
+                    }
+
+                    var services = context.HttpContext.RequestServices;
+                    var sessions = services.GetRequiredService<ISessionStore>();
+                    var users = services.GetRequiredService<IUserRepository>();
+                    var clock = services.GetRequiredService<IClock>();
+                    var cancellationToken = context.HttpContext.RequestAborted;
+
+                    var session = await sessions.GetByIdAsync(sessionId, cancellationToken).ConfigureAwait(false);
+                    var user = await users.GetByIdAsync(userId, cancellationToken).ConfigureAwait(false);
+                    var now = clock.UtcNow;
+                    if (session is null
+                        || user is null
+                        || session.UserId != userId
+                        || !session.IsActive(now, user.SecurityStamp ?? string.Empty)
+                        || !user.CanAuthenticate(now))
+                    {
+                        await RejectPrincipalAsync(context).ConfigureAwait(false);
+                    }
+                };
             });
 
         services.AddAuthorization(Policies.Register);
@@ -78,4 +115,10 @@ public static class IdentitySecurityExtensions
 
     public static IApplicationBuilder UseVeloraIdentityAuth(this IApplicationBuilder app) =>
         app.UseAuthentication().UseAuthorization();
+
+    private static async Task RejectPrincipalAsync(CookieValidatePrincipalContext context)
+    {
+        context.RejectPrincipal();
+        await context.HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme).ConfigureAwait(false);
+    }
 }

@@ -78,6 +78,32 @@ public sealed class IdempotencyApiTests : IAsyncDisposable
     }
 
     [DatabaseFact]
+    public async Task Same_key_from_two_users_is_scoped_per_authenticated_subject()
+    {
+        await using var customerA = await TestAuth.SignInAsync(_factory, Roles.Customer);
+        await using var customerB = await TestAuth.SignInAsync(_factory, Roles.Customer);
+        var key = Guid.NewGuid().ToString("N");
+        var body = new
+        {
+            vehicleId = "bmw-m5-g90-2026",
+            customerName = "Scoped User",
+            customerEmail = "scoped@example.com",
+            customerPhone = "+989121234567",
+            note = "same body for both customers",
+        };
+
+        var first = await PostAsync(customerA, body, key, "/api/v1/commerce/sales/purchase-requests");
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        var firstId = (await first.Content.ReadFromJsonAsync<IdShape>())!.Id;
+
+        var second = await PostAsync(customerB, body, key, "/api/v1/commerce/sales/purchase-requests");
+        Assert.Equal(HttpStatusCode.Created, second.StatusCode);
+        Assert.False(second.Headers.Contains("Idempotency-Replayed"));
+        var secondId = (await second.Content.ReadFromJsonAsync<IdShape>())!.Id;
+        Assert.NotEqual(firstId, secondId);
+    }
+
+    [DatabaseFact]
     public async Task Unprotected_mutation_does_not_require_the_header()
     {
         await using var auth = await TestAuth.SignInAsync(_factory);
@@ -106,6 +132,8 @@ public sealed class IdempotencyApiTests : IAsyncDisposable
     }
 
     private sealed record BrandInput(string Name, string Slug, string? LogoUrl);
+
+    private sealed record IdShape(Guid Id);
 
     private sealed record ProblemShape(string? Title, int? Status, string? Code);
 

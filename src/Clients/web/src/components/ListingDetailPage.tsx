@@ -195,10 +195,11 @@ export function ListingDetailPage() {
 function ListingView({ listing, vehicle }: { listing: ListingCard; vehicle: VehicleDetail | null }) {
   const { t, formatNumber } = useI18n();
   const navigate = useLocalizedNavigate();
-  const { add, has } = useCart();
+  const { add, has, pendingId } = useCart();
   const addAction = useActionButton({ resetKey: listing.vehicleId });
   const discovery = useDiscovery();
   const [active, setActive] = useState(0);
+  const [quoteFailed, setQuoteFailed] = useState(false);
 
   const images = listing.images.map((image) => ({ ...image, src: mediaUrl(image.file) }));
   const index = images.length === 0 ? 0 : Math.min(active, images.length - 1);
@@ -242,8 +243,10 @@ const heroImage = hero ? responsiveImage(hero.src) : null;
       navigate('/cart');
       return;
     }
+    setQuoteFailed(false);
     const ok = await add(listing.vehicleId);
     if (ok) navigate('/cart');
+    else setQuoteFailed(true);
   }
 
   return (
@@ -409,7 +412,12 @@ const heroImage = hero ? responsiveImage(hero.src) : null;
 
             <div className="listing-tools">
               {listing.concept ? null : (
-                <button type="button" className="button button-ghost" onClick={() => void askPrice()}>
+                <button
+                  type="button"
+                  className="button button-ghost"
+                  disabled={pendingId === listing.vehicleId}
+                  onClick={() => void askPrice()}
+                >
                   {t('listing.quote')}
                 </button>
               )}
@@ -435,6 +443,9 @@ const heroImage = hero ? responsiveImage(hero.src) : null;
               </button>
             </div>
 
+            {quoteFailed ? (
+              <p className="field-error" role="alert">{t('button.cart.error')}</p>
+            ) : null}
             <p className="listing-note">{t('listing.quoteHint')}</p>
             {vehicle ? (
               <Link className="listing-vehicle-link" to={`/vehicles/${vehicle.card.seo.slug}`}>

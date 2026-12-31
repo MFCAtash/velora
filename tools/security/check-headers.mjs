@@ -3,7 +3,7 @@
 //
 // Usage:
 //   node tools/security/check-headers.mjs [--api http://127.0.0.1:5080] [--web http://127.0.0.1:4173]
-//        [--api-env development|production]
+//        [--media https://cdn.example.com/media/processed/example.webp] [--api-env development|production]
 //
 // API HSTS is emitted only outside Development, so local/CI runs (which boot the API in
 // Development) must declare that explicitly; the default stays strict (production).
@@ -15,11 +15,13 @@ function parseArguments(argv) {
   const options = {
     api: process.env.VELORA_API_URL ?? 'http://127.0.0.1:5080',
     web: process.env.VELORA_WEB_URL ?? null,
+    media: process.env.VELORA_MEDIA_URL ?? null,
     apiEnv: 'production',
   };
   for (let index = 0; index < argv.length; index += 1) {
     if (argv[index] === '--api') options.api = argv[++index];
     else if (argv[index] === '--web') options.web = argv[++index];
+    else if (argv[index] === '--media') options.media = argv[++index];
     else if (argv[index] === '--no-web') options.web = null;
     else if (argv[index] === '--api-env') options.apiEnv = argv[++index];
     else throw new Error(`unknown argument: ${argv[index]}`);
@@ -31,7 +33,9 @@ function parseArguments(argv) {
 }
 
 const apiPaths = ['/health/live', '/api/v1/catalog/vehicles?page=1&pageSize=1'];
-const webPaths = ['/', '/en'];
+// Documents plus real static assets: the SPA HTML shell, the unhashed bootstrap script, the
+// PWA manifest and offline fallback all travel through the same nginx/edge header policy.
+const webPaths = ['/', '/en', '/theme-init.js', '/manifest.webmanifest', '/offline.html'];
 
 async function inspectSurface(name, origin, paths, requireHsts) {
   const failures = [];
@@ -70,6 +74,15 @@ async function main() {
   failures.push(...(await inspectSurface('api', options.api, apiPaths, requireApiHsts)));
   if (options.web) failures.push(...(await inspectSurface('web', options.web, webPaths, true)));
   else console.log('security-headers: web surface skipped (pass --web <origin> to check it)');
+
+  if (options.media) {
+    // Media is checked at its real origin (CloudFront/CDN or the local /media/processed path)
+    // because static media can be served outside the SPA's header location.
+    const parsed = new URL(options.media);
+    failures.push(...(await inspectSurface('media', parsed.origin, [parsed.pathname + parsed.search], true)));
+  } else {
+    console.log('security-headers: media surface skipped (pass --media <url> to check it)');
+  }
 
   if (failures.length > 0) {
     console.error(`security-headers: FAIL (${failures.length} problem(s))`);

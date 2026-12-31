@@ -234,3 +234,14 @@ BEGIN
 END $EF$;
 COMMIT;
 
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM inventory.__ef_migrations_history WHERE "MigrationId" = '20261231005058_AddInventoryConcurrencyTokens') THEN
+    INSERT INTO inventory.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261231005058_AddInventoryConcurrencyTokens', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+

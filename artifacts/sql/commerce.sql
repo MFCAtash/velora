@@ -804,3 +804,121 @@ BEGIN
     END IF;
 END $EF$;
 COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    CREATE TABLE commerce.payment_intents (
+        id uuid NOT NULL,
+        quotation_id uuid NOT NULL,
+        owner_user_id uuid,
+        provider character varying(40) NOT NULL,
+        provider_payment_id character varying(200) NOT NULL,
+        kind character varying(20) NOT NULL,
+        amount numeric(18,2) NOT NULL,
+        currency character varying(3) NOT NULL,
+        status character varying(20) NOT NULL,
+        checkout_url character varying(2048) NOT NULL,
+        created_at timestamptz NOT NULL,
+        updated_at timestamptz NOT NULL,
+        expires_at timestamptz NOT NULL,
+        paid_at timestamptz,
+        failure_reason character varying(500),
+        refunded_at timestamptz,
+        refund_reference character varying(200),
+        disputed_at timestamptz,
+        dispute_note character varying(1000),
+        CONSTRAINT "PK_payment_intents" PRIMARY KEY (id),
+        CONSTRAINT "FK_payment_intents_quotations_quotation_id" FOREIGN KEY (quotation_id) REFERENCES commerce.quotations (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    CREATE TABLE commerce.payment_webhook_receipts (
+        id uuid NOT NULL,
+        provider character varying(40) NOT NULL,
+        provider_event_id character varying(200) NOT NULL,
+        event_type character varying(80) NOT NULL,
+        payment_intent_id uuid,
+        outcome character varying(60) NOT NULL,
+        received_at timestamptz NOT NULL,
+        processed_at timestamptz NOT NULL,
+        CONSTRAINT "PK_payment_webhook_receipts" PRIMARY KEY (id),
+        CONSTRAINT "FK_payment_webhook_receipts_payment_intents_payment_intent_id" FOREIGN KEY (payment_intent_id) REFERENCES commerce.payment_intents (id) ON DELETE RESTRICT
+    );
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    CREATE INDEX ix_payment_intents_owner ON commerce.payment_intents (owner_user_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    CREATE INDEX ix_payment_intents_quotation ON commerce.payment_intents (quotation_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    CREATE INDEX ix_payment_intents_status ON commerce.payment_intents (status);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    CREATE UNIQUE INDEX ux_payment_intents_active ON commerce.payment_intents (quotation_id, kind) WHERE status IN ('Pending', 'Paid', 'Disputed');
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    CREATE UNIQUE INDEX ux_payment_intents_provider_payment ON commerce.payment_intents (provider, provider_payment_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    CREATE INDEX ix_payment_webhook_receipts_intent ON commerce.payment_webhook_receipts (payment_intent_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    CREATE UNIQUE INDEX ux_payment_webhook_receipts_event ON commerce.payment_webhook_receipts (provider, provider_event_id);
+    END IF;
+END $EF$;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261230221407_AddMvp1PaymentIntents') THEN
+    INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261230221407_AddMvp1PaymentIntents', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;
+
+START TRANSACTION;
+
+DO $EF$
+BEGIN
+    IF NOT EXISTS(SELECT 1 FROM commerce.__ef_migrations_history WHERE "MigrationId" = '20261231005053_AddCommerceConcurrencyTokens') THEN
+    INSERT INTO commerce.__ef_migrations_history ("MigrationId", "ProductVersion")
+    VALUES ('20261231005053_AddCommerceConcurrencyTokens', '10.0.15');
+    END IF;
+END $EF$;
+COMMIT;

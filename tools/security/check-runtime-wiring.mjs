@@ -20,6 +20,9 @@ const failures = runtimeWiringFailures({
   blackbox: read('docker/blackbox/blackbox.yml'),
   minioPolicy: readOptional('docker/minio/processed-anonymous.json'),
   alertRules: read('infra/observability/alert-rules.yaml'),
+  grafanaDatasource: readOptional('infra/observability/grafana/provisioning/datasources/prometheus.yml'),
+  grafanaDashboards: readOptional('infra/observability/grafana/provisioning/dashboards/velora.yml'),
+  grafanaDashboard: readOptional('infra/observability/grafana/dashboards/velora-overview.json'),
   diagnostics: read('src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs'),
   cartStore: read('src/Modules/Commerce/Velora.Commerce.Api/Cart/RedisCartSessionStore.cs'),
   emailProcessor: read('src/Modules/Identity/Velora.Identity.Infrastructure/EmailOutboxProcessor.cs'),
@@ -37,4 +40,4 @@ if (failures.length > 0) {
   console.error(`security-runtime-wiring: FAIL (${failures.length} problem(s))`);
   process.exit(1);
 }
-console.log('security-runtime-wiring: OK (compose, media policy/nginx, observability, Redis cart, email outbox, Hangfire outbox, PITR)');
+console.log('security-runtime-wiring: OK (compose, media policy/nginx, observability, Grafana provisioning, Redis cart, email outbox, Hangfire outbox, PITR)');

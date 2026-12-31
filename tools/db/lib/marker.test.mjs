@@ -48,6 +48,22 @@ test('refuses when a schema has no applied migrations', () => {
   assert.ok(problems.some((p) => p.includes('identity: no applied migrations')), problems.join('; '));
 });
 
+test('refuses when Platform or Content verification failed', () => {
+  const report = completeReport();
+  report.modules.find((entry) => entry.schema === 'platform').ok = false;
+  report.modules.find((entry) => entry.schema === 'content').tables['content.articles'] = null;
+  const problems = markerProblems(report);
+  assert.ok(problems.some((p) => p.includes('platform: verification failed')), problems.join('; '));
+  assert.ok(problems.some((p) => p.includes('content.articles')), problems.join('; '));
+});
+
+test('refuses an overall failed verification report', () => {
+  const report = completeReport();
+  report.ok = false;
+  report.errors = ['catalog: broken'];
+  assert.deepEqual(markerProblems(report), ['catalog: broken']);
+});
+
 test('refuses when the database was unavailable', () => {
   const problems = markerProblems({ unavailable: true, error: 'connect ECONNREFUSED' });
   assert.deepEqual(problems, ['connect ECONNREFUSED']);

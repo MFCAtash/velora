@@ -110,6 +110,17 @@ variable "db_allocated_storage" {
   default     = 20
 }
 
+variable "db_max_allocated_storage" {
+  type        = number
+  description = "Upper bound for RDS storage autoscaling in GiB (0 disables autoscaling; otherwise must be >= db_allocated_storage)."
+  default     = 100
+
+  validation {
+    condition     = var.db_max_allocated_storage == 0 || var.db_max_allocated_storage >= var.db_allocated_storage
+    error_message = "db_max_allocated_storage must be 0 or at least db_allocated_storage."
+  }
+}
+
 variable "db_backup_retention_days" {
   type        = number
   description = "Automated backup retention. PITR is available within this window (RDS allows 1-35 days; use >=14 for staging/prod)."
@@ -149,6 +160,45 @@ variable "redis_num_cache_clusters" {
   type        = number
   description = "ElastiCache replicas count. Use 2 in production for automatic failover."
   default     = 1
+}
+
+variable "redis_auth_token" {
+  type        = string
+  description = "ElastiCache Redis AUTH token (16-128 printable characters, no whitespace). Supply only via TF_VAR_redis_auth_token from the CI secret store; never commit it. The matching connection-string secret (including password) is populated out-of-band into Secrets Manager."
+  sensitive   = true
+
+  validation {
+    condition     = length(var.redis_auth_token) >= 16 && length(var.redis_auth_token) <= 128 && !can(regex("\\s", var.redis_auth_token))
+    error_message = "redis_auth_token must be 16-128 non-whitespace characters."
+  }
+}
+
+variable "api_max_count" {
+  type        = number
+  description = "Maximum API task count for ECS target-tracking autoscaling."
+  default     = 6
+
+  validation {
+    condition     = var.api_max_count >= var.api_desired_count
+    error_message = "api_max_count must be at least api_desired_count."
+  }
+}
+
+variable "web_max_count" {
+  type        = number
+  description = "Maximum web task count for ECS target-tracking autoscaling."
+  default     = 6
+
+  validation {
+    condition     = var.web_max_count >= var.web_desired_count
+    error_message = "web_max_count must be at least web_desired_count."
+  }
+}
+
+variable "alarm_email" {
+  type        = string
+  description = "Optional email address subscribed to the CloudWatch alarm topic. Empty creates the topic without a subscription; wire PagerDuty/on-call via the topic in staging/prod."
+  default     = ""
 }
 
 variable "log_retention_days" {

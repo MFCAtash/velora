@@ -126,5 +126,8 @@ public sealed class SellerSubmissionPhotoUploadConfiguration : IEntityTypeConfig
             .HasDatabaseName("ix_seller_photo_uploads_owner");
         builder.HasIndex(x => new { x.ClaimedAt, x.CreatedAt })
             .HasDatabaseName("ix_seller_photo_uploads_cleanup");
+        // xmin makes Claim an atomic compare-and-set: two concurrent submissions cannot both
+        // claim the same staged photo.
+        builder.Property<uint>("xmin").HasColumnName("xmin").IsRowVersion();
     }
 }

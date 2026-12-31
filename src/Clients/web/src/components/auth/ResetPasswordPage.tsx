@@ -16,7 +16,6 @@ export function ResetPasswordPage() {
   const tokenFromUrl = params.get('token') ?? '';
 
   const action = useActionButton();
-  const [token, setToken] = useState(tokenFromUrl);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [done, setDone] = useState(false);
@@ -32,7 +31,7 @@ export function ResetPasswordPage() {
     setError(null);
     await action.run(async () => {
       try {
-        await api.resetPassword(token.trim(), password);
+        await api.resetPassword(tokenFromUrl.trim(), password);
         setDone(true);
         return true;
       } catch (cause) {
@@ -64,14 +63,6 @@ export function ResetPasswordPage() {
     <AuthLayout title={t('auth.reset.title')} subtitle={t('auth.reset.subtitle')}>
       <form className="auth-form" onSubmit={(event) => void submit(event)} noValidate>
         <Input
-          id="reset-token"
-          label={t('auth.dev.tokenLabel')}
-          value={token}
-          onChange={(event) => setToken(event.target.value)}
-          required
-          maxLength={512}
-        />
-        <Input
           id="reset-password"
           type="password"
           label={t('auth.password')}
@@ -98,7 +89,7 @@ export function ResetPasswordPage() {
         <Button
           type="submit"
           appearance="classic"
-          disabled={!token.trim() || !password || !confirm}
+          disabled={!tokenFromUrl.trim() || !password || !confirm}
           status={action.status}
           labels={{
             loading: t('button.reset.loading'),

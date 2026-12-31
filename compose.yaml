@@ -173,10 +173,30 @@ services:
     ports:
       - "9090:9090"
 
+  # Receives Alertmanager webhooks and forwards them to the real on-call destination from
+  # ALERT_FORWARD_URL / ALERT_FORWARD_TOKEN (never committed). Without a URL it runs in an
+  # explicit local-sink mode that logs alerts only — not a production on-call path.
+  alert-forwarder:
+    image: node:22-alpine
+    container_name: velora-alert-forwarder
+    restart: unless-stopped
+    command: ["node", "/app/alert-forwarder.mjs"]
+    environment:
+      PORT: "8080"
+      ALERT_FORWARD_URL: "${ALERT_FORWARD_URL:-}"
+      ALERT_FORWARD_TOKEN: "${ALERT_FORWARD_TOKEN:-}"
+      ALERT_FORWARD_AUTH_HEADER: "${ALERT_FORWARD_AUTH_HEADER:-Authorization}"
+    volumes:
+      - ./tools/ops/alert-forwarder.mjs:/app/alert-forwarder.mjs:ro
+    ports:
+      - "127.0.0.1:9094:8080"
+
   alertmanager:
     image: prom/alertmanager:v0.27.0
     container_name: velora-alertmanager
     restart: unless-stopped
+    depends_on:
+      - alert-forwarder
     volumes:
       - ./docker/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
     ports:
@@ -190,6 +210,26 @@ services:
       - ./docker/blackbox/blackbox.yml:/etc/blackbox_exporter/config.yml:ro
     ports:
       - "9115:9115"
+
+  # Provisioned SLO dashboard (infra/observability/grafana): Prometheus datasource + the
+  # VELORA overview dashboard are loaded from read-only mounts; no manual UI setup.
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: velora-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: "admin"
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-velora_dev}"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+    volumes:
+      - ./infra/observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    ports:
+      - "3000:3000"
 
   web:
     profiles: ["app"]

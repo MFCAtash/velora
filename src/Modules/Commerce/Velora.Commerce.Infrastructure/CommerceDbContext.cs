@@ -5,6 +5,7 @@ using Velora.BuildingBlocks.Infrastructure.Inbox;
 using Velora.BuildingBlocks.Infrastructure.Outbox;
 using Velora.Commerce.Domain.Listings;
 using Velora.Commerce.Domain.Orders;
+using Velora.Commerce.Domain.Payments;
 using Velora.Commerce.Domain.Pricing;
 using Velora.Commerce.Domain.Sales;
 using Velora.Commerce.Domain.SellerSubmissions;
@@ -37,6 +38,10 @@ public sealed class CommerceDbContext(DbContextOptions<CommerceDbContext> option
     public DbSet<OrderDelivery> OrderDeliveries => Set<OrderDelivery>();
 
     public DbSet<OrderNumberCounter> OrderNumberCounters => Set<OrderNumberCounter>();
+
+    public DbSet<PaymentIntent> PaymentIntents => Set<PaymentIntent>();
+
+    public DbSet<PaymentWebhookReceipt> PaymentWebhookReceipts => Set<PaymentWebhookReceipt>();
 
     public DbSet<SellerSubmission> SellerSubmissions => Set<SellerSubmission>();
 

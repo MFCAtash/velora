@@ -55,10 +55,9 @@ public sealed class VehicleRepository(
             .ToList();
 
         var total = ranked.Count;
-        var pageSlice = OrderRanked(ranked, query.Sort)
+        var pageSlice = OrderRankedHybrid(ranked, search, query.Sort)
             .Skip(skip)
             .Take(pageSize)
-            .Select(row => row.Vehicle)
             .ToList();
 
         return new VehicleListResult(pageSlice, total);
@@ -118,6 +117,94 @@ public sealed class VehicleRepository(
         var drivetrains = await GroupCounts(vehicles.Select(v => v.Drivetrain), cancellationToken);
 
         return new VehicleFacetsDto(brands, bodyTypes, fuelTypes, drivetrains);
+    }
+
+    public async Task<IReadOnlyList<Vehicle>> ListSimilarAsync(
+        string vehicleId,
+        int limit,
+        CancellationToken cancellationToken = default)
+    {
+        var source = await GetPublicByIdAsync(vehicleId, cancellationToken);
+        if (source is null) return [];
+
+        var bodyType = source.BodyType;
+        var fuelType = source.FuelType;
+        var brandSlug = source.BrandSlug;
+        var drivetrain = source.Drivetrain;
+
+        return await PublicVisible(dbContext.Vehicles.AsNoTracking().Include(v => v.Media))
+            .Where(v => v.Id != vehicleId
+                && (v.BodyType == bodyType
+                    || v.FuelType == fuelType
+                    || v.BrandSlug == brandSlug
+                    || v.Drivetrain == drivetrain))
+            .OrderByDescending(v =>
+                (v.BodyType == bodyType ? 2 : 0)
+                + (v.FuelType == fuelType ? 2 : 0)
+                + (v.BrandSlug == brandSlug ? 1 : 0)
+                + (v.Drivetrain == drivetrain ? 1 : 0))
+            .ThenByDescending(v => v.ModelYear)
+            .ThenBy(v => v.BrandSlug)
+            .ThenBy(v => v.ModelSlug)
+            .ThenBy(v => v.Id)
+            .Take(Math.Max(1, limit))
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task RecordNoResultAsync(
+        SearchNoResultAggregateInput input,
+        CancellationToken cancellationToken = default)
+    {
+        if (dbContext.Database.IsRelational())
+        {
+            await dbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"""
+                 INSERT INTO catalog.search_no_result_aggregates (query_hash, query_text, count, first_seen_at, last_seen_at)
+                 VALUES ({input.QueryHash}, {input.QueryText}, 1, {input.Now}, {input.Now})
+                 ON CONFLICT (query_hash) DO UPDATE
+                 SET count = catalog.search_no_result_aggregates.count + 1,
+                     query_text = EXCLUDED.query_text,
+                     last_seen_at = EXCLUDED.last_seen_at
+                 """,
+                cancellationToken);
+            return;
+        }
+
+        var existing = await dbContext.SearchNoResultAggregates
+            .FirstOrDefaultAsync(row => row.QueryHash == input.QueryHash, cancellationToken);
+        if (existing is null)
+        {
+            dbContext.SearchNoResultAggregates.Add(new SearchNoResultAggregate
+            {
+                QueryHash = input.QueryHash,
+                QueryText = input.QueryText.Length > SearchNoResultAggregate.MaxQueryTextLength
+                    ? input.QueryText[..SearchNoResultAggregate.MaxQueryTextLength]
+                    : input.QueryText,
+                Count = 1,
+                FirstSeenAt = input.Now,
+                LastSeenAt = input.Now,
+            });
+        }
+        else
+        {
+            existing.Count++;
+            existing.LastSeenAt = input.Now;
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<SearchNoResultItemDto>> ListSearchNoResultsAsync(
+        int limit,
+        CancellationToken cancellationToken = default)
+    {
+        return await dbContext.SearchNoResultAggregates
+            .AsNoTracking()
+            .OrderByDescending(row => row.Count)
+            .ThenByDescending(row => row.LastSeenAt)
+            .Take(Math.Max(1, limit))
+            .Select(row => new SearchNoResultItemDto(row.QueryText, row.Count, row.FirstSeenAt, row.LastSeenAt))
+            .ToListAsync(cancellationToken);
     }
 
     private IQueryable<Vehicle> PublicVisible(IQueryable<Vehicle> source)
@@ -192,6 +279,43 @@ public sealed class VehicleRepository(
             "power" => source.OrderByDescending(v => v.PowerHp).ThenBy(v => v.BrandSlug).ThenBy(v => v.ModelSlug).ThenBy(v => v.Id),
             _ => source.OrderBy(v => v.BrandSlug).ThenBy(v => v.ModelSlug).ThenBy(v => v.Id),
         };
+    }
+
+    /// <summary>
+    /// Default relevance fuses the lexical scorer ranking with a character-trigram ranking using
+    /// Reciprocal Rank Fusion (same k=60 formula as the PostgreSQL read path). Explicit sort
+    /// choices keep their deterministic order.
+    /// </summary>
+    private static IEnumerable<Vehicle> OrderRankedHybrid(
+        List<(Vehicle Vehicle, int Score)> ranked,
+        string search,
+        string? sort)
+    {
+        if (!string.IsNullOrWhiteSpace(sort) && !string.Equals(sort.Trim(), "relevance", StringComparison.OrdinalIgnoreCase))
+        {
+            return OrderRanked(ranked, sort).Select(row => row.Vehicle);
+        }
+
+        var lexical = ranked
+            .OrderByDescending(row => row.Score)
+            .ThenBy(row => row.Vehicle.BrandSlug, StringComparer.Ordinal)
+            .ThenBy(row => row.Vehicle.ModelSlug, StringComparer.Ordinal)
+            .ThenBy(row => row.Vehicle.Id, StringComparer.Ordinal)
+            .Select(row => row.Vehicle)
+            .ToList();
+
+        var trigram = ranked
+            .Select(row => (
+                Vehicle: row.Vehicle,
+                Similarity: HybridRanker.TrigramSimilarity(search, VehicleSearchText.Build(row.Vehicle))))
+            .Where(row => row.Similarity >= HybridRanker.TrigramMinSimilarity)
+            .OrderByDescending(row => row.Similarity)
+            .ThenBy(row => row.Vehicle.BrandSlug, StringComparer.Ordinal)
+            .ThenBy(row => row.Vehicle.Id, StringComparer.Ordinal)
+            .Select(row => row.Vehicle)
+            .ToList();
+
+        return HybridRanker.Fuse(lexical, trigram, vehicle => vehicle.Id);
     }
 
     private static IEnumerable<(Vehicle Vehicle, int Score)> OrderRanked(

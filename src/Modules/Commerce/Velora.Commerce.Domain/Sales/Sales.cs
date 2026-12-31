@@ -351,6 +351,68 @@ public sealed class Quotation : AggregateRoot<Guid>, IAuditable
         return Result.Success();
     }
 
+    /// <summary>
+    /// MVP-1 hosted checkout: the provider confirmed the full quotation total. No bank transfer
+    /// reference is stored; the provider payment id is recorded in the finance notes and the
+    /// actor is recorded as <c>payment:{provider}</c>. Amount/currency are validated against the
+    /// immutable snapshot by the caller before invoking this transition.
+    /// </summary>
+    public Result ConfirmFinanceByPayment(
+        string provider,
+        string providerPaymentId,
+        decimal amount,
+        string currency,
+        DateTimeOffset paidAt,
+        DateTimeOffset now)
+    {
+        if (Status != QuotationStatus.Accepted)
+        {
+            return Result.Failure(Error.Conflict("quotation.finance_invalid_status", $"Online payment requires an Accepted quotation, not {Status}."));
+        }
+
+        if (FinanceConfirmedAt is not null)
+        {
+            return Result.Failure(Error.Conflict("quotation.finance_already_confirmed", "Finance was already confirmed."));
+        }
+
+        var cleanProvider = Clean(provider, 60).ToLowerInvariant();
+        var cleanProviderPaymentId = Clean(providerPaymentId, 200);
+        if (cleanProvider.Length == 0 || cleanProviderPaymentId.Length == 0)
+        {
+            return Result.Failure(Error.Validation("quotation.finance_payment_reference_required", "A provider payment reference is required."));
+        }
+
+        if (amount <= 0m)
+        {
+            return Result.Failure(Error.Validation("quotation.finance_amount_invalid", "Confirmed amount must be a finite positive amount."));
+        }
+
+        var normalizedCurrency = (currency ?? string.Empty).Trim().ToUpperInvariant();
+        if (normalizedCurrency.Length != 3 || !normalizedCurrency.All(char.IsLetter))
+        {
+            return Result.Failure(Error.Validation("quotation.finance_currency_invalid", "Currency must be a 3-letter ISO code."));
+        }
+
+        if (paidAt > now.AddMinutes(5))
+        {
+            return Result.Failure(Error.Validation("quotation.finance_paid_at_future", "Paid-at timestamp cannot be in the future."));
+        }
+
+        FinanceConfirmedAt = now;
+        FinanceConfirmedBy = Clean($"payment:{cleanProvider}", 200);
+        FinanceConfirmedByUserId = null;
+        BankTransferReference = null;
+        FinanceConfirmedAmount = amount;
+        FinanceConfirmedCurrency = normalizedCurrency;
+        FinanceProofAssetId = null;
+        FinanceProofUrl = null;
+        FinanceBankName = null;
+        FinanceSenderName = null;
+        FinancePaidAt = paidAt;
+        FinanceNotes = Clean($"Hosted checkout {cleanProvider} ({cleanProviderPaymentId})", 2000);
+        return Result.Success();
+    }
+
     /// <summary>Scheduled expiry for unanswered sent quotations; terminal states are untouched.</summary>
     public bool ExpireIfDue(DateTimeOffset now)
     {

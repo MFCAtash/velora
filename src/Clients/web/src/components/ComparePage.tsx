@@ -119,13 +119,13 @@ export function ComparePage() {
   // after hydration so the first hydrated render matches that static shell (LCP element is
   // the static heading paragraph; the comparison loads immediately afterwards).
   const hydrated = useHydrated();
-  const [result, setResult] = useState<{ key: string; details: VehicleDetail[]; failed: boolean }>({
+  const [result, setResult] = useState<{ key: string; details: VehicleDetail[]; failedIds: string[] }>({
     key: '',
     details: [],
-    failed: false,
+    failedIds: [],
   });
   const [reloadKey, setReloadKey] = useState(0);
-  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const [copyResult, setCopyResult] = useState<{ url: string; state: 'copied' | 'failed' } | null>(null);
 
   const sharedIds = useMemo(
     () => (hydrated ? parseSharedIds(params.get('ids')) : []),
@@ -153,10 +153,9 @@ export function ComparePage() {
       const loaded = results
         .filter((result): result is PromiseFulfilledResult<VehicleDetail> => result.status === 'fulfilled')
         .map((result) => result.value);
-      const anyRejected = results.some((result) => result.status === 'rejected');
-      const failed = anyRejected || loaded.length !== activeIds.length;
+      const failedIds = activeIds.filter((_, index) => results[index]?.status === 'rejected');
 
-      setResult({ key: requestKey, details: loaded, failed });
+      setResult({ key: requestKey, details: loaded, failedIds });
       trackEngagement('Compare');
     });
 
@@ -166,7 +165,8 @@ export function ComparePage() {
   }, [requestKey]);
 
   const loading = activeIds.length > 0 && result.key !== requestKey;
-  const failed = !loading && result.failed;
+  const failedIds = loading ? [] : result.failedIds;
+  const failed = failedIds.length > 0;
   const details = result.details;
 
   const vehicleLabel = (detail: VehicleDetail): string => {
@@ -203,6 +203,7 @@ export function ComparePage() {
     const search = query.toString();
     return `${origin}${localizePath('/compare', language)}${search ? `?${search}` : ''}`;
   }, [activeIds, diffOnly, language]);
+  const copyState = copyResult?.url === shareUrl ? copyResult.state : 'idle';
 
   function updateParams(patch: Record<string, string | null>): void {
     setParams(
@@ -219,14 +220,20 @@ export function ComparePage() {
   }
 
   function toggleDiffOnly(next: boolean): void {
-    setCopyState('idle');
     updateParams({ diff: next ? '1' : null });
   }
 
   function removeVehicle(id: string, label: string): void {
     if (fromLink) {
       const remaining = sharedIds.filter((entry) => entry !== id);
-      updateParams({ ids: remaining.length > 0 ? remaining.join(',') : null });
+      if (remaining.length > 0) {
+        updateParams({ ids: remaining.join(',') });
+        return;
+      }
+      // Removing the last shared vehicle must land on the empty compare state, not fall back
+      // to a local selection that the link never showed.
+      setParams(new URLSearchParams(), { replace: true });
+      if (compareIds.length > 0) clearCompareWithToast(formatNumber);
       return;
     }
     removeCompareWithToast(id, label);
@@ -247,9 +254,9 @@ export function ComparePage() {
     try {
       if (!navigator.clipboard) throw new Error('clipboard-unavailable');
       await navigator.clipboard.writeText(shareUrl);
-      setCopyState('copied');
+      setCopyResult({ url: shareUrl, state: 'copied' });
     } catch {
-      setCopyState('failed');
+      setCopyResult({ url: shareUrl, state: 'failed' });
     }
   }
 
@@ -307,6 +314,20 @@ export function ComparePage() {
           {failed ? (
             <div className="state-box" role="alert">
               <p>{t('compare.failed')}</p>
+              <ul className="compare-failed-list">
+                {failedIds.map((id) => (
+                  <li key={id}>
+                    <code>{id.slice(0, 8)}</code>
+                    <button
+                      type="button"
+                      className="link-button danger-link"
+                      onClick={() => removeVehicle(id, id.slice(0, 8))}
+                    >
+                      {t('compare.remove')}
+                    </button>
+                  </li>
+                ))}
+              </ul>
               <button type="button" className="button" onClick={reload}>{t('compare.retry')}</button>
             </div>
           ) : null}

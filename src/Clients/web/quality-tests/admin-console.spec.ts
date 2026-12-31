@@ -101,3 +101,22 @@ test('a leads server error is reported as unavailable in the chart and refresh r
   await expect(page.locator('.admin-head')).toContainText('Last refreshed:');
   await expect.poll(() => leadReads).toBeGreaterThan(readsBeforeRefresh);
 });
+
+test('chart explains its window, total and peak in text and the accessible image label', async ({
+  page,
+  context
+}) => {
+  await applyFixedTheme(page);
+  await context.addCookies([{ name: 'velora_mock_admin_leads', value: '1', url: BASE_URL }]);
+  await page.goto('/en/admin');
+  await waitForStablePage(page);
+
+  const chart = page.locator('.admin-chart');
+  await expect(chart.locator('.admin-chart-note')).toContainText(
+    'Leads recorded over the last 8 weeks. 8 bars from oldest to newest;'
+  );
+  await expect(chart.locator('.admin-bars')).toHaveAttribute(
+    'aria-label',
+    /Leads recorded over the last 8 weeks\. 8 bars from oldest to newest; \d+ leads total, peak \d+ in week \d+\./
+  );
+});

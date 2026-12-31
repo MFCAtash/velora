@@ -12,6 +12,8 @@ interface StepUpDialogProps {
   onConfirm: () => void;
   onCancel: () => void;
   busy?: boolean;
+  /** Action failure shown inside the dialog while it stays open for a retry. */
+  error?: string | null;
 }
 
 /**
@@ -28,7 +30,8 @@ export function StepUpDialog({
   confirmLabel,
   onConfirm,
   onCancel,
-  busy = false
+  busy = false,
+  error = null
 }: StepUpDialogProps) {
   const { t } = useI18n();
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -41,7 +44,8 @@ export function StepUpDialog({
       detail={detail}
       onClose={onCancel}
       busy={busy}
-      state={busy ? 'loading' : 'idle'}
+      state={busy ? 'loading' : error ? 'error' : 'idle'}
+      status={!busy && error ? error : undefined}
       initialFocusRef={confirmRef}
     >
       <p className="step-up-note">{t('stepUp.note')}</p>

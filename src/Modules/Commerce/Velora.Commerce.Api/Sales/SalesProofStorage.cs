@@ -22,7 +22,26 @@ internal static partial class SalesProofStorage
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
         if (ext is not (".pdf" or ".jpg" or ".jpeg" or ".png")) return false;
         if (!AllowedContentTypes.Contains(file.ContentType)) return false;
-        return true;
+        return HasMatchingMagic(file, ext);
+    }
+
+    private static bool HasMatchingMagic(IFormFile file, string ext)
+    {
+        Span<byte> header = stackalloc byte[8];
+        int read;
+        using (var stream = file.OpenReadStream())
+        {
+            read = stream.Read(header);
+        }
+
+        if (read < 3) return false;
+        return ext switch
+        {
+            ".pdf" => read >= 5 && header[..5].SequenceEqual("%PDF-"u8),
+            ".png" => read >= 8 && header[..8].SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }),
+            ".jpg" or ".jpeg" => header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+            _ => false,
+        };
     }
 
     public static async Task<string> SaveAsync(IFormFile file, CancellationToken cancellationToken)

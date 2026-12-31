@@ -103,23 +103,26 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
 ### ۳.۳. Redis سبد خرید (ElastiCache؛ TLS، بدون secret در state)
 
 - `compute.tf` به API task این‌ها را تزریق می‌کند:
-  `Cart__Provider=Redis` و
-  `Cart__Redis__ConnectionString=${primary_endpoint_address}:6379,ssl=true,abortConnect=false`.
-  task definition به `aws_elasticache_replication_group.this` وابسته است و ElastiCache
-  رمزنگاری at-rest/in-transit دارد. هیچ password/auth token در Terraform/tfvars/state نیست.
+  `Cart__Provider=Redis` و `Cart__Redis__ConnectionString` از secret
+  `aws_secretsmanager_secret.redis_url` (مقدار out-of-band پر می‌شود و باید با
+  `TF_VAR_redis_auth_token` هم‌راستا باشد). `cache.tf` مقدار `auth_token = var.redis_auth_token`
+  (sensitive، ۱۶–۱۲۸ کاراکتر بدون whitespace) را روی replication group تنظیم می‌کند؛ مقدار را
+  فقط از `TF_VAR_redis_auth_token` در CI/محیط secret store تأمین کنید و هرگز در tfvars/repo
+  قرار ندهید. ElastiCache رمزنگاری at-rest/in-transit دارد و task definition به آن وابسته است.
+  (مقدار sensitive در state رمزنگاری‌شدهٔ remote backend ذخیره می‌شود؛ دسترسی به state را محدود کنید.)
 - `StartupConfigurationGuard` در محیط غیر Development الزام می‌کند `Cart:Provider=Redis`،
   connection string غیرخالی و غیر-localhost و دارای `ssl=true` باشد.
-- **محدودیت زمان apply:** بسته به نسخه/پیکربندی ElastiCache ممکن است auth token/RBAC لازم
-  شود؛ این secret عمداً هنوز سیم‌کشی نشده و باید پیش از production از Secrets Manager اضافه
-  و در اولین staging تأیید شود. تا آن زمان اگر Redis در دسترس نباشد، cart به fallback
-  in-process برمی‌گردد، `/health/ready` وضعیت `Degraded` می‌دهد و cart بین taskها مشترک
-  نیست؛ برای اولین staging یک API task کافی است. alert اختصاصی برای `Degraded` cart هنوز
-  وجود ندارد (فقط payload سلامت/لاگ).
+- **محدودیت زمان apply:** باید پس از apply، مقدار secret `redis_url` را با توکن واقعی
+  ElastiCache هم‌راستا کرد و TLS/auth را در اولین staging تأیید کرد. RBAC/ACL الستیکی هنوز
+  پیاده نشده است. اگر Redis در دسترس نباشد، cart به fallback in-process برمی‌گردد،
+  `/health/ready` وضعیت `Degraded` می‌دهد، متریک `velora.cart.redis_fallback_active` و alert
+  `VeloraCartRedisFallback` (ticket) فعال می‌شوند و cart بین taskها مشترک نیست؛ برای اولین
+  staging یک API task کافی است. firing واقعی این alert هنوز روی محیط واقعی تأیید نشده است.
 
 ## ۴. مهاجرت پایگاه‌داده (جدا از startup اپ)
 
 1. اجرای job مهاجرت با ایمیج API (طبق `docs/operations/runbooks/migration-job.md`) روی
-   سابنت private با دسترسی به RDS؛ ترتیب Catalog → Commerce → Inventory → Identity.
+   سابنت private با دسترسی به RDS؛ ترتیب Catalog → Commerce → Inventory → Identity → Platform → Content.
 2. تأیید locale/افزونه‌ها (`UTF-8`، `LC_CTYPE` غیر-C، `pg_trgm`، `unaccent`) و سپس Seed
    داده‌ی معتبر (یا داده‌ی واقعی با مجوز).
 3. پس از موفقیت و `verify`، متغیر `database_applied=true` (و `Commerce__DatabaseApplied=true`)
@@ -148,14 +151,16 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
 - [ ] `GET https://<app_domain>/health/live` → 200 و `GET /health/ready` → 200 (DB + outbox + cart=Healthy؛ در قطعی Redis کارت `Degraded` می‌شود)
 - [ ] `GET /` صفحات SSG، `GET /api/...` پاسخ صحیح، هدرهای امنیتی (CSP/HSTS/…)
 - [ ] `Catalog__Visibility__RequirePublishedForPublicReads=true` و فقط Published در خواندن عمومی
-- [ ] CloudWatch Logs API/Web دریافت می‌شود؛ OTel فقط با `otel_endpoint` غیرخالی و collector/بک‌اند واقعی (خارج از این Terraform) فعال است؛ wiring محلی Prometheus/Alertmanager/blackbox در compose فقط static تأیید شده و runtime ابری/محلی آن تأیید نشده است.
-- [ ] بکاپ/PITR RDS فعال (`db_backup_retention_days` بین ۱–۳۵، پیشنهاد ≥۱۴)؛ یک restore drill با `tools/db/restore-pitr.mjs` روی نمونه‌ی جدا و سپس `tools/db/verify.mjs` انجام و RTO ثبت شد (تا امروز فقط dry-run/مولد فرمان unit-tested است، نه اجرای AWS).
+- [ ] CloudWatch Logs API/Web دریافت می‌شود؛ OTel فقط با `otel_endpoint` غیرخالی و collector/بک‌اند واقعی (خارج از این Terraform) فعال است؛ wiring محلی Prometheus/Alertmanager/blackbox/Grafana/alert-forwarder در compose فقط static و unit-tested است و runtime ابری/محلی آن تأیید نشده است. برای on-call واقعی، `ALERT_FORWARD_URL`/`ALERT_FORWARD_TOKEN` را از secret store تزریق و با synthetic alert تحویل page/ticket/resolved را تأیید کنید.
+- [ ] بکاپ/PITR RDS فعال (`db_backup_retention_days` بین ۱–۳۵، پیشنهاد ≥۱۴)؛ رویهٔ فصلی و جدول شواهد در `docs/operations/runbooks/database-restore.md` آمده؛ یک restore drill با `tools/db/restore-pitr.mjs` روی نمونه‌ی جدا و سپس `tools/db/verify.mjs --strict` انجام و RTO/RPO ثبت شد (تا امروز فقط dry-run/مولد فرمان unit-tested است، نه اجرای AWS).
 - [ ] smoke/k6 و تست rollback (deployment circuit breaker) مستند شد
 - [ ] Media: آداپتور S3 پیاده‌سازی شده (`Media:Provider=S3`، task role scoped روی
       `<prefix>/quarantine/*` و `<prefix>/processed/*`، bucket policy فقط اجازه‌ی CloudFront
-      برای `<prefix>/processed/*` را می‌دهد)؛ فقط پس از اولین apply واقعی روی حساب AWS
-      quarantine/private و serving processed از CloudFront تأیید شود. wiring محلی compose/MinIO
-      هم اضافه شده اما runtime آن (Docker/WSL) تأیید نشده است.
+      برای `<prefix>/processed/*` را می‌دهد) و presigned direct-to-quarantine
+      (`POST .../media/presign` → PUT → `/media/complete`) برای آن پیاده و روی S3 جعلی تست شده
+      است؛ فقط پس از اولین apply واقعی روی حساب AWS quarantine/private، CORS/PUT presigned و
+      serving processed از CloudFront تأیید شود. AVIF/tiles/360 صریحاً معوق‌اند. wiring محلی
+      compose/MinIO هم اضافه شده اما runtime آن (Docker/WSL) تأیید نشده است.
 - [ ] Seller photos (I-20): آداپتور S3 (`Storage:SellerPhotosProvider=S3`، گزینه‌های غیرحساس
       `Storage:SellerPhotosS3:Bucket/Region/ServiceUrl/ForcePathStyle/Prefix` و زنجیره‌ی
       اعتبارنامه‌ی پیش‌فرض AWS SDK) پیاده شده و با fake object client unit-tested است؛ پیکربندی
@@ -164,10 +169,11 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
       باید bucket خصوصی (بدون public policy/CloudFront)، task role با
       `s3:GetObject/PutObject/DeleteObject` روی `<prefix>/*`، خواندن/حذف از طریق endpointهای
       مالک و حذف خودکار آپلودهای مصرف‌نشده تأیید شود.
-- [ ] Redis: API task با `Cart__Provider=Redis` و connection string TLS به ElastiCache وصل است؛
-      پس از apply تأیید کنید cart بین دو task مشترک است، `/health/ready` مقدار `cart=Healthy`
-      دارد و در قطعی Redis `Degraded` می‌شود؛ auth token/RBAC در صورت نیاز ElastiCache از
-      Secrets Manager سیم‌کشی و آزمون شود.
+- [ ] Redis: API task با `Cart__Provider=Redis` و connection string TLS (از Secrets Manager) به
+      ElastiCache وصل است؛ پس از apply تأیید کنید cart بین دو task مشترک است، `/health/ready` مقدار
+      `cart=Healthy` دارد، در قطعی Redis `Degraded` می‌شود و alert `VeloraCartRedisFallback` firing
+      می‌شود؛ هم‌راستایی secret `redis_url` با `TF_VAR_redis_auth_token` آزمون شود (RBAC/ACL
+      الستیکی هنوز پیاده نشده است).
 - [ ] Data Protection: Terraform اکنون EFS/KMS/access point را provision و `DataProtection__KeysPath`/`DataProtection__ApplicationName` را تزریق می‌کند؛ پس از اولین apply تأیید کنید: task API بدون خطای `DataProtection:KeysPath`/`ApplicationName` بالا می‌آید، `/var/velora/dp-keys/key-*.xml` با UID 1654 نوشته می‌شود، یک task دوم همان ردیف outbox/MFA را رمزگشایی می‌کند، سیاست TLS/IAM/SG برقرار است و یک recovery point در AWS Backup ساخته/بازیابی می‌شود. تا انجام این آزمون‌ها چند instance ECS تأییدنشده است (برای اولین staging یک API task کافی است).
 
 ## ۷. محدودیت‌ها و بدهی‌های شناخته‌شده
@@ -182,19 +188,26 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
    نیز سیم‌کشی شده‌اند اما اجرای compose تأیید نشده است.
 4. سبد خرید: آداپتور Redis (`Cart:Provider=Redis`، Lua برای add/remove اتمیک، TTL ۳۰روزه)
    و `RedisCartSessionStore` با fallback in-process و health `Degraded` پیاده و unit-tested
-   شده است؛ Terraform متغیرها را تزریق می‌کند، اما auth token/RBAC در صورت نیاز ElastiCache
-   هنوز سیم‌کشی نشده و رفتار واقعی Redis/ElastiCache چند task پس از apply و در برابر قطعی
-   باید تأیید شود. در fallback، cart بین instanceها مشترک نیست.
+   شده است؛ Terraform auth token را از `TF_VAR_redis_auth_token` روی ElastiCache تنظیم و
+   connection string را از Secrets Manager تزریق می‌کند، اما مقدار واقعی secret/هم‌راستایی آن
+   پس از apply باید تأیید شود؛ RBAC/ACL الستیکی پیاده نشده و رفتار واقعی Redis/ElastiCache چند
+   task پس از apply و در برابر قطعی باید تأیید شود. در fallback، cart بین instanceها مشترک نیست.
 5. OTel collector/backend در Terraform نیست؛ `otel_endpoint` خالی = صادرات خاموش. استک
-   محلی compose (collector با exporter Prometheus، Prometheus، Alertmanager، blackbox-exporter)
-   فقط config/static تأیید شده؛ scrape/firing واقعی و receiver paging/email تأیید نشده است و
-   Alertmanager فقط sink محلی دارد. alert اختصاصی برای `Degraded` بودن cart وجود ندارد.
+   محلی compose (collector با exporter Prometheus، Prometheus، Alertmanager، blackbox-exporter،
+   Grafana و alert-forwarder) فقط config/static/unit تأیید شده؛ scrape/firing واقعی و تحویل به
+   receiver paging/email/chat تأیید نشده است (`ALERT_FORWARD_URL` واقعی لازم است؛ بدون آن
+   forwarder صریحاً local-sink است). alert `VeloraCartRedisFallback` اضافه شده اما firing آن
+   تأیید نشده است.
 6. admin BFF/allowlist/step-up/impersonation در کد نیست (در MVP-0 مدیریت از طریق CLI/DB
    با کنترل عملیاتی انجام می‌شود و باید محدود بماند).
-7. هیچ WAF/rate-limit لبه‌ای، image signing، cost alarm یا policy-as-code اضافه نشده است.
+7. WAFv2، autoscaling ECS، CloudWatch alarms/SNS، storage autoscaling، Performance Insights،
+   Enhanced Monitoring، VPC flow logs، S3 lifecycle/access logging و DynamoDB PITR در Terraform
+   اضافه شده‌اند (فقط static؛ apply نشده)؛ image signing/provenance در `cd.yml` (cosign/attestation)
+   تعریف شده اما اجرای واقعی GitHub Actions تأییدنشده است؛ cost alarm و policy-as-code و
+   rate-limit لبه‌ای هنوز کامل نیستند.
 8. locale/افزونه‌های PG 17 در ایجاد دیتابیس واقعی باید تأیید شوند.
 9. key ring مشترک Data Protection (EFS/KMS/access point) و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` در Terraform پیاده و با `validate`/بررسی ایستا تأیید شده است، اما **apply نشده** و mount واقعی Fargate با IAM auth/TLS، نوشتن کلید توسط UID 1654، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup هنوز روی AWS تأیید نشده‌اند؛ چند instance ECS تا این آزمون‌ها قابل اتکا نیستند. هزینه‌ی EFS/KMS CMK نیز باید در بودجه لحاظ شود.
-10. PITR/بکاپ: رترنشن RDS، `delete_automated_backups` در prod، ابزار `tools/db/restore-pitr.mjs` و قالب/‏wrapper ‏pgBackRest فقط با `validate`/static و unit test تأیید شده‌اند؛ هیچ restore واقعی روی نمونه‌ی جدا، WAL archiving واقعی یا اندازه‌گیری RTO/RPO انجام نشده است. runtime compose (Docker/WSL) نیز اجرا نشده و CI روی HEAD فعلی پس از این تغییرات اجرا نشده است (آخرین CI سبز ثبت‌شده `48981884915` روی `c5f12d2`).
+10. PITR/بکاپ: رترنشن RDS، `delete_automated_backups` در prod، ابزار `tools/db/restore-pitr.mjs`، رویهٔ فصلی PITR/جدول شواهد در `database-restore.md` و قالب/‏wrapper ‏pgBackRest فقط با `validate`/static و unit test تأیید شده‌اند؛ هیچ restore واقعی روی نمونه‌ی جدا، WAL archiving واقعی یا اندازه‌گیری RTO/RPO انجام نشده است. runtime compose (Docker/WSL) نیز اجرا نشده و CI روی HEAD فعلی پس از این تغییرات اجرا نشده است (آخرین CI سبز ثبت‌شده `48981884915` روی `c5f12d2`).
 11. Seller photos (I-20): ذخیره‌ساز خصوصی S3/KMS جداگانه در Terraform وجود ندارد و task role فعلی فقط مسیرهای مدیای کاتالوگ را پوشش می‌دهد؛ فعال‌کردن `Storage:SellerPhotosProvider=S3` در staging نیازمند bucket خصوصی/سیاست IAM و تست runtime آپلود/خواندن/حذف/پاک‌سازی است. پیش‌فرض Development/تست همچنان دیسک محلی است.
 
 ## ۸. تکمیل/به‌روزرسانی

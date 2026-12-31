@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { fetchBrands, fetchVehicleFacets, fetchVehicles, type Brand, type VehicleCard as Vehicle } from '../api/catalog';
 import { FilterBar, type SortOrder, type ViewMode } from './FilterBar';
@@ -22,8 +22,21 @@ import {
   type SearchSegment
 } from '../search/structuredSearch';
 import { SearchAssist } from './SearchAssist';
+import { VoiceSearchButton } from './VoiceSearchButton';
 import { useServerData } from '../ssr/serverData';
 import { useStaticSeoHead } from '../ssr/useStaticSeoHead';
+import { responsiveImage } from '../media/media';
+
+const PAGE_SIZE = 24;
+
+const FEATURED_FALLBACK = {
+  brandName: 'Porsche',
+  modelName: '911 GT3 RS',
+  powerHp: 518 as number | null,
+  modelYear: 2026,
+  drivetrain: 'RWD'
+};
+
 export function Home() {
   const { t, formatNumber } = useI18n();
   const discovery = useDiscovery();
@@ -60,6 +73,14 @@ export function Home() {
   const [loading, setLoading] = useState(!initialHome);
   const [failed, setFailed] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(
+    Boolean(initialHome) &&
+      !initialHome?.totalCapped &&
+      (initialHome?.vehicles.length ?? 0) < (initialHome?.totalCount ?? 0)
+  );
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [loadMoreFailed, setLoadMoreFailed] = useState(false);
   const [quickView, setQuickView] = useState<Vehicle | null>(null);
 
   const activeBrand = params.get('brand') ?? '';
@@ -132,6 +153,28 @@ export function Home() {
   );
 
   const clearFilters = useCallback(() => setParams(new URLSearchParams(), { replace: true }), [setParams]);
+
+  const submitHeroSearch = useCallback(
+    (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+      const query = String(new FormData(event.currentTarget).get('search') ?? '').trim();
+      updateParams({ search: query || null });
+      document.getElementById('catalog')?.scrollIntoView();
+    },
+    [updateParams]
+  );
+
+  const submitVoiceSearch = useCallback(
+    (transcript: string) => {
+      const query = sanitizeSearchQuery(transcript);
+      if (!query) return;
+      const input = document.querySelector<HTMLInputElement>('.hero-search input[name="search"]');
+      if (input) input.value = query;
+      updateParams({ search: query });
+      document.getElementById('catalog')?.scrollIntoView();
+    },
+    [updateParams],
+  );
 
   const currentParams = useMemo(() => {
     const entries: Record<string, string> = {};
@@ -308,18 +351,23 @@ export function Home() {
           fuelType: effectiveFuelType || undefined,
           transmission: effectiveTransmission || undefined,
           sort,
+          page: 1,
+          pageSize: PAGE_SIZE,
         },
         controller.signal,
       )
-        .then((page) => {
+        .then((result) => {
           if (controller.signal.aborted) return;
-          setVehicles(page.items);
-          setTotalCount(page.totalCount);
-          setTotalCapped(page.totalCapped ?? false);
+          setVehicles(result.items);
+          setPage(1);
+          setHasMore(result.hasNext);
+          setLoadMoreFailed(false);
+          setTotalCount(result.totalCount);
+          setTotalCapped(result.totalCapped ?? false);
           setFailed(false);
 
           if (searchValue.length >= 2 || hasActiveFilter) {
-            trackEngagement('Search', undefined, page.totalCount);
+            trackEngagement('Search', undefined, result.totalCount);
           }
         })
         .catch((cause: unknown) => {
@@ -351,39 +399,134 @@ export function Home() {
     structured.residual
   ]);
 
+  const loadMore = useCallback(async () => {
+    if (loadingMore || !hasMore) return;
+    setLoadingMore(true);
+    setLoadMoreFailed(false);
+    try {
+      const next = await fetchVehicles({
+        brand: effectiveBrand || undefined,
+        model: effectiveModel || undefined,
+        year: effectiveYear,
+        search: structured.residual || undefined,
+        bodyType: effectiveBodyType || undefined,
+        fuelType: effectiveFuelType || undefined,
+        transmission: effectiveTransmission || undefined,
+        sort,
+        page: page + 1,
+        pageSize: PAGE_SIZE,
+      });
+      setVehicles((current) => {
+        const seen = new Set(current.map((vehicle) => vehicle.id));
+        return [...current, ...next.items.filter((vehicle) => !seen.has(vehicle.id))];
+      });
+      setPage(page + 1);
+      setHasMore(next.hasNext);
+    } catch {
+      setLoadMoreFailed(true);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [
+    loadingMore,
+    hasMore,
+    effectiveBrand,
+    effectiveModel,
+    effectiveYear,
+    structured.residual,
+    effectiveBodyType,
+    effectiveFuelType,
+    effectiveTransmission,
+    sort,
+    page
+  ]);
+
   const closeQuickView = useCallback(() => setQuickView(null), []);
+  const featuredVehicle =
+    vehicles.find((vehicle) => vehicle.seo.slug === 'porsche-911-gt3-rs-2026') ??
+    vehicles.find((vehicle) => /porsche/i.test(vehicle.brandName)) ??
+    null;
+  const featured = featuredVehicle
+    ? {
+        brandName: featuredVehicle.brandName,
+        modelName: featuredVehicle.modelName,
+        powerHp: featuredVehicle.powerHp,
+        modelYear: featuredVehicle.modelYear,
+        drivetrain: featuredVehicle.drivetrain
+      }
+    : FEATURED_FALLBACK;
+  const featuredName = `${featured.brandName} ${featured.modelName}`.trim();
+  const heroImage = responsiveImage('/media/curated/porsche-gt3rs-cover.jpg', [640, 1080]);
 
   return (
     <>
       <main id="main-content" tabIndex={-1}>
         <section className="hero" aria-labelledby="hero-title">
+          <img
+            className="hero-backdrop"
+            src={heroImage.src}
+            srcSet={heroImage.srcSet}
+            sizes="100vw"
+            alt=""
+            width={1600}
+            height={900}
+            fetchPriority="high"
+            decoding="async"
+          />
           <OrosiLight />
           <ParticleField className="hero-particles" />
+          <span className="hero-scrim" aria-hidden="true" />
           <div className="shell hero-inner">
             <p className="hero-kicker">{t('hero.kicker')}</p>
             <h1 id="hero-title">
               {t('hero.title.prefix')}
-              <span> {t('hero.title.highlight')}</span>
+              <br />
+              <em>{t('hero.title.highlight')}</em>
             </h1>
             <p className="hero-lead">{t('hero.lead')}</p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#catalog">{t('hero.cta.catalog')}</a>
-              <a className="button button-ghost" href="#brands">{t('hero.cta.brands')}</a>
+              <a className="hero-round-cta" href="#catalog">
+                <span aria-hidden="true">←</span>
+                {t('hero.cta.catalog')}
+              </a>
+              <a className="hero-text-link" href="#brands">{t('hero.cta.brands')}</a>
             </div>
-            <ul className="hero-stats">
-              <li>
-                <strong>{brands.length ? formatNumber(brands.length) : '—'}</strong>
-                <span>{t('hero.stat.brands')}</span>
-              </li>
-              <li>
-                <strong>{loading ? '…' : formatNumber(vehicles.length)}</strong>
-                <span>{t('hero.stat.vehicles')}</span>
-              </li>
-              <li>
-                <strong>{t('hero.stat.sourcedValue')}</strong>
-                <span>{t('hero.stat.sourced')}</span>
-              </li>
-            </ul>
+            <div className="hero-meta">
+              <div className="hero-meta-model">
+                <strong>{featuredName}</strong>
+                <small>{t('hero.meta.note')}</small>
+              </div>
+              <ul className="hero-meta-specs">
+                <li>
+                  <b>{featured.powerHp != null ? formatNumber(featured.powerHp) : '—'}</b>
+                  {t('hero.meta.power')}
+                </li>
+                <li>
+                  <b>{formatNumber(featured.modelYear)}</b>
+                  {t('hero.meta.year')}
+                </li>
+                <li>
+                  <b>{featured.drivetrain}</b>
+                  {t('hero.meta.drivetrain')}
+                </li>
+              </ul>
+              <form className="hero-search" role="search" onSubmit={submitHeroSearch}>
+                <input
+                  key={search}
+                  type="search"
+                  name="search"
+                  defaultValue={search}
+                  placeholder={t('hero.search.placeholder')}
+                  aria-label={t('hero.search.label')}
+                  autoComplete="off"
+                  enterKeyHint="search"
+                />
+                <VoiceSearchButton onTranscript={submitVoiceSearch} />
+                <button type="submit" aria-label={t('hero.search.submit')}>
+                  <span aria-hidden="true">←</span>
+                </button>
+              </form>
+            </div>
           </div>
         </section>
 
@@ -428,7 +571,15 @@ export function Home() {
           {failed ? (
             <div className="state-box" role="alert">
               <p>{t('catalog.error')}</p>
-              <button type="button" className="button" onClick={() => setReloadKey((key) => key + 1)}>
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  setFailed(false);
+                  setLoading(true);
+                  setReloadKey((key) => key + 1);
+                }}
+              >
                 {t('catalog.retry')}
               </button>
             </div>
@@ -531,6 +682,16 @@ export function Home() {
               <div className={viewMode === 'list' ? 'vehicle-grid is-list' : 'vehicle-grid'}>
                 {vehicles.map((vehicle) => <VehicleCard key={vehicle.id} vehicle={vehicle} onQuickView={setQuickView} />)}
               </div>
+              {vehicles.length > 0 && hasMore ? (
+                <div className="load-more">
+                  {loadMoreFailed ? (
+                    <p className="auth-error" role="alert">{t('catalog.loadMoreError')}</p>
+                  ) : null}
+                  <button type="button" className="button" onClick={() => void loadMore()} disabled={loadingMore}>
+                    {loadingMore ? t('catalog.loadingMore') : t('catalog.loadMore')}
+                  </button>
+                </div>
+              ) : null}
             </>
           )}
         </section>

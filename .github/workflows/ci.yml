@@ -157,16 +157,21 @@ jobs:
 
       # Deterministic mock-data checks. Pixel baselines are platform-specific
       # (`-chromium-win32.png`) and are kept as a local/Windows gate
-      # (`pnpm web:quality:visual`); all 24 platform-independent specs run here, then
+      # (`pnpm web:quality:visual`); all 30 platform-independent specs run here, then
       # Storybook with separate CI-only HTML/JUnit reports. The production PWA build
       # runs in its own step below.
       - name: Quality specs — accessibility, keyboard, content, flows (mock data)
         run: |
           pnpm --dir src/Clients/web exec playwright test -c playwright.quality.config.ts \
-            route-a11y keyboard-a11y print view-transition contrast experience \
+            route-a11y keyboard-a11y print view-transition contrast experience onboarding \
             toast button-state skeleton forms experience-primitives identity \
             search-command structured-search compare-share content-flags admin-publication \
-            admin-content admin-cockpit admin-console media-metadata decision-tools market-pulse seller
+            admin-content admin-cockpit admin-console media-metadata decision-tools market-pulse seller \
+            phase2-account phase2-cart phase2-payments phase2-load-more phase2-sharing
+      - name: Install Playwright Firefox + WebKit
+        run: pnpm --dir src/Clients/web exec playwright install --with-deps firefox webkit
+      - name: Cross-browser smoke (Chromium, Firefox, WebKit)
+        run: pnpm --dir src/Clients/web run test:cross-browser
       - name: Storybook accessibility
         run: pnpm --dir src/Clients/web run test:storybook
       - name: PWA shell (production build + preview)
@@ -283,7 +288,7 @@ jobs:
     # Code scanning is unavailable on this private repo without GHAS
     # (enable attempt returned HTTP 422 on 2026-12-12). Skipped here;
     # NetAnalyzers with warnings-as-errors still run in the backend job.
-    if: github.repository_visibility == 'public'
+    if: github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     permissions:
       security-events: write
@@ -366,6 +371,7 @@ jobs:
         run: |
           node --test "tools/db/lib/*.test.mjs"
           node tools/db/check-sql.mjs
+          node tools/db/check-migration-safety.mjs
 
       - name: Enable extensions
         env: { PGPASSWORD: velora_dev }

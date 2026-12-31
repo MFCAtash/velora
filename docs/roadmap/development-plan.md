@@ -95,7 +95,7 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
   `icon-192.png`، `icon-512.png`، `maskable-512.png`، `apple-touch-icon.png`، `og-image.png`؛
   `manifest.webmanifest`، `velora-watermark.svg` و ارجاع‌های Shell/SEO؛ کتاب برند و به‌روزرسانی
   اسناد برند.
-- **کامپوننت‌ها و اتصال:** `VehicleGalleryPro`، `MoneyText`/`PriceTag`، `ProvenanceBadge`،
+- **کامپوننت‌ها و اتصال:** `MoneyText`/`PriceTag`، `ProvenanceBadge`،
   `CompareDock`، `StepProgress`، `UploadDropzone`، `CurrencySwitcher`، `DataGrid`،
   `KpiCard`/`Sparkline`، `StepUpDialog` (فقط گیت تأیید UI، بدون MFA سمت سرور)،
   `NotificationCenter`، `CommandPalette`/`SiteCommandPalette`، `PreferencePanel`؛ سلکتورها و
@@ -104,7 +104,7 @@ XC-1 امنیت; XC-2 §۴۰ ۱۰; XC-3 §۴۱+ADR+DoR/DoD+SLO+runbook+permissio
 - **تست‌های اجراشده در این محیط (۲۰۲۶-۱۲-۲۱):**
   - Playwright کامل روی **API واقعی** (`VITE_ENABLE_MOCKS=false`) و PostgreSQL پرتابل **17.12**
     روی `127.0.0.1:55432`: **۵۳ / ۵۳ PASSED** (شامل theme، ui-components، command-palette،
-    gallery-pro، listing-detail، phase4-discovery، notifications، auth، sales، admin/crm
+    listing-detail، phase4-discovery، notifications، auth، sales، admin/crm
     authorization و order-tracking).
   - `pnpm quality:test` (**۲۱/۲۱** شامل برابری/کنتراست ۲۳ تم، تم خودکار، شدت نور، raw-color guard
     و دارایی‌های برند)؛ `typecheck`، `web:lint`، `web:build`، `web:size` (در بودجه)،

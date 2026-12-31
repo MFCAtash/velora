@@ -46,8 +46,12 @@
   (از طریق `blackbox-exporter:9115`، module `http_2xx` با کد مجاز فقط `200`)، خود
   `blackbox-exporter` و خود Prometheus؛ `infra/observability/alert-rules.yaml` را به‌عنوان
   `rule_files` mount می‌کند و alertها را به `alertmanager:9093` می‌فرستد.
-- `alertmanager` (`prom/alertmanager:v0.27.0`) فقط یک receiver به نام `default` بدون paging/email
-  دارد؛ alertها فقط در UI محلی `http://localhost:9093` دیده می‌شوند.
+- `alertmanager` (`prom/alertmanager:v0.27.0`) receiver به نام `oncall-webhook` دارد که همه‌ی
+  alertها (با `send_resolved: true`) را به سرویس `alert-forwarder` (`node:22-alpine` +
+  `tools/ops/alert-forwarder.mjs`، پورت محلی `127.0.0.1:9094`) می‌فرستد. forwarder همان payload را
+  به مقصد واقعی pager/chat/email از `ALERT_FORWARD_URL`/`ALERT_FORWARD_TOKEN` (فقط از secret
+  manager محیط استقرار) POST می‌کند و در نبود URL صریحاً در حالت `local-sink` فقط لاگ می‌کند.
+  تست واحد forwarder در `tools/quality/lib/alert-forwarder.test.mjs` است.
 - **محدودیت صادقانه:** Docker/WSL در این محیط در دسترس نیست؛ `compose up` اجرا نشده و
   scrape واقعی، نام متریک‌ها، firing alertها و مسیر Alertmanager→receiver تأیید نشده‌اند.
   بررسی فعلی فقط static/config است (`node tools/security/check-runtime-wiring.mjs` + تست‌ها).
@@ -55,10 +59,10 @@
   `VeloraProbeExporterDown` (`up{job="blackbox-exporter"} == 0`) جای rule قبلی
   `VeloraApiInstanceDown` (job ناموجود `velora-api`) را گرفتند؛ `VeloraReadinessUnhealthy`
   روی `probe_success{instance=~".*/health/ready.*"} == 0` است.
-- **شکاف Degraded:** probe فقط status غیر‌200 (مثل `Unhealthy`/503) را alert می‌کند؛ cart در
-  fallback با `Degraded` همچنان 200 برمی‌گرداند، پس این حالت فعلاً alert جدا ندارد و فقط در
-  payload سلامت (Development/جزئیات) و لاگ دیده می‌شود. متریک/alert اختصاصی cart و receiver
-  واقعی on-call باید پیش از production اضافه/تأیید شوند.
+- **Degraded کارت:** probe فقط status غیر‌200 (مثل `Unhealthy`/503) را alert می‌کند؛ cart در
+  fallback با `Degraded` همچنان 200 برمی‌گرداند، بنابراین متریک `velora.cart.redis_fallback_active`
+  و alert `VeloraCartRedisFallback` (ticket) اضافه شدند و در `check-runtime-wiring` static تست
+  می‌شوند. firing واقعی این alert و تحویل به on-call هنوز روی Docker/Prometheus واقعی تأیید نشده است.
 - **بک‌اند ابری:** Terraform هنوز Prometheus/Alertmanager/collector را provision نمی‌کند؛
   `otel_endpoint` خالی یعنی صادرات OTLP خاموش و CloudWatch Logs تنها مسیر ابری است.
 - **ایمیل (۲۰۲۶-۱۲-۲۵):** گروه هشدار `velora-slo-email` شامل `VeloraEmailOutboxDeadLettered`
@@ -73,8 +77,21 @@
   exporter debug دید، نه scrape واقعی Prometheus.
 - **EF Core/Npgsql tracing** اضافه نشده (نیازمند instrumentation بسته‌ی beta است)؛ کوئری‌های
   کند فعلاً از لاگ EF و متریک‌های DB پایش می‌شوند.
-- **Grafana/dashboards و بک‌اند ابری** هنوز provisioning نشده‌اند؛ نام متریک‌ها و آستانه‌ها در
-  `slo.md` و `alert-rules.yaml` ثابت شده‌اند و باید روی اولین scrape واقعی راستی‌آزمایی/تیون شوند.
+- **Grafana (۲۰۲۶-۱۲-۳۱):** سرویس `grafana` (`grafana/grafana:11.3.0`) در compose اضافه شد و
+  provisioning فقط‌خواندنی در `infra/observability/grafana/` قرار دارد: datasource پرومتئوس
+  (`uid: velora-prometheus`) و داشبورد SLO `velora-overview.json` (availability 1h، readiness probe،
+  dead-letter 24h، oldest pending ایمیل، نرخ/5xx/latency p50-p95-p99، outbox، ایمیل، cart fallback و
+  سلامت pipeline scrape). مسیر: `http://localhost:3000` (کاربر `admin`، رمز از
+  `GRAFANA_ADMIN_PASSWORD` با پیش‌فرض dev؛ ثبت‌نام عمومی و anonymous خاموش). چون Docker در این
+  محیط در دسترس نیست، رندر واقعی داشبورد و تطابق نام متریک‌ها باید روی اولین `compose up` تأیید و
+  تیون شود؛ static wiring با `node tools/security/check-runtime-wiring.mjs` بررسی می‌شود.
+- **بک‌اند ابری** هنوز Prometheus/Alertmanager/collector/Grafana را provision نمی‌کند؛
+  `otel_endpoint` خالی یعنی صادرات OTLP خاموش و CloudWatch Logs تنها مسیر ابری است.
+- **On-call / escalation:** نقش‌ها، مسیر page/ticket، معیارهای تشدید و چک‌لیست incident در
+  [`runbooks/on-call.md`](runbooks/on-call.md) مستند شده و مسیر `Alertmanager -> alert-forwarder ->
+  ALERT_FORWARD_URL` در کد/compose/config آماده است؛ اما مقصد واقعی pager/chat/email، شماره/کانال
+  on-call و اثبات تحویل (synthetic alert) باید پیش از soft-launch توسط مالک محصول تنظیم و روی
+  محیط واقعی تست شود.
 
 ## Golden Signals → منابع
 | سیگنال | منبع |

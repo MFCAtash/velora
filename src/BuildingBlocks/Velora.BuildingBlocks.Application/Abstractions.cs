@@ -60,7 +60,8 @@ public sealed record IdempotencyReservation(
     IdempotencyOutcome Outcome,
     int? StatusCode = null,
     string? Body = null,
-    string? ContentType = null);
+    string? ContentType = null,
+    string? Fence = null);
 
 /// <summary>
 /// Durable idempotency for mutating endpoints and commands (ADR-022). A key is reserved once, the
@@ -77,11 +78,15 @@ public interface IIdempotencyStore
     /// </summary>
     Task<IdempotencyReservation> TryReserveAsync(string key, string requestHash, TimeSpan ttl, CancellationToken cancellationToken = default);
 
-    /// <summary>Marks a started reservation as completed and stores the response for replay.</summary>
-    Task CompleteAsync(string key, int statusCode, string? body, string? contentType, CancellationToken cancellationToken = default);
+    /// <summary>
+    /// Marks a started reservation as completed and stores the response for replay. When
+    /// <paramref name="fence"/> is supplied, a stale owner whose expired reservation was taken
+    /// over by a newer request cannot overwrite the newer owner's row.
+    /// </summary>
+    Task CompleteAsync(string key, int statusCode, string? body, string? contentType, string? fence = null, CancellationToken cancellationToken = default);
 
     /// <summary>Drops a started reservation whose operation failed, so the caller may retry the key.</summary>
-    Task ReleaseAsync(string key, CancellationToken cancellationToken = default);
+    Task ReleaseAsync(string key, string? fence = null, CancellationToken cancellationToken = default);
 }
 
 /// <summary>

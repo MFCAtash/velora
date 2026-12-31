@@ -153,7 +153,18 @@ public sealed class CreateSellerSubmissionHandler(
         }
 
         repository.Add(submission);
-        await unitOfWork.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+        catch (Exception exception) when (exception.GetType().Name == "DbUpdateConcurrencyException")
+        {
+            // Lost the compare-and-set on a staged photo (xmin): the other submission claimed it.
+            return Result.Failure<SellerSubmissionDto>(Error.Validation(
+                "seller_submission.photo.upload_not_found",
+                "One or more selected photos are missing or expired. Please upload them again."));
+        }
+
         return Result.Success(SellerSubmissionDto.FromDomain(submission));
     }
 }

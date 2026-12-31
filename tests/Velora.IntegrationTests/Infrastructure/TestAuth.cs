@@ -72,6 +72,9 @@ public sealed class TestAuth : IAsyncDisposable
             var enrollment = await identity.EnrollTotpAsync(userId);
             Assert.True(enrollment.IsSuccess, enrollment.Error?.Message);
             totpSecret = enrollment.Value.Base32Secret;
+            // Enrollment is pending until the user proves possession of a valid TOTP code.
+            var activation = await identity.VerifyAndActivateMfaAsync(userId, Totp.Generate(totpSecret, DateTimeOffset.UtcNow));
+            Assert.True(activation.IsSuccess, activation.Error?.Message);
         }
 
         var client = factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -155,6 +158,14 @@ public sealed class TestAuth : IAsyncDisposable
             request.Headers.TryAddWithoutValidation("If-Match", ifMatch);
         }
 
+        return await Client.SendAsync(request);
+    }
+
+    public async Task<HttpResponseMessage> DeleteAsync(string path)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Delete, path);
+        request.Headers.Add(CsrfHeader, await RefreshCsrfAsync());
+        request.Headers.Add(IdempotencyHeader, Guid.NewGuid().ToString("N"));
         return await Client.SendAsync(request);
     }
 

@@ -48,7 +48,6 @@
 | `StepProgress` | نمایش مرحلهٔ فعلی جریان خرید | `steps: string[]`, `current`, `label`؛ فقط نمایشی |
 | `UploadDropzone` | انتخاب/کشیدن فایل رسید با اعتبارسنجی نوع و حجم | `file`, `onFile`, `accept?`, `maxBytes?`, `disabled?`, `label?`؛ آپلود واقعی در مالک کامپوننت است |
 | `StepUpDialog` | دیالوگ تأیید برای اقدام حساس | `open`, `title`, `description`, `confirmLabel`, `onConfirm`, `onCancel`, `busy?`؛ **فقط گیت تأیید UI است** و احراز هویت step-up/MFA سمت سرور انجام نمی‌دهد |
-| `VehicleGalleryPro` | گالری حرفه‌ای خودرو با بندانگشتی، شمارنده، کیبورد و لایت‌باکس | `media: GalleryMedia[]`؛ کلاس `.detail-gallery.gallery-pro`؛ کیبورد: جهتنما، Home/End، Enter، Escape |
 | `CurrencySwitcher` | انتخاب ارز نمایشی | `className?`؛ گزینه‌های `source`, `USD`, `EUR`, `AED` در کوکی `velora_display_currency` |
 | `CompareDock` | داک مقایسهٔ چسبان با تصویر/نام واقعی، شمارندهٔ ظرفیت و حذف/پاک‌سازی | از `discoveryStore` تغذیه می‌شود؛ کلاس `.compare-tray.compare-dock`؛ `CompareTray.tsx` آن را re-export می‌کند |
 | `PreferencePanel` | پاپ‌اور ترجیحات نمایش در هدر | شدت نور (`soft`/`balanced`/`cinematic`)، جلای سطح (`matte`/`glass`/`chrome`)، سرعت هالهٔ نشان (`off`/`slow`/`normal`/`fast`)، زاویهٔ بازتاب (۰–۳۴۵)، ارز نمایشی، تم خودکار زمانی/سیستم، زبان و وضعیت کاهش حرکت؛ همه محلی و بدون Web Storage |
@@ -64,7 +63,7 @@
 - `Header.tsx`: `SiteCommandPalette`، `NotificationCenter` (فقط کاربر واردشده)، `PreferencePanel`،
   `ThemeSwitcher`، `LanguageSwitch`.
 - `SiteLayout.tsx`: `CompareDock` به‌جای `CompareTray` قدیمی.
-- `VehicleDetailPage.tsx`: `VehicleGalleryPro`، `MoneyText`، `ProvenanceBadge`؛ عبور `shareUrl`
+- `VehicleDetailPage.tsx`: گالری سادهٔ خودرو، `MoneyText`، `ProvenanceBadge`؛ عبور `shareUrl`
   به `InspectionReport` برای فوتر چاپ و رندر `VehicleLabelSection` با دادهٔ واقعی خودرو برای
   برچسب نمایشگاهی QR.
 - `BrochureSection.tsx`، `InspectionReport.tsx`، `components/print/VehicleLabel.tsx`،
@@ -99,7 +98,7 @@
 
 - همهٔ عناصر تزئینی (آیکن‌ها، نقطه‌ها، فلش‌ها) `aria-hidden` هستند؛ نام دسترس‌پذیر از متن دکمه/نشان
   یا `label`/`aria-label` می‌آید.
-- دیالوگ‌ها (`StepUpDialog`، `CommandPalette`، `VehicleGalleryPro`) فوکوس را مدیریت و با Escape
+- دیالوگ‌ها (`StepUpDialog`، `CommandPalette`) فوکوس را مدیریت و با Escape
   بسته می‌شوند و فوکوس را به عنصر فراخوان برمی‌گردانند.
 - دکمه‌ها و ورودی‌ها حالت `:focus-visible` روشن دارند؛ قیمت تقریبی متن پنهان توضیحی دارد.
 
@@ -137,6 +136,5 @@
   Brand Playground و دست‌نخورده‌ماندن صفحه‌های بدون برگه؛ `e2e/brochure.spec.ts` و
   `e2e/inspection.spec.ts` نیز `data-print-target`/`data-print-sheet` را بررسی می‌کنند.
 - `src/Clients/web/e2e/command-palette.spec.ts`: باز شدن با `Ctrl+K`، فیلتر، Enter و Escape.
-- `src/Clients/web/e2e/gallery-pro.spec.ts`: لایت‌باکس، ناوبری و بندانگشتی‌ها.
 - `src/Clients/web/e2e/notifications.spec.ts`: زنگ، شمارنده و کشوی اعلان.
 - `src/Clients/web/e2e/phase4-discovery.spec.ts`: داک مقایسه و سلکتورهای موجود.

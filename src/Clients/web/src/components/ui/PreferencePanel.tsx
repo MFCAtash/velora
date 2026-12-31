@@ -8,6 +8,8 @@ import {
   type ExperiencePreset
 } from '../../experience/experienceConfig';
 import { useExperience } from '../../experience/experienceStore';
+import { startTour } from '../../experience/onboarding';
+import { openShortcuts } from '../../experience/shortcuts';
 import {
   finishIds,
   haloSpeedIds,
@@ -342,6 +344,34 @@ export function PreferencePanel({ initialOpen = false }: PreferencePanelProps = 
               >
                 {t('preference.privacy.open')}
               </button>
+            </div>
+
+            <div className="pref-block pref-help-block">
+              <span className="pref-label">{t('preference.help')}</span>
+              <div className="pref-help-actions">
+                <button
+                  type="button"
+                  data-tour-open="true"
+                  onClick={(event) => {
+                    setOpen(false);
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    startTour();
+                  }}
+                >
+                  {t('onboarding.open')}
+                </button>
+                <button
+                  type="button"
+                  data-shortcuts-open="true"
+                  onClick={(event) => {
+                    setOpen(false);
+                    event.currentTarget.closest('details')?.removeAttribute('open');
+                    openShortcuts();
+                  }}
+                >
+                  {t('shortcuts.open')}
+                </button>
+              </div>
             </div>
 
             <div className="pref-block">

@@ -79,6 +79,7 @@ public sealed class UserConfiguration : IEntityTypeConfiguration<User>
                 v => JsonSerializer.Serialize(v, (JsonSerializerOptions?)null),
                 v => JsonSerializer.Deserialize<List<string>>(v, (JsonSerializerOptions?)null) ?? new List<string>());
             m.Property(p => p.RecoveryCodeHashes).HasColumnName("recovery_code_hashes").HasColumnType("jsonb").IsRequired().HasConversion(recConverter);
+            m.Property(p => p.ActivatedAt).HasColumnName("activated_at").HasColumnType("timestamptz");
             m.HasKey("user_id", "Type", "Label");
         });
         builder.Ignore(x => x.MfaFactors); builder.Navigation("_mfaFactors").UsePropertyAccessMode(PropertyAccessMode.Field);

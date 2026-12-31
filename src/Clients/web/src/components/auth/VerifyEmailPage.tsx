@@ -11,22 +11,33 @@ export function VerifyEmailPage() {
   const { t } = useI18n();
   const [params] = useSearchParams();
   const token = params.get('token');
-  const [state, setState] = useState<VerifyState>(token ? 'verifying' : 'missing');
-  const started = useRef(false);
+  const [result, setResult] = useState<{ token: string; state: VerifyState } | null>(null);
+  const attempted = useRef<string | null>(null);
+  const state: VerifyState = !token
+    ? 'missing'
+    : result?.token === token
+      ? result.state
+      : 'verifying';
 
   useEffect(() => {
-    // Single-use tokens: StrictMode mounts effects twice in development, so guard the call.
-    if (!token || started.current) return;
-    started.current = true;
+    // Single-use tokens: StrictMode mounts effects twice in development, so guard per token.
+    // Tracking the token (not a boolean) lets a new link on the same route re-verify.
+    if (!token || attempted.current === token) return;
+    attempted.current = token;
+    let cancelled = false;
 
     void (async () => {
       try {
         await api.verifyEmail(token);
-        setState('success');
+        if (!cancelled) setResult({ token, state: 'success' });
       } catch {
-        setState('failed');
+        if (!cancelled) setResult({ token, state: 'failed' });
       }
     })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [token]);
 
   return (
