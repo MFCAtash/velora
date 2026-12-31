@@ -6,7 +6,7 @@ VELORA is a modular monolith for discovering, comparing, valuing and purchasing 
 
 > **Project status:** G1 infrastructure and most of MVP-0 are implemented. The catalog currently uses a **sample dataset of 29 vehicles across 13 brands** that must be replaced with verified data before launch. PSP/escrow payments and real cloud `apply` / PITR remain later phases. Engineering evidence and remaining gaps are tracked honestly in [`docs/roadmap/reality-matrix.md`](docs/roadmap/reality-matrix.md) and [`docs/dod/g1-readiness.md`](docs/dod/g1-readiness.md).
 
-![VELORA hero cover](docs/covers/velora-hero-cover.webp)
+![VELORA home page — live Persian-first home showcase](docs/covers/velora-home-showcase.webp)
 
 ## Contents
 
@@ -22,6 +22,7 @@ VELORA is a modular monolith for discovering, comparing, valuing and purchasing 
 - [10. Project status and honest limits](#10-project-status-and-honest-limits)
 - [11. Documentation](#11-documentation)
 - [12. Author](#12-author)
+- [13. Brand slogan, license and exclusive rights](#13-brand-slogan-license-and-exclusive-rights)
 - [فارسی](#velora--پلتفرم-کاتالوگ-و-تجارت-خودرو)
 
 ---
@@ -44,7 +45,7 @@ The repository is intentionally self-contained: the web client can run with MSW 
 
 ## 2. Visual showcase
 
-All covers and posters are original vector illustrations composed deterministically from the real product sources: palette tokens from [`themes.ts`](src/Clients/web/src/theme/themes.ts), bilingual copy from [`messages.ts`](src/Clients/web/src/i18n/messages.ts), and the self-hosted Amiri, Cormorant Garamond and DM Sans font files. Regenerate the complete set with:
+Every cover and poster is captured from the **real running VELORA interface** — the actual Persian-first home page, every route, the cart and checkout states, and all 42 themes — then composed into a luxurious editorial frame with the self-hosted Amiri, Cormorant Garamond and DM Sans typefaces. Palette names and swatches come from [`themes.ts`](src/Clients/web/src/theme/themes.ts) and bilingual labels from [`messages.ts`](src/Clients/web/src/i18n/messages.ts). Regenerate the complete set with:
 
 ```powershell
 pnpm covers:generate
@@ -52,15 +53,15 @@ pnpm covers:generate
 
 Every asset is written under [`docs/covers/`](docs/covers) with a machine-readable [`manifest.json`](docs/covers/manifest.json).
 
-### 2.1 Top cover
+### 2.1 Top showcase — the actual home page
 
-![VELORA top cover — Persian and English bilingual automotive platform](docs/covers/velora-hero-cover.webp)
+![VELORA home page — live Persian-first home showcase](docs/covers/velora-home-showcase.webp)
 
 ### 2.2 Every page
 
-![Contact sheet of all 28 page covers](docs/covers/gallery/pages-overview.webp)
+![Contact sheet of all 29 page covers](docs/covers/gallery/pages-overview.webp)
 
-All 28 page covers (also listed with bilingual names and routes in the table below):
+All 29 page covers — 28 routes plus the checkout state inside `/cart` — also listed with bilingual names and routes in the table below:
 
 <table>
   <tr>
@@ -95,15 +96,18 @@ All 28 page covers (also listed with bilingual names and routes in the table bel
   </tr>
   <tr>
     <td width="25%"><img src="docs/covers/pages/21-cart.webp" alt="Cart page cover" width="100%"></td>
-    <td width="25%"><img src="docs/covers/pages/22-login.webp" alt="Sign in page cover" width="100%"></td>
-    <td width="25%"><img src="docs/covers/pages/23-register.webp" alt="Create an account page cover" width="100%"></td>
-    <td width="25%"><img src="docs/covers/pages/24-verify-email.webp" alt="Verify email page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/22-checkout.webp" alt="Checkout and purchase request page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/23-login.webp" alt="Sign in page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/24-register.webp" alt="Create an account page cover" width="100%"></td>
   </tr>
   <tr>
-    <td width="25%"><img src="docs/covers/pages/25-forgot-password.webp" alt="Reset password page cover" width="100%"></td>
-    <td width="25%"><img src="docs/covers/pages/26-reset-password.webp" alt="Choose a new password page cover" width="100%"></td>
-    <td width="25%"><img src="docs/covers/pages/27-mfa.webp" alt="Two-factor verification page cover" width="100%"></td>
-    <td width="25%"><img src="docs/covers/pages/28-not-found.webp" alt="Page not found page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/25-verify-email.webp" alt="Verify email page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/26-forgot-password.webp" alt="Reset password page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/27-reset-password.webp" alt="Choose a new password page cover" width="100%"></td>
+    <td width="25%"><img src="docs/covers/pages/28-mfa.webp" alt="Two-factor verification page cover" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="25%"><img src="docs/covers/pages/29-not-found.webp" alt="Page not found page cover" width="100%"></td>
   </tr>
 </table>
 
@@ -130,13 +134,14 @@ All 28 page covers (also listed with bilingual names and routes in the table bel
 | 19 | Cars, backed by evidence you can act on | خودرو، با اطلاعاتی که می‌توان به آن تکیه کرد | `/about` | celestial-gold | [cover](docs/covers/pages/19-about.webp) |
 | 20 | Luminous brand components | کامپوننت‌های نوری برند | `/styleguide` | prism-refract | [cover](docs/covers/pages/20-styleguide.webp) |
 | 21 | Cart | سبد خرید | `/cart` | bordeaux | [cover](docs/covers/pages/21-cart.webp) |
-| 22 | Sign in | ورود به حساب | `/login` | velvet | [cover](docs/covers/pages/22-login.webp) |
-| 23 | Create an account | ساخت حساب | `/register` | sakura-noir | [cover](docs/covers/pages/23-register.webp) |
-| 24 | Verify email | تأیید ایمیل | `/verify-email` | aurora | [cover](docs/covers/pages/24-verify-email.webp) |
-| 25 | Reset password | بازیابی رمز عبور | `/forgot-password` | lunar-silver | [cover](docs/covers/pages/25-forgot-password.webp) |
-| 26 | Choose a new password | تعیین رمز عبور جدید | `/reset-password` | amethyst | [cover](docs/covers/pages/26-reset-password.webp) |
-| 27 | Two-factor verification | تأیید دومرحله‌ای | `/mfa` | firouzeh-dawn | [cover](docs/covers/pages/27-mfa.webp) |
-| 28 | Page not found | صفحه پیدا نشد | `*` | rosso | [cover](docs/covers/pages/28-not-found.webp) |
+| 22 | Checkout & purchase request | ثبت درخواست خرید | `/cart` (checkout state) | celestial-gold | [cover](docs/covers/pages/22-checkout.webp) |
+| 23 | Sign in | ورود به حساب | `/login` | velvet | [cover](docs/covers/pages/23-login.webp) |
+| 24 | Create an account | ساخت حساب | `/register` | sakura-noir | [cover](docs/covers/pages/24-register.webp) |
+| 25 | Verify email | تأیید ایمیل | `/verify-email` | aurora | [cover](docs/covers/pages/25-verify-email.webp) |
+| 26 | Reset password | بازیابی رمز عبور | `/forgot-password` | lunar-silver | [cover](docs/covers/pages/26-forgot-password.webp) |
+| 27 | Choose a new password | تعیین رمز عبور جدید | `/reset-password` | amethyst | [cover](docs/covers/pages/27-reset-password.webp) |
+| 28 | Two-factor verification | تأیید دومرحله‌ای | `/mfa` | firouzeh-dawn | [cover](docs/covers/pages/28-mfa.webp) |
+| 29 | Page not found | صفحه پیدا نشد | `*` | rosso | [cover](docs/covers/pages/29-not-found.webp) |
 
 ### 2.3 All 42 themes
 
@@ -303,7 +308,7 @@ All 42 theme posters:
 1. **Bilingual product, structurally** — Persian routes at `/…` and English routes at `/en/…` share the same components and data contracts. The dictionary has 2,340 keys in both locales, direction and language derive from the URL, and numbers/dates are formatted with the active locale. The backend seeds original guides in both languages and SSR emits per-locale titles, descriptions, canonicals, `hreflang`, Open Graph tags and JSON-LD.
 2. **Curated catalog with provenance** — vehicle dossiers with specifications, trims, media variants, accent colors, BlurHash placeholders, price status (verified vs reference-only), readiness and publish gates. Public reads hide archived records and optionally require `Published`; reference prices never become structured `offers`. Current sample data: 29 vehicles, 13 brands.
 3. **Search and discovery** — Persian-aware normalization (`ی/ي`, `ک/ك`, digits, ZWNJ, diacritics), PostgreSQL FTS + `pg_trgm` hybrid ranking with a bounded two-phase candidate cap, suggestions, taxonomy-driven “similar vehicles”, structured query parsing for brand/model/year/body/fuel/transmission with honest “price not applied”, removable chips, URL-synced state, a Ctrl/Cmd+K command palette, and optional voice search with a graceful fallback.
-4. **Compare and decision tools** — side-by-side comparison with differences, best values, missing-data markers, shareable URL and QR code; flag-gated TCO explorer, weighted compare assistant, constraint-based trim finder, reverse budget, evidence passport and privacy-preserving k=10 market pulse with suppression and an explicit no-data state. Feature flags default off and fail closed.
+4. **Compare and decision tools** — side-by-side comparison with differences, best values, missing-data markers, shareable URL and QR code; flag-gated TCO explorer, weighted compare guide, constraint-based trim finder, reverse budget, evidence passport and privacy-preserving k=10 market pulse with suppression and an explicit no-data state. Feature flags default off and fail closed.
 5. **Favorites, garage and alerts** — per-user shortlist, collections, notes, saved searches, saved-search rules and a notification inbox; CSRF protection, anti-IDOR ownership checks, no mandatory PII, and conceptual/unverified records are never presented as sale-ready.
 6. **Commerce and sales** — purchase requests, manual/approved quotations, cart, order and delivery tracking, payment status tracking with receipt/proof upload, and a CRM pipeline with lead stages and quote creation. Payment provider/escrow integration and real finance compliance are intentionally not claimed yet.
 7. **Seller marketplace** — bilingual sell-your-car journey with explicit smart paste for VIN/specs, photo ordering and slots, completeness guidance, card preview, server-side form drafts for signed-in users, idempotent submission, private WebP photo processing, staff review queue with mandatory rejection reasons, withdraw with `If-Match`, audit/outbox events and owner-scoped notifications. Approval creates a submission decision, not a public catalog listing.
@@ -539,7 +544,7 @@ pnpm --dir src/Clients/web exec playwright install chromium
 pnpm covers:generate
 ```
 
-Outputs: top hero cover, 28 page covers under `docs/covers/pages/`, 42 theme posters under `docs/covers/themes/`, four gallery contact sheets under `docs/covers/gallery/`, and `docs/covers/manifest.json`.
+Outputs: the actual home-page showcase `docs/covers/velora-home-showcase.webp`, 29 live-UI page covers under `docs/covers/pages/` (28 routes + checkout state), 42 live-UI theme posters under `docs/covers/themes/`, four gallery contact sheets under `docs/covers/gallery/`, and `docs/covers/manifest.json`. The generator starts an isolated Vite server with MSW fixtures on its own port, never reuses previous assets, and captures the real UI with Playwright before composing frames and encoding WebP with Sharp.
 
 ---
 
@@ -613,12 +618,12 @@ pnpm openapi:check
 - **CI/staging:** the new public repository has not yet run GitHub Actions on this HEAD; Lighthouse, k6 calibrated load, ZAP/DAST, pen-test and release-gate evidence on staging/production are not yet verified.
 - **Devices/assistive tech:** real screen readers, real mobile devices, Firefox and Safari are not verified; visual regression is a local Windows/Chromium baseline.
 - **Email:** Mailpit local SMTP flow exists; real SMTP, SPF, DKIM, DMARC and deliverability are unverified.
-- **Deferred / gated:** passkeys/WebAuthn, realtime SSE, hybrid semantic search, AI assistant, 3D/AR/configurator, heavy motion effects and privacy-preserving analytics are deferred or default-off behind flags.
+- **Deferred / gated:** passkeys/WebAuthn, realtime SSE, hybrid semantic search, AI concierge, 3D/AR/configurator, heavy motion effects and privacy-preserving analytics are deferred or default-off behind flags.
 - **Owners:** Security, Legal/Compliance and Finance/Payments Go/No-Go owners are still unassigned.
 
-### License
+### License and ownership
 
-No open-source license has been granted yet. The source is published publicly for review and onboarding; unless a license is added, all rights are reserved by Mohammad Atash. See [`SECURITY.md`](SECURITY.md) for private vulnerability reporting.
+VELORA is **publicly visible but proprietary**. The repository is published publicly for review, evaluation and onboarding only; it is **not open source** and no license is granted to copy, modify, distribute, sublicense, publish or commercially use the code, design, illustrations, brand or documentation. All copyright, intellectual property and **all legal publication rights belong exclusively to Mohammad Atash**. `package.json` declares `"license": "UNLICENSED"`; see [`LICENSE`](LICENSE) for the full proprietary notice. For private vulnerability reporting, see [`SECURITY.md`](SECURITY.md).
 
 ---
 
@@ -648,6 +653,15 @@ No open-source license has been granted yet. The source is published publicly fo
 All commits, design decisions, illustrations, documentation and code in this repository are attributed to Mohammad Atash.
 
 ---
+
+## 13. Brand slogan, license and exclusive rights
+
+> ### VELORA — Cars, chosen with confidence.
+> **Persian:** ماشین، انتخاب مطمئن
+
+VELORA is a **public but proprietary** project. The source code, UI, 42-theme design system, screenshots, covers, posters, brand identity, documentation and all related materials are the exclusive property of **Mohammad Atash**. No open-source or commercial license is granted; the repository is public solely for review, evaluation and onboarding. **All legal publication rights, copyright and intellectual property belong only to Mohammad Atash.** Any copying, redistribution, modification, sublicensing, public republishing or commercial use without written permission is prohibited. See [`LICENSE`](LICENSE).
+
+---
 ---
 
 # VELORA — پلتفرم کاتالوگ و تجارت خودرو
@@ -658,7 +672,7 @@ VELORA یک **Modular Monolith** برای کشف، مقایسه، ارزش‌گ�
 
 > **وضعیت پروژه:** زیرساخت G1 و بیشتر MVP-0 پیاده‌سازی شده‌اند. دادهٔ خودروها فعلاً **نمونه (۲۹ خودرو از ۱۳ برند)** است و پیش از انتشار باید با دادهٔ تأییدشده جایگزین شود؛ پرداخت PSP/Escrow و `apply` واقعی ابری/PITR در فازهای بعدی هستند. شواهد مهندسی و شکاف‌های باقی‌مانده به‌صورت صادقانه در [`docs/roadmap/reality-matrix.md`](docs/roadmap/reality-matrix.md) و [`docs/dod/g1-readiness.md`](docs/dod/g1-readiness.md) ثبت شده‌اند.
 
-![کاور اصلی VELORA](docs/covers/velora-hero-cover.webp)
+![نمایش صفحهٔ اصلی واقعی VELORA](docs/covers/velora-home-showcase.webp)
 
 ## فهرست بخش‌های فارسی
 
@@ -674,6 +688,7 @@ VELORA یک **Modular Monolith** برای کشف، مقایسه، ارزش‌گ�
 - [۱۰. وضعیت پروژه و محدودیت‌های صادقانه](#۱۰-وضعیت-پروژه-و-محدودیتهای-صادقانه)
 - [۱۱. مستندات](#۱۱-مستندات)
 - [۱۲. نویسنده](#۱۲-نویسنده)
+- [۱۳. شعار برند، مجوز و حقوق انحصاری](#۱۳-شعار-برند-مجوز-و-حقوق-انحصاری)
 
 ---
 
@@ -695,7 +710,7 @@ VELORA با هر آگهی خودرو مثل یک «پرونده» رفتار م�
 
 ## ۲. نمایش بصری
 
-همهٔ کاورها و پوسترها تصویرسازی برداری اصیل و قطعی از منابع واقعی محصول‌اند: توکن‌های پالت از [`themes.ts`](src/Clients/web/src/theme/themes.ts)، متن دوزبانه از [`messages.ts`](src/Clients/web/src/i18n/messages.ts) و فایل‌های فونت خودمیزبان امیری، Cormorant Garamond و DM Sans. برای بازتولید کامل:
+همهٔ کاورها و پوسترها از **رابط واقعی و در حال اجرای VELORA** گرفته شده‌اند — صفحهٔ اصلی فارسی‌اول، همهٔ مسیرها، حالت‌های سبد خرید و ثبت درخواست خرید، و هر ۴۲ تم — و سپس در قاب تحریریه‌ای لوکس با فونت‌های خودمیزبان امیری، Cormorant Garamond و DM Sans ترکیب شده‌اند. نام و سواچ پالت‌ها از [`themes.ts`](src/Clients/web/src/theme/themes.ts) و برچسب‌های دوزبانه از [`messages.ts`](src/Clients/web/src/i18n/messages.ts) می‌آیند. برای بازتولید کامل:
 
 ```powershell
 pnpm covers:generate
@@ -703,9 +718,9 @@ pnpm covers:generate
 
 خروجی‌ها در [`docs/covers/`](docs/covers) همراه با [`manifest.json`](docs/covers/manifest.json) ذخیره می‌شوند.
 
-![کاور اصلی VELORA](docs/covers/velora-hero-cover.webp)
+![نمایش صفحهٔ اصلی واقعی VELORA](docs/covers/velora-home-showcase.webp)
 
-![گالری همهٔ ۲۸ صفحه](docs/covers/gallery/pages-overview.webp)
+![گالری همهٔ ۲۹ صفحه](docs/covers/gallery/pages-overview.webp)
 
 ![گالری تم‌ها ۱](docs/covers/gallery/themes-overview-1.webp)
 
@@ -713,8 +728,8 @@ pnpm covers:generate
 
 ![گالری تم‌ها ۳](docs/covers/gallery/themes-overview-3.webp)
 
-- **کاور اصلی:** `docs/covers/velora-hero-cover.webp` (بالا نمایش داده شد).
-- **کاور همهٔ ۲۸ صفحه:** `docs/covers/gallery/pages-overview.webp`، کاورهای فردی در `docs/covers/pages/` و جدول کامل ۲۸ صفحه با نام فارسی/انگلیسی در بخش انگلیسی بالا.
+- **نمایش صفحهٔ اصلی:** `docs/covers/velora-home-showcase.webp` (بالا نمایش داده شد) — اسکرین‌شات واقعی صفحهٔ اصلی فارسی.
+- **کاور همهٔ ۲۹ صفحه:** `docs/covers/gallery/pages-overview.webp`، کاورهای فردی در `docs/covers/pages/` و جدول کامل ۲۹ صفحه (۲۸ مسیر + حالت Checkout در `/cart`) با نام فارسی/انگلیسی در بخش انگلیسی بالا.
 - **پوستر همهٔ ۴۲ تم:** سه ورق گالری `docs/covers/gallery/themes-overview-1.webp` تا `-3.webp`، پوسترهای فردی در `docs/covers/themes/` و جدول کامل ۴۲ تم با نام فارسی/انگلیسی در بخش انگلیسی بالا. پنج تم روشن (`pearl-daylight`، `ivory-sand`، `zarrin-qalam`، `mah-kavir`، `firouzeh-dawn`) و نمونه‌های تیره به‌صورت جداگانه هم نمایش داده شده‌اند.
 
 ---
@@ -978,7 +993,7 @@ pnpm --dir src/Clients/web exec playwright install chromium
 pnpm covers:generate
 ```
 
-خروجی‌ها: کاور اصلی، ۲۸ کاور صفحه در `docs/covers/pages/`، ۴۲ پوستر تم در `docs/covers/themes/`، چهار ورق گالری در `docs/covers/gallery/` و `docs/covers/manifest.json`.
+خروجی‌ها: نمایش صفحهٔ اصلی واقعی در `docs/covers/velora-home-showcase.webp`، ۲۹ کاور صفحهٔ مبتنی بر رابط واقعی در `docs/covers/pages/` (۲۸ مسیر + حالت Checkout)، ۴۲ پوستر تم مبتنی بر رابط واقعی در `docs/covers/themes/`، چهار ورق گالری در `docs/covers/gallery/` و `docs/covers/manifest.json`. تولیدکننده یک سرور Vite جداگانه با MSW روی پورت اختصاصی بالا می‌آورد، دارایی‌های قبلی را بازاستفاده نمی‌کند و رابط واقعی را با Playwright ثبت و سپس با Sharp به WebP تبدیل می‌کند.
 
 ---
 
@@ -1055,9 +1070,9 @@ pnpm openapi:check
 - **معوق/پرچم‌دار:** Passkey/WebAuthn، Realtime SSE، جست‌وجوی معنایی هیبرید، دستیار هوشمند، 3D/AR/Configurator، افکت‌های سنگین حرکت و Analytics حریم‌محور معوق یا پیش‌فرض خاموش پشت پرچم‌اند.
 - **مالکان:** مالکان Go/No-Go برای Security، Legal/Compliance و Finance/Payments هنوز تعیین نشده‌اند.
 
-### مجوز
+### مجوز و مالکیت
 
-هیچ مجوز Open-Source تعیین نشده است. کد به‌صورت عمومی برای بازبینی و Onboarding منتشر شده است؛ تا افزودن مجوز، همهٔ حقوق متعلق به Mohammad Atash است. برای گزارش خصوصی آسیب‌پذیری به [`SECURITY.md`](SECURITY.md) مراجعه کنید.
+VELORA **عمومی و قابل مشاهده، اما اختصاصی (Proprietary)** است. این مخزن فقط برای بازبینی، ارزیابی و Onboarding به‌صورت عمومی منتشر شده است؛ **متن‌باز نیست** و هیچ مجوزی برای کپی، تغییر، توزیع، واگذاری، انتشار یا استفادهٔ تجاری از کد، طراحی، تصویرسازی‌ها، برند یا مستندات اعطا نشده است. تمامی حق نشر، مالکیت فکری و **همهٔ حقوق قانونی انتشار منحصراً متعلق به Mohammad Atash است**. فیلد `"license": "UNLICENSED"` در `package.json` ثبت شده و متن کامل اطلاعیهٔ اختصاصی در [`LICENSE`](LICENSE) آمده است. برای گزارش خصوصی آسیب‌پذیری به [`SECURITY.md`](SECURITY.md) مراجعه کنید.
 
 ---
 
@@ -1085,3 +1100,12 @@ pnpm openapi:check
 - مخزن: `MFCAtash/velora`
 
 همهٔ Commitها، تصمیم‌های طراحی، تصویرسازی‌ها، مستندات و کد این مخزن به Mohammad Atash نسبت داده می‌شوند.
+
+---
+
+## ۱۳. شعار برند، مجوز و حقوق انحصاری
+
+> ### VELORA — ماشین، انتخاب مطمئن
+> **English:** Cars, chosen with confidence
+
+VELORA یک پروژهٔ **عمومی اما اختصاصی** است. کد منبع، رابط کاربری، سیستم طراحی با ۴۲ تم، اسکرین‌شات‌ها، کاورها، پوسترها، هویت برند، مستندات و همهٔ مواد مرتبط، مالکیت انحصاری **Mohammad Atash** هستند. هیچ مجوز متن‌باز یا تجاری اعطا نشده است و مخزن فقط برای بازبینی، ارزیابی و Onboarding عمومی است. **همهٔ حقوق قانونی انتشار، حق نشر و مالکیت فکری منحصراً متعلق به Mohammad Atash است.** هرگونه کپی، بازتوزیع، تغییر، واگذاری، انتشار مجدد عمومی یا استفادهٔ تجاری بدون اجازهٔ کتبی ممنوع است. به [`LICENSE`](LICENSE) مراجعه کنید.

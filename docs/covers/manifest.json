@@ -1,6 +1,6 @@
 {
   "generatedBy": "tools/covers/generate-covers.mjs",
-  "hero": "docs/covers/velora-hero-cover.webp",
+  "hero": "docs/covers/velora-home-showcase.webp",
   "pages": [
     {
       "slug": "home",
@@ -136,7 +136,7 @@
       "theme": "pearl-daylight",
       "file": "docs/covers/pages/17-article-reader.webp",
       "en": "Editorial reader",
-      "fa": "خواندن مقاله"
+      "fa": "خوانندهٔ تحریریه"
     },
     {
       "slug": "offline",
@@ -171,10 +171,18 @@
       "fa": "سبد خرید"
     },
     {
+      "slug": "checkout",
+      "route": "/cart (checkout state)",
+      "theme": "celestial-gold",
+      "file": "docs/covers/pages/22-checkout.webp",
+      "en": "Checkout & purchase request",
+      "fa": "ثبت درخواست خرید"
+    },
+    {
       "slug": "login",
       "route": "/login",
       "theme": "velvet",
-      "file": "docs/covers/pages/22-login.webp",
+      "file": "docs/covers/pages/23-login.webp",
       "en": "Sign in",
       "fa": "ورود به حساب"
     },
@@ -182,7 +190,7 @@
       "slug": "register",
       "route": "/register",
       "theme": "sakura-noir",
-      "file": "docs/covers/pages/23-register.webp",
+      "file": "docs/covers/pages/24-register.webp",
       "en": "Create an account",
       "fa": "ساخت حساب"
     },
@@ -190,7 +198,7 @@
       "slug": "verify-email",
       "route": "/verify-email",
       "theme": "aurora",
-      "file": "docs/covers/pages/24-verify-email.webp",
+      "file": "docs/covers/pages/25-verify-email.webp",
       "en": "Verify email",
       "fa": "تأیید ایمیل"
     },
@@ -198,7 +206,7 @@
       "slug": "forgot-password",
       "route": "/forgot-password",
       "theme": "lunar-silver",
-      "file": "docs/covers/pages/25-forgot-password.webp",
+      "file": "docs/covers/pages/26-forgot-password.webp",
       "en": "Reset password",
       "fa": "بازیابی رمز عبور"
     },
@@ -206,7 +214,7 @@
       "slug": "reset-password",
       "route": "/reset-password",
       "theme": "amethyst",
-      "file": "docs/covers/pages/26-reset-password.webp",
+      "file": "docs/covers/pages/27-reset-password.webp",
       "en": "Choose a new password",
       "fa": "تعیین رمز عبور جدید"
     },
@@ -214,7 +222,7 @@
       "slug": "mfa",
       "route": "/mfa",
       "theme": "firouzeh-dawn",
-      "file": "docs/covers/pages/27-mfa.webp",
+      "file": "docs/covers/pages/28-mfa.webp",
       "en": "Two-factor verification",
       "fa": "تأیید دومرحله‌ای"
     },
@@ -222,7 +230,7 @@
       "slug": "not-found",
       "route": "*",
       "theme": "rosso",
-      "file": "docs/covers/pages/28-not-found.webp",
+      "file": "docs/covers/pages/29-not-found.webp",
       "en": "Page not found",
       "fa": "صفحه پیدا نشد"
     }
