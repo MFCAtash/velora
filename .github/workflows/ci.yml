@@ -623,6 +623,8 @@ jobs:
         run: node tools/security/check-terraform-budget.mjs
       - name: Static runtime wiring guardrails (no credentials)
         run: node tools/security/check-runtime-wiring.mjs
+      - name: Observability wiring guardrails (no credentials)
+        run: node tools/security/check-observability-wiring.mjs
       - name: CI/CD workflow guardrails (no credentials)
         run: node tools/security/check-ci-workflows.mjs
 

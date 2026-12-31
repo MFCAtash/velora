@@ -1,15 +1,34 @@
 # سیاست SLO + گزارش ماهانه (§۴۱.۹ + §۲۹ + §۳۴.۱۰)
 
-> **وضعیت (۲۰۲۶-۱۲-۲۵):** اهداف و alert ruleها تعریف شده‌اند و wiring محلی آن‌ها در compose
-> اضافه شد: collector متریک‌ها را روی `:8889` expose می‌کند، Prometheus همان‌جا + probe
-> `/health/ready` را scrape و `infra/observability/alert-rules.yaml` را load می‌کند و به
-> Alertmanager می‌فرستد (`docker/otel/config.yaml`، `docker/prometheus/prometheus.yml`،
-> `docker/alertmanager/alertmanager.yml`، `docker/blackbox/blackbox.yml`).
+> **وضعیت (فاز ۴ — ۲۰۲۶-۱۲-۳۱):** اهداف و ۱۹ alert rule (۸ page + ۱۱ ticket) در چهار گروه
+> `velora-slo-availability`، `velora-slo-latency`، `velora-slo-outbox`، `velora-slo-email`
+> تعریف شده‌اند و wiring محلی آن‌ها در compose اضافه شد: collector متریک‌ها را روی `:8889`
+> expose می‌کند، Prometheus همان‌جا + probe `/health/ready` + probe `/healthz` در alert-forwarder
+> + scrape خود Alertmanager/blackbox را انجام می‌دهد و `infra/observability/alert-rules.yaml`
+> را load و به Alertmanager می‌فرستد (`docker/otel/config.yaml`،
+> `docker/prometheus/prometheus.yml`، `docker/alertmanager/alertmanager.yml`،
+> `docker/blackbox/blackbox.yml`). در فاز ۴ این‌ها اضافه/سخت شدند:
+> - هر ۱۹ alert دارای `annotations.runbook_url` به runbook موجود در repo است
+>   (`runbooks/on-call.md`، `runbooks/outbox-relay.md`، `docs/operations/email-delivery.md`) و
+>   کاتالوگ کامل alertها/مسیرها در [`runbooks/on-call.md`](runbooks/on-call.md) است.
+> - هشدارهای `VeloraAlertmanagerDown`، `VeloraAlertForwarderDown` (self-monitoring خط هشدار) و
+>   `VeloraOutboxBacklogOld` (سن قدیمی‌ترین pending outbox >۶۰s) اضافه شدند؛
+>   `VeloraOutboxDeadLettered` هم counter و هم gauge ردیف‌های dead-letter را پوشش می‌دهد و
+>   `VeloraOutboxFailureRateHigh` برچسب `module` را حفظ می‌کند.
+> - Alertmanager مسیرهای صریح `page` (تکرار ۱h) و `ticket` (تکرار ۱۲h) و `inhibit_rules` برای
+>   جلوگیری از نویز symptom هنگام `VeloraReadinessUnhealthy`/`VeloraTelemetryPipelineDown` دارد.
+> - داشبورد Grafana پنل‌های burn-rate (۱h/۶h/۳d)، oldest pending outbox، P95 جست‌وجو، و سلامت
+>   Alertmanager/alert-forwarder را دارد.
+> - گارد ایستای جدید `pnpm security:observability` (`tools/security/check-observability-wiring.mjs` +
+>   تست‌های Node) قواعد/runbookها/متریک‌ها/مسیرها/dashboard را enforce می‌کند و اسکریپت drill
+>   `tools/ops/alert-drill.mjs` (`pnpm alerts:drill`) برای تست تحویل synthetic alert (page/ticket،
+>   firing/resolved) اضافه شده است.
 > **با این حال هیچ‌کدام runtime تأییدنشده‌اند:** Docker/WSL در این محیط در دسترس نیست،
 > `compose up` اجرا نشده و scrape/firing واقعی مشاهده نشده؛ بررسی فعلی config/static است
-> (`tools/security/check-runtime-wiring.mjs`). Alertmanager فقط sink محلی دارد (بدون paging/email)
-> و بک‌اند ابری Prometheus/Alertmanager در Terraform نیست (کار P5/G4). export واقعی OTLP با
-> exporter debug در collector مستقل native اثبات شده بود (قلم ۱۱ G1)، نه scrape Prometheus.
+> (`tools/security/check-runtime-wiring.mjs` و `security:observability`). alert-forwarder فقط
+> sink محلی دارد (بدون paging/email واقعی) و بک‌اند ابری Prometheus/Alertmanager در Terraform
+> نیست (کار P5/G4). export واقعی OTLP با exporter debug در collector مستقل native اثبات شده بود
+> (قلم ۱۱ G1)، نه scrape Prometheus.
 > در ۲۰۲۶-۱۲-۲۵ هشدار `VeloraCartRedisFallback` بر پایهٔ gauge
 > `velora.cart.redis_fallback_active` اضافه شد؛ metric با unit/integration محلی و alert با
 > static check تأیید شده‌اند، اما firing واقعی آن هم تا اجرای compose تأییدنشده است.
@@ -53,7 +72,13 @@ gateهای readiness ‏(60s/600s) عمداً سست‌تر از SLO هستند 
 - بودجهٔ خطای 99.9% در 30 روز ≈ **43 دقیقه** downtime معادل.
 - alertها در `infra/observability/alert-rules.yaml` (گروه‌های `velora-slo-availability`،
   ‏`velora-slo-latency`، ‏`velora-slo-outbox`، ‏`velora-slo-email`) با روش multi-window/multi-burn-rate:
-  ‏page سریع ‏14.4× ‏(1h+5m)، ‏page کند ‏6× ‏(6h+30m)، ‏ticket ‏3×/1× ‏(1d/3d).
+  ‏page سریع ‏14.4× ‏(1h+5m)، ‏page کند ‏6× ‏(6h+30m)، ‏ticket ‏>1× ‏(3d+6h).
+- برچسب `slo` در قواعد هشدار یکی از `availability`، `latency`، `search-latency`، `outbox`،
+  `email` است؛ مسیر هر alert و runbook آن در [`runbooks/on-call.md`](runbooks/on-call.md) فهرست
+  شده و با `pnpm security:observability` بررسی می‌شود.
+- **سیاست error budget:** وقتی `VeloraApiFastBurnRate` firing است، انتشار/دیپلوی جدید تا رفع
+  علت متوقف می‌شود؛ وقتی بودجه ۳۰روزه تمام شد، تمرکز تیم روی reliability freeze و اقدامات
+  اصلاحی است تا بودجه دوباره پر شود (مالک تصمیم: incident commander + product owner).
 - نام metricها در فایل rules، ترجمهٔ Prometheus از نام‌های OTel است (نقطه→`_`، پسوند `_total`
   برای counter، واحد `s→_seconds` و `ms→_milliseconds`) — **قبل از فعال‌سازی روی اولین scrape
   واقعی راستی‌آزمایی شود** (در هدر فایل rules هم ثبت شده).
@@ -74,10 +99,21 @@ gateهای readiness ‏(60s/600s) عمداً سست‌تر از SLO هستند 
 
 ## شدت‌بندی alert
 
-| شدت | موارد | واکنش |
+| شدت | موارد (نام alert) | واکنش |
 |---|---|---|
-| **page** | burn-rate سریع/کند، dead-letter ‏>0 (outbox/ایمیل)، readiness probe ‏2m ناموفق، scrape ‏OTel collector ‏2m ناموفق | اقدام فوری (نقش‌ها و مسیر تشدید: [`runbooks/on-call.md`](runbooks/on-call.md)؛ receiver واقعی تا soft-launch تنظیم/تست شود) |
-| **ticket** | latency ‏P95 ‏API/Search، نرخ شکست ارسال outbox/ایمیل، relay ایمیل پیکربندی‌نشده، backlog قدیمی ایمیل (>600s)، مدت batch ‏p95 ‏>5s، burn ‏3d ‏>1، scrape ‏blackbox-exporter ‏2m ناموفق، fallback فعال cart (Redis در دسترس نیست) | رسیدگی در ساعات کاری، قبل از اتمام بودجه |
+| **page** | `VeloraApiFastBurnRate`، `VeloraApiSlowBurnRate`، `VeloraReadinessUnhealthy`، `VeloraTelemetryPipelineDown`، `VeloraAlertmanagerDown`، `VeloraAlertForwarderDown`، `VeloraOutboxDeadLettered`، `VeloraEmailOutboxDeadLettered` | اقدام فوری (ack ظرف ۱۵ دقیقه، تشدید T+15/T+30؛ نقش‌ها و مسیر: [`runbooks/on-call.md`](runbooks/on-call.md)؛ receiver واقعی تا soft-launch تنظیم/تست شود) |
+| **ticket** | `VeloraApiBudgetBurnTicket`، `VeloraApiLatencyP95High`، `VeloraSearchLatencyP95High`، `VeloraCartRedisFallback`، `VeloraProbeExporterDown`، `VeloraOutboxFailureRateHigh`، `VeloraOutboxBatchDurationHigh`، `VeloraOutboxBacklogOld`، `VeloraEmailOutboxFailureRateHigh`، `VeloraEmailOutboxNotConfigured`، `VeloraEmailOutboxBacklogOld` | رسیدگی در ساعات کاری، قبل از اتمام بودجه |
+
+## بازبینی هفتگی KPI/SLO (weekly review)
+
+- **مالک:** product owner + engineering on-call (تا پیش از soft-launch به‌صورت رسمی نام‌گذاری شود؛
+  در [`launch-readiness.md`](launch-readiness.md) به‌عنوان آیتم باز ثبت شده است).
+- **ورودی‌ها:** داشبورد Grafana `velora-overview`، شمار firing/مدت هر alert و alertهای inhibited،
+  درصد بودجهٔ باقی‌مانده و burn rate، P95 API/Search، outbox lag/dead-letter، email
+  backlog/dead-letter، cart fallback، سلامت scrape/Alertmanager/alert-forwarder و وضعیت backup.
+- **خروجی:** تصمیم‌های اقدام‌پذیر (مالک/تاریخ)، تیونینگ آستانه‌ها فقط با baseline واقعی، و
+  به‌روزرسانی runbook در همان هفته؛ صورت‌جلسه در incident log/issue ثبت شود.
+- **بازبینی ماهانه:** گزارش کامل ماهانه طبق چک‌لیست پایین این سند.
 
 ## SLIهای آینده (تعریف آماده، فعال‌سازی با فاز مربوطه)
 

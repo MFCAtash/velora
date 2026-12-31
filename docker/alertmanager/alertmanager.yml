@@ -1,21 +1,44 @@
 route:
   receiver: oncall-webhook
-  group_by: ["alertname", "severity"]
+  group_by: ["alertname", "severity", "slo"]
   group_wait: 10s
   group_interval: 1m
   repeat_interval: 4h
   routes:
-    # Page alerts keep the short repeat; tickets wait until the next business-day queue.
+    # Page alerts re-notify every hour until resolved; the on-call runbook requires
+    # acknowledgement within 15 minutes and escalation at 15/30 minutes (no native ack
+    # here; the pager/webhook destination owns that).
+    - matchers:
+        - severity="page"
+      receiver: oncall-webhook
+      repeat_interval: 1h
+    # Ticket alerts wait for the next business-day queue.
     - matchers:
         - severity="ticket"
       receiver: oncall-webhook
       repeat_interval: 12h
+
+# Suppress downstream symptom alerts while a root-cause page is firing so the on-call
+# sees the actionable alert first. Source/target alert names are pinned by
+# tools/security/lib/observability-wiring.mjs.
+inhibit_rules:
+  - source_matchers:
+      - alertname = "VeloraReadinessUnhealthy"
+    target_matchers:
+      - alertname =~ "VeloraApiLatencyP95High|VeloraSearchLatencyP95High|VeloraOutboxFailureRateHigh|VeloraOutboxBatchDurationHigh|VeloraOutboxBacklogOld"
+  - source_matchers:
+      - alertname = "VeloraTelemetryPipelineDown"
+    target_matchers:
+      - alertname =~ "VeloraApiFastBurnRate|VeloraApiSlowBurnRate|VeloraApiBudgetBurnTicket|VeloraApiLatencyP95High|VeloraSearchLatencyP95High|VeloraOutboxDeadLettered|VeloraOutboxFailureRateHigh|VeloraOutboxBatchDurationHigh|VeloraOutboxBacklogOld|VeloraEmailOutboxDeadLettered|VeloraEmailOutboxFailureRateHigh|VeloraEmailOutboxNotConfigured|VeloraEmailOutboxBacklogOld|VeloraCartRedisFallback"
 
 receivers:
   # All alerts are delivered to the alert-forwarder sidecar (tools/ops/alert-forwarder.mjs).
   # The sidecar forwards them to the real pager/chat/email webhook from ALERT_FORWARD_URL /
   # ALERT_FORWARD_TOKEN (deployment secret manager). No URLs or tokens live in this file.
   # Local compose without ALERT_FORWARD_URL uses the sidecar's explicit local-sink mode.
+  # If both Alertmanager and the forwarder are healthy but the destination is down, the
+  # sidecar returns 502 and Alertmanager retries; a separate external dead-man's switch
+  # is still required to detect a completely silent alerting path.
   - name: oncall-webhook
     webhook_configs:
       - url: http://alert-forwarder:8080/alerts

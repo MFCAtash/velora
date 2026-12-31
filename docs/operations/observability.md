@@ -71,6 +71,45 @@
   منفی آن تأیید شده، اما scrape/firing واقعی روی Prometheus/Alertmanager هنوز تأییدنشده است.
   جزئیات در `docs/operations/email-delivery.md`.
 
+## سخت‌سازی فاز ۴ — مانیتورینگ، هشدار و آمادگی عملیاتی (۲۰۲۶-۱۲-۳۱)
+
+- **کاتالوگ alert و runbook:** `infra/observability/alert-rules.yaml` اکنون ۱۹ alert (۸ page +
+  ۱۱ ticket) دارد؛ همه دارای `annotations.runbook_url` به runbook موجود هستند
+  (`runbooks/on-call.md`، `runbooks/outbox-relay.md`، `docs/operations/email-delivery.md`).
+  کاتالوگ کامل، مسیر page/ticket، ماتریس escalation و چک‌لیست incident در
+  [`runbooks/on-call.md`](runbooks/on-call.md) است.
+- **پوشش جدید:** `VeloraOutboxBacklogOld` (سن قدیمی‌ترین pending >۶۰s معادل Degraded در readiness؛
+  `VeloraOutboxDeadLettered` هم gauge و هم counter را می‌بیند؛ `VeloraOutboxFailureRateHigh`
+  برچسب `module` را حفظ می‌کند) و self-monitoring خط هشدار:
+  `VeloraAlertmanagerDown` (`up{job="alertmanager"} == 0`) و `VeloraAlertForwarderDown`
+  (probe blackbox روی `/healthz` سرویس alert-forwarder).
+- **Prometheus:** jobهای جدید `alertmanager` و `blackbox-forwarder` (target
+  `http://alert-forwarder:8080/healthz`) اضافه شدند؛ jobهای قبلی `otel-collector`، `blackbox`
+  (روی `/health/ready`)، `blackbox-exporter` و `prometheus` حفظ شدند.
+- **Alertmanager:** مسیر ریشه `oncall-webhook`، مسیر صریح `page` (repeat 1h) و `ticket`
+  (repeat 12h)، `group_by` شامل `slo`، و `inhibit_rules` برای suppress کردن symptomها هنگام
+  `VeloraReadinessUnhealthy` یا `VeloraTelemetryPipelineDown`. هیچ URL/token خارجی در فایل
+  نیست؛ مقصد واقعی فقط از `ALERT_FORWARD_URL`/`ALERT_FORWARD_TOKEN` در secret manager محیط
+  استقرار می‌آید. چون alertهای self-monitoring هم از همان مسیر forwarder عبور می‌کنند، یک
+  external dead-man's switch برای تشخیص سکوت کامل مسیر هشدار لازم است (در `on-call.md` ثبت شده،
+  **هنوز configure/test نشده**).
+- **Grafana:** داشبورد `velora-overview.json` نسخهٔ ۲ با پنل‌های burn-rate (۱h/۶h/۳d مطابق آستانه‌های
+  alert)، outbox oldest pending، P95 جست‌وجو (SLO ۳۰۰ms)، و سلامت Alertmanager/alert-forwarder
+  تکمیل شد؛ provisioning همچنان فقط‌خواندنی است (`allowUiUpdates: false`، datasource `editable:
+  false`).
+- **گارد ایستا و تست:** `tools/security/lib/observability-wiring.mjs` +
+  `tools/security/check-observability-wiring.mjs` + تست‌های Node (در `pnpm quality:test`) اضافه
+  شد و با `pnpm security:observability` اجرا می‌شود. این گارد شکل قواعد، وجود فایل runbook برای
+  هر `runbook_url`، حضور همهٔ alertها در کاتالوگ on-call، اشتقاق نام متریک‌های `velora_*` از
+  `VeloraDiagnostics.cs`، وجود jobهای scrape ارجاع‌شده، route/receiver/inhibitها، نبود secret
+  hardcode، JSON داشبورد/provisioning read-only و پنل‌های الزامی را بررسی می‌کند.
+- **Drill/آمادگی:** `tools/ops/alert-drill.mjs` (`pnpm alerts:drill -- --url ...`) payloadهای
+  synthetic Alertmanager برای page/ticket و firing/resolved را به `/alerts` می‌فرستد، `/healthz`
+  را بررسی می‌کند و در حالت `--require-forward` اگر forwarder در `local-sink` باشد fail می‌شود.
+  رویهٔ kill-switch drill و شکاف‌های شناخته‌شده (نبود kill-switch runtime برای پرداخت و انتشار
+  عمومی کاتالوگ) در [`runbooks/on-call.md`](runbooks/on-call.md) ثبت شده است. **این drillها فقط
+  محلی/آفلاین تست شده‌اند؛ اجرای واقعی روی staging با مقصد pager/chat/email هنوز تأییدنشده است.**
+
 ## محدودیت صادقانه
 - **OTLP export در این محیط اجرا نشده** (Docker daemon در دسترس نیست)؛ فقط wiring + collector
   config؛ اثبات runtime قبلی با collector مستقل native (۲۰۲۶-۱۲-۱۲) فقط traces/metrics را با

@@ -5,12 +5,12 @@
   "graphTooltip": 1,
   "id": null,
   "uid": "velora-overview",
-  "title": "VELORA — API, Outbox & Email SLO Overview",
-  "description": "Golden-signal and SLO dashboard for the VELORA API. Metric names match infra/observability/alert-rules.yaml; verify on the first real Prometheus scrape and tune after a 30-day baseline.",
-  "tags": ["velora", "slo"],
+  "title": "VELORA — API, Outbox, Email & Alerting SLO Overview",
+  "description": "Golden-signal, SLO burn-rate and alerting-pipeline dashboard for VELORA. Metric names, burn-rate thresholds and runbook links match infra/observability/alert-rules.yaml; verify on the first real Prometheus scrape and tune after a 30-day baseline.",
+  "tags": ["velora", "slo", "alerting"],
   "timezone": "browser",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "30s",
   "time": { "from": "now-6h", "to": "now" },
   "templating": {
@@ -341,6 +341,16 @@
           "refId": "C",
           "expr": "min(up{job=\"blackbox-exporter\"})",
           "legendFormat": "blackbox-exporter up"
+        },
+        {
+          "refId": "D",
+          "expr": "min(up{job=\"alertmanager\"})",
+          "legendFormat": "alertmanager up"
+        },
+        {
+          "refId": "E",
+          "expr": "min(probe_success{instance=~\".*alert-forwarder.*/healthz.*\"})",
+          "legendFormat": "alert-forwarder probe"
         }
       ],
       "fieldConfig": {
@@ -348,6 +358,103 @@
           "min": 0,
           "max": 1,
           "custom": { "drawStyle": "line", "fillOpacity": 0, "lineInterpolation": "stepAfter" }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 17,
+      "type": "timeseries",
+      "title": "API error-budget burn rate (1h / 6h / 3d vs 99.9% SLO)",
+      "gridPos": { "x": 0, "y": 41, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "velora-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "(1 - (sum(rate(http_server_request_duration_seconds_count{http_response_status_code!~\"5..\"}[1h])) / sum(rate(http_server_request_duration_seconds_count[1h])))) / 0.001",
+          "legendFormat": "burn 1h (page >14.4)"
+        },
+        {
+          "refId": "B",
+          "expr": "(1 - (sum(rate(http_server_request_duration_seconds_count{http_response_status_code!~\"5..\"}[6h])) / sum(rate(http_server_request_duration_seconds_count[6h])))) / 0.001",
+          "legendFormat": "burn 6h (page >6)"
+        },
+        {
+          "refId": "C",
+          "expr": "(1 - (sum(rate(http_server_request_duration_seconds_count{http_response_status_code!~\"5..\"}[3d])) / sum(rate(http_server_request_duration_seconds_count[3d])))) / 0.001",
+          "legendFormat": "burn 3d (ticket >1)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": { "drawStyle": "line", "fillOpacity": 10 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 1 },
+              { "color": "red", "value": 6 },
+              { "color": "dark-red", "value": 14.4 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 18,
+      "type": "timeseries",
+      "title": "Outbox oldest pending age (s)",
+      "gridPos": { "x": 12, "y": 41, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "velora-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max(velora_outbox_oldest_pending_age_seconds)",
+          "legendFormat": "oldest pending (s)"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": { "drawStyle": "line", "fillOpacity": 10 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 60 },
+              { "color": "red", "value": 600 }
+            ]
+          }
+        },
+        "overrides": []
+      }
+    },
+    {
+      "id": 19,
+      "type": "timeseries",
+      "title": "Search latency P95 by route (SLO 300ms)",
+      "gridPos": { "x": 0, "y": 49, "w": 24, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "velora-prometheus" },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum(rate(http_server_request_duration_seconds_bucket{http_route=~\"/api/v1/catalog/vehicles/?|/api/v1/catalog/vehicles/search/suggestions/?\"}[5m])) by (le, http_route))",
+          "legendFormat": "{{http_route}}"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "custom": { "drawStyle": "line", "fillOpacity": 10 },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "red", "value": 0.3 }
+            ]
+          }
         },
         "overrides": []
       }

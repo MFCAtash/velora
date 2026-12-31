@@ -170,6 +170,7 @@ function requiredCiGates(ci, failures) {
     'check-terraform-seller-photos.mjs',
     'check-terraform-budget.mjs',
     'check-runtime-wiring.mjs',
+    'check-observability-wiring.mjs',
     'check-ci-workflows.mjs',
     'tools/perf/k6/smoke.js',
     '--lc-ctype=C.UTF-8 --lc-collate=C.UTF-8',
@@ -200,6 +201,7 @@ function verifyJobChecks(ci, cd, failures) {
   requireText(failures, 'cd.yml', cdVerify, 'gitleaks/gitleaks-action@');
   requireText(failures, 'cd.yml', cdVerify, 'anchore/sbom-action@');
   requireText(failures, 'cd.yml', cdVerify, 'tools/security/check-ci-workflows.mjs');
+  requireText(failures, 'cd.yml', cdVerify, 'tools/security/check-observability-wiring.mjs');
   requireText(failures, 'cd.yml', cdVerify, 'GITLEAKS_ENABLE_COMMENTS: "false"');
   for (const [label, block] of [
     ['ci.yml backend service', ciBackend],

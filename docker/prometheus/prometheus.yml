@@ -33,9 +33,31 @@ scrape_configs:
       - target_label: __address__
         replacement: blackbox-exporter:9115
 
+  # Probes the alert-forwarder sidecar /healthz so a dead receiver is visible in Prometheus/Grafana.
+  - job_name: blackbox-forwarder
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets: ["http://alert-forwarder:8080/healthz"]
+        labels:
+          probe: alert-forwarder
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+
   - job_name: blackbox-exporter
     static_configs:
       - targets: ["blackbox-exporter:9115"]
+
+  # Alertmanager exposes Prometheus metrics on :9093/metrics; monitored by VeloraAlertmanagerDown.
+  - job_name: alertmanager
+    static_configs:
+      - targets: ["alertmanager:9093"]
 
   - job_name: prometheus
     static_configs:

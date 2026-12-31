@@ -1,13 +1,18 @@
 # VELORA base alert rules (G1 exit criterion 3 — SLO/alert definitions).
 #
-# Status: DEFINED and YAML-validated 2026-12-12. Wired into the local compose
-# observability stack (2026-12-23): docker/otel/config.yaml exposes metrics on
-# :8889, docker/prometheus/prometheus.yml scrapes the collector and a blackbox
-# /health/ready probe, mounts this file as rule_files, and routes to Alertmanager.
+# Status: DEFINED and YAML-validated 2026-12-12, hardened in Phase 4 (2026-12-31):
+# every alert carries an annotations.runbook_url pointing at a committed runbook, the
+# alerting pipeline itself is monitored (Alertmanager scrape + alert-forwarder health
+# probe), outbox backlog age is alerted, and the package is enforced by the static
+# guard tools/security/lib/observability-wiring.mjs (`pnpm security:observability`).
+# Wired into the local compose observability stack (2026-12-23): docker/otel/config.yaml
+# exposes metrics on :8889, docker/prometheus/prometheus.yml scrapes the collector,
+# Alertmanager, blackbox exporter and blackbox probes (/health/ready and the
+# alert-forwarder /healthz), mounts this file as rule_files, and routes to Alertmanager.
 # Runtime firing is NOT yet verified on this host (Docker/WSL unavailable); cloud
 # Prometheus/Alertmanager deployment remains P5/G4 work (see
-# docs/operations/P5-P6-Deployment-Launch.md). Verify every metric name against
-# the first real scrape and tune thresholds after a 30-day baseline.
+# docs/operations/P5-P6-Deployment-Launch.md and runbooks/on-call.md). Verify every
+# metric name against the first real scrape and tune thresholds after a 30-day baseline.
 #
 # Metric naming: rules use the Prometheus names expected from the OTel
 # collector prometheus exporter (resource_to_telemetry_conversion enabled):
@@ -15,15 +20,20 @@
 # s -> "_seconds" and ms -> "_milliseconds". Source instruments in code:
 #   - src/BuildingBlocks/Velora.BuildingBlocks.Application/Diagnostics/VeloraDiagnostics.cs
 #     (velora.outbox.processed/.failed/.dead_lettered, velora.outbox.batch.duration,
+#      velora.outbox.pending/.dead_lettered/.oldest_pending_age,
 #      velora.cart.redis_fallback_active gauge updated by RedisCartSessionStore,
 #      velora.email.outbox.sent/.failed/.dead_lettered/.not_configured counters,
 #      velora.email.outbox.pending/.dead_lettered/.oldest_pending_age gauges updated by
 #      EmailOutboxHealthCheck)
 #   - src/Host/Velora.Api/Infrastructure/Observability.cs
 #     (AspNetCore + Runtime instrumentation -> http.server.request.duration etc.)
-# Prerequisites for the probe-based rules: the blackbox job in
-# docker/prometheus/prometheus.yml probing /health/ready, and a Prometheus
-# scrape target fed by the collector's prometheus exporter.
+# Prerequisites for the probe-based rules: the blackbox jobs in
+# docker/prometheus/prometheus.yml probing /health/ready and alert-forwarder /healthz,
+# the alertmanager scrape job, and a Prometheus scrape target fed by the collector's
+# prometheus exporter.
+#
+# runbook_url uses a repo-relative path so the static guard can verify the file exists;
+# a notification template or deployment layer may prefix it with the public docs origin.
 groups:
   - name: velora-slo-availability
     rules:
@@ -44,8 +54,8 @@ groups:
           slo: availability
         annotations:
           summary: "VELORA API fast error-budget burn ({{ $labels.instance }})"
-          description: "API is burning its 30d error budget at >14.4x. Check /health/ready, recent deploys and outbox lag. Runbook: docs/operations/slo.md"
-          runbook: "docs/operations/slo.md"
+          description: "API is burning its 30d error budget at >14.4x (1h and 5m windows). Freeze deploys, check /health/ready, recent releases and outbox lag."
+          runbook_url: "docs/operations/runbooks/on-call.md"
 
       - alert: VeloraApiSlowBurnRate
         expr: |
@@ -60,8 +70,8 @@ groups:
           slo: availability
         annotations:
           summary: "VELORA API slow error-budget burn ({{ $labels.instance }})"
-          description: "API error budget burning at >6x over 6h/30m windows. Investigate within the hour. Runbook: docs/operations/slo.md"
-          runbook: "docs/operations/slo.md"
+          description: "API error budget is burning at >6x over 6h and 30m windows. Investigate within the hour."
+          runbook_url: "docs/operations/runbooks/on-call.md"
 
       - alert: VeloraApiBudgetBurnTicket
         expr: |
@@ -76,8 +86,8 @@ groups:
           slo: availability
         annotations:
           summary: "VELORA API error budget burning above sustainable rate"
-          description: "3d burn rate >1 against the 99.9% SLO. Plan a fix before the budget is exhausted. Runbook: docs/operations/slo.md"
-          runbook: "docs/operations/slo.md"
+          description: "3d and 6h burn rate >1 against the 99.9% SLO. Plan a fix before the budget is exhausted."
+          runbook_url: "docs/operations/runbooks/on-call.md"
 
       # Uses the blackbox_exporter /health/ready probe wired in compose (runtime firing
       # still unverified until compose runs on a Docker-capable host).
@@ -91,7 +101,8 @@ groups:
           slo: availability
         annotations:
           summary: "VELORA readiness probe failing ({{ $labels.instance }})"
-          description: "/health/ready is not succeeding for 2m. Likely DB unreachable or outbox saturated (lag>=600s/dead letters). Runbook: docs/operations/slo.md"
+          description: "/health/ready is not succeeding for 2m. Likely DB unreachable or outbox saturated (lag>=600s/dead letters)."
+          runbook_url: "docs/operations/runbooks/on-call.md"
 
       # The blackbox probe only sees non-200 responses, so the Degraded cart
       # fallback (still HTTP 200) has its own gauge from VeloraDiagnostics.
@@ -105,7 +116,8 @@ groups:
           slo: availability
         annotations:
           summary: "VELORA cart is using the in-process Redis fallback"
-          description: "Redis is unreachable and carts are per-instance (lost on restart, not shared across replicas) for 1m. Check Redis/ElastiCache connectivity, TLS settings and cart fallback logs. Runbook: docs/operations/slo.md"
+          description: "Redis is unreachable and carts are per-instance (lost on restart, not shared across replicas) for 1m. Check Redis/ElastiCache connectivity, TLS settings and cart fallback logs."
+          runbook_url: "docs/operations/runbooks/on-call.md"
 
       # The collector job scrapes the OTel prometheus exporter (:8889).
       - alert: VeloraTelemetryPipelineDown
@@ -116,10 +128,11 @@ groups:
           slo: availability
         annotations:
           summary: "VELORA OTel collector scrape failing ({{ $labels.instance }})"
-          description: "No scrape success for 2m. API telemetry/alerts are blind; check the collector container/logs and Otel__Endpoint. Runbook: docs/operations/slo.md"
+          description: "No scrape success for 2m. API telemetry/alerts are blind; check the collector container/logs and Otel__Endpoint."
+          runbook_url: "docs/operations/runbooks/on-call.md"
 
       # Blackbox probe for /health/ready feeds VeloraReadinessUnhealthy; if the probe exporter
-      # itself is down the readiness signal disappears, so page on that too.
+      # itself is down the readiness signal disappears, so alert on that too.
       - alert: VeloraProbeExporterDown
         expr: up{job="blackbox-exporter"} == 0
         for: 2m
@@ -128,7 +141,36 @@ groups:
           slo: availability
         annotations:
           summary: "VELORA blackbox exporter scrape failing ({{ $labels.instance }})"
-          description: "Readiness probes are not being collected for 2m. Check the blackbox-exporter container. Runbook: docs/operations/slo.md"
+          description: "Readiness probes are not being collected for 2m. Check the blackbox-exporter container."
+          runbook_url: "docs/operations/runbooks/on-call.md"
+
+      # Alerting-pipeline self-monitoring. If Alertmanager is down, Prometheus still
+      # evaluates rules but nothing is routed; this alert is visible in Prometheus/Grafana
+      # and requires an external dead-man's switch for guaranteed paging.
+      - alert: VeloraAlertmanagerDown
+        expr: up{job="alertmanager"} == 0
+        for: 2m
+        labels:
+          severity: page
+          slo: availability
+        annotations:
+          summary: "VELORA Alertmanager scrape failing ({{ $labels.instance }})"
+          description: "Alertmanager is not scrapeable for 2m; alert delivery is interrupted. Check the alertmanager container/config and the external dead-man's switch."
+          runbook_url: "docs/operations/runbooks/on-call.md"
+
+      # The forwarder /healthz probe proves the Alertmanager receiver sidecar is alive.
+      # This alert also travels through that same sidecar, so an external dead-man's
+      # switch remains required to cover a complete forwarder outage.
+      - alert: VeloraAlertForwarderDown
+        expr: probe_success{instance=~".*alert-forwarder.*/healthz.*"} == 0
+        for: 2m
+        labels:
+          severity: page
+          slo: availability
+        annotations:
+          summary: "VELORA alert-forwarder health probe failing ({{ $labels.instance }})"
+          description: "The alert-forwarder sidecar did not answer /healthz for 2m; Alertmanager webhooks are not being delivered. Check the container and ALERT_FORWARD_URL mode."
+          runbook_url: "docs/operations/runbooks/on-call.md"
 
   - name: velora-slo-latency
     rules:
@@ -136,14 +178,15 @@ groups:
       - alert: VeloraApiLatencyP95High
         expr: |
           histogram_quantile(0.95,
-            sum(rate(http_server_request_duration_seconds_bucket{http_route!="/health/live"}[5m])) by (le, http_route)) > 0.5
+            sum(rate(http_server_request_duration_seconds_bucket{http_route!~"/health/.*"}[5m])) by (le, http_route)) > 0.5
         for: 10m
         labels:
           severity: ticket
           slo: latency
         annotations:
           summary: "VELORA API latency P95 above 500ms (route {{ $labels.http_route }})"
-          description: "5m P95 latency exceeds the 500ms API SLO for 10m. Check DB/pool and slow routes. Runbook: docs/operations/slo.md"
+          description: "5m P95 latency exceeds the 500ms API SLO for 10m. Check DB/pool and slow routes."
+          runbook_url: "docs/operations/runbooks/on-call.md"
 
       # Search SLO: P95 < 300ms (30d) on vehicle search/suggestions routes.
       - alert: VeloraSearchLatencyP95High
@@ -156,33 +199,37 @@ groups:
           slo: search-latency
         annotations:
           summary: "VELORA search latency P95 above 300ms (route {{ $labels.http_route }})"
-          description: "Search route P95 exceeds the 300ms SLO for 10m. Check pg_trgm/unaccent path and DB load. Runbook: docs/operations/slo.md"
+          description: "Search route P95 exceeds the 300ms SLO for 10m. Check pg_trgm/unaccent path and DB load."
+          runbook_url: "docs/operations/runbooks/on-call.md"
 
   - name: velora-slo-outbox
     rules:
       # Any dead letter pages immediately: readiness also fails at >=1
-      # (OutboxHealthOptions.UnhealthyDeadLetterCount = 1 in code).
+      # (OutboxHealthOptions.UnhealthyDeadLetterCount = 1 in code). The counter catches
+      # new dead letters; the backlog gauge keeps firing while any dead-lettered row exists.
       - alert: VeloraOutboxDeadLettered
-        expr: increase(velora_outbox_dead_lettered_total[5m]) > 0
+        expr: increase(velora_outbox_dead_lettered_total[5m]) > 0 or max(velora_outbox_dead_lettered) > 0
         for: 1m
         labels:
           severity: page
           slo: outbox
         annotations:
           summary: "VELORA outbox message dead-lettered (module {{ $labels.module }})"
-          description: "A message exhausted its retry budget. Inspect the dead-letter row and handler logs before replay. Runbook: docs/operations/slo.md"
+          description: "A message exhausted its retry budget. Inspect the dead-letter row and handler logs before replay."
+          runbook_url: "docs/operations/runbooks/outbox-relay.md"
 
       # Leading indicator: sustained dispatch failures (retries will
       # dead-letter if the underlying fault persists).
       - alert: VeloraOutboxFailureRateHigh
-        expr: sum(rate(velora_outbox_failed_total[5m])) > 0.1
+        expr: sum by (module) (rate(velora_outbox_failed_total[5m])) > 0.1
         for: 10m
         labels:
           severity: ticket
           slo: outbox
         annotations:
-          summary: "VELORA outbox dispatch failures elevated"
-          description: "Outbox failure rate above ~6/min for 10m (module={{ $labels.module }}). Check downstream handlers/DB. Runbook: docs/operations/slo.md"
+          summary: "VELORA outbox dispatch failures elevated (module {{ $labels.module }})"
+          description: "Outbox failure rate above ~6/min for 10m. Check downstream handlers/DB."
+          runbook_url: "docs/operations/runbooks/outbox-relay.md"
 
       # Relay pass duration p95: a pass taking >5s signals saturation
       # well before the 600s readiness-unhealthy lag gate.
@@ -196,7 +243,21 @@ groups:
           slo: outbox
         annotations:
           summary: "VELORA outbox relay batch duration p95 above 5s"
-          description: "Relay passes are slow; backlog lag may follow. Check DB locks/pool and handler latency. Runbook: docs/operations/slo.md"
+          description: "Relay passes are slow; backlog lag may follow. Check DB locks/pool and handler latency."
+          runbook_url: "docs/operations/runbooks/outbox-relay.md"
+
+      # Backlog age from OutboxHealthCheck / OutboxAdminStore snapshot: readiness
+      # degrades at Outbox:Health:DegradedAfterSeconds (60s) and fails at 600s.
+      - alert: VeloraOutboxBacklogOld
+        expr: max(velora_outbox_oldest_pending_age_seconds) > 60 and max(velora_outbox_pending) > 0
+        for: 5m
+        labels:
+          severity: ticket
+          slo: outbox
+        annotations:
+          summary: "VELORA outbox has an old pending backlog"
+          description: "The oldest pending outbox row is older than 60s. Check the Hangfire/outbox dispatcher, DB locks and handler latency before readiness degrades."
+          runbook_url: "docs/operations/runbooks/outbox-relay.md"
 
   - name: velora-slo-email
     rules:
@@ -211,7 +272,8 @@ groups:
           slo: email
         annotations:
           summary: "VELORA email outbox message dead-lettered"
-          description: "A verification/reset email exhausted its retry budget and its protected body was dropped. Inspect identity.email_outbox (dead_lettered_at) and SMTP relay logs. Runbook: docs/operations/slo.md"
+          description: "A verification/reset email exhausted its retry budget and its protected body was dropped. Inspect identity.email_outbox (dead_lettered_at) and SMTP relay logs."
+          runbook_url: "docs/operations/email-delivery.md"
 
       # Leading indicator: sustained delivery failures (each failure is retried with
       # backoff and dead-letters after Email:Delivery:MaxAttempts).
@@ -223,7 +285,8 @@ groups:
           slo: email
         annotations:
           summary: "VELORA email outbox delivery failures elevated"
-          description: "Email delivery failure rate above ~6/min for 10m. Check SMTP relay connectivity/credentials and the Email outbox logs (no bodies or tokens are logged). Runbook: docs/operations/slo.md"
+          description: "Email delivery failure rate above ~6/min for 10m. Check SMTP relay connectivity/credentials and the Email outbox logs (no bodies or tokens are logged)."
+          runbook_url: "docs/operations/email-delivery.md"
 
       # Rows are claimed but the relay is unconfigured: emails stay pending and links
       # never reach users. Production startup guard should prevent this; alert anyway.
@@ -235,10 +298,11 @@ groups:
           slo: email
         annotations:
           summary: "VELORA email outbox is leaving rows pending without an SMTP relay"
-          description: "Rows were claimed but no SMTP host is configured; emails remain pending and links are never delivered. Configure Email:Smtp:Host and credentials. Runbook: docs/operations/slo.md"
+          description: "Rows were claimed but no SMTP host is configured; emails remain pending and links are never delivered. Configure Email:Smtp:Host and credentials."
+          runbook_url: "docs/operations/email-delivery.md"
 
       # Backlog age comes from the readiness check snapshot (identity-email becomes
-      # Degraded at Email:Health:PendingWarningAfter, default 300s). Ticket-level page
+      # Degraded at Email:Health:PendingWarningAfter, default 300s). Ticket-level alert
       # at 600s mirrors the outbox readiness gate.
       - alert: VeloraEmailOutboxBacklogOld
         expr: max(velora_email_outbox_oldest_pending_age_seconds) > 600 and max(velora_email_outbox_pending) > 0
@@ -248,4 +312,5 @@ groups:
           slo: email
         annotations:
           summary: "VELORA email outbox has an old pending backlog"
-          description: "The oldest pending email is older than 600s. Check the SMTP relay and Email outbox processor, and inspect identity.email_outbox pending rows. Runbook: docs/operations/slo.md"
+          description: "The oldest pending email is older than 600s. Check the SMTP relay and Email outbox processor, and inspect identity.email_outbox pending rows."
+          runbook_url: "docs/operations/email-delivery.md"
