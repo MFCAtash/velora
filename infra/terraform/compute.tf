@@ -149,6 +149,10 @@ resource "aws_ecs_cluster_capacity_providers" "this" {
 }
 
 locals {
+  # When cloud observability is enabled without an explicit external OTel endpoint,
+  # the API exports OTLP to the ADOT collector sidecar in the same Fargate task.
+  otel_endpoint_effective = var.otel_endpoint != "" ? var.otel_endpoint : (var.enable_cloud_observability ? "http://127.0.0.1:4317" : "")
+
   api_environment = [
     { name = "ASPNETCORE_ENVIRONMENT", value = "Production" },
     { name = "ASPNETCORE_URLS", value = "http://+:8080" },
@@ -158,7 +162,7 @@ locals {
     { name = "Seo__BaseUrl", value = local.app_url },
     { name = "Catalog__Visibility__RequirePublishedForPublicReads", value = tostring(var.require_published_for_public_reads) },
     { name = "Commerce__DatabaseApplied", value = tostring(var.database_applied) },
-    { name = "Otel__Enabled", value = var.otel_endpoint == "" ? "false" : "true" },
+    { name = "Otel__Enabled", value = local.otel_endpoint_effective == "" ? "false" : "true" },
     { name = "Otel__ServiceName", value = "velora-api" },
     { name = "Outbox__Enabled", value = "true" },
     # Hangfire schedules only the single recurring outbox dispatcher (PostgreSQL `hangfire` schema).
@@ -200,7 +204,7 @@ locals {
 
   api_environment_with_otel = concat(
     local.api_environment,
-    var.otel_endpoint == "" ? [] : [{ name = "Otel__Endpoint", value = var.otel_endpoint }],
+    local.otel_endpoint_effective == "" ? [] : [{ name = "Otel__Endpoint", value = local.otel_endpoint_effective }],
   )
 
   api_container = {
@@ -255,6 +259,60 @@ locals {
     }
   }
 
+  # ADOT collector sidecar (only when enable_cloud_observability is true). It receives
+  # OTLP from the API on loopback and remote-writes metrics to the AMP workspace with
+  # SigV4 using the API task role (scoped aps:RemoteWrite in observability.tf).
+  adot_collector_config = <<-YAML
+    extensions:
+      health_check:
+        endpoint: 0.0.0.0:13133
+      sigv4auth:
+        region: ${var.aws_region}
+        service: aps
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+          http:
+            endpoint: 0.0.0.0:4318
+    processors:
+      batch: {}
+    exporters:
+      prometheusremotewrite:
+        endpoint: "${join("", aws_prometheus_workspace.this[*].prometheus_endpoint)}api/v1/remote_write"
+        auth:
+          authenticator: sigv4auth
+        resource_to_telemetry_conversion:
+          enabled: true
+    service:
+      extensions: [health_check, sigv4auth]
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          processors: [batch]
+          exporters: [prometheusremotewrite]
+  YAML
+
+  adot_collector_container = {
+    name      = "adot-collector"
+    image     = var.adot_collector_image
+    essential = false
+
+    environment = [
+      { name = "AOT_CONFIG_CONTENT", value = local.adot_collector_config },
+    ]
+
+    logConfiguration = {
+      logDriver = "awslogs"
+      options = {
+        awslogs-group         = join("", aws_cloudwatch_log_group.adot_collector[*].name)
+        awslogs-region        = var.aws_region
+        awslogs-stream-prefix = "adot-collector"
+      }
+    }
+  }
+
   web_container = {
     name      = "web"
     image     = var.web_image
@@ -294,7 +352,10 @@ resource "aws_ecs_task_definition" "api" {
   execution_role_arn       = aws_iam_role.execution.arn
   task_role_arn            = aws_iam_role.task.arn
 
-  container_definitions = jsonencode([local.api_container])
+  container_definitions = jsonencode(concat(
+    [local.api_container],
+    var.enable_cloud_observability ? [local.adot_collector_container] : [],
+  ))
 
   volume {
     name = "dp-keys"
@@ -524,6 +585,7 @@ resource "aws_ecs_service" "api" {
     aws_iam_role_policy.task_data_protection,
     aws_iam_role_policy.task_media,
     aws_iam_role_policy.task_seller_photos,
+    aws_iam_role_policy.task_amp_remote_write,
     aws_efs_file_system_policy.data_protection,
     aws_efs_mount_target.data_protection,
     aws_elasticache_replication_group.this,

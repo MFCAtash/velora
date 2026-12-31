@@ -66,6 +66,8 @@ jobs:
         run: node tools/security/check-ci-workflows.mjs
       - name: Observability wiring guardrails (static)
         run: node tools/security/check-observability-wiring.mjs
+      - name: Cloud observability Terraform guardrails (static)
+        run: node tools/security/check-terraform-observability.mjs
       - run: dotnet tool restore && dotnet restore Velora.slnx
       - run: dotnet build Velora.slnx --no-restore --configuration Release
       - name: Verify test prerequisites (psql + pwsh)

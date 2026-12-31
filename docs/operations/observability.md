@@ -63,8 +63,20 @@
   fallback با `Degraded` همچنان 200 برمی‌گرداند، بنابراین متریک `velora.cart.redis_fallback_active`
   و alert `VeloraCartRedisFallback` (ticket) اضافه شدند و در `check-runtime-wiring` static تست
   می‌شوند. firing واقعی این alert و تحویل به on-call هنوز روی Docker/Prometheus واقعی تأیید نشده است.
-- **بک‌اند ابری:** Terraform هنوز Prometheus/Alertmanager/collector را provision نمی‌کند؛
-  `otel_endpoint` خالی یعنی صادرات OTLP خاموش و CloudWatch Logs تنها مسیر ابری است.
+- **بک‌اند ابری (تعریف‌شده در Terraform؛ apply تأییدنشده):** `infra/terraform/observability.tf` با
+  متغیر opt-in `enable_cloud_observability` (پیش‌فرض `false`) یک workspace از
+  **Amazon Managed Service for Prometheus** (AMP)، تعریف Alertmanager با receiver `sns_configs` روی SNS topic
+  اختصاصی `<name>-prometheus-alerts` (SigV4، `send_resolved: true`؛ مسیر page با repeat 1h و ticket
+  با repeat 12h و `inhibit_rules` هم‌راستا با Alertmanager محلی)، rule group namespace از همان
+  `infra/observability/alert-rules.yaml`، سیاست SNS محدود به `aps.amazonaws.com` +
+  `aws:SourceAccount`/`aws:SourceArn` همین workspace، و اجازهٔ `aps:RemoteWrite` روی همین workspace
+  ARN برای task role API می‌سازد. خروجی‌ها (`prometheus_workspace_id/arn`،
+  `prometheus_remote_write_endpoint`، `prometheus_alerts_topic_arn`) فقط با فعال‌بودن متغیر مقدار
+  دارند و `alarm_email` (اگر غیرخالی باشد) به SNS topic هشدارهای AMP هم subscribe می‌شود.
+  **هیچ plan/apply واقعی انجام نشده؛** جمع‌آوری متریک نیازمند collector/ADOT واقعی است (فعلاً فقط
+  اجازهٔ IAM آماده است) و قواعد probe-based مانند `up{job="alertmanager"}`/`probe_success` فقط وقتی
+  scrape/probe در مسیر ابری وجود داشته باشد fire می‌شوند. `otel_endpoint` خالی یعنی صادرات OTLP
+  خاموش و CloudWatch Logs تنها مسیر ابری فعال‌شده است.
 - **ایمیل (۲۰۲۶-۱۲-۲۵):** گروه هشدار `velora-slo-email` شامل `VeloraEmailOutboxDeadLettered`
   (page)، `VeloraEmailOutboxFailureRateHigh`، `VeloraEmailOutboxNotConfigured` و
   `VeloraEmailOutboxBacklogOld` (ticket) است؛ static wiring با `check-runtime-wiring.mjs` و تست
@@ -110,6 +122,61 @@
   عمومی کاتالوگ) در [`runbooks/on-call.md`](runbooks/on-call.md) ثبت شده است. **این drillها فقط
   محلی/آفلاین تست شده‌اند؛ اجرای واقعی روی staging با مقصد pager/chat/email هنوز تأییدنشده است.**
 
+## بک‌اند مانیتورینگ ابری در Terraform (۲۰۲۶-۱۲-۳۱؛ تعریف‌شده، apply تأییدنشده)
+
+- **AMP + Alertmanager:** `infra/terraform/observability.tf` (مشروط به `enable_cloud_observability`)
+  شامل `aws_prometheus_workspace`، `aws_prometheus_alert_manager_definition` با receiver
+  `sns_configs`، `aws_prometheus_rule_group_namespace` که فایل committed
+  `infra/observability/alert-rules.yaml` را load می‌کند، `aws_sns_topic.prometheus_alerts` +
+  subscription اختیاری `alarm_email` + topic policy محدود به `aps.amazonaws.com` و
+  `aws:SourceAccount`/`aws:SourceArn`، و policy/attachment `aps:RemoteWrite` روی task role API است.
+  در `envs/staging.tfvars.example` و `envs/prod.tfvars.example` مقدار `true` و در
+  `envs/dev.tfvars.example` مقدار `false` نمونه‌سازی شده است.
+- **ADOT collector sidecar:** با فعال‌بودن متغیر، در task definition API یک کانتینر غیرحیاتی
+  `adot-collector` (با `var.adot_collector_image`، پیش‌فرض pin‌شده
+  `public.ecr.aws/aws-observability/aws-otel-collector:v0.40.0` و validation که `:latest` را رد
+  می‌کند) اضافه می‌شود. `AOT_CONFIG_CONTENT` آن OTLP (gRPC/HTTP) را می‌گیرد و متریک‌ها را از
+  pipeline `otlp -> batch -> prometheusremotewrite` با `sigv4auth` (`region = var.aws_region`،
+  `service = aps`) به endpoint همان AMP workspace remote-write می‌کند؛ credentials از task role API
+  با اجازهٔ محدود `aps:RemoteWrite` می‌آید. اگر `otel_endpoint` صریح خالی باشد، API به‌صورت خودکار
+  `Otel__Endpoint=http://127.0.0.1:4317` و `Otel__Enabled=true` می‌گیرد؛ لاگ‌ها به log group
+  `/ecs/<name>/adot-collector` می‌روند. فقط pipeline متریک تعریف شده است؛ traces/logs توسط این
+  sidecar به AMP صادر نمی‌شوند. خروجی: `adot_collector_log_group_name`.
+- **CloudWatch operations dashboard:** `aws_cloudwatch_dashboard.operations` با نام
+  `<project>-<environment>-operations` (فقط وقتی متغیر فعال است؛ خروجی
+  `cloudwatch_operations_dashboard_name`) شامل widget وضعیت همهٔ CloudWatch alarmها و نمودارهای
+  native برای ECS CPU/Memory، ALB API 5xx/p95/UnHealthyHostCount، RDS CPU/Connections/FreeStorageSpace
+  و Redis CPU/CurrConnections است. متریک‌های SLO/outbox/email در AMP می‌مانند و در Grafana (محلی یا
+  Amazon Managed Grafana) دیده می‌شوند.
+- **Amazon Managed Grafana (opt-in؛ apply‌نشده):** با `enable_cloud_grafana=true` (در کنار
+  `enable_cloud_observability=true`) یک `aws_grafana_workspace` با `account_access_type =
+  CURRENT_ACCOUNT`، `authentication_providers = ["AWS_SSO"]`، `permission_type = SERVICE_MANAGED`،
+  datasource `PROMETHEUS` و IAM role اختصاصی با policy محدود AMP query
+  (`aps:QueryMetrics/GetLabels/GetSeries/GetMetricMetadata/DescribeWorkspace` روی workspace ARN و
+  `aps:ListWorkspaces` فقط) تعریف می‌شود؛ خروجی‌ها `grafana_workspace_endpoint` و
+  `grafana_workspace_id` هستند. پیش‌نیاز بیرونی: فعال‌بودن IAM Identity Center و تأیید هزینهٔ
+  per-user؛ داشبورد `infra/observability/grafana/dashboards/velora-overview.json` باید پس از apply از
+  طریق Grafana API/UI import شود (provider Grafana برای Terraform نیازمند API token در state است و
+  اینجا نگه‌داری نمی‌شود). نمونه‌های tfvars این پرچم را `false` نگه می‌دارند و **هیچ apply/ورود
+  کاربر/import داشبوردی تأیید نشده است**.
+- **CloudWatch Alarms:** علاوه بر شش alarm قبلی (RDS CPU/فضا/اتصال، ALB 5xx/unhealthy targets، Redis
+  CPU)، پنج alarm جدید `ecs_api_cpu_high`، `ecs_api_memory_high`، `ecs_web_cpu_high`،
+  `ecs_web_memory_high` (namespace `AWS/ECS`، آستانه‌های ۸۰/۸۵٪ برای ۱۰ دقیقه) و
+  `alb_target_response_time_high` (p95 پاسخ API >۱ ثانیه) با `alarm_actions`/`ok_actions` به SNS
+  topic `alerts` اضافه شدند. دو alarm تحویل SNS هم اضافه شد: `sns_alerts_delivery_failed` و
+  `sns_prometheus_alerts_delivery_failed` (مشروط به فعال‌بودن مانیتورینگ ابری) که
+  `AWS/SNS NumberOfNotificationsFailed` را با `Sum >= 1` در بازهٔ ۵ دقیقه می‌پایند و اعلان را به
+  topic `alerts` می‌فرستند. این‌ها CloudWatch-native هستند و به apply واقعی نیاز دارند.
+- **گارد ایستا و تست:** `tools/security/lib/terraform-observability.mjs` +
+  `tools/security/check-terraform-observability.mjs` + تست‌های Node در `pnpm quality:test`، متصل
+  به `pnpm security:terraform`، job `infra` در CI، job `verify` در CD و CI Guardian. گارد presence
+  و محدودیت‌های policy/شرط opt-in/خروجی‌ها/tfvars/alarmها/مستندات را بررسی می‌کند.
+- **صادقانه:** `terraform fmt -check -recursive infra/terraform` و `terraform init -backend=false` +
+  `terraform validate` (root و bootstrap، Terraform پرتابل 1.17.3) محلی سبزند، اما **هیچ
+  `terraform plan/apply` روی AWS اجرا نشده**، هیچ collector/ADOT در مسیر ابری deploy نشده،
+  workspace/Alertmanager/SNS واقعی ساخته نشده و firing/تحویل واقعی به SNS/email/pager تأیید نشده
+  است. AMP/CloudWatch/SNS هزینه‌ی مصرفی دارند و باید در سقف بودجهٔ مصوب لحاظ شوند.
+
 ## محدودیت صادقانه
 - **OTLP export در این محیط اجرا نشده** (Docker daemon در دسترس نیست)؛ فقط wiring + collector
   config؛ اثبات runtime قبلی با collector مستقل native (۲۰۲۶-۱۲-۱۲) فقط traces/metrics را با
@@ -124,8 +191,9 @@
   `GRAFANA_ADMIN_PASSWORD` با پیش‌فرض dev؛ ثبت‌نام عمومی و anonymous خاموش). چون Docker در این
   محیط در دسترس نیست، رندر واقعی داشبورد و تطابق نام متریک‌ها باید روی اولین `compose up` تأیید و
   تیون شود؛ static wiring با `node tools/security/check-runtime-wiring.mjs` بررسی می‌شود.
-- **بک‌اند ابری** هنوز Prometheus/Alertmanager/collector/Grafana را provision نمی‌کند؛
-  `otel_endpoint` خالی یعنی صادرات OTLP خاموش و CloudWatch Logs تنها مسیر ابری است.
+- **بک‌اند ابری** با `enable_cloud_observability=true` فقط AMP workspace/Alertmanager/rules/SNS و
+  IAM remote-write را تعریف می‌کند؛ collector/Grafana/alert-forwarder ابری و scrape/firing/تحویل
+  واقعی هنوز provision/تأیید نشده‌اند و `otel_endpoint` خالی یعنی صادرات OTLP خاموش است.
 - **On-call / escalation:** نقش‌ها، مسیر page/ticket، معیارهای تشدید و چک‌لیست incident در
   [`runbooks/on-call.md`](runbooks/on-call.md) مستند شده و مسیر `Alertmanager -> alert-forwarder ->
   ALERT_FORWARD_URL` در کد/compose/config آماده است؛ اما مقصد واقعی pager/chat/email، شماره/کانال

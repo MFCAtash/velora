@@ -28,6 +28,8 @@ infra/
     data_protection.tf # key ring مشترک Data Protection: EFS رمزنگاری‌شده با KMS CMK، access point، سیاست TLS، backup
     ecr.tf             # مخازن API/Web، IMMUTABLE، scan-on-push، lifecycle
     compute.tf         # CloudWatch Logs، IAM execution/task، ECS Fargate، ALB + routing، Route53
+    alarms.tf          # SNS alerts، بودجه اختیاری AWS و CloudWatch alarmها (RDS/Redis/ALB/ECS)
+    observability.tf   # AMP اختیاری (enable_cloud_observability): workspace، Alertmanager/SNS، rule namespace، IAM remote-write
     secrets.tf         # فقط «ظرف» secret برای VELORA_DB_URL و SMTP (مقدار خارج از state)
     outputs.tf         # خروجی‌های اتصال/استقرار
     bootstrap/main.tf  # یک‌بار: S3 state bucket + DynamoDB lock table
@@ -98,7 +100,28 @@ wiring محلی/ابری مرتبط بیرون از `infra/terraform` اینجا
   داده‌ی حساس محافظت کرد. تغییر `data_protection_application_name` یا حذف/غیرفعال‌کردن EFS/KMS
   ردیف‌های رمزنگاری‌شده‌ی قبلی outbox/MFA را غیرقابل‌بازگشایی می‌کند.
 - **Observability:** CloudWatch Logs برای API/Web با نگهداشت قابل‌تنظیم. OTel فقط وقتی
-  `otel_endpoint` غیرخالی باشد فعال می‌شود؛ collector/بک‌اند در این Terraform نیست (شکاف G4).
+  `otel_endpoint` غیرخالی باشد فعال می‌شود. بک‌اند ابری به‌صورت opt-in با
+  `enable_cloud_observability=true` در `observability.tf` تعریف شده است: **Amazon Managed Service
+  for Prometheus (AMP)** workspace، تعریف Alertmanager با receiver `sns_configs` روی SNS topic
+  اختصاصی `prometheus_alerts` (page repeat 1h / ticket repeat 12h / `inhibit_rules` هم‌راستا با
+  Alertmanager محلی)، rule group namespace از `infra/observability/alert-rules.yaml`، سیاست SNS
+  محدود به `aps.amazonaws.com` + `SourceAccount`/`SourceArn` همین workspace، subscription اختیاری
+  `alarm_email`، و اجازهٔ `aps:RemoteWrite` فقط روی همین workspace ARN برای task role API. خروجی‌ها
+  (`prometheus_workspace_id/arn`، `prometheus_remote_write_endpoint`،
+  `prometheus_alerts_topic_arn`) فقط با فعال‌بودن متغیر مقدار دارند. **collector/ADOT، Grafana و
+  alert-forwarder ابری هنوز در Terraform نیستند و هیچ apply/runtime اثبات نشده است**؛ قواعد
+  probe-based فقط با scraper/prober در مسیر ابری معنا دارند. API task definition در حالت فعال یک
+  sidecar غیرحیاتی `adot-collector` (با `adot_collector_image` pin‌شده و validation ردکنندهٔ
+  `:latest`) می‌گیرد که OTLP را از `http://127.0.0.1:4317` می‌گیرد و متریک‌ها را با SigV4 به AMP
+  remote-write می‌کند؛ اگر `otel_endpoint` صریح خالی باشد API خودکار به همین sidecar وصل می‌شود.
+  `aws_cloudwatch_dashboard.operations` وضعیت alarmها و نمودارهای ECS/ALB/RDS/Redis را نشان می‌دهد.
+  Amazon Managed Grafana هم opt-in است (`enable_cloud_grafana`، پیش‌فرض `false`): workspace با
+  `AWS_SSO`، `SERVICE_MANAGED` و datasource `PROMETHEUS` + IAM role با query محدود AMP
+  (`grafana_workspace_endpoint/id`)؛ نیازمند IAM Identity Center و تأیید هزینهٔ per-user است و
+  apply/ورود کاربر/import داشبورد آن تأییدنشده باقی مانده است.
+  `alarms.tf` علاوه بر شش alarm قبلی، چهار alarm ECS CPU/Memory، `alb_target_response_time_high`
+  (p95) و alarmهای شکست تحویل SNS (`sns_alerts_delivery_failed` و
+  `sns_prometheus_alerts_delivery_failed`) را به SNS `alerts` وصل می‌کند.
   در سطح محلی، compose یک collector با exporter Prometheus (`:8889`)، Prometheus،
   Alertmanager و blackbox-exporter (probe `/health/ready`) دارد و `infra/observability/alert-rules.yaml`
   را load می‌کند؛ Alertmanager فقط sink محلی است و runtime این استک (Docker/WSL) تأیید نشده است.
@@ -140,9 +163,14 @@ terraform -chdir=infra/terraform/bootstrap init -backend=false -input=false
 terraform -chdir=infra/terraform/bootstrap validate
 node tools/security/check-terraform-data-protection.mjs
 node tools/security/check-terraform-media.mjs
+node tools/security/check-terraform-seller-photos.mjs
+node tools/security/check-terraform-budget.mjs
+node tools/security/check-terraform-observability.mjs
 node tools/security/check-runtime-wiring.mjs
+node tools/security/check-observability-wiring.mjs
 node --test tools/security/lib/terraform-data-protection.test.mjs
 node --test tools/security/lib/terraform-media.test.mjs
+node --test tools/security/lib/terraform-observability.test.mjs
 node --test tools/security/lib/runtime-wiring.test.mjs
 ```
 
@@ -173,10 +201,13 @@ scan (checkov/tfsec/OPA) و `plan` واقعی در CI/CD پس از تأمین ح
    و compute.tf متغیرهای `Cart__Provider`/`Cart__Redis__ConnectionString` (TLS) را تزریق
    می‌کند. auth token/RBAC در صورت نیاز ElastiCache هنوز سیم‌کشی نشده، apply/runtime چند task
    و رفتار واقعی قطعی Redis تأیید نشده و alert اختصاصی برای cartِ `Degraded` وجود ندارد.
-5. **OTel:** collector/backend و داشبورد/هشدار در Terraform نیست؛ `otel_endpoint` خالی
-   یعنی صادرات خاموش (بدون ادعای پایش). استک محلی compose (collector Prometheus exporter،
-   Prometheus، Alertmanager، blackbox) فقط static تأیید شده و runtime/firing آن تأیید نشده؛
-   Alertmanager receiver واقعی paging/email ندارد.
+5. **OTel/Observability ابری:** AMP workspace/Alertmanager/rules/SNS/IAM remote-write در
+   `observability.tf` تعریف شده‌اند (opt-in، بدون apply واقعی) و collector/ADOT/Grafana/alert-forwarder
+   ابری هنوز deploy/provision نشده‌اند؛ `otel_endpoint` خالی یعنی صادرات خاموش (بدون ادعای پایش).
+   قواعد probe-based در AMP فقط با scraper/prober واقعی fire می‌شوند و تحویل SNS/email/pager روی
+   حساب واقعی آزموده نشده است. استک محلی compose (collector Prometheus exporter، Prometheus،
+   Alertmanager، blackbox) فقط static تأیید شده و runtime/firing آن تأیید نشده؛ Alertmanager
+   receiver واقعی paging/email ندارد. هزینهٔ AMP/CloudWatch/SNS باید در بودجه لحاظ شود.
 6. **پیکربندی دیتابیس:** locale/افزونه‌های PG 17 (UTF-8، `LC_CTYPE` غیر-C، `pg_trgm`,
    `unaccent`) باید در ایجاد/مهاجرت پایگاه‌داده‌ی واقعی تأیید و مستند شوند.
 7. **WAF/DAST/امضا/FinOps:** WAF، image signing، cost alarms و policy-as-code هنوز اضافه

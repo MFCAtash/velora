@@ -36,6 +36,14 @@ log_retention_days         = 30
 # Wire PagerDuty/on-call via the topic before production; empty creates the topic only.
 alarm_email = ""
 
+# Cloud observability backend: AMP workspace + alert manager definition (SNS receiver),
+# committed SLO rule group namespace, scoped aps:RemoteWrite policy and a dedicated
+# Prometheus alerts SNS topic. Enable for staging/prod once the AWS account/budget is
+# approved; apply/runtime ingestion and real alert delivery are still unverified.
+enable_cloud_observability = true
+# Enable after IAM Identity Center is configured and Grafana per-user cost is approved.
+enable_cloud_grafana = false
+
 # Account-wide monthly AWS cost budget (USD). 0 disables the AWS Budgets resource; a positive
 # value alerts the alerts SNS topic at 80% actual and 100% forecasted spend. Placeholder only:
 # replace with the approved staging cap (ADR-009 / G0-OD-03).

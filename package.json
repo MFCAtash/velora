@@ -34,7 +34,7 @@
     "quality:test": "node --test \"tools/quality/lib/*.test.mjs\" \"tools/security/lib/*.test.mjs\"",
     "security:headers": "node tools/security/check-headers.mjs",
     "security:dast": "node tools/security/dast-lite.mjs",
-    "security:terraform": "node tools/security/check-terraform-data-protection.mjs && node tools/security/check-terraform-media.mjs && node tools/security/check-terraform-seller-photos.mjs && node tools/security/check-terraform-budget.mjs",
+    "security:terraform": "node tools/security/check-terraform-data-protection.mjs && node tools/security/check-terraform-media.mjs && node tools/security/check-terraform-seller-photos.mjs && node tools/security/check-terraform-budget.mjs && node tools/security/check-terraform-observability.mjs",
     "security:runtime": "node tools/security/check-runtime-wiring.mjs",
     "security:observability": "node tools/security/check-observability-wiring.mjs",
     "security:ci": "node tools/security/check-ci-workflows.mjs",

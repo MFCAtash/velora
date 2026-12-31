@@ -101,3 +101,48 @@ output "monthly_cost_budget_name" {
   description = "Account-wide monthly AWS cost budget name when monthly_budget_limit_usd > 0; empty when the budget is disabled."
   value       = var.monthly_budget_limit_usd > 0 ? aws_budgets_budget.monthly_cost[0].name : ""
 }
+
+output "cloud_observability_enabled" {
+  description = "Whether the Amazon Managed Service for Prometheus cloud observability resources are enabled."
+  value       = var.enable_cloud_observability
+}
+
+output "prometheus_workspace_id" {
+  description = "Amazon Managed Service for Prometheus workspace ID when enable_cloud_observability is true; empty otherwise."
+  value       = var.enable_cloud_observability ? aws_prometheus_workspace.this[0].id : ""
+}
+
+output "prometheus_workspace_arn" {
+  description = "Amazon Managed Service for Prometheus workspace ARN when enable_cloud_observability is true; empty otherwise."
+  value       = var.enable_cloud_observability ? aws_prometheus_workspace.this[0].arn : ""
+}
+
+output "prometheus_remote_write_endpoint" {
+  description = "AMP remote-write URL for a collector (SigV4, aps:RemoteWrite) when enable_cloud_observability is true; empty otherwise."
+  value       = var.enable_cloud_observability ? "${aws_prometheus_workspace.this[0].prometheus_endpoint}api/v1/remote_write" : ""
+}
+
+output "prometheus_alerts_topic_arn" {
+  description = "SNS topic ARN that the AMP Alertmanager receiver publishes page/ticket alerts to when enable_cloud_observability is true; empty otherwise."
+  value       = var.enable_cloud_observability ? aws_sns_topic.prometheus_alerts[0].arn : ""
+}
+
+output "adot_collector_log_group_name" {
+  description = "CloudWatch Logs group for the API ADOT collector sidecar when enable_cloud_observability is true; empty otherwise."
+  value       = var.enable_cloud_observability ? aws_cloudwatch_log_group.adot_collector[0].name : ""
+}
+
+output "cloudwatch_operations_dashboard_name" {
+  description = "CloudWatch operations dashboard name when enable_cloud_observability is true; empty otherwise."
+  value       = var.enable_cloud_observability ? aws_cloudwatch_dashboard.operations[0].dashboard_name : ""
+}
+
+output "grafana_workspace_endpoint" {
+  description = "Amazon Managed Grafana workspace HTTPS endpoint when enable_cloud_observability and enable_cloud_grafana are true; empty otherwise."
+  value       = local.cloud_grafana_enabled ? "https://${aws_grafana_workspace.this[0].endpoint}" : ""
+}
+
+output "grafana_workspace_id" {
+  description = "Amazon Managed Grafana workspace ID when enable_cloud_observability and enable_cloud_grafana are true; empty otherwise."
+  value       = local.cloud_grafana_enabled ? aws_grafana_workspace.this[0].id : ""
+}

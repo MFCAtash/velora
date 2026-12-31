@@ -96,6 +96,23 @@ true`) to the `oncall-webhook` receiver, which posts to the `alert-forwarder` si
 deployment secret manager. With no `ALERT_FORWARD_URL` it runs in an explicit `local-sink` mode
 (logs only) — that is **not** a production on-call destination.
 
+**Cloud path (defined in Terraform, not applied/verified):** with
+`enable_cloud_observability = true`, `infra/terraform/observability.tf` defines an Amazon Managed
+Service for Prometheus (AMP) workspace whose Alertmanager routes `severity="page"` (repeat 1h) and
+`severity="ticket"` (repeat 12h) through an `sns_configs` receiver to the dedicated SNS topic
+`<project>-<environment>-prometheus-alerts` (SigV4, `send_resolved: true`). The topic only subscribes
+`alarm_email` when set; there is no cloud `alert-forwarder` or pager integration in Terraform yet,
+and the AMP alertmanager path is not wired to the local `alert-forwarder`. With the same flag the
+API task gets an `adot-collector` sidecar that remote-writes OTLP metrics to AMP via SigV4, and
+`aws_cloudwatch_dashboard.operations` shows alarm state plus ECS/ALB/RDS/Redis widgets; the optional
+`enable_cloud_grafana` path defines an Amazon Managed Grafana workspace with a PROMETHEUS data
+source for importing `velora-overview.json` (IAM Identity Center required; not applied/verified). CloudWatch
+alarms (RDS/Redis/ALB/ECS/p95) publish to the separate `alerts` SNS topic, and
+`sns_alerts_delivery_failed`/`sns_prometheus_alerts_delivery_failed` watch
+`AWS/SNS NumberOfNotificationsFailed` for both topics. Real delivery requires a confirmed SNS
+subscription and a synthetic alert test after the first `terraform apply`; the probe-based AMP rules
+only fire if a scraper/prober exports those series.
+
 Before go-live the deployment owner must:
 1. Configure the real `ALERT_FORWARD_URL`/token in the staging and production secret store (never
    in repo, compose defaults, tfvars or image).

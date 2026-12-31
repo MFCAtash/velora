@@ -197,8 +197,33 @@ variable "web_max_count" {
 
 variable "alarm_email" {
   type        = string
-  description = "Optional email address subscribed to the CloudWatch alarm topic. Empty creates the topic without a subscription; wire PagerDuty/on-call via the topic in staging/prod."
+  description = "Optional email address subscribed to the CloudWatch alarm topic and, when cloud observability is enabled, the AMP Prometheus alerts topic. Empty creates the topic(s) without a subscription; wire PagerDuty/on-call via the topics in staging/prod."
   default     = ""
+}
+
+variable "enable_cloud_observability" {
+  type        = bool
+  description = "Enable the Amazon Managed Service for Prometheus (AMP) workspace, alert manager definition (SNS receiver), committed SLO rule group namespace, scoped remote-write IAM policy, AMP alert SNS topic, ADOT collector sidecar in the API task and the CloudWatch operations dashboard. Default false to keep dev/throwaway stacks free; enable in staging/prod once budget/account are approved. Apply and runtime ingestion remain unverified until a real AWS deployment and collector exist."
+  default     = false
+}
+
+variable "enable_cloud_grafana" {
+  type        = bool
+  description = "When enable_cloud_observability is also true, provision an Amazon Managed Grafana workspace (AWS_SSO, SERVICE_MANAGED, PROMETHEUS data source) plus a least-privilege AMP query role. Requires IAM Identity Center in the account and adds per-user cost; dashboards are imported via the Grafana API/UI from infra/observability/grafana/dashboards/velora-overview.json. Not applied or verified in this repository."
+  default     = false
+}
+
+variable "adot_collector_image" {
+  type        = string
+  description = "AWS Distro for OpenTelemetry (ADOT) collector image used as the API sidecar when enable_cloud_observability=true. Must use an explicit tag or digest, never :latest."
+  default     = "public.ecr.aws/aws-observability/aws-otel-collector:v0.40.0"
+
+  validation {
+    condition = var.adot_collector_image != "" && !endswith(var.adot_collector_image, ":latest") && (
+      can(regex(":[^:/]+$", var.adot_collector_image)) || can(regex("@sha256:[0-9a-f]{64}$", var.adot_collector_image))
+    )
+    error_message = "adot_collector_image must be an explicit version tag or sha256 digest (never :latest)."
+  }
 }
 
 variable "monthly_budget_limit_usd" {

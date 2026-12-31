@@ -26,8 +26,10 @@
 > **با این حال هیچ‌کدام runtime تأییدنشده‌اند:** Docker/WSL در این محیط در دسترس نیست،
 > `compose up` اجرا نشده و scrape/firing واقعی مشاهده نشده؛ بررسی فعلی config/static است
 > (`tools/security/check-runtime-wiring.mjs` و `security:observability`). alert-forwarder فقط
-> sink محلی دارد (بدون paging/email واقعی) و بک‌اند ابری Prometheus/Alertmanager در Terraform
-> نیست (کار P5/G4). export واقعی OTLP با exporter debug در collector مستقل native اثبات شده بود
+> sink محلی دارد (بدون paging/email واقعی). بک‌اند ابری به‌صورت opt-in در
+> `infra/terraform/observability.tf` تعریف شده (AMP workspace + Alertmanager با receiver SNS +
+> rule namespace از `alert-rules.yaml` + IAM remote-write) اما apply/ingestion/تحویل واقعی
+> تأییدنشده است و collector ابری deploy نشده (کار P5/G4). export واقعی OTLP با exporter debug در collector مستقل native اثبات شده بود
 > (قلم ۱۱ G1)، نه scrape Prometheus.
 > در ۲۰۲۶-۱۲-۲۵ هشدار `VeloraCartRedisFallback` بر پایهٔ gauge
 > `velora.cart.redis_fallback_active` اضافه شد؛ metric با unit/integration محلی و alert با

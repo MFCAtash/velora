@@ -37,6 +37,12 @@ log_retention_days         = 7
 # subscription; wire PagerDuty/on-call through the topic in staging/production.
 alarm_email = ""
 
+# Cloud observability backend (AMP + alert manager + SLO rule namespace). Disabled for
+# throwaway dev stacks to avoid AMP/SNS cost; enable only when testing the cloud path.
+enable_cloud_observability = false
+# Amazon Managed Grafana needs IAM Identity Center and adds per-user cost; disabled.
+enable_cloud_grafana = false
+
 # Account-wide monthly AWS cost budget (USD). 0 disables the AWS Budgets resource; a positive
 # value alerts the alerts SNS topic at 80% actual and 100% forecasted spend.
 monthly_budget_limit_usd = 0

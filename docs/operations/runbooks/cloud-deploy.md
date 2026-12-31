@@ -5,7 +5,8 @@
 `terraform fmt -check -recursive infra/terraform`، `terraform init -backend=false` و
 `terraform validate` برای root و `bootstrap`؛ به‌علاوهٔ بررسی‌های ایستای
 `check-terraform-data-protection.mjs`، `check-terraform-media.mjs`،
-`check-terraform-seller-photos.mjs`، `check-terraform-budget.mjs` و `check-runtime-wiring.mjs`.
+`check-terraform-seller-photos.mjs`، `check-terraform-budget.mjs`،
+`check-terraform-observability.mjs` و `check-runtime-wiring.mjs`.
 `plan/apply` واقعی نیازمند حساب AWS، credential و تأیید بودجه/Soft Launch است. این سند مراحل را
 طوری می‌نویسد که هنگام تأیید قابل اجرا باشد.
 
@@ -161,6 +162,54 @@ Terraform (در `storage.tf`/`compute.tf`) و `compose.yaml` این بخش را 
   شوند؛ تا زمان تأیید سقف، بودجهٔ واقعی اثبات‌شده‌ای وجود ندارد.
 - بررسی ایستا: `node tools/security/check-terraform-budget.mjs` (شامل تست‌های واحد).
 
+### ۳.۶. مانیتورینگ ابری اختیاری (AMP + Alertmanager/SNS)
+
+- متغیر `enable_cloud_observability` پیش‌فرض `false` است؛ در نمونه‌های staging/prod روی `true` و در
+  dev روی `false` تنظیم شده است. با مقدار `true`، `infra/terraform/observability.tf` این‌ها را
+  می‌سازد: workspace از **Amazon Managed Service for Prometheus (AMP)** با نام
+  `<project>-<environment>-prometheus`؛ تعریف Alertmanager با receiver `sns_configs` روی SNS topic
+  اختصاصی `<project>-<environment>-prometheus-alerts` (SigV4 با `var.aws_region`،
+  `send_resolved: true`، مسیر page با repeat 1h و ticket با repeat 12h و `inhibit_rules` هم‌راستا با
+  Alertmanager محلی)؛ rule group namespace که فایل committed
+  `infra/observability/alert-rules.yaml` را load می‌کند؛ SNS topic policy محدود به
+  `aps.amazonaws.com` با شرط‌های `aws:SourceAccount` و `aws:SourceArn` همین workspace؛ subscription
+  اختیاری `alarm_email`؛ و policy/attachment `aps:RemoteWrite` فقط روی همین workspace ARN برای
+  task role API.
+- خروجی‌های مرتبط: `cloud_observability_enabled`، `prometheus_workspace_id`،
+  `prometheus_workspace_arn`، `prometheus_remote_write_endpoint`، `prometheus_alerts_topic_arn`.
+- **ADOT collector sidecar:** با `enable_cloud_observability=true` به task definition API یک
+  کانتینر غیرحیاتی `adot-collector` با `adot_collector_image` (پیش‌فرض pin‌شده
+  `public.ecr.aws/aws-observability/aws-otel-collector:v0.40.0`؛ validation تگ `:latest` را رد
+  می‌کند) اضافه می‌شود. `AOT_CONFIG_CONTENT` آن OTLP gRPC/HTTP را می‌گیرد و متریک‌ها را با
+  `prometheusremotewrite` + `sigv4auth` (`service=aps`، `region=var.aws_region`) به endpoint همان
+  AMP workspace می‌فرستد؛ task role API فقط `aps:RemoteWrite` روی همان workspace ARN دارد. اگر
+  `otel_endpoint` خالی باشد API خودکار به `http://127.0.0.1:4317` وصل می‌شود. لاگ sidecar در log
+  group `/ecs/<name>/adot-collector` است (خروجی `adot_collector_log_group_name`).
+- **Dashboard:** `aws_cloudwatch_dashboard.operations` با نام `<name>-operations` (خروجی
+  `cloudwatch_operations_dashboard_name`) widget وضعیت alarmها و نمودارهای native ECS/ALB/RDS/Redis
+  را نشان می‌دهد. داشبورد SLO در AMP/Grafana نیازمند Amazon Managed Grafana یا Grafana Cloud است که
+  هنوز provision نشده؛ dashboard محلی `infra/observability/grafana/dashboards/velora-overview.json`
+  همچنان برای compose است.
+- **Amazon Managed Grafana (اختیاری):** با `enable_cloud_grafana=true` (همراه
+  `enable_cloud_observability=true`) workspace با `AWS_SSO`/`SERVICE_MANAGED`/دیتاسورس `PROMETHEUS`
+  و IAM role با policy محدود AMP query ساخته می‌شود؛ خروجی‌ها `grafana_workspace_endpoint` و
+  `grafana_workspace_id` هستند. پیش‌نیاز: IAM Identity Center فعال و تأیید هزینهٔ per-user. پس از
+  apply، داده‌ی AMP را به‌عنوان datasource با SigV4 تنظیم و `velora-overview.json` را از طریق
+  Grafana API/UI import کنید (API token در state نگه‌داری نمی‌شود). apply/ورود کاربر/import داشبورد
+  تأییدنشده است.
+- **تحویل و alarms:** `sns_alerts_delivery_failed` و `sns_prometheus_alerts_delivery_failed`
+  (مشروط) شکست تحویل `AWS/SNS NumberOfNotificationsFailed` را به topic `alerts` alarm می‌کنند.
+  CloudWatch Alarms شامل `ecs_api_cpu_high`، `ecs_api_memory_high`، `ecs_web_cpu_high`،
+  `ecs_web_memory_high` و `alb_target_response_time_high` (علاوه بر شش alarm قبلی) به SNS `alerts`
+  وصل‌اند.
+- **محدودیت‌ها:** collector فقط pipeline متریک دارد و traces/logs را به AMP صادر نمی‌کند؛ تا اولین
+  apply واقعی و remote-write موفق، AMP متریکی ندارد و قواعد probe-based (مانند
+  `up{job="alertmanager"}` یا `probe_success`) بدون scraper/prober واقعی fire نمی‌شوند. تحویل واقعی
+  SNS → email/pager/Slack باید پس از apply و تأیید subscription در AWS تست شود؛ Alertmanager ابری
+  به `alert-forwarder` وصل نیست و WhatsApp/Slack/Chatbot خودکار نیست. AMP/CloudWatch/SNS هزینه دارند
+  و باید در سقف بودجه لحاظ شوند.
+- بررسی ایستا: `node tools/security/check-terraform-observability.mjs` (شامل تست‌های واحد).
+
 ## ۴. مهاجرت پایگاه‌داده (جدا از startup اپ)
 
 1. اجرای job مهاجرت با ایمیج API (طبق `docs/operations/runbooks/migration-job.md`) روی
@@ -193,7 +242,7 @@ Terraform (در `storage.tf`/`compute.tf`) و `compose.yaml` این بخش را 
 - [ ] `GET https://<app_domain>/health/live` → 200 و `GET /health/ready` → 200 (DB + outbox + cart=Healthy؛ در قطعی Redis کارت `Degraded` می‌شود)
 - [ ] `GET /` صفحات SSG، `GET /api/...` پاسخ صحیح، هدرهای امنیتی (CSP/HSTS/…)
 - [ ] `Catalog__Visibility__RequirePublishedForPublicReads=true` و فقط Published در خواندن عمومی
-- [ ] CloudWatch Logs API/Web دریافت می‌شود؛ OTel فقط با `otel_endpoint` غیرخالی و collector/بک‌اند واقعی (خارج از این Terraform) فعال است؛ wiring محلی Prometheus/Alertmanager/blackbox/Grafana/alert-forwarder در compose فقط static و unit-tested است و runtime ابری/محلی آن تأیید نشده است. برای on-call واقعی، `ALERT_FORWARD_URL`/`ALERT_FORWARD_TOKEN` را از secret store تزریق و با synthetic alert تحویل page/ticket/resolved را تأیید کنید.
+- [ ] CloudWatch Logs API/Web دریافت می‌شود؛ CloudWatch Alarms (شامل ECS CPU/Memory، ALB p95 و SNS delivery failures) در SNS `alerts` فعال‌اند؛ OTel فقط با `otel_endpoint` غیرخالی یا sidecar فعال است. در صورت `enable_cloud_observability=true`، وجود AMP workspace/rule namespace و Alertmanager definition و subscription تأییدشدهٔ SNS `prometheus_alerts`، اجرای sidecar `adot-collector` و remote-write موفق (SigV4) و داده‌داشتن dashboard عملیاتی بررسی شود؛ قواعد probe-based بدون scraper/prober fire نمی‌شوند. در صورت `enable_cloud_grafana=true`، workspace/ورود کاربر/import داشبورد Grafana از AMP بررسی شود. wiring محلی Prometheus/Alertmanager/blackbox/Grafana/alert-forwarder در compose فقط static و unit-tested است و runtime ابری/محلی آن تأیید نشده است. برای on-call واقعی، `ALERT_FORWARD_URL`/`ALERT_FORWARD_TOKEN` را از secret store تزریق و با synthetic alert تحویل page/ticket/resolved را تأیید کنید.
 - [ ] بکاپ/PITR RDS فعال (`db_backup_retention_days` بین ۱–۳۵، پیشنهاد ≥۱۴)؛ رویهٔ فصلی و جدول شواهد در `docs/operations/runbooks/database-restore.md` آمده؛ یک restore drill با `tools/db/restore-pitr.mjs` روی نمونه‌ی جدا و سپس `tools/db/verify.mjs --strict` انجام و RTO/RPO ثبت شد (تا امروز فقط dry-run/مولد فرمان unit-tested است، نه اجرای AWS).
 - [ ] smoke/k6 و تست rollback (deployment circuit breaker) مستند شد
 - [ ] Media: آداپتور S3 پیاده‌سازی شده (`Media:Provider=S3`، task role scoped روی

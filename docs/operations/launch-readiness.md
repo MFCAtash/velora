@@ -32,8 +32,9 @@ roles assigned and signed off.
   the Stripe harness tests; after Phase 2 guardrail tests **97/97**; after Phase 3 CI Guardian
   tests **103/103**; `db:test` **40/40**;
   `db:check-sql` OK; `db:check-migration-safety` OK (41 migrations, 2 grandfathered `CREATE INDEX`
-  warnings); `security:terraform` OK (data-protection, media, private seller-photo storage and
-  cost-budget guardrails across 3 tfvars examples); `security:runtime` OK; `security:ci` OK
+  warnings); `security:terraform` OK (data-protection, media, private seller-photo storage,
+  cost-budget and cloud-observability Terraform guardrails across 3 tfvars examples);
+  `security:runtime` OK; `security:ci` OK
   (actions pinned to 40-char SHAs resolved from the GitHub API with version comments, per-job
   timeouts, least-privilege permissions, ci/nightly quality-spec parity, migration ordering,
   digest-based signing/SBOM attestations, rollback and Dependabot); `lint:i18n` OK;
@@ -42,6 +43,20 @@ roles assigned and signed off.
   `terraform fmt -check -recursive infra/terraform` exit 0; `terraform init -backend=false` +
   `terraform validate` **Success** for the root module and `infra/terraform/bootstrap`.
   No `terraform plan` or `apply` was run (no AWS account/credentials/budget approval).
+- **Cloud observability Terraform (2026-12-31, static only):** opt-in `enable_cloud_observability`
+  adds an Amazon Managed Service for Prometheus workspace, Alertmanager definition with SNS
+  receiver + page/ticket routing/inhibition, committed `alert-rules.yaml` rule group namespace,
+  least-privilege SNS topic policy and scoped `aps:RemoteWrite` IAM policy; an `adot-collector`
+  sidecar in the API task definition remote-writes OTLP metrics to AMP via SigV4; a CloudWatch
+  operations dashboard charts alarm state plus ECS/ALB/RDS/Redis widgets; `alarms.tf` adds ECS
+  CPU/memory, ALB target p95 and SNS delivery-failure alarms to the `alerts` SNS topic. An optional
+  `enable_cloud_grafana` path (default false) defines an Amazon Managed Grafana workspace with
+  AWS_SSO/SERVICE_MANAGED/PROMETHEUS data source and a least-privilege AMP query role (requires
+  IAM Identity Center and per-user cost approval). Guarded by
+  `check-terraform-observability.mjs` (unit-tested, wired into CI/CD + CI Guardian);
+  `fmt`/`validate` green locally. **Not applied:** no AMP/SNS/ECS/dashboard/Grafana resources
+  exist, no collector remote-writes metrics, probe-based rules require a cloud scraper, Grafana
+  login/dashboard import is unverified, and alert delivery to a real pager/email is unverified.
 - **CI/CD workflow hardening (Phase 3, 2026-12-31, static only):** `ci.yml`/`nightly.yml`/`cd.yml`
   and `.github/dependabot.yml` parse cleanly with PyYAML; action pins resolve via GitHub API;
   `security:ci` passes; `cd.yml` now gates `verify` on the merged coverage gate, runs offline DB
@@ -88,8 +103,9 @@ roles assigned and signed off.
 - [x] Terraform static gates green locally with portable Terraform 1.17.3 (same version as CI, no
       credentials): `fmt -check -recursive`, `init -backend=false` + `validate` for root and
       `bootstrap`; static guardrails for data protection, media, private seller-photo
-      S3/KMS/IAM/compose wiring and optional AWS Budgets cost alarm (unit-tested). No
-      plan/apply; cloud account, applied infrastructure and remote state remain pending.
+      S3/KMS/IAM/compose wiring, optional AWS Budgets cost alarm and opt-in cloud observability
+      (AMP/Alertmanager/SNS/IAM, ECS/ALB alarms; unit-tested). No plan/apply; cloud account,
+      applied infrastructure and remote state remain pending.
 - [x] Local read-load probe (`pnpm perf:probe`, see `docs/operations/load-testing.md`) against the
       local API for tooling sanity only — not a capacity baseline.
 - [x] Payments MVP-0 + MVP-1 seam tests (`Phase6Mvp0SalesTests`, `Phase7PaymentsTests`,
@@ -145,7 +161,10 @@ roles assigned and signed off.
       `oncall-webhook` receiver, forwarding to `ALERT_FORWARD_URL`/`ALERT_FORWARD_TOKEN` from the
       deployment secret store (unit-tested locally, `local-sink` without a URL); real firing and
       delivery to the configured pager/chat/email still require the target environment and a
-      synthetic-alert test.
+      synthetic-alert test. The opt-in Terraform cloud path (AMP workspace, SNS receiver, rule
+      namespace, ADOT collector sidecar, CloudWatch operations dashboard and ECS/ALB/SNS-delivery
+      alarms) is defined and static-checked only; AMP ingestion, SNS delivery, Managed Grafana and
+      firing remain unverified until `terraform apply` in a real account.
 - [ ] Backups + object-storage lifecycle/immutability; Redis/ElastiCache TLS; S3/CloudFront media
       and private seller-photo S3 bucket/KMS (Terraform-wired, static-checked; runtime pending
       first apply) wiring verified at runtime (not only static checks).

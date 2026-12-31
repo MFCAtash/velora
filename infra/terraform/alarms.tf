@@ -189,3 +189,143 @@ resource "aws_cloudwatch_metric_alarm" "redis_cpu_high" {
     ReplicationGroupId = aws_elasticache_replication_group.this.id
   }
 }
+
+resource "aws_cloudwatch_metric_alarm" "ecs_api_cpu_high" {
+  alarm_name          = "${local.name}-ecs-api-cpu-high"
+  alarm_description   = "ECS API service CPU above 80% for 10 minutes."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "CPUUtilization"
+  namespace           = "AWS/ECS"
+  period              = 300
+  statistic           = "Average"
+  threshold           = 80
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+
+  dimensions = {
+    ClusterName = aws_ecs_cluster.this.name
+    ServiceName = aws_ecs_service.api.name
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "ecs_api_memory_high" {
+  alarm_name          = "${local.name}-ecs-api-memory-high"
+  alarm_description   = "ECS API service memory above 85% for 10 minutes."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "MemoryUtilization"
+  namespace           = "AWS/ECS"
+  period              = 300
+  statistic           = "Average"
+  threshold           = 85
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+
+  dimensions = {
+    ClusterName = aws_ecs_cluster.this.name
+    ServiceName = aws_ecs_service.api.name
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "ecs_web_cpu_high" {
+  alarm_name          = "${local.name}-ecs-web-cpu-high"
+  alarm_description   = "ECS web service CPU above 80% for 10 minutes."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "CPUUtilization"
+  namespace           = "AWS/ECS"
+  period              = 300
+  statistic           = "Average"
+  threshold           = 80
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+
+  dimensions = {
+    ClusterName = aws_ecs_cluster.this.name
+    ServiceName = aws_ecs_service.web.name
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "ecs_web_memory_high" {
+  alarm_name          = "${local.name}-ecs-web-memory-high"
+  alarm_description   = "ECS web service memory above 85% for 10 minutes."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "MemoryUtilization"
+  namespace           = "AWS/ECS"
+  period              = 300
+  statistic           = "Average"
+  threshold           = 85
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+
+  dimensions = {
+    ClusterName = aws_ecs_cluster.this.name
+    ServiceName = aws_ecs_service.web.name
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "sns_alerts_delivery_failed" {
+  alarm_name          = "${local.name}-sns-alerts-delivery-failed"
+  alarm_description   = "SNS alerts topic reported failed notification deliveries in the last 5 minutes."
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = 1
+  metric_name         = "NumberOfNotificationsFailed"
+  namespace           = "AWS/SNS"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+
+  dimensions = {
+    TopicName = aws_sns_topic.alerts.name
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "sns_prometheus_alerts_delivery_failed" {
+  count = var.enable_cloud_observability ? 1 : 0
+
+  alarm_name          = "${local.name}-sns-prometheus-alerts-delivery-failed"
+  alarm_description   = "SNS Prometheus alerts topic reported failed notification deliveries in the last 5 minutes."
+  comparison_operator = "GreaterThanOrEqualToThreshold"
+  evaluation_periods  = 1
+  metric_name         = "NumberOfNotificationsFailed"
+  namespace           = "AWS/SNS"
+  period              = 300
+  statistic           = "Sum"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+
+  dimensions = {
+    TopicName = aws_sns_topic.prometheus_alerts[0].name
+  }
+}
+
+resource "aws_cloudwatch_metric_alarm" "alb_target_response_time_high" {
+  alarm_name          = "${local.name}-alb-target-response-time-high"
+  alarm_description   = "ALB API target response time p95 above 1 second for 10 minutes."
+  comparison_operator = "GreaterThanThreshold"
+  evaluation_periods  = 2
+  metric_name         = "TargetResponseTime"
+  namespace           = "AWS/ApplicationELB"
+  period              = 300
+  extended_statistic  = "p95"
+  threshold           = 1
+  treat_missing_data  = "notBreaching"
+  alarm_actions       = [aws_sns_topic.alerts.arn]
+  ok_actions          = [aws_sns_topic.alerts.arn]
+
+  dimensions = {
+    LoadBalancer = aws_lb.this.arn_suffix
+    TargetGroup  = aws_lb_target_group.api.arn_suffix
+  }
+}
