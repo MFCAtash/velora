@@ -1,10 +1,13 @@
 # Runbook — استقرار Cloud (AWS + ECS Fargate + Terraform)
 
-**وضعیت:** آماده‌سازی/پیش‌نویس. **هیچ‌چیز تا امروز روی حساب AWS اعمال نشده است**
-(`terraform validate` و بررسی‌های ایستای `check-terraform-data-protection.mjs`،
-`check-terraform-media.mjs` و `check-runtime-wiring.mjs` محلی سبزند، اما `plan/apply` واقعی
-نیازمند حساب، credential و تأیید بودجه/Soft Launch است). این سند مراحل را طوری می‌نویسد که
-هنگام تأیید قابل اجرا باشد.
+**وضعیت:** آماده‌سازی/پیش‌نویس. **هیچ‌چیز تا امروز روی حساب AWS اعمال نشده است.**
+در ۲۰۲۶-۱۲-۳۱ با Terraform پرتابل `1.17.3` (همان نسخهٔ CI، بدون credential) این‌ها محلی سبز شدند:
+`terraform fmt -check -recursive infra/terraform`، `terraform init -backend=false` و
+`terraform validate` برای root و `bootstrap`؛ به‌علاوهٔ بررسی‌های ایستای
+`check-terraform-data-protection.mjs`، `check-terraform-media.mjs`،
+`check-terraform-seller-photos.mjs`، `check-terraform-budget.mjs` و `check-runtime-wiring.mjs`.
+`plan/apply` واقعی نیازمند حساب AWS، credential و تأیید بودجه/Soft Launch است. این سند مراحل را
+طوری می‌نویسد که هنگام تأیید قابل اجرا باشد.
 
 ## ۰. پیش‌نیازها (بیرون از repo)
 
@@ -32,9 +35,9 @@ terraform apply <plan-file>
 
 خروجی‌های مهم: `api_ecr_repository_url`, `web_ecr_repository_url`, `db_endpoint`,
 `db_master_secret_arn`, `db_backup_retention_days`, `db_url_secret_arn`, `smtp_password_secret_arn`, `alb_dns_name`, `media_bucket_name`,
-`media_cdn_domain`, `media_public_base_url`, `data_protection_key_ring_efs_id`,
-`data_protection_key_ring_access_point_arn`, `data_protection_kms_key_arn`,
-`data_protection_keys_path`, `data_protection_application_name`.
+`media_cdn_domain`, `media_public_base_url`, `seller_photos_bucket_name`, `monthly_cost_budget_name`,
+`data_protection_key_ring_efs_id`, `data_protection_key_ring_access_point_arn`,
+`data_protection_kms_key_arn`, `data_protection_keys_path`, `data_protection_application_name`.
 
 ## ۳. ساخت رشته‌ی اتصال (خارج از Terraform state)
 
@@ -119,6 +122,45 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
   `VeloraCartRedisFallback` (ticket) فعال می‌شوند و cart بین taskها مشترک نیست؛ برای اولین
   staging یک API task کافی است. firing واقعی این alert هنوز روی محیط واقعی تأیید نشده است.
 
+### ۳.۴. عکس‌های فروشنده (I-20؛ S3 خصوصی + KMS)
+
+Terraform (در `storage.tf`/`compute.tf`) و `compose.yaml` این بخش را سیم‌کشی می‌کنند:
+
+- **Bucket اختصاصی:** `aws_s3_bucket.seller_photos` با نام
+  `${local.name}-seller-photos-${account_id}`، `force_destroy=false` در prod،
+  `BucketOwnerEnforced`، `public_access_block` کامل (چهار پرچم true)، versioning، رمزنگاری
+  SSE-KMS با کلید اختصاصی `aws_kms_key.seller_photos` (rotation فعال؛ deletion window در prod
+  ۳۰ روز و در غیر prod ۷ روز)، lifecycle برای abort کردن multipart ناتمام (۷ روز) و انقضای
+  نسخه‌های غیرجاری (۳۰ روز؛ اشیای جاری منقضی نمی‌شوند)، access logging به bucket
+  `media_logs` با پیشوند `seller-photos/` و سیاست bucket که فقط اتصال بدون TLS را deny می‌کند
+  (هیچ دسترسی عمومی/CloudFront وجود ندارد).
+- **IAM task role:** فقط `s3:GetObject/PutObject/DeleteObject` روی
+  `<seller_photos_key_prefix>/*` (پیش‌فرض `seller-photos`) و `kms:Decrypt/GenerateDataKey` روی
+  همان کلید؛ بدون `s3:ListBucket`، بدون ARN سطح bucket و بدون wildcard.
+- **تزریق env به API task:** `Storage__SellerPhotosProvider=S3`،
+  `Storage__SellerPhotosS3__Bucket`، `Storage__SellerPhotosS3__Region` و
+  `Storage__SellerPhotosS3__Prefix` (از `seller_photos_key_prefix`؛ در هر سه tfvars نمونه
+  تنظیم شده است). `ServiceUrl`/`ForcePathStyle` فقط در compose برای MinIO ست می‌شوند.
+- **compose:** `minio-init` یک bucket خصوصی `velora-seller-photos` بدون هیچ policy عمومی می‌سازد
+  و API با همان env به MinIO وصل می‌شود.
+- **وضعیت:** `terraform validate` (root/bootstrap) و
+  `node tools/security/check-terraform-seller-photos.mjs` سبزند؛ اما آپلود/خواندن/حذف واقعی،
+  اعمال سیاست‌های KMS/S3 و پاک‌سازی اشیای مصرف‌نشده فقط پس از اولین apply روی AWS/MinIO قابل
+  تأیید است و هنوز تأیید نشده‌اند (بخش ۶ و محدودیت ۱۱). هزینهٔ KMS CMK باید در بودجه لحاظ شود.
+
+### ۳.۵. بودجه و هشدار هزینه (AWS Budgets اختیاری)
+
+- متغیر `monthly_budget_limit_usd` پیش‌فرض `0` دارد (بودجه غیرفعال) و با validation فقط مقادیر
+  نامنفی را می‌پذیرد. مقدار مثبت، `aws_budgets_budget.monthly_cost` از نوع `COST`، ماهانه و USD
+  می‌سازد و اعلان‌های ۸۰٪ مصرف واقعی (`ACTUAL`) و ۱۰۰٪ پیش‌بینی‌شده (`FORECASTED`) را به
+  SNS topic همان هشدارها (`alerts`) می‌فرستد؛ یک `aws_sns_topic_policy` هم انتشار
+  `budgets.amazonaws.com` را فقط برای همین حساب مجاز می‌کند.
+- بودجه **در سطح حساب** است (فیلتر هزینه بر اساس تگ ندارد)؛ اگر چند محیط روی یک حساب deploy
+  می‌شوند، فقط یکی را فعال کنید یا بعداً فیلتر تگ اضافه شود. مقادیر نمونه‌ها (staging=200،
+  prod=600، dev=0) فقط placeholder هستند و باید با سقف مصوب (ADR-009 / G0-OD-03) جایگزین
+  شوند؛ تا زمان تأیید سقف، بودجهٔ واقعی اثبات‌شده‌ای وجود ندارد.
+- بررسی ایستا: `node tools/security/check-terraform-budget.mjs` (شامل تست‌های واحد).
+
 ## ۴. مهاجرت پایگاه‌داده (جدا از startup اپ)
 
 1. اجرای job مهاجرت با ایمیج API (طبق `docs/operations/runbooks/migration-job.md`) روی
@@ -165,10 +207,13 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
       `Storage:SellerPhotosS3:Bucket/Region/ServiceUrl/ForcePathStyle/Prefix` و زنجیره‌ی
       اعتبارنامه‌ی پیش‌فرض AWS SDK) پیاده شده و با fake object client unit-tested است؛ پیکربندی
       نامعتبر در زمان resolve سرویس fail-closed است و هرگز به دیسک محلی fallback نمی‌کند.
-      Terraform/compose هنوز bucket/IAM/متغیرهای این بخش را سیم‌کشی نکرده‌اند؛ پس از اولین apply
-      باید bucket خصوصی (بدون public policy/CloudFront)، task role با
+      Terraform اکنون bucket خصوصی KMS-رمزنگاری‌شدهٔ `seller_photos`، IAM محدود task role و
+      envهای `Storage__SellerPhotos*` را (بخش ۳.۴) و compose هم bucket خصوصی MinIO را سیم‌کشی
+      کرده است؛ `node tools/security/check-terraform-seller-photos.mjs` این invariants را ایستا
+      تضمین می‌کند. پس از اولین apply باید صحت واقعی این موارد تأیید شود: bucket خصوصی (بدون
+      public policy/CloudFront)، کارکرد KMS key policy/rotation، task role با
       `s3:GetObject/PutObject/DeleteObject` روی `<prefix>/*`، خواندن/حذف از طریق endpointهای
-      مالک و حذف خودکار آپلودهای مصرف‌نشده تأیید شود.
+      مالک و حذف خودکار آپلودهای مصرف‌نشده. این runtime هنوز تأیید نشده است.
 - [ ] Redis: API task با `Cart__Provider=Redis` و connection string TLS (از Secrets Manager) به
       ElastiCache وصل است؛ پس از apply تأیید کنید cart بین دو task مشترک است، `/health/ready` مقدار
       `cart=Healthy` دارد، در قطعی Redis `Degraded` می‌شود و alert `VeloraCartRedisFallback` firing
@@ -203,12 +248,14 @@ Terraform در `data_protection.tf` یک key ring مشترک برای API می�
 7. WAFv2، autoscaling ECS، CloudWatch alarms/SNS، storage autoscaling، Performance Insights،
    Enhanced Monitoring، VPC flow logs، S3 lifecycle/access logging و DynamoDB PITR در Terraform
    اضافه شده‌اند (فقط static؛ apply نشده)؛ image signing/provenance در `cd.yml` (cosign/attestation)
-   تعریف شده اما اجرای واقعی GitHub Actions تأییدنشده است؛ cost alarm و policy-as-code و
-   rate-limit لبه‌ای هنوز کامل نیستند.
+   تعریف شده اما اجرای واقعی GitHub Actions تأییدنشده است؛ هشدار هزینه اکنون از طریق AWS Budgets
+   اختیاری (`monthly_budget_limit_usd`، بخش ۳.۵؛ سطح حساب و بدون فیلتر تگ) پشتیبانی می‌شود اما
+   مقدار مصوب بودجه هنوز باز است (G0-OD-03) و اجرای واقعی آن روی حساب AWS تأییدنشده است؛
+   policy-as-code و rate-limit لبه‌ای هنوز کامل نیستند.
 8. locale/افزونه‌های PG 17 در ایجاد دیتابیس واقعی باید تأیید شوند.
 9. key ring مشترک Data Protection (EFS/KMS/access point) و تزریق `DataProtection__KeysPath`/`DataProtection__ApplicationName` در Terraform پیاده و با `validate`/بررسی ایستا تأیید شده است، اما **apply نشده** و mount واقعی Fargate با IAM auth/TLS، نوشتن کلید توسط UID 1654، رمزگشایی متقابل چند task و restore از backup EFS/AWS Backup هنوز روی AWS تأیید نشده‌اند؛ چند instance ECS تا این آزمون‌ها قابل اتکا نیستند. هزینه‌ی EFS/KMS CMK نیز باید در بودجه لحاظ شود.
 10. PITR/بکاپ: رترنشن RDS، `delete_automated_backups` در prod، ابزار `tools/db/restore-pitr.mjs`، رویهٔ فصلی PITR/جدول شواهد در `database-restore.md` و قالب/‏wrapper ‏pgBackRest فقط با `validate`/static و unit test تأیید شده‌اند؛ هیچ restore واقعی روی نمونه‌ی جدا، WAL archiving واقعی یا اندازه‌گیری RTO/RPO انجام نشده است. runtime compose (Docker/WSL) نیز اجرا نشده و CI روی HEAD فعلی پس از این تغییرات اجرا نشده است (آخرین CI سبز ثبت‌شده `48981884915` روی `c5f12d2`).
-11. Seller photos (I-20): ذخیره‌ساز خصوصی S3/KMS جداگانه در Terraform وجود ندارد و task role فعلی فقط مسیرهای مدیای کاتالوگ را پوشش می‌دهد؛ فعال‌کردن `Storage:SellerPhotosProvider=S3` در staging نیازمند bucket خصوصی/سیاست IAM و تست runtime آپلود/خواندن/حذف/پاک‌سازی است. پیش‌فرض Development/تست همچنان دیسک محلی است.
+11. Seller photos (I-20): bucket خصوصی S3 با KMS CMK اختصاصی، سیاست TLS/بدون‌عمومی، logging، IAM محدود task role و envهای `Storage__SellerPhotos*` در Terraform و bucket خصوصی MinIO در compose سیم‌کشی و با `terraform validate`/`check-terraform-seller-photos.mjs` ایستا تأیید شده‌اند؛ اما apply نشده و تست runtime آپلود/خواندن/حذف/پاک‌سازی و کارکرد واقعی KMS/S3/MinIO هنوز انجام نشده است. پیش‌فرض Development/تست (بدون envهای compose) همچنان دیسک محلی است؛ در compose عمداً S3/MinIO خصوصی فعال شده است.
 
 ## ۸. تکمیل/به‌روزرسانی
 

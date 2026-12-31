@@ -201,6 +201,17 @@ variable "alarm_email" {
   default     = ""
 }
 
+variable "monthly_budget_limit_usd" {
+  type        = number
+  description = "Optional account-wide monthly AWS cost budget in USD. 0 disables the budget resource; a positive value creates an AWS Budgets COST budget with 80% actual and 100% forecasted alerts to the alerts SNS topic. The budget is account-wide (not tag-filtered) unless extended with cost filters."
+  default     = 0
+
+  validation {
+    condition     = var.monthly_budget_limit_usd >= 0
+    error_message = "monthly_budget_limit_usd must be 0 (disabled) or a positive USD amount."
+  }
+}
+
 variable "log_retention_days" {
   type        = number
   description = "CloudWatch Logs retention for ECS services."
@@ -314,5 +325,15 @@ variable "media_key_prefix" {
   validation {
     condition     = can(regex("^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$", var.media_key_prefix)) && length(var.media_key_prefix) <= 128
     error_message = "media_key_prefix must be a slash-separated path of safe segments, at most 128 characters."
+  }
+}
+
+variable "seller_photos_key_prefix" {
+  type        = string
+  description = "Key prefix under the private seller-photo bucket; every processed seller photo (Storage:SellerPhotosS3:Prefix) is stored under it. Must use non-empty, slash-separated segments without traversal."
+  default     = "seller-photos"
+  validation {
+    condition     = can(regex("^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$", var.seller_photos_key_prefix)) && length(var.seller_photos_key_prefix) <= 128
+    error_message = "seller_photos_key_prefix must be a slash-separated path of safe segments, at most 128 characters."
   }
 }

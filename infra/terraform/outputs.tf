@@ -91,3 +91,13 @@ output "data_protection_keys_path" {
 output "data_protection_application_name" {
   value = var.data_protection_application_name
 }
+
+output "seller_photos_bucket_name" {
+  description = "Private S3 bucket storing processed seller photos (no public or CDN access)."
+  value       = aws_s3_bucket.seller_photos.bucket
+}
+
+output "monthly_cost_budget_name" {
+  description = "Account-wide monthly AWS cost budget name when monthly_budget_limit_usd > 0; empty when the budget is disabled."
+  value       = var.monthly_budget_limit_usd > 0 ? aws_budgets_budget.monthly_cost[0].name : ""
+}

@@ -36,6 +36,11 @@ log_retention_days         = 90
 # requires a monitored on-call destination before go-live.
 alarm_email = "oncall@velora.example"
 
+# Account-wide monthly AWS cost budget (USD). 0 disables the AWS Budgets resource; a positive
+# value alerts the alerts SNS topic at 80% actual and 100% forecasted spend. Placeholder only:
+# replace with the approved production cap (ADR-009 / G0-OD-03).
+monthly_budget_limit_usd = 600
+
 otel_endpoint                        = "http://REPLACE-OTEL-COLLECTOR:4317"
 require_published_for_public_reads   = true
 database_applied                     = false
@@ -48,6 +53,9 @@ data_protection_kms_deletion_window_days = 30 # flip true only after migration +
 
 # Media S3 adapter: key prefix inside the private media bucket (non-secret setting).
 media_key_prefix = "velora-media"
+
+# Seller photos (I-20) private S3 bucket: key prefix (non-secret setting).
+seller_photos_key_prefix = "seller-photos"
 
 # Transactional email (not verified against a real relay yet). The password is never a
 # tfvars value: when smtp_username is non-empty the task reads it from the

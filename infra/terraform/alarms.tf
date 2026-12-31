@@ -15,6 +15,66 @@ resource "aws_sns_topic_subscription" "email" {
   endpoint  = var.alarm_email
 }
 
+# Optional account-wide monthly cost budget (opt-in via monthly_budget_limit_usd > 0).
+# Alerts go to the same SNS topic as the CloudWatch alarms; AWS Budgets needs an explicit
+# SNS topic policy to publish. Budget scope is account-wide (no tag cost filter yet).
+data "aws_iam_policy_document" "alerts_budgets" {
+  statement {
+    sid    = "AllowAwsBudgetsPublish"
+    effect = "Allow"
+
+    principals {
+      type        = "Service"
+      identifiers = ["budgets.amazonaws.com"]
+    }
+
+    actions   = ["sns:Publish"]
+    resources = [aws_sns_topic.alerts.arn]
+
+    condition {
+      test     = "StringEquals"
+      variable = "aws:SourceAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+  }
+}
+
+resource "aws_sns_topic_policy" "alerts_budgets" {
+  count = var.monthly_budget_limit_usd > 0 ? 1 : 0
+
+  arn    = aws_sns_topic.alerts.arn
+  policy = data.aws_iam_policy_document.alerts_budgets.json
+}
+
+resource "aws_budgets_budget" "monthly_cost" {
+  count = var.monthly_budget_limit_usd > 0 ? 1 : 0
+
+  name         = "${local.name}-monthly-cost"
+  budget_type  = "COST"
+  limit_amount = format("%.2f", var.monthly_budget_limit_usd)
+  limit_unit   = "USD"
+  time_unit    = "MONTHLY"
+
+  notification {
+    comparison_operator       = "GREATER_THAN"
+    threshold                 = 80
+    threshold_type            = "PERCENTAGE"
+    notification_type         = "ACTUAL"
+    subscriber_sns_topic_arns = [aws_sns_topic.alerts.arn]
+  }
+
+  notification {
+    comparison_operator       = "GREATER_THAN"
+    threshold                 = 100
+    threshold_type            = "PERCENTAGE"
+    notification_type         = "FORECASTED"
+    subscriber_sns_topic_arns = [aws_sns_topic.alerts.arn]
+  }
+
+  tags       = { Name = "${local.name}-monthly-cost", Purpose = "cost-budget-alert" }
+  depends_on = [aws_sns_topic_policy.alerts_budgets]
+}
+
 resource "aws_cloudwatch_metric_alarm" "rds_cpu_high" {
   alarm_name          = "${local.name}-rds-cpu-high"
   alarm_description   = "RDS PostgreSQL CPU above 80% for 10 minutes."

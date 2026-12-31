@@ -37,6 +37,10 @@ log_retention_days         = 7
 # subscription; wire PagerDuty/on-call through the topic in staging/production.
 alarm_email = ""
 
+# Account-wide monthly AWS cost budget (USD). 0 disables the AWS Budgets resource; a positive
+# value alerts the alerts SNS topic at 80% actual and 100% forecasted spend.
+monthly_budget_limit_usd = 0
+
 otel_endpoint                        = ""
 require_published_for_public_reads   = true
 database_applied                     = false
@@ -49,3 +53,6 @@ data_protection_kms_deletion_window_days = 7
 
 # Media S3 adapter: key prefix inside the private media bucket (non-secret setting).
 media_key_prefix = "velora-media"
+
+# Seller photos (I-20) private S3 bucket: key prefix (non-secret setting).
+seller_photos_key_prefix = "seller-photos"

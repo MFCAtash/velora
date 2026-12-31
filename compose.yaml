@@ -81,6 +81,13 @@ services:
       Media__S3__ServiceUrl: "http://minio:9000"
       Media__S3__ForcePathStyle: "true"
       Media__S3__PublicBaseUrl: "http://localhost:8080/media"
+      # Private seller-photo storage (I-20) on a separate MinIO bucket with no anonymous policy.
+      Storage__SellerPhotosProvider: "S3"
+      Storage__SellerPhotosS3__Bucket: "velora-seller-photos"
+      Storage__SellerPhotosS3__Region: "us-east-1"
+      Storage__SellerPhotosS3__ServiceUrl: "http://minio:9000"
+      Storage__SellerPhotosS3__ForcePathStyle: "true"
+      Storage__SellerPhotosS3__Prefix: "seller-photos"
       AWS_ACCESS_KEY_ID: "velora"
       AWS_SECRET_ACCESS_KEY: "velora_dev_secret"
       # Session carts are shared through Redis in compose (cart adapter + fallback).
@@ -116,7 +123,8 @@ services:
       retries: 10
 
   # One-shot bucket bootstrap: creates the media bucket and grants anonymous GetObject
-  # only on processed/* (quarantine stays private). Re-runs are idempotent.
+  # only on processed/* (quarantine stays private), plus a fully private seller-photo bucket
+  # with no anonymous policy. Re-runs are idempotent.
   minio-init:
     image: minio/mc:RELEASE.2024-11-21T17-21-54Z
     container_name: velora-minio-init
@@ -134,6 +142,7 @@ services:
         mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD"
         mc mb --ignore-existing local/velora-media
         mc anonymous set-json /config/processed-anonymous.json local/velora-media
+        mc mb --ignore-existing local/velora-seller-photos
     volumes:
       - ./docker/minio/processed-anonymous.json:/config/processed-anonymous.json:ro
 

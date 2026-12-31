@@ -5,6 +5,7 @@
 // are readable through the CloudFront distribution, the task role has scoped S3 permissions,
 // and the API task gets the non-secret media configuration.
 // Runtime behavior on AWS is still unverified (no apply yet).
+import { hclBlock } from './hcl.mjs';
 
 function requirePattern(failures, label, text, pattern, message) {
   if (text === null || !pattern.test(text)) failures.push(`${label}: ${message}`);
@@ -45,11 +46,18 @@ export function mediaFailures(files) {
   requireAbsent(failures, 'storage.tf', storage, /resources\s*=\s*\["\\\$\{aws_s3_bucket\.media\.arn\}\/\*"\]/, 'bucket policy must not grant all-object access to CloudFront');
 
   // 3. The API task role only gets scoped S3 permissions on media object prefixes.
+  // Assertions are scoped to the task_media policy block so other S3 policies cannot mask
+  // missing media actions or wildcard grants.
+  const taskMedia = hclBlock(compute, 'data "aws_iam_policy_document" "task_media"');
   requirePattern(failures, 'compute.tf', compute, /resource "aws_iam_role_policy" "task_media"/, 'task media IAM policy is missing');
-  requirePattern(failures, 'compute.tf', compute, /"s3:GetObject"\s*,\s*"s3:PutObject"\s*,\s*"s3:DeleteObject"/, 'task media policy must allow GetObject, PutObject and DeleteObject only');
-  requireAbsent(failures, 'compute.tf', compute, /\bs3:\*/, 'task media policy must not use wildcard actions');
-  requirePattern(failures, 'compute.tf', compute, /\$\{aws_s3_bucket\.media\.arn\}\/\$\{var\.media_key_prefix\}\/quarantine\/\*"/, 'task media policy must scope quarantine objects');
-  requirePattern(failures, 'compute.tf', compute, /\$\{aws_s3_bucket\.media\.arn\}\/\$\{var\.media_key_prefix\}\/processed\/\*"/, 'task media policy must scope processed objects');
+  if (taskMedia === null) {
+    failures.push('compute.tf: task media policy document is missing');
+  } else {
+    requirePattern(failures, 'compute.tf', taskMedia, /"s3:GetObject"\s*,\s*"s3:PutObject"\s*,\s*"s3:DeleteObject"/, 'task media policy must allow GetObject, PutObject and DeleteObject only');
+    requireAbsent(failures, 'compute.tf', taskMedia, /\bs3:\*/, 'task media policy must not use wildcard actions');
+    requirePattern(failures, 'compute.tf', taskMedia, /\$\{aws_s3_bucket\.media\.arn\}\/\$\{var\.media_key_prefix\}\/quarantine\/\*"/, 'task media policy must scope quarantine objects');
+    requirePattern(failures, 'compute.tf', taskMedia, /\$\{aws_s3_bucket\.media\.arn\}\/\$\{var\.media_key_prefix\}\/processed\/\*"/, 'task media policy must scope processed objects');
+  }
   requireAbsent(failures, 'compute.tf', compute, /resource "aws_lb_listener_rule" "media"/, 'the ALB must not route /media/* to the API (processed media is served by CloudFront)');
 
   // 4. The API task receives the non-secret media configuration.

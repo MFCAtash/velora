@@ -90,11 +90,13 @@ resource "aws_s3_bucket_lifecycle_configuration" "media" {
 
 # ---------------- Server access logging buckets ----------------
 
+# Shared private access-log bucket for the media bucket (prefix media/) and the private
+# seller-photo bucket (prefix seller-photos/).
 resource "aws_s3_bucket" "media_logs" {
   bucket        = "${local.name}-media-logs-${data.aws_caller_identity.current.account_id}"
   force_destroy = var.environment != "prod"
 
-  tags = { Name = "${local.name}-media-logs", Purpose = "media-access-logs" }
+  tags = { Name = "${local.name}-media-logs", Purpose = "object-access-logs" }
 }
 
 resource "aws_s3_bucket_ownership_controls" "media_logs" {
@@ -145,9 +147,12 @@ resource "aws_s3_bucket_lifecycle_configuration" "media_logs" {
 
 data "aws_iam_policy_document" "media_logs" {
   statement {
-    sid       = "AllowS3ServerAccessLogging"
-    actions   = ["s3:PutObject"]
-    resources = ["${aws_s3_bucket.media_logs.arn}/media/*"]
+    sid     = "AllowS3ServerAccessLogging"
+    actions = ["s3:PutObject"]
+    resources = [
+      "${aws_s3_bucket.media_logs.arn}/media/*",
+      "${aws_s3_bucket.media_logs.arn}/seller-photos/*",
+    ]
 
     principals {
       type        = "Service"
@@ -163,7 +168,7 @@ data "aws_iam_policy_document" "media_logs" {
     condition {
       test     = "ArnLike"
       variable = "aws:SourceArn"
-      values   = [aws_s3_bucket.media.arn]
+      values   = [aws_s3_bucket.media.arn, aws_s3_bucket.seller_photos.arn]
     }
   }
 
@@ -431,4 +436,183 @@ resource "aws_s3_bucket_policy" "media" {
   policy = data.aws_iam_policy_document.media_bucket.json
 
   depends_on = [aws_s3_bucket_public_access_block.media]
+}
+
+# ---------------- Private seller photos (I-20) ----------------
+#
+# Processed seller photos (potential identity/ownership documents) live in a separate
+# fully private bucket encrypted with a dedicated customer-managed KMS key. There is no
+# CloudFront distribution and no anonymous/public read path: only the API task role can
+# read/write/delete objects under <seller_photos_key_prefix>/ through the owner endpoints.
+# Runtime upload/read/delete remains unverified until the first AWS apply.
+
+data "aws_iam_policy_document" "seller_photos_kms" {
+  statement {
+    sid    = "EnableAccountKeyAdministration"
+    effect = "Allow"
+
+    principals {
+      type        = "AWS"
+      identifiers = ["arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"]
+    }
+
+    actions   = ["kms:*"]
+    resources = ["*"]
+  }
+
+  # Only S3 calls made through this account's S3 service may use the key for object
+  # encryption/decryption; the API task role also needs explicit kms grants in IAM.
+  statement {
+    sid    = "AllowS3ServiceUseOfSellerPhotosKey"
+    effect = "Allow"
+
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+
+    actions = [
+      "kms:Encrypt",
+      "kms:Decrypt",
+      "kms:ReEncrypt*",
+      "kms:GenerateDataKey*",
+      "kms:DescribeKey",
+    ]
+    resources = ["*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:ViaService"
+      values   = ["s3.${var.aws_region}.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringEquals"
+      variable = "kms:CallerAccount"
+      values   = [data.aws_caller_identity.current.account_id]
+    }
+  }
+}
+
+resource "aws_kms_key" "seller_photos" {
+  description             = "${local.name} private seller-photo storage encryption"
+  enable_key_rotation     = true
+  deletion_window_in_days = var.environment == "prod" ? 30 : 7
+  policy                  = data.aws_iam_policy_document.seller_photos_kms.json
+
+  tags = { Name = "${local.name}-seller-photos", Purpose = "seller-photos-private" }
+}
+
+resource "aws_kms_alias" "seller_photos" {
+  name          = "alias/${local.name}-seller-photos"
+  target_key_id = aws_kms_key.seller_photos.key_id
+}
+
+resource "aws_s3_bucket" "seller_photos" {
+  bucket        = "${local.name}-seller-photos-${data.aws_caller_identity.current.account_id}"
+  force_destroy = var.environment != "prod"
+
+  tags = { Name = "${local.name}-seller-photos", Purpose = "seller-photos-private" }
+}
+
+resource "aws_s3_bucket_ownership_controls" "seller_photos" {
+  bucket = aws_s3_bucket.seller_photos.id
+
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "seller_photos" {
+  bucket = aws_s3_bucket.seller_photos.id
+
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_versioning" "seller_photos" {
+  bucket = aws_s3_bucket.seller_photos.id
+
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "seller_photos" {
+  bucket = aws_s3_bucket.seller_photos.id
+
+  rule {
+    bucket_key_enabled = true
+
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.seller_photos.arn
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "seller_photos" {
+  bucket = aws_s3_bucket.seller_photos.id
+
+  rule {
+    id     = "abort-incomplete-uploads"
+    status = "Enabled"
+
+    filter {}
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+
+  # Current objects belong to live seller submissions and are never auto-expired here;
+  # only old noncurrent versions are cleaned up after 30 days.
+  rule {
+    id     = "expire-noncurrent-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = 30
+    }
+  }
+}
+
+data "aws_iam_policy_document" "seller_photos_bucket" {
+  statement {
+    sid     = "DenyS3WithoutTls"
+    effect  = "Deny"
+    actions = ["s3:*"]
+    resources = [
+      aws_s3_bucket.seller_photos.arn,
+      "${aws_s3_bucket.seller_photos.arn}/*",
+    ]
+
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
+  }
+}
+
+resource "aws_s3_bucket_policy" "seller_photos" {
+  bucket = aws_s3_bucket.seller_photos.id
+  policy = data.aws_iam_policy_document.seller_photos_bucket.json
+
+  depends_on = [aws_s3_bucket_public_access_block.seller_photos]
+}
+
+resource "aws_s3_bucket_logging" "seller_photos" {
+  bucket        = aws_s3_bucket.seller_photos.id
+  target_bucket = aws_s3_bucket.media_logs.id
+  target_prefix = "seller-photos/"
 }

@@ -29,10 +29,15 @@ roles assigned and signed off.
 - **Integration tests:** **182/182 passed** on `6dd040d` (20m29s, Release no-build, `--blame-hang-timeout 5m`,
   `VELORA_TEST_DB` on local PostgreSQL 17 at `127.0.0.1:55432`); 0 failed, 0 skipped.
 - **JS / security / DB gates:** `quality:test` **83/83** on `6dd040d` and **88/88** after adding
-  the Stripe harness tests; `db:test` **40/40**; `db:check-sql` OK; `db:check-migration-safety` OK
-  (41 migrations, 2 grandfathered `CREATE INDEX` warnings); `security:terraform` OK (3 tfvars
-  examples); `security:runtime` OK; `lint:i18n` OK; `lint:forbidden` OK; `link-check` OK (134
-  markdown files).
+  the Stripe harness tests; after Phase 2 guardrail tests **97/97**; `db:test` **40/40**;
+  `db:check-sql` OK; `db:check-migration-safety` OK (41 migrations, 2 grandfathered `CREATE INDEX`
+  warnings); `security:terraform` OK (data-protection, media, private seller-photo storage and
+  cost-budget guardrails across 3 tfvars examples); `security:runtime` OK; `lint:i18n` OK;
+  `lint:forbidden` OK; `link-check` OK (134 markdown files).
+- **Terraform (Phase 2, 2026-12-31, portable Terraform 1.17.3 matching CI, no credentials):**
+  `terraform fmt -check -recursive infra/terraform` exit 0; `terraform init -backend=false` +
+  `terraform validate` **Success** for the root module and `infra/terraform/bootstrap`.
+  No `terraform plan` or `apply` was run (no AWS account/credentials/budget approval).
 - **Web gates:** `typecheck`, `lint`, `lint:css`, `build`, `web:size` all OK (JS 349.4/380 kB,
   CSS 42.2/60 kB, largest asset 115.8/220 kB).
 - **API runtime gates (release build, Development profile, PostgreSQL 55432):**
@@ -44,10 +49,11 @@ roles assigned and signed off.
   **8/8** checks; Node tests for the harness **5/5**.
 - **Deliberately not claimed as verified here:** GitHub Actions run on `HEAD`, Docker/compose
   runtime (Prometheus/Grafana/Alertmanager/alert-forwarder firing/delivery), `terraform
-  validate/plan/apply` in this environment, real Stripe Sandbox/contract/legal, E2E Playwright
+  plan/apply` (no AWS account/credentials), real Stripe Sandbox/contract/legal, E2E Playwright
   against staging, k6/Lighthouse on staging, DAST/ZAP/pen-test, PITR drill on RDS, cloud deployment.
-  The follow-up commit on `release/2026-12` adds only docs, the Stripe harness/tests and
-  ADR-007/governance updates (no production code).
+  The follow-up commits on `release/2026-12` add docs, the Stripe harness/tests, ADR-007/governance
+  updates and Phase 2 Terraform hardening (private seller-photo bucket/KMS/IAM/environment wiring,
+  optional AWS Budgets cost alarm, static guardrails; no production C#/web code changed).
 
 ## Automated gates (local/CI runnable)
 
@@ -64,6 +70,11 @@ roles assigned and signed off.
 - [x] `node tools/db/check-sql.mjs` (EF migrations ↔ committed idempotent SQL artifacts) and
       `node tools/db/check-migration-safety.mjs` (destructive-migration gate wired into CI/CD);
       `node tools/security/check-runtime-wiring.mjs`; security header and runtime checks.
+- [x] Terraform static gates green locally with portable Terraform 1.17.3 (same version as CI, no
+      credentials): `fmt -check -recursive`, `init -backend=false` + `validate` for root and
+      `bootstrap`; static guardrails for data protection, media, private seller-photo
+      S3/KMS/IAM/compose wiring and optional AWS Budgets cost alarm (unit-tested). No
+      plan/apply; cloud account, applied infrastructure and remote state remain pending.
 - [x] Local read-load probe (`pnpm perf:probe`, see `docs/operations/load-testing.md`) against the
       local API for tooling sanity only — not a capacity baseline.
 - [x] Payments MVP-0 + MVP-1 seam tests (`Phase6Mvp0SalesTests`, `Phase7PaymentsTests`,
@@ -94,6 +105,9 @@ roles assigned and signed off.
 ## Infrastructure & operations (requires external environment)
 
 - [ ] Cloud account/region per ADR-009; Terraform plan reviewed and applied; remote state locked.
+      (Static side is green locally: `fmt`/`validate` root+bootstrap with 1.17.3 and static
+      guardrails including private seller-photo storage and optional AWS Budgets cost alarm; no
+      plan/apply run yet.)
 - [ ] RDS PostgreSQL 17 with PITR retention ≥ 14 days, encryption, deletion protection; a timed
       restore drill with recorded evidence (RPO ≤ 15m / RTO ≤ 60m target; see
       `runbooks/database-restore.md`).
@@ -116,7 +130,8 @@ roles assigned and signed off.
       delivery to the configured pager/chat/email still require the target environment and a
       synthetic-alert test.
 - [ ] Backups + object-storage lifecycle/immutability; Redis/ElastiCache TLS; S3/CloudFront media
-      wiring verified at runtime (not only static checks).
+      and private seller-photo S3 bucket/KMS (Terraform-wired, static-checked; runtime pending
+      first apply) wiring verified at runtime (not only static checks).
 - [ ] `Velora.Finance` staff training for MVP-0 bank-transfer verification, MVP-1 sandbox
       reconciliation, refunds/disputes, and CSV export handling.
 

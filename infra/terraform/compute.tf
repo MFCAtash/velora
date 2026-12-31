@@ -100,6 +100,31 @@ resource "aws_iam_role_policy" "task_media" {
   policy = data.aws_iam_policy_document.task_media.json
 }
 
+# Private seller photos (I-20): the API task role gets scoped Get/Put/Delete on
+# <seller_photos_key_prefix>/* in the dedicated private bucket plus the KMS permissions
+# S3 needs for the customer-managed key. No ListBucket, no bucket-wide ARN, no wildcard.
+data "aws_iam_policy_document" "task_seller_photos" {
+  statement {
+    sid     = "ReadWriteSellerPhotoObjects"
+    actions = ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"]
+    resources = [
+      "${aws_s3_bucket.seller_photos.arn}/${var.seller_photos_key_prefix}/*",
+    ]
+  }
+
+  statement {
+    sid       = "UseSellerPhotosKmsKey"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    resources = [aws_kms_key.seller_photos.arn]
+  }
+}
+
+resource "aws_iam_role_policy" "task_seller_photos" {
+  name   = "${local.name}-ecs-task-seller-photos"
+  role   = aws_iam_role.task.id
+  policy = data.aws_iam_policy_document.task_seller_photos.json
+}
+
 resource "aws_ecs_cluster" "this" {
   name = local.name
 
@@ -161,6 +186,12 @@ locals {
     { name = "Media__S3__Region", value = var.aws_region },
     { name = "Media__S3__Prefix", value = var.media_key_prefix },
     { name = "Media__S3__PublicBaseUrl", value = "https://${aws_cloudfront_distribution.media.domain_name}" },
+    # Private seller-photo storage (I-20): processed seller photos are stored in a separate
+    # private KMS-encrypted bucket; only owner endpoints read them through the task role.
+    { name = "Storage__SellerPhotosProvider", value = "S3" },
+    { name = "Storage__SellerPhotosS3__Bucket", value = aws_s3_bucket.seller_photos.bucket },
+    { name = "Storage__SellerPhotosS3__Region", value = var.aws_region },
+    { name = "Storage__SellerPhotosS3__Prefix", value = var.seller_photos_key_prefix },
     # Session carts are shared through ElastiCache Redis (TLS + AUTH token). The connection
     # string is injected from Secrets Manager below so the token never appears in plain env.
     # StartupConfigurationGuard rejects the in-process store in Production.
@@ -188,10 +219,10 @@ locals {
       [{
         name      = "VELORA_DB_URL"
         valueFrom = aws_secretsmanager_secret.db_url.arn
-      },
-      {
-        name      = "Cart__Redis__ConnectionString"
-        valueFrom = aws_secretsmanager_secret.redis_url.arn
+        },
+        {
+          name      = "Cart__Redis__ConnectionString"
+          valueFrom = aws_secretsmanager_secret.redis_url.arn
       }],
       # Authenticated relays need the password secret; plaintext local sinks do not.
       var.smtp_username == "" ? [] : [{
@@ -492,6 +523,7 @@ resource "aws_ecs_service" "api" {
     aws_iam_role_policy.execution_secrets,
     aws_iam_role_policy.task_data_protection,
     aws_iam_role_policy.task_media,
+    aws_iam_role_policy.task_seller_photos,
     aws_efs_file_system_policy.data_protection,
     aws_efs_mount_target.data_protection,
     aws_elasticache_replication_group.this,
