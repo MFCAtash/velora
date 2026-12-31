@@ -8,7 +8,7 @@
 # CI runs this in the `lighthouse` job (PostgreSQL + API + build:ssg + SSR checks).
 # Keep nginx.conf clean-URL resolution in sync with scripts/serve-ssg.mjs.
 
-FROM nginx:1.27-alpine AS validate
+FROM nginx:1.31-alpine AS validate
 COPY src/Clients/web/dist /usr/share/nginx/html
 RUN test -f /usr/share/nginx/html/index.html \
     && test -f /usr/share/nginx/html/app-shell.html \
@@ -16,7 +16,7 @@ RUN test -f /usr/share/nginx/html/index.html \
     && test -f /usr/share/nginx/html/vehicles/bmw-m5-g90-2026/index.html \
     || (echo "dist is not prerendered: run 'pnpm --dir src/Clients/web run build:ssg' with a reachable Catalog API first" >&2 && exit 1)
 
-FROM nginx:1.27-alpine AS runtime
+FROM nginx:1.31-alpine AS runtime
 COPY docker/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY --from=validate /usr/share/nginx/html /usr/share/nginx/html
 # Fail the image build on a broken config. Proxy targets are resolved at request time,
