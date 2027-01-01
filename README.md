@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/covers/velora-home-showcase.webp" alt="VELORA home page on desktop and mobile" width="100%">
+<img loading="eager" fetchpriority="high" decoding="async" src="docs/covers/velora-home-showcase.webp" alt="VELORA Persian-first home page on desktop and mobile" width="100%">
 
 # VELORA
 
@@ -39,6 +39,12 @@
 <a id="en-1"></a>
 
 ## 1. Introduction
+
+<div align="center">
+
+<img loading="eager" fetchpriority="high" decoding="async" src="docs/covers/velora-home-showcase.webp" alt="VELORA Persian-first home page on desktop and mobile" width="100%">
+
+</div>
 
 **VELORA turns buying a car from a leap of faith into an informed decision.**
 
@@ -89,16 +95,16 @@ All covers are captured from the running interface, using sample data, on deskto
 
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/01-home.webp" alt="VELORA" width="100%"><br><sub>VELORA</sub></td>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/02-catalog.webp" alt="Every brand at a glance" width="100%"><br><sub>Every brand at a glance</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/01-home.webp" alt="VELORA" width="100%"><br><sub>VELORA</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/02-catalog.webp" alt="Every brand at a glance" width="100%"><br><sub>Every brand at a glance</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/03-vehicle-detail.webp" alt="Vehicle dossier" width="100%"><br><sub>Vehicle dossier</sub></td>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/04-listing-detail.webp" alt="Listing detail" width="100%"><br><sub>Listing detail</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/03-vehicle-detail.webp" alt="Vehicle dossier" width="100%"><br><sub>Vehicle dossier</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/04-listing-detail.webp" alt="Listing detail" width="100%"><br><sub>Listing detail</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/05-compare.webp" alt="Compare vehicles" width="100%"><br><sub>Compare vehicles</sub></td>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/06-favorites.webp" alt="Favorites & saved cars" width="100%"><br><sub>Favorites & saved cars</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/05-compare.webp" alt="Compare vehicles" width="100%"><br><sub>Compare vehicles</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/06-favorites.webp" alt="Favorites & saved cars" width="100%"><br><sub>Favorites & saved cars</sub></td>
 </tr>
 </table>
 
@@ -107,43 +113,43 @@ All covers are captured from the running interface, using sample data, on deskto
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/07-garage.webp" alt="Garage + Collections" width="100%"><br><sub>Garage + Collections</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/08-alerts.webp" alt="Alerts + Rules + Notifications" width="100%"><br><sub>Alerts + Rules + Notifications</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/09-orders.webp" alt="Order & delivery tracking" width="100%"><br><sub>Order & delivery tracking</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/07-garage.webp" alt="Garage + Collections" width="100%"><br><sub>Garage + Collections</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/08-alerts.webp" alt="Alerts + Rules + Notifications" width="100%"><br><sub>Alerts + Rules + Notifications</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/09-orders.webp" alt="Order & delivery tracking" width="100%"><br><sub>Order & delivery tracking</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/10-account.webp" alt="Account settings" width="100%"><br><sub>Account settings</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/11-payments.webp" alt="Payment tracking" width="100%"><br><sub>Payment tracking</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/12-admin.webp" alt="Admin console" width="100%"><br><sub>Admin console</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/10-account.webp" alt="Account settings" width="100%"><br><sub>Account settings</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/11-payments.webp" alt="Payment tracking" width="100%"><br><sub>Payment tracking</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/12-admin.webp" alt="Admin console" width="100%"><br><sub>Admin console</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/13-crm.webp" alt="CRM sales pipeline" width="100%"><br><sub>CRM sales pipeline</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/14-sales.webp" alt="Sales + quotes" width="100%"><br><sub>Sales + quotes</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/15-sell.webp" alt="Sell your car" width="100%"><br><sub>Sell your car</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/13-crm.webp" alt="CRM sales pipeline" width="100%"><br><sub>CRM sales pipeline</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/14-sales.webp" alt="Sales + quotes" width="100%"><br><sub>Sales + quotes</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/15-sell.webp" alt="Sell your car" width="100%"><br><sub>Sell your car</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/16-articles.webp" alt="Articles & guides" width="100%"><br><sub>Articles & guides</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/17-article-reader.webp" alt="Editorial reader" width="100%"><br><sub>Editorial reader</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/18-offline.webp" alt="Offline content pack" width="100%"><br><sub>Offline content pack</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/16-articles.webp" alt="Articles & guides" width="100%"><br><sub>Articles & guides</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/17-article-reader.webp" alt="Editorial reader" width="100%"><br><sub>Editorial reader</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/18-offline.webp" alt="Offline content pack" width="100%"><br><sub>Offline content pack</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/19-about.webp" alt="Cars, backed by evidence you can act on" width="100%"><br><sub>Cars, backed by evidence you can act on</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/20-styleguide.webp" alt="Luminous brand components" width="100%"><br><sub>Luminous brand components</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/21-cart.webp" alt="Cart" width="100%"><br><sub>Cart</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/19-about.webp" alt="Cars, backed by evidence you can act on" width="100%"><br><sub>Cars, backed by evidence you can act on</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/20-styleguide.webp" alt="Luminous brand components" width="100%"><br><sub>Luminous brand components</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/21-cart.webp" alt="Cart" width="100%"><br><sub>Cart</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/22-checkout.webp" alt="Checkout & purchase request" width="100%"><br><sub>Checkout & purchase request</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/23-login.webp" alt="Sign in" width="100%"><br><sub>Sign in</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/24-register.webp" alt="Create an account" width="100%"><br><sub>Create an account</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/22-checkout.webp" alt="Checkout & purchase request" width="100%"><br><sub>Checkout & purchase request</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/23-login.webp" alt="Sign in" width="100%"><br><sub>Sign in</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/24-register.webp" alt="Create an account" width="100%"><br><sub>Create an account</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/25-verify-email.webp" alt="Verify email" width="100%"><br><sub>Verify email</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/26-forgot-password.webp" alt="Reset password" width="100%"><br><sub>Reset password</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/27-reset-password.webp" alt="Choose a new password" width="100%"><br><sub>Choose a new password</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/25-verify-email.webp" alt="Verify email" width="100%"><br><sub>Verify email</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/26-forgot-password.webp" alt="Reset password" width="100%"><br><sub>Reset password</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/27-reset-password.webp" alt="Choose a new password" width="100%"><br><sub>Choose a new password</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/28-mfa.webp" alt="Two-factor verification" width="100%"><br><sub>Two-factor verification</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/29-not-found.webp" alt="Page not found" width="100%"><br><sub>Page not found</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/28-mfa.webp" alt="Two-factor verification" width="100%"><br><sub>Two-factor verification</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/29-not-found.webp" alt="Page not found" width="100%"><br><sub>Page not found</sub></td>
 </tr>
 </table>
 
@@ -158,68 +164,68 @@ All covers are captured from the running interface, using sample data, on deskto
 
 <table>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/01-obsidian.webp" alt="Obsidian Gold" width="100%"><br><sub>Obsidian Gold</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/02-sapphire.webp" alt="Midnight Sapphire" width="100%"><br><sub>Midnight Sapphire</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/03-rosso.webp" alt="Rosso Corsa" width="100%"><br><sub>Rosso Corsa</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/04-emerald.webp" alt="Emerald Noir" width="100%"><br><sub>Emerald Noir</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/01-obsidian.webp" alt="Obsidian Gold" width="100%"><br><sub>Obsidian Gold</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/02-sapphire.webp" alt="Midnight Sapphire" width="100%"><br><sub>Midnight Sapphire</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/03-rosso.webp" alt="Rosso Corsa" width="100%"><br><sub>Rosso Corsa</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/04-emerald.webp" alt="Emerald Noir" width="100%"><br><sub>Emerald Noir</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/05-bronze.webp" alt="Desert Bronze" width="100%"><br><sub>Desert Bronze</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/06-amethyst.webp" alt="Amethyst Night" width="100%"><br><sub>Amethyst Night</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/07-monaco.webp" alt="Monaco Navy" width="100%"><br><sub>Monaco Navy</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/08-carbon.webp" alt="Carbon Lime" width="100%"><br><sub>Carbon Lime</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/05-bronze.webp" alt="Desert Bronze" width="100%"><br><sub>Desert Bronze</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/06-amethyst.webp" alt="Amethyst Night" width="100%"><br><sub>Amethyst Night</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/07-monaco.webp" alt="Monaco Navy" width="100%"><br><sub>Monaco Navy</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/08-carbon.webp" alt="Carbon Lime" width="100%"><br><sub>Carbon Lime</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/09-bordeaux.webp" alt="Bordeaux Velvet" width="100%"><br><sub>Bordeaux Velvet</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/10-teal.webp" alt="Ocean Teal" width="100%"><br><sub>Ocean Teal</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/11-aurora.webp" alt="Obsidian Aurora" width="100%"><br><sub>Obsidian Aurora</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/12-nebula.webp" alt="Nebula Violet" width="100%"><br><sub>Nebula Violet</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/09-bordeaux.webp" alt="Bordeaux Velvet" width="100%"><br><sub>Bordeaux Velvet</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/10-teal.webp" alt="Ocean Teal" width="100%"><br><sub>Ocean Teal</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/11-aurora.webp" alt="Obsidian Aurora" width="100%"><br><sub>Obsidian Aurora</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/12-nebula.webp" alt="Nebula Violet" width="100%"><br><sub>Nebula Violet</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/13-voltage.webp" alt="Voltage Cyan" width="100%"><br><sub>Voltage Cyan</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/14-ember.webp" alt="Crimson Ember" width="100%"><br><sub>Crimson Ember</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/15-solar.webp" alt="Solar Amber" width="100%"><br><sub>Solar Amber</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/16-magenta.webp" alt="Neon Magenta" width="100%"><br><sub>Neon Magenta</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/13-voltage.webp" alt="Voltage Cyan" width="100%"><br><sub>Voltage Cyan</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/14-ember.webp" alt="Crimson Ember" width="100%"><br><sub>Crimson Ember</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/15-solar.webp" alt="Solar Amber" width="100%"><br><sub>Solar Amber</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/16-magenta.webp" alt="Neon Magenta" width="100%"><br><sub>Neon Magenta</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/17-indigo.webp" alt="Electric Indigo" width="100%"><br><sub>Electric Indigo</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/18-copper.webp" alt="Copper Sunset" width="100%"><br><sub>Copper Sunset</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/19-holo.webp" alt="Holo Prism" width="100%"><br><sub>Holo Prism</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/20-solaris.webp" alt="Solaris Amber" width="100%"><br><sub>Solaris Amber</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/17-indigo.webp" alt="Electric Indigo" width="100%"><br><sub>Electric Indigo</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/18-copper.webp" alt="Copper Sunset" width="100%"><br><sub>Copper Sunset</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/19-holo.webp" alt="Holo Prism" width="100%"><br><sub>Holo Prism</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/20-solaris.webp" alt="Solaris Amber" width="100%"><br><sub>Solaris Amber</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/21-abyss.webp" alt="Abyss Teal" width="100%"><br><sub>Abyss Teal</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/22-titanium.webp" alt="Frost Titanium" width="100%"><br><sub>Frost Titanium</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/23-velvet.webp" alt="Velvet Rouge" width="100%"><br><sub>Velvet Rouge</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/24-liquid-chrome.webp" alt="Liquid Chrome" width="100%"><br><sub>Liquid Chrome</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/21-abyss.webp" alt="Abyss Teal" width="100%"><br><sub>Abyss Teal</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/22-titanium.webp" alt="Frost Titanium" width="100%"><br><sub>Frost Titanium</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/23-velvet.webp" alt="Velvet Rouge" width="100%"><br><sub>Velvet Rouge</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/24-liquid-chrome.webp" alt="Liquid Chrome" width="100%"><br><sub>Liquid Chrome</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/25-prism-refract.webp" alt="Prism Refract" width="100%"><br><sub>Prism Refract</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/26-sakura-noir.webp" alt="Sakura Noir" width="100%"><br><sub>Sakura Noir</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/27-ocean-abyss.webp" alt="Ocean Abyss" width="100%"><br><sub>Ocean Abyss</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/28-volcanic-ash.webp" alt="Volcanic Ash" width="100%"><br><sub>Volcanic Ash</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/25-prism-refract.webp" alt="Prism Refract" width="100%"><br><sub>Prism Refract</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/26-sakura-noir.webp" alt="Sakura Noir" width="100%"><br><sub>Sakura Noir</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/27-ocean-abyss.webp" alt="Ocean Abyss" width="100%"><br><sub>Ocean Abyss</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/28-volcanic-ash.webp" alt="Volcanic Ash" width="100%"><br><sub>Volcanic Ash</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/29-patina-copper.webp" alt="Patina Copper" width="100%"><br><sub>Patina Copper</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/30-lunar-silver.webp" alt="Lunar Silver" width="100%"><br><sub>Lunar Silver</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/31-neon-grid.webp" alt="Neon Grid" width="100%"><br><sub>Neon Grid</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/32-royal-garnet.webp" alt="Royal Garnet" width="100%"><br><sub>Royal Garnet</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/29-patina-copper.webp" alt="Patina Copper" width="100%"><br><sub>Patina Copper</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/30-lunar-silver.webp" alt="Lunar Silver" width="100%"><br><sub>Lunar Silver</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/31-neon-grid.webp" alt="Neon Grid" width="100%"><br><sub>Neon Grid</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/32-royal-garnet.webp" alt="Royal Garnet" width="100%"><br><sub>Royal Garnet</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/33-celestial-gold.webp" alt="Celestial Gold" width="100%"><br><sub>Celestial Gold</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/34-pearl-daylight.webp" alt="Pearl Daylight" width="100%"><br><sub>Pearl Daylight</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/35-ivory-sand.webp" alt="Ivory Sand" width="100%"><br><sub>Ivory Sand</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/36-orosi-night.webp" alt="Orosi Night" width="100%"><br><sub>Orosi Night</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/33-celestial-gold.webp" alt="Celestial Gold" width="100%"><br><sub>Celestial Gold</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/34-pearl-daylight.webp" alt="Pearl Daylight" width="100%"><br><sub>Pearl Daylight</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/35-ivory-sand.webp" alt="Ivory Sand" width="100%"><br><sub>Ivory Sand</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/36-orosi-night.webp" alt="Orosi Night" width="100%"><br><sub>Orosi Night</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/37-zarrin-qalam.webp" alt="Zarrin Qalam" width="100%"><br><sub>Zarrin Qalam</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/38-abnus-silver.webp" alt="Abnus Silver" width="100%"><br><sub>Abnus Silver</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/39-anar-yalda.webp" alt="Anar Yalda" width="100%"><br><sub>Anar Yalda</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/40-mah-kavir.webp" alt="Mah Kavir" width="100%"><br><sub>Mah Kavir</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/37-zarrin-qalam.webp" alt="Zarrin Qalam" width="100%"><br><sub>Zarrin Qalam</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/38-abnus-silver.webp" alt="Abnus Silver" width="100%"><br><sub>Abnus Silver</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/39-anar-yalda.webp" alt="Anar Yalda" width="100%"><br><sub>Anar Yalda</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/40-mah-kavir.webp" alt="Mah Kavir" width="100%"><br><sub>Mah Kavir</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/41-sahar-baran.webp" alt="Sahar Baran" width="100%"><br><sub>Sahar Baran</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/42-firouzeh-dawn.webp" alt="Firouzeh Dawn" width="100%"><br><sub>Firouzeh Dawn</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/41-sahar-baran.webp" alt="Sahar Baran" width="100%"><br><sub>Sahar Baran</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/42-firouzeh-dawn.webp" alt="Firouzeh Dawn" width="100%"><br><sub>Firouzeh Dawn</sub></td>
 </tr>
 </table>
 
@@ -439,24 +445,30 @@ The repository separates static/unit verification, database-backed integration t
 | Check | Command | Latest local result |
 |---|---|---|
 | Cross-tool quality/security/deploy/policy tests | `pnpm quality:test` | **144 / 144 passed** |
+| Database tool tests | `pnpm db:test` | **42 / 42 passed** |
 | .NET unit tests | `dotnet test tests/Velora.UnitTests/Velora.UnitTests.csproj --no-restore` | **736 / 736 passed** |
 | .NET architecture tests | `dotnet test tests/Velora.Architecture.Tests/Velora.Architecture.Tests.csproj --no-restore` | **15 / 15 passed** |
+| PostgreSQL-backed integration tests | `dotnet test tests/Velora.IntegrationTests` | **182 / 182 passed** |
+| Playwright web quality suite | `pnpm web:quality` | **604 / 604 passed** |
 | TypeScript typecheck | `pnpm --dir src/Clients/web run typecheck` | passed |
 | Production web build + service worker | `pnpm web:build` | passed (fonts incl. Cormorant precached) |
+| Web size budget | `pnpm web:size` | OK (JS 353.9 kB / 380 kB, CSS 42.5 kB / 60 kB gzip) |
+| DB migration/seed/data validation | `pnpm db:check`, `pnpm db:check-sql`, `pnpm db:check-migration-safety`, `pnpm data:validate` | OK |
+| OpenAPI contract drift check | `pnpm openapi:check` | no drift (172 paths) |
 | UI copy guard | `pnpm lint:i18n` | OK |
 | Forbidden pattern guard | `pnpm lint:forbidden` | OK |
 | CI workflow guardian | `pnpm security:ci` | OK |
 | Terraform data/media/seller-photo/budget/observability/policy guards | `pnpm security:terraform` | OK |
+| Runtime and observability wiring guards | `pnpm security:runtime`, `pnpm security:observability` | OK |
 | Markdown local links | `pnpm link-check` | OK |
-| Web size budget | `pnpm web:size` | tracked per build |
 
-Additional suites available in the repository (not all rerun after the latest font/README/cover changes):
+Additional suites and commands in the repository:
 
-- `pnpm web:quality` — Playwright quality suite covering routes, axe, keyboard, RTL/LTR, contrast, visual regression, PWA and more (previous local baseline: 562/562 on an earlier commit).
+- `pnpm web:quality` — Playwright quality suite covering routes, axe, keyboard, RTL/LTR, contrast, visual regression, PWA and more (latest local run: **604/604 passed**).
 - `pnpm web:quality:visual`, `pnpm web:quality:storybook`, `pnpm web:quality:pwa`.
 - `pnpm --dir src/Clients/web run test:e2e` — live API + PostgreSQL E2E (previously 65/65 local on an earlier commit).
 - `pnpm ssr:check` and `node src/Clients/web/scripts/verify-ssr.mjs` — requires a running API and built SSG output.
-- `$env:VELORA_TEST_DB = 'Host=127.0.0.1;Port=55432;Database=velora_test;Username=velora;Password=velora_dev'; dotnet test tests/Velora.IntegrationTests` — PostgreSQL-backed integration tests.
+- `$env:VELORA_TEST_DB = 'Host=127.0.0.1;Port=55432;Database=velora_test;Username=velora;Password=velora_dev'; dotnet test tests/Velora.IntegrationTests` — PostgreSQL-backed integration tests (latest local run: **182/182 passed**).
 - `pnpm security:dast`, `pnpm security:headers`, `pnpm security:runtime`, `pnpm security:observability`, `pnpm web:lighthouse`, `pnpm perf:smoke`, `pnpm perf:load`, `pnpm release:preflight`, `pnpm alerts:drill`.
 - Cover/poster regeneration: `pnpm covers:generate` (Playwright Chromium + Sharp; deterministic output from real tokens/messages/fonts).
 
@@ -604,7 +616,7 @@ pnpm --dir src/Clients/web exec playwright install chromium
 pnpm covers:generate
 ```
 
-Outputs: the actual home-page showcase `docs/covers/velora-home-showcase.webp`, 29 live-UI page covers under `docs/covers/pages/` (28 routes + checkout state), 42 live-UI theme posters under `docs/covers/themes/`, four gallery contact sheets under `docs/covers/gallery/`, and `docs/covers/manifest.json`. The generator starts an isolated Vite server with MSW fixtures on its own port, never reuses previous assets, and captures the real UI with Playwright before composing frames and encoding WebP with Sharp.
+Outputs: the curated home-page showcase `docs/covers/velora-home-showcase.webp` (preserved when present; delete it first to regenerate from the live UI), 29 live-UI page covers under `docs/covers/pages/` (28 routes + checkout state), 42 live-UI theme posters under `docs/covers/themes/`, four gallery contact sheets under `docs/covers/gallery/`, and `docs/covers/manifest.json`. The generator starts an isolated Vite server with MSW fixtures on its own port, clears and regenerates the page, theme and gallery outputs, preserves the curated hero when present, and captures the real UI with Playwright before composing frames and encoding WebP with Sharp.
 
 ### Verification commands
 
@@ -666,8 +678,8 @@ pnpm openapi:check
 ### What is verified
 
 - Code, tests, static guards and documentation exist for the capabilities above.
-- Local verification in this working tree: `quality:test` 144/144, `.NET` unit 736/736, architecture 15/15, web typecheck, production web build, `lint:i18n`, `lint:forbidden`, `security:ci`, `security:terraform`, and Markdown link-check are green.
-- Earlier local runs recorded in the repository include a full Playwright quality suite (562/562 on an earlier commit), local live E2E (65/65 on an earlier commit), Lighthouse 28/28 local passes on an earlier commit, and PostgreSQL-backed targeted API integration suites.
+- Local verification in this working tree: `quality:test` 144/144, `db:test` 42/42, `.NET` unit 736/736, architecture 15/15, PostgreSQL-backed integration 182/182, Playwright web quality 604/604, web typecheck, production web build and size budget, `lint:i18n`, `lint:forbidden`, `security:ci`, `security:terraform`, `security:runtime`, `security:observability`, and Markdown link-check are green. The OpenAPI contract check reports no drift (172 paths) against the running API.
+- Earlier local runs recorded in the repository (historical) include a full Playwright quality suite (562/562 on an earlier commit), local live E2E (65/65 on an earlier commit), Lighthouse 28/28 local passes on an earlier commit, and PostgreSQL-backed targeted API integration suites.
 - The reality matrix (updated 2026-12-31) records, out of 127 catalogued capabilities: **35 present, 38 partial, 29 absent, 18 deferred, 7 not applicable**; for the 20 tracked ideas: **8 present, 9 partial, 3 absent**. These are evidence-of-code/test/doc assessments, not CI or staging sign-off.
 
 ### What is not verified or not done
@@ -742,6 +754,12 @@ This project is publicly visible but **proprietary**; it is not open source. The
 
 ## ۱. معرفی
 
+<div align="center">
+
+<img loading="eager" fetchpriority="high" decoding="async" src="docs/covers/velora-home-showcase.webp" alt="صفحهٔ اصلی فارسی‌اول VELORA در دسکتاپ و موبایل" width="100%">
+
+</div>
+
 **VELORA خرید خودرو را از یک تصمیمِ پرتردید به انتخابی آگاهانه تبدیل می‌کند.**
 
 این پلتفرم ممتاز خودرویی، هر قیمت، مشخصه و تصویر را ادعایی می‌داند که به منبع نیاز دارد. واقعیت‌های تأییدشده از قیمت‌های مرجع جدا می‌مانند و دادهٔ ناموجود، به‌جای آنکه ساخته شود، صادقانه «ناموجود» نمایش داده می‌شود.
@@ -791,16 +809,16 @@ VELORA تمام مسیر را پوشش می‌دهد. بازدیدکننده خ�
 
 <table>
 <tr>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/01-home.webp" alt="ولورا" width="100%"><br><sub>ولورا</sub></td>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/02-catalog.webp" alt="همهٔ برندها در یک نگاه" width="100%"><br><sub>همهٔ برندها در یک نگاه</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/01-home.webp" alt="ولورا" width="100%"><br><sub>ولورا</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/02-catalog.webp" alt="همهٔ برندها در یک نگاه" width="100%"><br><sub>همهٔ برندها در یک نگاه</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/03-vehicle-detail.webp" alt="پروندهٔ خودرو" width="100%"><br><sub>پروندهٔ خودرو</sub></td>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/04-listing-detail.webp" alt="جزئیات آگهی" width="100%"><br><sub>جزئیات آگهی</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/03-vehicle-detail.webp" alt="پروندهٔ خودرو" width="100%"><br><sub>پروندهٔ خودرو</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/04-listing-detail.webp" alt="جزئیات آگهی" width="100%"><br><sub>جزئیات آگهی</sub></td>
 </tr>
 <tr>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/05-compare.webp" alt="مقایسه خودروها" width="100%"><br><sub>مقایسه خودروها</sub></td>
-<td width="50%" align="center" valign="top"><img src="docs/covers/pages/06-favorites.webp" alt="علاقه‌مندی‌ها و خودروهای ذخیره‌شده" width="100%"><br><sub>علاقه‌مندی‌ها و خودروهای ذخیره‌شده</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/05-compare.webp" alt="مقایسه خودروها" width="100%"><br><sub>مقایسه خودروها</sub></td>
+<td width="50%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/06-favorites.webp" alt="علاقه‌مندی‌ها و خودروهای ذخیره‌شده" width="100%"><br><sub>علاقه‌مندی‌ها و خودروهای ذخیره‌شده</sub></td>
 </tr>
 </table>
 
@@ -809,43 +827,43 @@ VELORA تمام مسیر را پوشش می‌دهد. بازدیدکننده خ�
 
 <table>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/07-garage.webp" alt="گاراژ و مجموعه‌ها" width="100%"><br><sub>گاراژ و مجموعه‌ها</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/08-alerts.webp" alt="هشدارها، قوانین و اعلان‌ها" width="100%"><br><sub>هشدارها، قوانین و اعلان‌ها</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/09-orders.webp" alt="پیگیری سفارش و تحویل" width="100%"><br><sub>پیگیری سفارش و تحویل</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/07-garage.webp" alt="گاراژ و مجموعه‌ها" width="100%"><br><sub>گاراژ و مجموعه‌ها</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/08-alerts.webp" alt="هشدارها، قوانین و اعلان‌ها" width="100%"><br><sub>هشدارها، قوانین و اعلان‌ها</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/09-orders.webp" alt="پیگیری سفارش و تحویل" width="100%"><br><sub>پیگیری سفارش و تحویل</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/10-account.webp" alt="مدیریت حساب" width="100%"><br><sub>مدیریت حساب</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/11-payments.webp" alt="پیگیری پرداخت" width="100%"><br><sub>پیگیری پرداخت</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/12-admin.webp" alt="کنسول ادمین" width="100%"><br><sub>کنسول ادمین</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/10-account.webp" alt="مدیریت حساب" width="100%"><br><sub>مدیریت حساب</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/11-payments.webp" alt="پیگیری پرداخت" width="100%"><br><sub>پیگیری پرداخت</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/12-admin.webp" alt="کنسول ادمین" width="100%"><br><sub>کنسول ادمین</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/13-crm.webp" alt="قیف فروش CRM" width="100%"><br><sub>قیف فروش CRM</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/14-sales.webp" alt="فروش و پیشنهادها" width="100%"><br><sub>فروش و پیشنهادها</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/15-sell.webp" alt="فروش خودرو" width="100%"><br><sub>فروش خودرو</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/13-crm.webp" alt="قیف فروش CRM" width="100%"><br><sub>قیف فروش CRM</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/14-sales.webp" alt="فروش و پیشنهادها" width="100%"><br><sub>فروش و پیشنهادها</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/15-sell.webp" alt="فروش خودرو" width="100%"><br><sub>فروش خودرو</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/16-articles.webp" alt="مقالات و راهنماها" width="100%"><br><sub>مقالات و راهنماها</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/17-article-reader.webp" alt="خوانندهٔ تحریریه" width="100%"><br><sub>خوانندهٔ تحریریه</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/18-offline.webp" alt="بستهٔ محتوای آفلاین" width="100%"><br><sub>بستهٔ محتوای آفلاین</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/16-articles.webp" alt="مقالات و راهنماها" width="100%"><br><sub>مقالات و راهنماها</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/17-article-reader.webp" alt="خوانندهٔ تحریریه" width="100%"><br><sub>خوانندهٔ تحریریه</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/18-offline.webp" alt="بستهٔ محتوای آفلاین" width="100%"><br><sub>بستهٔ محتوای آفلاین</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/19-about.webp" alt="خودرو، با اطلاعاتی که می‌توان به آن تکیه کرد" width="100%"><br><sub>خودرو، با اطلاعاتی که می‌توان به آن تکیه کرد</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/20-styleguide.webp" alt="کامپوننت‌های نوری برند" width="100%"><br><sub>کامپوننت‌های نوری برند</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/21-cart.webp" alt="سبد خرید" width="100%"><br><sub>سبد خرید</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/19-about.webp" alt="خودرو، با اطلاعاتی که می‌توان به آن تکیه کرد" width="100%"><br><sub>خودرو، با اطلاعاتی که می‌توان به آن تکیه کرد</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/20-styleguide.webp" alt="کامپوننت‌های نوری برند" width="100%"><br><sub>کامپوننت‌های نوری برند</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/21-cart.webp" alt="سبد خرید" width="100%"><br><sub>سبد خرید</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/22-checkout.webp" alt="ثبت درخواست خرید" width="100%"><br><sub>ثبت درخواست خرید</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/23-login.webp" alt="ورود به حساب" width="100%"><br><sub>ورود به حساب</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/24-register.webp" alt="ساخت حساب" width="100%"><br><sub>ساخت حساب</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/22-checkout.webp" alt="ثبت درخواست خرید" width="100%"><br><sub>ثبت درخواست خرید</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/23-login.webp" alt="ورود به حساب" width="100%"><br><sub>ورود به حساب</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/24-register.webp" alt="ساخت حساب" width="100%"><br><sub>ساخت حساب</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/25-verify-email.webp" alt="تأیید ایمیل" width="100%"><br><sub>تأیید ایمیل</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/26-forgot-password.webp" alt="بازیابی رمز عبور" width="100%"><br><sub>بازیابی رمز عبور</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/27-reset-password.webp" alt="تعیین رمز عبور جدید" width="100%"><br><sub>تعیین رمز عبور جدید</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/25-verify-email.webp" alt="تأیید ایمیل" width="100%"><br><sub>تأیید ایمیل</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/26-forgot-password.webp" alt="بازیابی رمز عبور" width="100%"><br><sub>بازیابی رمز عبور</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/27-reset-password.webp" alt="تعیین رمز عبور جدید" width="100%"><br><sub>تعیین رمز عبور جدید</sub></td>
 </tr>
 <tr>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/28-mfa.webp" alt="تأیید دومرحله‌ای" width="100%"><br><sub>تأیید دومرحله‌ای</sub></td>
-<td width="33%" align="center" valign="top"><img src="docs/covers/pages/29-not-found.webp" alt="صفحه پیدا نشد" width="100%"><br><sub>صفحه پیدا نشد</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/28-mfa.webp" alt="تأیید دومرحله‌ای" width="100%"><br><sub>تأیید دومرحله‌ای</sub></td>
+<td width="33%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/pages/29-not-found.webp" alt="صفحه پیدا نشد" width="100%"><br><sub>صفحه پیدا نشد</sub></td>
 </tr>
 </table>
 
@@ -860,68 +878,68 @@ VELORA تمام مسیر را پوشش می‌دهد. بازدیدکننده خ�
 
 <table>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/01-obsidian.webp" alt="اُبسیدیان طلایی" width="100%"><br><sub>اُبسیدیان طلایی</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/02-sapphire.webp" alt="سافایر نیمه‌شب" width="100%"><br><sub>سافایر نیمه‌شب</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/03-rosso.webp" alt="روسو کورسا" width="100%"><br><sub>روسو کورسا</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/04-emerald.webp" alt="زمرد شب" width="100%"><br><sub>زمرد شب</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/01-obsidian.webp" alt="اُبسیدیان طلایی" width="100%"><br><sub>اُبسیدیان طلایی</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/02-sapphire.webp" alt="سافایر نیمه‌شب" width="100%"><br><sub>سافایر نیمه‌شب</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/03-rosso.webp" alt="روسو کورسا" width="100%"><br><sub>روسو کورسا</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/04-emerald.webp" alt="زمرد شب" width="100%"><br><sub>زمرد شب</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/05-bronze.webp" alt="برنز صحرا" width="100%"><br><sub>برنز صحرا</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/06-amethyst.webp" alt="آمیتیست شب" width="100%"><br><sub>آمیتیست شب</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/07-monaco.webp" alt="موناکو" width="100%"><br><sub>موناکو</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/08-carbon.webp" alt="کربن لایم" width="100%"><br><sub>کربن لایم</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/05-bronze.webp" alt="برنز صحرا" width="100%"><br><sub>برنز صحرا</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/06-amethyst.webp" alt="آمیتیست شب" width="100%"><br><sub>آمیتیست شب</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/07-monaco.webp" alt="موناکو" width="100%"><br><sub>موناکو</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/08-carbon.webp" alt="کربن لایم" width="100%"><br><sub>کربن لایم</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/09-bordeaux.webp" alt="بوردو مخملی" width="100%"><br><sub>بوردو مخملی</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/10-teal.webp" alt="تیل اقیانوس" width="100%"><br><sub>تیل اقیانوس</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/11-aurora.webp" alt="اوبسیدین شفق" width="100%"><br><sub>اوبسیدین شفق</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/12-nebula.webp" alt="سحابی بنفش" width="100%"><br><sub>سحابی بنفش</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/09-bordeaux.webp" alt="بوردو مخملی" width="100%"><br><sub>بوردو مخملی</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/10-teal.webp" alt="تیل اقیانوس" width="100%"><br><sub>تیل اقیانوس</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/11-aurora.webp" alt="اوبسیدین شفق" width="100%"><br><sub>اوبسیدین شفق</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/12-nebula.webp" alt="سحابی بنفش" width="100%"><br><sub>سحابی بنفش</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/13-voltage.webp" alt="ولتاژ سایان" width="100%"><br><sub>ولتاژ سایان</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/14-ember.webp" alt="اخگر سرخ" width="100%"><br><sub>اخگر سرخ</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/15-solar.webp" alt="کهربای خورشیدی" width="100%"><br><sub>کهربای خورشیدی</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/16-magenta.webp" alt="سرخابی نئون" width="100%"><br><sub>سرخابی نئون</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/13-voltage.webp" alt="ولتاژ سایان" width="100%"><br><sub>ولتاژ سایان</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/14-ember.webp" alt="اخگر سرخ" width="100%"><br><sub>اخگر سرخ</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/15-solar.webp" alt="کهربای خورشیدی" width="100%"><br><sub>کهربای خورشیدی</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/16-magenta.webp" alt="سرخابی نئون" width="100%"><br><sub>سرخابی نئون</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/17-indigo.webp" alt="نیلی الکتریک" width="100%"><br><sub>نیلی الکتریک</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/18-copper.webp" alt="مس غروب" width="100%"><br><sub>مس غروب</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/19-holo.webp" alt="هولو منشوری" width="100%"><br><sub>هولو منشوری</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/20-solaris.webp" alt="سولاریس کهربایی" width="100%"><br><sub>سولاریس کهربایی</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/17-indigo.webp" alt="نیلی الکتریک" width="100%"><br><sub>نیلی الکتریک</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/18-copper.webp" alt="مس غروب" width="100%"><br><sub>مس غروب</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/19-holo.webp" alt="هولو منشوری" width="100%"><br><sub>هولو منشوری</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/20-solaris.webp" alt="سولاریس کهربایی" width="100%"><br><sub>سولاریس کهربایی</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/21-abyss.webp" alt="اعماق فیروزه‌ای" width="100%"><br><sub>اعماق فیروزه‌ای</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/22-titanium.webp" alt="تیتانیوم یخی" width="100%"><br><sub>تیتانیوم یخی</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/23-velvet.webp" alt="مخمل یاقوتی" width="100%"><br><sub>مخمل یاقوتی</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/24-liquid-chrome.webp" alt="کروم مایع" width="100%"><br><sub>کروم مایع</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/21-abyss.webp" alt="اعماق فیروزه‌ای" width="100%"><br><sub>اعماق فیروزه‌ای</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/22-titanium.webp" alt="تیتانیوم یخی" width="100%"><br><sub>تیتانیوم یخی</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/23-velvet.webp" alt="مخمل یاقوتی" width="100%"><br><sub>مخمل یاقوتی</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/24-liquid-chrome.webp" alt="کروم مایع" width="100%"><br><sub>کروم مایع</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/25-prism-refract.webp" alt="منشور شکست" width="100%"><br><sub>منشور شکست</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/26-sakura-noir.webp" alt="ساکورای مخملی" width="100%"><br><sub>ساکورای مخملی</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/27-ocean-abyss.webp" alt="اقیانوس عمیق" width="100%"><br><sub>اقیانوس عمیق</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/28-volcanic-ash.webp" alt="خاکستر آتشفشان" width="100%"><br><sub>خاکستر آتشفشان</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/25-prism-refract.webp" alt="منشور شکست" width="100%"><br><sub>منشور شکست</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/26-sakura-noir.webp" alt="ساکورای مخملی" width="100%"><br><sub>ساکورای مخملی</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/27-ocean-abyss.webp" alt="اقیانوس عمیق" width="100%"><br><sub>اقیانوس عمیق</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/28-volcanic-ash.webp" alt="خاکستر آتشفشان" width="100%"><br><sub>خاکستر آتشفشان</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/29-patina-copper.webp" alt="مس زنگار" width="100%"><br><sub>مس زنگار</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/30-lunar-silver.webp" alt="نقرهٔ ماه" width="100%"><br><sub>نقرهٔ ماه</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/31-neon-grid.webp" alt="شبکهٔ نئون" width="100%"><br><sub>شبکهٔ نئون</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/32-royal-garnet.webp" alt="یاقوت سلطنتی" width="100%"><br><sub>یاقوت سلطنتی</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/29-patina-copper.webp" alt="مس زنگار" width="100%"><br><sub>مس زنگار</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/30-lunar-silver.webp" alt="نقرهٔ ماه" width="100%"><br><sub>نقرهٔ ماه</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/31-neon-grid.webp" alt="شبکهٔ نئون" width="100%"><br><sub>شبکهٔ نئون</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/32-royal-garnet.webp" alt="یاقوت سلطنتی" width="100%"><br><sub>یاقوت سلطنتی</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/33-celestial-gold.webp" alt="طلای آسمانی" width="100%"><br><sub>طلای آسمانی</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/34-pearl-daylight.webp" alt="مروارید روشن" width="100%"><br><sub>مروارید روشن</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/35-ivory-sand.webp" alt="عاج و شن" width="100%"><br><sub>عاج و شن</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/36-orosi-night.webp" alt="ارسیِ شب" width="100%"><br><sub>ارسیِ شب</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/33-celestial-gold.webp" alt="طلای آسمانی" width="100%"><br><sub>طلای آسمانی</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/34-pearl-daylight.webp" alt="مروارید روشن" width="100%"><br><sub>مروارید روشن</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/35-ivory-sand.webp" alt="عاج و شن" width="100%"><br><sub>عاج و شن</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/36-orosi-night.webp" alt="ارسیِ شب" width="100%"><br><sub>ارسیِ شب</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/37-zarrin-qalam.webp" alt="زرین‌قلم" width="100%"><br><sub>زرین‌قلم</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/38-abnus-silver.webp" alt="آبنوس نقره‌ای" width="100%"><br><sub>آبنوس نقره‌ای</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/39-anar-yalda.webp" alt="انار یلدا" width="100%"><br><sub>انار یلدا</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/40-mah-kavir.webp" alt="ماه کویر" width="100%"><br><sub>ماه کویر</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/37-zarrin-qalam.webp" alt="زرین‌قلم" width="100%"><br><sub>زرین‌قلم</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/38-abnus-silver.webp" alt="آبنوس نقره‌ای" width="100%"><br><sub>آبنوس نقره‌ای</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/39-anar-yalda.webp" alt="انار یلدا" width="100%"><br><sub>انار یلدا</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/40-mah-kavir.webp" alt="ماه کویر" width="100%"><br><sub>ماه کویر</sub></td>
 </tr>
 <tr>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/41-sahar-baran.webp" alt="سحر باران" width="100%"><br><sub>سحر باران</sub></td>
-<td width="25%" align="center" valign="top"><img src="docs/covers/themes/42-firouzeh-dawn.webp" alt="فیروزهٔ سپیده" width="100%"><br><sub>فیروزهٔ سپیده</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/41-sahar-baran.webp" alt="سحر باران" width="100%"><br><sub>سحر باران</sub></td>
+<td width="25%" align="center" valign="top"><img loading="lazy" decoding="async" src="docs/covers/themes/42-firouzeh-dawn.webp" alt="فیروزهٔ سپیده" width="100%"><br><sub>فیروزهٔ سپیده</sub></td>
 </tr>
 </table>
 
@@ -1141,24 +1159,30 @@ docker/ + compose.yaml      استک محلی/Staging، nginx، initdb
 | بررسی | دستور | آخرین نتیجهٔ محلی |
 |---|---|---|
 | تست‌های ابزار کیفیت/امنیت/استقرار/سیاست | `pnpm quality:test` | **۱۴۴ / ۱۴۴ موفق** |
+| تست‌های ابزار دیتابیس | `pnpm db:test` | **۴۲ / ۴۲ موفق** |
 | تست‌های واحد .NET | `dotnet test tests/Velora.UnitTests/Velora.UnitTests.csproj --no-restore` | **۷۳۶ / ۷۳۶ موفق** |
 | تست‌های معماری .NET | `dotnet test tests/Velora.Architecture.Tests/Velora.Architecture.Tests.csproj --no-restore` | **۱۵ / ۱۵ موفق** |
+| تست‌های یکپارچگی PostgreSQL | `dotnet test tests/Velora.IntegrationTests` | **۱۸۲ / ۱۸۲ موفق** |
+| مجموعهٔ کیفیت Playwright وب | `pnpm web:quality` | **۶۰۴ / ۶۰۴ موفق** |
 | Typecheck فرانت‌اند | `pnpm --dir src/Clients/web run typecheck` | موفق |
 | Build تولیدی وب + Service Worker | `pnpm web:build` | موفق (فونت‌ها از جمله Cormorant پیش‌کش شدند) |
+| بودجهٔ حجم وب | `pnpm web:size` | OK (JS ‏۳۵۳٫۹ از ۳۸۰ کیلوبایت، CSS ‏۴۲٫۵ از ۶۰ کیلوبایت gzip) |
+| بررسی Migration/Seed/Data | `pnpm db:check`، `pnpm db:check-sql`، `pnpm db:check-migration-safety`، `pnpm data:validate` | OK |
+| بررسی Drift قرارداد OpenAPI | `pnpm openapi:check` | بدون Drift (۱۷۲ مسیر) |
 | گارد متن UI | `pnpm lint:i18n` | OK |
 | گارد الگوهای ممنوع | `pnpm lint:forbidden` | OK |
 | گارد Workflowهای CI | `pnpm security:ci` | OK |
 | گاردهای Terraform (داده/رسانه/عکس فروشنده/بودجه/رصدپذیری/سیاست) | `pnpm security:terraform` | OK |
+| گاردهای اتصال Runtime و Observability | `pnpm security:runtime`، `pnpm security:observability` | OK |
 | لینک‌های محلی Markdown | `pnpm link-check` | OK |
-| بودجهٔ حجم وب | `pnpm web:size` | در هر Build ثبت می‌شود |
 
-مجموعه‌های تکمیلی مخزن (همه پس از آخرین تغییرات فونت/README/کاور دوباره اجرا نشده‌اند):
+مجموعه‌ها و دستورهای تکمیلی مخزن:
 
-- `pnpm web:quality` — مجموعهٔ کیفیت Playwright شامل مسیرها، axe، کیبورد، RTL/LTR، کنتراست، Visual Regression، PWA و… (مبنای محلی قبلی: ۵۶۲/۵۶۲ روی Commit قدیمی‌تر).
+- `pnpm web:quality` — مجموعهٔ کیفیت Playwright شامل مسیرها، axe، کیبورد، RTL/LTR، کنتراست، Visual Regression، PWA و… (آخرین اجرای محلی: **۶۰۴/۶۰۴ موفق**).
 - `pnpm web:quality:visual`، `pnpm web:quality:storybook`، `pnpm web:quality:pwa`.
 - `pnpm --dir src/Clients/web run test:e2e` — E2E با API زنده و PostgreSQL (قبلاً ۶۵/۶۵ محلی روی Commit قدیمی‌تر).
 - `pnpm ssr:check` و `node src/Clients/web/scripts/verify-ssr.mjs` — نیازمند API در حال اجرا و خروجی SSG.
-- تست‌های Integration با PostgreSQL: `$env:VELORA_TEST_DB = 'Host=127.0.0.1;Port=55432;Database=velora_test;Username=velora;Password=velora_dev'; dotnet test tests/Velora.IntegrationTests`.
+- تست‌های Integration با PostgreSQL: `$env:VELORA_TEST_DB = 'Host=127.0.0.1;Port=55432;Database=velora_test;Username=velora;Password=velora_dev'; dotnet test tests/Velora.IntegrationTests` (آخرین اجرای محلی: **۱۸۲/۱۸۲ موفق**).
 - `pnpm security:dast`، `pnpm security:headers`، `pnpm security:runtime`، `pnpm security:observability`، `pnpm web:lighthouse`، `pnpm perf:smoke`، `pnpm perf:load`، `pnpm release:preflight`، `pnpm alerts:drill`.
 - بازتولید کاور/پوستر: `pnpm covers:generate` (Playwright Chromium + Sharp؛ خروجی قطعی از توکن‌ها/پیام‌ها/فونت‌های واقعی).
 
@@ -1306,7 +1330,7 @@ pnpm --dir src/Clients/web exec playwright install chromium
 pnpm covers:generate
 ```
 
-خروجی‌ها: نمایش صفحهٔ اصلی واقعی در `docs/covers/velora-home-showcase.webp`، ۲۹ کاور صفحهٔ مبتنی بر رابط واقعی در `docs/covers/pages/` (۲۸ مسیر + حالت Checkout)، ۴۲ پوستر تم مبتنی بر رابط واقعی در `docs/covers/themes/`، چهار ورق گالری در `docs/covers/gallery/` و `docs/covers/manifest.json`. تولیدکننده یک سرور Vite جداگانه با MSW روی پورت اختصاصی بالا می‌آورد، دارایی‌های قبلی را بازاستفاده نمی‌کند و رابط واقعی را با Playwright ثبت و سپس با Sharp به WebP تبدیل می‌کند.
+خروجی‌ها: نمایش منتخب صفحهٔ اصلی در `docs/covers/velora-home-showcase.webp` (در صورت وجود حفظ می‌شود؛ برای بازسازی از رابط زنده ابتدا آن را حذف کنید)، ۲۹ کاور صفحهٔ مبتنی بر رابط واقعی در `docs/covers/pages/` (۲۸ مسیر + حالت Checkout)، ۴۲ پوستر تم مبتنی بر رابط واقعی در `docs/covers/themes/`، چهار ورق گالری در `docs/covers/gallery/` و `docs/covers/manifest.json`. تولیدکننده یک سرور Vite جداگانه با MSW روی پورت اختصاصی بالا می‌آورد، خروجی‌های صفحات، تم‌ها و گالری‌ها را پاک و بازتولید می‌کند، تصویر منتخب بالای پروژه را در صورت وجود حفظ می‌کند و رابط واقعی را با Playwright ثبت و سپس با Sharp به WebP تبدیل می‌کند.
 
 ### دستورهای صحت‌سنجی
 
@@ -1368,8 +1392,8 @@ pnpm openapi:check
 ### آنچه تأیید شده است
 
 - کد، تست، گارد ایستا و مستندات برای قابلیت‌های بالا وجود دارد.
-- تأیید محلی در این درخت کاری: `quality:test` ‏۱۴۴/۱۴۴، `.NET` Unit ‏۷۳۶/۷۳۶، Architecture ‏۱۵/۱۵، Typecheck وب، Build تولیدی وب، `lint:i18n`، `lint:forbidden`، `security:ci`، `security:terraform` و Link-Check سبز است.
-- اجراهای محلی قبلی ثبت‌شده در مخزن شامل مجموعهٔ کامل کیفیت Playwright (۵۶۲/۵۶۲ روی Commit قدیمی‌تر)، E2E زندهٔ محلی (۶۵/۶۵ روی Commit قدیمی‌تر)، Lighthouse ‏۲۸/۲۸ محلی روی Commit قدیمی‌تر و تست‌های هدفمند Integration API روی PostgreSQL است.
+- تأیید محلی در این درخت کاری: `quality:test` ‏۱۴۴/۱۴۴، `db:test` ‏۴۲/۴۲، `.NET` Unit ‏۷۳۶/۷۳۶، Architecture ‏۱۵/۱۵، Integration روی PostgreSQL ‏۱۸۲/۱۸۲، کیفیت Playwright وب ‏۶۰۴/۶۰۴، Typecheck وب، Build تولیدی وب و بودجهٔ حجم، `lint:i18n`، `lint:forbidden`، `security:ci`، `security:terraform`، `security:runtime`، `security:observability` و Link-Check سبز است. بررسی قرارداد OpenAPI در برابر API در حال اجرا نیز بدون Drift (۱۷۲ مسیر) است.
+- اجراهای محلی قبلی ثبت‌شده در مخزن (تاریخی) شامل مجموعهٔ کامل کیفیت Playwright (۵۶۲/۵۶۲ روی Commit قدیمی‌تر)، E2E زندهٔ محلی (۶۵/۶۵ روی Commit قدیمی‌تر)، Lighthouse ‏۲۸/۲۸ محلی روی Commit قدیمی‌تر و تست‌های هدفمند Integration API روی PostgreSQL است.
 - ماتریس واقعیت (به‌روزرسانی ۲۰۲۶-۱۲-۳۱) از ۱۲۷ قابلیت کاتالوگ‌شده این وضعیت را ثبت می‌کند: **۳۵ موجود، ۳۸ جزئی، ۲۹ نیست، ۱۸ تعویق، ۷ نامنطبق**؛ از ۲۰ ایدهٔ ردیابی‌شده: **۸ موجود، ۹ جزئی، ۳ نیست**. این‌ها ارزیابی شواهد کد/تست/مستند هستند، نه تأیید CI یا Staging.
 
 ### آنچه تأیید نشده یا انجام نشده است

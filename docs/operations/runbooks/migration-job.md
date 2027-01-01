@@ -22,8 +22,9 @@ schema.
 - PostgreSQL 17 reachable from the machine running the job.
 - Extensions provisioned (compose initdb or the platform's database template):
   `pg_trgm`, `unaccent`, `citext`, `pgcrypto`.
-- `psql` on `PATH`, **or** Docker with the `db` service in `docker-compose.yml`. The tooling
-  auto-detects and falls back to `docker compose exec -T db psql`.
+- `psql` on `PATH`, a portable PostgreSQL install (`.tools/pgsql/bin`, `F:\pg\pgsql\bin` on
+  Windows, or `VELORA_PG_BIN`), **or** Docker with the `db` service in `docker-compose.yml`.
+  The tooling auto-detects these locations and falls back to `docker compose exec -T db psql`.
 - A real connection string in `VELORA_DB_URL` (never commit it).
 
 ## Commands

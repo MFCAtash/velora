@@ -333,7 +333,6 @@ test.describe('button state machine pilots', () => {
   });
 
   test('login form shows loading/error/retry, suppresses duplicate alerts and signs in', async ({ page, context }) => {
-    await staffSession(context);
     await setFailMode(context, 'login');
     await page.goto('/en/login');
     await waitForStablePage(page);
@@ -384,6 +383,9 @@ test.describe('button state machine pilots', () => {
     await expect(submit).toHaveAttribute('data-action-status', 'error');
 
     await setFailMode(context, 'none');
+    // Establish the mock session only now: visiting /login while already signed in
+    // intentionally redirects away from the form.
+    await staffSession(context);
     await submit.click();
     await expect(submit).toHaveAttribute('data-action-status', 'loading');
     await page.waitForURL('**/en/garage');
@@ -449,7 +451,6 @@ test.describe('button state machine pilots', () => {
   });
 
   test('MFA form shows error retry and verifies into the return path', async ({ page, context }) => {
-    await staffSession(context);
     await page.goto('/en/login');
     await waitForStablePage(page);
     const loginSubmit = await fillLogin(page, 'mfa@velora.test', 'secret');
@@ -468,6 +469,7 @@ test.describe('button state machine pilots', () => {
     await expect(page.locator('.visually-hidden[role="alert"]')).toHaveCount(0);
     await expect(page.locator('.auth-error[role="alert"]')).toContainText('verification code is incorrect');
 
+    await staffSession(context);
     await page.locator('input[autocomplete="one-time-code"]').fill('123456');
     await submit.click();
     await expect(submit).toHaveAttribute('data-action-status', 'loading');

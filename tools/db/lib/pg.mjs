@@ -6,8 +6,9 @@
 //  2. The database may only be reachable from the compose network. When `psql` is not installed
 //     we can still run SQL through `docker compose exec -T db psql`.
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 export const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
@@ -140,21 +141,55 @@ export function commandWorks(command, args) {
   return !result.error && result.status === 0;
 }
 
-const binaryWorks = commandWorks;
+/**
+ * Ordered directories for the repo/portable PostgreSQL client binaries. Mirrors the
+ * lookup in tools/db/reset-test-db.ps1 so the Node tooling works without psql on PATH.
+ */
+export function portablePgDirs() {
+  const dirs = [];
+  if (process.env.VELORA_PG_BIN) {
+    dirs.push(process.env.VELORA_PG_BIN);
+  }
+  dirs.push(join(repoRoot, '.tools', 'pgsql', 'bin'));
+  if (process.platform === 'win32') {
+    dirs.push('F:\\pg\\pgsql\\bin');
+  }
+  return dirs;
+}
 
 /**
- * Chooses how to reach PostgreSQL: `psql` on PATH, or the compose container.
- * `VELORA_DB_RUNNER=psql|docker` overrides auto-detection.
+ * Resolves a PostgreSQL client binary (`psql`, `pg_dump`, `pg_restore`) from PATH or
+ * the portable install directories. Returns the working executable path, or `null`.
+ */
+export function resolvePgBinary(binary) {
+  if (commandWorks(binary, ['--version'])) {
+    return binary;
+  }
+  const names = process.platform === 'win32' ? [`${binary}.exe`, binary] : [binary];
+  for (const dir of portablePgDirs()) {
+    for (const name of names) {
+      const candidate = join(dir, name);
+      if (existsSync(candidate) && commandWorks(candidate, ['--version'])) {
+        return candidate;
+      }
+    }
+  }
+  return null;
+}
+
+/**
+ * Chooses how to reach PostgreSQL: `psql` on PATH or a portable install, or the compose
+ * container. `VELORA_DB_RUNNER=psql|docker` overrides auto-detection.
  */
 export function detectRunner(explicit) {
   const requested = explicit ?? process.env.VELORA_DB_RUNNER;
   if (requested === 'psql' || requested === 'docker') {
     return requested;
   }
-  if (binaryWorks('psql', ['--version'])) {
+  if (resolvePgBinary('psql')) {
     return 'psql';
   }
-  if (binaryWorks('docker', ['compose', 'version'])) {
+  if (commandWorks('docker', ['compose', 'version'])) {
     return 'docker';
   }
   return null;
@@ -170,7 +205,7 @@ export function runSql(sql, options = {}) {
 
   if (!runner) {
     throw new PgUnavailableError(
-      'No PostgreSQL client available. Install psql, start Docker Desktop, or set VELORA_DB_RUNNER.',
+      'No PostgreSQL client available. Install psql, use the portable PostgreSQL tools, start Docker Desktop, or set VELORA_DB_RUNNER.',
     );
   }
 
@@ -201,7 +236,7 @@ export function runSql(sql, options = {}) {
     if (!connectionString) {
       throw new PgUnavailableError('Set VELORA_DB_URL (or VELORA_DB) before running SQL.');
     }
-    command = 'psql';
+    command = resolvePgBinary('psql') ?? 'psql';
     args = ['--dbname', toLibpq(connectionString), ...common];
   }
 

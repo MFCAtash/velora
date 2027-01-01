@@ -246,6 +246,11 @@ public sealed class PaymentService(
         {
             // Lost a concurrent-create race on the active-intent unique indexes. Return the same
             // kind's pending winner idempotently; any other active intent is a hard conflict.
+            logger.LogWarning(
+                "Abandoning hosted checkout session {ProviderPaymentId} for {Provider} after a concurrent payment intent creation race on quotation {QuotationId}.",
+                checkout.ProviderPaymentId,
+                paymentMethod.Provider,
+                quotation.Id);
             dbContext.ChangeTracker.Clear();
             var active = await dbContext.PaymentIntents.AsNoTracking()
                 .Where(p => p.QuotationId == quotation.Id

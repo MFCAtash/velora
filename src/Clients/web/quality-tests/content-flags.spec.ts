@@ -43,7 +43,8 @@ test.describe('public feature flags and articles (P1/C1/C3)', () => {
     await applyFixedTheme(page);
     await page.goto('/en/articles');
     await waitForStablePage(page);
-    await expect(page.getByRole('heading', { name: 'This section is coming soon' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Feature status is unavailable' })).toBeVisible();
+    await expect(page.getByRole('alert')).toContainText('stays safely off');
     await expect(page.locator('.article-card')).toHaveCount(0);
   });
 

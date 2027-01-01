@@ -75,7 +75,7 @@ public sealed class FormDraft : AggregateRoot<Guid>
             }
         }
 
-        return true;
+        return !key.Any(char.IsUpper);
     }
 
     public bool IsExpired(DateTimeOffset now) => now >= ExpiresAt;
@@ -102,13 +102,6 @@ public sealed class FormDraft : AggregateRoot<Guid>
                 "Draft key must be 1-64 lowercase letters, digits or hyphens and start with a letter or digit."));
         }
 
-        if (key!.Length > 0 && key.Any(char.IsUpper))
-        {
-            return Result.Failure<FormDraft>(Error.Validation(
-                "form_draft.key.invalid",
-                "Draft key must use lowercase letters only."));
-        }
-
         var payloadError = ValidatePayload(schemaVersion, payload);
         if (payloadError is not null)
         {
@@ -118,7 +111,7 @@ public sealed class FormDraft : AggregateRoot<Guid>
         return Result.Success(new FormDraft(
             Guid.NewGuid(),
             ownerUserId,
-            key,
+            key!,
             schemaVersion,
             payload!.Trim(),
             clock.UtcNow));

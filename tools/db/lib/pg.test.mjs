@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseConnectionString, toLibpq, maskConnectionString } from './pg.mjs';
+import { join } from 'node:path';
+import { parseConnectionString, portablePgDirs, repoRoot, resolvePgBinary, toLibpq, maskConnectionString } from './pg.mjs';
 
 test('parses an ADO.NET connection string', () => {
   const parts = parseConnectionString('Host=db;Port=5433;Database=velora;Username=app;Password=s3cret');
@@ -53,4 +54,24 @@ test('never prints the password', () => {
   const masked = maskConnectionString('Host=db;Database=velora;Username=app;Password=s3cret');
   assert.equal(masked, 'Host=db;Database=velora;Username=app;Password=***');
   assert.ok(!masked.includes('s3cret'));
+});
+
+test('searches portable PostgreSQL client directories', () => {
+  const previous = process.env.VELORA_PG_BIN;
+  process.env.VELORA_PG_BIN = 'C:\\custom\\pg\\bin';
+  try {
+    const dirs = portablePgDirs();
+    assert.equal(dirs[0], 'C:\\custom\\pg\\bin');
+    assert.ok(dirs.includes(join(repoRoot, '.tools', 'pgsql', 'bin')));
+  } finally {
+    if (previous === undefined) {
+      delete process.env.VELORA_PG_BIN;
+    } else {
+      process.env.VELORA_PG_BIN = previous;
+    }
+  }
+});
+
+test('resolvePgBinary returns null for a missing binary', () => {
+  assert.equal(resolvePgBinary('velora-definitely-missing-pg-binary'), null);
 });

@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { commandWorks, parseConnectionString, maskConnectionString, toLibpq } from './lib/pg.mjs';
+import { commandWorks, parseConnectionString, maskConnectionString, resolvePgBinary, toLibpq } from './lib/pg.mjs';
 
 const args = process.argv.slice(2);
 const outIndex = args.indexOf('--out');
@@ -26,7 +26,8 @@ const service = serviceIndex >= 0 ? args[serviceIndex + 1] : (process.env.VELORA
 const user = parts.username ?? 'velora';
 const database = parts.database ?? 'velora';
 
-const local = commandWorks('pg_dump', ['--version']);
+const pgDump = resolvePgBinary('pg_dump');
+const local = Boolean(pgDump);
 const docker = !local && commandWorks('docker', ['compose', 'version']);
 
 if (!local && !docker) {
@@ -43,7 +44,7 @@ const dumpFile = `${base}.dump`;
 let result;
 if (local) {
   result = spawnSync(
-    'pg_dump',
+    pgDump,
     ['--dbname', toLibpq(dbUrl), '--format=custom', '--compress=9', '--no-owner', '--no-privileges', '--file', dumpFile],
     { stdio: ['ignore', 'inherit', 'inherit'], windowsHide: true },
   );
@@ -77,7 +78,7 @@ const sha256 = createHash('sha256').update(bytes).digest('hex');
 writeFileSync(`${dumpFile}.sha256`, `${sha256}  ${dumpFile.split(/[\\/]/).pop()}\n`);
 
 const version = local
-  ? spawnSync('pg_dump', ['--version'], { encoding: 'utf8' })
+  ? spawnSync(pgDump, ['--version'], { encoding: 'utf8' })
   : spawnSync('docker', ['compose', 'exec', '-T', service, 'pg_dump', '--version'], { encoding: 'utf8' });
 
 writeFileSync(

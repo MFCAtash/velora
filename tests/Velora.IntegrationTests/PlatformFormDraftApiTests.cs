@@ -110,6 +110,9 @@ public sealed class PlatformFormDraftApiTests : IAsyncDisposable
             (await owner.PutJsonAsync($"{BasePath}/Bad_Key", new { schemaVersion = 1, data = new { name = "x" } })).StatusCode);
         Assert.Equal(
             HttpStatusCode.BadRequest,
+            (await owner.Client.GetAsync($"{BasePath}/Bad_Key")).StatusCode);
+        Assert.Equal(
+            HttpStatusCode.BadRequest,
             (await owner.PutJsonAsync($"{BasePath}/alert-rule", new { schemaVersion = 1, data = new[] { 1, 2, 3 } })).StatusCode);
         Assert.Equal(
             HttpStatusCode.BadRequest,

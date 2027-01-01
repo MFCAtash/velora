@@ -145,22 +145,30 @@ export function useFormDraft<T extends Record<string, unknown>>(
 
     lastSignatureRef.current = null;
 
-    const applyFound = (data: unknown, updatedAt: number): void => {
+    const applyFound = (data: unknown, updatedAt: number): 'applied' | 'unchanged' | 'rejected' => {
       let next: T;
       if (sanitize) {
         const restored = sanitize(data);
-        if (!restored) return;
+        if (!restored) return 'rejected';
         next = restored;
       } else {
         const sanitized = sanitizeDraftData(initialValues, data, fields);
-        if (!sanitized) return;
+        if (!sanitized) return 'rejected';
         next = { ...initialValues, ...sanitized } as T;
       }
-      if (sameDraftFields(next, initialValues, fields)) return;
+      if (sameDraftFields(next, initialValues, fields)) return 'unchanged';
       lastSignatureRef.current = valuesSignature(next, fields);
       onRestoreRef.current(next);
       setSavedAt(updatedAt);
       setStatus('restored');
+      return 'applied';
+    };
+
+    // A stored draft that belongs to another scope (for example another article's editor
+    // session) is rejected by the sanitizer. Preserve it instead of treating the empty
+    // current form as an explicit clear, which would delete the other session's draft.
+    const preserveRejectedDraft = (): void => {
+      lastSignatureRef.current = valuesSignature(valuesRef.current, fields);
     };
 
     const load = (): void => {
@@ -169,13 +177,14 @@ export function useFormDraft<T extends Record<string, unknown>>(
       setSavedAt(null);
       setErrorKey(null);
 
-      const loadLocalFallback = (): boolean => {
+      const loadLocalFallback = (): { found: boolean; rejected: boolean } => {
         const outcome = store.load<unknown>({ key: draftKey, owner, version, now: Date.now() });
         if (outcome.status === 'found') {
-          applyFound(outcome.data, outcome.updatedAt);
-          return true;
+          const applied = applyFound(outcome.data, outcome.updatedAt);
+          if (applied === 'rejected') return { found: false, rejected: true };
+          return { found: true, rejected: false };
         }
-        return false;
+        return { found: false, rejected: false };
       };
 
       if (transport) {
@@ -183,28 +192,41 @@ export function useFormDraft<T extends Record<string, unknown>>(
           .load({ key: draftKey, owner, version })
           .then((result) => {
             if (cancelled) return;
+            let rejected = false;
             if (result.status === 'found') {
-              // Server draft is authoritative once loaded; drop any stale local backup.
-              store.clear({ key: draftKey, owner });
-              applyFound(result.data, result.updatedAt);
-            } else if (!loadLocalFallback() && result.status === 'error') {
-              setErrorKey('form.draft.loadFailed');
-              setStatus('error');
+              const applied = applyFound(result.data, result.updatedAt);
+              if (applied === 'rejected') {
+                rejected = true;
+              } else {
+                // Server draft is authoritative once loaded; drop any stale local backup.
+                store.clear({ key: draftKey, owner });
+              }
+            } else {
+              const local = loadLocalFallback();
+              rejected = local.rejected;
+              if (!local.found && result.status === 'error') {
+                setErrorKey('form.draft.loadFailed');
+                setStatus('error');
+              }
             }
+            if (rejected) preserveRejectedDraft();
             setLoadedFor(token);
           })
           .catch(() => {
             if (cancelled) return;
-            if (!loadLocalFallback()) {
+            const local = loadLocalFallback();
+            if (!local.found) {
               setErrorKey('form.draft.loadFailed');
               setStatus('error');
             }
+            if (local.rejected) preserveRejectedDraft();
             setLoadedFor(token);
           });
         return;
       }
 
-      loadLocalFallback();
+      const local = loadLocalFallback();
+      if (local.rejected) preserveRejectedDraft();
       setLoadedFor(token);
     };
 
@@ -220,6 +242,10 @@ export function useFormDraft<T extends Record<string, unknown>>(
 
   const persist = useCallback(async (): Promise<boolean> => {
     if (!enabled || !loaded) return false;
+    // Nothing changed since the last load/save (or since a draft belonging to another
+    // editor scope was rejected). In particular, a flushed close must not treat that
+    // other scope's draft as an explicit clear of the current empty form.
+    if (signature === lastSignatureRef.current) return true;
     if (sameDraftFields(values, initialValues, fields)) {
       lastSignatureRef.current = signature;
       if (transport) void transport.clear({ key: draftKey, owner });
@@ -231,7 +257,6 @@ export function useFormDraft<T extends Record<string, unknown>>(
       }
       return true;
     }
-    if (signature === lastSignatureRef.current) return true;
 
     if (hasSensitiveContent?.(values)) {
       lastSignatureRef.current = signature;

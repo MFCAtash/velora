@@ -378,4 +378,16 @@ test('editorial drafts save to the owner account, restore the active article and
   await expect(otherDialog.getByLabel('Title')).toHaveValue('Five-year ownership cost: what to include');
   await expect(otherDialog.getByLabel('Title')).not.toHaveValue('Scoped edit draft');
   await otherDialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(otherDialog).toHaveCount(0);
+  expect(await readDraft()).not.toBeNull();
+
+  // Opening and closing another article's editor must not delete the saved draft.
+  await firstRow.getByRole('button', { name: 'Open' }).click();
+  await detail.getByRole('button', { name: 'Edit content' }).click();
+  const restoredDialog = page.getByRole('dialog', { name: 'Edit article' });
+  await expect(restoredDialog.getByLabel('Title')).toHaveValue('Scoped edit draft');
+  await expect(restoredDialog.locator('.form-draft-bar')).toHaveAttribute('data-draft-status', 'restored');
+  await restoredDialog.getByRole('button', { name: 'Discard draft' }).click();
+  await expect.poll(async () => readDraft()).toBeNull();
+  await restoredDialog.getByRole('button', { name: 'Cancel' }).click();
 });

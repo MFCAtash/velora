@@ -7,7 +7,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { commandWorks, parseConnectionString, maskConnectionString, toLibpq } from './lib/pg.mjs';
+import { commandWorks, parseConnectionString, maskConnectionString, resolvePgBinary, toLibpq } from './lib/pg.mjs';
 
 const args = process.argv.slice(2);
 const fileIndex = args.indexOf('--file');
@@ -51,7 +51,8 @@ const service = serviceIndex >= 0 ? args[serviceIndex + 1] : (process.env.VELORA
 const user = parts.username ?? 'velora';
 const database = parts.database ?? 'velora';
 
-const local = commandWorks('pg_restore', ['--version']);
+const pgRestore = resolvePgBinary('pg_restore');
+const local = Boolean(pgRestore);
 const docker = !local && commandWorks('docker', ['compose', 'version']);
 
 if (!local && !docker) {
@@ -62,7 +63,7 @@ if (!local && !docker) {
 
 const result = local
   ? spawnSync(
-      'pg_restore',
+      pgRestore,
       ['--dbname', toLibpq(dbUrl), '--clean', '--if-exists', '--no-owner', '--no-privileges', '--single-transaction', file],
       { stdio: 'inherit', windowsHide: true },
     )

@@ -9,10 +9,11 @@
  *   docs/covers/themes/NN-slug.webp              one poster for every palette (42)
  *   docs/covers/gallery/*.webp                   contact sheets for the README gallery
  *
- * No previous cover is reused: the output folders and old hero file are cleared
- * before rendering. All typography uses the self-hosted Amiri, Cormorant Garamond
- * and DM Sans files; theme data comes from `themes.ts` and bilingual copy from
- * `messages.ts`.
+ * Page, theme and gallery outputs are cleared before rendering. The curated
+ * `velora-home-showcase.webp` hero composition is preserved when present; delete
+ * it first to let the generator rebuild it from the live UI. All typography uses
+ * the self-hosted Amiri, Cormorant Garamond and DM Sans files; theme data comes
+ * from `themes.ts` and bilingual copy from `messages.ts`.
  */
 import { createRequire } from 'node:module';
 import { spawn, spawnSync } from 'node:child_process';
@@ -30,7 +31,7 @@ const galleryDir = path.join(outRoot, 'gallery');
 
 // Remove the entire previous cover set before generating the new one.
 for (const dir of [pagesDir, themesDir, galleryDir]) rmSync(dir, { recursive: true, force: true });
-for (const old of ['velora-hero-cover.webp', 'velora-home-showcase.webp', 'manifest.json']) {
+for (const old of ['velora-hero-cover.webp', 'manifest.json']) {
   rmSync(path.join(outRoot, old), { force: true });
 }
 for (const dir of [outRoot, pagesDir, themesDir, galleryDir]) mkdirSync(dir, { recursive: true });
@@ -633,9 +634,14 @@ async function main() {
       pageScreens.set(pageDef.slug, screenshot);
     }
 
-    console.log('Capturing home page for the top showcase...');
-    const homeScreenshot = await captureHome(browser, 'obsidian', { cinematic: true });
-    await render(homeShowcaseHtml(homeScreenshot), '.hero-cover', 1600, 1100, path.join(outRoot, 'velora-home-showcase.webp'), 90);
+    const heroPath = path.join(outRoot, 'velora-home-showcase.webp');
+    if (existsSync(heroPath)) {
+      console.log('Preserving curated top showcase image...');
+    } else {
+      console.log('Capturing home page for the top showcase...');
+      const homeScreenshot = await captureHome(browser, 'obsidian', { cinematic: true });
+      await render(homeShowcaseHtml(homeScreenshot), '.hero-cover', 1600, 1100, heroPath, 90);
+    }
 
     console.log('Composing page covers...');
     const pageResults = [];

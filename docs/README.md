@@ -1,5 +1,11 @@
 # VELORA Documentation / مستندات VELORA
 
+<div align="center">
+
+<img loading="eager" fetchpriority="high" decoding="async" src="covers/velora-home-showcase.webp" alt="VELORA Persian-first home page on desktop and mobile" width="100%">
+
+</div>
+
 ## English
 
 | Document | Description |

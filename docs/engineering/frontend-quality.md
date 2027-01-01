@@ -237,10 +237,11 @@
   `afterprint`، پیش‌نمایش/چاپ مستقل سه برگهٔ `[data-brand-exhibition-kit]` در `/styleguide`،
   پیش‌نمایش/چاپ کیت `[data-brand-print-kit]` و دست‌نخورده‌ماندن صفحه‌های بدون برگه را می‌سنجد.
   `playwright.quality.config.ts` الگوی `print` را شامل می‌شود؛ بنابراین `test:quality` در مجموع
-  **۵۰۲ تست** (۳۴ visual، ۳۲۴ axe/reflow/پنل تم، ۷ keyboard، ۳ contrast، ۶ View Transitions،
-  ۵ print و ۱۲۳ تست سایر specهای کیفیت شامل `search-command` 8، `compare-share` 7،
-  `content-flags` 8، `admin-publication` 2، `admin-content` 7، `decision-tools` 7، `identity` 5 و…) اجرا می‌کند. جاب CI
-  `web-quality` اکنون همهٔ ۱۷ spec مستقل از پلتفرم (از جمله `print`، `experience-primitives`،
+  **۶۰۴ تست** در ۳۱ spec (۳۴ visual، ۳۶۰ axe/reflow/پنل تم، ۷ keyboard، ۳ contrast، ۶ View Transitions،
+  ۵ print و ۱۸۹ تست سایر specهای کیفیت شامل `forms` 20، `toast` 18، `button-state` 15، `decision-tools` 13،
+  `skeleton` 13، `search-command` 9، `compare-share` 7، `content-flags` 8، `admin-publication` 3،
+  `admin-content` 9، `identity` 5 و…) اجرا می‌کند. جاب CI
+  `web-quality` اکنون همهٔ ۳۰ spec مستقل از پلتفرم (۵۷۰ تست؛ از جمله `print`، `experience-primitives`،
   `identity`، `search-command`، `compare-share`، `content-flags`، `admin-publication`، `admin-content` و `decision-tools`) را
   اجرا می‌کند؛ فقط `visual` به‌دلیل بیس‌لاین‌های Windows/Chromium گیت محلی است، و
   `storybook-*` و `pwa` در گام‌های جداگانهٔ همان جاب اجرا می‌شوند.
@@ -343,7 +344,7 @@
 
 - در `.github/workflows/ci.yml`:
   - جاب `web`: `lint`، `lint:css`، `quality:test`، `typecheck`، `build` و `web:size`.
-  - جاب `web-quality`: همهٔ ۱۷ spec مستقل از پلتفرم Quality Suite (axe مسیرها ۲۵ مسیر × ۶ تم ×
+  - جاب `web-quality`: همهٔ ۳۰ spec مستقل از پلتفرم Quality Suite (۵۷۰ تست؛ axe مسیرها ۲۵ مسیر × ۶ تم ×
     ۲ زبان + ۱۲ پنل تم + ۱۲ reflow، کیبورد، چاپ، View Transitions، کنتراست ۴۲ تم و Light
     Recipes، و specهای جریان/محتوا/فرم/identity/compare-share/content-flags/admin-publication/admin-content/decision-tools)،
     سپس axe استوری‌ها (۳ سناریو تم/زبان) و PWA روی build تولیدی. `visual` در این جاب نیست و
